@@ -55,6 +55,8 @@ type Confirmation struct {
 	Destination string
 	WorkspaceID int64
 	ContactID   int64
+	// FormEngagementConsentAt is the Unix time of an explicit form permission awaiting confirmation.
+	FormEngagementConsentAt int64
 }
 
 // Preference is the Destination a fresh Preference page link proves.

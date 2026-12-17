@@ -103,6 +103,7 @@ import "./resources/identity-secret.tsp";
 import "./resources/event-sources.tsp";
 import "./resources/join-domains.tsp";
 import "./resources/automations.tsp";
+import "./resources/onsite-forms.tsp";
 import "./resources/enrollments.tsp";
 import "./resources/rules.tsp";
 import "./resources/webhooks.tsp";

@@ -39,16 +39,46 @@ _omq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
 _omq.push(['reset'])
 ```
 
-A plain tag works too, configured by its attributes:
+The Tracking page supplies one snippet with the Workspace's collect key and tracking endpoint.
+The script loads from the Instance's Form host (`SPHERICON_FORM_URL`, or `SPHERICON_APP_URL`
+when unset). Tracking requests go to the Workspace's serving Tracking domain, or to the Instance's
+tracking origin (`SPHERICON_TRACKER_URL`, or `SPHERICON_APP_URL` when unset).
+
+If the customer site uses a Content Security Policy, allow the Form origin in `script-src` and
+both the Form and Tracking origins in `connect-src`. Authorize the inline installation stub with the site's nonce
+or hash. The SDK loads as long as the browser can reach the Form origin. Tracking delivery also
+requires access to the tracking origin.
+
+A plain tag can supply the same settings through its attributes:
 
 ```html
 <script
   async
-  src="https://sphericon.example.com/t.js"
+  src="https://forms.example.com/t.js"
   data-collect-key="YOUR_COLLECT_KEY"
-  data-collect-url="https://sphericon.example.com"
+  data-collect-url="https://t.example.com"
 ></script>
 ```
+
+To report consent before the script loads, queue the site's decision with
+`window._omq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
+`window.sphericon.getTrackerConsent()` reads the effective choice and
+`window.sphericon.onTrackerConsentChange(callback)` subscribes to changes. The
+subscription returns an unsubscribe function. You can continue to queue decisions
+or call `window.sphericon.setTrackerConsent(state)` directly.
+
+### Showing a form from site code
+
+For a form configured with the manual trigger, dispatch the following event after the SDK
+loads the form rules. The form must still pass its audience, page and schedule rules.
+
+```js
+window.dispatchEvent(new CustomEvent('sphericon:show-form', { detail: 'FORM_ID' }))
+```
+
+To inspect a live form on any page that loads the SDK, open the page with
+`?sph_form=FORM_ID`. This preview bypasses display and audience rules. It does
+not submit answers or record a form event.
 
 ## The module
 
@@ -90,13 +120,28 @@ Every function, its parameters and the fields of its types are in the
 [browser SDK reference](https://getsphericon.com/docs/sdk/analytics/), generated from this
 package's doc comments.
 
-Every function is safe to import during server-side rendering: on the server it does nothing.
-Calls made before `initTracking` wait in the same `_omq` queue the script uses.
+The SDK is safe to import during server-side rendering. Browser calls made before
+`initTracking` can use the same `_omq` queue as the script.
 
-## What it stores and sends
+## Tracker consent
 
-- A first-party `om_vid` cookie with the visitor id, kept for a year.
-- Events it could not send yet in `localStorage` (`om_q`), at most 100, the oldest dropped first.
+Report the choice from your consent manager on every page. To wait for a decision, queue
+`_omq.push(['setTrackerConsent', 'pending'])` before the script initializes. Module users can
+call `setTrackerConsent('pending')` before `initTracking`.
+
+- `granted` permits tracking, Identify and Telegram linking.
+- `pending` pauses the tracker and preserves the Visitor cookie and durable queue.
+- `denied` clears the Visitor cookie, queued Events and identity tokens on the browser. A later
+  grant starts a fresh Visitor and server history is preserved.
+
+Track and Identify calls made while consent is pending or denied are discarded. Read the current
+permission with `getTrackerConsent()` and subscribe to changes with
+`onTrackerConsentChange(callback)`. Call the returned function to unsubscribe.
+
+## What it stores and sends after consent
+
+- A first-party `om_vid_<collect key>` cookie with the Visitor id, kept for a year.
+- Events it could not send yet in `localStorage` (`om_q_<collect key>`), at most 100, the oldest dropped first.
   They are retried with backoff, honouring `Retry-After`, and sent on the next page load.
 - Each event carries a `clientEventId`, so a retried batch counts once.
 - `identify` also sends the browser's time zone and language, which fill a contact that has none.

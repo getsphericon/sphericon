@@ -144,6 +144,10 @@ func (Workspace) Fields() []ent.Field {
 		field.Bool("domain_join_enabled").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// Require a site grant before tracking when the site has reported no choice (ADR 0296).
+		field.Bool("require_tracker_consent").
+			Annotations(Attribute(reasonSetting)).
+			Default(false),
 		// Link identity tokens (ADR 0160): whether the click of a tracked link adds the recipient's
 		// token to a destination on one of link_identity_hosts. Off until an Owner or Admin turns it
 		// on, which needs a host listed.
@@ -261,6 +265,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("broadcast_authors", BroadcastAuthor.Type),
 		edge.To("automation_authors", AutomationAuthor.Type),
 		edge.To("rule_authors", RuleAuthor.Type),
+		edge.To("onsite_form_authors", OnsiteFormAuthor.Type),
 		edge.To("broadcast_recipients", BroadcastRecipient.Type),
 		edge.To("automation_skipped_entries", AutomationSkippedEntry.Type),
 		edge.To("notifies", Notify.Type),
@@ -276,6 +281,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("automation_step_records", AutomationStepRecord.Type),
 		edge.To("rules", Rule.Type),
 		edge.To("rule_versions", RuleVersion.Type),
+		edge.To("onsite_forms", OnsiteForm.Type),
+		edge.To("onsite_form_versions", OnsiteFormVersion.Type),
 		edge.To("rule_version_triggers", RuleVersionTrigger.Type),
 		edge.To("rule_firings", RuleFiring.Type),
 		edge.To("attention_items", AttentionItem.Type).Annotations(entsql.OnDelete(entsql.Cascade)),

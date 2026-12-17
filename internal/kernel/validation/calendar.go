@@ -40,6 +40,15 @@ func ParseMoment(field, value string, loc *time.Location) (time.Time, error) {
 	return at, nil
 }
 
+// ParseISOMoment reads a bare date or an ISO date-time in the caller's Workspace zone.
+func ParseISOMoment(field, value string, loc *time.Location) (time.Time, error) {
+	at, err := localcalendar.ISOMoment(value, loc)
+	if err != nil {
+		return time.Time{}, patternRefusal(field)
+	}
+	return at, nil
+}
+
 // refuseCalendar turns each refusal of the calendar a joined error holds into the refusal of its
 // field, in the order the calendar reported them; the recurrence and weekday errors pass as they are,
 // for the caller to refuse, and any other error is refused as an invalid value (ErrPatternMismatch).

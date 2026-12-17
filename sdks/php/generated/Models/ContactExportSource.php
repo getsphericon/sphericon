@@ -11,4 +11,5 @@ class ContactExportSource extends Enum {
     public const IMPORT = "import";
     public const INSTANCE = "instance";
     public const EVENT_SOURCE = "event_source";
+    public const ONSITE_FORM = "onsite_form";
 }

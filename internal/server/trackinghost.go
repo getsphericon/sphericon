@@ -12,8 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// trackingHostGate serves a verified Tracking host link paths, the first-party tracker and the
-// image route only (ADR 0038, 0059, 0071, 0078). The host is the configured header when the peer is inside the edge
+// trackingHostGate serves the browser SDK on the Form host and lets a verified Tracking host
+// serve link paths, the Collect API and images (ADRs 0038, 0059, 0071, 0078, 0296).
+// The host is the configured header when the peer is inside the edge
 // ranges, else the connection's Host. A host that is not a Tracking domain in dns_verified or
 // serving (in any role: a retired host still serves what was sent on it) goes to next
 // unchanged, so the Instance's own hosts serve everything as before; the one exception is a
@@ -26,8 +27,17 @@ import (
 func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next, link http.Handler) http.Handler {
 	appHost := cfg.AppURL.Host()
 	trackerHost := cfg.TrackerURL.Host()
+	formHost := cfg.FormOrigin().Host()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
+		if r.URL.Path == "/t.js" || strings.HasPrefix(r.URL.Path, "/forms/") {
+			if host != formHost {
+				http.NotFound(w, r)
+				return
+			}
+			next.ServeHTTP(w, r)
+			return
+		}
 		if host == appHost {
 			next.ServeHTTP(w, r)
 			return
@@ -54,9 +64,8 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			_, _ = w.Write([]byte(trackingdomains.ProbeValue(cfg.JWTSecret, host)))
 		case isLinkPath(r.URL.Path):
 			link.ServeHTTP(w, r.WithContext(auth.WithHostWorkspace(r.Context(), ws)))
-		case isTrackerPath(r.URL.Path):
-			// The first-party tracker (ADR 0059): the script and the ingestion, which refuses
-			// another Workspace's collect key on this host.
+		case isCollectPath(r.URL.Path):
+			// The Collect API refuses another Workspace's key on this host.
 			next.ServeHTTP(w, r.WithContext(auth.WithHostWorkspace(r.Context(), ws)))
 		case strings.HasPrefix(r.URL.Path, paths.Media):
 			// The image route (ADR 0078): an upload's address is on the Tracking domain while it
@@ -66,11 +75,6 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			http.NotFound(w, r)
 		}
 	})
-}
-
-// isTrackerPath is the first-party tracker: the script and the collect API.
-func isTrackerPath(p string) bool {
-	return p == "/t.js" || isCollectPath(p)
 }
 
 // isLinkPath is the link surface: /e/ open, click, unsubscribe and confirm, and /c/, the short

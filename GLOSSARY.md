@@ -1443,8 +1443,8 @@ in its mail (open, click, unsubscribe, confirm), the short tracked links of its 
 push notifications, browser tracking requests and its **Push worker**, for its own collect key only. A Workspace uses at most one; it belongs to the Workspace, not to a Sending domain, so a
 Workspace that sends no mail can have one. Another host is another Tracking domain: a replacement
 takes over only once it serves, and the one it replaces, or one removed, is **retired**: it serves
-no new mail or snippet but keeps serving the links already sent, the snippet already installed
-on it and the Push worker a site already imports from it, and no other Workspace can take its host, until its CNAME no longer points at the
+no new mail or installations but keeps serving the links already sent, tracking requests from
+existing installations and the Push worker a site already imports from it. No other Workspace can take its host until its CNAME no longer points at the
 Instance's edge, its TXT no longer names it, or the Owner forgets it. A host is held only while both
 records stand, so one that changes hands goes to the Workspace its TXT now names.
 _Avoid_: Click domain, link domain, custom domain (unqualified)
@@ -2442,7 +2442,7 @@ change some of its properties there. The author sees a block exactly as the site
 _Avoid_: Element, widget, component
 
 **Form host**:
-The Instance hostname from which a customer site loads the browser tracker and On-site forms.
+The Instance hostname from which a customer site loads the browser SDK and On-site forms.
 It also accepts Form submits, so visitors can respond even when the Tracking domain is blocked.
 _Avoid_: CDN, widget host, forms domain
 

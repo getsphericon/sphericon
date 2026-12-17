@@ -35,7 +35,8 @@ const (
 // ConfirmationRef is a confirmation email's message: it points at no surface record, its Contact is
 // its subject, and who asked for it is its mode.
 type ConfirmationRef struct {
-	AskedBy ConfirmationAsker
+	AskedBy                 ConfirmationAsker
+	FormEngagementConsentAt int64
 }
 
 func (ConfirmationRef) Kind() outboundmessage.Kind { return outboundmessage.KindConfirmation }
@@ -68,10 +69,11 @@ func (r ConfirmationRef) mode() eligibility.Mode {
 // intro), read when the email is sent. Request is the Confirmation request's own id, which keys its
 // message.
 type ConfirmationMessage struct {
-	Request string
-	Contact *ent.Contact
-	AskedBy ConfirmationAsker
-	Email   workspaces.ConfirmationEmail
+	Request                 string
+	Contact                 *ent.Contact
+	AskedBy                 ConfirmationAsker
+	Email                   workspaces.ConfirmationEmail
+	FormEngagementConsentAt int64
 }
 
 // Confirmation is the Request for a confirmation email to the Contact's address. Its content's
@@ -86,7 +88,7 @@ func Confirmation(m ConfirmationMessage) Request {
 			Subject: m.Email.Subject, Body: m.Email.Intro,
 			FromEmail: m.Email.FromEmail, FromName: m.Email.FromName,
 		},
-		Ref: ConfirmationRef{AskedBy: m.AskedBy},
+		Ref: ConfirmationRef{AskedBy: m.AskedBy, FormEngagementConsentAt: m.FormEngagementConsentAt},
 	}
 }
 
@@ -144,7 +146,8 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID()})
+	ref, _ := req.Ref.(ConfirmationRef)
+	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID(), FormEngagementConsentAt: ref.FormEngagementConsentAt})
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}

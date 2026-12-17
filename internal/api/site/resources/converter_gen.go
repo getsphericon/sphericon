@@ -24,6 +24,7 @@ import (
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
+	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
@@ -1914,6 +1915,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) sit
 		siteapiContactExportSource = site.ContactExportSourceInstance
 	case contact.SourceManual:
 		siteapiContactExportSource = site.ContactExportSourceManual
+	case contact.SourceOnsiteForm:
+		siteapiContactExportSource = site.ContactExportSourceOnsiteForm
 	case contact.SourceTracker:
 		siteapiContactExportSource = site.ContactExportSourceTracker
 	default:
@@ -4144,6 +4147,32 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 	}
 	return siteapiSiteOAuthAuthorizationRequest
 }
+func (c *ConverterImpl) OnsiteFormFormat(source onsiteform.Format) site.SiteOnsiteFormFormat {
+	var siteapiSiteOnsiteFormFormat site.SiteOnsiteFormFormat
+	switch source {
+	case onsiteform.FormatBar:
+		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatBar
+	case onsiteform.FormatEmbedded:
+		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatEmbedded
+	case onsiteform.FormatPopup:
+		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatPopup
+	case onsiteform.FormatSlideIn:
+		siteapiSiteOnsiteFormFormat = site.SiteOnsiteFormFormatSlideIn
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormFormat
+}
+func (c *ConverterImpl) OnsiteFormToResource(source *ent.OnsiteForm) site.SiteOnsiteFormResource {
+	var siteapiSiteOnsiteFormResource site.SiteOnsiteFormResource
+	if source != nil {
+		siteapiSiteOnsiteFormResource.ID = EntityID((*source).ID)
+		siteapiSiteOnsiteFormResource.Name = (*source).Name
+		siteapiSiteOnsiteFormResource.Format = c.OnsiteFormFormat((*source).Format)
+		siteapiSiteOnsiteFormResource.Revision = revision((*source).Revision)
+	}
+	return siteapiSiteOnsiteFormResource
+}
 func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) site.OptOutMessage {
 	var siteapiOptOutMessage site.OptOutMessage
 	siteapiOptOutMessage.BroadcastId = nilEntityID(source.BroadcastID)
@@ -4469,6 +4498,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 		siteapiPermission = site.PermissionJoinDomainsManage
 	case memberships.PermMembersManage:
 		siteapiPermission = site.PermissionMembersManage
+	case memberships.PermOnsiteFormsPublish:
+		siteapiPermission = site.PermissionOnsiteFormsPublish
 	case memberships.PermOwnersManage:
 		siteapiPermission = site.PermissionOwnersManage
 	case memberships.PermReleaseRead:
@@ -7208,10 +7239,17 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	}
 	var pBool2 *bool
 	if source.Summary.Workspace != nil {
-		pBool2 = &source.Summary.Workspace.LinkIdentityEnabled
+		pBool2 = &source.Summary.Workspace.RequireTrackerConsent
 	}
 	if pBool2 != nil {
-		siteapiSiteWorkspaceResource.LinkIdentityEnabled = *pBool2
+		siteapiSiteWorkspaceResource.RequireTrackerConsent = *pBool2
+	}
+	var pBool3 *bool
+	if source.Summary.Workspace != nil {
+		pBool3 = &source.Summary.Workspace.LinkIdentityEnabled
+	}
+	if pBool3 != nil {
+		siteapiSiteWorkspaceResource.LinkIdentityEnabled = *pBool3
 	}
 	var pStringList *[]string
 	if source.Summary.Workspace != nil {
@@ -7240,6 +7278,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	siteapiSiteWorkspaceResource.SupportEmail = supportEmail(source.Summary.Workspace, context)
 	siteapiSiteWorkspaceResource.McpUrl = mcpURL(context)
 	siteapiSiteWorkspaceResource.TrackerUrl = trackerURL(context)
+	siteapiSiteWorkspaceResource.FormUrl = formURL(context)
 	siteapiSiteWorkspaceResource.TrackingTarget = optNonZeroString(source.Summary.TrackingTarget)
 	siteapiSiteWorkspaceResource.ShortLinkLength = narrow.Int32(source.Summary.ShortLinkLength)
 	siteapiSiteWorkspaceResource.SmsMaxLength = c.SmsLengthLimitToResource(source.Summary.SMSMaxLength)

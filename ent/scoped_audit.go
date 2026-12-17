@@ -753,6 +753,44 @@ func auditChangeJoinDomain(verb string, before, after *JoinDomain) (change Audit
 	return change, changed
 }
 
+// auditSensitiveOnsiteForm lists the OnsiteForm fields whose values never reach the Audit log.
+var auditSensitiveOnsiteForm = map[string]bool{}
+
+// auditFields maps every audited field of the OnsiteForm to its value.
+func (e *OnsiteForm) auditFields() map[string]any {
+	return map[string]any{
+		"archived_at":    derefAudit(e.ArchivedAt),
+		"activity_state": e.ActivityState,
+		"activated_at":   derefAudit(e.ActivatedAt),
+		"name":           e.Name,
+		"format":         e.Format,
+	}
+}
+
+// auditChangeOnsiteForm describes a OnsiteForm create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeOnsiteForm(verb string, before, after *OnsiteForm) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "onsite_form." + verb,
+		TargetType: "onsite_form",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveOnsiteForm),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
 // auditSensitiveRule lists the Rule fields whose values never reach the Audit log.
 var auditSensitiveRule = map[string]bool{}
 
@@ -1058,6 +1096,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"attribution_window_days":     e.AttributionWindowDays,
 		"send_cap":                    derefAudit(e.SendCap),
 		"domain_join_enabled":         e.DomainJoinEnabled,
+		"require_tracker_consent":     e.RequireTrackerConsent,
 		"link_identity_enabled":       e.LinkIdentityEnabled,
 		"link_identity_hosts":         e.LinkIdentityHosts,
 		"second_factor_required_at":   derefAudit(e.SecondFactorRequiredAt),

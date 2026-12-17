@@ -425,6 +425,7 @@ export type SoleOwnedWorkspace = {
  * log's `audit.entry`.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
   CONTACT_ERASED: 'contact.erased',
   EMAIL_SENT: 'email.sent',

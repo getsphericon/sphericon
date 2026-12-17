@@ -2,6 +2,7 @@ package boundgen
 
 const (
 	collect   = "openapi/collect.openapi.json"
+	forms     = "openapi/forms.openapi.json"
 	site      = "openapi/site.openapi.json"
 	external  = "openapi/external.openapi.json"
 	service   = "openapi/service.openapi.json"
@@ -12,32 +13,42 @@ const (
 
 // The names the lists repeat: a bound's, an owner's, a parameter's and a schema's.
 const (
-	contactCity        = "ContactCity"
-	city               = "city"
-	contactOwner       = "Contact"
-	brandKitOwner      = "BrandKit"
-	styleOwner         = "internal/kernel/emailblocksrender"
-	limit              = "limit"
-	telemetryReport    = "TelemetryReport"
-	httpcallOwner      = "internal/infra/httpcall"
-	notifyOwner        = "internal/domain/orchestration/notifies"
-	consentDest        = "ConsentDestination"
-	destination        = "destination"
-	automationVersion  = "AutomationVersion"
-	workspaceOwner     = "Workspace"
-	conditionOwner     = "internal/domain/contacts/condition"
-	contactImportOwner = "ContactImport"
-	emailAddress       = "EmailAddress"
-	email              = "email"
-	sendingWindowOwner = "SendingWindow"
-	integrationsOwner  = "Integration"
-	secondFactorCode   = "code"
+	onsiteFormDefinition = "SiteOnsiteFormDefinition"
+	onsiteFormOwner      = "internal/domain/orchestration/onsiteforms"
+	contactCity          = "ContactCity"
+	city                 = "city"
+	contactOwner         = "Contact"
+	brandKitOwner        = "BrandKit"
+	styleOwner           = "internal/kernel/emailblocksrender"
+	limit                = "limit"
+	telemetryReport      = "TelemetryReport"
+	httpcallOwner        = "internal/infra/httpcall"
+	notifyOwner          = "internal/domain/orchestration/notifies"
+	consentDest          = "ConsentDestination"
+	destination          = "destination"
+	automationVersion    = "AutomationVersion"
+	workspaceOwner       = "Workspace"
+	conditionOwner       = "internal/domain/contacts/condition"
+	contactImportOwner   = "ContactImport"
+	emailAddress         = "EmailAddress"
+	email                = "email"
+	sendingWindowOwner   = "SendingWindow"
+	integrationsOwner    = "Integration"
+	secondFactorCode     = "code"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
 // A bound added here is checked by each of its owners: the bound-ownership test refuses one that an
 // owner's code does not use. An entry that repeats a Name is another place of that bound.
 var Bounds = []Bound{
+	{Name: "FirstName", Doc: "is the first name accepted in a Form submission.", Spec: forms, Schema: "FormSubmitInput", Property: "firstName", Owners: []string{onsiteFormOwner}},
+	{Name: "Title", Doc: "is the text at the top of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "title", Owners: []string{onsiteFormOwner}},
+	{Name: "Description", Doc: "is the explanatory text of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "description", Owners: []string{onsiteFormOwner}},
+	{Name: "PermissionStatement", Doc: "is the permission text displayed on the form.", Spec: site, Schema: onsiteFormDefinition, Property: "permissionStatement", Owners: []string{onsiteFormOwner}},
+	{Name: "DelaySeconds", Doc: "is the delay after page load before an On-site form can show.", Spec: site, Schema: onsiteFormDefinition, Property: "delaySeconds", Owners: []string{onsiteFormOwner}},
+	{Name: "ScrollPercent", Doc: "is the page scroll percentage required to show an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "scrollPercent", Owners: []string{onsiteFormOwner}},
+	{Name: "MinPages", Doc: "is the minimum number of page views required to show an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "minPages", Owners: []string{onsiteFormOwner}},
+	{Name: "CloseFrequencyDays", Doc: "is how long to wait before showing a closed On-site form again.", Spec: site, Schema: onsiteFormDefinition, Property: "closeFrequencyDays", Owners: []string{onsiteFormOwner}},
 	{
 		Name: "ElementPropertyKey", Doc: "is a literal key of an object element.",
 		Spec: site, Schema: "ElementPropertyLeafInput", Property: "key", Owners: []string{conditionOwner},

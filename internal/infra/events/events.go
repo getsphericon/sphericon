@@ -43,7 +43,7 @@ const NameCollected = "event.collected"
 // (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013), and
 // an Automation, a Rule or a Segment that names one must be sure the system recorded it, so a
 // customer's own Event never carries one.
-var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention.", systemevent.InstanceActivityPrefix}
+var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention.", "onsite_form.", systemevent.InstanceActivityPrefix}
 
 // ReservedAction reports whether action belongs to the system and is refused from a
 // customer's Event.

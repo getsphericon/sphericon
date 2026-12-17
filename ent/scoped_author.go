@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -218,6 +219,28 @@ func authoredEmailTemplate(before, after *EmailTemplate) bool {
 // records.
 func (s *Scoped) authorObjectEmailTemplate(ctx context.Context, row *EmailTemplate) (int64, error) {
 	return row.ID, nil
+}
+
+// authoredOnsiteFormVersion reports whether a write of a OnsiteFormVersion records its author: it created the row
+// (before is nil), or changed one of its Authored fields. A delete (after is nil) records none.
+func authoredOnsiteFormVersion(before, after *OnsiteFormVersion) bool {
+	switch {
+	case after == nil:
+		return false
+	case before == nil:
+		return true
+	}
+	return !reflect.DeepEqual(before.Content, after.Content) ||
+		!reflect.DeepEqual(before.DisplayRules, after.DisplayRules) ||
+		!reflect.DeepEqual(before.Audience, after.Audience) ||
+		!reflect.DeepEqual(before.SegmentID, after.SegmentID)
+}
+
+// authorObjectOnsiteFormVersion is the id of the OnsiteForm whose authors a write of the OnsiteFormVersion row
+// records, reached through OnsiteFormVersion.onsite_form_id.
+func (s *Scoped) authorObjectOnsiteFormVersion(ctx context.Context, row *OnsiteFormVersion) (int64, error) {
+	id := row.OnsiteFormID
+	return id, nil
 }
 
 // authoredRuleVersion reports whether a write of a RuleVersion records its author: it created the row
@@ -553,6 +576,97 @@ func (s *Scoped) recordAuthorEmailTemplate(ctx context.Context, a Author, id int
 			emailtemplateauthor.FieldWorkspaceID, emailtemplateauthor.FieldEmailTemplateID, emailtemplateauthor.FieldKind,
 			emailtemplateauthor.FieldUserID, emailtemplateauthor.FieldTokenID).
 		Update(func(u *EmailTemplateAuthorScopedUpsert) {
+			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
+		}).
+		Exec(ctx)
+}
+
+// Record is the OnsiteFormAuthor as an AuthorRecord: its first write is the row's creation, its last write
+// the row's last update.
+func (e *OnsiteFormAuthor) Record() AuthorRecord {
+	return AuthorRecord{
+		Author: Author{
+			Kind:       e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.UpdatedAt,
+	}
+}
+
+const (
+	RoleOf_OnsiteFormAuthor_Record           = RoleNone
+	RoleOf_OnsiteFormAuthorScoped_Unapproved = RoleRead
+	RoleOf_OnsiteFormAuthorScoped_Approve    = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_Disown     = RoleStart
+)
+
+// OnsiteFormAuthorsEarliestFirst orders the OnsiteFormAuthor rows by their first write, then by id: the order every
+// list of a OnsiteForm's authors takes (an eager load's WithAuthors included).
+func OnsiteFormAuthorsEarliestFirst(q *OnsiteFormAuthorQuery) {
+	q.Order(Asc(onsiteformauthor.FieldCreatedAt), Asc(onsiteformauthor.FieldID))
+}
+
+// Unapproved reads the authors of the OnsiteForm id that no approval stamped yet, earliest first: who
+// wrote it since it was last approved.
+func (w *OnsiteFormAuthorScoped) Unapproved(ctx context.Context, id int64) ([]AuthorRecord, error) {
+	q := w.Query().Where(onsiteformauthor.OnsiteFormID(id), onsiteformauthor.ApprovedAtIsNil())
+	OnsiteFormAuthorsEarliestFirst(q)
+	rows, err := q.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]AuthorRecord, len(rows))
+	for i, r := range rows {
+		out[i] = r.Record()
+	}
+	return out, nil
+}
+
+// Approve stamps the unapproved authors of the OnsiteForm id approved at at, in the transaction of the
+// move that approves them (ADR 0132), so the next review lists only who writes after it. approved_at
+// is a latch: its owner calls this inside lifecycle.Latch. A OnsiteForm nobody wrote since its last
+// approval has no row to stamp, which is no lost race: the latch holds for every row it sees.
+func (w *OnsiteFormAuthorScoped) Approve(ctx context.Context, id int64, at time.Time) error {
+	_, err := w.Update().
+		Where(onsiteformauthor.OnsiteFormID(id), onsiteformauthor.ApprovedAtIsNil()).
+		SetApprovedAt(at).
+		Save(ctx)
+	return err
+}
+
+// Disown deletes the unapproved authors of the OnsiteForm id, in the transaction of the move that drops
+// what they wrote (a Revert of a draft): nobody wrote what is left since it was approved.
+func (w *OnsiteFormAuthorScoped) Disown(ctx context.Context, id int64) error {
+	_, err := w.Delete().
+		Where(onsiteformauthor.OnsiteFormID(id), onsiteformauthor.ApprovedAtIsNil()).
+		Exec(ctx)
+	return err
+}
+
+// recordAuthorOnsiteForm upserts a into the unapproved OnsiteFormAuthor rows of the OnsiteForm id: a new row for
+// an author the OnsiteForm has no unapproved row of, or that row's last write and snapshots moved.
+func (s *Scoped) recordAuthorOnsiteForm(ctx context.Context, a Author, id int64) error {
+	return s.OnsiteFormAuthor().Create().
+		SetOnsiteFormID(id).
+		SetKind(a.Kind).
+		SetNillableUserID(a.UserID).
+		SetNillableUserName(snapshot(a.UserName)).
+		SetNillableTokenID(a.TokenID).
+		SetNillableTokenName(snapshot(a.TokenName)).
+		SetNillableClientName(snapshot(a.ClientName)).
+		SetNillableClientHost(snapshot(a.ClientHost)).
+		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
+			onsiteformauthor.FieldWorkspaceID, onsiteformauthor.FieldOnsiteFormID, onsiteformauthor.FieldKind,
+			onsiteformauthor.FieldUserID, onsiteformauthor.FieldTokenID).
+		Update(func(u *OnsiteFormAuthorScopedUpsert) {
 			u.UpdateUpdatedAt().UpdateUserName().UpdateTokenName().UpdateClientName().UpdateClientHost()
 		}).
 		Exec(ctx)

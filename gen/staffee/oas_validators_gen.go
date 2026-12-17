@@ -222,6 +222,22 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "join_domain.delete":
 		return nil
+	case "onsite_form.create":
+		return nil
+	case "onsite_form.update":
+		return nil
+	case "onsite_form.delete":
+		return nil
+	case "onsite_form.archive":
+		return nil
+	case "onsite_form.unarchive":
+		return nil
+	case "onsite_form.publish":
+		return nil
+	case "onsite_form.revert":
+		return nil
+	case "onsite_form.deactivate":
+		return nil
 	case "rule.create":
 		return nil
 	case "rule.update":

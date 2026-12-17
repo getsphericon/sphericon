@@ -1,5 +1,12 @@
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+// Vite exposes the original JavaScript as a string for the mocked Form host.
+// oxlint-disable-next-line import/default
+import formDisplay from '../../../../internal/server/assets/display.js?raw'
+// oxlint-disable-next-line import/default -- Vite loads the solver source for the mock host.
+import formSolver from '../../../../internal/server/assets/solver.js?raw'
+import browserSdk from '../../../../internal/server/assets/t.js?raw'
 import {
   handleSiteEventsList,
   handleSiteTrackingDomainsList,
@@ -92,13 +99,39 @@ test('shows the tracking snippet and the test command with the collect key', asy
   await expect.element(screen.getByText('Waiting for the first event…')).toBeInTheDocument()
 })
 
-test('the snippet and the test command use the tracker origin, not the app origin', async () => {
+test('explains the impact of requiring Tracker consent and links to the banner guide', async () => {
+  serveWorkspace(0, { ...workspace, permissions: ['workspace:update'] })
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+
+  await expect
+    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
+    .toHaveAccessibleDescription(
+      'When enabled, the tracker waits until your site grants consent through the browser SDK. Non-personalized forms remain available.',
+    )
+  await expect
+    .element(screen.getByRole('link', { name: 'Connect your consent banner' }))
+    .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/tracker-consent')
+})
+
+test('shows the consent policy as text to a member who cannot change it', async () => {
+  serveWorkspace(0, { ...workspace, permissions: [], requireTrackerConsent: true })
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+
+  await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
+    .not.toBeInTheDocument()
+})
+
+test('loads the snippet from the Form host and sends events to the Instance tracker origin', async () => {
   serveWorkspace()
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect
-    .element(screen.getByText(/s\.src = "https:\/\/t\.sphericon\.test\/t\.js"/))
+    .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
     .toBeInTheDocument()
   await expect
     .element(screen.getByText(/baseUrl: "https:\/\/t\.sphericon\.test"/))
@@ -106,6 +139,152 @@ test('the snippet and the test command use the tracker origin, not the app origi
   await expect
     .element(screen.getByText(/curl -X POST "https:\/\/t\.sphericon\.test\/collect\/events"/))
     .toBeInTheDocument()
+})
+
+test.each([
+  {
+    name: 'tracking reachable',
+    trackerUrl: 'https://t.first.example',
+    collectKey: 'omck_first',
+    response: () => new HttpResponse(null, { status: 204 }),
+  },
+  {
+    name: 'tracking blocked',
+    trackerUrl: 'https://t.second.example',
+    collectKey: 'omck_second',
+    response: () => HttpResponse.error(),
+  },
+])('installs the browser SDK with $name', async ({ trackerUrl, collectKey, response }) => {
+  serveWorkspace(0, { ...workspace, trackerUrl, collectKey })
+
+  const scripts: string[] = []
+  const events: { url: string; key: string | null; body: unknown }[] = []
+  worker.use(
+    http.get('https://forms.sphericon.test/t.js', ({ request }) => {
+      scripts.push(request.url)
+      return new HttpResponse(browserSdk, { headers: { 'Content-Type': 'application/javascript' } })
+    }),
+    http.get('https://forms.sphericon.test/forms/config', ({ request }) => {
+      expect(new URL(request.url).searchParams.get('key')).toBe(collectKey)
+      return HttpResponse.json({ requireTrackerConsent: false, forms: [] })
+    }),
+    http.post(`${trackerUrl}/collect/events`, async ({ request }) => {
+      events.push({
+        url: request.url,
+        key: request.headers.get('x-collect-key'),
+        body: await request.json(),
+      })
+      return response()
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const line = screen.getByText(/_omq\.push\(\['init'/)
+  await expect.element(line).toBeInTheDocument()
+  const snippet = line.element().closest('pre')?.textContent
+  expect(snippet).toContain('</script>')
+
+  const customer = document.createElement('iframe')
+  customer.srcdoc = `${snippet}<script>window._omq.push(['track', 'site.opened'])</script>`
+  document.body.append(customer)
+  try {
+    await expect
+      .poll(() => events[0])
+      .toEqual({
+        url: `${trackerUrl}/collect/events`,
+        key: collectKey,
+        body: { events: [expect.objectContaining({ action: 'site.opened' })] },
+      })
+    expect(scripts).toEqual(['https://forms.sphericon.test/t.js'])
+  } finally {
+    customer.remove()
+  }
+})
+
+function customerForm(customer: HTMLIFrameElement) {
+  return customer.contentDocument?.body.querySelector('div')?.shadowRoot?.querySelector('dialog')
+}
+
+test('submits a form from the installed snippet while the Tracking origin is blocked', async () => {
+  const formOrigin = 'https://forms.sphericon.test'
+  const trackerUrl = 'https://tracking-blocked.example'
+  const collectKey = 'omck_forms_only'
+  serveWorkspace(0, { ...workspace, trackerUrl, collectKey })
+
+  const form = { id: '31', version: '42' }
+  const submissions: unknown[] = []
+  const loadedSolvers: string[] = []
+  const trackingAttempts: string[] = []
+  const salt = 'form-test-salt'
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '0'))
+  const challenge = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
+    '',
+  )
+  const cors = { 'Access-Control-Allow-Origin': '*' }
+  worker.use(
+    http.get(
+      `${formOrigin}/t.js`,
+      () => new HttpResponse(browserSdk, { headers: { 'Content-Type': 'application/javascript' } }),
+    ),
+    http.get(`${formOrigin}/forms/config`, () =>
+      HttpResponse.json({
+        requireTrackerConsent: false,
+        forms: [{ ...form, format: 'popup', audience: 'everyone', rules: {} }],
+      }),
+    ),
+    http.get(
+      `${formOrigin}/forms/display.js`,
+      () =>
+        new HttpResponse(formDisplay, {
+          headers: { ...cors, 'Content-Type': 'application/javascript' },
+        }),
+    ),
+    http.get(`${formOrigin}/forms/solver.js`, ({ request }) => {
+      loadedSolvers.push(request.url)
+      return new HttpResponse(formSolver, {
+        headers: { ...cors, 'Content-Type': 'application/javascript' },
+      })
+    }),
+    http.get(`${formOrigin}/forms/content`, () =>
+      HttpResponse.json({ ...form, content: { title: 'Join our newsletter' } }),
+    ),
+    http.get(`${formOrigin}/forms/challenge`, () =>
+      HttpResponse.json({ algorithm: 'SHA-256', salt, challenge, signature: 'test', maxNumber: 0 }),
+    ),
+    http.post(`${formOrigin}/forms/submit`, async ({ request }) => {
+      submissions.push(await request.json())
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.post(`${trackerUrl}/collect/events`, ({ request }) => {
+      trackingAttempts.push(request.url)
+      return HttpResponse.error()
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const line = screen.getByText(/_omq\.push\(\['init'/)
+  await expect.element(line).toBeInTheDocument()
+  const snippet = line.element().closest('pre')?.textContent
+  const customer = document.createElement('iframe')
+  customer.srcdoc = `<style>dialog,button { display: none !important }</style>${snippet}<script>window._omq.push(['track', 'site.opened'])</script>`
+  document.body.append(customer)
+  try {
+    await expect.poll(() => trackingAttempts).toEqual([`${trackerUrl}/collect/events`])
+    await expect.poll(() => customerForm(customer)?.open).toBe(true)
+    expect(loadedSolvers).toEqual([])
+    const submit = customerForm(customer)?.querySelector<HTMLButtonElement>('button[type=submit]')
+    expect(submit && getComputedStyle(submit).display).toBe('inline-block')
+    submit?.click()
+    await expect
+      .poll(() => submissions)
+      .toEqual([expect.objectContaining({ ...form, key: collectKey, permission: false })])
+    expect(loadedSolvers).toEqual([`${formOrigin}/forms/solver.js`])
+    await expect
+      .poll(() => customerForm(customer)?.querySelector('output')?.textContent)
+      .toBe('Thank you.')
+  } finally {
+    customer.remove()
+  }
 })
 
 test('links to Domains for the Tracking domain only when the Instance offers one', async () => {
@@ -133,7 +312,7 @@ test('the Tracking domain is set up on Domains, which the page links to', async 
     .not.toBeInTheDocument()
 })
 
-test('builds the snippet and the test command on the current Tracking domain once it serves', async () => {
+test('loads the snippet from the Form host when a Tracking domain serves', async () => {
   serveTrackingDomains([
     trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
   ])
@@ -141,20 +320,21 @@ test('builds the snippet and the test command on the current Tracking domain onc
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect
-    .element(screen.getByText(/s\.src = "https:\/\/t\.acme\.test\/t\.js"/))
+    .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
     .toBeInTheDocument()
+  await expect.element(screen.getByText(/baseUrl: "https:\/\/t\.acme\.test"/)).toBeInTheDocument()
   await expect
     .element(screen.getByText(/curl -X POST "https:\/\/t\.acme\.test\/collect\/events"/))
     .toBeInTheDocument()
 })
 
-test('keeps the snippet on the tracker origin while the current Tracking domain does not serve', async () => {
+test('uses the Instance tracker origin while the current Tracking domain does not serve', async () => {
   serveTrackingDomains([trackingDomain({ servingState: 'dns_verified' })])
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
   await expect
-    .element(screen.getByText(/s\.src = "https:\/\/t\.sphericon\.test\/t\.js"/))
+    .element(screen.getByText(/baseUrl: "https:\/\/t\.sphericon\.test"/))
     .toBeInTheDocument()
 })
 

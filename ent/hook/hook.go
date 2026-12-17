@@ -765,6 +765,42 @@ func (f OAuthRefreshTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OAuthRefreshTokenMutation", m)
 }
 
+// The OnsiteFormFunc type is an adapter to allow the use of ordinary
+// function as OnsiteForm mutator.
+type OnsiteFormFunc func(context.Context, *ent.OnsiteFormMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OnsiteFormFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OnsiteFormMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OnsiteFormMutation", m)
+}
+
+// The OnsiteFormAuthorFunc type is an adapter to allow the use of ordinary
+// function as OnsiteFormAuthor mutator.
+type OnsiteFormAuthorFunc func(context.Context, *ent.OnsiteFormAuthorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OnsiteFormAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OnsiteFormAuthorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OnsiteFormAuthorMutation", m)
+}
+
+// The OnsiteFormVersionFunc type is an adapter to allow the use of ordinary
+// function as OnsiteFormVersion mutator.
+type OnsiteFormVersionFunc func(context.Context, *ent.OnsiteFormVersionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OnsiteFormVersionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OnsiteFormVersionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OnsiteFormVersionMutation", m)
+}
+
 // The OrderFunc type is an adapter to allow the use of ordinary
 // function as Order mutator.
 type OrderFunc func(context.Context, *ent.OrderMutation) (ent.Value, error)

@@ -1,0 +1,83 @@
+package server_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	formsapi "github.com/getsphericon/sphericon/gen/forms"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestFormAudienceWithoutGrantReturnsNoPersonalAnswer(t *testing.T) {
+	env := testhelper.Setup(t)
+	body := strings.NewReader(`{"key":"` + fixtures.AcmeCollectKey + `","visitorId":"100","granted":false,"versions":[]}`)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience", body)
+	request.Header.Set("Content-Type", "application/json")
+	response := env.Serve(request)
+	assert.Equal(t, http.StatusForbidden, response.Code)
+	assert.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+}
+
+func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
+	env := testhelper.Setup(t)
+	key := fixtures.SqConfirmerCollectKey
+	member := testhelper.EID[formsapi.EntityId](fixtures.OnsiteFormSqConfirmerMemberID)
+	excluded := testhelper.EID[formsapi.EntityId](fixtures.OnsiteFormSqConfirmerExcludedID)
+	known := testhelper.EID[formsapi.EntityId](fixtures.OnsiteFormSqConfirmerKnownID)
+	anonymous := testhelper.EID[formsapi.EntityId](fixtures.OnsiteFormSqConfirmerAnonymousID)
+	everyone := testhelper.EID[formsapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+
+	config := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet,
+		env.AppURL+"/forms/config?key="+key, nil))
+	require.Equal(t, http.StatusOK, config.Code)
+	assert.NotContains(t, config.Body.String(), "segmentId")
+	assert.NotContains(t, config.Body.String(), "condition")
+
+	var result formsapi.FormConfig
+	require.NoError(t, json.Unmarshal(config.Body.Bytes(), &result))
+	versionIDs := make([]formsapi.EntityId, 0, len(result.Forms))
+	audiences := make(map[formsapi.EntityId]formsapi.FormPublicAudience, len(result.Forms))
+	for _, form := range result.Forms {
+		audiences[form.ID] = form.Audience
+		versionIDs = append(versionIDs, form.Version)
+	}
+	assert.Equal(t, formsapi.FormPublicAudienceAnonymous, audiences[anonymous])
+	assert.Equal(t, formsapi.FormPublicAudienceEveryone, audiences[everyone])
+	assert.Equal(t, formsapi.FormPublicAudiencePersonalized, audiences[member])
+	assert.Equal(t, formsapi.FormPublicAudiencePersonalized, audiences[excluded])
+	assert.Equal(t, formsapi.FormPublicAudiencePersonalized, audiences[known])
+
+	const device = "form-audience-identify"
+	eligible := func(key string) []formsapi.EntityId {
+		t.Helper()
+		payload, err := json.Marshal(&formsapi.FormAudienceInput{Key: key, VisitorId: device, Granted: true, Versions: versionIDs})
+		require.NoError(t, err)
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience", bytes.NewReader(payload))
+		request.Header.Set("Content-Type", "application/json")
+		response := env.Serve(request)
+		require.Equal(t, http.StatusOK, response.Code)
+		assert.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+		assert.Empty(t, response.Header().Get("ETag"))
+		var ids []formsapi.EntityId
+		require.NoError(t, json.Unmarshal(response.Body.Bytes(), &ids))
+		return ids
+	}
+
+	assert.ElementsMatch(t, []formsapi.EntityId{excluded, anonymous}, eligible(key))
+	// test writes: Identify changes the same Visitor's eligibility
+	_, err := env.CollectWithKey(t, key).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		VisitorId: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactSqConfirmerAliceEmail),
+	})
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []formsapi.EntityId{member, known}, eligible(key))
+	assert.Empty(t, eligible(fixtures.GlobexCollectKey))
+}

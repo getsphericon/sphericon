@@ -73,6 +73,8 @@ const ordersPath = "internal/domain/contacts/orders"
 // rulesPath is the package of the rules module, which owns several tables.
 const rulesPath = "internal/domain/orchestration/rules"
 
+const onsiteFormsPath = "internal/domain/orchestration/onsiteforms"
+
 // notifiesPath is the package of the notifies module, which owns the Notify table.
 const notifiesPath = "internal/domain/orchestration/notifies"
 
@@ -150,6 +152,9 @@ var owners = map[string]string{
 	"OAuthClient":                   "internal/domain/identity/oauthclients",
 	"OAuthCode":                     "internal/domain/identity/oauthclients",
 	"OAuthRefreshToken":             "internal/domain/identity/apitokens",
+	"OnsiteForm":                    onsiteFormsPath,
+	"OnsiteFormVersion":             onsiteFormsPath,
+	"OnsiteFormAuthor":              onsiteFormsPath,
 	"Order":                         ordersPath,
 	"OrderFact":                     ordersPath,
 	"OrderFactIdentity":             ordersPath,

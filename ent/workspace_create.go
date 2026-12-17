@@ -61,6 +61,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -472,6 +475,20 @@ func (_c *WorkspaceCreate) SetDomainJoinEnabled(v bool) *WorkspaceCreate {
 func (_c *WorkspaceCreate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceCreate {
 	if v != nil {
 		_c.SetDomainJoinEnabled(*v)
+	}
+	return _c
+}
+
+// SetRequireTrackerConsent sets the "require_tracker_consent" field.
+func (_c *WorkspaceCreate) SetRequireTrackerConsent(v bool) *WorkspaceCreate {
+	_c.mutation.SetRequireTrackerConsent(v)
+	return _c
+}
+
+// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableRequireTrackerConsent(v *bool) *WorkspaceCreate {
+	if v != nil {
+		_c.SetRequireTrackerConsent(*v)
 	}
 	return _c
 }
@@ -1378,6 +1395,21 @@ func (_c *WorkspaceCreate) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceCreate {
 	return _c.AddRuleAuthorIDs(ids...)
 }
 
+// AddOnsiteFormAuthorIDs adds the "onsite_form_authors" edge to the OnsiteFormAuthor entity by IDs.
+func (_c *WorkspaceCreate) AddOnsiteFormAuthorIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOnsiteFormAuthorIDs(ids...)
+	return _c
+}
+
+// AddOnsiteFormAuthors adds the "onsite_form_authors" edges to the OnsiteFormAuthor entity.
+func (_c *WorkspaceCreate) AddOnsiteFormAuthors(v ...*OnsiteFormAuthor) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOnsiteFormAuthorIDs(ids...)
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
 func (_c *WorkspaceCreate) AddBroadcastRecipientIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddBroadcastRecipientIDs(ids...)
@@ -1601,6 +1633,36 @@ func (_c *WorkspaceCreate) AddRuleVersions(v ...*RuleVersion) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRuleVersionIDs(ids...)
+}
+
+// AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
+func (_c *WorkspaceCreate) AddOnsiteFormIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOnsiteFormIDs(ids...)
+	return _c
+}
+
+// AddOnsiteForms adds the "onsite_forms" edges to the OnsiteForm entity.
+func (_c *WorkspaceCreate) AddOnsiteForms(v ...*OnsiteForm) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOnsiteFormIDs(ids...)
+}
+
+// AddOnsiteFormVersionIDs adds the "onsite_form_versions" edge to the OnsiteFormVersion entity by IDs.
+func (_c *WorkspaceCreate) AddOnsiteFormVersionIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOnsiteFormVersionIDs(ids...)
+	return _c
+}
+
+// AddOnsiteFormVersions adds the "onsite_form_versions" edges to the OnsiteFormVersion entity.
+func (_c *WorkspaceCreate) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOnsiteFormVersionIDs(ids...)
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
@@ -2011,6 +2073,10 @@ func (_c *WorkspaceCreate) defaults() {
 		v := workspace.DefaultDomainJoinEnabled
 		_c.mutation.SetDomainJoinEnabled(v)
 	}
+	if _, ok := _c.mutation.RequireTrackerConsent(); !ok {
+		v := workspace.DefaultRequireTrackerConsent
+		_c.mutation.SetRequireTrackerConsent(v)
+	}
 	if _, ok := _c.mutation.LinkIdentityEnabled(); !ok {
 		v := workspace.DefaultLinkIdentityEnabled
 		_c.mutation.SetLinkIdentityEnabled(v)
@@ -2153,6 +2219,9 @@ func (_c *WorkspaceCreate) check() error {
 	}
 	if _, ok := _c.mutation.DomainJoinEnabled(); !ok {
 		return &ValidationError{Name: "domain_join_enabled", err: errors.New(`ent: missing required field "Workspace.domain_join_enabled"`)}
+	}
+	if _, ok := _c.mutation.RequireTrackerConsent(); !ok {
+		return &ValidationError{Name: "require_tracker_consent", err: errors.New(`ent: missing required field "Workspace.require_tracker_consent"`)}
 	}
 	if _, ok := _c.mutation.LinkIdentityEnabled(); !ok {
 		return &ValidationError{Name: "link_identity_enabled", err: errors.New(`ent: missing required field "Workspace.link_identity_enabled"`)}
@@ -2311,6 +2380,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
 		_node.DomainJoinEnabled = value
+	}
+	if value, ok := _c.mutation.RequireTrackerConsent(); ok {
+		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
+		_node.RequireTrackerConsent = value
 	}
 	if value, ok := _c.mutation.LinkIdentityEnabled(); ok {
 		_spec.SetField(workspace.FieldLinkIdentityEnabled, field.TypeBool, value)
@@ -3156,6 +3229,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.OnsiteFormAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.BroadcastRecipientsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -3389,6 +3478,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OnsiteFormsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OnsiteFormVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

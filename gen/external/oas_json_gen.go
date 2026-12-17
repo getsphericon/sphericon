@@ -4460,6 +4460,22 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionJoinDomainUpdate
 	case AuditActionJoinDomainDelete:
 		*s = AuditActionJoinDomainDelete
+	case AuditActionOnsiteFormCreate:
+		*s = AuditActionOnsiteFormCreate
+	case AuditActionOnsiteFormUpdate:
+		*s = AuditActionOnsiteFormUpdate
+	case AuditActionOnsiteFormDelete:
+		*s = AuditActionOnsiteFormDelete
+	case AuditActionOnsiteFormArchive:
+		*s = AuditActionOnsiteFormArchive
+	case AuditActionOnsiteFormUnarchive:
+		*s = AuditActionOnsiteFormUnarchive
+	case AuditActionOnsiteFormPublish:
+		*s = AuditActionOnsiteFormPublish
+	case AuditActionOnsiteFormRevert:
+		*s = AuditActionOnsiteFormRevert
+	case AuditActionOnsiteFormDeactivate:
+		*s = AuditActionOnsiteFormDeactivate
 	case AuditActionRuleCreate:
 		*s = AuditActionRuleCreate
 	case AuditActionRuleUpdate:
@@ -30041,6 +30057,8 @@ func (s *ContactExportSource) Decode(d *jx.Decoder) error {
 		*s = ContactExportSourceInstance
 	case ContactExportSourceEventSource:
 		*s = ContactExportSourceEventSource
+	case ContactExportSourceOnsiteForm:
+		*s = ContactExportSourceOnsiteForm
 	default:
 		*s = ContactExportSource(v)
 	}

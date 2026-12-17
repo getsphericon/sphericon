@@ -1,0 +1,400 @@
+import { createFormAudience } from './formAudience.ts'
+import { createFormHistory } from './formHistory.ts'
+import type { Visit } from './formHistory.ts'
+import { renderForm } from './formPopup.ts'
+import { formContentReadPath } from './generated/forms/paths.gen.ts'
+import type {
+  PublishedForm,
+  PublishedFormContent,
+  SiteOnsiteFormUrlRule,
+} from './generated/forms/types.gen.ts'
+
+export type PublicForm = PublishedForm
+
+export interface FormDisplayContext {
+  granted: () => boolean
+  getVisitorId: () => string | undefined
+}
+
+export interface FormPage {
+  startedAt: number
+  events: Set<string>
+  visit?: Visit
+}
+
+function matchesURL(rule: SiteOnsiteFormUrlRule, url = location.href): boolean {
+  switch (rule.operator) {
+    case 'equals':
+      return url === rule.value
+    case 'startsWith':
+      return url.startsWith(rule.value)
+    case 'contains':
+      return url.includes(rule.value)
+    case 'wildcard':
+      return matchesWildcard(url, rule.value)
+    default:
+      return false
+  }
+}
+
+function matchesWildcard(url: string, pattern: string): boolean {
+  const segments = pattern.split('*')
+  const prefix = segments.shift() ?? ''
+  const suffix = segments.pop()
+  if (suffix === undefined) {
+    return url === prefix
+  }
+  if (!url.startsWith(prefix) || !url.endsWith(suffix)) {
+    return false
+  }
+  let position = prefix.length
+  const end = url.length - suffix.length
+  for (const segment of segments) {
+    const found = url.indexOf(segment, position)
+    if (found === -1) {
+      return false
+    }
+    position = found + segment.length
+  }
+  return position <= end
+}
+
+function matchesClick(target: Element, selector: string): boolean {
+  try {
+    return target.closest(selector) !== null
+  } catch {
+    // Invalid selector rules cannot qualify.
+    return false
+  }
+}
+
+function scrollPercent(): number {
+  const root = document.scrollingElement
+  const distance = root ? root.scrollHeight - root.clientHeight : 0
+  return root && distance > 0 ? (root.scrollTop / distance) * 100 : 0
+}
+
+function matchesPageRules(rules: PublicForm['rules'], desktop: boolean): boolean {
+  return (
+    (!rules.urlInclude || matchesURL(rules.urlInclude)) &&
+    (!rules.urlExclude || !matchesURL(rules.urlExclude)) &&
+    (!rules.device || rules.device === (desktop ? 'desktop' : 'mobile'))
+  )
+}
+
+function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
+  const { visitor, entryReferrer, entryCampaign } = rules
+  if (!visitor && !entryReferrer && !entryCampaign) {
+    return true
+  }
+  if (!visit || (visitor && visitor !== (visit[3] ? 'returning' : 'new'))) {
+    return false
+  }
+  if (entryReferrer && (!visit[5] || !matchesURL(entryReferrer, visit[5]))) {
+    return false
+  }
+  const campaign = new URLSearchParams(visit[4])
+  return Object.entries(entryCampaign ?? {}).every(
+    ([name, value]) => campaign.get(`utm_${name}`) === value,
+  )
+}
+
+function formPreviewID(): string | null {
+  return new URLSearchParams(location.search).get('sph_form')
+}
+
+function formReadyAt(form: PublicForm, pageStart: number): number {
+  const delay =
+    form.format === 'embedded' || form.rules.manual || form.rules.clickSelector
+      ? 0
+      : (form.rules.delaySeconds ?? 0)
+  return Math.max(pageStart + delay * 1000, form.startsAt ? Date.parse(form.startsAt) : 0)
+}
+
+function formEnded(form: PublicForm, now: number): boolean {
+  return form.endsAt !== undefined && now >= Date.parse(form.endsAt)
+}
+
+const priority = { high: 2, normal: 1, low: 0 }
+
+function compareForms(a: PublicForm, b: PublicForm): number {
+  return (
+    priority[b.rules.priority ?? 'normal'] - priority[a.rules.priority ?? 'normal'] ||
+    Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
+  )
+}
+
+type FormSlot = 'overlay' | 'bar' | HTMLElement
+
+function displaySlot(form: PublicForm): FormSlot | null {
+  switch (form.format) {
+    case 'popup':
+    case 'slide-in':
+      return 'overlay'
+    case 'bar':
+      return 'bar'
+    case 'embedded':
+      return form.rules.placement
+        ? document.querySelector<HTMLElement>(
+            `[data-sphericon-placement="${CSS.escape(form.rules.placement)}"]`,
+          )
+        : null
+    default:
+      return null
+  }
+}
+
+// Display forms independently of Tracking domain requests and browser identity.
+export function createFormDisplay(origin: string, key: string, context: FormDisplayContext) {
+  const history = createFormHistory(key, context.granted)
+  let forms: PublicForm[] = []
+  let page: FormPage
+  let expiresAt = 0
+  const shown = new Set<FormSlot>()
+  const open = new Map<FormSlot, HTMLDialogElement>()
+  let generation = 0
+  let timer: number | undefined
+  const loading = new Set<FormSlot>()
+  let exited = false
+  let scrolled = scrollPercent()
+  const clicks = new Set<string>()
+  const requests = new Set<string>()
+  const desktop = matchMedia('(hover: hover) and (pointer: fine)')
+  const audience = createFormAudience({ origin, key }, context, evaluate)
+
+  function qualifies(form: PublicForm): boolean {
+    const { rules } = form
+    if (
+      !audience.allows(form) ||
+      history.suppressed(form, page.visit?.[0] ?? 0) ||
+      !matchesPageRules(rules, desktop.matches) ||
+      !matchesVisit(rules, context.granted() ? page.visit : undefined)
+    ) {
+      return false
+    }
+    return form.format === 'embedded' || triggered(form)
+  }
+
+  function triggered({ rules, version, id }: PublicForm): boolean {
+    if (rules.manual || rules.clickSelector) {
+      return requests.has(id) || clicks.has(version)
+    }
+    const granted = context.granted()
+    return (
+      (!rules.scrollPercent || scrolled >= rules.scrollPercent) &&
+      (!rules.exitIntent || (desktop.matches && exited)) &&
+      (!rules.minPages || (granted && (page.visit?.[2] ?? 0) >= rules.minPages)) &&
+      (!rules.event || (granted && page.events.has(rules.event)))
+    )
+  }
+
+  function evaluate(): void {
+    window.clearTimeout(timer)
+    if (Date.now() >= expiresAt || document.hidden) {
+      return
+    }
+    let next = expiresAt
+    const now = Date.now()
+    const ready = new Map<FormSlot, PublicForm>()
+    const previewID = formPreviewID()
+    for (const form of forms) {
+      if (previewID && form.id !== previewID) {
+        continue
+      }
+      const preview = form.id === previewID
+      const slot = preview ? 'overlay' : displaySlot(form)
+      if (slot === null || shown.has(slot) || loading.has(slot)) {
+        continue
+      }
+      if (!preview && (formEnded(form, now) || !qualifies(form))) {
+        continue
+      }
+      const readyAt = preview ? now : formReadyAt(form, page.startedAt)
+      if (readyAt > now) {
+        next = Math.min(next, readyAt)
+        continue
+      }
+      const candidate = ready.get(slot)
+      if (!candidate || compareForms(form, candidate) < 0) {
+        ready.set(slot, form)
+      }
+    }
+    for (const [slot, selected] of ready) {
+      void show(selected, slot, selected.id === previewID)
+    }
+    if (next < expiresAt) {
+      timer = window.setTimeout(evaluate, next - Date.now())
+    }
+  }
+
+  async function show(selected: PublicForm, slot: FormSlot, preview: boolean): Promise<void> {
+    const current = generation
+    loading.add(slot)
+    const url = new URL(formContentReadPath, origin)
+    url.search = new URLSearchParams({
+      key,
+      id: selected.id,
+      version: selected.version,
+    }).toString()
+    try {
+      const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+      if (!response.ok) {
+        return
+      }
+      const published: PublishedFormContent = await response.json()
+      if (
+        current !== generation ||
+        Date.now() >= expiresAt ||
+        document.hidden ||
+        !stillEligible(selected, slot, preview) ||
+        published.id !== selected.id ||
+        published.version !== selected.version
+      ) {
+        return
+      }
+      let submitted = false
+      const dialog = renderForm(
+        published.content,
+        {
+          format: preview && selected.format === 'embedded' ? 'popup' : selected.format,
+          mount: slot instanceof HTMLElement ? slot : document.body,
+          teaser:
+            !preview &&
+            selected.format === 'popup' &&
+            !desktop.matches &&
+            !selected.rules.showPopupDirectly,
+          canOpen: () =>
+            Date.now() < expiresAt &&
+            forms.some(({ version }) => version === selected.version) &&
+            stillEligible(selected, slot, preview),
+        },
+        {
+          origin,
+          key,
+          id: published.id,
+          version: published.version,
+          getVisitorId: context.getVisitorId,
+          preview,
+          onComplete: () => {
+            submitted = true
+            history.record(selected.id, true, page.visit?.[0] ?? 0)
+            audience.invalidate()
+            if (Date.now() < expiresAt) {
+              audience.update(forms)
+            }
+          },
+        },
+      )
+      open.set(slot, dialog)
+      dialog.addEventListener(
+        'close',
+        () => {
+          open.delete(slot)
+          if (!preview && !submitted && dialog.dataset.presented) {
+            history.record(selected.id, false, page.visit?.[0] ?? 0)
+          }
+          evaluate()
+        },
+        { once: true },
+      )
+      shown.add(slot)
+    } catch {
+      // Leave the page intact. A later configuration refresh can retry loading content.
+    } finally {
+      if (current === generation) {
+        loading.delete(slot)
+      }
+    }
+  }
+
+  function stillEligible(form: PublicForm, slot: FormSlot, preview: boolean): boolean {
+    if (preview) {
+      return formPreviewID() === form.id
+    }
+    return !formEnded(form, Date.now()) && displaySlot(form) === slot && qualifies(form)
+  }
+
+  window.addEventListener('sphericon:show-form', (event) => {
+    if (event instanceof CustomEvent && typeof event.detail === 'string') {
+      requests.add(event.detail)
+      evaluate()
+    }
+  })
+
+  document.addEventListener('visibilitychange', evaluate)
+  desktop.addEventListener('change', evaluate)
+  window.addEventListener(
+    'scroll',
+    () => {
+      scrolled = Math.max(scrolled, scrollPercent())
+      evaluate()
+    },
+    { passive: true },
+  )
+  document.addEventListener('mouseout', (event) => {
+    if (desktop.matches && event.relatedTarget === null && event.clientY <= 0) {
+      exited = true
+      evaluate()
+    }
+  })
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      if (!(target instanceof Element)) {
+        return
+      }
+      for (const form of forms) {
+        const selector = form.rules.clickSelector
+        if (selector && matchesClick(target, selector)) {
+          clicks.add(form.version)
+        }
+      }
+      evaluate()
+    },
+    { capture: true },
+  )
+
+  const placements = new MutationObserver(evaluate)
+
+  return (
+    { forms: published, expiresAt: validUntil }: { forms: PublicForm[]; expiresAt: number },
+    currentPage: FormPage,
+    refreshAudience?: boolean,
+  ) => {
+    if (refreshAudience) {
+      audience.invalidate()
+    }
+    if (currentPage !== page) {
+      page = currentPage
+      shown.clear()
+      for (const [slot, dialog] of open) {
+        if (dialog.isConnected) {
+          shown.add(slot)
+        } else {
+          open.delete(slot)
+        }
+      }
+      exited = false
+      scrolled = scrollPercent()
+      clicks.clear()
+      requests.clear()
+    }
+    generation++
+    loading.clear()
+    forms = published
+    placements.disconnect()
+    if (forms.some((form) => form.format === 'embedded')) {
+      placements.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-sphericon-placement'],
+      })
+    }
+    expiresAt = validUntil
+    if (Date.now() < expiresAt && !formPreviewID()) {
+      audience.update(forms)
+    }
+    evaluate()
+  }
+}

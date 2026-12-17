@@ -3986,6 +3986,187 @@ const (
 	RoleOf_OAuthRefreshToken_Update              = RoleStart
 )
 
+// The types ent generates for OnsiteForm.
+const (
+	TypeOf_OnsiteForm             = TypeEntity
+	TypeOf_OnsiteForms            = TypeOther
+	TypeOf_OnsiteFormEdges        = TypeOther
+	EntityOf_OnsiteFormEdges      = "OnsiteForm"
+	TypeOf_OnsiteFormMutation     = TypeOther
+	TypeOf_OnsiteFormClient       = TypeClient
+	TypeOf_OnsiteFormQuery        = TypeQuery
+	TypeOf_OnsiteFormSelect       = TypeQuery
+	TypeOf_OnsiteFormGroupBy      = TypeQuery
+	TypeOf_OnsiteFormCreate       = TypeCreate
+	TypeOf_OnsiteFormCreateBulk   = TypeCreate
+	TypeOf_OnsiteFormUpdate       = TypeUpdate
+	TypeOf_OnsiteFormUpdateOne    = TypeUpdate
+	TypeOf_OnsiteFormDelete       = TypeDelete
+	TypeOf_OnsiteFormDeleteOne    = TypeDelete
+	EntityOf_OnsiteForms          = "OnsiteForm"
+	EntityOf_OnsiteForm           = "OnsiteForm"
+	EntityOf_OnsiteFormMutation   = "OnsiteForm"
+	EntityOf_OnsiteFormClient     = "OnsiteForm"
+	EntityOf_OnsiteFormQuery      = "OnsiteForm"
+	EntityOf_OnsiteFormSelect     = "OnsiteForm"
+	EntityOf_OnsiteFormGroupBy    = "OnsiteForm"
+	EntityOf_OnsiteFormCreate     = "OnsiteForm"
+	EntityOf_OnsiteFormCreateBulk = "OnsiteForm"
+	EntityOf_OnsiteFormUpdate     = "OnsiteForm"
+	EntityOf_OnsiteFormUpdateOne  = "OnsiteForm"
+	EntityOf_OnsiteFormDelete     = "OnsiteForm"
+	EntityOf_OnsiteFormDeleteOne  = "OnsiteForm"
+)
+
+// The reads and the writes ent's methods for OnsiteForm start.
+const (
+	RoleOf_OnsiteFormClient_Create         = RoleStart
+	RoleOf_OnsiteFormClient_CreateBulk     = RoleStart
+	RoleOf_OnsiteFormClient_MapCreateBulk  = RoleStart
+	RoleOf_OnsiteFormClient_Update         = RoleStart
+	RoleOf_OnsiteFormClient_UpdateOne      = RoleStart
+	RoleOf_OnsiteFormClient_Delete         = RoleStart
+	RoleOf_OnsiteFormClient_Query          = RoleRead
+	RoleOf_OnsiteFormClient_UpdateOneID    = RoleStart
+	RoleOf_OnsiteFormClient_DeleteOne      = RoleStart
+	RoleOf_OnsiteFormClient_DeleteOneID    = RoleStart
+	RoleOf_OnsiteFormClient_Get            = RoleRead
+	RoleOf_OnsiteFormClient_GetX           = RoleRead
+	RoleOf_OnsiteFormClient_QueryWorkspace = RoleRead
+	RoleOf_OnsiteForm_QueryWorkspace       = RoleRead
+	RoleOf_OnsiteFormQuery_QueryWorkspace  = RoleRead
+	RoleOf_OnsiteFormClient_QueryVersions  = RoleRead
+	RoleOf_OnsiteForm_QueryVersions        = RoleRead
+	RoleOf_OnsiteFormQuery_QueryVersions   = RoleRead
+	RoleOf_OnsiteForm_Update               = RoleStart
+)
+
+// The types ent generates for OnsiteFormAuthor.
+const (
+	TypeOf_OnsiteFormAuthor             = TypeEntity
+	TypeOf_OnsiteFormAuthors            = TypeOther
+	TypeOf_OnsiteFormAuthorEdges        = TypeOther
+	EntityOf_OnsiteFormAuthorEdges      = "OnsiteFormAuthor"
+	TypeOf_OnsiteFormAuthorMutation     = TypeOther
+	TypeOf_OnsiteFormAuthorClient       = TypeClient
+	TypeOf_OnsiteFormAuthorQuery        = TypeQuery
+	TypeOf_OnsiteFormAuthorSelect       = TypeQuery
+	TypeOf_OnsiteFormAuthorGroupBy      = TypeQuery
+	TypeOf_OnsiteFormAuthorCreate       = TypeCreate
+	TypeOf_OnsiteFormAuthorCreateBulk   = TypeCreate
+	TypeOf_OnsiteFormAuthorUpdate       = TypeUpdate
+	TypeOf_OnsiteFormAuthorUpdateOne    = TypeUpdate
+	TypeOf_OnsiteFormAuthorDelete       = TypeDelete
+	TypeOf_OnsiteFormAuthorDeleteOne    = TypeDelete
+	TypeOf_OnsiteFormAuthorUpsert       = TypeUpsert
+	TypeOf_OnsiteFormAuthorUpsertOne    = TypeUpsert
+	TypeOf_OnsiteFormAuthorUpsertBulk   = TypeUpsert
+	EntityOf_OnsiteFormAuthors          = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthor           = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorMutation   = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorClient     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorQuery      = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorSelect     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorGroupBy    = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorCreate     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorCreateBulk = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorUpdate     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorUpdateOne  = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorDelete     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorDeleteOne  = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorUpsert     = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorUpsertOne  = "OnsiteFormAuthor"
+	EntityOf_OnsiteFormAuthorUpsertBulk = "OnsiteFormAuthor"
+)
+
+// The reads and the writes ent's methods for OnsiteFormAuthor start.
+const (
+	RoleOf_OnsiteFormAuthorClient_Create                = RoleStart
+	RoleOf_OnsiteFormAuthorClient_CreateBulk            = RoleStart
+	RoleOf_OnsiteFormAuthorClient_MapCreateBulk         = RoleStart
+	RoleOf_OnsiteFormAuthorClient_Update                = RoleStart
+	RoleOf_OnsiteFormAuthorClient_UpdateOne             = RoleStart
+	RoleOf_OnsiteFormAuthorClient_Delete                = RoleStart
+	RoleOf_OnsiteFormAuthorClient_Query                 = RoleRead
+	RoleOf_OnsiteFormAuthorClient_UpdateOneID           = RoleStart
+	RoleOf_OnsiteFormAuthorClient_DeleteOne             = RoleStart
+	RoleOf_OnsiteFormAuthorClient_DeleteOneID           = RoleStart
+	RoleOf_OnsiteFormAuthorClient_Get                   = RoleRead
+	RoleOf_OnsiteFormAuthorClient_GetX                  = RoleRead
+	RoleOf_OnsiteFormAuthorClient_QueryWorkspace        = RoleRead
+	RoleOf_OnsiteFormAuthor_QueryWorkspace              = RoleRead
+	RoleOf_OnsiteFormAuthorQuery_QueryWorkspace         = RoleRead
+	RoleOf_OnsiteFormAuthorClient_QueryOnsiteForm       = RoleRead
+	RoleOf_OnsiteFormAuthor_QueryOnsiteForm             = RoleRead
+	RoleOf_OnsiteFormAuthorQuery_QueryOnsiteForm        = RoleRead
+	RoleOf_OnsiteFormAuthorClient_QueryUser             = RoleRead
+	RoleOf_OnsiteFormAuthor_QueryUser                   = RoleRead
+	RoleOf_OnsiteFormAuthorQuery_QueryUser              = RoleRead
+	RoleOf_OnsiteFormAuthorClient_QueryToken            = RoleRead
+	RoleOf_OnsiteFormAuthor_QueryToken                  = RoleRead
+	RoleOf_OnsiteFormAuthorQuery_QueryToken             = RoleRead
+	RoleOf_OnsiteFormAuthor_Update                      = RoleStart
+	RoleOf_OnsiteFormAuthorCreate_OnConflict            = RoleStart
+	RoleOf_OnsiteFormAuthorCreate_OnConflictColumns     = RoleStart
+	RoleOf_OnsiteFormAuthorCreateBulk_OnConflict        = RoleStart
+	RoleOf_OnsiteFormAuthorCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for OnsiteFormVersion.
+const (
+	TypeOf_OnsiteFormVersion             = TypeEntity
+	TypeOf_OnsiteFormVersions            = TypeOther
+	TypeOf_OnsiteFormVersionEdges        = TypeOther
+	EntityOf_OnsiteFormVersionEdges      = "OnsiteFormVersion"
+	TypeOf_OnsiteFormVersionMutation     = TypeOther
+	TypeOf_OnsiteFormVersionClient       = TypeClient
+	TypeOf_OnsiteFormVersionQuery        = TypeQuery
+	TypeOf_OnsiteFormVersionSelect       = TypeQuery
+	TypeOf_OnsiteFormVersionGroupBy      = TypeQuery
+	TypeOf_OnsiteFormVersionCreate       = TypeCreate
+	TypeOf_OnsiteFormVersionCreateBulk   = TypeCreate
+	TypeOf_OnsiteFormVersionUpdate       = TypeUpdate
+	TypeOf_OnsiteFormVersionUpdateOne    = TypeUpdate
+	TypeOf_OnsiteFormVersionDelete       = TypeDelete
+	TypeOf_OnsiteFormVersionDeleteOne    = TypeDelete
+	EntityOf_OnsiteFormVersions          = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersion           = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionMutation   = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionClient     = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionQuery      = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionSelect     = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionGroupBy    = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionCreate     = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionCreateBulk = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionUpdate     = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionUpdateOne  = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionDelete     = "OnsiteFormVersion"
+	EntityOf_OnsiteFormVersionDeleteOne  = "OnsiteFormVersion"
+)
+
+// The reads and the writes ent's methods for OnsiteFormVersion start.
+const (
+	RoleOf_OnsiteFormVersionClient_Create          = RoleStart
+	RoleOf_OnsiteFormVersionClient_CreateBulk      = RoleStart
+	RoleOf_OnsiteFormVersionClient_MapCreateBulk   = RoleStart
+	RoleOf_OnsiteFormVersionClient_Update          = RoleStart
+	RoleOf_OnsiteFormVersionClient_UpdateOne       = RoleStart
+	RoleOf_OnsiteFormVersionClient_Delete          = RoleStart
+	RoleOf_OnsiteFormVersionClient_Query           = RoleRead
+	RoleOf_OnsiteFormVersionClient_UpdateOneID     = RoleStart
+	RoleOf_OnsiteFormVersionClient_DeleteOne       = RoleStart
+	RoleOf_OnsiteFormVersionClient_DeleteOneID     = RoleStart
+	RoleOf_OnsiteFormVersionClient_Get             = RoleRead
+	RoleOf_OnsiteFormVersionClient_GetX            = RoleRead
+	RoleOf_OnsiteFormVersionClient_QueryWorkspace  = RoleRead
+	RoleOf_OnsiteFormVersion_QueryWorkspace        = RoleRead
+	RoleOf_OnsiteFormVersionQuery_QueryWorkspace   = RoleRead
+	RoleOf_OnsiteFormVersionClient_QueryOnsiteForm = RoleRead
+	RoleOf_OnsiteFormVersion_QueryOnsiteForm       = RoleRead
+	RoleOf_OnsiteFormVersionQuery_QueryOnsiteForm  = RoleRead
+	RoleOf_OnsiteFormVersion_Update                = RoleStart
+)
+
 // The types ent generates for Order.
 const (
 	TypeOf_Order             = TypeEntity
@@ -7314,6 +7495,9 @@ const (
 	RoleOf_WorkspaceClient_QueryRuleAuthors                    = RoleRead
 	RoleOf_Workspace_QueryRuleAuthors                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleAuthors                     = RoleRead
+	RoleOf_WorkspaceClient_QueryOnsiteFormAuthors              = RoleRead
+	RoleOf_Workspace_QueryOnsiteFormAuthors                    = RoleRead
+	RoleOf_WorkspaceQuery_QueryOnsiteFormAuthors               = RoleRead
 	RoleOf_WorkspaceClient_QueryBroadcastRecipients            = RoleRead
 	RoleOf_Workspace_QueryBroadcastRecipients                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryBroadcastRecipients             = RoleRead
@@ -7359,6 +7543,12 @@ const (
 	RoleOf_WorkspaceClient_QueryRuleVersions                   = RoleRead
 	RoleOf_Workspace_QueryRuleVersions                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleVersions                    = RoleRead
+	RoleOf_WorkspaceClient_QueryOnsiteForms                    = RoleRead
+	RoleOf_Workspace_QueryOnsiteForms                          = RoleRead
+	RoleOf_WorkspaceQuery_QueryOnsiteForms                     = RoleRead
+	RoleOf_WorkspaceClient_QueryOnsiteFormVersions             = RoleRead
+	RoleOf_Workspace_QueryOnsiteFormVersions                   = RoleRead
+	RoleOf_WorkspaceQuery_QueryOnsiteFormVersions              = RoleRead
 	RoleOf_WorkspaceClient_QueryRuleVersionTriggers            = RoleRead
 	RoleOf_Workspace_QueryRuleVersionTriggers                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleVersionTriggers             = RoleRead

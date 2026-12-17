@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import type { TrackerConsent } from './index.ts'
+
 type Tracker = typeof import('./index.ts')
 
 const CONFIG = { collectKey: 'ck_test', baseUrl: 'https://collect.example/' }
@@ -7,14 +9,17 @@ const CONFIG = { collectKey: 'ck_test', baseUrl: 'https://collect.example/' }
 // The tracker keeps its runtime in module state, so every test loads a fresh copy.
 // Browser mode has no working vi.resetModules, so a unique query string forces a re-evaluation.
 let loads = 0
-async function loadTracker(): Promise<Tracker> {
+async function loadTracker(policyResolved = true): Promise<Tracker> {
   loads += 1
   const tracker: Tracker = await import(/* @vite-ignore */ `./index.ts?load=${loads}`)
+  if (policyResolved) {
+    tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  }
   return tracker
 }
 
 function clearVisitorCookie() {
-  document.cookie = 'om_vid=; Path=/; Max-Age=0'
+  document.cookie = 'om_vid_ck_test=; Path=/; Max-Age=0'
 }
 
 type FetchStub = ReturnType<typeof vi.fn<typeof fetch>>
@@ -24,6 +29,7 @@ interface SentBody {
   email?: string | null
   phone?: string | null
   subjectId?: string | null
+  identityToken?: string | null
   traits?: unknown
   context?: unknown
   events: { visitorId: string; action: string; properties: unknown; clientEventId?: string }[]
@@ -72,6 +78,7 @@ beforeEach(() => {
     return fetchStub(input, init)
   })
   clearVisitorCookie()
+  document.cookie = 'om_vid_ck_other=; Path=/; Max-Age=0'
   delete window._omq
 })
 
@@ -114,7 +121,7 @@ test('batches tracked events into one authenticated POST after the flush delay',
 })
 
 test('reuses the visitor id from the cookie and persists a new one', async () => {
-  document.cookie = 'om_vid=existing-visitor; Path=/'
+  document.cookie = 'om_vid_ck_test=existing-visitor; Path=/'
   const first = await loadTracker()
   first.initTracking(CONFIG)
   first.track('a')
@@ -125,7 +132,7 @@ test('reuses the visitor id from the cookie and persists a new one', async () =>
   clearVisitorCookie()
   const second = await loadTracker()
   second.initTracking(CONFIG)
-  expect(document.cookie).toMatch(/om_vid=[^;]+/)
+  expect(document.cookie).toMatch(/om_vid_ck_test=[^;]+/)
 })
 
 test('identify posts the visitor id with nulls for missing fields', async () => {
@@ -156,7 +163,7 @@ function answerStartLink(status: number, body: unknown) {
 }
 
 test('telegramStartLink asks for a link for the current visitor and returns its url', async () => {
-  document.cookie = 'om_vid=existing-visitor; Path=/'
+  document.cookie = 'om_vid_ck_test=existing-visitor; Path=/'
   answerStartLink(200, START_LINK)
   const { initTracking, telegramStartLink } = await loadTracker()
   initTracking(CONFIG)
@@ -223,7 +230,7 @@ test('identify swallows network failures', async () => {
   await expect(identify({ email: 'a@example.com' })).resolves.toBeUndefined()
 })
 
-const QUEUE_KEY = 'om_q'
+const QUEUE_KEY = 'om_q_ck_test'
 
 interface Sent {
   clientEventId?: string
@@ -681,11 +688,11 @@ test('a new visitor id is a UUID kept in the visitor cookie', async () => {
   const { events } = await sentBody('/collect/events')
   const visitorId = events[0]?.visitorId
   expect(visitorId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
-  expect(document.cookie).toContain(`om_vid=${visitorId}`)
+  expect(document.cookie).toContain(`om_vid_ck_test=${visitorId}`)
 })
 
 test('an empty visitor cookie is replaced by a new id', async () => {
-  document.cookie = 'om_vid=; Path=/'
+  document.cookie = 'om_vid_ck_test=; Path=/'
   const { initTracking, track } = await loadTracker()
   initTracking(CONFIG)
   track('a')
@@ -711,7 +718,7 @@ test('an untyped snippet queue may omit the config base url and the identify pay
 // reset (ADR 0171) is a site's sign-out: the browser forgets the Identity token, so the next start
 // link asks for the visitor's, and starts a visitor of its own.
 test('reset forgets the identity token and starts a new visitor', async () => {
-  document.cookie = 'om_vid=signed-in-visitor; Path=/'
+  document.cookie = 'om_vid_ck_test=signed-in-visitor; Path=/'
   const { initTracking, identify, reset, telegramStartLink } = await loadTracker()
   initTracking(CONFIG)
   await identify({ identityToken: 'signed.by.server' })
@@ -723,11 +730,11 @@ test('reset forgets the identity token and starts a new visitor', async () => {
   const body = await sentBody('/collect/telegram-start-links')
   expect(body).toMatchObject({ identityToken: null })
   expect(body.visitorId).not.toBe('signed-in-visitor')
-  expect(document.cookie).toContain(`om_vid=${body.visitorId}`)
+  expect(document.cookie).toContain(`om_vid_ck_test=${body.visitorId}`)
 })
 
 test('reset through the queue before the tracker starts applies once it does', async () => {
-  document.cookie = 'om_vid=earlier-visitor; Path=/'
+  document.cookie = 'om_vid_ck_test=earlier-visitor; Path=/'
   window._omq = [['reset']]
   const { initTracking, identify } = await loadTracker()
   initTracking(CONFIG)
@@ -754,7 +761,7 @@ test('a Link identity token is taken off the address on load, the rest of it kep
 test.each(['pointerdown', 'keydown', 'touchstart'])(
   'the token is sent with the visitor on the first %s, and only once',
   async (interaction) => {
-    document.cookie = 'om_vid=clicking-visitor; Path=/'
+    document.cookie = 'om_vid_ck_test=clicking-visitor; Path=/'
     landFromTrackedLink('?sph_lit=tok.en.sig')
     const { initTracking } = await loadTracker()
     initTracking(CONFIG)
@@ -805,4 +812,344 @@ test('a broken token is taken off the address and starts nothing', async () => {
 
   expect(address).toBe('?utm_source=mail')
   expect(await sentBodies('/collect/link-identities')).toEqual([])
+})
+
+test('an early pending choice protects prior storage and drops calls before grant in the same queue', async () => {
+  document.cookie = 'om_vid_ck_test=returning-visitor; Path=/'
+  const previous = JSON.stringify([
+    {
+      visitorId: 'returning-visitor',
+      action: 'earlier-page',
+      properties: null,
+      occurredAt: '2026-01-01T00:00:00.000Z',
+      clientEventId: 'prior-event',
+    },
+  ])
+  localStorage.setItem(QUEUE_KEY, previous)
+  const storageRead = vi.spyOn(Storage.prototype, 'getItem')
+  landFromTrackedLink('?sph_lit=link-token')
+  window._omq = [
+    ['setTrackerConsent', 'pending'],
+    ['identify', { identityToken: 'unconsented' }],
+    ['track', 'before-grant', undefined],
+  ]
+  const tracker = await loadTracker()
+  const changes: TrackerConsent[] = []
+  const unsubscribe = tracker.onTrackerConsentChange((state) => {
+    changes.push(state)
+  })
+  tracker.initTracking(CONFIG)
+
+  await vi.advanceTimersByTimeAsync(200)
+  const state = tracker.getTrackerConsent()
+  const link = await tracker.telegramStartLink()
+  expect(state).toBe('pending')
+  expect(storageRead).not.toHaveBeenCalledWith(QUEUE_KEY)
+  storageRead.mockRestore()
+  expect(localStorage.getItem(QUEUE_KEY)).toBe(previous)
+  expect(document.cookie).toContain('om_vid_ck_test=returning-visitor')
+  expect(window.location.search).toBe('?sph_lit=link-token')
+  expect(link).toBeNull()
+  expect(sentRequests).toEqual([])
+
+  window._omq.push(
+    ['track', 'still-pending', undefined],
+    ['setTrackerConsent', 'granted'],
+    ['track', 'after-grant', undefined],
+  )
+  tracker.setTrackerConsent('granted')
+  await vi.advanceTimersByTimeAsync(200)
+
+  const actions = await sentActions()
+  const identifies = await sentBodies('/collect/identify')
+  expect(actions).toEqual([['earlier-page', 'after-grant']])
+  expect(identifies).toEqual([])
+  expect(window.location.search).toBe('')
+  expect(changes).toEqual(['pending', 'granted'])
+  unsubscribe()
+})
+
+function currentPageView() {
+  return {
+    path: location.pathname,
+    url: location.href,
+    title: document.title,
+    referrer: document.referrer,
+    locale: navigator.language,
+  }
+}
+
+test('a custom banner queues a returning visitor’s saved grant and current page view at startup', async () => {
+  landFromTrackedLink('?journey=returning')
+  window._omq = [
+    ['setTrackerConsent', 'granted'],
+    ['track', 'page.view', currentPageView()],
+  ]
+  fetchStub.mockResolvedValueOnce(Response.json({ requireTrackerConsent: true, forms: [] }))
+  const tracker = await loadTracker(false)
+  tracker.initTracking(CONFIG)
+  await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('granted'))
+  await vi.advanceTimersByTimeAsync(200)
+
+  const { events } = await sentBody('/collect/events')
+  expect(events).toEqual([
+    expect.objectContaining({
+      action: 'page.view',
+      properties: expect.objectContaining({ url: expect.stringContaining('?journey=returning') }),
+    }),
+  ])
+})
+
+test('a custom banner reports the current page after a first-time grant without replaying earlier activity', async () => {
+  landFromTrackedLink('?journey=entry')
+  window._omq = [['setTrackerConsent', 'pending']]
+  fetchStub.mockResolvedValueOnce(Response.json({ requireTrackerConsent: true, forms: [] }))
+  const tracker = await loadTracker(false)
+  tracker.initTracking(CONFIG)
+  await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('pending'))
+
+  window._omq.push(['track', 'earlier.activity', undefined])
+  await vi.advanceTimersByTimeAsync(200)
+  expect(await sentActions()).toEqual([])
+
+  landFromTrackedLink('?journey=current')
+  window._omq.push(['setTrackerConsent', 'granted'], ['track', 'page.view', currentPageView()])
+  await vi.advanceTimersByTimeAsync(200)
+
+  const { events } = await sentBody('/collect/events')
+  expect(await sentActions()).toEqual([['page.view']])
+  expect(events[0]?.properties).toMatchObject({ url: expect.stringContaining('?journey=current') })
+})
+
+test('withdrawal cancels retries and a regrant uses a fresh Visitor without the prior Identity token', async () => {
+  document.cookie = 'om_vid_ck_test=prior-visitor; Path=/'
+  const tracker = await loadTracker()
+  tracker.initTracking(CONFIG)
+  await tracker.identify({ identityToken: 'old.identity.token' })
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  tracker.track('awaiting-retry')
+  await vi.advanceTimersByTimeAsync(200)
+
+  tracker.setTrackerConsent('denied')
+  tracker.reset()
+  tracker.track('after-withdrawal')
+  const push = await tracker.subscribeToPush()
+  const denied = tracker.getTrackerConsent()
+  expect(denied).toBe('denied')
+  expect(push).toBe('unavailable')
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+  expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
+
+  await vi.advanceTimersByTimeAsync(1000)
+  tracker.setTrackerConsent('granted')
+  tracker.track('after-regrant')
+  await vi.advanceTimersByTimeAsync(200)
+  answerStartLink(200, START_LINK)
+  await tracker.telegramStartLink()
+
+  const events = await sentEvents()
+  expect(events).toMatchObject([[{ action: 'awaiting-retry' }], [{ action: 'after-regrant' }]])
+  const link = await sentBody('/collect/telegram-start-links')
+  expect(link.visitorId).not.toBe('prior-visitor')
+  expect(link.identityToken).toBeNull()
+})
+
+test('the off default replays initial tracking calls in order after the Form host responds', async () => {
+  const tracker = await loadTracker(false)
+  const policy = Promise.withResolvers<Response>()
+  fetchStub.mockImplementationOnce(async () => policy.promise)
+  window._omq = [['track', 'queued-before-installation', undefined]]
+  tracker.initTracking(CONFIG)
+  tracker.track('queued-during-lookup')
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+  expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
+  expect(sentRequests.map(({ url }) => url)).toEqual([
+    'https://collect.example/forms/config?key=ck_test',
+  ])
+
+  policy.resolve(Response.json({ requireTrackerConsent: false, forms: [] }))
+  await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('granted'))
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(await sentActions()).toEqual([['queued-before-installation', 'queued-during-lookup']])
+})
+
+test('a Workspace policy refresh pauses tracking without overwriting a later site choice', async () => {
+  const tracker = await loadTracker()
+  const changes: TrackerConsent[] = []
+  tracker.initTracking(CONFIG)
+  const unsubscribe = tracker.onTrackerConsentChange((state) => {
+    changes.push(state)
+  })
+
+  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  tracker.track('workspace-requires-consent')
+  tracker.setTrackerConsent('granted')
+  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  tracker.track('site-granted')
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(changes).toEqual(['pending', 'granted'])
+  unsubscribe()
+  tracker.configureTrackerConsent(null)
+  tracker.track('configuration-expired')
+  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  await vi.advanceTimersByTimeAsync(200)
+
+  const actions = await sentActions()
+  expect(actions).toEqual([['site-granted']])
+  expect(changes).toEqual(['pending', 'granted'])
+})
+
+test('withdrawal clears a sibling tab and leaves another Workspace tracking on the same site', async () => {
+  const tracker = await loadTracker()
+  const sibling = await loadTracker()
+  const otherWorkspace = await loadTracker()
+  const otherConfig = { ...CONFIG, collectKey: 'ck_other' }
+  tracker.initTracking(CONFIG)
+  sibling.initTracking(CONFIG)
+  otherWorkspace.initTracking(otherConfig)
+  const trackerChanges: TrackerConsent[] = []
+  const siblingChanges: TrackerConsent[] = []
+  const otherChanges: TrackerConsent[] = []
+  const withdrawn = Promise.withResolvers<TrackerConsent>()
+  const unsubscribeTracker = tracker.onTrackerConsentChange((state) => {
+    trackerChanges.push(state)
+  })
+  const unsubscribeSibling = sibling.onTrackerConsentChange((state) => {
+    siblingChanges.push(state)
+    withdrawn.resolve(state)
+  })
+  const unsubscribeOther = otherWorkspace.onTrackerConsentChange((state) => {
+    otherChanges.push(state)
+  })
+
+  await tracker.identify({ subjectId: 'first-tab' })
+  await sibling.identify({ identityToken: 'old.identity.token' })
+  await otherWorkspace.identify({ subjectId: 'other-workspace' })
+  const [first, second, distinct] = await sentBodies('/collect/identify')
+  expect(first?.visitorId).toBe(second?.visitorId)
+  expect(distinct?.visitorId).not.toBe(second?.visitorId)
+
+  tracker.reset()
+  expect(tracker.getTrackerConsent()).toBe('granted')
+  expect(sibling.getTrackerConsent()).toBe('granted')
+
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  sibling.track('awaiting-retry')
+  await vi.advanceTimersByTimeAsync(200)
+  expect(await sentActions()).toEqual([['awaiting-retry']])
+  otherWorkspace.track('keep-this-event')
+
+  tracker.setTrackerConsent('denied')
+  expect(await withdrawn.promise).toBe('denied')
+  tracker.setTrackerConsent('denied')
+  sibling.track('after-withdrawal')
+  expect(await sibling.telegramStartLink()).toBeNull()
+  expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
+  expect(localStorage.getItem('om_q_ck_other')).toContain('keep-this-event')
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+  expect(document.cookie).toContain(`om_vid_ck_other=${distinct?.visitorId}`)
+
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(await sentActions()).toEqual([['awaiting-retry'], ['keep-this-event']])
+  expect(trackerChanges).toEqual(['denied'])
+  expect(siblingChanges).toEqual(['denied'])
+  expect(otherChanges).toEqual([])
+  expect(otherWorkspace.getTrackerConsent()).toBe('granted')
+
+  sibling.setTrackerConsent('granted')
+  sibling.track('after-regrant')
+  await vi.advanceTimersByTimeAsync(200)
+  answerStartLink(200, START_LINK)
+  await sibling.telegramStartLink()
+
+  const link = await sentBody('/collect/telegram-start-links')
+  expect(link.visitorId).not.toBe(second?.visitorId)
+  expect(link.identityToken).toBeNull()
+  expect(await sentActions()).toEqual([['awaiting-retry'], ['keep-this-event'], ['after-regrant']])
+  // contractcopy-ignore-next-line -- These are browser consent changes, independent of the consent recorded by the API.
+  expect(siblingChanges).toEqual(['denied', 'granted'])
+  expect(tracker.getTrackerConsent()).toBe('denied')
+  unsubscribeTracker()
+  unsubscribeSibling()
+  unsubscribeOther()
+})
+
+test('tracker startup loads the Form host policy before tracking and filters calls made before a grant', async () => {
+  const tracker = await loadTracker(false)
+  const policy = Promise.withResolvers<Response>()
+  fetchStub.mockImplementationOnce(async () => policy.promise)
+  window._omq = [
+    ['track', 'before-site-choice', undefined],
+    ['setTrackerConsent', 'granted'],
+    ['track', 'after-site-choice', undefined],
+  ]
+  tracker.initTracking({ ...CONFIG, formUrl: 'https://forms.example/' })
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(sentRequests.map(({ url }) => url)).toEqual([
+    'https://forms.example/forms/config?key=ck_test',
+  ])
+  expect(sentRequests[0]?.credentials).toBe('omit')
+  expect(sentRequests[0]?.referrerPolicy).toBe('no-referrer')
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+
+  policy.resolve(Response.json({ requireTrackerConsent: true, forms: [] }))
+  await vi.waitFor(() => expect(document.cookie).toContain('om_vid_ck_test='))
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(await sentActions()).toEqual([['after-site-choice']])
+  expect(tracker.getTrackerConsent()).toBe('granted')
+})
+
+test('a refusal during lookup wins over the off default and discards buffered activity', async () => {
+  const tracker = await loadTracker(false)
+  const policy = Promise.withResolvers<Response>()
+  fetchStub.mockImplementationOnce(async () => policy.promise)
+  tracker.initTracking(CONFIG)
+  tracker.track('before-refusal')
+  tracker.setTrackerConsent('denied')
+
+  const json = vi.fn<() => Promise<{ requireTrackerConsent: boolean; forms: [] }>>(async () =>
+    Promise.resolve({ requireTrackerConsent: false, forms: [] }),
+  )
+  policy.resolve(Object.assign(new Response(), { json }))
+  await vi.waitFor(() => expect(json).toHaveBeenCalled())
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(tracker.getTrackerConsent()).toBe('denied')
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+  expect(sentRequests.map(({ url }) => url)).toEqual([
+    'https://collect.example/forms/config?key=ck_test',
+  ])
+  tracker.setTrackerConsent('granted')
+  tracker.track('after-grant')
+  await vi.advanceTimersByTimeAsync(200)
+  expect(await sentActions()).toEqual([['after-grant']])
+})
+
+test('a timed-out policy fails closed and never replays startup calls', async () => {
+  const tracker = await loadTracker(false)
+  const policy = Promise.withResolvers<Response>()
+  fetchStub.mockImplementationOnce(async () => policy.promise)
+  tracker.initTracking(CONFIG)
+  tracker.track('before-timeout')
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(sentRequests[0]?.signal.aborted).toBe(true)
+
+  policy.resolve(Response.json({ requireTrackerConsent: false, forms: [] }))
+  await vi.advanceTimersByTimeAsync(200)
+  expect(tracker.getTrackerConsent()).toBe('pending')
+  expect(document.cookie).not.toContain('om_vid_ck_test=')
+  expect(sentRequests.map(({ url }) => url)).toEqual([
+    'https://collect.example/forms/config?key=ck_test',
+  ])
+
+  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  tracker.track('after-recovery')
+  await vi.advanceTimersByTimeAsync(200)
+  expect(await sentActions()).toEqual([['after-recovery']])
 })

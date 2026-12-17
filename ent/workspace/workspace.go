@@ -73,6 +73,8 @@ const (
 	FieldSendCap = "send_cap"
 	// FieldDomainJoinEnabled holds the string denoting the domain_join_enabled field in the database.
 	FieldDomainJoinEnabled = "domain_join_enabled"
+	// FieldRequireTrackerConsent holds the string denoting the require_tracker_consent field in the database.
+	FieldRequireTrackerConsent = "require_tracker_consent"
 	// FieldLinkIdentityEnabled holds the string denoting the link_identity_enabled field in the database.
 	FieldLinkIdentityEnabled = "link_identity_enabled"
 	// FieldLinkIdentityHosts holds the string denoting the link_identity_hosts field in the database.
@@ -197,6 +199,8 @@ const (
 	EdgeAutomationAuthors = "automation_authors"
 	// EdgeRuleAuthors holds the string denoting the rule_authors edge name in mutations.
 	EdgeRuleAuthors = "rule_authors"
+	// EdgeOnsiteFormAuthors holds the string denoting the onsite_form_authors edge name in mutations.
+	EdgeOnsiteFormAuthors = "onsite_form_authors"
 	// EdgeBroadcastRecipients holds the string denoting the broadcast_recipients edge name in mutations.
 	EdgeBroadcastRecipients = "broadcast_recipients"
 	// EdgeAutomationSkippedEntries holds the string denoting the automation_skipped_entries edge name in mutations.
@@ -227,6 +231,10 @@ const (
 	EdgeRules = "rules"
 	// EdgeRuleVersions holds the string denoting the rule_versions edge name in mutations.
 	EdgeRuleVersions = "rule_versions"
+	// EdgeOnsiteForms holds the string denoting the onsite_forms edge name in mutations.
+	EdgeOnsiteForms = "onsite_forms"
+	// EdgeOnsiteFormVersions holds the string denoting the onsite_form_versions edge name in mutations.
+	EdgeOnsiteFormVersions = "onsite_form_versions"
 	// EdgeRuleVersionTriggers holds the string denoting the rule_version_triggers edge name in mutations.
 	EdgeRuleVersionTriggers = "rule_version_triggers"
 	// EdgeRuleFirings holds the string denoting the rule_firings edge name in mutations.
@@ -632,6 +640,13 @@ const (
 	RuleAuthorsInverseTable = "rule_authors"
 	// RuleAuthorsColumn is the table column denoting the rule_authors relation/edge.
 	RuleAuthorsColumn = "workspace_id"
+	// OnsiteFormAuthorsTable is the table that holds the onsite_form_authors relation/edge.
+	OnsiteFormAuthorsTable = "onsite_form_authors"
+	// OnsiteFormAuthorsInverseTable is the table name for the OnsiteFormAuthor entity.
+	// It exists in this package in order to avoid circular dependency with the "onsiteformauthor" package.
+	OnsiteFormAuthorsInverseTable = "onsite_form_authors"
+	// OnsiteFormAuthorsColumn is the table column denoting the onsite_form_authors relation/edge.
+	OnsiteFormAuthorsColumn = "workspace_id"
 	// BroadcastRecipientsTable is the table that holds the broadcast_recipients relation/edge.
 	BroadcastRecipientsTable = "broadcast_recipients"
 	// BroadcastRecipientsInverseTable is the table name for the BroadcastRecipient entity.
@@ -737,6 +752,20 @@ const (
 	RuleVersionsInverseTable = "rule_versions"
 	// RuleVersionsColumn is the table column denoting the rule_versions relation/edge.
 	RuleVersionsColumn = "workspace_id"
+	// OnsiteFormsTable is the table that holds the onsite_forms relation/edge.
+	OnsiteFormsTable = "onsite_forms"
+	// OnsiteFormsInverseTable is the table name for the OnsiteForm entity.
+	// It exists in this package in order to avoid circular dependency with the "onsiteform" package.
+	OnsiteFormsInverseTable = "onsite_forms"
+	// OnsiteFormsColumn is the table column denoting the onsite_forms relation/edge.
+	OnsiteFormsColumn = "workspace_id"
+	// OnsiteFormVersionsTable is the table that holds the onsite_form_versions relation/edge.
+	OnsiteFormVersionsTable = "onsite_form_versions"
+	// OnsiteFormVersionsInverseTable is the table name for the OnsiteFormVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "onsiteformversion" package.
+	OnsiteFormVersionsInverseTable = "onsite_form_versions"
+	// OnsiteFormVersionsColumn is the table column denoting the onsite_form_versions relation/edge.
+	OnsiteFormVersionsColumn = "workspace_id"
 	// RuleVersionTriggersTable is the table that holds the rule_version_triggers relation/edge.
 	RuleVersionTriggersTable = "rule_version_triggers"
 	// RuleVersionTriggersInverseTable is the table name for the RuleVersionTrigger entity.
@@ -932,6 +961,7 @@ var Columns = []string{
 	FieldAttributionWindowDays,
 	FieldSendCap,
 	FieldDomainJoinEnabled,
+	FieldRequireTrackerConsent,
 	FieldLinkIdentityEnabled,
 	FieldLinkIdentityHosts,
 	FieldSecondFactorRequiredAt,
@@ -1006,6 +1036,8 @@ var (
 	SendCapValidator func(int) error
 	// DefaultDomainJoinEnabled holds the default value on creation for the "domain_join_enabled" field.
 	DefaultDomainJoinEnabled bool
+	// DefaultRequireTrackerConsent holds the default value on creation for the "require_tracker_consent" field.
+	DefaultRequireTrackerConsent bool
 	// DefaultLinkIdentityEnabled holds the default value on creation for the "link_identity_enabled" field.
 	DefaultLinkIdentityEnabled bool
 	// DefaultLinkIdentityHosts holds the default value on creation for the "link_identity_hosts" field.
@@ -1207,6 +1239,11 @@ func BySendCap(opts ...sql.OrderTermOption) OrderOption {
 // ByDomainJoinEnabled orders the results by the domain_join_enabled field.
 func ByDomainJoinEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDomainJoinEnabled, opts...).ToFunc()
+}
+
+// ByRequireTrackerConsent orders the results by the require_tracker_consent field.
+func ByRequireTrackerConsent(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequireTrackerConsent, opts...).ToFunc()
 }
 
 // ByLinkIdentityEnabled orders the results by the link_identity_enabled field.
@@ -1973,6 +2010,20 @@ func ByRuleAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByOnsiteFormAuthorsCount orders the results by onsite_form_authors count.
+func ByOnsiteFormAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOnsiteFormAuthorsStep(), opts...)
+	}
+}
+
+// ByOnsiteFormAuthors orders the results by onsite_form_authors terms.
+func ByOnsiteFormAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastRecipientsCount orders the results by broadcast_recipients count.
 func ByBroadcastRecipientsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2180,6 +2231,34 @@ func ByRuleVersionsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByRuleVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newRuleVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOnsiteFormsCount orders the results by onsite_forms count.
+func ByOnsiteFormsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOnsiteFormsStep(), opts...)
+	}
+}
+
+// ByOnsiteForms orders the results by onsite_forms terms.
+func ByOnsiteForms(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOnsiteFormVersionsCount orders the results by onsite_form_versions count.
+func ByOnsiteFormVersionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOnsiteFormVersionsStep(), opts...)
+	}
+}
+
+// ByOnsiteFormVersions orders the results by onsite_form_versions terms.
+func ByOnsiteFormVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2847,6 +2926,13 @@ func newRuleAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RuleAuthorsTable, RuleAuthorsColumn),
 	)
 }
+func newOnsiteFormAuthorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OnsiteFormAuthorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormAuthorsTable, OnsiteFormAuthorsColumn),
+	)
+}
 func newBroadcastRecipientsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2950,6 +3036,20 @@ func newRuleVersionsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RuleVersionsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RuleVersionsTable, RuleVersionsColumn),
+	)
+}
+func newOnsiteFormsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OnsiteFormsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormsTable, OnsiteFormsColumn),
+	)
+}
+func newOnsiteFormVersionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OnsiteFormVersionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormVersionsTable, OnsiteFormVersionsColumn),
 	)
 }
 func newRuleVersionTriggersStep() *sqlgraph.Step {
@@ -3321,6 +3421,10 @@ const (
 	ReadsOf_HasRuleAuthorsWith                    = "RuleAuthor"
 	ReadsOf_ByRuleAuthorsCount                    = "RuleAuthor"
 	ReadsOf_ByRuleAuthors                         = "RuleAuthor"
+	ReadsOf_HasOnsiteFormAuthors                  = "OnsiteFormAuthor"
+	ReadsOf_HasOnsiteFormAuthorsWith              = "OnsiteFormAuthor"
+	ReadsOf_ByOnsiteFormAuthorsCount              = "OnsiteFormAuthor"
+	ReadsOf_ByOnsiteFormAuthors                   = "OnsiteFormAuthor"
 	ReadsOf_HasBroadcastRecipients                = "BroadcastRecipient"
 	ReadsOf_HasBroadcastRecipientsWith            = "BroadcastRecipient"
 	ReadsOf_ByBroadcastRecipientsCount            = "BroadcastRecipient"
@@ -3381,6 +3485,14 @@ const (
 	ReadsOf_HasRuleVersionsWith                   = "RuleVersion"
 	ReadsOf_ByRuleVersionsCount                   = "RuleVersion"
 	ReadsOf_ByRuleVersions                        = "RuleVersion"
+	ReadsOf_HasOnsiteForms                        = "OnsiteForm"
+	ReadsOf_HasOnsiteFormsWith                    = "OnsiteForm"
+	ReadsOf_ByOnsiteFormsCount                    = "OnsiteForm"
+	ReadsOf_ByOnsiteForms                         = "OnsiteForm"
+	ReadsOf_HasOnsiteFormVersions                 = "OnsiteFormVersion"
+	ReadsOf_HasOnsiteFormVersionsWith             = "OnsiteFormVersion"
+	ReadsOf_ByOnsiteFormVersionsCount             = "OnsiteFormVersion"
+	ReadsOf_ByOnsiteFormVersions                  = "OnsiteFormVersion"
 	ReadsOf_HasRuleVersionTriggers                = "RuleVersionTrigger"
 	ReadsOf_HasRuleVersionTriggersWith            = "RuleVersionTrigger"
 	ReadsOf_ByRuleVersionTriggersCount            = "RuleVersionTrigger"

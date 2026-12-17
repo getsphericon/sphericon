@@ -8,6 +8,7 @@ import (
 // Register adds the orchestration context's event types to r, each name with the constructor of
 // its concrete type (internal/app's EventRegistry calls it, ADR 0263).
 func Register(r *events.Registry) {
+	r.Register(systemevent.OnsiteFormSubmitted, func() events.DomainEvent { return &OnsiteFormSubmitted{} })
 	r.Register(NameAutomationCreated, func() events.DomainEvent { return &AutomationCreated{} })
 	r.Register(NameAutomationPublished, func() events.DomainEvent { return &AutomationPublished{} })
 	r.Register(NameBroadcastCreated, func() events.DomainEvent { return &BroadcastCreated{} })

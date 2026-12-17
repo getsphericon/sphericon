@@ -1469,7 +1469,7 @@ var (
 		{Name: "birthday", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
 		{Name: "city", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form"}},
 		{Name: "custom_fields", Type: field.TypeJSON, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -3218,6 +3218,172 @@ var (
 				Name:    "oauthrefreshtoken_api_token_id",
 				Unique:  false,
 				Columns: []*schema.Column{OauthRefreshTokensColumns[6]},
+			},
+		},
+	}
+	// OnsiteFormsColumns holds the columns for the "onsite_forms" table.
+	OnsiteFormsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "activity_state", Type: field.TypeEnum, Enums: []string{"active", "inactive"}},
+		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "format", Type: field.TypeEnum, Enums: []string{"popup", "slide-in", "bar", "embedded"}},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OnsiteFormsTable holds the schema information for the "onsite_forms" table.
+	OnsiteFormsTable = &schema.Table{
+		Name:       "onsite_forms",
+		Columns:    OnsiteFormsColumns,
+		PrimaryKey: []*schema.Column{OnsiteFormsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "onsite_forms_workspaces_onsite_forms",
+				Columns:    []*schema.Column{OnsiteFormsColumns[9]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// OnsiteFormAuthorsColumns holds the columns for the "onsite_form_authors" table.
+	OnsiteFormAuthorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"user", "api_token", "agent_connection"}},
+		{Name: "user_name", Type: field.TypeString, Nullable: true},
+		{Name: "token_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_name", Type: field.TypeString, Nullable: true},
+		{Name: "client_host", Type: field.TypeString, Nullable: true},
+		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
+		{Name: "onsite_form_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "token_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OnsiteFormAuthorsTable holds the schema information for the "onsite_form_authors" table.
+	OnsiteFormAuthorsTable = &schema.Table{
+		Name:       "onsite_form_authors",
+		Columns:    OnsiteFormAuthorsColumns,
+		PrimaryKey: []*schema.Column{OnsiteFormAuthorsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "onsite_form_authors_onsite_forms_onsite_form",
+				Columns:    []*schema.Column{OnsiteFormAuthorsColumns[9]},
+				RefColumns: []*schema.Column{OnsiteFormsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "onsite_form_authors_users_user",
+				Columns:    []*schema.Column{OnsiteFormAuthorsColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "onsite_form_authors_api_tokens_token",
+				Columns:    []*schema.Column{OnsiteFormAuthorsColumns[11]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "onsite_form_authors_workspaces_onsite_form_authors",
+				Columns:    []*schema.Column{OnsiteFormAuthorsColumns[12]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "onsite_form_authors_unapproved",
+				Unique:  true,
+				Columns: []*schema.Column{OnsiteFormAuthorsColumns[12], OnsiteFormAuthorsColumns[9], OnsiteFormAuthorsColumns[3], OnsiteFormAuthorsColumns[10], OnsiteFormAuthorsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
+				},
+			},
+			{
+				Name:    "onsiteformauthor_workspace_id_onsite_form_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormAuthorsColumns[12], OnsiteFormAuthorsColumns[9]},
+			},
+			{
+				Name:    "onsiteformauthor_workspace_id_kind_onsite_form_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormAuthorsColumns[12], OnsiteFormAuthorsColumns[3], OnsiteFormAuthorsColumns[9]},
+			},
+			{
+				Name:    "onsiteformauthor_workspace_id_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormAuthorsColumns[12], OnsiteFormAuthorsColumns[11]},
+			},
+			{
+				Name:    "onsiteformauthor_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormAuthorsColumns[10]},
+			},
+		},
+	}
+	// OnsiteFormVersionsColumns holds the columns for the "onsite_form_versions" table.
+	OnsiteFormVersionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "version", Type: field.TypeInt},
+		{Name: "publication_state", Type: field.TypeEnum, Enums: []string{"draft", "live", "superseded"}},
+		{Name: "content", Type: field.TypeJSON},
+		{Name: "display_rules", Type: field.TypeJSON},
+		{Name: "published_at", Type: field.TypeTime, Nullable: true},
+		{Name: "completion_deadline", Type: field.TypeTime, Nullable: true},
+		{Name: "audience", Type: field.TypeEnum, Enums: []string{"everyone", "anonymous", "known", "inSegment", "notInSegment"}},
+		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "audience_condition", Type: field.TypeJSON, Nullable: true},
+		{Name: "onsite_form_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OnsiteFormVersionsTable holds the schema information for the "onsite_form_versions" table.
+	OnsiteFormVersionsTable = &schema.Table{
+		Name:       "onsite_form_versions",
+		Columns:    OnsiteFormVersionsColumns,
+		PrimaryKey: []*schema.Column{OnsiteFormVersionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "onsite_form_versions_onsite_forms_versions",
+				Columns:    []*schema.Column{OnsiteFormVersionsColumns[12]},
+				RefColumns: []*schema.Column{OnsiteFormsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "onsite_form_versions_workspaces_onsite_form_versions",
+				Columns:    []*schema.Column{OnsiteFormVersionsColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "onsite_form_versions_workspace_id_onsite_form_id_version",
+				Unique:  true,
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12], OnsiteFormVersionsColumns[3]},
+			},
+			{
+				Name:    "onsite_form_versions_one_live",
+				Unique:  true,
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'live'",
+				},
+			},
+			{
+				Name:    "onsite_form_versions_one_draft",
+				Unique:  true,
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'draft'",
+				},
 			},
 		},
 	}
@@ -5596,6 +5762,7 @@ var (
 		{Name: "attribution_window_days", Type: field.TypeInt},
 		{Name: "send_cap", Type: field.TypeInt, Nullable: true},
 		{Name: "domain_join_enabled", Type: field.TypeBool, Default: false},
+		{Name: "require_tracker_consent", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_enabled", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_hosts", Type: field.TypeJSON, Default: "[]"},
 		{Name: "second_factor_required_at", Type: field.TypeTime, Nullable: true},
@@ -5617,7 +5784,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[40]},
+				Columns:    []*schema.Column{WorkspacesColumns[41]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -5626,7 +5793,7 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[40]},
+				Columns: []*schema.Column{WorkspacesColumns[41]},
 			},
 		},
 	}
@@ -5727,6 +5894,9 @@ var (
 		OauthClientsTable,
 		OauthCodesTable,
 		OauthRefreshTokensTable,
+		OnsiteFormsTable,
+		OnsiteFormAuthorsTable,
+		OnsiteFormVersionsTable,
 		OrdersTable,
 		OrderFactsTable,
 		OrderFactIdentitiesTable,
@@ -6093,6 +6263,22 @@ func init() {
 	OauthRefreshTokensTable.ForeignKeys[0].RefTable = APITokensTable
 	OauthRefreshTokensTable.Annotation = &entsql.Annotation{
 		Table: "oauth_refresh_tokens",
+	}
+	OnsiteFormsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	OnsiteFormsTable.Annotation = &entsql.Annotation{
+		Table: "onsite_forms",
+	}
+	OnsiteFormAuthorsTable.ForeignKeys[0].RefTable = OnsiteFormsTable
+	OnsiteFormAuthorsTable.ForeignKeys[1].RefTable = UsersTable
+	OnsiteFormAuthorsTable.ForeignKeys[2].RefTable = APITokensTable
+	OnsiteFormAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	OnsiteFormAuthorsTable.Annotation = &entsql.Annotation{
+		Table: "onsite_form_authors",
+	}
+	OnsiteFormVersionsTable.ForeignKeys[0].RefTable = OnsiteFormsTable
+	OnsiteFormVersionsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	OnsiteFormVersionsTable.Annotation = &entsql.Annotation{
+		Table: "onsite_form_versions",
 	}
 	OrdersTable.ForeignKeys[0].RefTable = ContactsTable
 	OrdersTable.ForeignKeys[1].RefTable = BroadcastsTable

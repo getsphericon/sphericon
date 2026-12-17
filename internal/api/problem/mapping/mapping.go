@@ -5,6 +5,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
@@ -28,6 +29,7 @@ func SiteEntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.Entity
 // goverter:extend SiteEntityID
 // goverter:extend externalTimestamp
 // goverter:extend collectTimestamp
+// goverter:extend formsTimestamp
 // goverter:extend staffTimestamp
 // goverter:extend staffeeTimestamp
 // goverter:extend serviceTimestamp
@@ -43,6 +45,7 @@ type Converter interface {
 
 	External(source *siteapi.ProblemDetails) externalapi.ProblemDetails
 	Collect(source *siteapi.ProblemDetails) collectapi.ProblemDetails
+	Forms(source *siteapi.ProblemDetails) formsapi.ProblemDetails
 	Staff(source *siteapi.ProblemDetails) staffapi.ProblemDetails
 	Staffee(source *siteapi.ProblemDetails) staffeeapi.ProblemDetails
 	Service(source *siteapi.ProblemDetails) serviceapi.ProblemDetails
@@ -51,6 +54,8 @@ type Converter interface {
 	ExternalCode(source siteapi.ProblemCode) externalapi.ProblemCode
 	// goverter:enum:transform value
 	CollectCode(source siteapi.ProblemCode) collectapi.ProblemCode
+	// goverter:enum:transform value
+	FormsCode(source siteapi.ProblemCode) formsapi.ProblemCode
 	// goverter:enum:transform value
 	StaffCode(source siteapi.ProblemCode) staffapi.ProblemCode
 	// goverter:enum:transform value
@@ -62,6 +67,8 @@ type Converter interface {
 	ExternalUsedByKind(source siteapi.UsedByKind) externalapi.UsedByKind
 	// goverter:enum:transform value
 	CollectUsedByKind(source siteapi.UsedByKind) collectapi.UsedByKind
+	// goverter:enum:transform value
+	FormsUsedByKind(source siteapi.UsedByKind) formsapi.UsedByKind
 	// goverter:enum:transform value
 	StaffUsedByKind(source siteapi.UsedByKind) staffapi.UsedByKind
 	// goverter:enum:transform value
@@ -88,3 +95,5 @@ func staffeeTimestamp(source siteapi.Timestamp) staffeeapi.Timestamp {
 func serviceTimestamp(source siteapi.Timestamp) serviceapi.Timestamp {
 	return serviceapi.Timestamp(source)
 }
+
+func formsTimestamp(source siteapi.Timestamp) formsapi.Timestamp { return formsapi.Timestamp(source) }

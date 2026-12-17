@@ -1,10 +1,21 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 
-const { initTracking } = vi.hoisted(() => ({
-  initTracking: vi.fn<(config?: { collectKey: string; baseUrl: string }) => void>(),
-}))
+const { initTracking, getTrackerConsent, onTrackerConsentChange, setTrackerConsent } = vi.hoisted(
+  () => ({
+    initTracking:
+      vi.fn<(config?: { collectKey: string; baseUrl: string }, scriptOrigin?: string) => void>(),
+    getTrackerConsent: vi.fn<typeof import('./index.ts').getTrackerConsent>(),
+    onTrackerConsentChange: vi.fn<typeof import('./index.ts').onTrackerConsentChange>(),
+    setTrackerConsent: vi.fn<typeof import('./index.ts').setTrackerConsent>(),
+  }),
+)
 
-vi.mock('./index.ts', () => ({ initTracking }))
+vi.mock('./index.ts', () => ({
+  initTracking,
+  getTrackerConsent,
+  onTrackerConsentChange,
+  setTrackerConsent,
+}))
 
 // iife.ts runs on import, so a unique query string re-executes it for every test.
 let loads = 0
@@ -20,12 +31,16 @@ beforeEach(() => {
 
 test('reads the collect key and url from the script tag data attributes', async () => {
   const script = document.createElement('script')
+  script.src = 'https://forms.example/t.js'
   script.dataset.collectKey = 'ck_1'
   script.dataset.collectUrl = 'https://host'
 
   await runIife(script)
 
-  expect(initTracking).toHaveBeenCalledWith({ collectKey: 'ck_1', baseUrl: 'https://host' })
+  expect(initTracking).toHaveBeenCalledWith(
+    { collectKey: 'ck_1', baseUrl: 'https://host' },
+    'https://forms.example',
+  )
 })
 
 test('defaults the base url to empty when only the key is given', async () => {
@@ -34,7 +49,7 @@ test('defaults the base url to empty when only the key is given', async () => {
 
   await runIife(script)
 
-  expect(initTracking).toHaveBeenCalledWith({ collectKey: 'ck_1', baseUrl: '' })
+  expect(initTracking).toHaveBeenCalledWith({ collectKey: 'ck_1', baseUrl: '' }, undefined)
 })
 
 test('leaves config to the _omq queue when the script has no key', async () => {
@@ -42,5 +57,16 @@ test('leaves config to the _omq queue when the script has no key', async () => {
   await runIife(null)
 
   const calls = initTracking.mock.calls
-  expect(calls).toEqual([[undefined], [undefined]])
+  expect(calls).toEqual([
+    [undefined, undefined],
+    [undefined, undefined],
+  ])
+})
+
+test('exposes consent state and changes to sites using the script tag', async () => {
+  await runIife(null)
+
+  expect(window.sphericon?.setTrackerConsent).toBe(setTrackerConsent)
+  expect(window.sphericon?.getTrackerConsent).toBe(getTrackerConsent)
+  expect(window.sphericon?.onTrackerConsentChange).toBe(onTrackerConsentChange)
 })

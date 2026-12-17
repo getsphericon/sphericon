@@ -2727,6 +2727,14 @@ const (
 	AuditActionJoinDomainCreate              AuditAction = "join_domain.create"
 	AuditActionJoinDomainUpdate              AuditAction = "join_domain.update"
 	AuditActionJoinDomainDelete              AuditAction = "join_domain.delete"
+	AuditActionOnsiteFormCreate              AuditAction = "onsite_form.create"
+	AuditActionOnsiteFormUpdate              AuditAction = "onsite_form.update"
+	AuditActionOnsiteFormDelete              AuditAction = "onsite_form.delete"
+	AuditActionOnsiteFormArchive             AuditAction = "onsite_form.archive"
+	AuditActionOnsiteFormUnarchive           AuditAction = "onsite_form.unarchive"
+	AuditActionOnsiteFormPublish             AuditAction = "onsite_form.publish"
+	AuditActionOnsiteFormRevert              AuditAction = "onsite_form.revert"
+	AuditActionOnsiteFormDeactivate          AuditAction = "onsite_form.deactivate"
 	AuditActionRuleCreate                    AuditAction = "rule.create"
 	AuditActionRuleUpdate                    AuditAction = "rule.update"
 	AuditActionRuleDelete                    AuditAction = "rule.delete"
@@ -2845,6 +2853,14 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionJoinDomainCreate,
 		AuditActionJoinDomainUpdate,
 		AuditActionJoinDomainDelete,
+		AuditActionOnsiteFormCreate,
+		AuditActionOnsiteFormUpdate,
+		AuditActionOnsiteFormDelete,
+		AuditActionOnsiteFormArchive,
+		AuditActionOnsiteFormUnarchive,
+		AuditActionOnsiteFormPublish,
+		AuditActionOnsiteFormRevert,
+		AuditActionOnsiteFormDeactivate,
 		AuditActionRuleCreate,
 		AuditActionRuleUpdate,
 		AuditActionRuleDelete,
@@ -3046,6 +3062,22 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionJoinDomainUpdate:
 		return []byte(s), nil
 	case AuditActionJoinDomainDelete:
+		return []byte(s), nil
+	case AuditActionOnsiteFormCreate:
+		return []byte(s), nil
+	case AuditActionOnsiteFormUpdate:
+		return []byte(s), nil
+	case AuditActionOnsiteFormDelete:
+		return []byte(s), nil
+	case AuditActionOnsiteFormArchive:
+		return []byte(s), nil
+	case AuditActionOnsiteFormUnarchive:
+		return []byte(s), nil
+	case AuditActionOnsiteFormPublish:
+		return []byte(s), nil
+	case AuditActionOnsiteFormRevert:
+		return []byte(s), nil
+	case AuditActionOnsiteFormDeactivate:
 		return []byte(s), nil
 	case AuditActionRuleCreate:
 		return []byte(s), nil
@@ -3363,6 +3395,30 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionJoinDomainDelete:
 		*s = AuditActionJoinDomainDelete
+		return nil
+	case AuditActionOnsiteFormCreate:
+		*s = AuditActionOnsiteFormCreate
+		return nil
+	case AuditActionOnsiteFormUpdate:
+		*s = AuditActionOnsiteFormUpdate
+		return nil
+	case AuditActionOnsiteFormDelete:
+		*s = AuditActionOnsiteFormDelete
+		return nil
+	case AuditActionOnsiteFormArchive:
+		*s = AuditActionOnsiteFormArchive
+		return nil
+	case AuditActionOnsiteFormUnarchive:
+		*s = AuditActionOnsiteFormUnarchive
+		return nil
+	case AuditActionOnsiteFormPublish:
+		*s = AuditActionOnsiteFormPublish
+		return nil
+	case AuditActionOnsiteFormRevert:
+		*s = AuditActionOnsiteFormRevert
+		return nil
+	case AuditActionOnsiteFormDeactivate:
+		*s = AuditActionOnsiteFormDeactivate
 		return nil
 	case AuditActionRuleCreate:
 		*s = AuditActionRuleCreate
@@ -18514,6 +18570,7 @@ const (
 	ContactExportSourceImport      ContactExportSource = "import"
 	ContactExportSourceInstance    ContactExportSource = "instance"
 	ContactExportSourceEventSource ContactExportSource = "event_source"
+	ContactExportSourceOnsiteForm  ContactExportSource = "onsite_form"
 )
 
 // AllValues returns all ContactExportSource values.
@@ -18525,6 +18582,7 @@ func (ContactExportSource) AllValues() []ContactExportSource {
 		ContactExportSourceImport,
 		ContactExportSourceInstance,
 		ContactExportSourceEventSource,
+		ContactExportSourceOnsiteForm,
 	}
 }
 
@@ -18542,6 +18600,8 @@ func (s ContactExportSource) MarshalText() ([]byte, error) {
 	case ContactExportSourceInstance:
 		return []byte(s), nil
 	case ContactExportSourceEventSource:
+		return []byte(s), nil
+	case ContactExportSourceOnsiteForm:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -18568,6 +18628,9 @@ func (s *ContactExportSource) UnmarshalText(data []byte) error {
 		return nil
 	case ContactExportSourceEventSource:
 		*s = ContactExportSourceEventSource
+		return nil
+	case ContactExportSourceOnsiteForm:
+		*s = ContactExportSourceOnsiteForm
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

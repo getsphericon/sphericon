@@ -407,6 +407,14 @@ export const AuditAction = {
   JOIN_DOMAIN_CREATE: 'join_domain.create',
   JOIN_DOMAIN_UPDATE: 'join_domain.update',
   JOIN_DOMAIN_DELETE: 'join_domain.delete',
+  ONSITE_FORM_CREATE: 'onsite_form.create',
+  ONSITE_FORM_UPDATE: 'onsite_form.update',
+  ONSITE_FORM_DELETE: 'onsite_form.delete',
+  ONSITE_FORM_ARCHIVE: 'onsite_form.archive',
+  ONSITE_FORM_UNARCHIVE: 'onsite_form.unarchive',
+  ONSITE_FORM_PUBLISH: 'onsite_form.publish',
+  ONSITE_FORM_REVERT: 'onsite_form.revert',
+  ONSITE_FORM_DEACTIVATE: 'onsite_form.deactivate',
   RULE_CREATE: 'rule.create',
   RULE_UPDATE: 'rule.update',
   RULE_DELETE: 'rule.delete',
@@ -3546,7 +3554,8 @@ export const ContactExportSource = {
   TRACKER: 'tracker',
   IMPORT: 'import',
   INSTANCE: 'instance',
-  EVENT_SOURCE: 'event_source'
+  EVENT_SOURCE: 'event_source',
+  ONSITE_FORM: 'onsite_form'
 } as const;
 
 /**
@@ -6487,6 +6496,68 @@ export type FilterPropertyLeafInput = {
 export type FontFamily = string;
 
 /**
+ * Public display rules. Conditions from Segments and Visitor attributes stay private.
+ */
+export type FormDisplayRules = {
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormUrlRule;
+  urlExclude?: SiteOnsiteFormUrlRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: FormEntryCampaign;
+  entryReferrer?: SiteOnsiteFormUrlRule;
+  /**
+   * Wait for an explicit site request to show the form.
+   */
+  manual?: boolean;
+  /**
+   * Open a popup directly on touch devices. The default shows its teaser first.
+   */
+  showPopupDirectly?: boolean;
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  minPages?: number;
+  event?: string;
+  /**
+   * The data-sphericon-placement name reserved by the site for an embedded form.
+   */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+   */
+  closeFrequencyDays?: number;
+};
+
+/**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export type FormEntryCampaign = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+};
+
+export type FormScheduleInput = {
+  startsAt: string;
+  endsAt: string;
+};
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export const FormVisitKind = { NEW: 'new', RETURNING: 'returning' } as const;
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export type FormVisitKind = typeof FormVisitKind[keyof typeof FormVisitKind];
+
+/**
  * One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
  * Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
  * that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -8329,6 +8400,7 @@ export const Permission = {
   BRAND_KIT_MANAGE: 'brand_kit:manage',
   JOIN_DOMAINS_MANAGE: 'join_domains:manage',
   TRACKING_DOMAINS_MANAGE: 'tracking_domains:manage',
+  ONSITE_FORMS_PUBLISH: 'onsite_forms:publish',
   HOLDS_RESOLVE: 'holds:resolve',
   ACCOUNT_LINK_OPEN: 'account_link:open',
   WORKSPACE_DELETE: 'workspace:delete',
@@ -15035,6 +15107,201 @@ export type SiteOAuthDecisionResult = {
 };
 
 /**
+ * Who can see the On-site form.
+ */
+export const SiteOnsiteFormAudience = {
+  EVERYONE: 'everyone',
+  ANONYMOUS: 'anonymous',
+  KNOWN: 'known',
+  IN_SEGMENT: 'inSegment',
+  NOT_IN_SEGMENT: 'notInSegment'
+} as const;
+
+/**
+ * Who can see the On-site form.
+ */
+export type SiteOnsiteFormAudience = typeof SiteOnsiteFormAudience[keyof typeof SiteOnsiteFormAudience];
+
+/**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export const SiteOnsiteFormCloseFrequency = {
+  NEVER: 'never',
+  AFTER_DAYS: 'afterDays',
+  NEXT_VISIT: 'nextVisit'
+} as const;
+
+/**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export type SiteOnsiteFormCloseFrequency = typeof SiteOnsiteFormCloseFrequency[keyof typeof SiteOnsiteFormCloseFrequency];
+
+/**
+ * Create an inactive On-site form. Omitting format creates a popup.
+ */
+export type SiteOnsiteFormCreateInput = {
+  name: Name;
+  definition: SiteOnsiteFormDefinition;
+  format?: SiteOnsiteFormFormat;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * The material and local rules a draft will use when published.
+ */
+export type SiteOnsiteFormDefinition = {
+  title: string;
+  description: string;
+  audience: SiteOnsiteFormAudience;
+  /**
+   * The Segment selected for a membership or exclusion audience.
+   */
+  segmentId?: EntityId;
+  /**
+   * Include a required email field.
+   */
+  email?: boolean;
+  /**
+   * Include a first-name field mapped to the Contact's first name.
+   */
+  firstName?: boolean;
+  /**
+   * Optional text displayed next to the visitor's unchecked permission checkbox.
+   */
+  permissionStatement?: string;
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormUrlRule;
+  urlExclude?: SiteOnsiteFormUrlRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: FormEntryCampaign;
+  entryReferrer?: SiteOnsiteFormUrlRule;
+  /**
+   * Wait for an explicit site request to show the form.
+   */
+  manual?: boolean;
+  /**
+   * Open a popup directly on touch devices. The default shows its teaser first.
+   */
+  showPopupDirectly?: boolean;
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  minPages?: number;
+  event?: string;
+  /**
+   * The data-sphericon-placement name reserved by the site for an embedded form.
+   */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+   */
+  closeFrequencyDays?: number;
+  /**
+   * Start and end of display. ISO dates or times without an offset use the Workspace zone.
+   */
+  schedule?: FormScheduleInput;
+};
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as const;
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export const SiteOnsiteFormFormat = {
+  POPUP: 'popup',
+  SLIDE_IN: 'slide-in',
+  BAR: 'bar',
+  EMBEDDED: 'embedded'
+} as const;
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export type SiteOnsiteFormFormat = typeof SiteOnsiteFormFormat[keyof typeof SiteOnsiteFormFormat];
+
+/**
+ * A write replaces the draft of an On-site form.
+ */
+export type SiteOnsiteFormInput = {
+  name: Name;
+  definition: SiteOnsiteFormDefinition;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `format` as read: taken and ignored
+   */
+  format?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export const SiteOnsiteFormPriority = {
+  HIGH: 'high',
+  NORMAL: 'normal',
+  LOW: 'low'
+} as const;
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
+
+/**
+ * An On-site form and the revision a Publish approves.
+ */
+export type SiteOnsiteFormResource = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+};
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export const SiteOnsiteFormUrlMatch = {
+  EQUALS: 'equals',
+  CONTAINS: 'contains',
+  STARTS_WITH: 'startsWith',
+  WILDCARD: 'wildcard'
+} as const;
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export type SiteOnsiteFormUrlMatch = typeof SiteOnsiteFormUrlMatch[keyof typeof SiteOnsiteFormUrlMatch];
+
+export type SiteOnsiteFormUrlRule = {
+  operator: SiteOnsiteFormUrlMatch;
+  value: string;
+};
+
+/**
  * An optional consent in effect, with the User's current answer to it (ADR 0062)
  */
 export type SiteOptionalConsent = {
@@ -15925,6 +16192,10 @@ export type SiteRequireSecondFactorInput = {
    */
   engagementTrackingDefault?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `linkIdentityEnabled` as read: taken and ignored
    */
   linkIdentityEnabled?: unknown;
@@ -15960,6 +16231,10 @@ export type SiteRequireSecondFactorInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -17252,6 +17527,10 @@ export type SiteSetConfirmedOptInInput = {
    */
   engagementTrackingDefault?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `linkIdentityEnabled` as read: taken and ignored
    */
   linkIdentityEnabled?: unknown;
@@ -17287,6 +17566,10 @@ export type SiteSetConfirmedOptInInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -17406,6 +17689,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   requireConfirmedOptIn?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `linkIdentityEnabled` as read: taken and ignored
    */
   linkIdentityEnabled?: unknown;
@@ -17441,6 +17728,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -17555,6 +17846,10 @@ export type SiteSetLinkIdentityInput = {
    */
   engagementTrackingDefault?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `role` as read: taken and ignored
    */
   role?: unknown;
@@ -17582,6 +17877,153 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * Set whether the browser tracker requires consent (ADR 0296).
+ */
+export type SiteSetTrackerConsentInput = {
+  requireTrackerConsent: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -19800,6 +20242,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   engagementTrackingDefault?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `linkIdentityEnabled` as read: taken and ignored
    */
   linkIdentityEnabled?: unknown;
@@ -19835,6 +20281,10 @@ export type SiteUpdateWorkspaceInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -20129,6 +20579,10 @@ export type SiteWorkspaceResource = {
    */
   engagementTrackingDefault: EngagementTrackingDecision;
   /**
+   * Require an explicit site grant before browser tracking (ADR 0296).
+   */
+  requireTrackerConsent: boolean;
+  /**
    * Whether the click of a tracked link adds a Link identity token to a destination on one of
    * `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the
    * recipient's contact. Off until an Owner or Admin turns it on.
@@ -20172,10 +20626,15 @@ export type SiteWorkspaceResource = {
    */
   mcpUrl: string;
   /**
-   * The public origin the tracker snippet loads `/t.js` from and posts `/collect` to:
-   * SPHERICON_TRACKER_URL when the tracker has its own host, otherwise the app origin.
+   * The default public origin for `/collect` when the Workspace has no serving Tracking domain:
+   * SPHERICON_TRACKER_URL when set, otherwise the app origin.
    */
   trackerUrl: string;
+  /**
+   * The public Form origin from which customer sites load the browser SDK at `/t.js`:
+   * SPHERICON_FORM_URL when set, otherwise the app origin.
+   */
+  formUrl: string;
   /**
    * The edge host a Tracking domain's CNAME points at (ADR 0071); absent when the Instance offers
    * no Tracking domains (SPHERICON_TRACKING_CNAME_TARGET unset).
@@ -20298,6 +20757,10 @@ export type SiteWorkspaceTimezoneInput = {
    */
   engagementTrackingDefault?: unknown;
   /**
+   * The resource's `requireTrackerConsent` as read: taken and ignored
+   */
+  requireTrackerConsent?: unknown;
+  /**
    * The resource's `linkIdentityEnabled` as read: taken and ignored
    */
   linkIdentityEnabled?: unknown;
@@ -20333,6 +20796,10 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `trackerUrl` as read: taken and ignored
    */
   trackerUrl?: unknown;
+  /**
+   * The resource's `formUrl` as read: taken and ignored
+   */
+  formUrl?: unknown;
   /**
    * The resource's `trackingTarget` as read: taken and ignored
    */
@@ -21072,6 +21539,7 @@ export type SuppressionReason = typeof SuppressionReason[keyof typeof Suppressio
  * log's `audit.entry`.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
   CONTACT_ERASED: 'contact.erased',
   EMAIL_SENT: 'email.sent',
@@ -22915,6 +23383,20 @@ export type SiteMembershipResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteMembershipResourceParentKey = EntityId;
+
+export type SiteOnsiteFormResourceKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteOnsiteFormResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteOnsiteFormResourceParentKey = EntityId;
 
 /**
  * Unique identifier
@@ -31589,6 +32071,227 @@ export type SiteMembershipsResetSecondFactorResponses = {
 
 export type SiteMembershipsResetSecondFactorResponse = SiteMembershipsResetSecondFactorResponses[keyof SiteMembershipsResetSecondFactorResponses];
 
+export type SiteOnsiteFormsCreateData = {
+  body: SiteOnsiteFormCreateInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms';
+};
+
+export type SiteOnsiteFormsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsCreateError = SiteOnsiteFormsCreateErrors[keyof SiteOnsiteFormsCreateErrors];
+
+export type SiteOnsiteFormsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsCreateResponse = SiteOnsiteFormsCreateResponses[keyof SiteOnsiteFormsCreateResponses];
+
+export type SiteOnsiteFormsUpdateData = {
+  body: SiteOnsiteFormInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}';
+};
+
+export type SiteOnsiteFormsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsUpdateError = SiteOnsiteFormsUpdateErrors[keyof SiteOnsiteFormsUpdateErrors];
+
+export type SiteOnsiteFormsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsUpdateResponse = SiteOnsiteFormsUpdateResponses[keyof SiteOnsiteFormsUpdateResponses];
+
+export type SiteOnsiteFormsArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/archive';
+};
+
+export type SiteOnsiteFormsArchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsArchiveError = SiteOnsiteFormsArchiveErrors[keyof SiteOnsiteFormsArchiveErrors];
+
+export type SiteOnsiteFormsArchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsArchiveResponse = SiteOnsiteFormsArchiveResponses[keyof SiteOnsiteFormsArchiveResponses];
+
+export type SiteOnsiteFormsDeactivateData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/deactivate';
+};
+
+export type SiteOnsiteFormsDeactivateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsDeactivateError = SiteOnsiteFormsDeactivateErrors[keyof SiteOnsiteFormsDeactivateErrors];
+
+export type SiteOnsiteFormsDeactivateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsDeactivateResponse = SiteOnsiteFormsDeactivateResponses[keyof SiteOnsiteFormsDeactivateResponses];
+
+export type SiteOnsiteFormsPublishData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/publish';
+};
+
+export type SiteOnsiteFormsPublishErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsPublishError = SiteOnsiteFormsPublishErrors[keyof SiteOnsiteFormsPublishErrors];
+
+export type SiteOnsiteFormsPublishResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsPublishResponse = SiteOnsiteFormsPublishResponses[keyof SiteOnsiteFormsPublishResponses];
+
+export type SiteOnsiteFormsUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/unarchive';
+};
+
+export type SiteOnsiteFormsUnarchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsUnarchiveError = SiteOnsiteFormsUnarchiveErrors[keyof SiteOnsiteFormsUnarchiveErrors];
+
+export type SiteOnsiteFormsUnarchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsUnarchiveResponse = SiteOnsiteFormsUnarchiveResponses[keyof SiteOnsiteFormsUnarchiveResponses];
+
 export type SitePersonalTokensGrantableScopesData = {
   body?: never;
   path: {
@@ -34200,6 +34903,38 @@ export type SiteTopicsUnarchiveResponses = {
 };
 
 export type SiteTopicsUnarchiveResponse = SiteTopicsUnarchiveResponses[keyof SiteTopicsUnarchiveResponses];
+
+export type SiteWorkspacesSetTrackerConsentData = {
+  body: SiteSetTrackerConsentInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/tracker-consent';
+};
+
+export type SiteWorkspacesSetTrackerConsentErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesSetTrackerConsentError = SiteWorkspacesSetTrackerConsentErrors[keyof SiteWorkspacesSetTrackerConsentErrors];
+
+export type SiteWorkspacesSetTrackerConsentResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteWorkspaceResource;
+};
+
+export type SiteWorkspacesSetTrackerConsentResponse = SiteWorkspacesSetTrackerConsentResponses[keyof SiteWorkspacesSetTrackerConsentResponses];
 
 export type SiteTrackingDomainsListData = {
   body?: never;

@@ -157,6 +157,9 @@
       "name": "Site Templates"
     },
     {
+      "name": "Site On-site forms"
+    },
+    {
       "name": "Site Webhooks"
     },
     {
@@ -16722,6 +16725,405 @@
         "x-required-permissions": ["second_factor:manage"]
       }
     },
+    "/workspaces/{workspaceId}/onsite-forms": {
+      "post": {
+        "operationId": "SiteOnsiteForms_create",
+        "description": "Create an inactive form with a draft.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceParentKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteOnsiteFormCreateInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}": {
+      "put": {
+        "operationId": "SiteOnsiteForms_update",
+        "description": "Save the next draft.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteOnsiteFormInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/archive": {
+      "post": {
+        "operationId": "SiteOnsiteForms_archive",
+        "description": "Archive the form and stop accepting submissions from all versions immediately.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/deactivate": {
+      "post": {
+        "operationId": "SiteOnsiteForms_deactivate",
+        "description": "Stop showing the form. Visitors have one hour to finish the version already on screen.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/publish": {
+      "post": {
+        "operationId": "SiteOnsiteForms_publish",
+        "description": "Make the approved definition live.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["onsite_forms:publish"]
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/unarchive": {
+      "post": {
+        "operationId": "SiteOnsiteForms_unarchive",
+        "description": "Restore the form as inactive. Previously closed versions remain closed.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/personal-token-scopes": {
       "get": {
         "operationId": "SitePersonalTokens_grantableScopes",
@@ -21223,6 +21625,80 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/tracker-consent": {
+      "put": {
+        "operationId": "SiteWorkspaces_setTrackerConsent",
+        "description": "Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWorkspaceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSetTrackerConsentInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["workspace:update"]
+      }
+    },
     "/workspaces/{workspaceId}/tracking-domains": {
       "get": {
         "operationId": "SiteTrackingDomains_list",
@@ -22812,6 +23288,32 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteOnsiteFormResourceKey.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteOnsiteFormResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteOnsiteFormResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SitePersonalTokenResourceKey.id": {
         "name": "id",
         "in": "path",
@@ -23454,6 +23956,14 @@
           "join_domain.create",
           "join_domain.update",
           "join_domain.delete",
+          "onsite_form.create",
+          "onsite_form.update",
+          "onsite_form.delete",
+          "onsite_form.archive",
+          "onsite_form.unarchive",
+          "onsite_form.publish",
+          "onsite_form.revert",
+          "onsite_form.deactivate",
           "rule.create",
           "rule.update",
           "rule.delete",
@@ -28287,7 +28797,7 @@
       },
       "ContactExportSource": {
         "type": "string",
-        "enum": ["manual", "api", "tracker", "import", "instance", "event_source"],
+        "enum": ["manual", "api", "tracker", "import", "instance", "event_source", "onsite_form"],
         "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {
@@ -32467,6 +32977,120 @@
         "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
         "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
       },
+      "FormDisplayRules": {
+        "type": "object",
+        "properties": {
+          "delaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "urlInclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "urlExclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+          },
+          "visitor": {
+            "$ref": "#/components/schemas/FormVisitKind"
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          },
+          "entryReferrer": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Wait for an explicit site request to show the form."
+          },
+          "showPopupDirectly": {
+            "type": "boolean",
+            "description": "Open a popup directly on touch devices. The default shows its teaser first."
+          },
+          "scrollPercent": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "exitIntent": {
+            "type": "boolean"
+          },
+          "clickSelector": {
+            "type": "string"
+          },
+          "minPages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
+          },
+          "closeFrequency": {
+            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
+          },
+          "closeFrequencyDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
+          }
+        },
+        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private."
+      },
+      "FormEntryCampaign": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "medium": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "description": "UTM values from the start of the visit. Configured values must all match.",
+        "additionalProperties": false
+      },
+      "FormScheduleInput": {
+        "type": "object",
+        "required": ["startsAt", "endsAt"],
+        "properties": {
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormVisitKind": {
+        "type": "string",
+        "enum": ["new", "returning"],
+        "description": "Whether this is the Visitor's first visit to this site and Workspace."
+      },
       "FrequencyCap": {
         "type": "object",
         "required": ["channel", "country", "maxMessages", "periodMinutes"],
@@ -34845,6 +35469,7 @@
           "brand_kit:manage",
           "join_domains:manage",
           "tracking_domains:manage",
+          "onsite_forms:publish",
           "holds:resolve",
           "account_link:open",
           "workspace:delete",
@@ -44614,6 +45239,223 @@
         },
         "description": "Where to send the user's browser next (back to the client, with a code or an error)"
       },
+      "SiteOnsiteFormAudience": {
+        "type": "string",
+        "enum": ["everyone", "anonymous", "known", "inSegment", "notInSegment"],
+        "description": "Who can see the On-site form."
+      },
+      "SiteOnsiteFormCloseFrequency": {
+        "type": "string",
+        "enum": ["never", "afterDays", "nextVisit"],
+        "description": "When the form can return after a visitor closes it. Defaults to afterDays."
+      },
+      "SiteOnsiteFormCreateInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDefinition"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Create an inactive On-site form. Omitting format creates a popup.",
+        "additionalProperties": false
+      },
+      "SiteOnsiteFormDefinition": {
+        "type": "object",
+        "required": ["title", "description", "audience"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteOnsiteFormAudience"
+          },
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Segment selected for a membership or exclusion audience."
+          },
+          "email": {
+            "type": "boolean",
+            "description": "Include a required email field."
+          },
+          "firstName": {
+            "type": "boolean",
+            "description": "Include a first-name field mapped to the Contact's first name."
+          },
+          "permissionStatement": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional text displayed next to the visitor's unchecked permission checkbox."
+          },
+          "delaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "urlInclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "urlExclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+          },
+          "visitor": {
+            "$ref": "#/components/schemas/FormVisitKind"
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          },
+          "entryReferrer": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Wait for an explicit site request to show the form."
+          },
+          "showPopupDirectly": {
+            "type": "boolean",
+            "description": "Open a popup directly on touch devices. The default shows its teaser first."
+          },
+          "scrollPercent": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "exitIntent": {
+            "type": "boolean"
+          },
+          "clickSelector": {
+            "type": "string"
+          },
+          "minPages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
+          },
+          "closeFrequency": {
+            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
+          },
+          "closeFrequencyDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/FormScheduleInput",
+            "description": "Start and end of display. ISO dates or times without an offset use the Workspace zone."
+          }
+        },
+        "description": "The material and local rules a draft will use when published.",
+        "additionalProperties": false
+      },
+      "SiteOnsiteFormDevice": {
+        "type": "string",
+        "enum": ["desktop", "mobile"],
+        "description": "The device type determined by the browser's primary pointer."
+      },
+      "SiteOnsiteFormFormat": {
+        "type": "string",
+        "enum": ["popup", "slide-in", "bar", "embedded"],
+        "description": "How the On-site form occupies the page, fixed at creation."
+      },
+      "SiteOnsiteFormInput": {
+        "type": "object",
+        "required": ["name", "definition"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDefinition"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "format": {
+            "description": "The resource's `format` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "A write replaces the draft of an On-site form.",
+        "additionalProperties": false
+      },
+      "SiteOnsiteFormPriority": {
+        "type": "string",
+        "enum": ["high", "normal", "low"],
+        "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormResource": {
+        "type": "object",
+        "required": ["id", "name", "format", "revision"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "description": "An On-site form and the revision a Publish approves."
+      },
+      "SiteOnsiteFormURLMatch": {
+        "type": "string",
+        "enum": ["equals", "contains", "startsWith", "wildcard"],
+        "description": "How a page URL is compared with a rule value."
+      },
+      "SiteOnsiteFormURLRule": {
+        "type": "object",
+        "required": ["operator", "value"],
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteOptionalConsent": {
         "type": "object",
         "required": ["key", "title", "version"],
@@ -45755,6 +46597,9 @@
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "linkIdentityEnabled": {
             "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
           },
@@ -45781,6 +46626,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -47596,6 +48444,9 @@
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "linkIdentityEnabled": {
             "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
           },
@@ -47622,6 +48473,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -47719,6 +48573,9 @@
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "linkIdentityEnabled": {
             "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
           },
@@ -47745,6 +48602,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -47838,6 +48698,9 @@
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "role": {
             "description": "The resource's `role` as read: taken and ignored"
           },
@@ -47858,6 +48721,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -47903,6 +48769,119 @@
           }
         },
         "description": "Set the Link identity token settings (ADR 0160)",
+        "additionalProperties": false
+      },
+      "SiteSetTrackerConsentInput": {
+        "type": "object",
+        "required": ["requireTrackerConsent"],
+        "properties": {
+          "requireTrackerConsent": {
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "consentStatement": {
+            "description": "The resource's `consentStatement` as read: taken and ignored"
+          },
+          "consentStatementRequired": {
+            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Set whether the browser tracker requires consent (ADR 0296).",
         "additionalProperties": false
       },
       "SiteSetupProgress": {
@@ -50636,6 +51615,9 @@
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "linkIdentityEnabled": {
             "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
           },
@@ -50662,6 +51644,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -50954,6 +51939,7 @@
           "consentStatementRequiredWithoutConfirmedOptIn",
           "requireConfirmedOptIn",
           "engagementTrackingDefault",
+          "requireTrackerConsent",
           "linkIdentityEnabled",
           "linkIdentityHosts",
           "role",
@@ -50963,6 +51949,7 @@
           "supportEmail",
           "mcpUrl",
           "trackerUrl",
+          "formUrl",
           "shortLinkLength",
           "smsMaxLength",
           "holds",
@@ -51032,6 +52019,10 @@
             "$ref": "#/components/schemas/EngagementTrackingDecision",
             "description": "The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it."
           },
+          "requireTrackerConsent": {
+            "type": "boolean",
+            "description": "Require an explicit site grant before browser tracking (ADR 0296)."
+          },
           "linkIdentityEnabled": {
             "type": "boolean",
             "description": "Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient's contact. Off until an Owner or Admin turns it on."
@@ -51093,7 +52084,11 @@
           },
           "trackerUrl": {
             "type": "string",
-            "description": "The public origin the tracker snippet loads `/t.js` from and posts `/collect` to:\nSPHERICON_TRACKER_URL when the tracker has its own host, otherwise the app origin."
+            "description": "The default public origin for `/collect` when the Workspace has no serving Tracking domain:\nSPHERICON_TRACKER_URL when set, otherwise the app origin."
+          },
+          "formUrl": {
+            "type": "string",
+            "description": "The public Form origin from which customer sites load the browser SDK at `/t.js`:\nSPHERICON_FORM_URL when set, otherwise the app origin."
           },
           "trackingTarget": {
             "type": "string",
@@ -51228,6 +52223,9 @@
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
           },
+          "requireTrackerConsent": {
+            "description": "The resource's `requireTrackerConsent` as read: taken and ignored"
+          },
           "linkIdentityEnabled": {
             "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
           },
@@ -51254,6 +52252,9 @@
           },
           "trackerUrl": {
             "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "formUrl": {
+            "description": "The resource's `formUrl` as read: taken and ignored"
           },
           "trackingTarget": {
             "description": "The resource's `trackingTarget` as read: taken and ignored"
@@ -52156,6 +53157,7 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.submitted",
           "contact.created",
           "contact.erased",
           "email.sent",

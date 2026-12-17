@@ -762,6 +762,14 @@ export const AuditAction = {
   JOIN_DOMAIN_CREATE: 'join_domain.create',
   JOIN_DOMAIN_UPDATE: 'join_domain.update',
   JOIN_DOMAIN_DELETE: 'join_domain.delete',
+  ONSITE_FORM_CREATE: 'onsite_form.create',
+  ONSITE_FORM_UPDATE: 'onsite_form.update',
+  ONSITE_FORM_DELETE: 'onsite_form.delete',
+  ONSITE_FORM_ARCHIVE: 'onsite_form.archive',
+  ONSITE_FORM_UNARCHIVE: 'onsite_form.unarchive',
+  ONSITE_FORM_PUBLISH: 'onsite_form.publish',
+  ONSITE_FORM_REVERT: 'onsite_form.revert',
+  ONSITE_FORM_DEACTIVATE: 'onsite_form.deactivate',
   RULE_CREATE: 'rule.create',
   RULE_UPDATE: 'rule.update',
   RULE_DELETE: 'rule.delete',
@@ -4924,7 +4932,8 @@ export const ContactExportSource = {
   TRACKER: 'tracker',
   IMPORT: 'import',
   INSTANCE: 'instance',
-  EVENT_SOURCE: 'event_source'
+  EVENT_SOURCE: 'event_source',
+  ONSITE_FORM: 'onsite_form'
 } as const;
 
 /**
@@ -10239,6 +10248,40 @@ export type OnceEnrollmentOccurrence = {
 };
 
 /**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type OnsiteFormSubmittedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'onsite_form.submitted';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: CustomerEventWebhookData;
+};
+
+/**
  * An open count and the confidence in its signal
  */
 export type OpenCount = {
@@ -10753,6 +10796,7 @@ export const Permission = {
   BRAND_KIT_MANAGE: 'brand_kit:manage',
   JOIN_DOMAINS_MANAGE: 'join_domains:manage',
   TRACKING_DOMAINS_MANAGE: 'tracking_domains:manage',
+  ONSITE_FORMS_PUBLISH: 'onsite_forms:publish',
   HOLDS_RESOLVE: 'holds:resolve',
   ACCOUNT_LINK_OPEN: 'account_link:open',
   WORKSPACE_DELETE: 'workspace:delete',
@@ -14173,6 +14217,7 @@ export type SuppressionResource = {
  * log's `audit.entry`.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
   CONTACT_ERASED: 'contact.erased',
   EMAIL_SENT: 'email.sent',
@@ -16454,6 +16499,8 @@ export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookError
  * add one, and a receiver ignores a type it does not handle.
  */
 export type WebhookEvent = ({
+  type: 'onsite_form.submitted';
+} & OnsiteFormSubmittedWebhookEvent) | ({
   type: 'contact.created';
 } & ContactCreatedWebhookEvent) | ({
   type: 'contact.erased';

@@ -1,0 +1,37 @@
+# InRazedAll: the author of the archived form.
+- id: 985000
+  onsite_form_id: 985000
+  kind: user
+  user_id: 1
+  user_name: John
+  approved_at: '{{daysAgo 40}}'
+  workspace_id: 985000
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 40}}'
+
+- id: 985001
+  onsite_form_id: 985001
+  kind: user
+  user_id: 1
+  user_name: John
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 985002
+  onsite_form_id: 985002
+  kind: user
+  user_id: 2
+  user_name: Jane
+  approved_at: '{{daysAgo 1}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+- id: 985010
+  onsite_form_id: 985010
+  kind: user
+  user_id: 1
+  user_name: John
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

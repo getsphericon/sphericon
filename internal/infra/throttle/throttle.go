@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -282,6 +283,10 @@ func addressKey(raw string) (key string, ok bool) {
 // granted. A refused request changes nothing. A Kind that is not throttled always
 // grants; the Rule's Base and Cap are not involved.
 func (a *Attempts) take(ctx context.Context, kind Kind, key string) (ratelimit.Refusal, error) {
+	return a.takeWith(ctx, a.ent.AuthAttempt, kind, key)
+}
+
+func (a *Attempts) takeWith(ctx context.Context, client *ent.AuthAttemptClient, kind Kind, key string) (ratelimit.Refusal, error) {
 	rule, ok := a.rule(kind)
 	if !ok {
 		return ratelimit.Refusal{}, nil
@@ -289,7 +294,7 @@ func (a *Attempts) take(ctx context.Context, kind Kind, key string) (ratelimit.R
 	now := a.now()
 	cutoff := now.Add(-rule.Window)
 	row := sql.Table(authattempt.Table)
-	_, err := a.ent.AuthAttempt.Create().
+	_, err := client.Create().
 		SetEmail(key).
 		SetKind(kind).
 		SetFailures(1).
@@ -322,7 +327,7 @@ func (a *Attempts) take(ctx context.Context, kind Kind, key string) (ratelimit.R
 		return ratelimit.Refusal{}, err
 	}
 	// Refused: the one read that says when the window frees a slot.
-	current, err := a.ent.AuthAttempt.Query().
+	current, err := client.Query().
 		Where(authattempt.Email(key), authattempt.KindEQ(kind)).
 		Only(ctx)
 	if err != nil {
@@ -361,6 +366,15 @@ func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) 
 // (ADR 0013), or returns the Refusal: how long until the Destination's 24 hours free a slot.
 func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, destination.String()))
+}
+
+// TakeConfirmationIn reserves a confirmation in the same transaction as the job that sends it.
+func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
+	client, err := bus.UnscopedIn(scope)
+	if err != nil {
+		return ratelimit.Refusal{}, err
+	}
+	return a.takeWith(ctx, client.AuthAttempt, KindConfirmation, confirmationKey(scope.WorkspaceID(), destination.String()))
 }
 
 // TakeTelegramPreference reserves a fresh Preference link for a Telegram user, across bots.

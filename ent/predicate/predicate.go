@@ -195,6 +195,15 @@ type OAuthCode func(*sql.Selector)
 // OAuthRefreshToken is the predicate function for oauthrefreshtoken builders.
 type OAuthRefreshToken func(*sql.Selector)
 
+// OnsiteForm is the predicate function for onsiteform builders.
+type OnsiteForm func(*sql.Selector)
+
+// OnsiteFormAuthor is the predicate function for onsiteformauthor builders.
+type OnsiteFormAuthor func(*sql.Selector)
+
+// OnsiteFormVersion is the predicate function for onsiteformversion builders.
+type OnsiteFormVersion func(*sql.Selector)
+
 // Order is the predicate function for order builders.
 type Order func(*sql.Selector)
 

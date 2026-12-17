@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
@@ -283,6 +284,12 @@ func ExternalItem(ctx context.Context, err error, at string) externalapi.Problem
 		body.Errors[i].Pointer = at + body.Errors[i].Pointer
 	}
 	return mapper.External(body)
+}
+
+// Forms renders the common Problem on the Form host.
+func Forms(ctx context.Context, err error) *formsapi.ProblemDetailsStatusCodeWithHeaders {
+	status, body := Of(ctx, err)
+	return &formsapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Forms(body)}
 }
 
 // Collect is the NewError of /collect, which also tells its client to retry: a database that

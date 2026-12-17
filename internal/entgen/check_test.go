@@ -230,6 +230,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"Invitation.inviter+workspace":                      consentStater,
 		"KnownHost.user+workspace":                          consentStater,
 		"Membership.user+workspace":                         consentStater,
+		"OnsiteFormAuthor.user+workspace":                   consentStater,
 		"RuleAuthor.user+workspace":                         consentStater,
 		"SegmentAuthor.user+workspace":                      consentStater,
 		"CapturedMessage.topic+outbound_message":            "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",

@@ -88,6 +88,14 @@ class AuditAction extends Enum {
     public const JOIN_DOMAIN_CREATE = "join_domain.create";
     public const JOIN_DOMAIN_UPDATE = "join_domain.update";
     public const JOIN_DOMAIN_DELETE = "join_domain.delete";
+    public const ONSITE_FORM_CREATE = "onsite_form.create";
+    public const ONSITE_FORM_UPDATE = "onsite_form.update";
+    public const ONSITE_FORM_DELETE = "onsite_form.delete";
+    public const ONSITE_FORM_ARCHIVE = "onsite_form.archive";
+    public const ONSITE_FORM_UNARCHIVE = "onsite_form.unarchive";
+    public const ONSITE_FORM_PUBLISH = "onsite_form.publish";
+    public const ONSITE_FORM_REVERT = "onsite_form.revert";
+    public const ONSITE_FORM_DEACTIVATE = "onsite_form.deactivate";
     public const RULE_CREATE = "rule.create";
     public const RULE_UPDATE = "rule.update";
     public const RULE_DELETE = "rule.delete";

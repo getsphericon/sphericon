@@ -142,6 +142,12 @@ type Unscoped struct {
 	OAuthCode *OAuthCodeClient
 	// OAuthRefreshToken is the client for interacting with the OAuthRefreshToken builders.
 	OAuthRefreshToken *OAuthRefreshTokenClient
+	// OnsiteForm is the client for interacting with the OnsiteForm builders.
+	OnsiteForm *OnsiteFormClient
+	// OnsiteFormAuthor is the client for interacting with the OnsiteFormAuthor builders.
+	OnsiteFormAuthor *OnsiteFormAuthorClient
+	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
+	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderFact is the client for interacting with the OrderFact builders.
@@ -322,6 +328,9 @@ func NewUnscoped(c *Client) *Unscoped {
 		OAuthClient:                   c.OAuthClient,
 		OAuthCode:                     c.OAuthCode,
 		OAuthRefreshToken:             c.OAuthRefreshToken,
+		OnsiteForm:                    c.OnsiteForm,
+		OnsiteFormAuthor:              c.OnsiteFormAuthor,
+		OnsiteFormVersion:             c.OnsiteFormVersion,
 		Order:                         c.Order,
 		OrderFact:                     c.OrderFact,
 		OrderFactIdentity:             c.OrderFactIdentity,

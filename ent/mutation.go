@@ -74,6 +74,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -145,6 +148,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -228,6 +232,9 @@ const (
 	TypeOAuthClient                   = "OAuthClient"
 	TypeOAuthCode                     = "OAuthCode"
 	TypeOAuthRefreshToken             = "OAuthRefreshToken"
+	TypeOnsiteForm                    = "OnsiteForm"
+	TypeOnsiteFormAuthor              = "OnsiteFormAuthor"
+	TypeOnsiteFormVersion             = "OnsiteFormVersion"
 	TypeOrder                         = "Order"
 	TypeOrderFact                     = "OrderFact"
 	TypeOrderFactIdentity             = "OrderFactIdentity"
@@ -20658,6 +20665,1012 @@ func (m *OAuthRefreshTokenMutation) OldField(ctx context.Context, name string) (
 	return nil, fmt.Errorf("unknown OAuthRefreshToken field %s", name)
 }
 
+// OnsiteFormMutation represents an operation that mutates the OnsiteForm nodes in the graph.
+type OnsiteFormMutation struct {
+	onsiteform.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OnsiteForm, error)
+}
+
+var _ ent.Mutation = (*OnsiteFormMutation)(nil)
+
+// onsiteformOption allows management of the mutation configuration using functional options.
+type onsiteformOption func(*OnsiteFormMutation)
+
+// newOnsiteFormMutation creates new mutation for the OnsiteForm entity.
+func newOnsiteFormMutation(c config, op Op, opts ...onsiteformOption) *OnsiteFormMutation {
+	m := &OnsiteFormMutation{
+		Mutation: *onsiteform.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OnsiteForm entities.
+func (m *OnsiteFormMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OnsiteFormMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOnsiteFormID sets the ID field of the mutation.
+func withOnsiteFormID(id int64) onsiteformOption {
+	return func(m *OnsiteFormMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OnsiteForm
+		)
+		m.oldValue = func(ctx context.Context) (*OnsiteForm, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OnsiteForm.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOnsiteForm sets the old OnsiteForm of the mutation.
+func withOnsiteForm(node *OnsiteForm) onsiteformOption {
+	return func(m *OnsiteFormMutation) {
+		m.oldValue = func(context.Context) (*OnsiteForm, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OnsiteFormMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OnsiteFormMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OnsiteFormMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OnsiteForm.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldArchivedAt returns the old "archived_at" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldArchivedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldArchivedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldArchivedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArchivedAt: %w", err)
+	}
+	return oldValue.ArchivedAt, nil
+}
+
+// OldRevision returns the old "revision" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldRevision(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// OldActivityState returns the old "activity_state" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldActivityState(ctx context.Context) (v onsiteform.ActivityState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActivityState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityState: %w", err)
+	}
+	return oldValue.ActivityState, nil
+}
+
+// OldActivatedAt returns the old "activated_at" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldActivatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActivatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActivatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivatedAt: %w", err)
+	}
+	return oldValue.ActivatedAt, nil
+}
+
+// OldName returns the old "name" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// OldFormat returns the old "format" field's value of the OnsiteForm entity.
+// If the OnsiteForm object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormMutation) OldFormat(ctx context.Context) (v onsiteform.Format, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFormat is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFormat requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFormat: %w", err)
+	}
+	return oldValue.Format, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OnsiteFormMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case onsiteform.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case onsiteform.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case onsiteform.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case onsiteform.FieldArchivedAt:
+		return m.OldArchivedAt(ctx)
+	case onsiteform.FieldRevision:
+		return m.OldRevision(ctx)
+	case onsiteform.FieldActivityState:
+		return m.OldActivityState(ctx)
+	case onsiteform.FieldActivatedAt:
+		return m.OldActivatedAt(ctx)
+	case onsiteform.FieldName:
+		return m.OldName(ctx)
+	case onsiteform.FieldFormat:
+		return m.OldFormat(ctx)
+	}
+	return nil, fmt.Errorf("unknown OnsiteForm field %s", name)
+}
+
+// OnsiteFormAuthorMutation represents an operation that mutates the OnsiteFormAuthor nodes in the graph.
+type OnsiteFormAuthorMutation struct {
+	onsiteformauthor.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OnsiteFormAuthor, error)
+}
+
+var _ ent.Mutation = (*OnsiteFormAuthorMutation)(nil)
+
+// onsiteformauthorOption allows management of the mutation configuration using functional options.
+type onsiteformauthorOption func(*OnsiteFormAuthorMutation)
+
+// newOnsiteFormAuthorMutation creates new mutation for the OnsiteFormAuthor entity.
+func newOnsiteFormAuthorMutation(c config, op Op, opts ...onsiteformauthorOption) *OnsiteFormAuthorMutation {
+	m := &OnsiteFormAuthorMutation{
+		Mutation: *onsiteformauthor.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OnsiteFormAuthor entities.
+func (m *OnsiteFormAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OnsiteFormAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOnsiteFormAuthorID sets the ID field of the mutation.
+func withOnsiteFormAuthorID(id int64) onsiteformauthorOption {
+	return func(m *OnsiteFormAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OnsiteFormAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*OnsiteFormAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OnsiteFormAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOnsiteFormAuthor sets the old OnsiteFormAuthor of the mutation.
+func withOnsiteFormAuthor(node *OnsiteFormAuthor) onsiteformauthorOption {
+	return func(m *OnsiteFormAuthorMutation) {
+		m.oldValue = func(context.Context) (*OnsiteFormAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OnsiteFormAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OnsiteFormAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OnsiteFormAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OnsiteFormAuthor.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldOnsiteFormID returns the old "onsite_form_id" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldOnsiteFormID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOnsiteFormID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOnsiteFormID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnsiteFormID: %w", err)
+	}
+	return oldValue.OnsiteFormID, nil
+}
+
+// OldKind returns the old "kind" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// OldUserID returns the old "user_id" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// OldUserName returns the old "user_name" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// OldTokenID returns the old "token_id" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// OldTokenName returns the old "token_name" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// OldClientName returns the old "client_name" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// OldClientHost returns the old "client_host" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the OnsiteFormAuthor entity.
+// If the OnsiteFormAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OnsiteFormAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case onsiteformauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case onsiteformauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case onsiteformauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case onsiteformauthor.FieldOnsiteFormID:
+		return m.OldOnsiteFormID(ctx)
+	case onsiteformauthor.FieldKind:
+		return m.OldKind(ctx)
+	case onsiteformauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case onsiteformauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case onsiteformauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case onsiteformauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case onsiteformauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case onsiteformauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case onsiteformauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown OnsiteFormAuthor field %s", name)
+}
+
+// OnsiteFormVersionMutation represents an operation that mutates the OnsiteFormVersion nodes in the graph.
+type OnsiteFormVersionMutation struct {
+	onsiteformversion.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OnsiteFormVersion, error)
+}
+
+var _ ent.Mutation = (*OnsiteFormVersionMutation)(nil)
+
+// onsiteformversionOption allows management of the mutation configuration using functional options.
+type onsiteformversionOption func(*OnsiteFormVersionMutation)
+
+// newOnsiteFormVersionMutation creates new mutation for the OnsiteFormVersion entity.
+func newOnsiteFormVersionMutation(c config, op Op, opts ...onsiteformversionOption) *OnsiteFormVersionMutation {
+	m := &OnsiteFormVersionMutation{
+		Mutation: *onsiteformversion.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OnsiteFormVersion entities.
+func (m *OnsiteFormVersionMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OnsiteFormVersionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOnsiteFormVersionID sets the ID field of the mutation.
+func withOnsiteFormVersionID(id int64) onsiteformversionOption {
+	return func(m *OnsiteFormVersionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OnsiteFormVersion
+		)
+		m.oldValue = func(ctx context.Context) (*OnsiteFormVersion, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OnsiteFormVersion.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOnsiteFormVersion sets the old OnsiteFormVersion of the mutation.
+func withOnsiteFormVersion(node *OnsiteFormVersion) onsiteformversionOption {
+	return func(m *OnsiteFormVersionMutation) {
+		m.oldValue = func(context.Context) (*OnsiteFormVersion, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OnsiteFormVersionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OnsiteFormVersionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OnsiteFormVersionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OnsiteFormVersion.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldOnsiteFormID returns the old "onsite_form_id" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldOnsiteFormID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOnsiteFormID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOnsiteFormID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnsiteFormID: %w", err)
+	}
+	return oldValue.OnsiteFormID, nil
+}
+
+// OldVersion returns the old "version" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldVersion(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// OldPublicationState returns the old "publication_state" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldPublicationState(ctx context.Context) (v onsiteformversion.PublicationState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublicationState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicationState: %w", err)
+	}
+	return oldValue.PublicationState, nil
+}
+
+// OldContent returns the old "content" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldContent(ctx context.Context) (v onsiteformdef.Content, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContent: %w", err)
+	}
+	return oldValue.Content, nil
+}
+
+// OldDisplayRules returns the old "display_rules" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldDisplayRules(ctx context.Context) (v onsiteformdef.Rules, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayRules is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDisplayRules requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayRules: %w", err)
+	}
+	return oldValue.DisplayRules, nil
+}
+
+// OldPublishedAt returns the old "published_at" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldPublishedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublishedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublishedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublishedAt: %w", err)
+	}
+	return oldValue.PublishedAt, nil
+}
+
+// OldCompletionDeadline returns the old "completion_deadline" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldCompletionDeadline(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCompletionDeadline is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCompletionDeadline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompletionDeadline: %w", err)
+	}
+	return oldValue.CompletionDeadline, nil
+}
+
+// OldAudience returns the old "audience" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldAudience(ctx context.Context) (v onsiteformdef.Audience, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAudience is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAudience requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudience: %w", err)
+	}
+	return oldValue.Audience, nil
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldSegmentID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// OldAudienceCondition returns the old "audience_condition" field's value of the OnsiteFormVersion entity.
+// If the OnsiteFormVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormVersionMutation) OldAudienceCondition(ctx context.Context) (v *conditiontree.Segment, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAudienceCondition is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAudienceCondition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudienceCondition: %w", err)
+	}
+	return oldValue.AudienceCondition, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OnsiteFormVersionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case onsiteformversion.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case onsiteformversion.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case onsiteformversion.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case onsiteformversion.FieldOnsiteFormID:
+		return m.OldOnsiteFormID(ctx)
+	case onsiteformversion.FieldVersion:
+		return m.OldVersion(ctx)
+	case onsiteformversion.FieldPublicationState:
+		return m.OldPublicationState(ctx)
+	case onsiteformversion.FieldContent:
+		return m.OldContent(ctx)
+	case onsiteformversion.FieldDisplayRules:
+		return m.OldDisplayRules(ctx)
+	case onsiteformversion.FieldPublishedAt:
+		return m.OldPublishedAt(ctx)
+	case onsiteformversion.FieldCompletionDeadline:
+		return m.OldCompletionDeadline(ctx)
+	case onsiteformversion.FieldAudience:
+		return m.OldAudience(ctx)
+	case onsiteformversion.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case onsiteformversion.FieldAudienceCondition:
+		return m.OldAudienceCondition(ctx)
+	}
+	return nil, fmt.Errorf("unknown OnsiteFormVersion field %s", name)
+}
+
 // OrderMutation represents an operation that mutates the Order nodes in the graph.
 type OrderMutation struct {
 	order.Mutation
@@ -37160,6 +38173,23 @@ func (m *WorkspaceMutation) OldDomainJoinEnabled(ctx context.Context) (v bool, e
 	return oldValue.DomainJoinEnabled, nil
 }
 
+// OldRequireTrackerConsent returns the old "require_tracker_consent" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldRequireTrackerConsent(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRequireTrackerConsent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRequireTrackerConsent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequireTrackerConsent: %w", err)
+	}
+	return oldValue.RequireTrackerConsent, nil
+}
+
 // OldLinkIdentityEnabled returns the old "link_identity_enabled" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -37410,6 +38440,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSendCap(ctx)
 	case workspace.FieldDomainJoinEnabled:
 		return m.OldDomainJoinEnabled(ctx)
+	case workspace.FieldRequireTrackerConsent:
+		return m.OldRequireTrackerConsent(ctx)
 	case workspace.FieldLinkIdentityEnabled:
 		return m.OldLinkIdentityEnabled(ctx)
 	case workspace.FieldLinkIdentityHosts:

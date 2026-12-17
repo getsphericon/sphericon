@@ -67,6 +67,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -1566,6 +1569,69 @@ func init() {
 	oauthrefreshtokenDescTokenHash := oauthrefreshtokenFields[1].Descriptor()
 	// oauthrefreshtoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	oauthrefreshtoken.TokenHashValidator = oauthrefreshtokenDescTokenHash.Validators[0].(func(string) error)
+	onsiteformMixin := schema.OnsiteForm{}.Mixin()
+	onsiteformMixinFields0 := onsiteformMixin[0].Fields()
+	_ = onsiteformMixinFields0
+	onsiteformMixinFields3 := onsiteformMixin[3].Fields()
+	_ = onsiteformMixinFields3
+	onsiteformFields := schema.OnsiteForm{}.Fields()
+	_ = onsiteformFields
+	// onsiteformDescCreatedAt is the schema descriptor for created_at field.
+	onsiteformDescCreatedAt := onsiteformMixinFields0[0].Descriptor()
+	// onsiteform.DefaultCreatedAt holds the default value on creation for the created_at field.
+	onsiteform.DefaultCreatedAt = onsiteformDescCreatedAt.Default.(func() time.Time)
+	// onsiteformDescUpdatedAt is the schema descriptor for updated_at field.
+	onsiteformDescUpdatedAt := onsiteformMixinFields0[1].Descriptor()
+	// onsiteform.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	onsiteform.DefaultUpdatedAt = onsiteformDescUpdatedAt.Default.(func() time.Time)
+	// onsiteform.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	onsiteform.UpdateDefaultUpdatedAt = onsiteformDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// onsiteformDescRevision is the schema descriptor for revision field.
+	onsiteformDescRevision := onsiteformMixinFields3[0].Descriptor()
+	// onsiteform.DefaultRevision holds the default value on creation for the revision field.
+	onsiteform.DefaultRevision = onsiteformDescRevision.Default.(func() int64)
+	// onsiteform.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	onsiteform.RevisionValidator = onsiteformDescRevision.Validators[0].(func(int64) error)
+	// onsiteformDescName is the schema descriptor for name field.
+	onsiteformDescName := onsiteformFields[1].Descriptor()
+	// onsiteform.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	onsiteform.NameValidator = onsiteformDescName.Validators[0].(func(string) error)
+	onsiteformauthorMixin := schema.OnsiteFormAuthor{}.Mixin()
+	onsiteformauthorMixinFields0 := onsiteformauthorMixin[0].Fields()
+	_ = onsiteformauthorMixinFields0
+	onsiteformauthorFields := schema.OnsiteFormAuthor{}.Fields()
+	_ = onsiteformauthorFields
+	// onsiteformauthorDescCreatedAt is the schema descriptor for created_at field.
+	onsiteformauthorDescCreatedAt := onsiteformauthorMixinFields0[0].Descriptor()
+	// onsiteformauthor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	onsiteformauthor.DefaultCreatedAt = onsiteformauthorDescCreatedAt.Default.(func() time.Time)
+	// onsiteformauthorDescUpdatedAt is the schema descriptor for updated_at field.
+	onsiteformauthorDescUpdatedAt := onsiteformauthorMixinFields0[1].Descriptor()
+	// onsiteformauthor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	onsiteformauthor.DefaultUpdatedAt = onsiteformauthorDescUpdatedAt.Default.(func() time.Time)
+	// onsiteformauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	onsiteformauthor.UpdateDefaultUpdatedAt = onsiteformauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	onsiteformversionMixin := schema.OnsiteFormVersion{}.Mixin()
+	onsiteformversionMixinFields0 := onsiteformversionMixin[0].Fields()
+	_ = onsiteformversionMixinFields0
+	onsiteformversionMixinFields2 := onsiteformversionMixin[2].Fields()
+	_ = onsiteformversionMixinFields2
+	onsiteformversionFields := schema.OnsiteFormVersion{}.Fields()
+	_ = onsiteformversionFields
+	// onsiteformversionDescCreatedAt is the schema descriptor for created_at field.
+	onsiteformversionDescCreatedAt := onsiteformversionMixinFields0[0].Descriptor()
+	// onsiteformversion.DefaultCreatedAt holds the default value on creation for the created_at field.
+	onsiteformversion.DefaultCreatedAt = onsiteformversionDescCreatedAt.Default.(func() time.Time)
+	// onsiteformversionDescUpdatedAt is the schema descriptor for updated_at field.
+	onsiteformversionDescUpdatedAt := onsiteformversionMixinFields0[1].Descriptor()
+	// onsiteformversion.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	onsiteformversion.DefaultUpdatedAt = onsiteformversionDescUpdatedAt.Default.(func() time.Time)
+	// onsiteformversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	onsiteformversion.UpdateDefaultUpdatedAt = onsiteformversionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// onsiteformversionDescVersion is the schema descriptor for version field.
+	onsiteformversionDescVersion := onsiteformversionMixinFields2[1].Descriptor()
+	// onsiteformversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	onsiteformversion.VersionValidator = onsiteformversionDescVersion.Validators[0].(func(int) error)
 	orderMixin := schema.Order{}.Mixin()
 	orderMixinFields0 := orderMixin[0].Fields()
 	_ = orderMixinFields0
@@ -2932,16 +2998,20 @@ func init() {
 	workspaceDescDomainJoinEnabled := workspaceFields[25].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
+	// workspaceDescRequireTrackerConsent is the schema descriptor for require_tracker_consent field.
+	workspaceDescRequireTrackerConsent := workspaceFields[26].Descriptor()
+	// workspace.DefaultRequireTrackerConsent holds the default value on creation for the require_tracker_consent field.
+	workspace.DefaultRequireTrackerConsent = workspaceDescRequireTrackerConsent.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[26].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[27].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[27].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[28].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[36].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[37].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()

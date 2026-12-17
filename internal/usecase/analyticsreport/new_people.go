@@ -58,7 +58,7 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 		case contact.SourceAPI:
 			p.API += r.Count
 			report.Total += r.Count
-		case contact.SourceTracker:
+		case contact.SourceTracker, contact.SourceOnsiteForm:
 			p.Tracker += r.Count
 			report.Total += r.Count
 		case contact.SourceImport:

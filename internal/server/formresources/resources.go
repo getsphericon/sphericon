@@ -1,0 +1,98 @@
+// Package formresources translates On-site form data to and from its generated HTTP contract.
+package formresources
+
+import (
+	"time"
+
+	altcha "github.com/altcha-org/altcha-lib-go"
+
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	formsapi "github.com/getsphericon/sphericon/gen/forms"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+)
+
+// Converter maps the published version and ALTCHA payload onto the generated contract.
+//
+// goverter:converter
+// goverter:output:file ./converter_gen.go
+// goverter:enum:unknown @panic
+// goverter:extend formTimestamp
+// goverter:extend formOptString
+// goverter:extend formOptInt
+// goverter:extend formOptBool
+// goverter:extend formOptURLRule
+// goverter:extend formOptDevice
+// goverter:extend formOptPriority
+// goverter:extend formOptFrequency
+// goverter:extend formOptVisit
+// goverter:extend formOptCampaign
+// goverter:extend formOptTimestamp
+type Converter interface {
+	// goverter:useEmptyOnNil:slice
+	PublishedForms(source []onsiteforms.PublicForm) []formsapi.PublishedForm
+	// goverter:enum:transform value
+	Format(source onsiteform.Format) formsapi.SiteOnsiteFormFormat
+	// goverter:enum:transform value
+	Audience(source onsiteforms.PublicAudience) formsapi.FormPublicAudience
+	// goverter:map URLInclude UrlInclude
+	// goverter:map URLExclude UrlExclude
+	DisplayRules(source onsiteformdef.Rules) formsapi.FormDisplayRules
+	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
+	Challenge(source altcha.Challenge) formsapi.FormChallenge
+	Proof(source formsapi.FormProof) altcha.Payload
+}
+
+func formTimestamp(source time.Time) formsapi.Timestamp { return formsapi.Timestamp(source) }
+
+func formOptString(source string) formsapi.OptString {
+	return formsapi.OptString{Value: source, Set: source != ""}
+}
+
+func formOptInt(source int32) formsapi.OptInt32 {
+	return formsapi.OptInt32{Value: source, Set: source != 0}
+}
+
+func formOptBool(source bool) formsapi.OptBool {
+	return formsapi.OptBool{Value: source, Set: source}
+}
+
+func formOptURLRule(source onsiteformdef.URLRule) formsapi.OptSiteOnsiteFormURLRule {
+	return formsapi.OptSiteOnsiteFormURLRule{
+		Value: formsapi.SiteOnsiteFormURLRule{Operator: formsapi.SiteOnsiteFormURLMatch(source.Operator), Value: source.Value},
+		Set:   source != (onsiteformdef.URLRule{}),
+	}
+}
+
+func formOptDevice(source string) formsapi.OptSiteOnsiteFormDevice {
+	return formsapi.OptSiteOnsiteFormDevice{Value: formsapi.SiteOnsiteFormDevice(source), Set: source != ""}
+}
+
+func formOptPriority(source string) formsapi.OptSiteOnsiteFormPriority {
+	return formsapi.OptSiteOnsiteFormPriority{Value: formsapi.SiteOnsiteFormPriority(source), Set: source != ""}
+}
+
+func formOptFrequency(source string) formsapi.OptSiteOnsiteFormCloseFrequency {
+	return formsapi.OptSiteOnsiteFormCloseFrequency{Value: formsapi.SiteOnsiteFormCloseFrequency(source), Set: source != ""}
+}
+
+func formOptVisit(source string) formsapi.OptFormVisitKind {
+	return formsapi.OptFormVisitKind{Value: formsapi.FormVisitKind(source), Set: source != ""}
+}
+
+func formOptCampaign(source onsiteformdef.EntryCampaign) formsapi.OptFormEntryCampaign {
+	return formsapi.OptFormEntryCampaign{
+		Value: formsapi.FormEntryCampaign{
+			Source: formOptString(source.Source), Medium: formOptString(source.Medium), Campaign: formOptString(source.Campaign),
+			Term: formOptString(source.Term), Content: formOptString(source.Content),
+		},
+		Set: source != (onsiteformdef.EntryCampaign{}),
+	}
+}
+
+func formOptTimestamp(source *time.Time) formsapi.OptTimestamp {
+	if source == nil {
+		return formsapi.OptTimestamp{}
+	}
+	return formsapi.NewOptTimestamp(formTimestamp(*source))
+}

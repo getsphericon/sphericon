@@ -58,6 +58,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -759,6 +762,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.OnsiteFormAuthorsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OnsiteFormAuthor.Query().Where(onsiteformauthor.IDIn(ids...), onsiteformauthor.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("onsite_form_authors: OnsiteFormAuthor: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.BroadcastRecipientsIDs()...)
 		}
 		slices.Sort(ids)
@@ -948,6 +964,32 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.RuleVersion.Query().Where(ruleversion.IDIn(ids...), ruleversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("rule_versions: RuleVersion: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OnsiteFormsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OnsiteForm.Query().Where(onsiteform.IDIn(ids...), onsiteform.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("onsite_forms: OnsiteForm: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OnsiteFormVersionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OnsiteFormVersion.Query().Where(onsiteformversion.IDIn(ids...), onsiteformversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("onsite_form_versions: OnsiteFormVersion: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -2019,6 +2061,24 @@ func (x *WorkspaceScopedUpdateOne) SetNillableDomainJoinEnabled(v *bool) *Worksp
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableDomainJoinEnabled = RoleStep
+
+// SetRequireTrackerConsent sets the "require_tracker_consent" field.
+func (x *WorkspaceScopedUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetRequireTrackerConsent(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetRequireTrackerConsent = RoleStep
+
+// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableRequireTrackerConsent(v *bool) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetRequireTrackerConsent(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireTrackerConsent = RoleStep
 
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (x *WorkspaceScopedUpdateOne) SetLinkIdentityEnabled(v bool) *WorkspaceScopedUpdateOne {

@@ -115,6 +115,12 @@ type SetEngagementTrackingDefaultInput struct {
 	Default  workspace.EngagementTrackingDefault
 }
 
+// SetTrackerConsentInput changes the Workspace's browser tracking policy (ADR 0296).
+type SetTrackerConsentInput struct {
+	Revision              *int64
+	RequireTrackerConsent bool
+}
+
 // SetLinkIdentityInput is a change of the Workspace's Link identity token settings (ADR 0160): the
 // switch and the hostnames of its sites, made on Revision (ADR 0119).
 type SetLinkIdentityInput struct {
@@ -293,6 +299,15 @@ func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scope
 		}
 		return q.Enqueue(ctx, outboundmessages.WithdrawUngrantedArgs{WorkspaceID: ws.ID, Before: u.now()}, nil)
 	})
+	if err != nil {
+		return View{}, err
+	}
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
+// SetTrackerConsent sets the browser tracking policy of the Workspace and returns the caller's view.
+func (u *UseCase) SetTrackerConsent(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetTrackerConsentInput) (View, error) {
+	ws, err := u.workspaces.SetTrackerConsent(ctx, s, in.Revision, in.RequireTrackerConsent)
 	if err != nil {
 		return View{}, err
 	}

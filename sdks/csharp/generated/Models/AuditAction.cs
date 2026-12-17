@@ -339,6 +339,38 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Join_domainDelete,
         #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.create")]
+        #pragma warning disable CS1591
+        Onsite_formCreate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.update")]
+        #pragma warning disable CS1591
+        Onsite_formUpdate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.delete")]
+        #pragma warning disable CS1591
+        Onsite_formDelete,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.archive")]
+        #pragma warning disable CS1591
+        Onsite_formArchive,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.unarchive")]
+        #pragma warning disable CS1591
+        Onsite_formUnarchive,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.publish")]
+        #pragma warning disable CS1591
+        Onsite_formPublish,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.revert")]
+        #pragma warning disable CS1591
+        Onsite_formRevert,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.deactivate")]
+        #pragma warning disable CS1591
+        Onsite_formDeactivate,
+        #pragma warning restore CS1591
         [EnumMember(Value = "rule.create")]
         #pragma warning disable CS1591
         RuleCreate,

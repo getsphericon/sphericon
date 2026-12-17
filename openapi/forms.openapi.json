@@ -1,0 +1,1231 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Sphericon Form API",
+    "version": "1.0.0",
+    "description": "Browser SDK configuration, public form content, private eligibility and form submissions."
+  },
+  "tags": [],
+  "paths": {
+    "/audience": {
+      "post": {
+        "operationId": "formAudienceRead",
+        "description": "Resolve eligible forms for this Visitor and the versions the browser received.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntityId"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormAudienceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/challenge": {
+      "get": {
+        "operationId": "formChallengeCreate",
+        "description": "Issue a signed ALTCHA challenge for a filling of one version of a form.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "submissionId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormChallenge"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config": {
+      "get": {
+        "operationId": "formConfigRead",
+        "description": "The current Tracker policy and published display rules.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Expose-Headers": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormConfig"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The client has made a conditional request and the resource has not been modified.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content": {
+      "get": {
+        "operationId": "formContentRead",
+        "description": "The content of a live On-site form version.",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedFormContent"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The client has made a conditional request and the resource has not been modified.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/submit": {
+      "post": {
+        "operationId": "formSubmitCreate",
+        "description": "Accept answers against the displayed version once per filling.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormSubmitInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CountryCode": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$",
+        "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
+      },
+      "EmailAddress": {
+        "type": "string",
+        "maxLength": 320,
+        "format": "email"
+      },
+      "EntityId": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,17}$",
+        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The pattern\nsays what a key is: positive and written without leading zeros, and eighteen digits is the\nmost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is\nrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid\nid without trying it."
+      },
+      "FieldProblem": {
+        "type": "object",
+        "required": ["pointer", "code", "detail"],
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "description": "A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;\nan empty string is the body itself"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode",
+            "description": "Why the field is refused: one value of the error catalog"
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation of this field's refusal"
+          }
+        },
+        "description": "One field of the request a problem is about (ADR 0222)"
+      },
+      "FormAudienceInput": {
+        "type": "object",
+        "required": ["key", "visitorId", "granted", "versions"],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "visitorId": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        }
+      },
+      "FormCacheHeaders": {
+        "type": "object"
+      },
+      "FormChallenge": {
+        "type": "object",
+        "required": ["algorithm", "salt", "challenge", "signature", "maxNumber"],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "salt": {
+            "type": "string"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "maxNumber": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FormConfig": {
+        "type": "object",
+        "required": ["requireTrackerConsent", "forms"],
+        "properties": {
+          "requireTrackerConsent": {
+            "type": "boolean"
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedForm"
+            }
+          }
+        }
+      },
+      "FormContent": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "email": {
+            "type": "boolean"
+          },
+          "firstName": {
+            "type": "boolean"
+          },
+          "permissionStatement": {
+            "type": "string"
+          }
+        }
+      },
+      "FormDisplayRules": {
+        "type": "object",
+        "properties": {
+          "delaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "urlInclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "urlExclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+          },
+          "visitor": {
+            "$ref": "#/components/schemas/FormVisitKind"
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          },
+          "entryReferrer": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Wait for an explicit site request to show the form."
+          },
+          "showPopupDirectly": {
+            "type": "boolean",
+            "description": "Open a popup directly on touch devices. The default shows its teaser first."
+          },
+          "scrollPercent": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "exitIntent": {
+            "type": "boolean"
+          },
+          "clickSelector": {
+            "type": "string"
+          },
+          "minPages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
+          },
+          "closeFrequency": {
+            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
+          },
+          "closeFrequencyDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
+          }
+        },
+        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private."
+      },
+      "FormEntryCampaign": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "medium": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "description": "UTM values from the start of the visit. Configured values must all match."
+      },
+      "FormFilling": {
+        "type": "object",
+        "required": ["key", "id", "version", "submissionId"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Public Workspace collect key from the snippet."
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "submissionId": {
+            "type": "string"
+          }
+        }
+      },
+      "FormLookup": {
+        "type": "object",
+        "required": ["key", "id", "version"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Public Workspace collect key from the snippet."
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
+      "FormProof": {
+        "type": "object",
+        "required": ["algorithm", "salt", "challenge", "signature", "number"],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "salt": {
+            "type": "string"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FormPublicAudience": {
+        "type": "string",
+        "enum": ["everyone", "anonymous", "personalized"]
+      },
+      "FormSubmitInput": {
+        "type": "object",
+        "required": ["key", "id", "version", "submissionId", "proof"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Public Workspace collect key from the snippet."
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "submissionId": {
+            "type": "string"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/FormProof"
+          },
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "visitorId": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FormVisitKind": {
+        "type": "string",
+        "enum": ["new", "returning"],
+        "description": "Whether this is the Visitor's first visit to this site and Workspace."
+      },
+      "IdempotentReplayHeader": {
+        "type": "object",
+        "description": "The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`\nthe server has already answered gets the stored answer again, success or refusal, and this\nheader says so. Only the operations that take the key can answer it; no other answer carries it."
+      },
+      "ImageUrl": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://\\S+$",
+        "description": "The https URL of an image"
+      },
+      "JsonObject": {
+        "type": "object",
+        "additionalProperties": {},
+        "description": "A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface's Go code has one type for\nit rather than one per field."
+      },
+      "LocaleTag": {
+        "type": "string",
+        "maxLength": 35,
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+        "description": "A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)"
+      },
+      "Name": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+      },
+      "ProblemCode": {
+        "type": "string",
+        "enum": [
+          "invalid_request",
+          "invalid_reference",
+          "unauthorized",
+          "license_required",
+          "forbidden",
+          "not_found",
+          "invalid_state",
+          "already_exists",
+          "archived",
+          "in_use",
+          "gone",
+          "payload_too_large",
+          "input_required",
+          "rate_limited",
+          "internal_error",
+          "unavailable",
+          "required",
+          "invalid_type",
+          "invalid_value",
+          "unknown_property",
+          "second_factor_required",
+          "email_verification_required",
+          "staff_totp_reconfirmation_required",
+          "permission_required",
+          "signup_closed",
+          "bot_check_failed",
+          "bot_check_unavailable",
+          "migrations_pending",
+          "revision_changed",
+          "precondition_required",
+          "idempotency_key_reused",
+          "idempotency_key_in_use",
+          "unknown_api_version",
+          "postal_address_required",
+          "consent_statement_required",
+          "local_time_passed",
+          "unverified_from",
+          "confirmation_email_required",
+          "unsubscribe_not_liftable",
+          "image_storage_not_configured",
+          "topic_fixed",
+          "topic_archived"
+        ],
+        "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
+        "x-statuses": [
+          {
+            "code": "invalid_request",
+            "status": 400,
+            "generic": true
+          },
+          {
+            "code": "invalid_reference",
+            "status": 400
+          },
+          {
+            "code": "unauthorized",
+            "status": 401,
+            "generic": true
+          },
+          {
+            "code": "license_required",
+            "status": 402,
+            "generic": true
+          },
+          {
+            "code": "forbidden",
+            "status": 403,
+            "generic": true
+          },
+          {
+            "code": "not_found",
+            "status": 404,
+            "generic": true
+          },
+          {
+            "code": "invalid_state",
+            "status": 409,
+            "generic": true
+          },
+          {
+            "code": "already_exists",
+            "status": 409
+          },
+          {
+            "code": "archived",
+            "status": 409
+          },
+          {
+            "code": "in_use",
+            "status": 409
+          },
+          {
+            "code": "gone",
+            "status": 410,
+            "generic": true
+          },
+          {
+            "code": "payload_too_large",
+            "status": 413,
+            "generic": true
+          },
+          {
+            "code": "input_required",
+            "status": 428,
+            "generic": true
+          },
+          {
+            "code": "rate_limited",
+            "status": 429,
+            "generic": true
+          },
+          {
+            "code": "internal_error",
+            "status": 500,
+            "generic": true
+          },
+          {
+            "code": "unavailable",
+            "status": 503,
+            "generic": true
+          },
+          {
+            "code": "signup_closed",
+            "status": 403
+          },
+          {
+            "code": "bot_check_failed",
+            "status": 400
+          },
+          {
+            "code": "bot_check_unavailable",
+            "status": 503
+          },
+          {
+            "code": "revision_changed",
+            "status": 412,
+            "generic": true
+          },
+          {
+            "code": "precondition_required",
+            "status": 428
+          },
+          {
+            "code": "idempotency_key_reused",
+            "status": 422
+          },
+          {
+            "code": "idempotency_key_in_use",
+            "status": 409
+          },
+          {
+            "code": "unknown_api_version",
+            "status": 400
+          },
+          {
+            "code": "local_time_passed",
+            "status": 409
+          },
+          {
+            "code": "unsubscribe_not_liftable",
+            "status": 409
+          },
+          {
+            "code": "topic_fixed",
+            "status": 409
+          },
+          {
+            "code": "topic_archived",
+            "status": 409
+          }
+        ]
+      },
+      "ProblemDebug": {
+        "type": "object",
+        "required": ["error", "method", "path"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "The error that failed the request, or the panic value"
+          },
+          "stack": {
+            "type": "string",
+            "description": "The goroutine stack of a panic; absent for an error a handler returned"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "The request id the server log carries for this request"
+          },
+          "method": {
+            "type": "string",
+            "description": "The HTTP method of the failed request"
+          },
+          "path": {
+            "type": "string",
+            "description": "The path of the failed request"
+          }
+        },
+        "description": "What a development server adds to a 500 so the page can show the fault; a production\nInstance never sends it"
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode",
+            "description": "Why the request was refused: one value of the error catalog, on every problem"
+          },
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type"
+          },
+          "title": {
+            "type": "string",
+            "description": "A short, human-readable summary of the problem type"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code"
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this occurrence"
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific occurrence"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
+            },
+            "description": "Each field of the request body the problem is about, with why; empty or absent when the problem is about no field"
+          },
+          "retryAfter": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
+          },
+          "nextRequestAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
+          },
+          "debug": {
+            "$ref": "#/components/schemas/ProblemDebug",
+            "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
+          },
+          "usedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedBy"
+            },
+            "description": "A removal refused because live work still uses the row (a 409, ADR 0049): the rows that\nuse it, never empty"
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoleOwnedWorkspace"
+            },
+            "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
+          }
+        },
+        "description": "RFC 9457 Problem Details"
+      },
+      "PublishedForm": {
+        "type": "object",
+        "required": ["id", "version", "format", "publishedAt", "audience", "rules"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "publishedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/FormPublicAudience"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/FormDisplayRules"
+          },
+          "startsAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The display window resolved in the Workspace zone."
+          },
+          "endsAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
+      },
+      "PublishedFormContent": {
+        "type": "object",
+        "required": ["id", "version", "content"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "content": {
+            "$ref": "#/components/schemas/FormContent"
+          }
+        }
+      },
+      "RateLimitHeaders": {
+        "type": "object",
+        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
+      },
+      "RegionalFormat": {
+        "type": "string",
+        "maxLength": 35,
+        "description": "A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and\nnumbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400)."
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it\nshows moves it, a background job's record of its own (a delivery failure, a provider's reading)\ndoes not.\nThe resource carries the one of the state it shows, and an update names the one it was made on:\na stale one is a 409 with code `revision_changed`, and nothing is written."
+      },
+      "RevisionInput": {
+        "type": "object",
+        "required": ["revision"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The resource's `revision` the operation was made on: the one it was read with"
+          }
+        },
+        "description": "The body of an editor's operation on stored content (Publish, Revert): the revision of what the\neditor shows (ADR 0119)"
+      },
+      "SiteOnsiteFormCloseFrequency": {
+        "type": "string",
+        "enum": ["never", "afterDays", "nextVisit"],
+        "description": "When the form can return after a visitor closes it. Defaults to afterDays."
+      },
+      "SiteOnsiteFormDevice": {
+        "type": "string",
+        "enum": ["desktop", "mobile"],
+        "description": "The device type determined by the browser's primary pointer."
+      },
+      "SiteOnsiteFormFormat": {
+        "type": "string",
+        "enum": ["popup", "slide-in", "bar", "embedded"],
+        "description": "How the On-site form occupies the page, fixed at creation."
+      },
+      "SiteOnsiteFormPriority": {
+        "type": "string",
+        "enum": ["high", "normal", "low"],
+        "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormURLMatch": {
+        "type": "string",
+        "enum": ["equals", "contains", "startsWith", "wildcard"],
+        "description": "How a page URL is compared with a rule value."
+      },
+      "SiteOnsiteFormURLRule": {
+        "type": "object",
+        "required": ["operator", "value"],
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "SoleOwnedWorkspace": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name"
+          }
+        },
+        "description": "A Workspace the User is the only Owner of, which blocks User deletion"
+      },
+      "TimeZoneName": {
+        "type": "string"
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "UsedBy": {
+        "type": "object",
+        "required": ["kind", "id", "name"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/UsedByKind",
+            "description": "What kind of row it is"
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Its id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many rows the entry stands for; absent means one. An `enrollment` entry names the\nAutomation (id, name) and counts its active Enrollments."
+          }
+        },
+        "description": "A row that uses the one a removal was refused for: what a client shows to say what to\nchange first"
+      },
+      "UsedByKind": {
+        "type": "string",
+        "enum": ["broadcast", "automation", "segment", "rule", "enrollment"],
+        "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/forms",
+      "description": "Local development Form API",
+      "variables": {}
+    }
+  ]
+}

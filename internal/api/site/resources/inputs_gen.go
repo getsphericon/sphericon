@@ -12,6 +12,7 @@ import (
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
+	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
 	outboundmessage "github.com/getsphericon/sphericon/ent/outboundmessage"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
@@ -41,6 +42,7 @@ import (
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -65,6 +67,7 @@ import (
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1183,6 +1186,57 @@ func (c *InputsImpl) MessageStyleIn(source site.MessageStyleInput) emailblocks.S
 	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
 	return emailblocksStyle
 }
+func (c *InputsImpl) OnsiteFormAudience(source site.SiteOnsiteFormAudience) onsiteformdef.Audience {
+	var onsiteformdefAudience onsiteformdef.Audience
+	switch source {
+	case site.SiteOnsiteFormAudienceAnonymous:
+		onsiteformdefAudience = onsiteformdef.Anonymous
+	case site.SiteOnsiteFormAudienceEveryone:
+		onsiteformdefAudience = onsiteformdef.Everyone
+	case site.SiteOnsiteFormAudienceInSegment:
+		onsiteformdefAudience = onsiteformdef.InSegment
+	case site.SiteOnsiteFormAudienceKnown:
+		onsiteformdefAudience = onsiteformdef.Known
+	case site.SiteOnsiteFormAudienceNotInSegment:
+		onsiteformdefAudience = onsiteformdef.NotInSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefAudience
+}
+func (c *InputsImpl) OnsiteFormCreate(source *site.SiteOnsiteFormCreateInput) onsiteforms.CreateInput {
+	var onsiteformsCreateInput onsiteforms.CreateInput
+	if source != nil {
+		onsiteformsCreateInput.Name = nameIn((*source).Name)
+		onsiteformsCreateInput.Format = onsiteFormFormatIn(c, (*source).Format)
+		onsiteformsCreateInput.Definition = onsiteFormCreateDefinition(c, source)
+	}
+	return onsiteformsCreateInput
+}
+func (c *InputsImpl) OnsiteFormDraft(source *site.SiteOnsiteFormInput) onsiteforms.UpdateInput {
+	var onsiteformsUpdateInput onsiteforms.UpdateInput
+	if source != nil {
+		onsiteformsUpdateInput.Name = nameIn((*source).Name)
+		onsiteformsUpdateInput.Definition = onsiteFormDraftDefinition(c, source)
+	}
+	return onsiteformsUpdateInput
+}
+func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsiteform.Format {
+	var onsiteformFormat onsiteform.Format
+	switch source {
+	case site.SiteOnsiteFormFormatBar:
+		onsiteformFormat = onsiteform.FormatBar
+	case site.SiteOnsiteFormFormatEmbedded:
+		onsiteformFormat = onsiteform.FormatEmbedded
+	case site.SiteOnsiteFormFormatPopup:
+		onsiteformFormat = onsiteform.FormatPopup
+	case site.SiteOnsiteFormFormatSlideIn:
+		onsiteformFormat = onsiteform.FormatSlideIn
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformFormat
+}
 func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
 	if source != nil {
@@ -2107,6 +2161,14 @@ func (c *InputsImpl) TopicsListFilter(source site.SiteTopicsListParams) topics.L
 	topicsListFilter.Archived = boolIn(source.Archived)
 	topicsListFilter.Search = stringIn(source.Search)
 	return topicsListFilter
+}
+func (c *InputsImpl) TrackerConsentSet(source *site.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput {
+	var workspaceviewSetTrackerConsentInput workspaceview.SetTrackerConsentInput
+	if source != nil {
+		workspaceviewSetTrackerConsentInput.Revision = noRevision((*source).Revision)
+		workspaceviewSetTrackerConsentInput.RequireTrackerConsent = (*source).RequireTrackerConsent
+	}
+	return workspaceviewSetTrackerConsentInput
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter

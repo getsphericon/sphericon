@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -84,6 +85,16 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 			return m.superseded.Publish(ctx, sc, consentstamps.Everything(channels.Email, dest), contactevents.ConsentSuperseded{
 				Observation: events.ObservationStart, ObservedAt: at,
 			})
+		}
+		if err != nil || target.FormEngagementConsentAt == 0 {
+			return err
+		}
+		_, err = m.tracking.RecordIn(ctx, sc, engagementtracking.RecordInput{
+			Channel: channels.Email, Destination: dest, State: engagementtracking.Granted,
+			Provenance: engagementtracking.OnsiteForm, OccurredAt: time.Unix(target.FormEngagementConsentAt, 0),
+		})
+		if errors.Is(err, engagementtracking.ErrRefusalStands) {
+			return nil
 		}
 		return err
 	})

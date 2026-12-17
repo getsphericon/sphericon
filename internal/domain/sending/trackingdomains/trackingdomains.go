@@ -100,7 +100,7 @@ type Checker struct {
 // Config is what the module needs besides its collaborators. A nil Checker turns the feature off.
 type Config struct {
 	Checker *Checker
-	// OwnHosts are the Instance's own hosts (the app, the tracker), never a Tracking domain.
+	// OwnHosts are the Instance's own hosts, never a Tracking domain.
 	OwnHosts []string
 	// Now is the Instance clock (app.Clock). Required.
 	Now func() time.Time

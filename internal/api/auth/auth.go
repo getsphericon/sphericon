@@ -378,6 +378,15 @@ func (h *CollectSecurityHandler) HandleApiKeyAuth(ctx context.Context, _ collect
 	return WithCollectAuth(ctx, &CollectAuth{WorkspaceID: ws.ID, Scoped: events.Ingest(h.ent.Scoped(ws.ID))}), nil
 }
 
+// FormWorkspace resolves the public Workspace configuration and scopes On-site form lookups.
+func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) (*ent.Scoped, bool, error) {
+	ws, err := h.workspaceByKey(ctx, key)
+	if err != nil {
+		return nil, false, err
+	}
+	return h.ent.Scoped(ws.ID), ws.RequireTrackerConsent, nil
+}
+
 func (h *CollectSecurityHandler) workspaceByKey(ctx context.Context, key string) (*ent.Workspace, error) {
 	if key == "" {
 		return nil, ErrUnauthorized

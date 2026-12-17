@@ -10,7 +10,8 @@ module Sphericon
         Tracker: "tracker",
         Import: "import",
         Instance: "instance",
-        Event_source: "event_source"
+        Event_source: "event_source",
+        Onsite_form: "onsite_form"
       }.freeze
     end
   end

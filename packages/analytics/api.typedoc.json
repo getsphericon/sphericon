@@ -7,7 +7,7 @@
 	"flags": {},
 	"children": [
 		{
-			"id": 27,
+			"id": 48,
 			"name": "IdentifyInput",
 			"variant": "declaration",
 			"kind": 256,
@@ -22,7 +22,7 @@
 			},
 			"children": [
 				{
-					"id": 28,
+					"id": 49,
 					"name": "email",
 					"variant": "declaration",
 					"kind": 1024,
@@ -51,7 +51,7 @@
 					}
 				},
 				{
-					"id": 31,
+					"id": 52,
 					"name": "identityToken",
 					"variant": "declaration",
 					"kind": 1024,
@@ -120,7 +120,7 @@
 					}
 				},
 				{
-					"id": 29,
+					"id": 50,
 					"name": "phone",
 					"variant": "declaration",
 					"kind": 1024,
@@ -165,7 +165,7 @@
 					}
 				},
 				{
-					"id": 30,
+					"id": 51,
 					"name": "subjectId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -194,7 +194,7 @@
 					}
 				},
 				{
-					"id": 32,
+					"id": 53,
 					"name": "traits",
 					"variant": "declaration",
 					"kind": 1024,
@@ -311,7 +311,7 @@
 						"types": [
 							{
 								"type": "reference",
-								"target": 35,
+								"target": 57,
 								"name": "JsonObject",
 								"package": "@sphericon/analytics"
 							},
@@ -333,11 +333,11 @@
 				{
 					"title": "Properties",
 					"children": [
-						28,
-						31,
-						29,
-						30,
-						32
+						49,
+						52,
+						50,
+						51,
+						53
 					]
 				}
 			],
@@ -380,7 +380,7 @@
 			]
 		},
 		{
-			"id": 24,
+			"id": 44,
 			"name": "TrackerConfig",
 			"variant": "declaration",
 			"kind": 256,
@@ -395,7 +395,7 @@
 			},
 			"children": [
 				{
-					"id": 26,
+					"id": 46,
 					"name": "baseUrl",
 					"variant": "declaration",
 					"kind": 1024,
@@ -430,7 +430,7 @@
 					}
 				},
 				{
-					"id": 25,
+					"id": 45,
 					"name": "collectKey",
 					"variant": "declaration",
 					"kind": 1024,
@@ -447,20 +447,42 @@
 						"type": "intrinsic",
 						"name": "string"
 					}
+				},
+				{
+					"id": 47,
+					"name": "formUrl",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "The Form host origin. Defaults to baseUrl when the instance uses one origin."
+							}
+						]
+					},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
 				}
 			],
 			"groups": [
 				{
 					"title": "Properties",
 					"children": [
-						26,
-						25
+						46,
+						45,
+						47
 					]
 				}
 			]
 		},
 		{
-			"id": 34,
+			"id": 56,
 			"name": "EmailAddress",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -471,7 +493,7 @@
 			}
 		},
 		{
-			"id": 33,
+			"id": 54,
 			"name": "EventProperties",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -489,7 +511,7 @@
 				"types": [
 					{
 						"type": "reference",
-						"target": 35,
+						"target": 57,
 						"name": "JsonObject",
 						"package": "@sphericon/analytics"
 					},
@@ -501,7 +523,7 @@
 			}
 		},
 		{
-			"id": 35,
+			"id": 57,
 			"name": "JsonObject",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -517,21 +539,21 @@
 			"type": {
 				"type": "reflection",
 				"declaration": {
-					"id": 36,
+					"id": 58,
 					"name": "__type",
 					"variant": "declaration",
 					"kind": 65536,
 					"flags": {},
 					"indexSignatures": [
 						{
-							"id": 37,
+							"id": 59,
 							"name": "__index",
 							"variant": "signature",
 							"kind": 8192,
 							"flags": {},
 							"parameters": [
 								{
-									"id": 38,
+									"id": 60,
 									"name": "key",
 									"variant": "param",
 									"kind": 32768,
@@ -552,14 +574,76 @@
 			}
 		},
 		{
-			"id": 4,
+			"id": 55,
+			"name": "TrackerConsent",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"comment": {
+				"summary": [
+					{
+						"kind": "text",
+						"text": "Permission for this browser to use the tracker."
+					}
+				]
+			},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "literal",
+						"value": "granted"
+					},
+					{
+						"type": "literal",
+						"value": "pending"
+					},
+					{
+						"type": "literal",
+						"value": "denied"
+					}
+				]
+			}
+		},
+		{
+			"id": 1,
+			"name": "getTrackerConsent",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2,
+					"name": "getTrackerConsent",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Returns the current permission to track."
+							}
+						]
+					},
+					"type": {
+						"type": "reference",
+						"target": 55,
+						"name": "TrackerConsent",
+						"package": "@sphericon/analytics"
+					}
+				}
+			]
+		},
+		{
+			"id": 24,
 			"name": "identify",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 5,
+					"id": 25,
 					"name": "identify",
 					"variant": "signature",
 					"kind": 4096,
@@ -568,30 +652,20 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its\ntraits. Without an Identity token it is a claim, which fills only what the contact lacks; with\none your server signed it is proven. Called before "
-							},
-							{
-								"kind": "inline-tag",
-								"tag": "@link",
-								"text": "initTracking",
-								"target": 1
-							},
-							{
-								"kind": "text",
-								"text": ", it waits in the queue.\n\nA failed identify is dropped, not retried: the returned promise always resolves."
+								"text": "Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its\ntraits. Without an Identity token it is a claim, which fills only what the contact lacks; with\none your server signed it is proven. The tracker sends Identify only with Tracker consent.\n\nThe returned promise always resolves. An Identify that fails is discarded."
 							}
 						]
 					},
 					"parameters": [
 						{
-							"id": 6,
+							"id": 26,
 							"name": "payload",
 							"variant": "param",
 							"kind": 32768,
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 27,
+								"target": 48,
 								"name": "IdentifyInput",
 								"package": "@sphericon/analytics"
 							}
@@ -617,14 +691,14 @@
 			]
 		},
 		{
-			"id": 1,
+			"id": 20,
 			"name": "initTracking",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 2,
+					"id": 21,
 					"name": "initTracking",
 					"variant": "signature",
 					"kind": 4096,
@@ -633,7 +707,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Starts the tracker in this page: gives the browser a visitor id, sends the events queued on\n"
+								"text": "Starts the tracker for this page. With Tracker consent it gives the browser a Visitor id and\nsends eligible Events from "
 							},
 							{
 								"kind": "code",
@@ -641,13 +715,13 @@
 							},
 							{
 								"kind": "text",
-								"text": " and those an earlier page could not send. A later call does nothing, and so does a\ncall on the server."
+								"text": " and the durable queue. Start it once in the browser."
 							}
 						]
 					},
 					"parameters": [
 						{
-							"id": 3,
+							"id": 22,
 							"name": "config",
 							"variant": "param",
 							"kind": 32768,
@@ -680,8 +754,186 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 24,
+								"target": 44,
 								"name": "TrackerConfig",
+								"package": "@sphericon/analytics"
+							}
+						},
+						{
+							"id": 23,
+							"name": "scriptOrigin",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "void"
+					}
+				}
+			]
+		},
+		{
+			"id": 3,
+			"name": "onTrackerConsentChange",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 4,
+					"name": "onTrackerConsentChange",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Observes effective consent changes. Returns a function that removes the listener."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 5,
+							"name": "callback",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reflection",
+								"declaration": {
+									"id": 6,
+									"name": "__type",
+									"variant": "declaration",
+									"kind": 65536,
+									"flags": {},
+									"signatures": [
+										{
+											"id": 7,
+											"name": "__type",
+											"variant": "signature",
+											"kind": 4096,
+											"flags": {},
+											"parameters": [
+												{
+													"id": 8,
+													"name": "state",
+													"variant": "param",
+													"kind": 32768,
+													"flags": {},
+													"type": {
+														"type": "reference",
+														"target": 55,
+														"name": "TrackerConsent",
+														"package": "@sphericon/analytics"
+													}
+												}
+											],
+											"type": {
+												"type": "intrinsic",
+												"name": "void"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"type": {
+						"type": "reflection",
+						"declaration": {
+							"id": 9,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"signatures": [
+								{
+									"id": 10,
+									"name": "__type",
+									"variant": "signature",
+									"kind": 4096,
+									"flags": {},
+									"type": {
+										"type": "intrinsic",
+										"name": "void"
+									}
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": 27,
+			"name": "reset",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 28,
+					"name": "reset",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Call it when the person signs out. The browser forgets the Identity token of the page's latest\nidentify, so a chat started next is not theirs, and the Link identity token of the page not yet\npresented, and starts a visitor of its own, so what the next person does here is not stitched\nonto them. Events queued before it keep the Visitor they were made for. Tracker consent\nstays in effect."
+							}
+						]
+					},
+					"type": {
+						"type": "intrinsic",
+						"name": "void"
+					}
+				}
+			]
+		},
+		{
+			"id": 15,
+			"name": "setTrackerConsent",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 16,
+					"name": "setTrackerConsent",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Reports the site's Tracker consent choice for this page."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 17,
+							"name": "state",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 55,
+								"name": "TrackerConsent",
 								"package": "@sphericon/analytics"
 							}
 						}
@@ -694,15 +946,15 @@
 			]
 		},
 		{
-			"id": 7,
-			"name": "reset",
+			"id": 18,
+			"name": "subscribeToPush",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 8,
-					"name": "reset",
+					"id": 19,
+					"name": "subscribeToPush",
 					"variant": "signature",
 					"kind": 4096,
 					"flags": {},
@@ -710,26 +962,46 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Call it when the person signs out. The browser forgets the Identity token of the page's latest\nidentify, so a chat started next is not theirs, and the Link identity token of the page not yet\npresented, and starts a visitor of its own, so what the next person does here is not stitched\nonto them. Events queued before it keep the visitor they were made for."
+								"text": "Resolves to "
+							},
+							{
+								"kind": "code",
+								"text": "`unavailable`"
+							},
+							{
+								"kind": "text",
+								"text": " while the tracker has no web push service."
 							}
 						]
 					},
 					"type": {
-						"type": "intrinsic",
-						"name": "void"
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "literal",
+								"value": "unavailable"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
 					}
 				}
 			]
 		},
 		{
-			"id": 9,
+			"id": 29,
 			"name": "telegramStartLink",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 10,
+					"id": 30,
 					"name": "telegramStartLink",
 					"variant": "signature",
 					"kind": 4096,
@@ -744,7 +1016,7 @@
 								"kind": "inline-tag",
 								"tag": "@link",
 								"text": "identify",
-								"target": 4
+								"target": 24
 							},
 							{
 								"kind": "text",
@@ -765,7 +1037,7 @@
 									},
 									{
 										"kind": "text",
-										"text": " when there is nothing to link to: the tracker is not started, the\nWorkspace has no enabled default Telegram bot, or the call failed."
+										"text": " if Tracker consent is absent, the tracker has yet to start,\nthe Workspace has no enabled default Telegram bot, or the call failed."
 									}
 								]
 							}
@@ -800,14 +1072,14 @@
 			]
 		},
 		{
-			"id": 11,
+			"id": 31,
 			"name": "track",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 12,
+					"id": 32,
 					"name": "track",
 					"variant": "signature",
 					"kind": 4096,
@@ -816,23 +1088,13 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Records something the visitor did. The event is queued and sent in a batch shortly after, and\nwhen the page is hidden; an event the instance could not take is kept and sent again later.\nCalled before "
-							},
-							{
-								"kind": "inline-tag",
-								"tag": "@link",
-								"text": "initTracking",
-								"target": 1
-							},
-							{
-								"kind": "text",
-								"text": ", it waits in the queue."
+								"text": "Records something the visitor did. The event is queued and sent in a batch shortly after, and\nwhen the page is hidden; an event the instance could not take is kept and sent again later.\nThe tracker accepts Events only with Tracker consent."
 							}
 						]
 					},
 					"parameters": [
 						{
-							"id": 13,
+							"id": 33,
 							"name": "action",
 							"variant": "param",
 							"kind": 32768,
@@ -883,7 +1145,7 @@
 							}
 						},
 						{
-							"id": 14,
+							"id": 34,
 							"name": "properties",
 							"variant": "param",
 							"kind": 32768,
@@ -900,7 +1162,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 33,
+								"target": 54,
 								"name": "EventProperties",
 								"package": "@sphericon/analytics"
 							}
@@ -914,14 +1176,14 @@
 			]
 		},
 		{
-			"id": 15,
+			"id": 35,
 			"name": "trackPageView",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 16,
+					"id": 36,
 					"name": "trackPageView",
 					"variant": "signature",
 					"kind": 4096,
@@ -944,7 +1206,7 @@
 					},
 					"parameters": [
 						{
-							"id": 17,
+							"id": 37,
 							"name": "input",
 							"variant": "param",
 							"kind": 32768,
@@ -952,14 +1214,14 @@
 							"type": {
 								"type": "reflection",
 								"declaration": {
-									"id": 18,
+									"id": 38,
 									"name": "__type",
 									"variant": "declaration",
 									"kind": 65536,
 									"flags": {},
 									"children": [
 										{
-											"id": 23,
+											"id": 43,
 											"name": "locale",
 											"variant": "declaration",
 											"kind": 1024,
@@ -970,7 +1232,7 @@
 											}
 										},
 										{
-											"id": 19,
+											"id": 39,
 											"name": "path",
 											"variant": "declaration",
 											"kind": 1024,
@@ -981,7 +1243,7 @@
 											}
 										},
 										{
-											"id": 22,
+											"id": 42,
 											"name": "referrer",
 											"variant": "declaration",
 											"kind": 1024,
@@ -992,7 +1254,7 @@
 											}
 										},
 										{
-											"id": 21,
+											"id": 41,
 											"name": "title",
 											"variant": "declaration",
 											"kind": 1024,
@@ -1003,7 +1265,7 @@
 											}
 										},
 										{
-											"id": 20,
+											"id": 40,
 											"name": "url",
 											"variant": "declaration",
 											"kind": 1024,
@@ -1018,11 +1280,11 @@
 										{
 											"title": "Properties",
 											"children": [
-												23,
-												19,
-												22,
-												21,
-												20
+												43,
+												39,
+												42,
+												41,
+												40
 											]
 										}
 									]
@@ -1042,27 +1304,32 @@
 		{
 			"title": "Interfaces",
 			"children": [
-				27,
-				24
+				48,
+				44
 			]
 		},
 		{
 			"title": "Type Aliases",
 			"children": [
-				34,
-				33,
-				35
+				56,
+				54,
+				57,
+				55
 			]
 		},
 		{
 			"title": "Functions",
 			"children": [
-				4,
 				1,
-				7,
-				9,
-				11,
-				15
+				24,
+				20,
+				3,
+				27,
+				15,
+				18,
+				29,
+				31,
+				35
 			]
 		}
 	],
@@ -1076,184 +1343,274 @@
 		"1": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "initTracking"
+			"qualifiedName": "getTrackerConsent"
 		},
 		"2": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "initTracking"
+			"qualifiedName": "getTrackerConsent"
 		},
 		"3": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "config"
+			"qualifiedName": "onTrackerConsentChange"
 		},
 		"4": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "identify"
+			"qualifiedName": "onTrackerConsentChange"
 		},
 		"5": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "identify"
+			"qualifiedName": "callback"
 		},
 		"6": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "payload"
+			"qualifiedName": "__type"
 		},
 		"7": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "reset"
+			"qualifiedName": "__type"
 		},
 		"8": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "reset"
+			"qualifiedName": "state"
 		},
 		"9": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "telegramStartLink"
+			"qualifiedName": "__type"
 		},
 		"10": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "telegramStartLink"
-		},
-		"11": {
-			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "track"
-		},
-		"12": {
-			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "track"
-		},
-		"13": {
-			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "action"
-		},
-		"14": {
-			"packageName": "@sphericon/analytics",
-			"packagePath": "src/index.ts",
-			"qualifiedName": "properties"
+			"qualifiedName": "__type"
 		},
 		"15": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "trackPageView"
+			"qualifiedName": "setTrackerConsent"
 		},
 		"16": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "trackPageView"
+			"qualifiedName": "setTrackerConsent"
 		},
 		"17": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "input"
+			"qualifiedName": "state"
 		},
 		"18": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type"
+			"qualifiedName": "subscribeToPush"
 		},
 		"19": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type.path"
+			"qualifiedName": "subscribeToPush"
 		},
 		"20": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type.url"
+			"qualifiedName": "initTracking"
 		},
 		"21": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type.title"
+			"qualifiedName": "initTracking"
 		},
 		"22": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type.referrer"
+			"qualifiedName": "config"
 		},
 		"23": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "__type.locale"
+			"qualifiedName": "scriptOrigin"
 		},
 		"24": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "TrackerConfig"
+			"qualifiedName": "identify"
 		},
 		"25": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "TrackerConfig.collectKey"
+			"qualifiedName": "identify"
 		},
 		"26": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "TrackerConfig.baseUrl"
+			"qualifiedName": "payload"
 		},
 		"27": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "IdentifyInput"
+			"qualifiedName": "reset"
 		},
 		"28": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "email"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "reset"
 		},
 		"29": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "phone"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "telegramStartLink"
 		},
 		"30": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "subjectId"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "telegramStartLink"
 		},
 		"31": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "identityToken"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "track"
 		},
 		"32": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "traits"
+			"packagePath": "src/index.ts",
+			"qualifiedName": "track"
 		},
 		"33": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/index.ts",
-			"qualifiedName": "EventProperties"
+			"qualifiedName": "action"
 		},
 		"34": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "properties"
+		},
+		"35": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "trackPageView"
+		},
+		"36": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "trackPageView"
+		},
+		"37": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "input"
+		},
+		"38": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type"
+		},
+		"39": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type.path"
+		},
+		"40": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type.url"
+		},
+		"41": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type.title"
+		},
+		"42": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type.referrer"
+		},
+		"43": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "__type.locale"
+		},
+		"44": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConfig"
+		},
+		"45": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConfig.collectKey"
+		},
+		"46": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConfig.baseUrl"
+		},
+		"47": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConfig.formUrl"
+		},
+		"48": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "IdentifyInput"
+		},
+		"49": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/types.gen.ts",
+			"qualifiedName": "email"
+		},
+		"50": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/types.gen.ts",
+			"qualifiedName": "phone"
+		},
+		"51": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/types.gen.ts",
+			"qualifiedName": "subjectId"
+		},
+		"52": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/types.gen.ts",
+			"qualifiedName": "identityToken"
+		},
+		"53": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/generated/collect/types.gen.ts",
+			"qualifiedName": "traits"
+		},
+		"54": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "EventProperties"
+		},
+		"55": {
+			"packageName": "@sphericon/analytics",
+			"packagePath": "src/index.ts",
+			"qualifiedName": "TrackerConsent"
+		},
+		"56": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/types.gen.ts",
 			"qualifiedName": "EmailAddress"
 		},
-		"35": {
+		"57": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/types.gen.ts",
 			"qualifiedName": "JsonObject"
 		},
-		"36": {
+		"58": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/types.gen.ts",
 			"qualifiedName": "__type"
 		},
-		"37": {
+		"59": {
 			"packageName": "@sphericon/analytics",
 			"packagePath": "src/generated/collect/types.gen.ts",
 			"qualifiedName": "__type.__index"

@@ -55,7 +55,8 @@ type unsubClaims struct {
 }
 
 type confirmClaims struct {
-	ExpiresAt int64 `json:"exp"`
+	ExpiresAt               int64 `json:"exp"`
+	FormEngagementConsentAt int64 `json:"formEngagementConsentAt,omitempty"`
 
 	Destination string `json:"dest"`
 	WorkspaceID int64  `json:"ws,string"`
@@ -71,7 +72,7 @@ func (c confirmClaims) target() (linktarget.Confirmation, error) {
 	case c.WorkspaceID == 0:
 		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
 	}
-	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID}, nil
+	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt}, nil
 }
 
 // unsubToken seals a scoped unsubscribe token.
@@ -123,10 +124,11 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 // confirmToken seals a confirmation token that expires seven days after issue.
 func (t *Tracker) confirmToken(target linktarget.Confirmation) (string, error) {
 	return t.sealDestination(confirmationPurpose, confirmClaims{
-		ExpiresAt:   t.now().Add(confirmTTL).Unix(),
-		Destination: target.Destination,
-		WorkspaceID: target.WorkspaceID,
-		ContactID:   target.ContactID,
+		ExpiresAt:               t.now().Add(confirmTTL).Unix(),
+		Destination:             target.Destination,
+		WorkspaceID:             target.WorkspaceID,
+		ContactID:               target.ContactID,
+		FormEngagementConsentAt: target.FormEngagementConsentAt,
 	})
 }
 

@@ -75,10 +75,14 @@ type Environment struct {
 	// is then served there while the OAuth issuer and consent screen stay on `SPHERICON_APP_URL`.
 	// Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the start.
 	MCPURL origin.Origin `env:"SPHERICON_MCP_URL"`
-	// The public origin the tracker snippet loads `/t.js` from and posts `/collect` to, such as
-	// `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
+	// The public origin for `/collect` when a Workspace has no serving Tracking domain, such as
+	// `https://t.example.com`. Route this host to the same Instance.
 	// Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
 	TrackerURL origin.Origin `env:"SPHERICON_TRACKER_URL"`
+	// The public Form origin for the browser SDK at `/t.js`, such as `https://forms.example.com`.
+	// Route this host to the same Instance. Empty uses `SPHERICON_APP_URL`; a value that is not an
+	// origin stops the start.
+	FormURL origin.Origin `env:"SPHERICON_FORM_URL"`
 	// Where the pictures Members upload to a Workspace's image library are stored, a
 	// `gocloud.dev/blob` URL of one of four kinds. A directory, such as a persistent volume:
 	// `file:///var/lib/sphericon/uploads?no_tmp_dir=true` (`no_tmp_dir` writes an upload's temporary
@@ -518,8 +522,11 @@ func (c *Config) SystemMailConfigured() bool {
 func (c *Config) MCPOrigin() origin.Origin { return cmp.Or(c.MCPURL, c.AppURL) }
 
 // TrackerOrigin is the public origin of the tracker: SPHERICON_TRACKER_URL when the deployment serves
-// /t.js and /collect on a host of its own, otherwise AppURL.
+// /collect on a host of its own, otherwise AppURL.
 func (c *Config) TrackerOrigin() origin.Origin { return cmp.Or(c.TrackerURL, c.AppURL) }
+
+// FormOrigin is the public origin of the browser SDK.
+func (c *Config) FormOrigin() origin.Origin { return cmp.Or(c.FormURL, c.AppURL) }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
 // links built from AppURL reach that listener.

@@ -78,6 +78,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -268,6 +271,12 @@ type Client struct {
 	OAuthCode *OAuthCodeClient
 	// OAuthRefreshToken is the client for interacting with the OAuthRefreshToken builders.
 	OAuthRefreshToken *OAuthRefreshTokenClient
+	// OnsiteForm is the client for interacting with the OnsiteForm builders.
+	OnsiteForm *OnsiteFormClient
+	// OnsiteFormAuthor is the client for interacting with the OnsiteFormAuthor builders.
+	OnsiteFormAuthor *OnsiteFormAuthorClient
+	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
+	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderFact is the client for interacting with the OrderFact builders.
@@ -452,6 +461,9 @@ func (c *Client) init() {
 	c.OAuthClient = NewOAuthClientClient(c.config)
 	c.OAuthCode = NewOAuthCodeClient(c.config)
 	c.OAuthRefreshToken = NewOAuthRefreshTokenClient(c.config)
+	c.OnsiteForm = NewOnsiteFormClient(c.config)
+	c.OnsiteFormAuthor = NewOnsiteFormAuthorClient(c.config)
+	c.OnsiteFormVersion = NewOnsiteFormVersionClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderFact = NewOrderFactClient(c.config)
 	c.OrderFactIdentity = NewOrderFactIdentityClient(c.config)
@@ -662,6 +674,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OAuthClient:                   NewOAuthClientClient(cfg),
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
+		OnsiteForm:                    NewOnsiteFormClient(cfg),
+		OnsiteFormAuthor:              NewOnsiteFormAuthorClient(cfg),
+		OnsiteFormVersion:             NewOnsiteFormVersionClient(cfg),
 		Order:                         NewOrderClient(cfg),
 		OrderFact:                     NewOrderFactClient(cfg),
 		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
@@ -799,6 +814,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OAuthClient:                   NewOAuthClientClient(cfg),
 		OAuthCode:                     NewOAuthCodeClient(cfg),
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
+		OnsiteForm:                    NewOnsiteFormClient(cfg),
+		OnsiteFormAuthor:              NewOnsiteFormAuthorClient(cfg),
+		OnsiteFormVersion:             NewOnsiteFormVersionClient(cfg),
 		Order:                         NewOrderClient(cfg),
 		OrderFact:                     NewOrderFactClient(cfg),
 		OrderFactIdentity:             NewOrderFactIdentityClient(cfg),
@@ -898,7 +916,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
 		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
@@ -936,7 +955,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
-		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
+		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
+		c.OnsiteFormAuthor, c.OnsiteFormVersion, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
 		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
@@ -1084,6 +1104,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OAuthCode.mutate(ctx, m)
 	case *OAuthRefreshTokenMutation:
 		return c.OAuthRefreshToken.mutate(ctx, m)
+	case *OnsiteFormMutation:
+		return c.OnsiteForm.mutate(ctx, m)
+	case *OnsiteFormAuthorMutation:
+		return c.OnsiteFormAuthor.mutate(ctx, m)
+	case *OnsiteFormVersionMutation:
+		return c.OnsiteFormVersion.mutate(ctx, m)
 	case *OrderMutation:
 		return c.Order.mutate(ctx, m)
 	case *OrderFactMutation:
@@ -12144,6 +12170,533 @@ func (c *OAuthRefreshTokenClient) mutate(ctx context.Context, m *OAuthRefreshTok
 	}
 }
 
+// OnsiteFormClient is a client for the OnsiteForm schema.
+type OnsiteFormClient struct {
+	config
+}
+
+// NewOnsiteFormClient returns a client for the OnsiteForm from the given config.
+func NewOnsiteFormClient(c config) *OnsiteFormClient {
+	return &OnsiteFormClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `onsiteform.Hooks(f(g(h())))`.
+func (c *OnsiteFormClient) Use(hooks ...Hook) {
+	c.hooks.OnsiteForm = append(c.hooks.OnsiteForm, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `onsiteform.Intercept(f(g(h())))`.
+func (c *OnsiteFormClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OnsiteForm = append(c.inters.OnsiteForm, interceptors...)
+}
+
+// Create returns a builder for creating a OnsiteForm entity.
+func (c *OnsiteFormClient) Create() *OnsiteFormCreate {
+	mutation := newOnsiteFormMutation(c.config, OpCreate)
+	return &OnsiteFormCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OnsiteForm entities.
+func (c *OnsiteFormClient) CreateBulk(builders ...*OnsiteFormCreate) *OnsiteFormCreateBulk {
+	return &OnsiteFormCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OnsiteFormClient) MapCreateBulk(slice any, setFunc func(*OnsiteFormCreate, int)) *OnsiteFormCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OnsiteFormCreateBulk{err: fmt.Errorf("calling to OnsiteFormClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OnsiteFormCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OnsiteFormCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OnsiteForm.
+func (c *OnsiteFormClient) Update() *OnsiteFormUpdate {
+	mutation := newOnsiteFormMutation(c.config, OpUpdate)
+	return &OnsiteFormUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OnsiteFormClient) UpdateOne(_m *OnsiteForm) *OnsiteFormUpdateOne {
+	mutation := newOnsiteFormMutation(c.config, OpUpdateOne, withOnsiteForm(_m))
+	return &OnsiteFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OnsiteFormClient) UpdateOneID(id int64) *OnsiteFormUpdateOne {
+	mutation := newOnsiteFormMutation(c.config, OpUpdateOne, withOnsiteFormID(id))
+	return &OnsiteFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OnsiteForm.
+func (c *OnsiteFormClient) Delete() *OnsiteFormDelete {
+	mutation := newOnsiteFormMutation(c.config, OpDelete)
+	return &OnsiteFormDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OnsiteFormClient) DeleteOne(_m *OnsiteForm) *OnsiteFormDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OnsiteFormClient) DeleteOneID(id int64) *OnsiteFormDeleteOne {
+	builder := c.Delete().Where(onsiteform.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OnsiteFormDeleteOne{builder}
+}
+
+// Query returns a query builder for OnsiteForm.
+func (c *OnsiteFormClient) Query() *OnsiteFormQuery {
+	return &OnsiteFormQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOnsiteForm},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OnsiteForm entity by its id.
+func (c *OnsiteFormClient) Get(ctx context.Context, id int64) (*OnsiteForm, error) {
+	return c.Query().Where(onsiteform.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OnsiteFormClient) GetX(ctx context.Context, id int64) *OnsiteForm {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OnsiteForm.
+func (c *OnsiteFormClient) QueryWorkspace(_m *OnsiteForm) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteform.Table, onsiteform.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, onsiteform.WorkspaceTable, onsiteform.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVersions queries the versions edge of a OnsiteForm.
+func (c *OnsiteFormClient) QueryVersions(_m *OnsiteForm) *OnsiteFormVersionQuery {
+	query := (&OnsiteFormVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteform.Table, onsiteform.FieldID, id),
+			sqlgraph.To(onsiteformversion.Table, onsiteformversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, onsiteform.VersionsTable, onsiteform.VersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OnsiteFormClient) Hooks() []Hook {
+	return c.hooks.OnsiteForm
+}
+
+// Interceptors returns the client interceptors.
+func (c *OnsiteFormClient) Interceptors() []Interceptor {
+	return c.inters.OnsiteForm
+}
+
+func (c *OnsiteFormClient) mutate(ctx context.Context, m *OnsiteFormMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OnsiteFormCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OnsiteFormUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OnsiteFormUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OnsiteFormDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OnsiteForm mutation op: %q", m.Op())
+	}
+}
+
+// OnsiteFormAuthorClient is a client for the OnsiteFormAuthor schema.
+type OnsiteFormAuthorClient struct {
+	config
+}
+
+// NewOnsiteFormAuthorClient returns a client for the OnsiteFormAuthor from the given config.
+func NewOnsiteFormAuthorClient(c config) *OnsiteFormAuthorClient {
+	return &OnsiteFormAuthorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `onsiteformauthor.Hooks(f(g(h())))`.
+func (c *OnsiteFormAuthorClient) Use(hooks ...Hook) {
+	c.hooks.OnsiteFormAuthor = append(c.hooks.OnsiteFormAuthor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `onsiteformauthor.Intercept(f(g(h())))`.
+func (c *OnsiteFormAuthorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OnsiteFormAuthor = append(c.inters.OnsiteFormAuthor, interceptors...)
+}
+
+// Create returns a builder for creating a OnsiteFormAuthor entity.
+func (c *OnsiteFormAuthorClient) Create() *OnsiteFormAuthorCreate {
+	mutation := newOnsiteFormAuthorMutation(c.config, OpCreate)
+	return &OnsiteFormAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OnsiteFormAuthor entities.
+func (c *OnsiteFormAuthorClient) CreateBulk(builders ...*OnsiteFormAuthorCreate) *OnsiteFormAuthorCreateBulk {
+	return &OnsiteFormAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OnsiteFormAuthorClient) MapCreateBulk(slice any, setFunc func(*OnsiteFormAuthorCreate, int)) *OnsiteFormAuthorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OnsiteFormAuthorCreateBulk{err: fmt.Errorf("calling to OnsiteFormAuthorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OnsiteFormAuthorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OnsiteFormAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) Update() *OnsiteFormAuthorUpdate {
+	mutation := newOnsiteFormAuthorMutation(c.config, OpUpdate)
+	return &OnsiteFormAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OnsiteFormAuthorClient) UpdateOne(_m *OnsiteFormAuthor) *OnsiteFormAuthorUpdateOne {
+	mutation := newOnsiteFormAuthorMutation(c.config, OpUpdateOne, withOnsiteFormAuthor(_m))
+	return &OnsiteFormAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OnsiteFormAuthorClient) UpdateOneID(id int64) *OnsiteFormAuthorUpdateOne {
+	mutation := newOnsiteFormAuthorMutation(c.config, OpUpdateOne, withOnsiteFormAuthorID(id))
+	return &OnsiteFormAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) Delete() *OnsiteFormAuthorDelete {
+	mutation := newOnsiteFormAuthorMutation(c.config, OpDelete)
+	return &OnsiteFormAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OnsiteFormAuthorClient) DeleteOne(_m *OnsiteFormAuthor) *OnsiteFormAuthorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OnsiteFormAuthorClient) DeleteOneID(id int64) *OnsiteFormAuthorDeleteOne {
+	builder := c.Delete().Where(onsiteformauthor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OnsiteFormAuthorDeleteOne{builder}
+}
+
+// Query returns a query builder for OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) Query() *OnsiteFormAuthorQuery {
+	return &OnsiteFormAuthorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOnsiteFormAuthor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OnsiteFormAuthor entity by its id.
+func (c *OnsiteFormAuthorClient) Get(ctx context.Context, id int64) (*OnsiteFormAuthor, error) {
+	return c.Query().Where(onsiteformauthor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OnsiteFormAuthorClient) GetX(ctx context.Context, id int64) *OnsiteFormAuthor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) QueryWorkspace(_m *OnsiteFormAuthor) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformauthor.Table, onsiteformauthor.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, onsiteformauthor.WorkspaceTable, onsiteformauthor.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOnsiteForm queries the onsite_form edge of a OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) QueryOnsiteForm(_m *OnsiteFormAuthor) *OnsiteFormQuery {
+	query := (&OnsiteFormClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformauthor.Table, onsiteformauthor.FieldID, id),
+			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformauthor.OnsiteFormTable, onsiteformauthor.OnsiteFormColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) QueryUser(_m *OnsiteFormAuthor) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformauthor.Table, onsiteformauthor.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformauthor.UserTable, onsiteformauthor.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryToken queries the token edge of a OnsiteFormAuthor.
+func (c *OnsiteFormAuthorClient) QueryToken(_m *OnsiteFormAuthor) *ApiTokenQuery {
+	query := (&ApiTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformauthor.Table, onsiteformauthor.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformauthor.TokenTable, onsiteformauthor.TokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OnsiteFormAuthorClient) Hooks() []Hook {
+	return c.hooks.OnsiteFormAuthor
+}
+
+// Interceptors returns the client interceptors.
+func (c *OnsiteFormAuthorClient) Interceptors() []Interceptor {
+	return c.inters.OnsiteFormAuthor
+}
+
+func (c *OnsiteFormAuthorClient) mutate(ctx context.Context, m *OnsiteFormAuthorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OnsiteFormAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OnsiteFormAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OnsiteFormAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OnsiteFormAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OnsiteFormAuthor mutation op: %q", m.Op())
+	}
+}
+
+// OnsiteFormVersionClient is a client for the OnsiteFormVersion schema.
+type OnsiteFormVersionClient struct {
+	config
+}
+
+// NewOnsiteFormVersionClient returns a client for the OnsiteFormVersion from the given config.
+func NewOnsiteFormVersionClient(c config) *OnsiteFormVersionClient {
+	return &OnsiteFormVersionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `onsiteformversion.Hooks(f(g(h())))`.
+func (c *OnsiteFormVersionClient) Use(hooks ...Hook) {
+	c.hooks.OnsiteFormVersion = append(c.hooks.OnsiteFormVersion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `onsiteformversion.Intercept(f(g(h())))`.
+func (c *OnsiteFormVersionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OnsiteFormVersion = append(c.inters.OnsiteFormVersion, interceptors...)
+}
+
+// Create returns a builder for creating a OnsiteFormVersion entity.
+func (c *OnsiteFormVersionClient) Create() *OnsiteFormVersionCreate {
+	mutation := newOnsiteFormVersionMutation(c.config, OpCreate)
+	return &OnsiteFormVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OnsiteFormVersion entities.
+func (c *OnsiteFormVersionClient) CreateBulk(builders ...*OnsiteFormVersionCreate) *OnsiteFormVersionCreateBulk {
+	return &OnsiteFormVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OnsiteFormVersionClient) MapCreateBulk(slice any, setFunc func(*OnsiteFormVersionCreate, int)) *OnsiteFormVersionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OnsiteFormVersionCreateBulk{err: fmt.Errorf("calling to OnsiteFormVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OnsiteFormVersionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OnsiteFormVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OnsiteFormVersion.
+func (c *OnsiteFormVersionClient) Update() *OnsiteFormVersionUpdate {
+	mutation := newOnsiteFormVersionMutation(c.config, OpUpdate)
+	return &OnsiteFormVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OnsiteFormVersionClient) UpdateOne(_m *OnsiteFormVersion) *OnsiteFormVersionUpdateOne {
+	mutation := newOnsiteFormVersionMutation(c.config, OpUpdateOne, withOnsiteFormVersion(_m))
+	return &OnsiteFormVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OnsiteFormVersionClient) UpdateOneID(id int64) *OnsiteFormVersionUpdateOne {
+	mutation := newOnsiteFormVersionMutation(c.config, OpUpdateOne, withOnsiteFormVersionID(id))
+	return &OnsiteFormVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OnsiteFormVersion.
+func (c *OnsiteFormVersionClient) Delete() *OnsiteFormVersionDelete {
+	mutation := newOnsiteFormVersionMutation(c.config, OpDelete)
+	return &OnsiteFormVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OnsiteFormVersionClient) DeleteOne(_m *OnsiteFormVersion) *OnsiteFormVersionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OnsiteFormVersionClient) DeleteOneID(id int64) *OnsiteFormVersionDeleteOne {
+	builder := c.Delete().Where(onsiteformversion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OnsiteFormVersionDeleteOne{builder}
+}
+
+// Query returns a query builder for OnsiteFormVersion.
+func (c *OnsiteFormVersionClient) Query() *OnsiteFormVersionQuery {
+	return &OnsiteFormVersionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOnsiteFormVersion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OnsiteFormVersion entity by its id.
+func (c *OnsiteFormVersionClient) Get(ctx context.Context, id int64) (*OnsiteFormVersion, error) {
+	return c.Query().Where(onsiteformversion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OnsiteFormVersionClient) GetX(ctx context.Context, id int64) *OnsiteFormVersion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OnsiteFormVersion.
+func (c *OnsiteFormVersionClient) QueryWorkspace(_m *OnsiteFormVersion) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformversion.Table, onsiteformversion.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, onsiteformversion.WorkspaceTable, onsiteformversion.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOnsiteForm queries the onsite_form edge of a OnsiteFormVersion.
+func (c *OnsiteFormVersionClient) QueryOnsiteForm(_m *OnsiteFormVersion) *OnsiteFormQuery {
+	query := (&OnsiteFormClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformversion.Table, onsiteformversion.FieldID, id),
+			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, onsiteformversion.OnsiteFormTable, onsiteformversion.OnsiteFormColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OnsiteFormVersionClient) Hooks() []Hook {
+	return c.hooks.OnsiteFormVersion
+}
+
+// Interceptors returns the client interceptors.
+func (c *OnsiteFormVersionClient) Interceptors() []Interceptor {
+	return c.inters.OnsiteFormVersion
+}
+
+func (c *OnsiteFormVersionClient) mutate(ctx context.Context, m *OnsiteFormVersionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OnsiteFormVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OnsiteFormVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OnsiteFormVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OnsiteFormVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OnsiteFormVersion mutation op: %q", m.Op())
+	}
+}
+
 // OrderClient is a client for the Order schema.
 type OrderClient struct {
 	config
@@ -21941,6 +22494,22 @@ func (c *WorkspaceClient) QueryRuleAuthors(_m *Workspace) *RuleAuthorQuery {
 	return query
 }
 
+// QueryOnsiteFormAuthors queries the onsite_form_authors edge of a Workspace.
+func (c *WorkspaceClient) QueryOnsiteFormAuthors(_m *Workspace) *OnsiteFormAuthorQuery {
+	query := (&OnsiteFormAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(onsiteformauthor.Table, onsiteformauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormAuthorsTable, workspace.OnsiteFormAuthorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBroadcastRecipients queries the broadcast_recipients edge of a Workspace.
 func (c *WorkspaceClient) QueryBroadcastRecipients(_m *Workspace) *BroadcastRecipientQuery {
 	query := (&BroadcastRecipientClient{config: c.config}).Query()
@@ -22174,6 +22743,38 @@ func (c *WorkspaceClient) QueryRuleVersions(_m *Workspace) *RuleVersionQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RuleVersionsTable, workspace.RuleVersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOnsiteForms queries the onsite_forms edge of a Workspace.
+func (c *WorkspaceClient) QueryOnsiteForms(_m *Workspace) *OnsiteFormQuery {
+	query := (&OnsiteFormClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormsTable, workspace.OnsiteFormsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOnsiteFormVersions queries the onsite_form_versions edge of a Workspace.
+func (c *WorkspaceClient) QueryOnsiteFormVersions(_m *Workspace) *OnsiteFormVersionQuery {
+	query := (&OnsiteFormVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(onsiteformversion.Table, onsiteformversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormVersionsTable, workspace.OnsiteFormVersionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -22739,19 +23340,19 @@ type (
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
-		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Hook
+		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm,
+		OnsiteFormAuthor, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
+		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -22767,19 +23368,19 @@ type (
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
-		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
-		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm,
+		OnsiteFormAuthor, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
+		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

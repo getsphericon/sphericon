@@ -159,17 +159,21 @@ func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
 	t.Setenv("SPHERICON_APP_URL", "https://App.Example/")
 	unset(t, "SPHERICON_MCP_URL")
 	t.Setenv("SPHERICON_TRACKER_URL", "")
+	unset(t, "SPHERICON_FORM_URL")
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	require.Equal(t, origin.Origin("https://app.example"), cfg.AppURL)
 	require.Equal(t, cfg.AppURL, cfg.MCPOrigin(), "an unset MCP URL serves MCP on the app origin")
-	require.Equal(t, cfg.AppURL, cfg.TrackerOrigin(), "an empty tracker URL serves the tracker on the app origin")
+	require.Equal(t, cfg.AppURL, cfg.TrackerOrigin(), "an empty tracker URL serves Collect on the app origin")
+	require.Equal(t, cfg.AppURL, cfg.FormOrigin(), "an unset Form URL serves the SDK on the app origin")
 
 	t.Setenv("SPHERICON_TRACKER_URL", "https://t.example/")
+	t.Setenv("SPHERICON_FORM_URL", "https://Forms.Example/")
 	t.Setenv("SPHERICON_MCP_URL", "https://mcp.example")
 	cfg, err = config.Load(config.EnvTest)
 	require.NoError(t, err)
 	require.Equal(t, origin.Origin("https://t.example"), cfg.TrackerOrigin())
+	require.Equal(t, origin.Origin("https://forms.example"), cfg.FormOrigin())
 	require.Equal(t, origin.Origin("https://mcp.example"), cfg.MCPOrigin())
 }
 

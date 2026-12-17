@@ -1234,6 +1234,42 @@ type Handler interface {
 	//
 	// GET /oauth/authorization
 	SiteOAuthDescribe(ctx context.Context, params SiteOAuthDescribeParams) (*SiteOAuthAuthorizationRequest, error)
+	// SiteOnsiteFormsArchive implements SiteOnsiteForms_archive operation.
+	//
+	// Archive the form and stop accepting submissions from all versions immediately.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+	SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsCreate implements SiteOnsiteForms_create operation.
+	//
+	// Create an inactive form with a draft.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms
+	SiteOnsiteFormsCreate(ctx context.Context, req *SiteOnsiteFormCreateInput, params SiteOnsiteFormsCreateParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsDeactivate implements SiteOnsiteForms_deactivate operation.
+	//
+	// Stop showing the form. Visitors have one hour to finish the version already on screen.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+	SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
+	//
+	// Make the approved definition live.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+	SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsUnarchive implements SiteOnsiteForms_unarchive operation.
+	//
+	// Restore the form as inactive. Previously closed versions remain closed.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+	SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsUpdate implements SiteOnsiteForms_update operation.
+	//
+	// Save the next draft.
+	//
+	// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+	SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormResource, error)
 	// SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 	//
 	// The optional consents in effect (not deleted, with a published version) and the User's current
@@ -2232,6 +2268,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/timezone
 	SiteWorkspacesSetTimezone(ctx context.Context, req *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error)
+	// SiteWorkspacesSetTrackerConsent implements SiteWorkspaces_setTrackerConsent operation.
+	//
+	// Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
+	//
+	// PUT /workspaces/{workspaceId}/tracker-consent
+	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesStateConsent implements SiteWorkspaces_stateConsent operation.
 	//
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR

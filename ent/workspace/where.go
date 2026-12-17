@@ -192,6 +192,11 @@ func DomainJoinEnabled(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldDomainJoinEnabled, v))
 }
 
+// RequireTrackerConsent applies equality check predicate on the "require_tracker_consent" field. It's identical to RequireTrackerConsentEQ.
+func RequireTrackerConsent(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldRequireTrackerConsent, v))
+}
+
 // LinkIdentityEnabled applies equality check predicate on the "link_identity_enabled" field. It's identical to LinkIdentityEnabledEQ.
 func LinkIdentityEnabled(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldLinkIdentityEnabled, v))
@@ -1876,6 +1881,16 @@ func DomainJoinEnabledNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldDomainJoinEnabled, v))
 }
 
+// RequireTrackerConsentEQ applies the EQ predicate on the "require_tracker_consent" field.
+func RequireTrackerConsentEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldRequireTrackerConsent, v))
+}
+
+// RequireTrackerConsentNEQ applies the NEQ predicate on the "require_tracker_consent" field.
+func RequireTrackerConsentNEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldRequireTrackerConsent, v))
+}
+
 // LinkIdentityEnabledEQ applies the EQ predicate on the "link_identity_enabled" field.
 func LinkIdentityEnabledEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldLinkIdentityEnabled, v))
@@ -3499,6 +3514,29 @@ func HasRuleAuthorsWith(preds ...predicate.RuleAuthor) predicate.Workspace {
 	})
 }
 
+// HasOnsiteFormAuthors applies the HasEdge predicate on the "onsite_form_authors" edge.
+func HasOnsiteFormAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormAuthorsTable, OnsiteFormAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOnsiteFormAuthorsWith applies the HasEdge predicate on the "onsite_form_authors" edge with a given conditions (other predicates).
+func HasOnsiteFormAuthorsWith(preds ...predicate.OnsiteFormAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOnsiteFormAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasBroadcastRecipients applies the HasEdge predicate on the "broadcast_recipients" edge.
 func HasBroadcastRecipients() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -3836,6 +3874,52 @@ func HasRuleVersions() predicate.Workspace {
 func HasRuleVersionsWith(preds ...predicate.RuleVersion) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newRuleVersionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOnsiteForms applies the HasEdge predicate on the "onsite_forms" edge.
+func HasOnsiteForms() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormsTable, OnsiteFormsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOnsiteFormsWith applies the HasEdge predicate on the "onsite_forms" edge with a given conditions (other predicates).
+func HasOnsiteFormsWith(preds ...predicate.OnsiteForm) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOnsiteFormsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOnsiteFormVersions applies the HasEdge predicate on the "onsite_form_versions" edge.
+func HasOnsiteFormVersions() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormVersionsTable, OnsiteFormVersionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOnsiteFormVersionsWith applies the HasEdge predicate on the "onsite_form_versions" edge with a given conditions (other predicates).
+func HasOnsiteFormVersionsWith(preds ...predicate.OnsiteFormVersion) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOnsiteFormVersionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

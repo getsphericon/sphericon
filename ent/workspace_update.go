@@ -63,6 +63,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -646,6 +649,20 @@ func (_u *WorkspaceUpdate) SetDomainJoinEnabled(v bool) *WorkspaceUpdate {
 func (_u *WorkspaceUpdate) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUpdate {
 	if v != nil {
 		_u.SetDomainJoinEnabled(*v)
+	}
+	return _u
+}
+
+// SetRequireTrackerConsent sets the "require_tracker_consent" field.
+func (_u *WorkspaceUpdate) SetRequireTrackerConsent(v bool) *WorkspaceUpdate {
+	_u.mutation.SetRequireTrackerConsent(v)
+	return _u
+}
+
+// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableRequireTrackerConsent(v *bool) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetRequireTrackerConsent(*v)
 	}
 	return _u
 }
@@ -1600,6 +1617,21 @@ func (_u *WorkspaceUpdate) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdate {
 	return _u.AddRuleAuthorIDs(ids...)
 }
 
+// AddOnsiteFormAuthorIDs adds the "onsite_form_authors" edge to the OnsiteFormAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddOnsiteFormAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddOnsiteFormAuthorIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormAuthors adds the "onsite_form_authors" edges to the OnsiteFormAuthor entity.
+func (_u *WorkspaceUpdate) AddOnsiteFormAuthors(v ...*OnsiteFormAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormAuthorIDs(ids...)
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
 func (_u *WorkspaceUpdate) AddBroadcastRecipientIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddBroadcastRecipientIDs(ids...)
@@ -1823,6 +1855,36 @@ func (_u *WorkspaceUpdate) AddRuleVersions(v ...*RuleVersion) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddRuleVersionIDs(ids...)
+}
+
+// AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
+func (_u *WorkspaceUpdate) AddOnsiteFormIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddOnsiteFormIDs(ids...)
+	return _u
+}
+
+// AddOnsiteForms adds the "onsite_forms" edges to the OnsiteForm entity.
+func (_u *WorkspaceUpdate) AddOnsiteForms(v ...*OnsiteForm) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormIDs(ids...)
+}
+
+// AddOnsiteFormVersionIDs adds the "onsite_form_versions" edge to the OnsiteFormVersion entity by IDs.
+func (_u *WorkspaceUpdate) AddOnsiteFormVersionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddOnsiteFormVersionIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormVersions adds the "onsite_form_versions" edges to the OnsiteFormVersion entity.
+func (_u *WorkspaceUpdate) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormVersionIDs(ids...)
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
@@ -3233,6 +3295,27 @@ func (_u *WorkspaceUpdate) RemoveRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdate 
 	return _u.RemoveRuleAuthorIDs(ids...)
 }
 
+// ClearOnsiteFormAuthors clears all "onsite_form_authors" edges to the OnsiteFormAuthor entity.
+func (_u *WorkspaceUpdate) ClearOnsiteFormAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearOnsiteFormAuthors()
+	return _u
+}
+
+// RemoveOnsiteFormAuthorIDs removes the "onsite_form_authors" edge to OnsiteFormAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveOnsiteFormAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormAuthors removes "onsite_form_authors" edges to OnsiteFormAuthor entities.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormAuthors(v ...*OnsiteFormAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormAuthorIDs(ids...)
+}
+
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
 func (_u *WorkspaceUpdate) ClearBroadcastRecipients() *WorkspaceUpdate {
 	_u.mutation.ClearBroadcastRecipients()
@@ -3546,6 +3629,48 @@ func (_u *WorkspaceUpdate) RemoveRuleVersions(v ...*RuleVersion) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleVersionIDs(ids...)
+}
+
+// ClearOnsiteForms clears all "onsite_forms" edges to the OnsiteForm entity.
+func (_u *WorkspaceUpdate) ClearOnsiteForms() *WorkspaceUpdate {
+	_u.mutation.ClearOnsiteForms()
+	return _u
+}
+
+// RemoveOnsiteFormIDs removes the "onsite_forms" edge to OnsiteForm entities by IDs.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveOnsiteFormIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteForms removes "onsite_forms" edges to OnsiteForm entities.
+func (_u *WorkspaceUpdate) RemoveOnsiteForms(v ...*OnsiteForm) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormIDs(ids...)
+}
+
+// ClearOnsiteFormVersions clears all "onsite_form_versions" edges to the OnsiteFormVersion entity.
+func (_u *WorkspaceUpdate) ClearOnsiteFormVersions() *WorkspaceUpdate {
+	_u.mutation.ClearOnsiteFormVersions()
+	return _u
+}
+
+// RemoveOnsiteFormVersionIDs removes the "onsite_form_versions" edge to OnsiteFormVersion entities by IDs.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormVersionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveOnsiteFormVersionIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormVersions removes "onsite_form_versions" edges to OnsiteFormVersion entities.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormVersions(v ...*OnsiteFormVersion) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormVersionIDs(ids...)
 }
 
 // ClearRuleVersionTriggers clears all "rule_version_triggers" edges to the RuleVersionTrigger entity.
@@ -4319,6 +4444,9 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.RequireTrackerConsent(); ok {
+		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.LinkIdentityEnabled(); ok {
 		_spec.SetField(workspace.FieldLinkIdentityEnabled, field.TypeBool, value)
@@ -6632,6 +6760,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.OnsiteFormAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormAuthorsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.BroadcastRecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -7300,6 +7473,96 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OnsiteFormsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OnsiteFormVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormVersionsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -8862,6 +9125,20 @@ func (_u *WorkspaceUpdateOne) SetNillableDomainJoinEnabled(v *bool) *WorkspaceUp
 	return _u
 }
 
+// SetRequireTrackerConsent sets the "require_tracker_consent" field.
+func (_u *WorkspaceUpdateOne) SetRequireTrackerConsent(v bool) *WorkspaceUpdateOne {
+	_u.mutation.SetRequireTrackerConsent(v)
+	return _u
+}
+
+// SetNillableRequireTrackerConsent sets the "require_tracker_consent" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableRequireTrackerConsent(v *bool) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetRequireTrackerConsent(*v)
+	}
+	return _u
+}
+
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
 func (_u *WorkspaceUpdateOne) SetLinkIdentityEnabled(v bool) *WorkspaceUpdateOne {
 	_u.mutation.SetLinkIdentityEnabled(v)
@@ -9812,6 +10089,21 @@ func (_u *WorkspaceUpdateOne) AddRuleAuthors(v ...*RuleAuthor) *WorkspaceUpdateO
 	return _u.AddRuleAuthorIDs(ids...)
 }
 
+// AddOnsiteFormAuthorIDs adds the "onsite_form_authors" edge to the OnsiteFormAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddOnsiteFormAuthorIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormAuthors adds the "onsite_form_authors" edges to the OnsiteFormAuthor entity.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormAuthors(v ...*OnsiteFormAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormAuthorIDs(ids...)
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by IDs.
 func (_u *WorkspaceUpdateOne) AddBroadcastRecipientIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddBroadcastRecipientIDs(ids...)
@@ -10035,6 +10327,36 @@ func (_u *WorkspaceUpdateOne) AddRuleVersions(v ...*RuleVersion) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.AddRuleVersionIDs(ids...)
+}
+
+// AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddOnsiteFormIDs(ids...)
+	return _u
+}
+
+// AddOnsiteForms adds the "onsite_forms" edges to the OnsiteForm entity.
+func (_u *WorkspaceUpdateOne) AddOnsiteForms(v ...*OnsiteForm) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormIDs(ids...)
+}
+
+// AddOnsiteFormVersionIDs adds the "onsite_form_versions" edge to the OnsiteFormVersion entity by IDs.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormVersionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddOnsiteFormVersionIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormVersions adds the "onsite_form_versions" edges to the OnsiteFormVersion entity.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormVersionIDs(ids...)
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
@@ -11445,6 +11767,27 @@ func (_u *WorkspaceUpdateOne) RemoveRuleAuthors(v ...*RuleAuthor) *WorkspaceUpda
 	return _u.RemoveRuleAuthorIDs(ids...)
 }
 
+// ClearOnsiteFormAuthors clears all "onsite_form_authors" edges to the OnsiteFormAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearOnsiteFormAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearOnsiteFormAuthors()
+	return _u
+}
+
+// RemoveOnsiteFormAuthorIDs removes the "onsite_form_authors" edge to OnsiteFormAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveOnsiteFormAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormAuthors removes "onsite_form_authors" edges to OnsiteFormAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormAuthors(v ...*OnsiteFormAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormAuthorIDs(ids...)
+}
+
 // ClearBroadcastRecipients clears all "broadcast_recipients" edges to the BroadcastRecipient entity.
 func (_u *WorkspaceUpdateOne) ClearBroadcastRecipients() *WorkspaceUpdateOne {
 	_u.mutation.ClearBroadcastRecipients()
@@ -11758,6 +12101,48 @@ func (_u *WorkspaceUpdateOne) RemoveRuleVersions(v ...*RuleVersion) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleVersionIDs(ids...)
+}
+
+// ClearOnsiteForms clears all "onsite_forms" edges to the OnsiteForm entity.
+func (_u *WorkspaceUpdateOne) ClearOnsiteForms() *WorkspaceUpdateOne {
+	_u.mutation.ClearOnsiteForms()
+	return _u
+}
+
+// RemoveOnsiteFormIDs removes the "onsite_forms" edge to OnsiteForm entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveOnsiteFormIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteForms removes "onsite_forms" edges to OnsiteForm entities.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteForms(v ...*OnsiteForm) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormIDs(ids...)
+}
+
+// ClearOnsiteFormVersions clears all "onsite_form_versions" edges to the OnsiteFormVersion entity.
+func (_u *WorkspaceUpdateOne) ClearOnsiteFormVersions() *WorkspaceUpdateOne {
+	_u.mutation.ClearOnsiteFormVersions()
+	return _u
+}
+
+// RemoveOnsiteFormVersionIDs removes the "onsite_form_versions" edge to OnsiteFormVersion entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormVersionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveOnsiteFormVersionIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormVersions removes "onsite_form_versions" edges to OnsiteFormVersion entities.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormVersions(v ...*OnsiteFormVersion) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormVersionIDs(ids...)
 }
 
 // ClearRuleVersionTriggers clears all "rule_version_triggers" edges to the RuleVersionTrigger entity.
@@ -12561,6 +12946,9 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.DomainJoinEnabled(); ok {
 		_spec.SetField(workspace.FieldDomainJoinEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.RequireTrackerConsent(); ok {
+		_spec.SetField(workspace.FieldRequireTrackerConsent, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.LinkIdentityEnabled(); ok {
 		_spec.SetField(workspace.FieldLinkIdentityEnabled, field.TypeBool, value)
@@ -14874,6 +15262,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.OnsiteFormAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormAuthorsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormAuthorsTable,
+			Columns: []string{workspace.OnsiteFormAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.BroadcastRecipientsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -15542,6 +15975,96 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OnsiteFormsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormsTable,
+			Columns: []string{workspace.OnsiteFormsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OnsiteFormVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormVersionsIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormVersionsTable,
+			Columns: []string{workspace.OnsiteFormVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
