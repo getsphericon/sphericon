@@ -58,10 +58,12 @@ export const RuleFields = withForm({
       }),
       enabled: types.some(takesAutomation),
     })
-    const automationOptions = (automationsQuery.data?.items ?? []).map((automation) => ({
-      value: automation.id,
-      label: automation.name,
-    }))
+    // An Automation whose live version a date starts cannot be enrolled into (ADR 0126). One an
+    // Action already names stays, so that the field shows what the server refuses.
+    const automationOptions = (picked: string | null | undefined) =>
+      (automationsQuery.data?.items ?? [])
+        .filter(({ id, live }) => id === picked || live?.trigger.kind !== 'date')
+        .map(({ id, name }) => ({ value: id, label: name }))
 
     // The fields each kind of Action shows, beside its type or under it: an exhaustive table, so a
     // new kind of the contract's enum is refused here until it has its fields.
@@ -81,7 +83,7 @@ export const RuleFields = withForm({
                 label={t(($) => $.rules.actionAutomationLabel)}
                 searchable
                 allowDeselect={false}
-                data={automationOptions}
+                data={automationOptions(field.state.value)}
               />
             )}
           </form.AppField>

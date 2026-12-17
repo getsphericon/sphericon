@@ -358,6 +358,66 @@ test('an enroll action picks one of the automations and saves it', async () => {
     ])
 })
 
+// A rule cannot enroll into an Automation a date starts (ADR 0126): the server refuses it.
+const birthdays: SiteAutomationResource = {
+  ...automation(testId(7), 'Birthday flow'),
+  live: {
+    number: 1,
+    trigger: {
+      kind: 'date',
+      field: { kind: 'birthday' },
+      recurrence: 'yearly',
+      offsetDays: 0,
+      localTime: '10:00',
+    },
+    exitEvents: [],
+    goalEvent: null,
+    steps: { id: stepId(1), steps: [] },
+  },
+}
+
+test('an enroll action does not offer an automation a date starts', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteAutomationsList({
+      body: page([automation(testId(5), 'Welcome flow'), birthdays]),
+    }),
+    handleSiteRulesGet({ body: ENROLLING }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('combobox', { name: 'Automation' }).click()
+
+  await expect.element(screen.getByRole('option', { name: 'Welcome flow' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('option', { name: 'Birthday flow' }))
+    .not.toBeInTheDocument()
+})
+
+test('a stored enroll action shows the name of an automation that a date starts by now', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteAutomationsList({ body: page([birthdays]) }),
+    handleSiteRulesGet({
+      body: ruleRead({
+        ...STORED,
+        draft: {
+          number: 1,
+          triggerEvents: ['signed_up'],
+          condition: CONDITION,
+          actions: [ruleAction({ type: 'enroll', automationId: birthdays.id })],
+        },
+      }),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Automation' }))
+    .toHaveValue('Birthday flow')
+})
+
 const OWNER = {
   id: testId(21),
   userId: testId(10),
