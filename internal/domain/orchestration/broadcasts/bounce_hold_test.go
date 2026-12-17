@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -169,7 +168,7 @@ func TestContinueSendsToTheRestAndTheBroadcastIsNotHeldForItsBouncesAgain(t *tes
 	r.holdThroughBounces()
 	held := *r.broadcastRow().BounceHeldAt
 
-	b, err := r.module().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	b, err := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
 	require.NoError(t, err)
 
 	assert.Nil(t, b.HoldReason)
@@ -204,16 +203,17 @@ func recipientsWokenWithin(t *testing.T, env *testhelper.TestEnv, d time.Duratio
 
 func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T) {
 	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
-	r.holdThroughBounces()
 	pending := r.recipients[r.sentTo():]
-	// test writes: the jobs of the first plan, queued for the pending Recipients; the test asserts how Continue wakes them
-	r.env.EnqueueJobs(t, lo.Map(pending, func(id int64, _ int) river.JobArgs {
-		return jobs.SendRecipientArgs{WorkspaceID: fixtures.BouncedID, RecipientID: id, BroadcastID: r.broadcastID}
-	})...)
+	// test writes: exercise the original schedule and Continue together to check River's uniqueness across the two schedules
+	err := r.sched.Schedule(t.Context(), r.s.WorkspaceID(), r.broadcastID, lo.Map(pending, func(id int64, _ int) broadcasts.Send { return broadcasts.Send{RecipientID: id} }))
+	require.NoError(t, err)
+	original := r.queued(r.broadcastID)
+	require.ElementsMatch(t, pending, original.recipientIDs())
+	r.holdThroughBounces()
 	held := r.env.DeliverQueuedBroadcastsThrough(t, r.out)
 	require.ErrorIs(t, held, testhelper.ErrBroadcastWaits, "the hold snoozes their jobs")
 
-	_, err := r.module().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	_, err = r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
 	require.NoError(t, err)
 	r.env.PlanQueuedBroadcastsThrough(t, r.out)
 
@@ -223,17 +223,18 @@ func TestContinueSendsTheRecipientsItAlreadyHadAtOnceAndPlansNoOne(t *testing.T)
 	delivered := r.env.DeliverQueuedBroadcastsThrough(t, r.out)
 	require.NoError(t, delivered)
 	assert.ElementsMatch(t, r.addresses[r.sentTo():], r.box.recipients(), "they are sent to, and no Contact that was no Recipient is")
-	assert.False(t, r.env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(r.broadcastID), broadcastrecipient.ContactID(fixtures.ContactBouncedLateID)).ExistX(t.Context()),
+	added := r.env.Unscoped.BroadcastRecipient.Query().
+		Where(broadcastrecipient.BroadcastID(r.broadcastID), broadcastrecipient.ContactID(fixtures.ContactBouncedLateID)).ExistX(t.Context())
+	assert.False(t, added,
 		"a Contact that matches the Segment only since is no Recipient")
 }
 
 func TestContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(t *testing.T) {
 	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
 
-	_, notHeld := r.module().Continue(t.Context(), r.s, r.broadcastID, r.revision())
+	_, notHeld := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision())
 	r.holdThroughBounces()
-	_, stale := r.module().Continue(t.Context(), r.s, r.broadcastID, r.revision()-1)
+	_, stale := r.broadcasts().Continue(t.Context(), r.s, r.broadcastID, r.revision()-1)
 
 	require.ErrorIs(t, notHeld, broadcasts.ErrNotHeldForReview)
 	require.ErrorIs(t, stale, broadcasts.ErrRevisionChanged)
@@ -282,4 +283,30 @@ func TestWhileOneBroadcastIsHeldAnotherBroadcastAnAutomationAndATransactionalSen
 	tx, err := r.out.SendTransactional(ctx, r.s, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateBouncedReceiptID, Destination: "receipt@example.com"})
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.TransactionalSent, tx.Status)
+}
+
+func TestBounceHoldDuringProviderResolutionStopsTheClaim(t *testing.T) {
+	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
+	r.res.onResolve = r.holdThroughBounces
+	id := r.recipients[r.sentTo()]
+	err := r.del.SendRecipient(t.Context(), r.s, id)
+	var held *broadcasts.HeldError
+	require.ErrorAs(t, err, &held)
+	assert.Equal(t, holdreason.HighBounces, held.Reason)
+	assert.Empty(t, r.box.recipients())
+	messages := r.messages(id)
+	assert.Empty(t, messages)
+}
+
+func TestBounceHoldAfterClaimStopsHandOver(t *testing.T) {
+	r := newBounceRun(t, fixtures.BroadcastBouncedSmallID)
+	afterClaimCommit(r.delivery, r.holdThroughBounces)
+	id := r.recipients[r.sentTo()]
+	err := r.del.SendRecipient(t.Context(), r.s, id)
+	var held *broadcasts.HeldError
+	require.ErrorAs(t, err, &held)
+	assert.Equal(t, holdreason.HighBounces, held.Reason)
+	assert.Empty(t, r.box.recipients())
+	pending := r.pending(id)
+	assert.True(t, pending)
 }

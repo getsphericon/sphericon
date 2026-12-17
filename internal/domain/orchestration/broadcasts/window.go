@@ -54,7 +54,7 @@ type OutsideWindow struct {
 func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInput) (OutsideWindow, error) {
 	// The schedule is read before the Channel is weighed: a value that names no moment is refused on
 	// every Channel, one no window holds too.
-	at := m.out.Now()
+	at := m.now()
 	var schedule Schedule
 	if !in.Schedule.None() {
 		var err error

@@ -175,10 +175,10 @@ func unclaimed() predicate.BroadcastRecipient {
 	}
 }
 
-// leftUnsent counts unclaimed Recipients and claims a content Hold froze before hand-over.
+// leftUnsent counts unclaimed Recipients and claims a review Hold froze before hand-over.
 func leftUnsent() predicate.BroadcastRecipient {
 	return broadcastrecipient.Or(unclaimed(), broadcastrecipient.And(
-		Pending(), notHandedOver(), broadcastrecipient.HasBroadcastWith(broadcast.ContentHeldAtNotNil()),
+		Pending(), notHandedOver(), broadcastrecipient.HasBroadcastWith(broadcast.Or(broadcast.ContentHeldAtNotNil(), broadcast.BounceHeldAtNotNil())),
 	))
 }
 

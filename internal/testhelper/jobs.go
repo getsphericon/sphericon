@@ -232,7 +232,7 @@ func (env *TestEnv) PlanQueuedBroadcastsThrough(t *testing.T, mod *outboundmessa
 
 func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
 	t.Helper()
-	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{})
+	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{}, mod.Now)
 	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))

@@ -62,7 +62,7 @@ const overSendCapWindow = 24 * time.Hour
 // their starts, so the read errs towards a Broadcast over the Send cap. One whose plan would fail it
 // draws nothing from the bucket.
 func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCap int) ([]OverSendCap, error) {
-	now := m.out.Now()
+	now := m.now()
 	scheduled, err := s.Broadcast().Query().
 		Where(
 			broadcast.SendStateEQ(broadcast.SendStateScheduled),

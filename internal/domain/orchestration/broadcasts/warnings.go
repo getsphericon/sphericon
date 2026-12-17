@@ -110,7 +110,7 @@ func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, recipients i
 	if err != nil {
 		return nil, err
 	}
-	finish := m.out.Now().Add(drain.Wait)
+	finish := m.now().Add(drain.Wait)
 	return []Warning{{
 		Code: WarningSendCap,
 		Message: fmt.Sprintf("The Send cap lets out %d messages per 24 hours, fewer than the %d recipients, so the broadcast would finish at %s.",
@@ -134,7 +134,7 @@ func (m *Module) volumeJumpWarning(ctx context.Context, s *ent.Scoped, b *ent.Br
 	if err != nil {
 		return nil, err
 	}
-	days, err := reportday.TrailingIn(m.out.Now(), ws.Timezone, reputation.BusiestDayDays)
+	days, err := reportday.TrailingIn(m.now(), ws.Timezone, reputation.BusiestDayDays)
 	if err != nil {
 		return nil, err
 	}

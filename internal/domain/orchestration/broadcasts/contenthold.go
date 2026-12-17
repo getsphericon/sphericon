@@ -94,27 +94,25 @@ func notHandedOver() func(*sql.Selector) {
 	}
 }
 
-// contentHoldBeforeDecision locks against the Hold until the pending recipient is decided or handed over.
-func contentHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {
+// reviewHoldBeforeDecision locks against the Hold until the pending recipient is decided or handed over.
+func reviewHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {
 	switch row.Channel {
-	case channels.Email, channels.Telegram:
+	case channels.Telegram:
 		return nil
-	case channels.SMS:
+	case channels.SMS, channels.Email:
 	}
 	id := row.ID
 	return func(ctx context.Context, s *ent.Scoped) (*outboundmessages.Result, error) {
-		b, err := s.Broadcast().Query().Where(broadcast.ID(id)).
-			ForUpdate(func(opts *sql.LockOptions) { opts.Strength = sql.LockNoKeyUpdate }).
-			Select(broadcast.FieldID, broadcast.FieldHoldReason, broadcast.FieldContentHeldAt, broadcast.FieldSendState).Only(ctx)
+		b, err := lockForReview(ctx, s, id)
 		if err != nil {
-			return nil, fmt.Errorf("read content hold for broadcast %d: %w", id, err)
+			return nil, err
 		}
-		if heldForContent(b) {
-			return &outboundmessages.Result{Outcome: outboundmessages.Held, Hold: holdreason.ContentRefused}, nil
+		if heldForReview(b) {
+			return &outboundmessages.Result{Outcome: outboundmessages.Held, Hold: *b.HoldReason}, nil
 		}
 		// A claim could have reached this fence after Cancel lifted the Hold. It was
 		// still pending at Cancel, so it cannot go out.
-		if b.ContentHeldAt != nil && b.SendState == broadcast.SendStateCancelled {
+		if (b.ContentHeldAt != nil || b.BounceHeldAt != nil) && b.SendState == broadcast.SendStateCancelled {
 			return &outboundmessages.Result{Outcome: outboundmessages.Withdrawn}, nil
 		}
 		return nil, nil
@@ -123,4 +121,16 @@ func contentHoldBeforeDecision(row *ent.Broadcast) func(context.Context, *ent.Sc
 
 func heldForContent(b *ent.Broadcast) bool {
 	return b.HoldReason != nil && *b.HoldReason == holdreason.ContentRefused
+}
+
+// A shared lock lets concurrent sends proceed together but excludes a Hold
+// until the claim or hand-over commits.
+func lockForReview(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id)).
+		ForShare().
+		Select(broadcast.FieldID, broadcast.FieldHoldReason, broadcast.FieldContentHeldAt, broadcast.FieldBounceHeldAt, broadcast.FieldSendState).Only(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read review hold for broadcast %d: %w", id, err)
+	}
+	return b, nil
 }

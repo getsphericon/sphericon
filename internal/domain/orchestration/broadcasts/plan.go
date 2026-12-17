@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -67,7 +69,7 @@ func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause 
 // Broadcast (see ErrPlanFailed) is recorded and returns nil. An empty audience
 // settles the Broadcast and schedules nothing. Eligibility is still checked per message at
 // send time, so an unsubscribe or Suppression that lands after planning is honoured. The pace
-// starts at Outbound send's clock, the one its Deferrals of the same recipients read.
+// starts at the Instance clock, the one its Deferrals of the same recipients read.
 func (d *Delivery) Run(ctx context.Context, s *ent.Scoped, id int64) error {
 	return d.run(ctx, s, id, change{trigger: triggerPlan})
 }
@@ -123,7 +125,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	}
 	// A sent or failed Broadcast is past its plan: a late or retried job is refused here,
 	// before a Hold reason is recorded on it.
-	if err := canBegin(ctx, b, c); err != nil {
+	if err := canTransition(ctx, b, c); err != nil {
 		return nil, err
 	}
 
@@ -163,7 +165,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	}
 	// The content's own check on what is written, the one its save made (Content.Check).
 	if verr := content.Check(linkLength); verr != nil {
-		return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.out.Now())
+		return nil, d.failPlan(ctx, s, b.ID, fmt.Errorf("broadcast %d: content does not render: %w", b.ID, verr), d.now())
 	}
 
 	// The Broadcast is read again: begin has taken the copy of a draft's Condition. An audience
@@ -172,40 +174,11 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	if err != nil {
 		return nil, fmt.Errorf("load broadcast %d: %w", b.ID, err)
 	}
-	audience, err := d.audiences.of(ctx, s, current)
+	err = d.freezeAudience(ctx, s, current)
 	if errors.Is(err, ErrNoAudience) {
-		return nil, d.failPlan(ctx, s, b.ID, err, d.out.Now())
+		return nil, d.failPlan(ctx, s, b.ID, err, d.now())
 	}
 	if err != nil {
-		return nil, err
-	}
-
-	// Each Recipient is created with its due moment under a Local-time schedule (ADR 0157), in the
-	// order they fall due, so the ids follow the timeline. Under a moment there is none.
-	planned, err := d.recipientsOf(ctx, s, current, audience)
-	if err != nil {
-		return nil, err
-	}
-
-	// Create one pending row per recipient, batched. OnConflict-ignore makes a
-	// re-planned (retried) job converge instead of tripping the unique index: a row that exists
-	// keeps the due moment it was frozen with, which is never computed again.
-	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
-		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
-			create := s.BroadcastRecipient().Create().SetBroadcastID(b.ID).SetContactID(r.contactID)
-			if r.dueAt != nil {
-				create.SetDueAt(*r.dueAt)
-			}
-			return create
-		})
-		if err := s.BroadcastRecipient().CreateBulk(builders...).
-			OnConflictColumns("workspace_id", "broadcast_id", "contact_id").
-			Ignore().
-			Exec(ctx); err != nil {
-			return nil, err
-		}
-	}
-	if err := freezeSpan(ctx, s, current); err != nil {
 		return nil, err
 	}
 
@@ -231,11 +204,66 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 	}
 
 	if len(ids) == 0 {
-		if err := finalize(ctx, s, d.bus, b.ID, d.out.Now()); err != nil {
+		if err := finalize(ctx, s, d.bus, b.ID, d.now()); err != nil {
 			return nil, err
 		}
 	}
 	return ids, nil
+}
+
+// A local-time plan commits all batches and the span together. The row lock
+// makes a concurrent retry see the first plan's frozen span (ADR 0157).
+func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+	if b.LocalDate == nil {
+		return d.insertRecipients(ctx, s, b)
+	}
+	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		current, err := ts.Broadcast().Query().Where(broadcast.ID(b.ID)).ForUpdate().Only(ctx)
+		if err != nil {
+			return err
+		}
+		if current.SendState != broadcast.SendStateSending {
+			return lifecycle.ErrInvalidTransition
+		}
+		if current.FirstDueAt != nil {
+			return nil
+		}
+		return d.insertRecipients(ctx, ts, current)
+	})
+}
+
+func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast) error {
+	audience, err := d.audiences.of(ctx, s, current)
+	if err != nil {
+		return err
+	}
+
+	// Each Recipient is created with its due moment under a Local-time schedule (ADR 0157), in the
+	// order they fall due, so the ids follow the timeline. Under a moment there is none.
+	planned, err := d.recipientsOf(ctx, s, current, audience)
+	if err != nil {
+		return err
+	}
+
+	// Create one pending row per recipient, batched. OnConflict-ignore makes a
+	// re-planned (retried) job converge instead of tripping the unique index: a row that exists
+	// keeps the due moment it was frozen with, which is never computed again.
+	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
+		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
+			create := s.BroadcastRecipient().Create().SetBroadcastID(current.ID).SetContactID(r.contactID)
+			if r.dueAt != nil {
+				create.SetDueAt(*r.dueAt)
+			}
+			return create
+		})
+		if err := s.BroadcastRecipient().CreateBulk(builders...).
+			OnConflictColumns("workspace_id", "broadcast_id", "contact_id").
+			Ignore().
+			Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return freezeSpan(ctx, s, current)
 }
 
 // plannedRecipient is a Contact the plan takes as a Recipient, with the moment it is due when the
@@ -309,14 +337,14 @@ func freezeSpan(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot be resolved")
 
 // audiences resolves the audience of a Broadcast's plan: eligibility narrows it to the reachable
-// Contacts, and its Condition compiles over Outbound send's clock, which a relative date counts back
+// Contacts, and its Condition compiles over the Instance clock, which a relative date counts back
 // from.
 type audiences struct {
 	conditions *condition.Module
 }
 
-func newAudiences(out *outboundmessages.Module) audiences {
-	return audiences{conditions: condition.New(out.Now)}
+func newAudiences(now func() time.Time) audiences {
+	return audiences{conditions: condition.New(now)}
 }
 
 // of is the Contacts the plan of the Broadcast b, which has left draft, takes: the
@@ -364,7 +392,7 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 }
 
 // AudienceSize is how many Contacts the plan of the Broadcast b, which has left draft, would take
-// if it ran now, on Outbound send's clock: an estimate for a scheduled Broadcast, whose audience is
+// if it ran now, on the Instance clock: an estimate for a scheduled Broadcast, whose audience is
 // taken when it starts. ErrNoAudience when its plan would fail it instead.
 func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (int, error) {
 	audience, err := m.audiences.of(ctx, s, b)
@@ -462,7 +490,7 @@ func telegramCallsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadc
 // A send is scheduled one step after the one before it per call that one makes
 // to the provider (a Telegram Contact with several chats makes one per chat), a step being one over
 // the effective rate, so the limiter is a guard and a Deferral the rare case. The start is now on
-// Outbound send's clock, the one its Deferrals of the same recipients read, or the Broadcast's
+// the Instance clock, the one its Deferrals of the same recipients read, or the Broadcast's
 // scheduled time when that is later. It records the last scheduled time on the
 // Broadcast, from which the progress estimate is derived, and returns nil (every send at once)
 // when nothing limits the route and the schedule is a moment. A route that cannot send is not paced: the Broadcast is held
@@ -491,7 +519,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 	if n == 0 || step <= 0 && !local {
 		return nil, s.Broadcast().UpdateOneID(b.ID).ClearLastScheduledAt().Exec(ctx)
 	}
-	now := d.out.Now()
+	now := d.now()
 	start := now
 	if b.ScheduledAt != nil && b.ScheduledAt.After(start) {
 		start = *b.ScheduledAt

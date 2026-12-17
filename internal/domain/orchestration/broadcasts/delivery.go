@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
@@ -42,6 +43,7 @@ func (e *DeferredError) Error() string { return "send deferred: " + string(e.Cau
 // delivery state of its own: how its send ended is its Outbound message's (ADR 0015), and it is
 // pending until then. It holds no client: every call receives the Workspace-scoped client.
 type Delivery struct {
+	now       func() time.Time
 	bus       *events.Bus
 	out       *outboundmessages.Module
 	sched     Scheduler
@@ -49,9 +51,9 @@ type Delivery struct {
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
-// send module whose clock it reads, and the scheduler it hands a planned Broadcast's sends to.
-func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler) *Delivery {
-	return &Delivery{bus: bus, out: out, sched: sched, audiences: newAudiences(out)}
+// send module, and the scheduler it hands a planned Broadcast's sends to.
+func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now)}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
@@ -81,7 +83,7 @@ func (d *Delivery) SendRecipient(ctx context.Context, s *ent.Scoped, recipientID
 			return err
 		}
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.out.Now())
+	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
 }
 
 func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.BroadcastRecipient) error {
@@ -89,15 +91,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return fmt.Errorf("load broadcast %d: %w", rec.BroadcastID, err)
 	}
-	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
-		return err
-	}
-	// A Broadcast waiting for review stops new sends. The SMS gate checks again at hand-over,
-	// so a content Hold that begins after this read can still freeze this recipient.
-	if held, err := heldBeforeClaim(ctx, s, b, rec); err != nil || held {
-		if held {
-			return &HeldError{Reason: *b.HoldReason}
-		}
+	if stopped, err := stopBeforeClaim(ctx, s, b, rec); stopped || err != nil {
 		return err
 	}
 	c, err := s.Contact().Get(ctx, rec.ContactID)
@@ -114,15 +108,47 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 		return err
 	}
 	req.Stopped = cancelledAt(b.ID)
-	req.BeforePendingOutcome = contentHoldBeforeDecision(b)
+	req.BeforePendingOutcome = reviewHoldBeforeDecision(b)
+	switch b.Channel {
+	case channels.SMS, channels.Telegram:
+	case channels.Email:
+		req.HoldSource = func(ctx context.Context, ts *ent.Scoped) error {
+			current, err := lockForReview(ctx, ts, b.ID)
+			if err != nil {
+				return err
+			}
+			if heldForBounces(current) {
+				return &HeldError{Reason: holdreason.HighBounces}
+			}
+			return nil
+		}
+	}
 	res, err := d.out.Send(ctx, s, req)
 	if err != nil {
 		return err
 	}
-	if retry := res.Retry(0, d.out.Now()); retry.Wanted {
+	if retry := res.Retry(0, d.now()); retry.Wanted {
 		return d.retryLater(ctx, s, b, rec, res)
 	}
 	return d.settle(ctx, s, rec, res)
+}
+
+// stopBeforeClaim applies the same cancellation and review rules to a send and its last attempt.
+func stopBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
+	if stopped, err := cancelledBefore(ctx, s, b, rec); stopped || err != nil {
+		return stopped, err
+	}
+	if !heldForReview(b) {
+		return false, nil
+	}
+	pending, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), notHandedOver()).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("read recipient %d: %w", rec.ID, err)
+	}
+	if pending {
+		return true, &HeldError{Reason: *b.HoldReason}
+	}
+	return false, nil
 }
 
 // cancelledBefore reports whether the recipient's Broadcast b was cancelled before anything was
@@ -134,22 +160,6 @@ func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *
 		return false, nil
 	}
 	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
-	if err != nil {
-		return false, fmt.Errorf("read recipient %d: %w", rec.ID, err)
-	}
-	return none, nil
-}
-
-// heldBeforeClaim checks the loaded Broadcast for a review Hold. An in-flight send can finish.
-func heldBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
-	if !heldForReview(b) {
-		return false, nil
-	}
-	pending := unclaimed()
-	if heldForContent(b) {
-		pending = notHandedOver()
-	}
-	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), pending).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("read recipient %d: %w", rec.ID, err)
 	}
@@ -183,7 +193,7 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 // is a live claim: the caller waits and asks again.
 func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) error {
 	failure := outboundmessages.Failure{Recipient: rec, Channel: b.Channel, TopicID: lo.FromPtr(b.TopicID), Cause: cause, Stopped: cancelledAt(rec.BroadcastID)}
-	failure.BeforePendingOutcome = contentHoldBeforeDecision(b)
+	failure.BeforePendingOutcome = reviewHoldBeforeDecision(b)
 	res, err := d.out.FailRecipient(ctx, s, failure)
 	if err != nil {
 		return err
@@ -216,7 +226,7 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if res.Outcome == outboundmessages.Held {
 		// Best effort: the hold is enforced by the send path and the caller retries on the
 		// HeldError either way, so a failed write only leaves the reason unrecorded.
-		if res.Hold != holdreason.ContentRefused {
+		if res.Hold != holdreason.ContentRefused && res.Hold != holdreason.HighBounces {
 			if herr := setHold(ctx, s, b.ID, res.Hold); herr != nil {
 				slog.WarnContext(ctx, "broadcast hold reason not recorded", "error", herr, "broadcast_id", b.ID)
 			}
@@ -225,8 +235,8 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	}
 	// A send limit is spent, nothing is blocked: the Broadcast stays sending with no hold
 	// reason and this recipient stays pending, retried after the wait. The wait is measured on
-	// Outbound send's clock, so the time it is due is too.
-	now := d.out.Now()
+	// the Instance clock, so the time it is due is too.
+	now := d.now()
 	var ahead int
 	if bound := res.Backlog(); bound > 0 {
 		// Counted no further than the retry tells apart: a long backlog would cost a count of
@@ -285,19 +295,13 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 	if err != nil {
 		return fmt.Errorf("load broadcast %d: %w", rec.BroadcastID, err)
 	}
-	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
-		return err
-	}
-	if held, err := heldBeforeClaim(ctx, s, b, rec); err != nil || held {
-		if held {
-			return &HeldError{Reason: *b.HoldReason}
-		}
+	if stopped, err := stopBeforeClaim(ctx, s, b, rec); stopped || err != nil {
 		return err
 	}
 	if err := d.fail(ctx, s, b, rec, cause); err != nil {
 		return err
 	}
-	return finalize(ctx, s, d.bus, rec.BroadcastID, d.out.Now())
+	return finalize(ctx, s, d.bus, rec.BroadcastID, d.now())
 }
 
 // setHold records why a Broadcast is held: the reason Outbound send held it for, a

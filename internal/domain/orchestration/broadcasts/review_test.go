@@ -141,3 +141,23 @@ func TestTheReviewListsAMissingConsentStatementUntilItIsStated(t *testing.T) {
 	assert.False(t, refusedWith(after, outboundmessages.ErrConsentStatementRequired), "stated")
 	assert.True(t, refusedWith(after, outboundmessages.ErrPostalAddressRequired), "the other refusal stays")
 }
+
+func TestReviewRefusesSchedulingSentAndArchivedBroadcasts(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*broadcasts.Module](env)
+	review, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
+	require.NoError(t, err)
+	assert.True(t, refusedWith(review, broadcasts.ErrNotSendable))
+	archived, err := m.Review(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastArchivedID)
+	require.NoError(t, err)
+	assert.True(t, refusedWith(archived, broadcasts.ErrArchived))
+}
+
+func TestScheduleRequiresATime(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*broadcasts.Module](env)
+	for _, schedule := range []broadcasts.Schedule{nil, (*broadcasts.Moment)(nil), (*broadcasts.LocalTime)(nil)} {
+		_, err := m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Schedule: schedule})
+		require.ErrorIs(t, err, broadcasts.ErrScheduleRequired)
+	}
+}

@@ -88,6 +88,14 @@ func (RecipientJobs) Schedule(ctx context.Context, workspaceID, broadcastID int6
 	if err != nil {
 		return fmt.Errorf("schedule the sends of broadcast %d: %w", broadcastID, err)
 	}
+	return RecipientQueue{Client: rc}.Schedule(ctx, workspaceID, broadcastID, sends)
+}
+
+// RecipientQueue schedules sends on an explicit River client outside a worker context.
+type RecipientQueue struct{ Client *river.Client[*sql.Tx] }
+
+// Schedule inserts a job for every recipient, preserving the plan's due moments.
+func (q RecipientQueue) Schedule(ctx context.Context, workspaceID, broadcastID int64, sends []broadcasts.Send) error {
 	params := make([]river.InsertManyParams, len(sends))
 	for i, send := range sends {
 		// A zero At is no schedule: river runs the job at once.
@@ -96,7 +104,7 @@ func (RecipientJobs) Schedule(ctx context.Context, workspaceID, broadcastID int6
 			InsertOpts: &river.InsertOpts{ScheduledAt: send.At},
 		}
 	}
-	return jobextension.InsertMany(ctx, rc, params)
+	return jobextension.InsertMany(ctx, q.Client, params)
 }
 
 // SendRecipientWorker delivers one broadcast recipient. Each recipient is its

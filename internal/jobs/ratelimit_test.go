@@ -129,7 +129,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 			"the audience outgrows the Send cap by one")
 		perToken := 24 * time.Hour / time.Duration(sendCap)
 
-		detail, err := broadcasts.New(e.Bus, mod, linkclick.New(), testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv), testhelper.Module[*orders.Revenues](e.TestEnv), testhelper.Module[*reputation.Module](e.TestEnv)).
+		detail, err := broadcasts.New(e.Bus, mod, linkclick.New(), testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv), testhelper.Module[*orders.Revenues](e.TestEnv), testhelper.Module[*reputation.Module](e.TestEnv), mod.Now).
 			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)

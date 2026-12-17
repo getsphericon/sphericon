@@ -88,7 +88,7 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 	return s.Broadcast().Update().
 		Where(broadcast.ID(b.ID), broadcast.SendStateEQ(broadcast.SendStateSending), broadcast.BouncesAcceptedAtIsNil()).
 		SetHoldReason(holdreason.HighBounces).
-		SetBounceHeldAt(m.out.Now()).
+		SetBounceHeldAt(m.now()).
 		Exec(ctx)
 }
 
@@ -116,10 +116,10 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 				ClearHoldReason()
 			if heldForContent(b) {
 				u.Where(broadcast.HoldReasonEQ(holdreason.ContentRefused), broadcast.ContentAcceptedAtIsNil()).
-					SetContentAcceptedAt(m.out.Now())
+					SetContentAcceptedAt(m.now())
 			} else {
 				u.Where(broadcast.HoldReasonEQ(holdreason.HighBounces), broadcast.BouncesAcceptedAtIsNil()).
-					SetBouncesAcceptedAt(m.out.Now())
+					SetBouncesAcceptedAt(m.now())
 				if userID != 0 {
 					u.SetBouncesAcceptedBy(userID)
 				}
@@ -168,7 +168,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 		return fmt.Errorf("read the pending recipients of broadcast %d: %w", id, err)
 	}
 	if len(ids) == 0 {
-		return finalize(ctx, s, d.bus, id, d.out.Now())
+		return finalize(ctx, s, d.bus, id, d.now())
 	}
 	return d.schedule(ctx, s, id, ids, true)
 }

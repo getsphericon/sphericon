@@ -87,6 +87,9 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		refusals = append(refusals, Refusal{Err: err})
 		return nil
 	}
+	if err := refuse(canTransition(ctx, b, change{trigger: triggerSchedule})); err != nil {
+		return nil, nil, err
+	}
 	// A Broadcast past draft holds the copy of the Condition it was armed with; a draft is counted on
 	// its Segment's, the one Schedule would copy.
 	counted := *b
@@ -145,7 +148,7 @@ func lastSegmentAuthor(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Auth
 // Broadcast nobody wrote since its last approval has no row to stamp, which is no lost race: the
 // latch holds for every row the approval sees.
 func (m *Module) approve(ctx context.Context, ts *ent.Scoped, id int64) error {
-	at := m.out.Now()
+	at := m.now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		return true, ts.BroadcastAuthor().Approve(ctx, id, at)
 	})

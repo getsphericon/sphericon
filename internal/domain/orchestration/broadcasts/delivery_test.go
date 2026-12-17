@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -72,23 +73,30 @@ func (m *mailbox) recipients() []string {
 // provider resolves the Workspace's email provider: the mailbox, or err when set (no usable
 // Integration).
 type provider struct {
-	sender messaging.EmailSender
-	err    error
+	onResolve func()
+	sender    messaging.EmailSender
+	err       error
 }
 
 func (p *provider) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+	if p.onResolve != nil {
+		f := p.onResolve
+		p.onResolve = nil
+		f()
+	}
 	return p.sender, p.err
 }
 
 // delivery is a sending Broadcast (the fixture, with no recipients yet) over a mailbox, its sends
-// handed to a scheduler that records them.
+// queued in River.
 type delivery struct {
+	now   func() time.Time
 	t     *testing.T
 	env   *testhelper.TestEnv
 	box   *mailbox
 	res   *provider
 	out   *outboundmessages.Module
-	sched *recordingScheduler
+	sched jobs.RecipientQueue
 	del   *broadcasts.Delivery
 	s     *ent.Scoped
 	// broadcastID is the sending Broadcast the delivery is about: Acme's, with its audience of its own
@@ -144,10 +152,10 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 	box := &mailbox{from: from}
 	res := &provider{sender: box}
 	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, cfg, now)
-	sched := &recordingScheduler{}
+	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}
 	return &delivery{
-		t: t, env: env, box: box, res: res,
-		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched),
+		now: now, t: t, env: env, box: box, res: res,
+		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, now),
 		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
 	}
 }
@@ -163,7 +171,7 @@ func newFrozenDelivery(t *testing.T) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env), testhelper.Module[*reputation.Module](d.env))
+	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env), testhelper.Module[*reputation.Module](d.env), d.now)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

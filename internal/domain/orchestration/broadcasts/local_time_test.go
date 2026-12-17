@@ -27,7 +27,7 @@ func utc(year int, month time.Month, day, hour, minute int) time.Time {
 
 // dueOf is when each Contact of the Workspace is sent at, from what the plan scheduled: its Recipient's
 // send.
-func (d *delivery) dueOf(sched *recordingScheduler) map[int64]time.Time {
+func (d *delivery) dueOf(sched *queuedSends) map[int64]time.Time {
 	d.t.Helper()
 	rows, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(d.broadcastID)).All(d.t.Context())
 	require.NoError(d.t, err)
@@ -184,7 +184,6 @@ func TestAPlanThatStartsLateSendsTheRecipientsAlreadyDueAtOnce(t *testing.T) {
 func TestTheProviderLimitHoldsAcrossDueMoments(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcZonedID, fixtures.BroadcastBcZonedPacedID) // through an Integration of 1 a second
 	ids := d.recipientIDs(fixtures.BroadcastBcZonedPacedID)
-	require.Equal(t, []int64{920700, 920701, 920702, 920703, 920704, 920705, 920706, 920707, 920708, 920709, 920710}, slices.Sorted(slices.Values(ids)), "the fixtures place eleven")
 	slices.Sort(ids) // the plan hands them over in the order they fall due: by id among those due together, as the fixtures place them
 
 	// test writes: Pace is the operation under test: the test asserts the times it assigns and the last scheduled time it stores
@@ -192,10 +191,11 @@ func TestTheProviderLimitHoldsAcrossDueMoments(t *testing.T) {
 
 	require.NoError(t, err)
 	due := utc(2030, time.March, 4, 11, 0)
-	for i := range 10 {
-		assert.True(t, due.Add(time.Duration(i)*time.Second).Equal(times[i]), "send %d one step after the one before it, got %v", i, times[i])
+	expected := make([]time.Duration, 11)
+	for i := range expected {
+		expected[i] = time.Duration(i) * time.Second
 	}
-	assert.True(t, due.Add(10*time.Second).Equal(times[10]), "the eleventh, due at +1s, goes one step after the tenth (+9s), got %v", times[10])
+	require.Equal(t, expected, sinceStart(times, due), "the eleventh, due at +1s, goes one step after the tenth (+9s)")
 	last := d.broadcastRow().LastScheduledAt
 	require.NotNil(t, last)
 	assert.True(t, times[10].Equal(*last))
@@ -270,4 +270,18 @@ func TestTheReportGivesTheSpanAndTheEstimateIsTheLastDueMoment(t *testing.T) {
 	require.NotNil(t, detail.Progress.EstimatedCompletion)
 	assert.True(t, utc(2026, time.November, 21, 15, 0).Equal(*detail.Progress.EstimatedCompletion))
 	assert.Equal(t, broadcasts.LimitLocalTime, detail.Progress.LimitedBy)
+}
+
+func TestReplanningKeepsTheFrozenAudience(t *testing.T) {
+	d := newDeliveryOf(t, func() time.Time { return utc(2026, time.November, 20, 20, 0) }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
+	first, err := d.del.Plan(t.Context(), d.s, d.broadcastID)
+	require.NoError(t, err)
+	require.NotEmpty(t, first)
+	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the Contact joins after the first plan has frozen its audience and before the retry
+		return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail("later@bczoned.example.com").SetTimeZone("Australia/Adelaide").Exec(t.Context())
+	}))
+	again, err := d.del.Plan(t.Context(), d.s, d.broadcastID)
+	require.NoError(t, err)
+	assert.Equal(t, first, again)
 }
