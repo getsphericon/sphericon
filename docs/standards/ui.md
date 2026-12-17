@@ -382,8 +382,12 @@ ends over a span: the confirmation shows both, in the User's zone, as the server
 - A list's state is its grid's, and the grid's state is the route's search and the API's query, under
   the same names and in the same shape: the text search is the grid's `DataGrid.GlobalFilter`, the
   `search` param; a filter is a `DataGrid.SelectFilter` chip of a column, picking any of several
-  values (the grid's default), the param of the column's id, a list. So a property a list filters by
-  is a column, and the API returns it on the row. `PagedTable`'s `search` binds the grid to the
+  values (the grid's default), the param of the column's id, a list. For a filter on a displayed property, the API
+  returns that property on each row. A server filter on related data absent from the row may use
+  a hidden column with `accessorFn: () => undefined` solely to register the filter. The toolbar must
+  show the active selection and let the user clear it, as for Topics left on Contacts, Broadcasts
+  and Automations on Activity, and the identifier on Live events.
+  `PagedTable`'s `search` binds the grid to the
   route; a page declares its columns and its chips and maps nothing. Changes start on page one. The
   search comes first at the left edge of the toolbar, then the chips. A filter
   that matches nothing is zero results, not an empty list ("Empty states"). A small catalogue the
