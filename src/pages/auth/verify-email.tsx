@@ -9,6 +9,8 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -28,6 +30,7 @@ import {
   isInvalidReferenceError,
 } from '../../utils/apiErrors.ts'
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
+import { passwordSchema } from './passwordSchema.ts'
 
 function StatusCard({ children }: { children: ReactNode }) {
   return (
@@ -99,17 +102,13 @@ function PasswordForm({ token }: { token: string }) {
   const navigate = useNavigate()
   const [, setNotice] = useSignUpNotice()
 
-  // The confirmation is the form's own: the request takes the password once. It is checked with
-  // the form, so a change of the password checks it again and leaves the password's own error.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onDynamic: ({ value }) =>
-        value.confirm === value.password
-          ? undefined
-          : { fields: { confirm: t(($) => $.verifyEmail.mismatch) } },
+      onDynamic: passwordSchema(t(($) => $.verifyEmail.mismatch)),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.password)),
     },
-    onSubmit: ({ value }) => save(value.password),
   })
 
   const mutation = useMutation({
@@ -124,7 +123,9 @@ function PasswordForm({ token }: { token: string }) {
       })
     },
     onError: (error) => {
-      form.reset()
+      if (!placeRefusals(form, error).unplaced) {
+        return
+      }
       if (isInvalidReferenceError(error) || isGoneError(error)) {
         return
       }
@@ -140,8 +141,8 @@ function PasswordForm({ token }: { token: string }) {
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(password: string) {
-    mutation.mutate({ body: { token, password } })
+  async function save(password: string) {
+    await mutation.mutateAsync({ body: { token, password } })
   }
 
   if (mutation.isError && isGoneError(mutation.error)) {

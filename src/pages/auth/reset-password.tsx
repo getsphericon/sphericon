@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -12,6 +14,7 @@ import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { getApiErrorMessage } from '../../utils/apiErrors.ts'
+import { passwordSchema } from './passwordSchema.ts'
 
 export function ResetPasswordPage() {
   const { t } = useTranslation()
@@ -19,17 +22,13 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
   const { token = '' } = resetPasswordRoute.useSearch()
 
-  // The confirmation is the form's own: the request takes the password once. It is checked with
-  // the form, so leaving the edited password checks it again and leaves the password's own error.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
     validators: {
-      onDynamic: ({ value }) =>
-        value.confirm === value.password
-          ? undefined
-          : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },
+      onDynamic: passwordSchema(t(($) => $.resetPassword.mismatch)),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value.password)),
     },
-    onSubmit: ({ value }) => save(value.password),
   })
 
   const mutation = useMutation({
@@ -43,6 +42,9 @@ export function ResetPasswordPage() {
       void navigate({ to: loginRoute.to })
     },
     onError: (error) => {
+      if (!placeRefusals(form, error).unplaced) {
+        return
+      }
       form.reset()
       notify({
         outcome: 'error',
@@ -56,8 +58,8 @@ export function ResetPasswordPage() {
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(password: string) {
-    mutation.mutate({ body: { token, password } })
+  async function save(password: string) {
+    await mutation.mutateAsync({ body: { token, password } })
   }
 
   return (

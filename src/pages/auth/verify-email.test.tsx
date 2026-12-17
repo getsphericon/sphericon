@@ -157,3 +157,22 @@ test('offers a retry that sends the token again after a server failure', async (
   expect(canReturnToPreviousPage).toBe(false)
   expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v' }])
 })
+
+test('keeps the password and shows blank and refused password errors under it', async () => {
+  worker.use(
+    handleSiteAuthVerifyEmail(
+      inTurn<Response>(
+        () => problem(428, { detail: 'set a password' }),
+        () => problem(400, { errors: { password: 'Password refused' } }),
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+  const password = screen.getByLabelText(/^Password/)
+  await screen.getByRole('button', { name: 'Set password' }).click()
+  await expect.element(password).toHaveAccessibleDescription('This field is required')
+  await fillAndSubmit(screen, 's3cret-pass')
+  await expect.element(password).toHaveAccessibleDescription('Password refused')
+  await expect.element(password).toHaveValue('s3cret-pass')
+  await expect.element(screen.getByLabelText(/^Confirm/)).toHaveValue('s3cret-pass')
+})
