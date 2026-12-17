@@ -480,7 +480,8 @@ _Avoid_: Holdout (the group of one test), global holdout, suppression list
 The medium a message travels by, each with its own Destinations, consent and Message content:
 `email`, `sms`, `whatsapp`, `telegram`, `web_push` and `mobile_push`. WhatsApp is not SMS though
 both reach a phone, and web push (a browser) is not mobile push (an app).
-_Avoid_: Medium, transport, provider (that is what an Integration sends through)
+_Avoid_: Medium, transport, provider (that is what an Integration sends through), messenger (names
+Telegram and WhatsApp together, which are two Channels)
 
 **Destination**:
 The channel-specific address a message is sent to: the Contact's email on email, its phone number
