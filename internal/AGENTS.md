@@ -158,8 +158,8 @@ contacts, content, sending, orchestration, insights and instance
 `internal/domain/instance/{instancestates,upgrade,...}`). Nothing of the core is left flat under
 `internal/`: what is there besides the tiers is a driver, the wiring, a tool of `tools/` or test
 support (`fixtures`, `dnstest`, `telemetryschema`). A module imports only modules of its own context and
-of the contexts below; its tests are not checked, so a test may build what it needs from the harness
-as before. A module moves with its tests, in the same `_test` package and with the same assertions.
+of the contexts below; its tests are not checked, so a test may build what it needs from the harness.
+A module moves with its tests, in the same `_test` package and with the same assertions.
 Only paths change: a relative path a test reads (`signinprovider`'s `../../../../openapi`) gets the new
 depth, and the list of `RecordAudit` call sites in `internal/api/site/audit_explicit_test.go` names
 the moved files. The move recipe is at the end of that section of `docs/architecture/modules.md`.
@@ -189,7 +189,7 @@ Reporting currency the first Order sets, what each order Event moves and what th
 Workspace reads (its currencies, first Order and periods) in `internal/domain/contacts/orders`
 (`WindowStart`, `Prepare`, `Record`, `WorkspaceRevenueOver`), and the surfaces keep who may call
 them and how a refusal or an item reads). An operation that is
-only a driver's work leaves the tier with its tests (#1361): `internal/commandline` holds the tests of
+only a driver's work leaves the tier with its tests: `internal/commandline` holds the tests of
 a re-encryption run of every stored secret and its report, and the Event history's reads and
 replays of a Workspace an operator names by its id. An operation that moves
 into the module that owns its subject (ADR 0112) takes its tests to that module's `_test` package:

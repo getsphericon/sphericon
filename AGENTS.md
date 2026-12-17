@@ -209,7 +209,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   it behind, pr:wait runs `gh pr update-branch --rebase`, which also catches a number another branch
   took meanwhile (an ADR's), and waits for CI again. The repository squashes with the pull request title, which is a
   Conventional Commit, and release-please reads it. A pull request of the maintainer that touches a
-  `CODEOWNERS` path merges with plain `gh pr merge --squash`, no bypass (#664 did). If GitHub refuses
+  `CODEOWNERS` path merges with plain `gh pr merge --squash`, no bypass. If GitHub refuses
   for want of the owner's review, ask the user before `--admin`. A red or missing check is fixed, never
   bypassed. A merge without CI, which only the user decides, is followed by `gh run watch` of that
   commit's CI run on `main` in the background, and a red run is reported in the same session. Then remove the worktree with `mise run worktrees:rm <path>` right away, without asking: it also drops the worktree's databases, which `git worktree remove` leaves on the

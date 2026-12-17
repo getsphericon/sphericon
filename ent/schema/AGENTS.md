@@ -39,7 +39,7 @@
   `mise run db:migrate` (`sphericon migrate`) applies it with goose, the one runner of dev, tests and
   production; `tools/upgradecheck` runs Squawk over the added files; and `tools/upgradecheck immutable`
   fails a PR that rewrites a migration already on `main` unless its body has `History-Collapse:`
-  (ADR 0047). A developer whose dev database predates this runs `mise run db:reset` once.
+  (ADR 0047).
 - **`migrations/` is the whole schema**: the app tables (diffed from ent) and river's tables.
   Nothing creates schema at boot: the
   server runs the same goose migrations (`internal/infra/db.Migrate`, `sphericon migrate`), and the

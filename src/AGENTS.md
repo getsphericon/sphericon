@@ -1,7 +1,6 @@
 # Working in src/
 
-- The README mentions oRPC, but the site client is
-  actually the generated `@hey-api/openapi-ts` fetch client + react-query hooks in
+- The site client is the generated `@hey-api/openapi-ts` fetch client + react-query hooks in
   `src/generated/site/` (consume these, don't hand-write fetch calls).
 - The architecture of the console (routes and search params, layers, forms, data loading and the
   query cache, lists, the per-Channel Broadcast pages) is
