@@ -5,6 +5,9 @@ build: [1446]
 
 # A Condition's Event test filters the Events it counts by their properties
 
+> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
+> An Event count requires an action and Channel selection permitted for counting.
+
 > **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
 > the filter may test a list by one element that passes a filter of its own.
 

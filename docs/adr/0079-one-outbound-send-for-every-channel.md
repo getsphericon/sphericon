@@ -4,6 +4,9 @@ status: accepted
 
 # One Outbound send for every Channel
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> Shared message actions include the Channel and cover every final Outcome.
+
 > **Amended by [[0290-an-sms-broadcast-refused-for-its-content-is-held]]:**
 > the refusals gain `content`, which may hold an SMS Broadcast.
 

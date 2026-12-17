@@ -4,6 +4,9 @@ status: accepted
 
 # A Rule is a stateless reaction to an Event, built on the Segment's Condition tree
 
+> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
+> Rule triggers must be allowed for that use in the System event catalogue.
+
 > **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** a Rule gains the Record opt-out Action.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Firings are never deleted by age; Erasure removes them with their Contact.

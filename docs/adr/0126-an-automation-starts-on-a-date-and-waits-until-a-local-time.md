@@ -14,6 +14,9 @@ build: [1613, 1710, 1711, 1712, 1713, 1714, 1715, 1716]
 
 # An Automation starts on a date and waits until a local time
 
+> **Amended by [[0303-an-automation-can-start-when-a-contact-enters-a-segment]]**
+> Segment entry is another Trigger whose Enrollment begins with an empty triggering Event.
+
 > **Amended by [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]:**
 > scheduled sends are decided as a Broadcast series.
 

@@ -4,6 +4,9 @@ status: accepted
 
 # Clicks on every Channel, and attribution across them
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> Every tracked click uses `message.clicked` with its Channel.
+
 > **Amended by [[0120-engagement-tracking-is-consented-per-destination]]:** a message's links are
 > also kept as written when its Destination's Engagement tracking consent does not allow tracking,
 > on SMS and Telegram alike, whatever the author's switch says. A refusal of tracking takes back

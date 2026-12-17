@@ -5,6 +5,9 @@ build: [1555, 1617]
 
 # An Enrollment key runs one Enrollment per value of a Trigger property
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> An Enrollment's public events include its id, independently of the key that grouped entry.
+
 > Amends [[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]] (one active
 > Enrollment per Contact and Automation).
 

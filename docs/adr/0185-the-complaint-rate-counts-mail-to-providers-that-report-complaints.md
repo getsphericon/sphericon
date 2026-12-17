@@ -5,6 +5,9 @@ build: [1749, 1750, 1751, 1752]
 
 # The Complaint rate counts only mail to mailbox providers that report complaints
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> The denominator uses `message.delivered` restricted to email.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** a Mailbox provider record is never deleted, and its job reads only the delivery Events recorded since its last run.
 
 > **Amended below:** the Mailbox provider splits a Broadcast's report and the deliverability figures,

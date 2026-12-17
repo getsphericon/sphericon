@@ -12,6 +12,9 @@ status: accepted
 
 # Consent on the new Channels
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> Email Confirmation uses `email.confirmed`. SMS Confirmation stays distinct.
+
 > **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
 > a Confirmation of a phone never follows its Contact to a new number, and the write that changes it warns.
 

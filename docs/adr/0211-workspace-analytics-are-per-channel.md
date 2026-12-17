@@ -5,6 +5,9 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> Shared message actions carry the Channel. Email Confirmation uses `email.confirmed`.
+
 > **Amended by [[0286-an-automations-report-is-per-channel-and-per-step]]:**
 > the report of an Automation is per Channel and per Step.
 

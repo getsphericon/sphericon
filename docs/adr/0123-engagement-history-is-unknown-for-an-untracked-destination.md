@@ -5,6 +5,9 @@ build: [1593, 1594, 1563]
 
 # Engagement history is unknown for an untracked Destination
 
+> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
+> An engagement count spanning Channels is unknown if any selected Destination is untracked.
+
 A Condition counts Events: "did `email.clicked` at most 0 times in the last 90 days" is how a
 Workspace finds the people its mail no longer reaches, and drops them (clicks rather than opens: a
 mail client's privacy proxy opens messages no one read). Since ADR 0120, a Destination whose

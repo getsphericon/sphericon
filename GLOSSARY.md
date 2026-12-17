@@ -192,22 +192,18 @@ engagement or written through an Agent connection without `mcp:send` are fixed w
 snapshot fields for debugging; **Identify** later stitches an anonymous Event onto its Contact,
 and **Erasure** strips the identity and the personal data from the Events it keeps. The link is a
 nullable foreign key that is set to null when the Contact is deleted: an Event outlives the
-mutable Contact, it never blocks or follows its deletion. The raw material behind behavioral segmentation. sphericon's own delivery and engagement facts (`email.sent`, `email.delivered`, `email.delayed`, `email.dropped`, `email.bounced`,
-`email.complained`, `email.opened`, `email.clicked`, `email.unsubscribed`, and under Reply handling
-`email.replied` and `email.auto_replied`) are Events too — **System
-events** — so engagement is segmentable through the very same machinery as
-customer-tracked actions, with no parallel event stream.
+mutable Contact. **System events** and customer actions share the same history.
 _Avoid_: Activity, log entry, signal
 
 **System event**:
-An Event that sphericon itself records — delivery, engagement, consent, the Contact lifecycle, a
-change to a Contact's Tags or Custom fields, an Enrollment's progress through an Automation and what
-a visitor did with an On-site form (`onsite_form.shown`, `.closed`, `.submitted`, `.clicked`) —
-never a customer: its action is reserved, and a customer's Event may not carry it. People see a
-System event by its name, worded as what the Contact did ("Opened an email"); the API, webhooks and
-conditions know it by its action (`email.opened`). A customer's own Event is shown by its action,
-as it was tracked.
+An Event that sphericon itself records under a reserved action. For example, `message.clicked`
+identifies a click and its properties identify the Channel and the message.
 _Avoid_: Predefined event, built-in event, reserved event
+
+**System event catalogue**:
+The set of System events, their properties and the uses permitted for each action and Channel.
+An occurrence can be ineligible for a particular use, for example a click by software.
+_Avoid_: Event log, list of recently seen actions
 
 **Event log**:
 A Workspace's Events as they are recorded and read: a customer's Events enter it through the API,
@@ -393,6 +389,11 @@ A named, reusable Condition: "which contacts match these conditions", the one ta
 primitive. Membership is never materialized and shifts as data changes. There is no other
 segment kind; a segment is always a Condition.
 _Avoid_: List, group, filter, snapshot, and "audience" as a name (it stays prose for who a Broadcast reaches)
+
+**Segment entry**:
+A Trigger that starts an Automation when a Contact first matches its published copy of a Segment's
+Condition after being outside it. A match already present when observation begins is silent.
+_Avoid_: Segment subscription, list membership, Segment event
 
 **Rule**:
 A workspace-scoped, stateless reaction: when any of its **Trigger events** is recorded for a
@@ -663,7 +664,7 @@ _Avoid_: Opt-out flag, STOP handling
 The **positive** mirror of an Unsubscribe: a per-(workspace, channel, destination) consent fact,
 recorded as a derived destination-keyed row (the fast eligibility gate) written alongside an
 immutable **Event** of its Channel (the source of truth — GDPR Art. 7 "demonstrate
-consent" proof, and a bus signal that can trigger a welcome Automation): `marketing.confirmed`
+consent" proof, and a bus signal that can trigger a welcome Automation): `email.confirmed`
 on email, `sms.confirmed` on SMS, so a trigger on one Channel's consent never starts what was
 written for another's. It exists so double
 opt-in can be modeled **without** reintroducing a subscription status: the truth is an event, not
@@ -785,16 +786,15 @@ _Avoid_: Champion, best variant
 **Broadcast recipient**:
 The per-(Broadcast, Contact) record — the frozen audience snapshot taken at send
 time. It holds no delivery or engagement state of its own: its send ends in exactly one Outbound message
-(sent / skipped / failed), and it is _pending_ until then. Its only stamp is the unsubscribe
+(sent / skipped / failed / unconfirmed), and it is _pending_ until then. Its only stamp is the unsubscribe
 (set once). The first human open and click are stamps of the Outbound message too (`opened_at`,
 `clicked_at`, set once, a machine hit sets nothing), whatever surface sent it; they are also the
-`email.opened` / `email.clicked` Events, so the stamps are a convenience view that does not
-shrink when the Events expire. Delivery figures (delivered, bounced, complained) are read from
+`email.opened` and `message.clicked` Events. Delivery figures (delivered, bounced, complained) are read from
 the Outbound message's delivery result, never counted from Events. A Broadcast's figures (recipients, sent,
 skipped, failed, pending, opened, clicked, unsubscribed) are derived from its recipients and
 their messages and never stored, so they are live while it sends. Each Channel reports its own: a
-Telegram or SMS Broadcast has no opened, delivered, bounced or complained count and no open or
-delivery rate, and shows them as absent, never as zero. A Contact with several Bindings on the Broadcast's
+Telegram Broadcast has no delivery or open figure. SMS reports delivery and non-delivery.
+Neither has email bounce or complaint figures. A Contact with several Bindings on the Broadcast's
 bot is one Recipient and one Outbound message, sent to each of its chats. Under a **Local-time
 schedule** it also holds its due moment, the time in its zone when it was frozen, before which it is
 not sent. Contrast Segment, which is a live query and never materialized.
@@ -806,7 +806,8 @@ Transactional) and any Channel. It is asked with the Channel's Message content a
 pipeline: the Workspace freeze check, the Send route of that Channel, the targets and
 Send-eligibility of each on the Channel (a send none of them passes is Skipped, recorded with no
 claim), the claim of the Outbound message, rendering, the Provider limit and Send cap, the provider
-call, and the record of the result with the Channel's `<channel>.sent` Event. Only a per-Channel
+call, and the **Outcome** recorded as `message.sent`, `message.skipped`, `message.failed` or
+`message.unconfirmed` when final. Only a per-Channel
 **renderer** and **provider adapter** differ: email's hold the Sending-domain gate, the unsubscribe
 footer and List-Unsubscribe, the open pixel and DKIM signing, and the System sender is email's
 alone. Adding a Channel adds its renderer and adapter to the Outbound send and its
@@ -831,7 +832,7 @@ A Broadcast's author sending it to one address they name, to see the mail before
 SMS and WhatsApp the address is a phone number they type with its country code, sent through the
 Broadcast's Integration with sample merge data, no unsubscribe link and no delivery report asked
 for. On email it is the mail as the marketing send makes it (the footer, List-Unsubscribe, wrapped links and pixel), with every token inert: a click redirects and records nothing, the unsubscribe link records nothing and its page says it was a test. The editor's Preview renders the same way with sample data, and a Test send's result names the sender that made it (the System sender or the Integration). Telegram and push have no Test send. It skips Send-eligibility and leaves no Outbound message
-or `<channel>.sent` Event, so it never shows in Activity or the rates. It goes through the Integration the Broadcast sends through (its own, else
+or `message.sent` Event, so it never shows in Activity or the rates. It goes through the Integration the Broadcast sends through (its own, else
 the Workspace's default). While none of the Workspace's Sending domains is verified and that
 Integration delivers outside (or there is none to send through), it goes from the System sender, and
 only to the address of the User who asks. Through a Test inbox, which delivers nowhere outside, it
@@ -974,11 +975,10 @@ and only the work that sends through it waits.
 _Avoid_: Block, failure, ban
 
 **Sent** (vs delivered):
-"Sent" means a message was _accepted by the provider_ — not that it reached the person
-(`email.sent`, `sms.sent`). **Delivered** means the receiving side accepted it, as the provider
-reports in a Delivery notice (`email.delivered`, `sms.delivered`); it is still not "opened" or "in
-the inbox". Telegram and web push report nothing after Sent. A
-broadcast's send rate is accepted-by-provider ÷ targeted.
+The provider's acceptance of a message is recorded as `message.sent`. **Delivered** means
+the receiving side accepted it, as reported by a Delivery notice (`message.delivered`). Neither establishes that
+the recipient saw it. Telegram and web push report nothing after Sent. A Broadcast's send rate
+is the share of targeted recipients whose message the provider accepted.
 _Avoid_: Delivered (for the accepted-by-provider sense), Sent (for the receiving-server sense)
 
 **Transactional send**:
@@ -994,8 +994,8 @@ by copy (see Template).
 _Avoid_: Notification, system email, trigger (that is the Automation term), API send
 
 **Automation**:
-A workspace-scoped sequence started by an Event or a date: when its Trigger fires for a Contact, the
-Contact is enrolled and walks the Automation's ordered steps (send on a Channel, wait, …), the one
+A Workspace's sequence started by an Event, a date or **Segment entry**. When its Trigger fires for
+a Contact, the Contact is enrolled and walks the Automation's ordered steps (send on a Channel, wait, …), the one
 surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
 writes a draft, and only **Publish** makes it live. Publishing starts enrolling; deactivating
@@ -1052,8 +1052,8 @@ _Avoid_: Discard (that is a delete that keeps the row), reset, undo
 
 **Trigger**:
 What enrolls a Contact into an Automation: an **Event matcher** (e.g. "contact.created", a custom
-event, `contact.tagged` where `tag` is `vip`), matched by the Event's resolved identity, not by email;
-or a **date**, a field of the Contact
+event, `contact.tagged` where `tag` is `vip`) matched by the Event's resolved identity,
+a **Segment entry**, or a **date** from a field of the Contact
 (`birthday` or a datetime Custom field) with a recurrence (every year, or once), an offset in days
 and a local time, reached in the Contact's time zone or else the Workspace's. Not a separate
 entity — one Trigger per Automation version.
@@ -1073,19 +1073,19 @@ marketing email. It matches the **Sending source** the Contact left.
 _Avoid_: Stop condition, exit criteria, conversion
 
 **Event matcher**:
-An Event action with an optional filter on that Event's own properties (`contact.tagged` where `tag`
-is `qualified`): how a Trigger, an exit event, a goal event and a **Wait for event** name the Events
-they react to. The filter says which Event, never which Contact; a test of the Contact is a Rule's
+An Event action with a Channel selection where applicable and an optional filter on its properties (`contact.tagged` where `tag`
+is `qualified`). Triggers, exit events, goal events and **Wait for event** use it to select Events. The filter says which Event, never which Contact; a test of the Contact is a Rule's
 or a Wait for event's Condition's. A message's Events may be filtered by the Broadcast or Automation
 that sent them.
 _Avoid_: Entry condition, event filter (unqualified), trigger condition
 
 **Enrollment**:
-One Contact's membership-and-progress in one Automation. A Contact has at most one active Enrollment
-in an Automation; whether it is enrolled again after one ends is the version's **Entry policy**, and
-for a date Trigger once per occurrence (once a year for a yearly date). One Event enrolls a Contact
-in an Automation at most once. A date Trigger's Enrollment begins at the occurrence, with an empty
-`event`. Any other begins when its triggering Event occurred (when a Rule enrolls, the Event the
+One Contact's passage through an Automation, identified from entry to outcome by its Enrollment id.
+A Contact can have one active Enrollment per Automation or one per **Enrollment key** value.
+The **Entry policy** governs re-entry for Event and Segment entry Triggers. A date Trigger
+enrolls once per occurrence (once a year for a yearly date). One Event enrolls a Contact
+in an Automation at most once. A date or Segment entry begins at the date occurrence or the
+observed transition, with an empty `event`. Any other begins when its triggering Event occurred (when a Rule enrolls, the Event the
 Rule fired on; when an **Enroll** step does, the moment it runs, with a copy of its own Enrollment's
 `event`). It keeps a copy of that Event's action and properties, taken
 when it begins and never changed, which every email and HTTP step renders as `event` (the
@@ -1106,7 +1106,7 @@ their outcomes, and a later Trigger follows the **Entry policy**.
 _Avoid_: Run, automation run, journey instance, subscription
 
 **Entry policy**:
-Whether an Automation version with an Event Trigger enrolls a Contact again: `once`, the default (a
+Whether an Automation version with an Event or Segment entry Trigger enrolls a Contact again: `once`, the default (a
 Contact with any Enrollment in the Automation is not enrolled again), or `again` (once the previous
 Enrollment has ended, after a cooldown counted from its beginning, one hour at least). Whatever the policy, a
 Contact has one active Enrollment at a time, or one per value of the version's **Enrollment key**, and
@@ -1115,9 +1115,9 @@ _Avoid_: Re-entry setting, frequency, recurrence (that is a date Trigger's)
 
 **Skipped entry**:
 An entry into an Automation that its entry checks refused, recorded with the Contact, the triggering
-Event or the Rule Firing that tried, the reason (an active Enrollment at the Event's moment, `once`,
+Event, Segment entry or Rule Firing that tried, the reason (an active Enrollment at the Event's moment, `once`,
 and the reasons of the Entry policy) and the moment it would have begun. One per Automation and
-Event (or Firing); never deleted by age and erased with its Contact. The
+Event, observed entry or Firing; never deleted by age and erased with its Contact. The
 Automation report counts them by reason. An Event its Trigger's filter misses is no entry and is not
 recorded.
 _Avoid_: Rejected enrollment, failed entry, skipped send (that is a send step's)
@@ -1460,8 +1460,8 @@ opens are rewritten into one when the message is rendered, never through a
 third-party shortener. An SMS may keep its links as written (link tracking off, per step or Broadcast); a
 tracked SMS's characters and segments are counted with its links at the short link's length, in the editor and at save.
 The token is a short random value stored with the Outbound message and the URL it redirects to, so a
-retried message reuses its tokens; an unknown token answers 404. Following one records `telegram.clicked`,
-`sms.clicked` or `web_push.clicked` (a request from a messaging app's or a carrier's link-preview fetcher is **Machine
+retried message reuses its tokens; an unknown token answers 404. Following one records
+`message.clicked` on its Channel (a request from a messaging app's or a carrier's link-preview fetcher is **Machine
 engagement**) and redirects. An SMS **Test send** shows the same form through links with no Outbound
 message, one per URL the Workspace tested: they redirect and record nothing. The message's own
 unsubscribe link is not wrapped, and email keeps its signed click links. A click on any Channel is what
@@ -1484,7 +1484,7 @@ _Avoid_: Tracking token, tracking pixel id
 
 **Link click**:
 A follow of a link of a sent message (a Message token's click link or a Short tracked link), recorded
-as `email.clicked`, `telegram.clicked` or `sms.clicked`. One made by software is **Machine
+as `message.clicked` with its Channel. One made by software is **Machine
 engagement** and counts in no report; the reports count the rest by link.
 _Avoid_: Hit, tracked click
 
@@ -1555,9 +1555,8 @@ trailing time window, counting only mail to a **Mailbox provider** that reports 
 (Microsoft's consumer mail and the Yahoo family), on both sides, with the share of mail it covers and,
 where connected, Gmail's own spam rate beside it. A **flow rate**: each event counts by its own
 `occurred_at`, so it is always current and never needs a Delivery notice to be linked back to its
-send. Derived from the `email.complained` / `email.delivered` Events (source of truth), **not** a
-stored status — a core, user-facing number computed live; the automated-suspension _thresholds_ that
-read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
+send. It is computed from `email.complained` and the email Channel's `message.delivered` Events.
+The automated-suspension _thresholds_ that read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
 **undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends.
 Both sides are counted over the same mail: only mail through a source that reported both complaints
 and deliveries when its notice arrived (as declared by its adapter).
@@ -1766,8 +1765,9 @@ freezes nothing, and the owners get one email per episode (an episode ends when 
 _Avoid_: Alert, strike
 
 **Webhook endpoint** (outbound):
-A workspace-scoped HTTP destination that **sphericon calls** when domain events occur — subscribes
-to event types (empty = all) and signs each delivery (HMAC). It remembers its own failures and
+A Workspace's HTTP destination for signed deliveries of selected events. An empty filter selects
+all ordinary live Events. Audit entries, Needs attention and Suppression changes each require
+an explicit subscription. The endpoint remembers its own failures and
 **disables itself** on a 410 or after persistent failure (a 429 is not a failure), and its owners
 are told by email. Outbound only; the opposite of an Ingest hook.
 _Avoid_: Webhook (unqualified), callback
@@ -1891,8 +1891,8 @@ _Avoid_: ISP, inbox provider, email provider (that is the Integration's provider
 **Machine engagement**:
 An open or click made by software rather than the recipient: a mail client's privacy proxy (Apple
 Mail Privacy Protection), a security scanner, a link prefetcher, or a messenger fetching a link to
-build its preview (Telegram, WhatsApp). It is still recorded as an `email.opened` /
-`<channel>.clicked` Event, flagged `machine`, but it never counts in a rate or among the human
+build its preview (Telegram, WhatsApp). It is still recorded as an `email.opened` or
+`message.clicked` Event, flagged `machine`, but it never counts in a rate or among the human
 opens and clicks (machine opens are counted beside the human ones, machine clicks are not), never stamps the Outbound message as opened or clicked and never starts an Automation. Detected from
 the request's user-agent and source address, neither of which is stored. Detection is a partial
 signal, not proof: a proxy that hides itself is not caught. An open through a mailbox's proxy that loads

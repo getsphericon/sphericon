@@ -5,6 +5,9 @@ build: [2760, 2761, 2762, 2763, 2764, 2765, 2766, 2767, 2769]
 
 # Event types live in a package of their context, and the composition root builds the registry
 
+> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
+> The public projection uses the catalogue. Internal names stay local to their contexts.
+
 > Extends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]: the registry it
 > names is built from the contexts' packages, not written in the bus. Amends
 > [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]] where it places the event

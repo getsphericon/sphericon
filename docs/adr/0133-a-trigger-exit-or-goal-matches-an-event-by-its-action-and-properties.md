@@ -5,6 +5,9 @@ build: [1549, 1551, 1552, 1616]
 
 # A Trigger, exit or goal matches an Event by its action and properties
 
+> **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
+> System actions have typed keys and permitted uses. Customer properties remain open.
+
 > **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
 > a filter may test a list by one element that passes a filter of its own.
 

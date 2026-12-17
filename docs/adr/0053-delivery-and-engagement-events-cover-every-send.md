@@ -4,6 +4,9 @@ status: accepted
 
 # Delivery and engagement Events cover every send, and machine engagement is flagged, not dropped
 
+> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
+> Common message outcomes, clicks and delivery use a typed Channel.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events no longer expire; the stamps stand on read speed.
 
 > **Amended by [[0211-workspace-analytics-are-per-channel]]:** a send cohort is one Channel's
