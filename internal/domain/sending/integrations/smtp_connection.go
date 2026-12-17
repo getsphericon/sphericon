@@ -27,6 +27,7 @@ func (m *Module) authorizeSMTP(ctx context.Context, s *ent.Scoped, id int64, raw
 	config.ExecutorProvider = account.Provider
 	config.Host, config.Port = account.Host, account.Port
 	config.Username, config.Password = account.Username, account.Password
+	config.Account = account.Settings
 	return json.Marshal(config)
 }
 

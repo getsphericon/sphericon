@@ -27,16 +27,21 @@ type Schema struct {
 }
 
 type Field struct {
-	Callback     bool                 `json:"x-callback"`
-	CallbackOnly bool                 `json:"x-callback-only"`
-	Type         string               `json:"type"`
-	Title        string               `json:"title"`
-	Description  string               `json:"description"`
-	WriteOnly    bool                 `json:"writeOnly"`
-	MinLength    int                  `json:"minLength"`
-	MaxLength    int                  `json:"maxLength"`
-	Pattern      string               `json:"pattern"`
-	Enum         []string             `json:"enum"`
+	Callback     bool     `json:"x-callback"`
+	CallbackOnly bool     `json:"x-callback-only"`
+	Type         string   `json:"type"`
+	Title        string   `json:"title"`
+	Description  string   `json:"description"`
+	WriteOnly    bool     `json:"writeOnly"`
+	MinLength    int      `json:"minLength"`
+	MaxLength    int      `json:"maxLength"`
+	Pattern      string   `json:"pattern"`
+	Default      string   `json:"default"`
+	Enum         []string `json:"enum"`
+	// Examples are known values of a field that takes any other too.
+	Examples []string `json:"examples"`
+	// Labels names the values of Enum and Examples for a person.
+	Labels       map[string]string    `json:"x-labels"`
 	Translations map[string]FieldText `json:"x-i18n"`
 	Options      *OptionSource        `json:"x-options"`
 	pattern      *regexp.Regexp

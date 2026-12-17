@@ -27,8 +27,22 @@ func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityI
 
 func smtpInputAt(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, provider, host, password string) siteapi.SiteCreateIntegrationConfigInput {
 	t.Helper()
-	id := siteEmailAccount(t, c, workspace, provider, siteapi.ConnectionSettings{"host": host, "port": "587", "username": "mailer", "password": password})
+	id := siteEmailAccount(t, c, workspace, provider, smtpAccountSettings(provider, host, password))
 	return smtpSenderInput(id, "noreply@acme.test")
+}
+
+// smtpAccountSettings names the relay as the provider's own form does: only plain SMTP takes a host.
+func smtpAccountSettings(provider, host, password string) siteapi.ConnectionSettings {
+	settings := siteapi.ConnectionSettings{"port": "587", "username": "mailer", "password": password}
+	switch provider {
+	case "mailgun":
+		settings["region"] = "eu"
+	case "postmark":
+		settings["messageType"] = "broadcast"
+	default:
+		settings["host"] = host
+	}
+	return settings
 }
 
 func smtpSenderInput(id siteapi.EntityId, from siteapi.EmailAddress) siteapi.SiteCreateIntegrationConfigInput {
@@ -324,7 +338,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			assert.NotEmpty(t, entry.AccountSchema)
 			connection, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
 				Name: siteapi.Name(provider), ProviderId: siteapi.NewOptString(provider),
-				Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587", "password": t.Name()},
+				Authorization: smtpAccountSettings(provider, "smtp.example.com", t.Name()),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			input := &siteapi.SiteCreateIntegrationInput{

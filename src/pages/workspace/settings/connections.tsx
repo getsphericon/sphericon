@@ -38,6 +38,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { AutocompleteField, PasswordField, SelectField, TextField } from '../../../forms/fields.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -70,8 +71,16 @@ import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/connections.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { readSetup, setupText, usesConnectionSettings, validSetupValue } from '../providerSetup.ts'
+import {
+  readSetup,
+  setupChoice,
+  setupChoices,
+  setupText,
+  usesConnectionSettings,
+  validSetupValue,
+} from '../providerSetup.ts'
 import type { SetupField } from '../providerSetup.ts'
+import { SetupGuideLink } from '../SetupGuideLink.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { ProviderCatalog } from './ProviderCatalog.tsx'
@@ -129,6 +138,7 @@ export function ConnectionsPage() {
                 onBack={openCatalog}
                 workspaceId={workspaceId}
                 providerId={connecting.providerId}
+                accountSchema={connecting.accountSchema}
               />
             )}
             {opened && connecting && usesConnectionSettings(connecting.setup) && (
@@ -697,7 +707,10 @@ function ConnectionForm({
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
-  const defaultValues: CreateConnectionInput = { name: record?.name ?? '', authorization: {} }
+  const defaultValues: CreateConnectionInput = {
+    name: record?.name ?? '',
+    authorization: record ? {} : setupDefaults(fields),
+  }
   const form = useAppForm({
     defaultValues,
     validators: {
@@ -770,7 +783,12 @@ function ConnectionForm({
           )}
           <Box hidden={reviewing}>
             <Stack>
-              <ConnectionIntro schema={schema} language={language} />
+              <ConnectionIntro
+                workspaceId={workspaceId}
+                providerId={providerId ?? record?.providerId}
+                schema={schema}
+                language={language}
+              />
               <form.AppField name="name">
                 {(field) => (
                   <field.TextField
@@ -799,21 +817,7 @@ function ConnectionForm({
                 }
                 return (
                   <form.AppField key={name} name={`authorization.${name}`}>
-                    {(field) => {
-                      if (definition.writeOnly) {
-                        return <field.PasswordField {...props} />
-                      }
-                      if (definition.enum?.length) {
-                        return (
-                          <field.SelectField
-                            {...props}
-                            data={definition.enum}
-                            allowDeselect={false}
-                          />
-                        )
-                      }
-                      return <field.TextField {...props} />
-                    }}
+                    {() => <AccountFieldInput definition={definition} {...props} />}
                   </form.AppField>
                 )
               })}
@@ -841,10 +845,67 @@ function ConnectionForm({
   )
 }
 
+// A new account starts from the values its manifest suggests.
+function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
+  return Object.fromEntries(
+    fields.flatMap(([name, field]) => (field.default ? [[name, field.default]] : [])),
+  )
+}
+
+// The input of an account field, by what its manifest says the field takes.
+function AccountFieldInput({
+  definition,
+  ...props
+}: {
+  definition: SetupField
+  label: string
+  description: string | undefined
+  withAsterisk: boolean
+}) {
+  if (definition.writeOnly) {
+    return <PasswordField {...props} />
+  }
+  if (definition.enum?.length) {
+    return <SelectField {...props} data={setupChoices(definition)} allowDeselect={false} />
+  }
+  if (definition.examples?.length) {
+    return (
+      <AutocompleteField
+        {...props}
+        clearable
+        data={definition.examples}
+        // Mantine matches the value the field holds, and people look a region up by its name.
+        filter={({ options, search }) =>
+          options.filter(
+            (option) =>
+              'value' in option &&
+              `${option.value} ${setupChoice(definition, option.value)}`
+                .toLowerCase()
+                .includes(search.trim().toLowerCase()),
+          )
+        }
+        renderOption={({ option }) => (
+          <div>
+            <Text size="sm">{setupChoice(definition, option.value)}</Text>
+            <Text size="xs" c="dimmed">
+              {option.value}
+            </Text>
+          </div>
+        )}
+      />
+    )
+  }
+  return <TextField {...props} />
+}
+
 function ConnectionIntro({
+  workspaceId,
+  providerId,
   schema,
   language,
 }: {
+  workspaceId: string
+  providerId: string | undefined
   schema: ReturnType<typeof readSetup>
   language: string
 }) {
@@ -857,6 +918,7 @@ function ConnectionIntro({
           {intro.description}
         </Text>
       )}
+      {schema && providerId && <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />}
     </>
   )
 }
@@ -882,7 +944,11 @@ function ConnectionReview({
         return (
           <Group key={name} justify="space-between">
             <Text>{setupText(field, language).title ?? name}</Text>
-            <Text>{field.writeOnly ? t(($) => $.settings.connections.hiddenSetting) : value}</Text>
+            <Text>
+              {field.writeOnly
+                ? t(($) => $.settings.connections.hiddenSetting)
+                : setupChoice(field, value)}
+            </Text>
           </Group>
         )
       })}
@@ -894,12 +960,15 @@ function OAuthConnectionForm({
   onBack,
   workspaceId,
   providerId,
+  accountSchema,
 }: {
   onBack: () => void
   workspaceId: string
   providerId: string
+  accountSchema: string
 }) {
-  const { t } = useTranslation()
+  const { i18n, t } = useTranslation()
+  const shop = readSetup(accountSchema)?.properties.shop
   const form = useAppForm({
     defaultValues: { name: '', account: '', providerId },
     validators: {
@@ -922,6 +991,7 @@ function OAuthConnectionForm({
     <>
       <SaveForm form={form} pending={start.isPending}>
         <Stack>
+          <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />
           <form.AppField name="name">
             {(field) => (
               <field.TextField
@@ -936,6 +1006,9 @@ function OAuthConnectionForm({
               <field.TextField
                 required
                 label={t(($) => $.settings.connectionOAuth.account)}
+                description={
+                  shop && setupText(shop, i18n.resolvedLanguage ?? i18n.language).description
+                }
                 placeholder="example.myshopify.com"
               />
             )}

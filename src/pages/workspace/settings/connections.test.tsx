@@ -156,6 +156,103 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
 })
 
+test('offers known values by name, takes another one and links to the setup guide', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const requested: unknown[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'ses',
+          displayName: 'Amazon SES',
+          description: 'Send email through Amazon SES.',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: ['messaging', 'email'],
+          capabilities: ['emailSend'],
+          setup: 'ses',
+          smsSendSchema: '',
+          logoHash: '',
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['region', 'port'],
+            properties: {
+              region: {
+                type: 'string',
+                title: 'Region',
+                examples: ['eu-central-1', 'us-east-1'],
+                'x-labels': {
+                  'eu-central-1': 'Europe (Frankfurt)',
+                  'us-east-1': 'US East (N. Virginia)',
+                },
+              },
+              port: {
+                type: 'string',
+                title: 'Port',
+                default: '587',
+                enum: ['587', '465'],
+                'x-labels': { '587': '587 (STARTTLS)', '465': '465 (TLS from the start)' },
+              },
+            },
+          }),
+        },
+      ],
+    }),
+    handleSiteConnectionsCreate(async ({ request }) => {
+      requested.push(await request.json())
+      return HttpResponse.json(
+        {
+          id: testId(12),
+          name: 'Newsletters',
+          providerId: 'ses',
+          settingsVersion: 1,
+          paused: false,
+          managed: false,
+          canChangeAuthorization: true,
+          orderSubscriptionState: 'inactive' as const,
+          canSetPause: true,
+          canDelete: true,
+        },
+        { status: 201 },
+      )
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <ConnectionsPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  await screen.getByRole('button', { name: 'Browse catalog' }).click()
+  await screen.getByRole('button', { name: 'Connect', exact: true }).first().click()
+  const dialog = screen.getByRole('dialog', { name: 'Amazon SES' })
+  await expect
+    .element(dialog.getByRole('link', { name: 'How to connect Amazon SES' }))
+    .toHaveAttribute('href', docsLink('integration-ses'))
+  await dialog.getByLabelText(/^Name/).fill('Newsletters')
+  await expect.element(dialog.getByLabelText(/^Port/)).toHaveValue('587 (STARTTLS)')
+
+  const region = dialog.getByLabelText(/^Region/)
+  await region.fill('frankfurt')
+  await expect.element(screen.getByRole('option', { name: /N. Virginia/ })).not.toBeInTheDocument()
+  await screen.getByRole('option', { name: /Europe \(Frankfurt\)/ }).click()
+  await expect.element(region).toHaveValue('eu-central-1')
+  await expectAccessible()
+  await region.fill('custom-region-9')
+  await dialog.getByRole('button', { name: 'Review' }).click()
+  await expect.element(dialog.getByText('587 (STARTTLS)')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect
+    .poll(() => requested)
+    .toEqual([
+      {
+        name: 'Newsletters',
+        providerId: 'ses',
+        authorization: { region: 'custom-region-9', port: '587' },
+      },
+    ])
+})
+
 test('pauses an account and shows senders that block deletion', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const connection: ConnectionResource = {

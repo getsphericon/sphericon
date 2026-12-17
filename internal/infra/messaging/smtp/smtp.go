@@ -23,13 +23,16 @@ import (
 // Config is the cleartext credential shape stored (encrypted) for an SMTP
 // integration. Password is the only secret; it is never echoed back by the API.
 type Config struct {
-	ExecutorProvider string               `json:"executorProvider,omitempty"`
-	Host             string               `json:"host"`
-	Port             int                  `json:"port"`
-	Username         string               `json:"username,omitempty"`
-	Password         string               `json:"password,omitempty"`
-	From             emailaddress.Address `json:"from"`
-	FromName         string               `json:"fromName,omitempty"`
+	ExecutorProvider string `json:"executorProvider,omitempty"`
+	Host             string `json:"host"`
+	Port             int    `json:"port"`
+	Username         string `json:"username,omitempty"`
+	Password         string `json:"password,omitempty"`
+	// Account holds a Connection's settings as its Provider's adapter takes them. It is set only for
+	// a send and never stored.
+	Account  map[string]string    `json:"account,omitempty"`
+	From     emailaddress.Address `json:"from"`
+	FromName string               `json:"fromName,omitempty"`
 }
 
 // Descriptor registers the SMTP provider with the messaging catalog, for tenant-supplied
@@ -46,15 +49,15 @@ func NewDescriptor(allowPrivate bool) messaging.ProviderDescriptor {
 
 // NewDescriptorWith is NewDescriptor with the test parameters of Connection.
 func NewDescriptorWith(allowPrivate bool, conn Connection) messaging.ProviderDescriptor {
-	return descriptor(allowPrivate, transport.New(conn, allowPrivate), false)
+	return descriptor(allowPrivate, transport.New(conn, allowPrivate))
 }
 
 // RoutedDescriptor uses the selected Workspace executor for delivery.
 func RoutedDescriptor(allowPrivate bool, executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
-	return descriptor(allowPrivate, executor, true)
+	return descriptor(allowPrivate, executor)
 }
 
-func descriptor(allowPrivate bool, executor providerexec.EmailExecutor, routed bool) messaging.ProviderDescriptor {
+func descriptor(allowPrivate bool, executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: providers.SMTP,
 		Validate: func(raw []byte) error { return validate(raw, allowPrivate) },
@@ -63,16 +66,8 @@ func descriptor(allowPrivate bool, executor providerexec.EmailExecutor, routed b
 			if err != nil {
 				return nil, err
 			}
+			// A config that names its own relay is plain SMTP, whoever reports its deliveries.
 			provider := cmp.Or(cfg.ExecutorProvider, transport.ID)
-			if routed && cfg.ExecutorProvider == "" {
-				switch deps.InboundAdapter {
-				case inboundadapter.Postmark:
-					provider = transport.PostmarkID
-				case inboundadapter.Mailgun:
-					provider = transport.MailgunID
-				case inboundadapter.SES, inboundadapter.Twilio, inboundadapter.Telegram, "":
-				}
-			}
 			return &sender{cfg: cfg, executor: executor, provider: provider, feedback: deps.InboundAdapter}, nil
 		},
 	}
@@ -137,12 +132,15 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	if s.executor == nil {
 		return messaging.Receipt{}, messaging.ErrNoProvider
 	}
-	response, err := s.executor.SendEmail(ctx, &v1.SendEmailRequest{
-		ProviderId: s.provider, SettingsVersion: 1,
-		Credentials: map[string]string{
+	credentials := s.cfg.Account
+	if credentials == nil {
+		credentials = map[string]string{
 			"host": s.cfg.Host, "port": strconv.Itoa(s.cfg.Port),
 			"username": s.cfg.Username, "password": s.cfg.Password,
-		},
+		}
+	}
+	response, err := s.executor.SendEmail(ctx, &v1.SendEmailRequest{
+		ProviderId: s.provider, SettingsVersion: 1, Credentials: credentials,
 		EnvelopeFrom: wire.Sender, EnvelopeTo: wire.Recipients, Mime: wire.Bytes,
 	})
 	if err != nil {

@@ -30,9 +30,16 @@ func externalAccount(t *testing.T, c *externalapi.Client, provider string, setti
 
 func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externalapi.EntityId {
 	t.Helper()
-	return externalAccount(t, c, provider, externalapi.ConnectionSettings{
-		"host": "smtp.example.com", "port": "587", "username": "mailer", "password": smtpSecret,
-	})
+	settings := externalapi.ConnectionSettings{"port": "587", "username": "mailer", "password": smtpSecret}
+	switch provider {
+	case "mailgun":
+		settings["region"] = "eu"
+	case "postmark":
+		settings["messageType"] = "broadcast"
+	default:
+		settings["host"] = "smtp.example.com"
+	}
+	return externalAccount(t, c, provider, settings)
 }
 
 func smtpInput(id externalapi.EntityId) externalapi.CreateIntegrationConfigInput {

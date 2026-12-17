@@ -5,7 +5,6 @@ import (
 	"errors"
 	"math"
 	"slices"
-	"strconv"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/ses"
@@ -69,10 +68,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, pro
 		if err != nil {
 			return CheckReport{}, err
 		}
-		credentials := map[string]string{
-			"host": account.Host, "port": strconv.Itoa(account.Port), "username": account.Username, "password": account.Password,
-		}
-		return checkReport(m.catalog.CheckSMS(ctx, setup, credentials), false), nil
+		return checkReport(m.catalog.CheckSMS(ctx, setup, account.Settings), false), nil
 	}
 	if provider == sharedses.ID {
 		values, err := m.AuthorizeSES(ctx, s, id, false)

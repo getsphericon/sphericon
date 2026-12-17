@@ -7,6 +7,7 @@ import {
   siteConnectionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { IntegrationProvider } from '../../generated/site/types.gen.ts'
+import { docsLink } from '../../utils/docs.ts'
 
 const text = z.object({ title: z.string().optional(), description: z.string().optional() })
 const localized = text.extend({ 'x-i18n': z.record(z.string(), text).optional() })
@@ -26,7 +27,11 @@ const property = localized.extend({
       }
     })
     .optional(),
+  default: z.string().optional(),
   enum: z.array(z.string()).optional(),
+  // Known values of a field that takes any other too.
+  examples: z.array(z.string()).optional(),
+  'x-labels': z.record(z.string(), z.string()).optional(),
   'x-options': z
     .object({ source: z.string(), dependsOn: z.array(z.string()).default([]) })
     .optional(),
@@ -73,6 +78,32 @@ export function setupText(item: z.output<typeof localized>, language: string) {
     description:
       full?.description ?? base?.description ?? translations?.en?.description ?? item.description,
   }
+}
+
+// setupChoice is the name a person reads for a value the manifest lists.
+export function setupChoice(field: SetupField, value: string) {
+  return field['x-labels']?.[value] ?? value
+}
+
+export function setupChoices(field: SetupField) {
+  return (field.enum ?? []).map((value) => ({ value, label: setupChoice(field, value) }))
+}
+
+const setupGuides = new Map([
+  ['mailgun', docsLink('integration-mailgun')],
+  ['plivo', docsLink('integration-plivo')],
+  ['postmark', docsLink('integration-postmark')],
+  ['ses', docsLink('integration-ses')],
+  ['shopify', docsLink('integration-shopify')],
+  ['smtp', docsLink('integration-smtp')],
+  ['telegram', docsLink('integration-telegram')],
+  ['twilio', docsLink('integration-twilio')],
+  ['vonage', docsLink('integration-vonage')],
+])
+
+// setupGuide is our page about a Provider, or the manifest's own for one we do not ship.
+export function setupGuide(entry: { providerId: string; documentationUrl: string }) {
+  return setupGuides.get(entry.providerId) ?? entry.documentationUrl
 }
 
 export function validSetupValue(field: SetupField, value: string, required: boolean) {

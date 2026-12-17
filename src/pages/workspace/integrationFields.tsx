@@ -7,10 +7,11 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
-import { setupText } from './providerSetup.ts'
+import { setupChoices, setupText } from './providerSetup.ts'
 import type { SetupField } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
 import { SenderResourceChoices } from './SenderResourceChoices.tsx'
+import { SenderGuideLink } from './SetupGuideLink.tsx'
 
 // An Integration's sender configuration as the form holds it.
 type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
@@ -34,25 +35,28 @@ export const ConfigFields = withFieldGroup({
     switch (kind) {
       case 'connectedTelegram':
         return (
-          <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.connections.loadError)}
-          >
-            <SenderConnections workspaceId={workspaceId} provider="telegram">
-              {(options) => (
-                <group.AppField name="config.connectionId">
-                  {(field) => (
-                    <field.SelectField
-                      label={t(($) => $.settings.integrations.fields.connection)}
-                      data={options}
-                      allowDeselect={false}
-                      required
-                    />
-                  )}
-                </group.AppField>
-              )}
-            </SenderConnections>
-          </QueryBoundary>
+          <>
+            <QueryBoundary
+              fallback={<BlockSkeleton />}
+              errorTitle={t(($) => $.settings.connections.loadError)}
+            >
+              <SenderConnections workspaceId={workspaceId} provider="telegram">
+                {(options) => (
+                  <group.AppField name="config.connectionId">
+                    {(field) => (
+                      <field.SelectField
+                        label={t(($) => $.settings.integrations.fields.connection)}
+                        data={options}
+                        allowDeselect={false}
+                        required
+                      />
+                    )}
+                  </group.AppField>
+                )}
+              </SenderConnections>
+            </QueryBoundary>
+            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+          </>
         )
       case 'connectedSms': {
         const config = currentConfig
@@ -93,6 +97,7 @@ export const ConfigFields = withFieldGroup({
                 )}
               </SenderConnections>
             </QueryBoundary>
+            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             {optionSource?.dependsOn.map((name) => {
               const upstream = fields?.[name]
               if (!upstream) {
@@ -115,7 +120,7 @@ export const ConfigFields = withFieldGroup({
                 <Select
                   key={name}
                   {...common}
-                  data={upstream.enum}
+                  data={setupChoices(upstream)}
                   onChange={(value) => change(value ?? '')}
                 />
               ) : (
@@ -151,7 +156,7 @@ export const ConfigFields = withFieldGroup({
                     <field.SelectField
                       label={sender?.title ?? t(($) => $.settings.integrations.fields.smsFrom)}
                       description={sender?.description}
-                      data={senderFrom.enum}
+                      data={setupChoices(senderFrom)}
                       allowDeselect={false}
                       required
                     />
@@ -191,9 +196,14 @@ export const ConfigFields = withFieldGroup({
                 )}
               </SenderConnections>
             </QueryBoundary>
+            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             <group.AppField name="config.from">
               {(field) => (
-                <field.TextField label={t(($) => $.settings.integrations.fields.from)} required />
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.from)}
+                  description={t(($) => $.settings.integrations.fields.fromHint)}
+                  required
+                />
               )}
             </group.AppField>
             <group.AppField name="config.configurationSet">
@@ -231,10 +241,12 @@ export const ConfigFields = withFieldGroup({
                 )}
               </SenderConnections>
             </QueryBoundary>
+            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             <group.AppField name="config.from">
               {(field) => (
                 <field.TextField
                   label={t(($) => $.settings.integrations.fields.from)}
+                  description={t(($) => $.settings.integrations.fields.fromHint)}
                   withAsterisk
                 />
               )}
@@ -265,7 +277,12 @@ export const FromNameField = withFieldGroup({
     const hasFromName = useSelector(group.store, (state) => HAS_FROM_NAME[state.values.config.kind])
     return hasFromName ? (
       <group.AppField name="config.fromName">
-        {(field) => <field.TextField label={t(($) => $.settings.integrations.fields.fromName)} />}
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.settings.integrations.fields.fromName)}
+            description={t(($) => $.settings.integrations.fields.fromNameHint)}
+          />
+        )}
       </group.AppField>
     ) : null
   },

@@ -37,20 +37,8 @@ import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/set
 import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { docsLink } from '../../../utils/docs.ts'
-import { usesConnectionSettings } from '../providerSetup.ts'
+import { setupGuide, usesConnectionSettings } from '../providerSetup.ts'
 import { ProviderLogo } from './ProviderLogo.tsx'
-
-const providerDocs = new Map([
-  ['mailgun', docsLink('integration-mailgun')],
-  ['plivo', docsLink('integration-plivo')],
-  ['postmark', docsLink('integration-postmark')],
-  ['ses', docsLink('integration-ses')],
-  ['shopify', docsLink('integration-shopify')],
-  ['smtp', docsLink('integration-smtp')],
-  ['telegram', docsLink('integration-telegram')],
-  ['twilio', docsLink('integration-twilio')],
-  ['vonage', docsLink('integration-vonage')],
-])
 
 type CardEntry = SiteProviderCatalogEntry & {
   route?: WorkspacePage
@@ -163,7 +151,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     const route = setupRoutes[entry.setup]
     return {
       ...entry,
-      documentationUrl: providerDocs.get(entry.providerId) ?? entry.documentationUrl,
+      documentationUrl: setupGuide(entry),
       ...(route && { route }),
     }
   })

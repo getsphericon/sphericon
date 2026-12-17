@@ -1,6 +1,7 @@
 import { createFormHook, revalidateLogic } from '@tanstack/react-form'
 
 import {
+  AutocompleteField,
   CheckboxField,
   ColorField,
   DateField,
@@ -51,6 +52,7 @@ const {
     RadioGroupField,
     SegmentedControlField,
     SelectField,
+    AutocompleteField,
     SelectOfField,
     NativeSelectField,
     MultiSelectField,

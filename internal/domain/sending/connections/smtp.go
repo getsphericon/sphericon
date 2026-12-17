@@ -15,6 +15,8 @@ import (
 type SMTPAccount struct {
 	Provider, Host, Username, Password string
 	Port                               int
+	// Settings are the account's fields as its Provider's adapter takes them.
+	Settings map[string]string
 }
 
 // AuthorizeSMTP resolves an SMTP relay's authorization within its Workspace.
@@ -45,5 +47,8 @@ func (m *Module) AuthorizeSMTP(ctx context.Context, s *ent.Scoped, id int64, act
 	if err != nil {
 		return SMTPAccount{}, errSettingsChanged
 	}
-	return SMTPAccount{Provider: row.ProviderID, Host: settings["host"], Port: port, Username: settings["username"], Password: settings["password"]}, nil
+	return SMTPAccount{
+		Provider: row.ProviderID, Host: smtp.Host(row.ProviderID, settings), Port: port,
+		Username: settings["username"], Password: settings["password"], Settings: settings,
+	}, nil
 }

@@ -3477,6 +3477,7 @@ export default interface Resources {
         "reviewUses": "Review uses",
         "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
         "save": "Save changes",
+        "setupGuide": "How to connect {{provider}}",
         "startLiveOrders": "Start live orders",
         "status": "Status",
         "stopLiveOrders": "Stop live orders",
@@ -3676,7 +3677,9 @@ export default interface Resources {
           "configurationSetHint": "Optional: up to 64 letters, digits, hyphens and underscores. The SES configuration set every message names, to send through your dedicated IP pool; empty sends through the account’s default pool.",
           "connection": "Connection",
           "from": "From address",
+          "fromHint": "The address people see as the sender. Use one on a domain your provider has verified.",
           "fromName": "From name",
+          "fromNameHint": "The name shown beside the address, such as your company or product.",
           "secretKeep": "Leave blank to keep the stored one.",
           "smsFrom": "Send from"
         },

@@ -37,6 +37,7 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { docsLink } from '../../utils/docs.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
 import { IntegrationCredentialsPage } from './settings/credentials.tsx'
 
@@ -119,6 +120,21 @@ const create = (bodies: unknown[]) => handleSiteIntegrationsCreate(recording(bod
 beforeEach(() => {
   worker.use(
     handleSiteAuditList(() => problem(402)),
+    handleSiteConnectionsCatalog({
+      body: ['smtp', 'ses', 'telegram', 'twilio'].map((providerId) => ({
+        providerId,
+        displayName: providerId.toUpperCase(),
+        description: '',
+        documentationUrl: '',
+        maturity: 'stable',
+        categories: [],
+        capabilities: [],
+        setup: providerId,
+        accountSchema: '',
+        smsSendSchema: '',
+        logoHash: '',
+      })),
+    }),
     handleSiteConnectionsList({
       body: [relayConnection, sesConnection, botConnection, twilioConnection],
     }),
@@ -161,7 +177,12 @@ test('connects an SMTP provider as typed', async () => {
   worker.use(...list([]), create(bodies))
   const screen = await render()
 
-  await connect(screen, 'SMTP Connection', async (dialog) => smtpServer(screen, dialog))
+  await connect(screen, 'SMTP Connection', async (dialog) => {
+    await smtpServer(screen, dialog)
+    await expect
+      .element(dialog.getByRole('link', { name: 'How to connect SMTP' }))
+      .toHaveAttribute('href', docsLink('integration-smtp'))
+  })
 
   await expect
     .poll(() => bodies)

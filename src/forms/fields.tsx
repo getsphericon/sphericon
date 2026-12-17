@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Checkbox,
   ColorInput,
   FileInput,
@@ -16,6 +17,7 @@ import {
   TextInput,
 } from '@mantine/core'
 import type {
+  AutocompleteProps,
   CheckboxProps,
   ColorInputProps,
   FileInputProps,
@@ -155,6 +157,20 @@ export function SelectField(props: Bound<SelectProps>) {
   const { field, error } = useBoundField<string | null>()
   return (
     <Select
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      error={error}
+    />
+  )
+}
+
+// A text with known values to pick from, which takes any other too.
+export function AutocompleteField(props: Bound<AutocompleteProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <Autocomplete
       {...props}
       name={field.name}
       value={field.state.value}
