@@ -1410,6 +1410,7 @@ test('moving an SMS sender to another Connection clears its sender and region', 
     .not.toBeInTheDocument()
   await screen.getByRole('option', { name: spare.name }).click()
   await expect.element(sender).toHaveValue('')
+  await expect.element(region).toHaveValue('')
   // The senders wait for a region to be chosen again.
   await expect.element(sender).toBeDisabled()
 })
