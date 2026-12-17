@@ -283,13 +283,8 @@ func satisfying(w awaitWindow) []predicate.Event {
 // of the version it runs (nil for none). False when the Enrollment has no open record of the Step
 // (it left it).
 func (m *StepExecution) windowOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, key *string, step automationstep.ID, w automationstep.WaitForEvent) (awaitWindow, bool, error) {
-	rec, err := s.AutomationStepRecord().Query().
-		Where(automationsteprecord.RunID(run.ID), automationsteprecord.StepID(step), automationsteprecord.LeftAtIsNil()).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return awaitWindow{}, false, nil
-	}
-	if err != nil {
+	rec, err := openRecord(ctx, s, run.ID, step)
+	if err != nil || rec == nil {
 		return awaitWindow{}, false, err
 	}
 	if rec.DueAt == nil {
@@ -311,7 +306,7 @@ func (m *StepExecution) windowOf(ctx context.Context, s *ent.Scoped, run *ent.Au
 
 // begunOnSource is the source id of the Event the Enrollment began on: its Trigger's, or the one
 // the Rule whose Firing enrolled it fired on; "" for none.
-func (m *StepExecution) begunOnSource(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun) (string, error) {
+func (m enrollmentEvents) begunOnSource(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun) (string, error) {
 	if run.TriggerSourceID != nil {
 		return *run.TriggerSourceID, nil
 	}
@@ -392,8 +387,9 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 	return true, err
 }
 
-// firstSatisfying is the Event a Wait for event arrives on among those where selects (satisfying):
-// the first by occurrence, which is also the one it keeps a copy of (ADR 0136); nil for none.
+// firstSatisfying is the first Event by occurrence, then as recorded, among those where selects; nil
+// for none: the one a Wait for event arrives on and keeps a copy of (satisfying, ADR 0136), and the
+// one that ends an Enrollment as it is made (endedSince).
 func firstSatisfying(ctx context.Context, s *ent.Scoped, where []predicate.Event) (*ent.Event, error) {
 	first, err := s.Event().Query().Where(where...).
 		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).

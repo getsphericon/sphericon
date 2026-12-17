@@ -278,9 +278,9 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 			clock.Advance(2 * time.Hour)
 			// test writes: the Step run is the transition the test checks against the send lock
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, halcyon, run.ID, wait.ID))
-			records, err := testhelper.Module[*automations.Module](env).StepRecords(ctx, halcyon, automationID, run.ID)
+			stepped, err := testhelper.Module[*automations.Module](env).Enrollment(ctx, halcyon, automationID, run.ID)
 			require.NoError(t, err)
-			ofTheWait, ok := lo.Find(records, func(r *ent.AutomationStepRecord) bool { return r.StepID == wait.ID })
+			ofTheWait, ok := lo.Find(stepped.Edges.StepRecords, func(r *ent.AutomationStepRecord) bool { return r.StepID == wait.ID })
 			require.True(t, ok)
 
 			assert.Equal(t, c.onArrival(wait), lo.FromPtr(onArrival.CurrentStepID), "where the Event left it")

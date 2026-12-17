@@ -84,12 +84,12 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	copies := env.Unscoped.AutomationRun.Query().Where(automationrun.WorkspaceID(fixtures.InitechID), automationrun.EventPropertiesNotNil())
 	require.True(t, copies.Clone().ExistX(ctx), "the erasable run holds a copy of its triggering Event")
 	// The Enrollment's Step records, read as the automations module shows them (ADR 0124).
-	stepRecords := func() ([]*ent.AutomationStepRecord, error) {
-		return testhelper.Module[*automations.Module](env).StepRecords(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.AutomationInitechID, fixtures.AutomationRunErasableID)
+	enrollment := func() (*ent.AutomationRun, error) {
+		return testhelper.Module[*automations.Module](env).Enrollment(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.AutomationInitechID, fixtures.AutomationRunErasableID)
 	}
-	kept, err := stepRecords()
+	kept, err := enrollment()
 	require.NoError(t, err)
-	require.NotEmpty(t, kept, "the erasable run keeps a record of the Step it stands on")
+	require.NotEmpty(t, kept.Edges.StepRecords, "the erasable run keeps a record of the Step it stands on")
 	// A Wait for event's copy of the Event it arrived on (ADR 0136) is of the Contact's runs alone.
 	awaited := env.Unscoped.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(fixtures.InitechID), automationsteprecord.AwaitedEventIDNotNil())
 	require.True(t, awaited.Clone().ExistX(ctx), "the erasable run keeps a copy of the Event a Wait for event arrived on")
@@ -108,7 +108,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.ContactBystanderID}, linked, "the tag stays, only the bystander keeps it")
 	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx), "confirmation")
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "automation runs")
-	_, err = stepRecords()
+	_, err = enrollment()
 	require.ErrorIs(t, err, automations.ErrEnrollmentNotFound, "the run goes, and its Step records with it")
 	assert.False(t, awaited.Clone().ExistX(ctx), "no copy of an awaited Event is left")
 	assert.False(t, responses.Clone().ExistX(ctx), "no response an HTTP step kept is left")

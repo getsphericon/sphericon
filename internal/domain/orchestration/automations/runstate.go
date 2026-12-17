@@ -133,28 +133,16 @@ func move(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64,
 	if err != nil || end == nil {
 		return err
 	}
-	return pub.Publish(end.in(ctx), end.change)
-}
-
-// lifecycleEvent is a System event of an Enrollment's lifecycle and the Enrollment's chain, which
-// it is published on behalf of (ADR 0127).
-type lifecycleEvent struct {
-	change *orchestrationevents.EnrollmentChange
-	chain  []int64
-}
-
-// in is ctx for publishing the event: it carries the Enrollment's chain besides what ctx's chain
-// passed through (the Event that ended the Enrollment, say).
-func (e *lifecycleEvent) in(ctx context.Context) context.Context {
-	return events.PassingThrough(ctx, e.chain...)
+	return pub.Publish(events.PassingThrough(ctx, end.Passing...), end.Event)
 }
 
 // moved fires t on one Enrollment as move does, and returns the System event that records the
-// end, nil for a move that records none: the caller publishes it in the transaction of the move,
-// in the Enrollment's chain (lifecycleEvent.in).
+// end, nil for a move that records none: the caller publishes it in the transaction of the move, in
+// the Enrollment's chain (ADR 0127) besides what its context's chain passed through (the Event that
+// ended the Enrollment, say).
 // An end other than a completion leaves the Step the Enrollment stood on (leaveOnEnd), and every end
 // clears the Events its Wait for event Steps and the responses its HTTP steps kept (clearKept).
-func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) (*lifecycleEvent, error) {
+func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) (*events.Publication, error) {
 	if err := machine(s, runID, endedAt, extra).FireCtx(ctx, t); err != nil {
 		return nil, err
 	}
@@ -169,7 +157,7 @@ func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt t
 	if err != nil {
 		return nil, err
 	}
-	return endEvent(s, action, run), nil
+	return new(endEvent(s, action, run)), nil
 }
 
 // afterEnd is what the end t of the Enrollments runIDs, just moved out of `active` at endedAt,
@@ -189,8 +177,8 @@ func afterEnd(ctx context.Context, s *ent.Scoped, runIDs []int64, t trigger, end
 
 // endEvent is the System event action that records the end of the Enrollment run, whose Contact
 // edge is loaded, and the chain it is published in.
-func endEvent(s *ent.Scoped, action string, run *ent.AutomationRun) *lifecycleEvent {
-	return &lifecycleEvent{change: enrollmentChange(s, action, run), chain: run.Chain}
+func endEvent(s *ent.Scoped, action string, run *ent.AutomationRun) events.Publication {
+	return events.Publication{Event: enrollmentChange(s, action, run), Passing: run.Chain}
 }
 
 // endRuns moves the active Enrollments runIDs, whose rows the caller holds locked, to the end t at
@@ -228,7 +216,7 @@ func endRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64
 		return len(runs), nil
 	}
 	publications := lo.Map(runs, func(run *ent.AutomationRun, _ int) events.Publication {
-		return events.Publication{Event: endEvent(s, action, run).change, Passing: run.Chain}
+		return endEvent(s, action, run)
 	})
 	return len(runs), bus.PublishManyIn(ctx, s, publications)
 }

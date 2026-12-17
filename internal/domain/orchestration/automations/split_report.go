@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
@@ -97,23 +96,19 @@ var splitMinimum = statistics.Minimum{Samples: 100, Successes: 10}
 // ErrVersionNotFound is the refusal for a version the Automation has not published.
 var ErrVersionNotFound = validation.NotFound("automations: version not found", i18n.ErrorsAutomationVersionNotFound)
 
-// splitsOf is the figures of each Split of the version number n of the Automation a (the live one
-// when n is nil), at the Instance clock's now, with the message figures read from the Step figures
-// steps of the report. An Automation never published has none.
-func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, n *int, steps []VersionStepFigures) ([]SplitFigures, error) {
+// splitsOf is the figures of each Split of the version number n of the Automation a, one of its
+// versions (the live one when n is nil), at the Instance clock's now, with the message figures read
+// from the Step figures steps of the report and the Enrollments each path took from taken
+// (pathsTaken). An Automation never published has none.
+func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, versions []*ent.AutomationVersion, n *int, steps []VersionStepFigures, taken map[versionPath]tookAndGoal) ([]SplitFigures, error) {
 	v := a.LiveVersion()
 	if n != nil {
-		var err error
-		v, err = s.AutomationVersion().Query().Where(
-			automationversion.AutomationID(a.ID), automationversion.Version(*n),
-		).Only(ctx)
-		if err != nil {
-			return nil, db.NotFoundAs(err, ErrVersionNotFound)
-		}
+		named, ok := lo.Find(versions, func(v *ent.AutomationVersion) bool { return v.Version == *n })
 		// A draft was never published: it has no Enrollments to compare.
-		if v.PublicationState == automationversion.PublicationStateDraft {
+		if !ok || named.PublicationState == automationversion.PublicationStateDraft {
 			return nil, ErrVersionNotFound
 		}
+		v = named
 	}
 	figures := []SplitFigures{}
 	if v == nil {
@@ -124,7 +119,7 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 		if !ok {
 			continue
 		}
-		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split, steps)
+		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split, steps, taken)
 		if err != nil {
 			return nil, err
 		}
@@ -133,14 +128,10 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 	return figures, nil
 }
 
-func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split, steps []VersionStepFigures) (SplitFigures, error) {
+func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split, steps []VersionStepFigures, taken map[versionPath]tookAndGoal) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
 	counted := m.now().Add(-window)
-	took, err := pathCounts(ctx, s, v, stepID, nil, nil)
-	if err != nil {
-		return SplitFigures{}, err
-	}
-	past, err := pathCounts(ctx, s, v, stepID, []predicate.AutomationStepRecord{automationsteprecord.LeftAtLTE(counted)}, nil)
+	past, err := pathCounts(ctx, s, v, stepID, counted, nil)
 	if err != nil {
 		return SplitFigures{}, err
 	}
@@ -150,14 +141,14 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 		if err != nil {
 			return SplitFigures{}, err
 		}
-		converted, err = pathCounts(ctx, s, v, stepID, []predicate.AutomationStepRecord{automationsteprecord.LeftAtLTE(counted)}, &conversion{goal: goal, window: window})
+		converted, err = pathCounts(ctx, s, v, stepID, counted, &conversion{goal: goal, window: window})
 		if err != nil {
 			return SplitFigures{}, err
 		}
 	}
 	out := SplitFigures{StepID: stepID, Version: v.Version, ConversionWindowDays: split.ConversionWindowDays, Absent: []AbsentFigure{}, Comparisons: []PathComparison{}}
 	for _, p := range split.Paths {
-		figures := SplitPathFigures{PathID: p.ID, Enrollments: took[p.ID], Counted: past[p.ID]}
+		figures := SplitPathFigures{PathID: p.ID, Enrollments: taken[versionPath{versionID: v.ID, stepID: stepID, pathID: p.ID}].took, Counted: past[p.ID]}
 		if v.Goal != nil {
 			figures.Conversions = new(converted[p.ID])
 		}
@@ -220,15 +211,16 @@ type conversion struct {
 }
 
 // pathCounts counts the Enrollments of the version that took each path of the Split, by path id,
-// among those whose Step record of the Split satisfies where; with c, only those whose Contact
-// converted too (live Events only: loaded history converts nobody).
-func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, where []predicate.AutomationStepRecord, c *conversion) (map[automationstep.ID]int, error) {
+// among those that left the Split by leftBy; with c, only those whose Contact converted too (live
+// Events only: loaded history converts nobody).
+func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, leftBy time.Time, c *conversion) (map[automationstep.ID]int, error) {
 	var rows []struct {
 		PathID automationstep.ID `sql:"path_id"`
 		N      int               `sql:"n"`
 	}
-	where = append(where, automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath))
-	err := s.AutomationStepRecord().Query().Where(where...).Modify(func(sel *sql.Selector) {
+	err := s.AutomationStepRecord().Query().Where(
+		automationsteprecord.LeftAtLTE(leftBy), automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath),
+	).Modify(func(sel *sql.Selector) {
 		run := joinRunsOf(sel, v.AutomationID)
 		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
 		if c != nil {

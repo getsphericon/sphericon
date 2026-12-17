@@ -9,7 +9,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -154,26 +153,6 @@ func (c byStep) insertSkip(ctx context.Context, create *ent.AutomationSkippedEnt
 
 func (noCause) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationskippedentry.Reason) error {
 	return create.Exec(ctx)
-}
-
-// begunBy reports whether the Event stored with sourceID is the one the Enrollment began on (ADR
-// 0133): its Trigger's, or the one the Rule whose Firing made it fired on. That Event never ends
-// it.
-func begunBy(ctx context.Context, s *ent.Scoped, firings *rules.Firings, run *ent.AutomationRun, sourceID string) (bool, error) {
-	if sourceID == "" {
-		return false, nil
-	}
-	if run.TriggerSourceID != nil {
-		return *run.TriggerSourceID == sourceID, nil
-	}
-	if run.FiringID == nil {
-		return false, nil
-	}
-	fired, err := firings.SourceOf(ctx, s, *run.FiringID)
-	if err != nil {
-		return false, err
-	}
-	return fired == sourceID, nil
 }
 
 // occurrenceSkipIndexOf is the predicate of the partial unique index a skipped entry of an

@@ -125,9 +125,9 @@ func (w waiting) standsOn(t *testing.T, runID int64) automationstep.ID {
 // waitRecords are the Enrollment's records of the Wait for event.
 func (w waiting) waitRecords(t *testing.T, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
-	records, err := testhelper.Module[*automations.Module](w.env).StepRecords(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID, runID)
+	run, err := testhelper.Module[*automations.Module](w.env).Enrollment(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID, runID)
 	require.NoError(t, err)
-	return lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == w.wait })
+	return lo.Filter(run.Edges.StepRecords, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == w.wait })
 }
 
 // waitRecord is the Enrollment's one record of the Wait for event: the test fails unless exactly

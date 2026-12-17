@@ -132,8 +132,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 			assert.Equal(t, tc.state, run.ProgressState)
 			assert.Empty(t, env.CustomerMail.Messages())
 			assert.ElementsMatch(t, tc.texts, recipientsOf(env.Twilio.Messages()))
-			records, err := m.StepRecords(t.Context(), s, tc.id, runID)
-			require.NoError(t, err)
+			records := run.Edges.StepRecords
 			want := lo.Map(tc.reached, func(pos int, _ int) automationstep.ID {
 				return env.StepIDAt(t, runID, pos)
 			})
@@ -178,8 +177,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 				run, err := m.Enrollment(t.Context(), s, id, runID)
 				require.NoError(t, err)
 				assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
-				records, err := m.StepRecords(t.Context(), s, id, runID)
-				require.NoError(t, err)
+				records := run.Edges.StepRecords
 				require.NotEmpty(t, records)
 				assert.Equal(t, reason, records[0].SkipReason)
 			}
@@ -233,8 +231,9 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	require.True(t, workedSkip)
 	sent := mailSubjects(env)
 	require.Empty(t, sent)
-	records, err := m.StepRecords(ctx, s, continuing, runningID)
+	running, err := m.Enrollment(ctx, s, continuing, runningID)
 	require.NoError(t, err)
+	records := running.Edges.StepRecords
 	reached := recordStepIDs(records)
 	require.Equal(t, []automationstep.ID{earlier, wait}, reached)
 	require.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason)
@@ -255,8 +254,9 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	assert.Equal(t, []string{"Later email"}, sent)
 	plan := customFieldOf(t, env, fixtures.ContactAliceID, fixtures.CustomFieldAcmePlanKey)
 	assert.Nil(t, plan, "the exited Enrollment did no later work")
-	records, err = m.StepRecords(ctx, s, continuing, runningID)
+	running, err = m.Enrollment(ctx, s, continuing, runningID)
 	require.NoError(t, err)
+	records = running.Edges.StepRecords
 	reached = recordStepIDs(records)
 	require.Equal(t, []automationstep.ID{earlier, wait, later}, reached)
 	assert.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason, "the earlier skip stays recorded")

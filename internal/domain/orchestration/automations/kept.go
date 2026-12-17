@@ -285,18 +285,8 @@ func httpBefore(steps automationstep.Path, at automationstep.ID, name string) bo
 // at in steps, cannot read one: the name it reads is held by no HTTP step that can come before the
 // Branch (ADR 0161); "" when every test can.
 func responseProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group) string {
-	names := condition.HTTPNames(g)
-	if len(names) == 0 {
-		return ""
-	}
-	calls := map[string]bool{}
-	for _, st := range automationstep.Before(steps, at) {
-		if h, ok := st.Payload.(automationstep.HTTP); ok {
-			calls[h.Name] = true
-		}
-	}
-	for _, name := range names {
-		if !calls[name] {
+	for _, name := range condition.HTTPNames(g) {
+		if !httpBefore(steps, at, name) {
 			return fmt.Sprintf("the http response test names %q, which is no http step before the branch", name)
 		}
 	}

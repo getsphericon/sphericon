@@ -3,6 +3,7 @@ package automations
 import (
 	"cmp"
 	"context"
+	"maps"
 	"slices"
 
 	"entgo.io/ent/dialect/sql"
@@ -186,8 +187,11 @@ type ReportInput struct {
 // over the period in names. Its Splits are read on the version number in names, the live one when
 // it names none.
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
-	p := in.Period
 	a, err := m.Get(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
+	period, err := m.periodOf(ctx, s, in.Period)
 	if err != nil {
 		return Report{}, err
 	}
@@ -203,16 +207,11 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if err != nil {
 		return Report{}, err
 	}
-	revenue, stepAmounts := earned.Figures, earned.Steps
-	tracked, err := trackedOf(ctx, s, []int64{id})
+	tracked, err := trackedOf(ctx, s, id)
 	if err != nil {
 		return Report{}, err
 	}
-	clicked, err := clickedOf(ctx, s, id)
-	if err != nil {
-		return Report{}, err
-	}
-	results, err := m.resultsOf(ctx, s, id, p)
+	results, err := m.resultsOf(ctx, s, id, in.Period, period)
 	if err != nil {
 		return Report{}, err
 	}
@@ -230,34 +229,31 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if err := waitingByStep(ctx, s, id, sent); err != nil {
 		return Report{}, err
 	}
-	report := Report{
-		Channels: channelFigures, Links: links, Revenue: revenue.Of(id), Results: results,
-		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
-	}
-	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, messageSamples{clicked: clicked, spreads: earned.Spreads}, &report); err != nil {
-		return Report{}, err
-	}
 	taken, err := pathsTaken(ctx, s, id)
 	if err != nil {
 		return Report{}, err
 	}
-	if report.Paths, err = pathFiguresOf(ctx, s, id, taken); err != nil {
-		return Report{}, err
-	}
-	if report.Splits, err = m.splitsOf(ctx, s, a, in.Version, report.VersionSteps); err != nil {
-		return Report{}, err
-	}
-	period, err := m.periodOf(ctx, s, p)
+	// Read after the figures above, so it holds every version they name.
+	versions, err := s.AutomationVersion().Query().
+		Where(automationversion.AutomationID(id)).
+		Order(ent.Asc(automationversion.FieldVersion)).
+		All(ctx)
 	if err != nil {
+		return Report{}, err
+	}
+	report := Report{
+		Channels: channelFigures, Links: links, Revenue: earned.Figures.Of(id), Results: results,
+		RevenuePerRecipient: earned.Figures.PerRecipient(tracked.All(), id),
+		Paths:               pathFiguresOf(versions, taken),
+	}
+	stepFiguresOf(versions, sent, tracked, earned, &report)
+	if report.Splits, err = m.splitsOf(ctx, s, a, versions, in.Version, report.VersionSteps, taken); err != nil {
 		return Report{}, err
 	}
 	if report.WaitUntilSteps, err = wentOnByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
-	if report.EnrollSteps, err = enrolledByStep(ctx, s, id, period); err != nil {
-		return Report{}, err
-	}
-	if report.SetFieldSteps, report.NotifySteps, report.OptOutSteps, err = effectsByStep(ctx, s, id, period); err != nil {
+	if err := effectsByStep(ctx, s, id, period, versions, &report); err != nil {
 		return Report{}, err
 	}
 	return report, nil
@@ -270,24 +266,8 @@ type effectStep struct {
 	kind automationstep.Kind
 }
 
-func stepsOfKinds(ctx context.Context, s *ent.Scoped, id int64, kinds ...automationstep.Kind) (map[automationstep.VersionStep]automationstep.Kind, error) {
-	versions, err := s.AutomationVersion().Query().
-		Where(automationversion.AutomationID(id)).
-		Select(automationversion.FieldID, automationversion.FieldSteps).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	found := map[automationstep.VersionStep]automationstep.Kind{}
-	for _, v := range versions {
-		for _, st := range automationstep.All(v.Steps) {
-			if slices.Contains(kinds, st.Kind()) {
-				found[automationstep.VersionStep{VersionID: v.ID, StepID: st.ID}] = st.Kind()
-			}
-		}
-	}
-	return found, nil
-}
+// effectKinds are the kinds of Steps whose effect effectsByStep counts.
+var effectKinds = []automationstep.Kind{automationstep.KindEnroll, automationstep.KindSetField, automationstep.KindNotify, automationstep.KindOptOut}
 
 // stepOutcome is what the Enrollments that left a Step did there: how many did it (Done), and how
 // many skipped it, by the reason its record keeps.
@@ -356,65 +336,46 @@ func (o *stepOutcome) skippedTotal() int {
 	return lo.Sum(lo.Values(o.skipped))
 }
 
-// enrolledByStep counts what the Automation's Enroll steps did (ADR 0125), by Step id and, for a
-// skip, its reason, as their Step records say, within the window w. The Steps are those any version
-// of the Automation holds.
-func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]EnrollFigures, error) {
-	steps, err := stepsOfKinds(ctx, s, id, automationstep.KindEnroll)
-	if err != nil {
-		return nil, err
+// effectsByStep sets the report's EnrollSteps, SetFieldSteps, NotifySteps and OptOutSteps: what the
+// Automation's Steps of those kinds did (ADR 0125), by Step id and, for a skip, its reason, as their
+// Step records say, within the window w. The Steps are those any of the versions holds.
+func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, versions []*ent.AutomationVersion, report *Report) error {
+	report.EnrollSteps, report.SetFieldSteps = []EnrollFigures{}, []SetFieldFigures{}
+	report.NotifySteps, report.OptOutSteps = []NotifyFigures{}, []OptOutFigures{}
+	kindOf := map[automationstep.VersionStep]automationstep.Kind{}
+	for _, v := range versions {
+		for _, st := range automationstep.All(v.Steps) {
+			if slices.Contains(effectKinds, st.Kind()) {
+				kindOf[automationstep.VersionStep{VersionID: v.ID, StepID: st.ID}] = st.Kind()
+			}
+		}
 	}
-	figures := []EnrollFigures{}
-	if len(steps) == 0 {
-		return figures, nil
-	}
-	outcomes, err := outcomesByStep(ctx, s, id, w, steps)
-	if err != nil {
-		return nil, err
-	}
-	for step, o := range outcomes {
-		stepID := step.id
-		figures = append(figures, EnrollFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: enrollSkipped(o.skipped)})
-	}
-	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })
-	return figures, nil
-}
-
-// effectsByStep counts what the Automation's Set field, Notify and Record opt-out steps did (ADR 0125), by Step id
-// and, for a skip, its reason, as their Step records say, within the window w. The Steps are those
-// any version of the Automation holds.
-func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]SetFieldFigures, []NotifyFigures, []OptOutFigures, error) {
-	kindOf, err := stepsOfKinds(ctx, s, id, automationstep.KindSetField, automationstep.KindNotify, automationstep.KindOptOut)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	setFields, notifies, optOuts := []SetFieldFigures{}, []NotifyFigures{}, []OptOutFigures{}
 	if len(kindOf) == 0 {
-		return setFields, notifies, optOuts, nil
+		return nil
 	}
 	outcomes, err := outcomesByStep(ctx, s, id, w, kindOf)
 	if err != nil {
-		return nil, nil, nil, err
+		return err
 	}
-	for step, o := range outcomes {
-		stepID := step.id
+	steps := slices.SortedFunc(maps.Keys(outcomes), func(a, b effectStep) int { return a.id.Compare(b.id) })
+	for _, step := range steps {
+		o := outcomes[step]
 		switch step.kind {
-		case automationstep.KindNotify:
-			notifies = append(notifies, NotifyFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
-		case automationstep.KindOptOut:
-			optOuts = append(optOuts, OptOutFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: optOutSkipped(o.skipped)})
+		case automationstep.KindEnroll:
+			report.EnrollSteps = append(report.EnrollSteps, EnrollFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: enrollSkipped(o.skipped)})
 		case automationstep.KindSetField:
-			setFields = append(setFields, SetFieldFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: setFieldSkipped(o.skipped)})
+			report.SetFieldSteps = append(report.SetFieldSteps, SetFieldFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: setFieldSkipped(o.skipped)})
+		case automationstep.KindNotify:
+			report.NotifySteps = append(report.NotifySteps, NotifyFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
+		case automationstep.KindOptOut:
+			report.OptOutSteps = append(report.OptOutSteps, OptOutFigures{StepID: step.id, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: optOutSkipped(o.skipped)})
 		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
 			automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP, automationstep.KindEnd, automationstep.KindBranch,
-			automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll:
-			// Only Set field, Notify and Record opt-out are requested above.
+			automationstep.KindSplit, automationstep.KindWaitForEvent:
+			// Only the effectKinds are counted above.
 		}
 	}
-	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })
-	slices.SortFunc(notifies, func(a, b NotifyFigures) int { return a.StepID.Compare(b.StepID) })
-	slices.SortFunc(optOuts, func(a, b OptOutFigures) int { return a.StepID.Compare(b.StepID) })
-	return setFields, notifies, optOuts, nil
+	return nil
 }
 
 // optOutSkipped is a Record opt-out step's skips by reason: the Contact had no Destination on its
@@ -694,20 +655,10 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 // of the newest version that had each Step on that Channel.
 //
 // A Step's Revenue per recipient (ADR 0191) is keyed as its figures are (ADR 0122): what the Orders
-// module counts of the credits that name the Step's version and id (amounts), over the tracked
+// module counts of the credits that name the Step's version and id (earned.Steps), over the tracked
 // messages the Step sent in that version (tracked). Each total includes the Step's versions
 // on its Channel.
-func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped,
-	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], samples messageSamples, report *Report,
-) error {
-	versionIDs := lo.Uniq(lo.Map(lo.Keys(sent), func(k automationstep.VersionStep, _ int) int64 { return k.VersionID }))
-	versions, err := s.AutomationVersion().Query().
-		Where(automationversion.AutomationID(id), automationversion.IDIn(versionIDs...)).
-		Order(ent.Asc(automationversion.FieldVersion)).
-		All(ctx)
-	if err != nil {
-		return err
-	}
+func stepFiguresOf(versions []*ent.AutomationVersion, sent map[automationstep.VersionStep]*sentSkipped, tracked trackedSends, earned orders.AutomationRevenue, report *Report) {
 	// Each version's send Steps, in their place in it.
 	byVersion := make([][]automationstep.VersionStep, 0, len(versions))
 	report.VersionSteps = []VersionStepFigures{}
@@ -727,9 +678,9 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 		byVersion = append(byVersion, keys)
 		for _, k := range keys {
 			figures := sent[k].figures(k.StepID)
-			figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, k)...), k)
+			figures.RevenuePerRecipient = earned.Steps.PerRecipient(tracked.Of(k), k)
 			report.VersionSteps = append(report.VersionSteps, VersionStepFigures{
-				Version: v.Version, StepFigures: figures, Clicked: samples.clicked[k], Spread: samples.spreads[k],
+				Version: v.Version, StepFigures: figures, Clicked: tracked.clicked[k], Spread: earned.Spreads[k],
 			})
 		}
 	}
@@ -757,10 +708,9 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 	report.Steps = lo.Map(order, func(key channelStep, _ int) StepFigures {
 		figures := sums[key].figures(key.stepID)
 		versions := versionsOf[key]
-		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, versions...)...), versions...)
+		figures.RevenuePerRecipient = earned.Steps.PerRecipient(tracked.Of(versions...), versions...)
 		return figures
 	})
-	return nil
 }
 
 // placeOf is the Step's place in a version, after every Step it holds when it holds none of that
@@ -785,7 +735,7 @@ type tookAndGoal struct{ took, goal int }
 // pathsTaken counts the Automation's Enrollments by the version they began on and each path a
 // fork sent them down, as their Step records say (ADR 0124), and those of them that reached the
 // goal.
-func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*tookAndGoal, error) {
+func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]tookAndGoal, error) {
 	var rows []struct {
 		VersionID     int64                       `sql:"version_id"`
 		StepID        automationstep.ID           `sql:"step_id"`
@@ -811,18 +761,15 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*
 	if err != nil {
 		return nil, err
 	}
-	taken := map[versionPath]*tookAndGoal{}
+	taken := map[versionPath]tookAndGoal{}
 	for _, r := range rows {
 		k := versionPath{versionID: r.VersionID, stepID: r.StepID, pathID: r.PathID}
 		c := taken[k]
-		if c == nil {
-			c = &tookAndGoal{}
-			taken[k] = c
-		}
 		c.took += r.N
 		if r.ProgressState == automationrun.ProgressStateGoalReached {
 			c.goal += r.N
 		}
+		taken[k] = c
 	}
 	return taken, nil
 }
@@ -830,18 +777,10 @@ func pathsTaken(ctx context.Context, s *ent.Scoped, id int64) (map[versionPath]*
 // pathFiguresOf sums what each path's Enrollments did by the fork's Step id and the path's id, in
 // the order of the newest version that had each path: the fork's place there, then the path's
 // place in the fork, a path the version no longer holds after the ones it does.
-func pathFiguresOf(ctx context.Context, s *ent.Scoped, id int64, taken map[versionPath]*tookAndGoal) ([]PathFigures, error) {
-	versionIDs := lo.Uniq(lo.Map(lo.Keys(taken), func(k versionPath, _ int) int64 { return k.versionID }))
-	versions, err := s.AutomationVersion().Query().
-		Where(automationversion.AutomationID(id), automationversion.IDIn(versionIDs...)).
-		Order(ent.Desc(automationversion.FieldVersion)).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
+func pathFiguresOf(versions []*ent.AutomationVersion, taken map[versionPath]tookAndGoal) []PathFigures {
 	figures := []PathFigures{}
 	sums := map[forkPath]int{}
-	for _, v := range versions {
+	for _, v := range slices.Backward(versions) {
 		place := pathPlaces(v.Steps)
 		var own []versionPath
 		for k := range taken {
@@ -867,7 +806,7 @@ func pathFiguresOf(ctx context.Context, s *ent.Scoped, id int64, taken map[versi
 			figures[i].GoalReached += taken[k].goal
 		}
 	}
-	return figures, nil
+	return figures
 }
 
 // forkPath names a path of a fork, the same in every version that has it.

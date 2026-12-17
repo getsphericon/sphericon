@@ -98,9 +98,9 @@ func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	records, err := testhelper.Module[*automations.Module](env).StepRecords(t.Context(), env.DB.Scoped(run.WorkspaceID), run.AutomationID, runID)
+	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(run.WorkspaceID), run.AutomationID, runID)
 	require.NoError(t, err)
-	return records
+	return read.Edges.StepRecords
 }
 
 // triggerOf is the event that enrolls a fixture Automation: its live version's Trigger, or its draft's

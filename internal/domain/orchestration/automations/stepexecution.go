@@ -610,7 +610,7 @@ func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.
 // change, so a step that lost a race tags nothing, and the change commits with it. The change is
 // the `system` actor's (ADR 0022): a Tag the step creates is audited.
 func (m *StepExecution) tag(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, change func(sys *ent.Scoped) error) error {
-	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, with: func(ts *ent.Scoped, _ events.Publisher) error {
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, with: func(ts *ent.Scoped) error {
 		return change(m.out.AsSystem(ts))
 	}})
 }
@@ -730,7 +730,7 @@ type stepMove struct {
 	leaving
 
 	contactID int64
-	with      func(*ent.Scoped, events.Publisher) error
+	with      func(*ent.Scoped) error
 	// decide makes what the Step does in the transaction of the move, before the Step's record is
 	// stamped, and says how the Enrollment leaves it (an Enroll step, whose entry's verdict is its
 	// record's outcome). It may queue the jobs of what it made.
@@ -796,7 +796,7 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 			return err
 		}
 		if mv.with != nil {
-			if err := mv.with(ts, pub); err != nil {
+			if err := mv.with(ts); err != nil {
 				return err
 			}
 		}

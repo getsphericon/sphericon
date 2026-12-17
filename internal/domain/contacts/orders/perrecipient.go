@@ -267,13 +267,11 @@ func (ts TrackedBy[K]) Of(keys ...K) Tracked {
 	return out
 }
 
-// Where is the tracked messages of every key match selects together.
-func (ts TrackedBy[K]) Where(match func(K) bool) Tracked {
+// All is the tracked messages of every key together.
+func (ts TrackedBy[K]) All() Tracked {
 	var out Tracked
-	for k, t := range ts {
-		if match(k) {
-			out = out.Plus(t)
-		}
+	for _, t := range ts {
+		out = out.Plus(t)
 	}
 	return out
 }
