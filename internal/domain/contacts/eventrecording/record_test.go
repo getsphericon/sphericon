@@ -271,7 +271,9 @@ func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventrecording.AnonymousInput{
-		EventSourceID: fixtures.EventSourceAcmeRudderStackID, VisitorID: "rs-anonymous", Action: "Platform Viewed"}))
+		EventSourceID: fixtures.EventSourceAcmeRudderStackID, VisitorID: "rs-anonymous",
+		Action: "Platform Viewed", ClientEventID: "rs-view-1",
+	}))
 
 	got := queuedCollected(t, env)
 	require.Equal(t, []string{"rs-anonymous"}, lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID }))
