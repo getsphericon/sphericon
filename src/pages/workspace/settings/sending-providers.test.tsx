@@ -22,6 +22,7 @@ import type {
   ConnectionResource,
   SendingDomainResource,
   SiteIntegrationResource,
+  SiteSetupSenderStatus,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { answerOf } from '../../../test/answers.ts'
@@ -103,7 +104,7 @@ const verifiedDns = { ...dns, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
 
 function checklist(
   senders: SiteIntegrationResource[],
-  status: 'ready' | 'pendingDns' | 'missingBusinessDetails',
+  status: Exclude<SiteSetupSenderStatus, 'unavailable'>,
 ) {
   return {
     dismissed: false,
