@@ -8,7 +8,6 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteConnectionsCheckMutation,
   siteConnectionsGetOptions,
   siteConnectionsSetOrderSubscriptionMutation,
   siteConnectionsStartOAuthMutation,
@@ -19,7 +18,7 @@ import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspace
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionActions } from './ConnectionActions.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -64,9 +63,13 @@ function StoreSource() {
                     canImportCustomers={can(workspace, 'contacts:import')}
                   />
                   <StoreEvents workspaceId={workspaceId} store={store} />
-                  <StoreSettings workspaceId={workspaceId} store={store} />
                 </>
               )}
+              <StoreSettings
+                workspaceId={workspaceId}
+                store={store}
+                canManage={can(workspace, 'integrations:manage')}
+              />
             </>
           )}
         </Stack>
@@ -160,14 +163,17 @@ function StoreEvents({ workspaceId, store }: { workspaceId: string; store: Conne
   )
 }
 
-function StoreSettings({ workspaceId, store }: { workspaceId: string; store: ConnectionResource }) {
+function StoreSettings({
+  workspaceId,
+  store,
+  canManage,
+}: {
+  workspaceId: string
+  store: ConnectionResource
+  canManage: boolean
+}) {
   const { t } = useTranslation()
-  const path = { workspaceId, id: store.id }
-  const check = useResourceMutation({
-    mutation: siteConnectionsCheckMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.settings.connections.checkError),
-  })
+  const navigate = Route.useNavigate()
   const start = useResourceMutation({
     mutation: siteConnectionsStartOAuthMutation(),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
@@ -179,37 +185,33 @@ function StoreSettings({ workspaceId, store }: { workspaceId: string; store: Con
       window.location.assign(authorizationUrl)
     },
   })
+  const reauthorize = () =>
+    start.mutate({
+      path: { workspaceId },
+      body: {
+        connectionId: store.id,
+        providerId: store.providerId,
+        name: '',
+        account: '',
+      },
+    })
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.store.settings)}</Title>
       <Group>
-        <Button variant="default" loading={check.isPending} onClick={() => check.mutate({ path })}>
-          {t(($) => $.settings.connections.test)}
-        </Button>
-        {store.canChangeAuthorization && (
-          <Button
-            variant="default"
-            loading={start.isPending}
-            onClick={() =>
-              start.mutate({
-                path: { workspaceId },
-                body: {
-                  connectionId: store.id,
-                  providerId: store.providerId,
-                  name: '',
-                  account: '',
-                },
-              })
-            }
-          >
+        <ConnectionActions
+          workspaceId={workspaceId}
+          connection={store}
+          canManage={canManage}
+          onReauthorize={reauthorize}
+          onDelete={() => void navigate({ to: dataSourcesRoute.to, params: { workspaceId } })}
+        />
+        {canManage && store.canChangeAuthorization && (
+          <Button variant="default" loading={start.isPending} onClick={reauthorize}>
             {t(($) => $.settings.connectionOAuth.reauthorize)}
           </Button>
         )}
       </Group>
-      {check.data && <ConnectionCheckReport report={check.data} />}
-      {check.data?.issue === 'permissionDenied' && (
-        <Text variant="description">{t(($) => $.settings.connectionOAuth.fixedScopes)}</Text>
-      )}
     </Stack>
   )
 }

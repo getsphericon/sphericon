@@ -21,7 +21,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { can } from '../../../utils/permissions.ts'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
-import { SendingAccountActions } from './SendingAccountActions.tsx'
+import { ConnectionActions } from './ConnectionActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function SendingProvidersPage() {
@@ -84,7 +84,7 @@ function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
           {canManage && tile && !connection.paused && (
             <AddAccountSender workspaceId={workspace.id} connection={connection} />
           )}
-          <SendingAccountActions
+          <ConnectionActions
             workspaceId={workspace.id}
             connection={connection}
             canManage={canManage}

@@ -15,6 +15,7 @@ import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { useSmsSenderSetup } from './providerSetup.ts'
 import type { ConnectTile } from './providerSetup.ts'
+import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 // The new Integration as the form holds it.
 type CreateValues = z.input<typeof zSiteCreateIntegrationInput>
@@ -45,12 +46,14 @@ export function CreateIntegrationForm({
   connectionId,
   onBack,
   onDone,
+  onUnconfirmedSave,
 }: {
   workspaceId: string
   tile: ConnectTile
   hasActive: boolean
   connectionId?: string
   onBack: () => void
+  onUnconfirmedSave?: () => void
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
@@ -79,6 +82,7 @@ export function CreateIntegrationForm({
     errorTitle: t(($) => $.settings.integrations.createError),
     form,
     onDone,
+    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: CreateValues) {

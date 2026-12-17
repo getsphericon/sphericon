@@ -2,7 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteConnectionsDependencies,
   handleSiteConnectionsGet,
+  handleSiteConnectionsSetPause,
   handleSiteConnectionsGetOrderImport,
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsRunOrderImport,
@@ -112,4 +114,46 @@ test('pausing historical import keeps a live subscription and its event history'
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
   await expect.element(screen.getByText('Live orders are on')).toBeVisible()
   await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
+})
+
+test('reviews all affected store and sending uses before pausing the account', async () => {
+  let record: ConnectionResource = { ...store, orderSubscriptionState: 'active' }
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsGet(() => HttpResponse.json(record)),
+    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+    handleSiteConnectionsDependencies({
+      body: {
+        orderSubscription: true,
+        senders: [
+          { id: testId(58), name: 'Primary sender' },
+          { id: testId(59), name: 'Secondary sender' },
+        ],
+      },
+    }),
+    handleSiteConnectionsSetPause(async ({ request }) => {
+      expect(await request.json()).toEqual({ paused: true })
+      record = { ...record, paused: true }
+      return HttpResponse.json(record)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <StoreSourcePage />,
+    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
+  )
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
+  const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
+  await expect.element(impact.getByText('Order and customer imports')).toBeVisible()
+  await expect.element(impact.getByText('Live order delivery')).toBeVisible()
+  await expect.element(impact.getByText('Primary sender')).toBeVisible()
+  await expect.element(impact.getByText('Secondary sender')).toBeVisible()
+  await expectAccessible()
+  await impact.getByRole('button', { name: 'Pause all uses' }).click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Resume uses' })).toBeVisible()
 })

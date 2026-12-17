@@ -3533,6 +3533,7 @@
       "revoke": "Revoke authorization",
       "revoked": "Store authorization revoked.",
       "revokeDescription": "This uninstalls the app from the store and stops its Shopify uses until you authorize it again.",
+      "stopOrdersBeforeRevoke": "Stop live orders before revoking this authorization.",
       "title": "Store authorization",
       "unconfigured": "Ask the Instance operator to configure the Shopify app."
     },
@@ -3566,10 +3567,11 @@
       "optionSearch": "Search senders",
       "pause": "Pause all uses",
       "paused": "Paused",
+      "pauseDescription": "Pausing suspends these uses until you resume the connection.",
       "pauseError": "Failed to change the connection’s status",
       "provider": "Provider",
       "remove": "Delete connection",
-      "removeUsesFirst": "Move or remove these senders before deleting the connection.",
+      "removeUsesFirst": "Move or remove dependent senders and stop live orders before deleting the connection.",
       "replaceCredentials": "Replace credentials",
       "resume": "Resume uses",
       "review": "Review",
@@ -3585,6 +3587,8 @@
       "title": "Connections",
       "unused": "No senders use this connection.",
       "updateError": "Failed to update the connection",
+      "useDataSync": "Order and customer imports",
+      "useLiveOrders": "Live order delivery",
       "usesError": "Failed to load connection uses",
       "workspaceManaged": "Workspace-managed"
     },
@@ -4248,6 +4252,11 @@
       "verifyNow": "Verify now"
     },
     "sendingProviders": {
+      "checkSavedSetup": "Check again",
+      "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
+      "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
+      "saveUnconfirmed": "Save unconfirmed",
+      "startSetupOver": "Start a new attempt",
       "accounts": "Accounts",
       "addSender": "Add sender",
       "addSenderTo": "Add sender to {{name}}",

@@ -428,3 +428,59 @@ test('reuses an existing Telegram account for a sender from the provider picker'
   await expect.element(row.getByText('Telegram')).toBeVisible()
   await expect.element(row.getByText('Default')).toBeVisible()
 })
+
+test('resumes a saved account and sender after both save responses are lost', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const connections: ConnectionResource[] = []
+  const senders: ReturnType<typeof sender>[] = []
+  const savedSender = {
+    ...sender(1, 'News', 'news@example.com'),
+    isDefault: true,
+    config: {
+      kind: 'connectedSmtp' as const,
+      connectionId: account.id,
+      from: 'news@example.com',
+      fromName: 'News',
+    },
+  }
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList(() => HttpResponse.json(connections)),
+    handleSiteConnectionsCreate(
+      () => {
+        connections.push(account)
+        return HttpResponse.error()
+      },
+      { once: true },
+    ),
+    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteIntegrationsCreate(
+      () => {
+        senders.push(savedSender)
+        return HttpResponse.error()
+      },
+      { once: true },
+    ),
+    handleSiteSendingDomainsList({ body: page([]) }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'SMTP' }).click()
+  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(account.name)
+  await dialog.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await dialog.getByRole('button', { name: account.name }).click()
+  await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await dialog.getByRole('textbox', { name: 'From name' }).fill('News')
+  await dialog.getByRole('button', { name: 'Add sender' }).click()
+  await dialog.getByRole('button', { name: /news@example.com/ }).click()
+  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await expect.element(screen.getByRole('row', { name: /News/ })).toBeVisible()
+})

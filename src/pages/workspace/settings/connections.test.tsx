@@ -286,6 +286,9 @@ test('pauses an account and shows senders that block deletion', async () => {
   const actions = screen.getByRole('button', { name: 'More actions' })
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
+  const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
+  await expect.element(impact.getByText('Main number')).toBeVisible()
+  await impact.getByRole('button', { name: 'Pause all uses' }).click()
   await expect.element(screen.getByText('Paused', { exact: true })).toBeVisible()
 
   await actions.click()

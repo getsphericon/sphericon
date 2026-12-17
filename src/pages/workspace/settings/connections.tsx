@@ -1,15 +1,4 @@
-import {
-  Alert,
-  Button,
-  EmptyState,
-  Group,
-  List,
-  Loader,
-  Menu,
-  Modal,
-  Stack,
-  Text,
-} from '@mantine/core'
+import { Button, EmptyState, Menu, Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconDownload,
@@ -24,41 +13,34 @@ import {
   IconRefresh,
   IconUsers,
 } from '@tabler/icons-react'
-import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Activity, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { headerControl } from '../../../components/headerControl.ts'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteConnectionsCatalogOptions,
   siteConnectionsCheckMutation,
-  siteConnectionsDeleteMutation,
-  siteConnectionsDependenciesOptions,
   siteConnectionsSetOrderSubscriptionMutation,
-  siteConnectionsSetPauseMutation,
   siteConnectionsListOptions,
   siteConnectionsStartOAuthMutation,
-  siteConnectionsRevokeOAuthMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  ConnectionCheck,
   ConnectionResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/connections.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
+import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
+import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
+import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { OrderImport } from './OrderImport.tsx'
@@ -178,7 +160,10 @@ function ConnectionsTable({
   const options = siteConnectionsListOptions({ path: { workspaceId } })
   const { data } = useSuspenseQuery(options)
 
-  const [reviewing, setReviewing] = useState<ConnectionResource>()
+  const [reviewing, setReviewing] = useState<{
+    connection: ConnectionResource
+    action: ConnectionUseAction
+  }>()
   const [checking, setChecking] = useState<ConnectionResource>()
   const [importingOrders, setImportingOrders] = useState<ConnectionResource>()
   const [orderEventConnectionID, setOrderEventConnectionID] = useState('')
@@ -190,12 +175,6 @@ function ConnectionsTable({
     setChecking(undefined)
     check.reset()
   }
-  const confirm = useConfirmation()
-  const revoke = useResourceMutation({
-    mutation: siteConnectionsRevokeOAuthMutation(),
-    successMessage: t(($) => $.settings.connectionOAuth.revoked),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-  })
   const startOAuth = useResourceMutation({
     mutation: siteConnectionsStartOAuthMutation(),
     errorTitle: t(($) => $.settings.connectionOAuth.error),
@@ -212,11 +191,6 @@ function ConnectionsTable({
   })
   const setOrderSubscription = (record: ConnectionResource, active: boolean) =>
     orderSubscription.mutate({ path: { workspaceId, id: record.id }, body: { active } })
-  const pause = useResourceMutation({
-    mutation: siteConnectionsSetPauseMutation(),
-    errorTitle: t(($) => $.settings.connections.pauseError),
-  })
-
   return (
     <>
       {orderEventConnectionID && (
@@ -312,16 +286,7 @@ function ConnectionsTable({
                       </Menu.Item>
                       <Menu.Item
                         leftSection={<IconPlugOff size={16} />}
-                        disabled={revoke.isPending}
-                        onClick={() =>
-                          confirm({
-                            title: t(($) => $.settings.connectionOAuth.revoke),
-                            description: t(($) => $.settings.connectionOAuth.revokeDescription),
-                            confirmLabel: t(($) => $.settings.connectionOAuth.revoke),
-                            onConfirm: () =>
-                              revoke.mutate({ path: { workspaceId, id: record.id } }),
-                          })
-                        }
+                        onClick={() => setReviewing({ connection: record, action: 'revoke' })}
                       >
                         {t(($) => $.settings.connectionOAuth.revoke)}
                       </Menu.Item>
@@ -375,7 +340,7 @@ function ConnectionsTable({
                   )}
                   <Menu.Item
                     leftSection={<IconEye size={16} />}
-                    onClick={() => setReviewing(record)}
+                    onClick={() => setReviewing({ connection: record, action: 'review' })}
                   >
                     {t(($) => $.settings.connections.reviewUses)}
                   </Menu.Item>
@@ -392,14 +357,13 @@ function ConnectionsTable({
                   )}
                   {canManage && record.canSetPause && (
                     <Menu.Item
-                      disabled={pause.isPending}
                       leftSection={
                         record.paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />
                       }
                       onClick={() =>
-                        pause.mutate({
-                          path: { workspaceId, id: record.id },
-                          body: { paused: !record.paused },
+                        setReviewing({
+                          connection: record,
+                          action: record.paused ? 'resume' : 'pause',
                         })
                       }
                     >
@@ -434,176 +398,12 @@ function ConnectionsTable({
       {reviewing && (
         <ConnectionUsesDialog
           workspaceId={workspaceId}
-          connection={reviewing}
+          connection={reviewing.connection}
+          action={reviewing.action}
           canManage={canManage}
           onClose={() => setReviewing(undefined)}
         />
       )}
     </>
-  )
-}
-
-export function ConnectionCheckModal({
-  record,
-  report,
-  pending,
-  failed,
-  onClose,
-  onRetry,
-  onEdit,
-  onReauthorize,
-}: {
-  record: ConnectionResource
-  report: ConnectionCheck | undefined
-  pending: boolean
-  failed: boolean
-  onClose: () => void
-  onRetry: () => void
-  onEdit: ((record: ConnectionResource) => void) | undefined
-  onReauthorize?: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <Modal opened onClose={onClose} title={t(($) => $.settings.connections.test)}>
-      <Stack>
-        <Text fw={500}>{record.name}</Text>
-        {pending && <Loader aria-label={t(($) => $.settings.connections.checking)} />}
-        {failed && (
-          <Alert color="red" role="alert">
-            {t(($) => $.settings.connections.checkError)}
-          </Alert>
-        )}
-        {report && <ConnectionCheckReport report={report} />}
-        {record.providerId === 'shopify' && report?.issue === 'permissionDenied' && (
-          <Text size="sm">{t(($) => $.settings.connectionOAuth.fixedScopes)}</Text>
-        )}
-        {!pending && (
-          <Group justify="end">
-            <Button variant="default" onClick={onRetry}>
-              {t(($) => $.settings.connections.testAgain)}
-            </Button>
-            {onEdit && record.canChangeAuthorization && report?.issue === 'invalidCredentials' && (
-              <Button
-                onClick={() => {
-                  onClose()
-                  if (record.providerId === 'shopify') {
-                    onReauthorize?.()
-                  } else {
-                    onEdit(record)
-                  }
-                }}
-              >
-                {record.providerId === 'shopify'
-                  ? t(($) => $.settings.connectionOAuth.reauthorize)
-                  : t(($) => $.settings.connections.replaceCredentials)}
-              </Button>
-            )}
-          </Group>
-        )}
-      </Stack>
-    </Modal>
-  )
-}
-
-export function ConnectionUsesDialog({
-  workspaceId,
-  connection,
-  canManage,
-  onClose,
-}: {
-  workspaceId: string
-  connection: ConnectionResource
-  canManage: boolean
-  onClose: () => void
-}) {
-  const { t } = useTranslation()
-  const remove = useDeleteResource({
-    mutation: siteConnectionsDeleteMutation(),
-    workspaceId,
-    errorTitle: t(($) => $.settings.connections.deleteError),
-    consequence: t(($) => $.settings.connections.deleteDescription),
-    onDone: onClose,
-  })
-  return (
-    <Modal opened onClose={onClose} title={t(($) => $.settings.connections.reviewUses)}>
-      <QueryBoundary errorTitle={t(($) => $.settings.connections.usesError)} fallback={<Loader />}>
-        <ConnectionUses
-          workspaceId={workspaceId}
-          connection={connection}
-          onRemove={canManage && connection.canDelete ? () => remove(connection.id) : undefined}
-        />
-      </QueryBoundary>
-    </Modal>
-  )
-}
-
-function ConnectionUses({
-  workspaceId,
-  connection,
-  onRemove,
-}: {
-  workspaceId: string
-  connection: ConnectionResource
-  onRemove: (() => void) | undefined
-}) {
-  const { t } = useTranslation()
-  const { data } = useSuspenseQuery(
-    siteConnectionsDependenciesOptions({ path: { workspaceId, id: connection.id } }),
-  )
-
-  return (
-    <Stack>
-      <Text fw={500}>{connection.name}</Text>
-      {connection.lastOrderConflictAt && (
-        <Alert title={t(($) => $.settings.connections.lastOrderConflict)}>
-          <RelativeTime value={connection.lastOrderConflictAt} />
-        </Alert>
-      )}
-      {data.senders.length > 0 || data.orderSubscription ? (
-        <>
-          <Text>{t(($) => $.settings.connections.removeUsesFirst)}</Text>
-          <List>
-            {data.orderSubscription && (
-              <List.Item>{t(($) => $.settings.connections.stopLiveOrders)}</List.Item>
-            )}
-            {data.senders.map((sender) => (
-              <List.Item key={sender.id}>{sender.name}</List.Item>
-            ))}
-          </List>
-        </>
-      ) : (
-        <>
-          <Text>{t(($) => $.settings.connections.unused)}</Text>
-          {onRemove && (
-            <Button onClick={onRemove}>{t(($) => $.settings.connections.remove)}</Button>
-          )}
-        </>
-      )}
-    </Stack>
-  )
-}
-
-export function EditConnectionForm({
-  workspaceId,
-  record,
-  onDone,
-}: {
-  workspaceId: string
-  record: ConnectionResource
-  onDone: () => void
-}) {
-  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
-  const entry = catalog.data?.find((provider) => provider.providerId === record.providerId)
-  return (
-    <ConnectionForm
-      workspaceId={workspaceId}
-      record={record}
-      accountSchema={
-        record.canChangeAuthorization && entry && usesConnectionSettings(entry.setup)
-          ? entry.accountSchema
-          : undefined
-      }
-      onDone={onDone}
-    />
   )
 }

@@ -22,8 +22,10 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
+import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
 import { SenderSetupProgress } from './SenderSetupProgress.tsx'
+import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 interface SenderSetupProps {
   workspaceId: string
@@ -69,13 +71,18 @@ function SenderSetup({
 }: SenderSetupProps) {
   const { t } = useTranslation()
   const path = { workspaceId }
-  const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
+  const [{ data: catalog }, connectionList, senderList] = useSuspenseQueries({
     queries: [
       siteConnectionsCatalogOptions({ path }),
       siteConnectionsListOptions({ path }),
       siteIntegrationsListOptions({ path }),
     ],
   })
+  const { data: connections } = connectionList
+  const { data: senders } = senderList
+  const [knownAccounts] = useState(() => new Set(connections.map(({ id }) => id)))
+  const [knownSenders] = useState(() => new Set(senders.map(({ id }) => id)))
+  const [unconfirmed, setUnconfirmed] = useState<'account' | 'sender'>()
   const [providerId, setProviderId] = useState(connection?.providerId)
   const [accountId, setAccountId] = useState(connection?.id)
   const [newAccount, setNewAccount] = useState(false)
@@ -94,35 +101,86 @@ function SenderSetup({
     setNewAccount(false)
   }
 
+  const finishSender = (sender: SiteIntegrationResource) => {
+    if (senderDomain(sender)) {
+      setSavedSenderId(sender.id)
+    } else {
+      onDone(sender)
+    }
+  }
+
+  if (unconfirmed === 'account') {
+    const candidates = connections.filter(
+      (record) =>
+        record.providerId === providerId && !record.paused && !knownAccounts.has(record.id),
+    )
+    return (
+      <RecoverSetupSave
+        candidates={candidates.map((record) => ({
+          id: record.id,
+          name: record.name,
+          select: () => {
+            setUnconfirmed(undefined)
+            setAccountId(record.id)
+          },
+        }))}
+        loading={connectionList.isFetching}
+        failed={connectionList.isRefetchError}
+        onCheck={() => void connectionList.refetch()}
+        onStartOver={() => setUnconfirmed(undefined)}
+      />
+    )
+  }
+
+  if (unconfirmed === 'sender') {
+    const candidates = senders.filter(({ id, config, channel: senderChannel }) => {
+      if (knownSenders.has(id)) {
+        return false
+      }
+      return inbox
+        ? config.kind === 'inbox'
+        : account &&
+            'connectionId' in config &&
+            config.connectionId === account.id &&
+            senderChannel === selected?.channel
+    })
+    return (
+      <RecoverSetupSave
+        candidates={candidates.map((sender) => ({
+          id: sender.id,
+          name:
+            'from' in sender.config && sender.config.from !== sender.name
+              ? `${sender.name} (${sender.config.from})`
+              : sender.name,
+          select: () => {
+            setUnconfirmed(undefined)
+            finishSender(sender)
+          },
+        }))}
+        loading={senderList.isFetching}
+        failed={senderList.isRefetchError}
+        onCheck={() => void senderList.refetch()}
+        onStartOver={() => setUnconfirmed(undefined)}
+      />
+    )
+  }
+
   if (savedSenderId) {
     const sender = senders.find(({ id }) => id === savedSenderId)
     if (sender === undefined) {
       return <Text>{t(($) => $.settings.sendingProviders.senderUnavailable)}</Text>
     }
-    const domain = senderDomain(sender)
-    return domain ? (
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-      >
-        <SenderSetupProgress
-          key={sender.id}
-          workspaceId={workspaceId}
-          sender={sender}
-          domain={domain}
-          onDone={onDone}
-        />
-      </QueryBoundary>
-    ) : (
-      <Button onClick={() => onDone(sender)}>
-        {t(($) => $.settings.sendingProviders.finishSetup)}
-      </Button>
-    )
+    return <SavedSenderSetup workspaceId={workspaceId} sender={sender} onDone={onDone} />
   }
 
   if (inbox) {
     return (
-      <TestInboxForm workspaceId={workspaceId} onBack={() => setInbox(false)} onDone={onDone} />
+      <TestInboxForm
+        workspaceId={workspaceId}
+        onBack={() => setInbox(false)}
+        onDone={onDone}
+        onUnconfirmedSave={() => setUnconfirmed('sender')}
+      />
     )
   }
 
@@ -136,13 +194,8 @@ function SenderSetup({
           (sender) => sender.channel === selected.channel && sender.isDefault,
         )}
         onBack={onClose}
-        onDone={(sender) => {
-          if (senderDomain(sender)) {
-            setSavedSenderId(sender.id)
-          } else {
-            onDone(sender)
-          }
-        }}
+        onDone={finishSender}
+        onUnconfirmedSave={() => setUnconfirmed('sender')}
       />
     )
   }
@@ -159,6 +212,7 @@ function SenderSetup({
           providerId={selected.provider.providerId}
           onBack={compatible.length === 0 ? backToProviders : () => setNewAccount(false)}
           onDone={(record) => setAccountId(record.id)}
+          onUnconfirmedSave={() => setUnconfirmed('account')}
         />
       )
     }
@@ -224,6 +278,37 @@ function SenderSetup({
   )
 }
 
+function SavedSenderSetup({
+  workspaceId,
+  sender,
+  onDone,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource
+  onDone: (sender: SiteIntegrationResource) => void
+}) {
+  const { t } = useTranslation()
+  const domain = senderDomain(sender)
+  return domain ? (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+    >
+      <SenderSetupProgress
+        key={sender.id}
+        workspaceId={workspaceId}
+        sender={sender}
+        domain={domain}
+        onDone={onDone}
+      />
+    </QueryBoundary>
+  ) : (
+    <Button onClick={() => onDone(sender)}>
+      {t(($) => $.settings.sendingProviders.finishSetup)}
+    </Button>
+  )
+}
+
 function AccountChoices({
   provider,
   accounts,
@@ -261,9 +346,11 @@ export function TestInboxForm({
   workspaceId,
   onBack,
   onDone,
+  onUnconfirmedSave,
 }: {
   workspaceId: string
   onBack: () => void
+  onUnconfirmedSave?: () => void
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
@@ -272,6 +359,7 @@ export function TestInboxForm({
     successMessage: t(($) => $.settings.integrations.saved),
     errorTitle: t(($) => $.settings.integrations.createError),
     onDone,
+    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
   })
   return (
     <Stack>

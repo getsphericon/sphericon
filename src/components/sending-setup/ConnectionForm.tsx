@@ -25,6 +25,7 @@ import {
 } from './providerSetup.ts'
 import type { SetupField } from './providerSetup.ts'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
+import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 export function ConnectionForm({
   workspaceId,
@@ -33,12 +34,14 @@ export function ConnectionForm({
   record,
   onBack,
   onDone,
+  onUnconfirmedSave,
 }: {
   onBack?: () => void
   workspaceId: string
   accountSchema: string | undefined
   providerId?: string
   record?: ConnectionResource
+  onUnconfirmedSave?: () => void
   onDone: (connection: ConnectionResource) => void
 }) {
   const { i18n, t } = useTranslation()
@@ -83,6 +86,7 @@ export function ConnectionForm({
     errorTitle: t(($) => $.settings.connections.createError),
     form,
     onDone,
+    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
   })
   const update = useResourceMutation({
     mutation: siteConnectionsUpdateMutation(),
