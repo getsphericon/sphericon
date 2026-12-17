@@ -595,7 +595,7 @@
     "cooldownHint": "The least time from the beginning of a contact's previous enrollment to the next",
     "cooldownLabel": "Cooldown, hours",
     "copyStep": "Duplicate step",
-    "createdLabel": "Created",
+    "updatedLabel": "Updated",
     "createTitle": "New automation",
     "date": {
       "birthday": "Birthday",

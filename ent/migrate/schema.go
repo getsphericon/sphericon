@@ -256,6 +256,11 @@ var (
 				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[1], AutomationsColumns[0]},
 			},
 			{
+				Name:    "automation_workspace_id_updated_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[2], AutomationsColumns[0]},
+			},
+			{
 				Name:    "automations_workspace_id_topic_id",
 				Unique:  false,
 				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[9]},

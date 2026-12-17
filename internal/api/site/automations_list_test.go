@@ -13,8 +13,8 @@ import (
 )
 
 // The list searches the whole collection by name, ignoring case, keeps one state (Draft until the
-// first publish, then Active or Inactive) and orders by creation, the newest first, or by name, A
-// to Z, each way round on request. Duff has one of each state, created Alpha, Beta, Gamma.
+// first publish, then Active or Inactive) and orders by the last change, the newest first, or by creation or name, A
+// to Z, each way round on request. Duff has one of each state, created and changed Alpha, Beta, Gamma.
 func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
@@ -38,7 +38,21 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	}
 
 	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{}, 3),
-		"the name filter ignores case, and the newest comes first")
+		"the name filter ignores case, and the last changed comes first")
+	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt),
+		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
+	}, 3))
+	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
+		Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt),
+	}, 3), "by the last change the default is the newest first")
+	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
+		Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortCreatedAt),
+	}, 3), "by creation the default is the newest first")
+	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortCreatedAt),
+		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
+	}, 3))
 	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))
@@ -59,6 +73,36 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 			State: []siteapi.SiteAutomationState{state},
 		}, 1), state)
 	}
+}
+
+// Editing an Automation moves it to the top of the default order, the last change first, while the
+// creation order stays; a job's write to its Enrollments does not touch the row's update time.
+func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
+	ctx := t.Context()
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
+	draft := idStr(fixtures.AutomationDuffDraftID)
+
+	order := func(sort siteapi.SiteAutomationsSort) []siteapi.EntityId {
+		t.Helper()
+		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{
+			WorkspaceId: workspaceID,
+			Search:      siteapi.NewOptString("LIST PROBE"),
+			Sort:        siteapi.NewOptSiteAutomationsSort(sort),
+		})
+		require.NoError(t, err)
+		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
+	}
+	require.Equal(t, draft, order(siteapi.SiteAutomationsSortUpdatedAt)[2], "the oldest change is last")
+
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Name: siteapi.NewOptName("List probe alpha, edited"),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: draft})
+	require.NoError(t, err)
+
+	assert.Equal(t, draft, order(siteapi.SiteAutomationsSortUpdatedAt)[0], "the edited one is on top")
+	assert.Equal(t, draft, order(siteapi.SiteAutomationsSortCreatedAt)[2], "creation order is unchanged")
 }
 
 // The list keeps, on request, the Automations whose live version has an email step in any of its

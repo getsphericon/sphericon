@@ -40,8 +40,8 @@ import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
-// The direction a column sorts in until the person turns it: by name A to Z, by creation the
-// newest first.
+// The direction a column sorts in until the person turns it: by name A to Z, by the last change
+// the newest first.
 const defaultDirection = (column: SiteAutomationsSort) =>
   column === SiteAutomationsSort.NAME ? 'asc' : 'desc'
 
@@ -91,18 +91,18 @@ export function AutomationsListPage() {
       replace: true,
     })
 
-  // The order on screen: the newest first unless the URL says otherwise, and by name A to Z
+  // The order on screen: the last changed first unless the URL says otherwise, and by name A to Z
   // unless it says Z to A. The default order is the absent params, so the plain URL is the list.
-  const column = sort ?? SiteAutomationsSort.CREATED_AT
+  const column = sort
   // A column picked anew starts in its own direction; the column already sorted by turns round.
   const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
     const nextSort =
       nextColumn === SiteAutomationsSort.NAME
         ? SiteAutomationsSort.NAME
-        : SiteAutomationsSort.CREATED_AT
+        : SiteAutomationsSort.UPDATED_AT
     const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
     changeSearch({
-      sort: nextSort === SiteAutomationsSort.CREATED_AT ? undefined : nextSort,
+      sort: nextSort === SiteAutomationsSort.UPDATED_AT ? undefined : nextSort,
       direction: turned === defaultDirection(nextSort) ? undefined : turned,
     })
   }
@@ -263,10 +263,10 @@ export function AutomationsListPage() {
             },
           },
           {
-            accessorKey: SiteAutomationsSort.CREATED_AT,
-            header: t(($) => $.automations.createdLabel),
+            accessorKey: SiteAutomationsSort.UPDATED_AT,
+            header: t(($) => $.automations.updatedLabel),
             enableSorting: true,
-            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,
           },
           {
             // Filters by, not shown: the grid's toggle chip lists the archived automations instead of

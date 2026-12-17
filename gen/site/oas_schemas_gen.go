@@ -54100,6 +54100,7 @@ type SiteAutomationsSort string
 const (
 	SiteAutomationsSortName      SiteAutomationsSort = "name"
 	SiteAutomationsSortCreatedAt SiteAutomationsSort = "createdAt"
+	SiteAutomationsSortUpdatedAt SiteAutomationsSort = "updatedAt"
 )
 
 // AllValues returns all SiteAutomationsSort values.
@@ -54107,6 +54108,7 @@ func (SiteAutomationsSort) AllValues() []SiteAutomationsSort {
 	return []SiteAutomationsSort{
 		SiteAutomationsSortName,
 		SiteAutomationsSortCreatedAt,
+		SiteAutomationsSortUpdatedAt,
 	}
 }
 
@@ -54116,6 +54118,8 @@ func (s SiteAutomationsSort) MarshalText() ([]byte, error) {
 	case SiteAutomationsSortName:
 		return []byte(s), nil
 	case SiteAutomationsSortCreatedAt:
+		return []byte(s), nil
+	case SiteAutomationsSortUpdatedAt:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -54130,6 +54134,9 @@ func (s *SiteAutomationsSort) UnmarshalText(data []byte) error {
 		return nil
 	case SiteAutomationsSortCreatedAt:
 		*s = SiteAutomationsSortCreatedAt
+		return nil
+	case SiteAutomationsSortUpdatedAt:
+		*s = SiteAutomationsSortUpdatedAt
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

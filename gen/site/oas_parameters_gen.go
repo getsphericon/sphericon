@@ -5508,7 +5508,7 @@ type SiteAutomationsListParams struct {
 	State []SiteAutomationState `json:",omitempty"`
 	// True keeps the automations whose live version has an email step, in any of its paths.
 	SendsEmail OptBool `json:",omitempty,omitzero"`
-	// What the list is ordered by; the default is createdAt.
+	// What the list is ordered by; the default is updatedAt, the last change.
 	Sort OptSiteAutomationsSort `json:",omitempty,omitzero"`
 	// The direction of the order; the default is desc, the newest first, or asc when sorted by name.
 	Direction OptSortDirection `json:",omitempty,omitzero"`

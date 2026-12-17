@@ -12033,7 +12033,11 @@ export type SiteAutomationState = typeof SiteAutomationState[keyof typeof SiteAu
 /**
  * What the automation list is ordered by
  */
-export const SiteAutomationsSort = { NAME: 'name', CREATED_AT: 'createdAt' } as const;
+export const SiteAutomationsSort = {
+  NAME: 'name',
+  CREATED_AT: 'createdAt',
+  UPDATED_AT: 'updatedAt'
+} as const;
 
 /**
  * What the automation list is ordered by
@@ -23198,7 +23202,7 @@ export type SiteAutomationsListFilterSearch = string;
 export type SiteAutomationsListFilterSendsEmail = boolean;
 
 /**
- * What the list is ordered by; the default is createdAt
+ * What the list is ordered by; the default is updatedAt, the last change
  */
 export type SiteAutomationsListFilterSort = SiteAutomationsSort;
 
@@ -26549,7 +26553,7 @@ export type SiteAutomationsListData = {
      */
     sendsEmail?: boolean;
     /**
-     * What the list is ordered by; the default is createdAt
+     * What the list is ordered by; the default is updatedAt, the last change
      */
     sort?: SiteAutomationsSort;
     /**

@@ -31,14 +31,16 @@ const (
 type Sort string
 
 const (
-	// SortCreatedAt orders by creation, the default.
+	// SortUpdatedAt orders by the last change, the default.
+	SortUpdatedAt Sort = "updatedAt"
+	// SortCreatedAt orders by creation.
 	SortCreatedAt Sort = "createdAt"
 	// SortName orders by name.
 	SortName Sort = "name"
 )
 
 // ListFilter narrows and orders the Automation list; the zero value is the kept Automations, the
-// newest first.
+// last changed first.
 type ListFilter struct {
 	// Archived lists the archived Automations instead of the kept ones.
 	Archived bool
@@ -48,9 +50,9 @@ type ListFilter struct {
 	States []State
 	// SendsEmail keeps the Automations that SendEmail lets through.
 	SendsEmail bool
-	// Sort is what the list is ordered by; empty is SortCreatedAt.
+	// Sort is what the list is ordered by; empty is SortUpdatedAt.
 	Sort Sort
-	// Direction of the order; empty is the newest first by creation, A to Z by name.
+	// Direction of the order; empty is the newest first, A to Z by name.
 	Direction pagination.Direction
 }
 
@@ -68,7 +70,7 @@ func (s State) where() predicate.Automation {
 }
 
 // terms is the ORDER BY of the filter. The id breaks every tie in the same direction, so a page is
-// stable and the creation order is the id's.
+// stable, and the creation order is the id's.
 func (f ListFilter) terms() []automation.OrderOption {
 	dir := f.Direction
 	if dir == "" {
@@ -85,7 +87,10 @@ func (f ListFilter) terms() []automation.OrderOption {
 	if f.Sort == SortName {
 		return []automation.OrderOption{automation.ByName(term), id}
 	}
-	return []automation.OrderOption{id}
+	if f.Sort == SortCreatedAt {
+		return []automation.OrderOption{id}
+	}
+	return []automation.OrderOption{automation.ByUpdatedAt(term), id}
 }
 
 // List returns one page of the Workspace's Automations that f lets through, in its order: the kept

@@ -39,7 +39,7 @@ import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -488,6 +488,26 @@ test('the list asks the API with the search, the state and the order in the URL'
     })
 })
 
+test('the Updated column shows the last change, and the plain URL asks for that order', async () => {
+  const requested: Record<string, string>[] = []
+  worker.use(
+    handleSiteAutomationsList(({ request }) => {
+      requested.push(Object.fromEntries(new URL(request.url).searchParams))
+      return HttpResponse.json(page([{ ...WELCOME, updatedAt: '2026-01-02T03:04:05Z' }]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  await expect
+    .element(screen.getByRole('table').getByRole('time'))
+    .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
+  await expect.poll(() => requested[0]).toMatchObject({ sort: 'updatedAt' })
+  await expect
+    .element(screen.getByRole('columnheader', { name: /^Created/ }))
+    .not.toBeInTheDocument()
+})
+
 test('typing a name and picking states put them in the URL search and keep the order', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
@@ -529,14 +549,14 @@ test('a sortable header orders the list; the default order is the plain URL', as
   await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
   await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 
-  // Back to the newest first, the default order, is the plain URL; turned round, the oldest first.
+  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
   await screen
-    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('columnheader', { name: /^Updated/ })
     .getByRole('button')
     .click()
   await expect.poll(() => router.state.location.search).toEqual({})
   await screen
-    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('columnheader', { name: /^Updated/ })
     .getByRole('button')
     .click()
   await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
@@ -578,6 +598,6 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
   await expect.element(current).not.toBeInTheDocument()
   expect(requests).toEqual([
     LIST_REQUEST,
-    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true',
+    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true&sort=updatedAt',
   ])
 })

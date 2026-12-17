@@ -4014,7 +4014,11 @@ export const zSiteAutomationState = z.enum([
 /**
  * What the automation list is ordered by
  */
-export const zSiteAutomationsSort = z.enum(['name', 'createdAt']);
+export const zSiteAutomationsSort = z.enum([
+  'name',
+  'createdAt',
+  'updatedAt'
+]);
 
 /**
  * The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)
@@ -12519,7 +12523,7 @@ export const zSiteAutomationsListFilterSearch = z.string();
 export const zSiteAutomationsListFilterSendsEmail = z.boolean();
 
 /**
- * What the list is ordered by; the default is createdAt
+ * What the list is ordered by; the default is updatedAt, the last change
  */
 export const zSiteAutomationsListFilterSort = zSiteAutomationsSort;
 

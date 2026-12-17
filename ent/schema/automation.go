@@ -70,6 +70,9 @@ func (Automation) Indexes() []ent.Index {
 		// Backs the external Automation list (ADR 0222): the keyset page newest first over
 		// (created_at, id) inside one Workspace, which costs the same on every page.
 		index.Fields("workspace_id", "created_at", "id"),
+		// Backs the site Automation list's default order, the last change first (ADR 0119, ADR 0168):
+		// the page over (updated_at, id) inside one Workspace.
+		index.Fields("workspace_id", "updated_at", "id"),
 		// The Topic foreign key's index, which the Automations of a Topic are read by (the Topic's
 		// page, its archive's check, the Enrollments an opt-out of it ends).
 		index.Fields("workspace_id", "topic_id").
