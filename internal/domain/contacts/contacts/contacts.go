@@ -290,7 +290,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if len(in.Tags) == 0 {
 			return nil
 		}
-		return m.SetTagsIn(ctx, ts, c.ID, in.Tags)
+		return m.setTagsIn(ctx, ts, c, in.Tags)
 	})
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -343,14 +343,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
 		}
-		if _, err := m.written(ctx, ts, in.Origin, before, q.Save, true); err != nil {
+		after, err := m.written(ctx, ts, in.Origin, before, q.Save, true)
+		if err != nil {
 			return err
 		}
 		names, ok := in.Tags.Get()
 		if !ok {
 			return nil
 		}
-		return m.SetTagsIn(ctx, ts, id, names)
+		return m.setTagsIn(ctx, ts, after, names)
 	})
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)

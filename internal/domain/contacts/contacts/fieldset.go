@@ -118,21 +118,6 @@ func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
 	return "", false
 }
 
-// SetField writes the Custom field on the Contact in a transaction of its own (SetFieldIn).
-func (m *Module) SetField(ctx context.Context, s *ent.Scoped, contactID int64, field FieldValue) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.SetFieldIn(ctx, ts, contactID, field)
-	})
-}
-
-// ClearField removes the Custom field of the key from the Contact in a transaction of its own
-// (ClearFieldIn).
-func (m *Module) ClearField(ctx context.Context, s *ent.Scoped, contactID int64, key string) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.ClearFieldIn(ctx, ts, contactID, key)
-	})
-}
-
 // SetFieldIn gives the Contact's Custom field the value, inside the transaction s is
 // bound to, which the module's bus opened. The Contact is locked first (as ApplyTagIn locks it), so
 // two writes of it are ordered. It refuses a key the Workspace's catalogue has no field of

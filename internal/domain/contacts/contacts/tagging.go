@@ -23,7 +23,7 @@ import (
 // that owns them (ADR 0102); the catalogue of Tags is internal/domain/contacts/tags. The bus opens
 // the transaction a change of a Contact's Tags commits in with the System event that records it
 // (contact.tagged, contact.untagged). A caller that already holds a transaction of the module's bus
-// uses ApplyTagIn, RemoveTagIn and SetTagsIn instead. A Contact not in the Workspace is ErrNotFound; the Tag name is
+// uses ApplyTagIn and RemoveTagIn instead. A Contact not in the Workspace is ErrNotFound; the Tag name is
 // the catalogue's to check (tags.Module.EnsureIn).
 
 // ApplyTag gives the Contact the named Tag in a transaction of its own (ApplyTagIn).
@@ -121,37 +121,34 @@ func (m *Module) untag(ctx context.Context, s *ent.Scoped, c *ent.Contact, t *en
 	return m.publishTagChange(ctx, s, systemevent.ContactUntagged, c, t)
 }
 
-// SetTagsIn makes the named Tags the Contact's complete set inside the transaction s is bound to,
-// which the module's bus opened: it applies the missing ones (creating them on first use) and removes the rest, each
-// change recorded as ApplyTagIn and RemoveTagIn do. Names are compared as Tags are matched
+// setTagsIn makes the named Tags the complete set of the Contact c, which the transaction s is bound
+// to has locked or created: it applies the missing ones (creating them on first use) and removes the
+// rest, each change recorded as ApplyTagIn and RemoveTagIn do. Names are compared as Tags are matched
 // (tagname): a name the Contact holds in another case is kept, not removed and applied again, and
-// blank and repeated names are dropped, so a form's empty chip changes nothing. The Contact is
-// locked and its set read once, so each change is the write of its join row and its event, and the
-// Contact's row is written once for the whole set.
-func (m *Module) SetTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, names []string) error {
+// blank and repeated names are dropped, so a form's empty chip changes nothing. The Contact's set is
+// read once, so each change is the write of its join row and its event, and the Contact's row is
+// written once for the whole set.
+func (m *Module) setTagsIn(ctx context.Context, s *ent.Scoped, c *ent.Contact, names []string) error {
 	nonBlank := lo.Filter(names, func(n string, _ int) bool { return tagname.Key(n) != "" })
-	return m.changeTags(ctx, s, contactID, nonBlank, true)
+	return m.changeTags(ctx, s, c, nonBlank, true)
 }
 
-// addTagsIn gives the Contact the named Tags it lacks inside the transaction s is bound to, as
-// SetTagsIn applies them, and removes none: the Contact is locked, its set read and its row written
-// once for all of them. A blank name is refused, as ApplyTagIn refuses it.
-func (m *Module) addTagsIn(ctx context.Context, s *ent.Scoped, contactID int64, names []string) error {
+// addTagsIn gives the Contact c, which the transaction s is bound to has locked or created, the named
+// Tags it lacks, as setTagsIn applies them, and removes none. A blank name is refused, as ApplyTagIn
+// refuses it.
+func (m *Module) addTagsIn(ctx context.Context, s *ent.Scoped, c *ent.Contact, names []string) error {
 	if len(names) == 0 {
 		return nil
 	}
-	return m.changeTags(ctx, s, contactID, names, false)
+	return m.changeTags(ctx, s, c, names, false)
 }
 
-// changeTags applies the named Tags the Contact lacks and, when exclusive, removes the ones it has
-// that are not named, as SetTagsIn describes.
-func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, contactID int64, names []string, exclusive bool) error {
+// changeTags applies the named Tags the Contact c lacks and, when exclusive, removes the ones it has
+// that are not named, as setTagsIn describes. The caller's transaction has locked or created c, so
+// the set read here is the one the last change of its Tags committed.
+func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, c *ent.Contact, names []string, exclusive bool) error {
 	want := lo.UniqBy(names, tagname.Key)
-	c, err := m.lockTagged(ctx, s, contactID)
-	if err != nil {
-		return err
-	}
-	have, err := s.Tag().Query().Where(tag.HasContactsWith(contact.ID(contactID))).All(ctx)
+	have, err := s.Tag().Query().Where(tag.HasContactsWith(contact.ID(c.ID))).All(ctx)
 	if err != nil {
 		return err
 	}
@@ -166,7 +163,7 @@ func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, contactID int64,
 		if err != nil {
 			return err
 		}
-		if err := s.ContactTag().Create().SetContactID(contactID).SetTagID(t.ID).Exec(ctx); err != nil {
+		if err := s.ContactTag().Create().SetContactID(c.ID).SetTagID(t.ID).Exec(ctx); err != nil {
 			return err
 		}
 		if err := m.publishTagChange(ctx, s, systemevent.ContactTagged, c, t); err != nil {
@@ -178,7 +175,7 @@ func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, contactID int64,
 		if !exclusive || wanted[t.NameKey] {
 			continue
 		}
-		if _, err := s.ContactTag().Delete().Where(contacttag.ContactID(contactID), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
+		if _, err := s.ContactTag().Delete().Where(contacttag.ContactID(c.ID), contacttag.TagID(t.ID)).Exec(ctx); err != nil {
 			return err
 		}
 		if err := m.publishTagChange(ctx, s, systemevent.ContactUntagged, c, t); err != nil {
@@ -189,7 +186,7 @@ func (m *Module) changeTags(ctx context.Context, s *ent.Scoped, contactID int64,
 	if !changed {
 		return nil
 	}
-	return touch(ctx, s, contactID)
+	return touch(ctx, s, c.ID)
 }
 
 // lockTagged locks the Contact's row to the end of the transaction s is bound to (contactlock), so
