@@ -517,6 +517,20 @@ test('a Record opt-out names a Topic on email and saves the Step with it', async
   ])
 })
 
+test('a Record opt-out without its Topic names the field on its node, and is not saved', async () => {
+  const { screen, saved } = await editing([])
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
+  const panel = panelOf(screen, 'Record opt-out')
+  await panel.getByRole('combobox', { name: 'Leaves' }).click()
+  await screen.getByRole('option', { name: 'One topic' }).click()
+  await save(screen)
+
+  await expect.element(nodeButton(screen, 'Record opt-out', 'Topic is required')).toBeVisible()
+  expect(saved()).toEqual([])
+})
+
 test('a stored Record opt-out of an archived Topic shows its name', async () => {
   const stored: AutomationStep = {
     id: stepId(13),

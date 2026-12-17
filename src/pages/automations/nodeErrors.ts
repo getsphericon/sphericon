@@ -63,6 +63,7 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     | 'seconds'
     | 'tag'
     | 'automationId'
+    | 'topicId'
     | 'field'
     | 'literal'
     | 'key'
@@ -70,6 +71,7 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     string
   > = {
     automationId: t(($) => $.automations.enrollAutomationLabel),
+    topicId: t(($) => $.rules.recordOptOut.topicLabel),
     field: t(($) => $.automations.setField.fieldLabel),
     literal: t(($) => $.rules.setField.literalLabel),
     key: t(($) => $.automations.setField.propertyKeyLabel),
