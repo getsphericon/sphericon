@@ -595,7 +595,6 @@
     "cooldownHint": "The least time from the beginning of a contact's previous enrollment to the next",
     "cooldownLabel": "Cooldown, hours",
     "copyStep": "Duplicate step",
-    "createdLabel": "Created",
     "createTitle": "New automation",
     "date": {
       "birthday": "Birthday",
@@ -986,6 +985,7 @@
     "triggerOnDate": "On a date the contact holds",
     "unsubscribed": "Unsubscribed",
     "unsubscribedOn": "{{channel}}: {{n}}",
+    "updatedLabel": "Updated",
     "waitForEvent": {
       "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
       "conditionIncomplete": "Finish every test of the condition: each needs a value",

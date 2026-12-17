@@ -8,13 +8,18 @@ import {
   handleSiteAutomationsDeactivate,
   handleSiteAutomationsGet,
   handleSiteAutomationsList,
+  handleSiteCustomFieldsList,
   handleSiteAutomationsReview,
   handleSiteTopicsList,
   handleSiteEnrollmentsList,
   handleSiteAutomationsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { HostUse } from '../../generated/site/types.gen.ts'
-import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationTrigger,
+  SiteAutomationResource,
+  SiteCustomFieldResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -27,6 +32,9 @@ import {
   page,
   stepId,
   testId,
+  TIMESTAMPS,
+  eventTrigger,
+  liveAutomation,
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -39,7 +47,7 @@ import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10'
+const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
 
@@ -510,6 +518,26 @@ test('the list asks the API with the search, the state and the order in the URL'
     })
 })
 
+test('the Updated column shows the last change, and the plain URL asks for that order', async () => {
+  const requested: Record<string, string>[] = []
+  worker.use(
+    handleSiteAutomationsList(({ request }) => {
+      requested.push(Object.fromEntries(new URL(request.url).searchParams))
+      return HttpResponse.json(page([{ ...WELCOME, updatedAt: '2026-01-02T03:04:05Z' }]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  await expect
+    .element(screen.getByRole('table').getByRole('time'))
+    .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
+  await expect.poll(() => requested[0]).toMatchObject({ sort: 'updatedAt' })
+  await expect
+    .element(screen.getByRole('columnheader', { name: /^Created/ }))
+    .not.toBeInTheDocument()
+})
+
 test('typing a name and picking states put them in the URL search and keep the order', async () => {
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
@@ -551,14 +579,14 @@ test('a sortable header orders the list; the default order is the plain URL', as
   await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
   await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 
-  // Back to the newest first, the default order, is the plain URL; turned round, the oldest first.
+  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
   await screen
-    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('columnheader', { name: /^Updated/ })
     .getByRole('button')
     .click()
   await expect.poll(() => router.state.location.search).toEqual({})
   await screen
-    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('columnheader', { name: /^Updated/ })
     .getByRole('button')
     .click()
   await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
@@ -600,6 +628,73 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
   await expect.element(current).not.toBeInTheDocument()
   expect(requests).toEqual([
     LIST_REQUEST,
-    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true',
+    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true&sort=updatedAt',
   ])
+})
+
+// A Custom field of the catalogue, a date.
+const RENEWAL: SiteCustomFieldResource = {
+  id: testId(40),
+  key: 'renews_on',
+  name: 'Renewal date',
+  type: 'datetime',
+  conditionTests: { text: [], number: [], moment: [], withinLast: false, presence: [] },
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
+function withTrigger(id: number, name: string, trigger: AutomationTrigger): SiteAutomationResource {
+  return liveAutomation({
+    id: testId(id),
+    name,
+    live: {
+      number: 1,
+      trigger,
+      exitEvents: [],
+      goalEvent: null,
+      steps: { id: stepId(1), steps: [] },
+    },
+  })
+}
+
+const DATE_TRIGGER = {
+  kind: 'date',
+  recurrence: 'yearly',
+  offsetDays: 0,
+  localTime: '09:00',
+} as const
+
+test('the Trigger cell names its kind: a System event, a customer event and a date', async () => {
+  worker.use(
+    handleSiteCustomFieldsList({ body: page([RENEWAL]) }),
+    handleSiteAutomationsList({
+      body: page([
+        withTrigger(11, 'System flow', eventTrigger('contact.created')),
+        withTrigger(12, 'Own flow', eventTrigger('lesson_completed')),
+        withTrigger(13, 'Renewal flow', {
+          ...DATE_TRIGGER,
+          field: { kind: 'customField', key: 'renews_on' },
+        }),
+        withTrigger(14, 'Birthday flow', { ...DATE_TRIGGER, field: { kind: 'birthday' } }),
+      ]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  const row = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
+  const system = row('System flow')
+  await expect.element(system.getByText('An event', { exact: true })).toBeInTheDocument()
+  await expect.element(system.getByText('contact.created', { exact: true })).toBeInTheDocument()
+  const own = row('Own flow')
+  await expect.element(own.getByText('An event', { exact: true })).toBeInTheDocument()
+  await expect.element(own.getByText('lesson_completed', { exact: true })).toBeInTheDocument()
+  await expect.element(own.getByText('Custom event', { exact: true })).toBeInTheDocument()
+  const renewal = row('Renewal flow')
+  await expect.element(renewal.getByText('A date', { exact: true })).toBeInTheDocument()
+  await expect.element(renewal.getByText('Renewal date', { exact: true })).toBeInTheDocument()
+  const birthday = row('Birthday flow')
+  await expect.element(birthday.getByText('A date', { exact: true })).toBeInTheDocument()
+  await expect.element(birthday.getByText('Birthday', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
 })

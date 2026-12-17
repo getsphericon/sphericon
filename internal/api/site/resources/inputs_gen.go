@@ -258,6 +258,8 @@ func (c *InputsImpl) AutomationsSort(source site.SiteAutomationsSort) automation
 		automationsSort = automations.SortCreatedAt
 	case site.SiteAutomationsSortName:
 		automationsSort = automations.SortName
+	case site.SiteAutomationsSortUpdatedAt:
+		automationsSort = automations.SortUpdatedAt
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

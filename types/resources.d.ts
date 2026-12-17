@@ -568,7 +568,6 @@ export default interface Resources {
       "cooldownLabel": "Cooldown, hours",
       "copyStep": "Duplicate step",
       "createTitle": "New automation",
-      "createdLabel": "Created",
       "date": {
         "birthday": "Birthday",
         "birthdayYearly": "A birthday comes every year, so it can only repeat every year",
@@ -950,6 +949,7 @@ export default interface Resources {
       "triggerOnDate": "On a date the contact holds",
       "unsubscribed": "Unsubscribed",
       "unsubscribedOn": "{{channel}}: {{n}}",
+      "updatedLabel": "Updated",
       "waitForEvent": {
         "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
         "conditionIncomplete": "Finish every test of the condition: each needs a value",

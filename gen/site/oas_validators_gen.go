@@ -22825,6 +22825,8 @@ func (s SiteAutomationsSort) Validate() error {
 		return nil
 	case "createdAt":
 		return nil
+	case "updatedAt":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

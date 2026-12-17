@@ -97,6 +97,7 @@ enum SiteAutomationState {
 enum SiteAutomationsSort {
   name,
   createdAt,
+  updatedAt,
 }
 
 /** Filter and order of the automation list */
@@ -113,7 +114,7 @@ model SiteAutomationsListFilter {
   /** true keeps the automations whose live version has an email step, in any of its paths */
   @query sendsEmail?: boolean;
 
-  /** What the list is ordered by; the default is createdAt */
+  /** What the list is ordered by; the default is updatedAt, the last change */
   @query sort?: SiteAutomationsSort;
 
   /** The direction of the order; the default is desc, the newest first, or asc when sorted by name */
