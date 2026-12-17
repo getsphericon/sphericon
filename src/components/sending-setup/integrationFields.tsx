@@ -58,7 +58,11 @@ export const ConfigFields = withFieldGroup({
                 </SenderConnections>
               </QueryBoundary>
             )}
-            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+            <SenderGuideLink
+              workspaceId={workspaceId}
+              connectionId={currentConfig.connectionId}
+              hidden={fixedConnection}
+            />
           </>
         )
       case 'connectedSms': {
@@ -102,7 +106,11 @@ export const ConfigFields = withFieldGroup({
                 </SenderConnections>
               </QueryBoundary>
             )}
-            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+            <SenderGuideLink
+              workspaceId={workspaceId}
+              connectionId={currentConfig.connectionId}
+              hidden={fixedConnection}
+            />
             {optionSource?.dependsOn.map((name) => {
               const upstream = fields?.[name]
               if (!upstream) {
@@ -203,7 +211,11 @@ export const ConfigFields = withFieldGroup({
                 </SenderConnections>
               </QueryBoundary>
             )}
-            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+            <SenderGuideLink
+              workspaceId={workspaceId}
+              connectionId={currentConfig.connectionId}
+              hidden={fixedConnection}
+            />
             <group.AppField name="config.from">
               {(field) => (
                 <field.TextField
@@ -250,7 +262,11 @@ export const ConfigFields = withFieldGroup({
                 </SenderConnections>
               </QueryBoundary>
             )}
-            <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
+            <SenderGuideLink
+              workspaceId={workspaceId}
+              connectionId={currentConfig.connectionId}
+              hidden={fixedConnection}
+            />
             <group.AppField name="config.from">
               {(field) => (
                 <field.TextField

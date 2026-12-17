@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +21,8 @@ import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
+import { ProviderHeader, TestInboxHeader } from './ProviderHeader.tsx'
+import { ProviderPicker } from './ProviderPicker.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
@@ -55,7 +57,7 @@ export function SenderSetupModal(props: SenderSetupProps) {
     title = t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
   }
   return (
-    <Modal opened size="lg" onClose={props.onClose} title={title}>
+    <Modal opened size="xl" onClose={props.onClose} title={title}>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.settings.integrations.loadError)}
@@ -95,6 +97,8 @@ function SenderSetup({
   const [accountId, setAccountId] = useState(connection?.id)
   const [newAccount, setNewAccount] = useState(false)
   const [inbox, setInbox] = useState(false)
+  // Held here, above the picker, so Back from a provider's form returns to its tab.
+  const [channelTab, setChannelTab] = useState<string | null>(null)
   const [savedSenderId, setSavedSenderId] = useState(senderId)
 
   const providers = catalog.flatMap((provider) => {
@@ -205,17 +209,24 @@ function SenderSetup({
 
   if (account && selected) {
     return (
-      <CreateIntegrationForm
-        workspaceId={workspaceId}
-        tile={selected.tile}
-        connectionId={account.id}
-        hasActive={senders.some(
-          (sender) => sender.channel === selected.channel && sender.isDefault,
-        )}
-        onBack={onClose}
-        onDone={finishSender}
-        onUnconfirmedSave={() => setUnconfirmed('sender')}
-      />
+      <Stack>
+        <ProviderHeader
+          workspaceId={workspaceId}
+          providerId={account.providerId}
+          accountName={account.name}
+        />
+        <CreateIntegrationForm
+          workspaceId={workspaceId}
+          tile={selected.tile}
+          connectionId={account.id}
+          hasActive={senders.some(
+            (sender) => sender.channel === selected.channel && sender.isDefault,
+          )}
+          onBack={onClose}
+          onDone={finishSender}
+          onUnconfirmedSave={() => setUnconfirmed('sender')}
+        />
+      </Stack>
     )
   }
 
@@ -239,6 +250,7 @@ function SenderSetup({
       <AccountChoices
         provider={selected.provider}
         accounts={compatible}
+        workspaceId={workspaceId}
         onSelect={setAccountId}
         onNew={() => setNewAccount(true)}
         onBack={backToProviders}
@@ -246,54 +258,17 @@ function SenderSetup({
     )
   }
 
-  const channelLabels: Record<IntegrationChannel, string> = {
-    email: t(($) => $.settings.integrations.channels.email),
-    sms: t(($) => $.settings.integrations.channels.sms),
-    telegram: t(($) => $.settings.integrations.channels.telegram),
-  }
-  const channels = channel ? [channel] : zIntegrationChannel.options
-  const inboxByChannel: Record<IntegrationChannel, boolean> = {
-    email: includeInbox ?? false,
-    sms: false,
-    telegram: false,
-  }
-
-  const groups = connection
-    ? []
-    : channels
-        .map((kind) => ({
-          kind,
-          offers: providers.filter((entry) => entry.channel === kind),
-          showInbox: inboxByChannel[kind],
-        }))
-        .filter(({ offers, showInbox }) => showInbox || offers.length > 0)
-
-  if (groups.length === 0) {
-    return <Text>{t(($) => $.settings.sendingProviders.noAvailableProviders)}</Text>
-  }
-
   return (
-    <Stack>
-      {groups.map(({ kind, offers, showInbox }) => (
-        <Stack key={kind} gap="xs" align="start">
-          <Title order={3}>{channelLabels[kind]}</Title>
-          {offers.map(({ provider }) => (
-            <Button
-              key={provider.providerId}
-              variant="default"
-              onClick={() => setProviderId(provider.providerId)}
-            >
-              {provider.displayName}
-            </Button>
-          ))}
-          {showInbox && (
-            <Button variant="default" onClick={() => setInbox(true)}>
-              {t(($) => $.settings.integrations.providers.inbox)}
-            </Button>
-          )}
-        </Stack>
-      ))}
-    </Stack>
+    <ProviderPicker
+      workspaceId={workspaceId}
+      providers={connection ? [] : providers}
+      channels={channel ? [channel] : zIntegrationChannel.options}
+      includeInbox={!connection && (includeInbox ?? false)}
+      tab={channelTab}
+      onTabChange={setChannelTab}
+      onSelect={setProviderId}
+      onSelectInbox={() => setInbox(true)}
+    />
   )
 }
 
@@ -335,12 +310,14 @@ function SavedSenderSetup({
 function AccountChoices({
   provider,
   accounts,
+  workspaceId,
   onSelect,
   onNew,
   onBack,
 }: {
   provider: SiteProviderCatalogEntry
   accounts: ConnectionResource[]
+  workspaceId: string
   onSelect: (id: string) => void
   onNew: () => void
   onBack: () => void
@@ -348,7 +325,7 @@ function AccountChoices({
   const { t } = useTranslation()
   return (
     <Stack align="start">
-      <Title order={3}>{provider.displayName}</Title>
+      <ProviderHeader workspaceId={workspaceId} providerId={provider.providerId} />
       <Text>{t(($) => $.settings.sendingProviders.chooseAccount)}</Text>
       {accounts.map((account) => (
         <Button key={account.id} variant="default" onClick={() => onSelect(account.id)}>
@@ -386,9 +363,7 @@ export function TestInboxForm({
   })
   return (
     <Stack>
-      <Text variant="description" size="sm">
-        {t(($) => $.settings.integrations.inboxExplanation)}
-      </Text>
+      <TestInboxHeader />
       <Group justify="space-between">
         <Button variant="default" disabled={create.isPending} onClick={onBack}>
           {t(($) => $.settings.integrations.back)}

@@ -27,17 +27,20 @@ export function SetupGuideLink({
   ) : null
 }
 
-// The guide for a sender, by the Connection chosen for it.
+// The guide for a sender, by the Connection chosen for it. `hidden` where the step's ProviderHeader
+// already links it.
 export function SenderGuideLink({
   workspaceId,
   connectionId,
+  hidden,
 }: {
   workspaceId: string
   connectionId: string
+  hidden: boolean
 }) {
   const connections = useQuery(siteConnectionsListOptions({ path: { workspaceId } }))
   const connection = connections.data?.find((item) => item.id === connectionId)
-  return connection ? (
+  return connection && !hidden ? (
     <SetupGuideLink workspaceId={workspaceId} providerId={connection.providerId} />
   ) : null
 }

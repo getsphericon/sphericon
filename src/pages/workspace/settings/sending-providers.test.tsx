@@ -527,6 +527,7 @@ test('reuses an existing Telegram account for a sender from the provider picker'
   )
   await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('tab', { name: 'Messengers' }).click()
   await dialog.getByRole('button', { name: 'Telegram Bot' }).click()
   await dialog.getByRole('button', { name: bot.name }).click()
   await dialog.getByRole('button', { name: 'Add sender' }).click()

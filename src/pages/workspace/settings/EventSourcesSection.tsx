@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
+import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -22,7 +23,6 @@ import type {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
-import { ProviderLogo } from './ProviderLogo.tsx'
 
 // A Key just issued, shown once: the section keeps it only while it stays mounted, so a reload
 // does not bring it back.

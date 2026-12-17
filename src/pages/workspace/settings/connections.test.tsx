@@ -135,6 +135,7 @@ test('validates and reviews manifest fields before adding an account without a s
   )
   await expectAccessible()
   await screen.getByRole('button', { name: 'Add integration' }).click()
+  await screen.getByRole('tab', { name: 'SMS' }).click()
   await screen.getByRole('button', { name: 'Vonage' }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog).toBeVisible()

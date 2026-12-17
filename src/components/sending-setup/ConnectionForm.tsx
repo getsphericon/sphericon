@@ -16,6 +16,7 @@ import type { ConnectionResource, CreateConnectionInput } from '../../generated/
 import { zCreateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
+import { ProviderHeader } from './ProviderHeader.tsx'
 import {
   readSetup,
   setupChoice,
@@ -24,7 +25,6 @@ import {
   validSetupValue,
 } from './providerSetup.ts'
 import type { SetupField } from './providerSetup.ts'
-import { SetupGuideLink } from './SetupGuideLink.tsx'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 export function ConnectionForm({
@@ -119,6 +119,7 @@ export function ConnectionForm({
     <>
       <SaveForm form={form} pending={pending}>
         <Stack>
+          <ProviderHeader workspaceId={workspaceId} providerId={providerId ?? record?.providerId} />
           {reviewing && (
             <form.Subscribe selector={(state) => state.values}>
               {(values) => <ConnectionReview values={values} fields={fields} language={language} />}
@@ -126,12 +127,7 @@ export function ConnectionForm({
           )}
           <Box hidden={reviewing}>
             <Stack>
-              <ConnectionIntro
-                workspaceId={workspaceId}
-                providerId={providerId ?? record?.providerId}
-                schema={schema}
-                language={language}
-              />
+              <ConnectionIntro schema={schema} language={language} />
               <form.AppField name="name">
                 {(field) => (
                   <field.TextField
@@ -242,13 +238,9 @@ function AccountFieldInput({
 }
 
 function ConnectionIntro({
-  workspaceId,
-  providerId,
   schema,
   language,
 }: {
-  workspaceId: string
-  providerId: string | undefined
   schema: ReturnType<typeof readSetup>
   language: string
 }) {
@@ -261,7 +253,6 @@ function ConnectionIntro({
           {intro.description}
         </Text>
       )}
-      {schema && providerId && <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />}
     </>
   )
 }

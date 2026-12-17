@@ -4020,6 +4020,7 @@ export default interface Resources {
         "unsubscribes": "Unsubscribes: {{n, number}}"
       },
       "providerCatalog": {
+        "beta": "Beta",
         "deliveryCallbacks": "Delivery reports",
         "emailSend": "Send email",
         "loadError": "Could not load installed providers",
@@ -4153,6 +4154,7 @@ export default interface Resources {
         },
         "finishLater": "Finish later",
         "finishSetup": "Finish",
+        "messengers": "Messengers",
         "noAvailableProviders": "No sending providers are available.",
         "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
         "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",

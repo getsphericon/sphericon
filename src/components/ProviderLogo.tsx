@@ -1,12 +1,12 @@
 import { Avatar } from '@mantine/core'
 import type { Icon } from '@tabler/icons-react'
 
-import { RemoteAvatar } from '../../../components/RemoteAvatar.tsx'
-import { client } from '../../../generated/site/client.gen.ts'
+import { client } from '../generated/site/client.gen.ts'
 import type {
   SiteConnectionsLogoData,
   SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
+} from '../generated/site/types.gen.ts'
+import { RemoteAvatar } from './RemoteAvatar.tsx'
 
 export function ProviderLogo({
   entry,
