@@ -63,9 +63,9 @@ async function openSignUp() {
 const FIRST_WAIT = /^(Resend|Sign up) in (3[1-9]|40)s$/
 const SECOND_WAIT = /^Resend in (4[1-9]|5\d|60)s$/
 
-async function fillAndSubmit(screen: Screen) {
+async function fillAndSubmit(screen: Screen, email = ' ada@example.com ') {
   await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
-  await screen.getByLabelText(/^Email/).fill(' ada@example.com ')
+  await screen.getByLabelText(/^Email/).fill(email)
   await screen.getByLabelText(/^Password/).fill('correct horse battery')
   await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
   await screen.getByRole('button', { name: 'Sign up' }).click()
@@ -151,6 +151,57 @@ test('signs up with the name, email and password typed, then asks to check the e
     {
       name: '  Ada Lovelace ',
       email: 'ada@example.com',
+      password: 'correct horse battery',
+      signupItems: [],
+    },
+  ])
+})
+
+test('signs up an address on an internationalized domain', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen } = await openSignUp()
+
+  await fillAndSubmit(screen, 'ada@пример.рф')
+
+  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
+  // The browser's email input holds the domain in its ASCII form; the server takes either.
+  expect(bodies).toEqual([
+    {
+      name: '  Ada Lovelace ',
+      email: 'ada@xn--e1afmkfd.xn--p1ai',
+      password: 'correct horse battery',
+      signupItems: [],
+    },
+  ])
+})
+
+test("sends an address the server will refuse, and shows the server's refusal under it", async () => {
+  // The server's refusal of an address no one can receive mail at, as it words it.
+  const refusal = 'enter an email address you can receive mail at, like name@example.com'
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(400, { detail: refusal, errors: { email: [refusal] } })
+    }),
+  )
+  const { screen } = await openSignUp()
+
+  await fillAndSubmit(screen, 'ada@intranet')
+
+  const email = screen.getByLabelText(/^Email/)
+  await expect.element(email).toHaveAccessibleDescription(refusal)
+  await expect.element(email).toHaveAttribute('aria-invalid', 'true')
+  expect(bodies).toEqual([
+    {
+      name: '  Ada Lovelace ',
+      email: 'ada@intranet',
       password: 'correct horse battery',
       signupItems: [],
     },

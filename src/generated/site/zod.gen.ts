@@ -1344,7 +1344,7 @@ export const zDryRunHttpStepResult = z.object({
   detail: z.string().exactOptional()
 });
 
-export const zEmailAddress = z.email().max(320);
+export const zEmailAddress = z.string().min(1).max(320).regex(/\S/);
 
 /**
  * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.

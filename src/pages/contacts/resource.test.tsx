@@ -116,6 +116,24 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
+test('a Contact on an internationalized domain is sent as typed', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteContactsCreate(
+      recording(bodies, { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '' }, 201),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
+    CREATE_ROUTE,
+  )
+
+  await screen.getByLabelText('Email').fill('ada@пример.рф')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ ...BLANK_BODY, email: 'ada@пример.рф' }])
+})
+
 test('a refused email address shows under its field and the modal stays open', async () => {
   worker.use(
     handleSiteContactsCreate(() =>

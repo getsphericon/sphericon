@@ -41,12 +41,45 @@ const binaryBodies = (spec: object): void => {
   }
 }
 
+// An email address's syntax is the server's to judge (`emailaddress.Parse`, ADR 0244): it takes an
+// internationalized domain and converts it to ASCII, which zod's `z.email()` refuses, and it
+// refuses some addresses zod takes. A schema of `format: email` loses the format before the
+// generator reads it, so the client checks only that an address is there (`minLength: 1` and a
+// character other than a space, `pattern: \S`, which leaves the value as typed) and the contract's
+// other bounds, and the server's refusal of a malformed one shows under its field. Every
+// `format: email` is walked, not only `EmailAddress`, so that no address gets a rule of its own.
+// The served contract keeps the format.
+const leaveEmailSyntaxToServer = (value: unknown): void => {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      leaveEmailSyntaxToServer(item)
+    }
+    return
+  }
+  if (!isRecord(value)) {
+    return
+  }
+  if (value.format === 'email') {
+    delete value.format
+    value.minLength = Math.max(1, typeof value.minLength === 'number' ? value.minLength : 0)
+    value.pattern ??= String.raw`\S`
+  }
+  for (const member of Object.values(value)) {
+    leaveEmailSyntaxToServer(member)
+  }
+}
+
+const patchInput = (spec: object): void => {
+  binaryBodies(spec)
+  leaveEmailSyntaxToServer(spec)
+}
+
 // The full client of a browser-facing surface: types, fetch client, SDK with zod request
 // validation, react-query options, zod schemas and MSW handlers.
 const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
   input: `./openapi/${name}.openapi.json`,
   output: { header, importFileExtension: '.ts', path: `./src/generated/${name}` },
-  parser: { patch: { input: binaryBodies } },
+  parser: { patch: { input: patchInput } },
   plugins: [
     {
       enums: 'javascript',

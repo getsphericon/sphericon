@@ -8,7 +8,7 @@ import * as z from 'zod';
  */
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
 
-export const zEmailAddress = z.email().max(320);
+export const zEmailAddress = z.string().min(1).max(320).regex(/\S/);
 
 /**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern

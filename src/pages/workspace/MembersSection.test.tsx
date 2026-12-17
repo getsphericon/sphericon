@@ -153,6 +153,32 @@ test('invites a member and reveals the invite link', async () => {
     .not.toBeInTheDocument()
 })
 
+test('invites an address on an internationalized domain', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    ...members(),
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteInvitationsCreate(
+      recording(bodies, { inviteUrl: 'https://app.test/invite/abc', resource: invitation }, 201),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <TeamPage />,
+    routeMount(teamRoute, { workspaceId: workspace.id }),
+  )
+
+  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Email/).fill('new@пример.рф')
+  await dialog.getByRole('button', { name: 'Invite' }).click()
+
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this invite link/ }))
+    .toHaveValue('https://app.test/invite/abc')
+  // The browser's email input holds the domain in its ASCII form; the server takes either.
+  expect(bodies).toEqual([{ email: 'new@xn--e1afmkfd.xn--p1ai', role: 'member' }])
+})
+
 test('revokes an invitation after confirmation', async () => {
   let revoked = false
   worker.use(
