@@ -77,6 +77,9 @@ enum Permission {
   /** Setting, verifying and removing Tracking domains */
   trackingDomainsManage: "tracking_domains:manage",
 
+  /** Publishing On-site forms on customer sites */
+  onsiteFormsPublish: "onsite_forms:publish",
+
   /** Following a Hold's action link to resolve it (a member is told to ask an owner or admin) */
   holdsResolve: "holds:resolve",
 

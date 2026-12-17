@@ -66,6 +66,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/migrate"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -117,6 +120,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -515,6 +519,22 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"oauth_codes", "membership_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"oauth_codes", "membership_id"}]["OAuthCode"] = edgeRef{edge: "membership", entity: "Membership"}
+	if serves[column{"onsite_form_versions", "onsite_form_id"}] == nil {
+		serves[column{"onsite_form_versions", "onsite_form_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_versions", "onsite_form_id"}]["OnsiteForm"] = edgeRef{edge: "versions", entity: "OnsiteFormVersion"}
+	if serves[column{"onsite_form_authors", "onsite_form_id"}] == nil {
+		serves[column{"onsite_form_authors", "onsite_form_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_authors", "onsite_form_id"}]["OnsiteFormAuthor"] = edgeRef{edge: "onsite_form", entity: "OnsiteForm"}
+	if serves[column{"onsite_form_authors", "token_id"}] == nil {
+		serves[column{"onsite_form_authors", "token_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_authors", "token_id"}]["OnsiteFormAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	if serves[column{"onsite_form_versions", "onsite_form_id"}] == nil {
+		serves[column{"onsite_form_versions", "onsite_form_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_versions", "onsite_form_id"}]["OnsiteFormVersion"] = edgeRef{edge: "onsite_form", entity: "OnsiteForm"}
 	if serves[column{"orders", "contact_id"}] == nil {
 		serves[column{"orders", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -59956,6 +59976,3422 @@ const (
 	RoleOf_OAuthCodeScopedUpdate_Modify = RoleStep
 	RoleOf_OAuthCodeScopedUpdate_Save   = RoleStep
 	RoleOf_OAuthCodeScopedUpdate_Exec   = RoleStep
+)
+
+// OnsiteFormScoped reaches OnsiteForm entities of one Workspace.
+type OnsiteFormScoped struct{ s *Scoped }
+
+// OnsiteForm returns the OnsiteForm entities of the Workspace.
+func (s *Scoped) OnsiteForm() *OnsiteFormScoped { return &OnsiteFormScoped{s: s} }
+
+const (
+	TypeOf_OnsiteFormScoped                   = TypeWrapper
+	EntityOf_OnsiteFormScoped                 = "OnsiteForm"
+	RoleOf_Scoped_OnsiteForm                  = RoleNone
+	RoleOf_OnsiteFormScoped_Query             = RoleRead
+	RoleOf_OnsiteFormScoped_QueryWithArchived = RoleRead
+	RoleOf_OnsiteFormScoped_QueryArchived     = RoleRead
+	RoleOf_OnsiteFormScoped_Archive           = RoleStart
+	RoleOf_OnsiteFormScoped_Unarchive         = RoleStart
+	RoleOf_OnsiteFormScoped_Get               = RoleRead
+	RoleOf_OnsiteFormScoped_PurgeOneID        = RoleStart
+	RoleOf_OnsiteFormScoped_UpdateOneID       = RoleStart
+	RoleOf_OnsiteFormScoped_Purge             = RoleStart
+	RoleOf_OnsiteFormScoped_Create            = RoleStart
+	RoleOf_OnsiteFormScoped_CreateBulk        = RoleStart
+	RoleOf_OnsiteFormScoped_Update            = RoleStart
+)
+
+// inOnsiteForm confines predicates of OnsiteForm rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOnsiteForm(ps ...predicate.OnsiteForm) []predicate.OnsiteForm {
+	return append([]predicate.OnsiteForm{onsiteform.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OnsiteForm query already confined to the Workspace, hiding archived rows
+// (a list query; QueryWithArchived sees them too).
+func (t *OnsiteFormScoped) Query() *OnsiteFormQuery {
+	return t.s.c.OnsiteForm.Query().Where(t.s.inOnsiteForm(onsiteform.ArchivedAtIsNil())...)
+}
+
+// all returns a OnsiteForm query confined to the Workspace that also sees the rows put aside.
+func (t *OnsiteFormScoped) all() *OnsiteFormQuery {
+	return t.s.c.OnsiteForm.Query().Where(t.s.inOnsiteForm()...)
+}
+
+// QueryWithArchived returns a OnsiteForm query confined to the Workspace that also sees archived rows.
+func (t *OnsiteFormScoped) QueryWithArchived() *OnsiteFormQuery { return t.all() }
+
+// QueryArchived returns a OnsiteForm query confined to the Workspace that sees only archived rows
+// (the archived view).
+func (t *OnsiteFormScoped) QueryArchived() *OnsiteFormQuery {
+	return t.all().Where(onsiteform.ArchivedAtNotNil())
+}
+
+// Get returns the OnsiteForm with the id, archived or not; a row of another Workspace is not found.
+func (t *OnsiteFormScoped) Get(ctx context.Context, id int64) (*OnsiteForm, error) {
+	return t.all().Where(onsiteform.ID(id)).Only(ctx)
+}
+
+// writeOnsiteForm runs a write of OnsiteForm rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeOnsiteForm(ctx context.Context, verb string, where []predicate.OnsiteForm, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteForm], error)) error {
+	return refusedReference(s.unrefusedWriteOnsiteForm(ctx, verb, where, unchanged, run), "OnsiteForm")
+}
+
+// refusedParentsOnsiteForm is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// OnsiteForm rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsOnsiteForm(ctx context.Context, err error, ms ...*OnsiteFormMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.VersionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OnsiteFormVersion.Query().Where(onsiteformversion.IDIn(ids...), onsiteformversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("versions: OnsiteFormVersion: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteOnsiteForm is writeOnsiteForm before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteOnsiteForm(ctx context.Context, verb string, where []predicate.OnsiteForm, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteForm], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*OnsiteForm
+			if where != nil {
+				var err error
+				if before, err = ts.c.OnsiteForm.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*OnsiteForm, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*OnsiteForm, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.OnsiteForm.Query().Where(onsiteform.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeOnsiteForm(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// Archive stamps archived_at, at `at`, on the kept OnsiteForm with the id (ps fence it further); a row of
+// another Workspace, an already archived row or one a predicate excludes is not found.
+func (t *OnsiteFormScoped) Archive(ctx context.Context, id int64, at time.Time, ps ...predicate.OnsiteForm) error {
+	where := append(t.s.inOnsiteForm(onsiteform.ID(id), onsiteform.ArchivedAtIsNil()), ps...)
+	return t.setArchived(ctx, id, where, "archive", func(u *OnsiteFormUpdateOne) { u.SetArchivedAt(at) })
+}
+
+// Unarchive clears archived_at on the OnsiteForm with the id. Unarchiving a kept row changes
+// nothing; only a row that does not exist in the Workspace is not found.
+func (t *OnsiteFormScoped) Unarchive(ctx context.Context, id int64) error {
+	where := t.s.inOnsiteForm(onsiteform.ID(id), onsiteform.ArchivedAtNotNil())
+	err := t.setArchived(ctx, id, where, "unarchive", func(u *OnsiteFormUpdateOne) { u.ClearArchivedAt() })
+	if !IsNotFound(err) {
+		return err
+	}
+	_, err = t.Get(ctx, id)
+	return err
+}
+
+func (t *OnsiteFormScoped) setArchived(ctx context.Context, id int64, where []predicate.OnsiteForm, verb string, set func(*OnsiteFormUpdateOne)) error {
+	return t.s.writeOnsiteForm(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		u := s.c.OnsiteForm.UpdateOneID(id).Where(where...)
+		set(u)
+		row, err := u.Save(ctx)
+		return wrote[OnsiteForm]{rows: []*OnsiteForm{row}}, err
+	})
+}
+
+// OnsiteFormScopedDeleteOne deletes one OnsiteForm: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OnsiteFormScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteForm
+}
+
+// PurgeOneID physically removes the OnsiteForm with the id; a row of another Workspace is not found.
+func (t *OnsiteFormScoped) PurgeOneID(id int64) *OnsiteFormScopedDeleteOne {
+	return &OnsiteFormScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormScopedDeleteOne) Where(ps ...predicate.OnsiteForm) *OnsiteFormScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OnsiteFormScopedDeleteOne     = "OnsiteForm"
+	RoleOf_OnsiteFormScopedDeleteOne_Where = RoleStep
+	RoleOf_OnsiteFormScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OnsiteFormScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOnsiteForm(x.where...)
+	return x.s.writeOnsiteForm(ctx, "delete", append([]predicate.OnsiteForm{onsiteform.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		return wrote[OnsiteForm]{gone: true}, s.c.OnsiteForm.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OnsiteFormScopedDelete deletes the OnsiteForm rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OnsiteFormScopedDelete struct {
+	s     *Scoped
+	where []predicate.OnsiteForm
+}
+
+// Purge physically removes the OnsiteForm entities of the Workspace that match the predicates.
+func (t *OnsiteFormScoped) Purge() *OnsiteFormScopedDelete {
+	return &OnsiteFormScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormScopedDelete) Where(ps ...predicate.OnsiteForm) *OnsiteFormScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormScopedDelete       = TypeScopedDelete
+	EntityOf_OnsiteFormScopedDelete     = "OnsiteForm"
+	RoleOf_OnsiteFormScopedDelete_Where = RoleStep
+	RoleOf_OnsiteFormScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OnsiteFormScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOnsiteForm(x.where...)
+	var n int
+	err := x.s.writeOnsiteForm(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		var err error
+		n, err = s.c.OnsiteForm.Delete().Where(where...).Exec(ctx)
+		return wrote[OnsiteForm]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OnsiteFormScopedCreate creates a OnsiteForm of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OnsiteFormScopedCreate struct {
+	s   *Scoped
+	set []func(*OnsiteFormCreate)
+}
+
+// Create starts a OnsiteForm in the Workspace.
+func (t *OnsiteFormScoped) Create() *OnsiteFormScopedCreate {
+	return &OnsiteFormScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *OnsiteFormScopedCreate) raw(s *Scoped) *OnsiteFormCreate {
+	b := s.c.OnsiteForm.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *OnsiteFormScopedCreate) build(s *Scoped) *OnsiteFormCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OnsiteFormScopedCreate) SetCreatedAt(v time.Time) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OnsiteFormScopedCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormScopedCreate) SetUpdatedAt(v time.Time) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OnsiteFormScopedCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *OnsiteFormScopedCreate) SetArchivedAt(v time.Time) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetArchivedAt = RoleStep
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *OnsiteFormScopedCreate) SetNillableArchivedAt(v *time.Time) *OnsiteFormScopedCreate {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetNillableArchivedAt = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *OnsiteFormScopedCreate) SetRevision(v int64) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetRevision = RoleStep
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (x *OnsiteFormScopedCreate) SetNillableRevision(v *int64) *OnsiteFormScopedCreate {
+	if v != nil {
+		x.SetRevision(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetNillableRevision = RoleStep
+
+// SetActivityState sets the "activity_state" field.
+func (x *OnsiteFormScopedCreate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetActivityState = RoleStep
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *OnsiteFormScopedCreate) SetActivatedAt(v time.Time) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetActivatedAt = RoleStep
+
+// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
+func (x *OnsiteFormScopedCreate) SetNillableActivatedAt(v *time.Time) *OnsiteFormScopedCreate {
+	if v != nil {
+		x.SetActivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetNillableActivatedAt = RoleStep
+
+// SetName sets the "name" field.
+func (x *OnsiteFormScopedCreate) SetName(v string) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetName = RoleStep
+
+// SetFormat sets the "format" field.
+func (x *OnsiteFormScopedCreate) SetFormat(v onsiteform.Format) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.SetFormat(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_SetFormat = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the OnsiteFormVersion entity by IDs.
+func (x *OnsiteFormScopedCreate) AddVersionIDs(ids ...int64) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the OnsiteFormVersion entity.
+func (x *OnsiteFormScopedCreate) AddVersions(v ...*OnsiteFormVersion) *OnsiteFormScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormCreate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedCreate_AddVersions = RoleStep
+
+const (
+	TypeOf_OnsiteFormScopedCreate      = TypeScopedCreate
+	EntityOf_OnsiteFormScopedCreate    = "OnsiteForm"
+	RoleOf_OnsiteFormScopedCreate_Save = RoleStep
+	RoleOf_OnsiteFormScopedCreate_Exec = RoleStep
+)
+
+// Save creates the OnsiteForm.
+func (x *OnsiteFormScopedCreate) Save(ctx context.Context) (*OnsiteForm, error) {
+	var created *OnsiteForm
+	err := x.s.writeOnsiteForm(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteForm(ctx, err, b.Mutation())
+			return wrote[OnsiteForm]{}, err
+		}
+		return wrote[OnsiteForm]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OnsiteFormScopedCreateBulk creates several OnsiteForm entities of one Workspace at once.
+type OnsiteFormScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OnsiteFormScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OnsiteFormScoped) CreateBulk(xs ...*OnsiteFormScopedCreate) *OnsiteFormScopedCreateBulk {
+	return &OnsiteFormScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OnsiteFormScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OnsiteForm: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *OnsiteFormScopedCreateBulk) build(s *Scoped) *OnsiteFormCreateBulk {
+	builders := make([]*OnsiteFormCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.OnsiteForm.CreateBulk(builders...)
+}
+
+// Save creates the OnsiteForm entities.
+func (b *OnsiteFormScopedCreateBulk) Save(ctx context.Context) ([]*OnsiteForm, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OnsiteForm
+	err := b.s.writeOnsiteForm(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteForm(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[OnsiteForm]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[OnsiteForm]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OnsiteFormScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormScopedCreateBulk      = TypeScopedCreate
+	EntityOf_OnsiteFormScopedCreateBulk    = "OnsiteForm"
+	RoleOf_OnsiteFormScopedCreateBulk_Save = RoleStep
+	RoleOf_OnsiteFormScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// OnsiteFormScopedUpdateOne updates one OnsiteForm. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OnsiteFormScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteForm
+	set   []func(*OnsiteFormUpdateOne)
+}
+
+// UpdateOneID updates the OnsiteForm with the id; a row of another Workspace is not found.
+func (t *OnsiteFormScoped) UpdateOneID(id int64) *OnsiteFormScopedUpdateOne {
+	return &OnsiteFormScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormScopedUpdateOne) Where(ps ...predicate.OnsiteForm) *OnsiteFormScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormScopedUpdateOne) SetUpdatedAt(v time.Time) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *OnsiteFormScopedUpdateOne) SetArchivedAt(v time.Time) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetArchivedAt = RoleStep
+
+const SetsState_OnsiteFormScopedUpdateOne_SetArchivedAt = "ArchivedAt"
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdateOne) SetNillableArchivedAt(v *time.Time) *OnsiteFormScopedUpdateOne {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetNillableArchivedAt = RoleStep
+
+const SetsState_OnsiteFormScopedUpdateOne_SetNillableArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *OnsiteFormScopedUpdateOne) ClearArchivedAt() *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_ClearArchivedAt = RoleStep
+
+const ClearsState_OnsiteFormScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
+
+// SetActivityState sets the "activity_state" field.
+func (x *OnsiteFormScopedUpdateOne) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetActivityState = RoleStep
+
+const SetsState_OnsiteFormScopedUpdateOne_SetActivityState = "ActivityState"
+
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdateOne) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormScopedUpdateOne {
+	if v != nil {
+		x.SetActivityState(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetNillableActivityState = RoleStep
+
+const SetsState_OnsiteFormScopedUpdateOne_SetNillableActivityState = "ActivityState"
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *OnsiteFormScopedUpdateOne) SetActivatedAt(v time.Time) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetActivatedAt = RoleStep
+
+// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdateOne) SetNillableActivatedAt(v *time.Time) *OnsiteFormScopedUpdateOne {
+	if v != nil {
+		x.SetActivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetNillableActivatedAt = RoleStep
+
+// ClearActivatedAt clears the value of the "activated_at" field.
+func (x *OnsiteFormScopedUpdateOne) ClearActivatedAt() *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.ClearActivatedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_ClearActivatedAt = RoleStep
+
+// SetName sets the "name" field.
+func (x *OnsiteFormScopedUpdateOne) SetName(v string) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdateOne) SetNillableName(v *string) *OnsiteFormScopedUpdateOne {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_SetNillableName = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the OnsiteFormVersion entity by IDs.
+func (x *OnsiteFormScopedUpdateOne) AddVersionIDs(ids ...int64) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the OnsiteFormVersion entity.
+func (x *OnsiteFormScopedUpdateOne) AddVersions(v ...*OnsiteFormVersion) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_AddVersions = RoleStep
+
+// ClearVersions clears the "versions" edges to the OnsiteFormVersion entity.
+func (x *OnsiteFormScopedUpdateOne) ClearVersions() *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_ClearVersions = RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to OnsiteFormVersion entities by IDs.
+func (x *OnsiteFormScopedUpdateOne) RemoveVersionIDs(ids ...int64) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_RemoveVersionIDs = RoleStep
+
+// RemoveVersions removes "versions" edges to OnsiteFormVersion entities.
+func (x *OnsiteFormScopedUpdateOne) RemoveVersions(v ...*OnsiteFormVersion) *OnsiteFormScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormUpdateOne) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdateOne_RemoveVersions = RoleStep
+
+// Save updates the OnsiteForm.
+func (x *OnsiteFormScopedUpdateOne) Save(ctx context.Context) (*OnsiteForm, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// move writes the OnsiteForm's position for its VersionedStore (scoped_versioned.tmpl) under the verb of the
+// move, and records its update even when no audited field of the row changed: an edit of the draft
+// rewrites only the version rows, which are not audited, so the update is the one trace of it.
+func (x *OnsiteFormScopedUpdateOne) move(ctx context.Context, verb string) (*OnsiteForm, error) {
+	return x.save(ctx, verb, recordUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormScopedUpdateOne) build(s *Scoped) *OnsiteFormUpdateOne {
+	b := s.c.OnsiteForm.UpdateOneID(x.id).Where(s.inOnsiteForm(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OnsiteFormScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OnsiteForm, error) {
+	where := x.s.inOnsiteForm(x.where...)
+	var updated *OnsiteForm
+	err := x.s.writeOnsiteForm(ctx, verb, append([]predicate.OnsiteForm{onsiteform.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteForm(ctx, err, b.Mutation())
+		return wrote[OnsiteForm]{rows: []*OnsiteForm{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OnsiteFormScopedUpdateOne     = "OnsiteForm"
+	RoleOf_OnsiteFormScopedUpdateOne_Where = RoleStep
+	RoleOf_OnsiteFormScopedUpdateOne_Save  = RoleStep
+	RoleOf_OnsiteFormScopedUpdateOne_Exec  = RoleStep
+)
+
+// OnsiteFormScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OnsiteFormScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OnsiteForm
+	set   []func(*OnsiteFormUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OnsiteForm entities of the Workspace that match the predicates.
+func (t *OnsiteFormScoped) Update() *OnsiteFormScopedUpdate {
+	return &OnsiteFormScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormScopedUpdate) Where(ps ...predicate.OnsiteForm) *OnsiteFormScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OnsiteFormScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OnsiteFormScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(onsiteform.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OnsiteFormUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormScopedUpdate) SetUpdatedAt(v time.Time) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *OnsiteFormScopedUpdate) SetArchivedAt(v time.Time) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetArchivedAt = RoleStep
+
+const SetsState_OnsiteFormScopedUpdate_SetArchivedAt = "ArchivedAt"
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdate) SetNillableArchivedAt(v *time.Time) *OnsiteFormScopedUpdate {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetNillableArchivedAt = RoleStep
+
+const SetsState_OnsiteFormScopedUpdate_SetNillableArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *OnsiteFormScopedUpdate) ClearArchivedAt() *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_ClearArchivedAt = RoleStep
+
+const ClearsState_OnsiteFormScopedUpdate_ClearArchivedAt = "ArchivedAt"
+
+// SetActivityState sets the "activity_state" field.
+func (x *OnsiteFormScopedUpdate) SetActivityState(v onsiteform.ActivityState) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetActivityState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetActivityState = RoleStep
+
+const SetsState_OnsiteFormScopedUpdate_SetActivityState = "ActivityState"
+
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdate) SetNillableActivityState(v *onsiteform.ActivityState) *OnsiteFormScopedUpdate {
+	if v != nil {
+		x.SetActivityState(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetNillableActivityState = RoleStep
+
+const SetsState_OnsiteFormScopedUpdate_SetNillableActivityState = "ActivityState"
+
+// SetActivatedAt sets the "activated_at" field.
+func (x *OnsiteFormScopedUpdate) SetActivatedAt(v time.Time) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetActivatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetActivatedAt = RoleStep
+
+// SetNillableActivatedAt sets the "activated_at" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdate) SetNillableActivatedAt(v *time.Time) *OnsiteFormScopedUpdate {
+	if v != nil {
+		x.SetActivatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetNillableActivatedAt = RoleStep
+
+// ClearActivatedAt clears the value of the "activated_at" field.
+func (x *OnsiteFormScopedUpdate) ClearActivatedAt() *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.ClearActivatedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_ClearActivatedAt = RoleStep
+
+// SetName sets the "name" field.
+func (x *OnsiteFormScopedUpdate) SetName(v string) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *OnsiteFormScopedUpdate) SetNillableName(v *string) *OnsiteFormScopedUpdate {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_SetNillableName = RoleStep
+
+// AddVersionIDs adds the "versions" edge to the OnsiteFormVersion entity by IDs.
+func (x *OnsiteFormScopedUpdate) AddVersionIDs(ids ...int64) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.AddVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_AddVersionIDs = RoleStep
+
+// AddVersions adds the "versions" edges to the OnsiteFormVersion entity.
+func (x *OnsiteFormScopedUpdate) AddVersions(v ...*OnsiteFormVersion) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.AddVersions(v...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_AddVersions = RoleStep
+
+// ClearVersions clears the "versions" edges to the OnsiteFormVersion entity.
+func (x *OnsiteFormScopedUpdate) ClearVersions() *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.ClearVersions() })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_ClearVersions = RoleStep
+
+// RemoveVersionIDs removes the "versions" edge to OnsiteFormVersion entities by IDs.
+func (x *OnsiteFormScopedUpdate) RemoveVersionIDs(ids ...int64) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.RemoveVersionIDs(ids...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_RemoveVersionIDs = RoleStep
+
+// RemoveVersions removes "versions" edges to OnsiteFormVersion entities.
+func (x *OnsiteFormScopedUpdate) RemoveVersions(v ...*OnsiteFormVersion) *OnsiteFormScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormUpdate) { b.RemoveVersions(v...) })
+	return x
+}
+
+const RoleOf_OnsiteFormScopedUpdate_RemoveVersions = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormScopedUpdate) build(s *Scoped) *OnsiteFormUpdate {
+	b := s.c.OnsiteForm.Update().Where(s.inOnsiteForm(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *OnsiteFormScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOnsiteForm(x.where...)
+	var n int
+	err := x.s.writeOnsiteForm(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteForm], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteForm(ctx, err, b.Mutation())
+		return wrote[OnsiteForm]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OnsiteFormScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormScopedUpdate        = TypeScopedUpdate
+	EntityOf_OnsiteFormScopedUpdate      = "OnsiteForm"
+	RoleOf_OnsiteFormScopedUpdate_Where  = RoleStep
+	RoleOf_OnsiteFormScopedUpdate_Modify = RoleStep
+	RoleOf_OnsiteFormScopedUpdate_Save   = RoleStep
+	RoleOf_OnsiteFormScopedUpdate_Exec   = RoleStep
+)
+
+// OnsiteFormAuthorScoped reaches OnsiteFormAuthor entities of one Workspace.
+type OnsiteFormAuthorScoped struct{ s *Scoped }
+
+// OnsiteFormAuthor returns the OnsiteFormAuthor entities of the Workspace.
+func (s *Scoped) OnsiteFormAuthor() *OnsiteFormAuthorScoped { return &OnsiteFormAuthorScoped{s: s} }
+
+const (
+	TypeOf_OnsiteFormAuthorScoped             = TypeWrapper
+	EntityOf_OnsiteFormAuthorScoped           = "OnsiteFormAuthor"
+	RoleOf_Scoped_OnsiteFormAuthor            = RoleNone
+	RoleOf_OnsiteFormAuthorScoped_Query       = RoleRead
+	RoleOf_OnsiteFormAuthorScoped_Get         = RoleRead
+	RoleOf_OnsiteFormAuthorScoped_DeleteOneID = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_UpdateOneID = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_Delete      = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_Create      = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_CreateBulk  = RoleStart
+	RoleOf_OnsiteFormAuthorScoped_Update      = RoleStart
+)
+
+// inOnsiteFormAuthor confines predicates of OnsiteFormAuthor rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOnsiteFormAuthor(ps ...predicate.OnsiteFormAuthor) []predicate.OnsiteFormAuthor {
+	return append([]predicate.OnsiteFormAuthor{onsiteformauthor.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OnsiteFormAuthor query already confined to the Workspace.
+func (t *OnsiteFormAuthorScoped) Query() *OnsiteFormAuthorQuery {
+	return t.s.c.OnsiteFormAuthor.Query().Where(t.s.inOnsiteFormAuthor()...)
+}
+
+// Get returns the OnsiteFormAuthor with the id; a row of another Workspace is not found.
+func (t *OnsiteFormAuthorScoped) Get(ctx context.Context, id int64) (*OnsiteFormAuthor, error) {
+	return t.Query().Where(onsiteformauthor.ID(id)).Only(ctx)
+}
+
+// writeOnsiteFormAuthor runs a write of OnsiteFormAuthor rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeOnsiteFormAuthor(ctx context.Context, verb string, where []predicate.OnsiteFormAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormAuthor], error)) error {
+	return refusedReference(s.unrefusedWriteOnsiteFormAuthor(ctx, verb, where, unchanged, run), "OnsiteFormAuthor")
+}
+
+// refusedParentsOnsiteFormAuthor is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// OnsiteFormAuthor rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsOnsiteFormAuthor(ctx context.Context, err error, ms ...*OnsiteFormAuthorMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteOnsiteFormAuthor is writeOnsiteFormAuthor before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteOnsiteFormAuthor(ctx context.Context, verb string, where []predicate.OnsiteFormAuthor, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormAuthor], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// OnsiteFormAuthorScopedDeleteOne deletes one OnsiteFormAuthor: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OnsiteFormAuthorScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormAuthor
+}
+
+// DeleteOneID deletes the OnsiteFormAuthor with the id; a row of another Workspace is not found.
+func (t *OnsiteFormAuthorScoped) DeleteOneID(id int64) *OnsiteFormAuthorScopedDeleteOne {
+	return &OnsiteFormAuthorScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormAuthorScopedDeleteOne) Where(ps ...predicate.OnsiteFormAuthor) *OnsiteFormAuthorScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OnsiteFormAuthorScopedDeleteOne     = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedDeleteOne_Where = RoleStep
+	RoleOf_OnsiteFormAuthorScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OnsiteFormAuthorScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOnsiteFormAuthor(x.where...)
+	return x.s.writeOnsiteFormAuthor(ctx, "delete", append([]predicate.OnsiteFormAuthor{onsiteformauthor.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		return wrote[OnsiteFormAuthor]{gone: true}, s.c.OnsiteFormAuthor.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OnsiteFormAuthorScopedDelete deletes the OnsiteFormAuthor rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OnsiteFormAuthorScopedDelete struct {
+	s     *Scoped
+	where []predicate.OnsiteFormAuthor
+}
+
+// Delete deletes the OnsiteFormAuthor entities of the Workspace that match the predicates.
+func (t *OnsiteFormAuthorScoped) Delete() *OnsiteFormAuthorScopedDelete {
+	return &OnsiteFormAuthorScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormAuthorScopedDelete) Where(ps ...predicate.OnsiteFormAuthor) *OnsiteFormAuthorScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedDelete       = TypeScopedDelete
+	EntityOf_OnsiteFormAuthorScopedDelete     = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedDelete_Where = RoleStep
+	RoleOf_OnsiteFormAuthorScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OnsiteFormAuthorScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOnsiteFormAuthor(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormAuthor(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		var err error
+		n, err = s.c.OnsiteFormAuthor.Delete().Where(where...).Exec(ctx)
+		return wrote[OnsiteFormAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OnsiteFormAuthorScopedCreate creates a OnsiteFormAuthor of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OnsiteFormAuthorScopedCreate struct {
+	s   *Scoped
+	set []func(*OnsiteFormAuthorCreate)
+}
+
+// Create starts a OnsiteFormAuthor in the Workspace.
+func (t *OnsiteFormAuthorScoped) Create() *OnsiteFormAuthorScopedCreate {
+	return &OnsiteFormAuthorScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *OnsiteFormAuthorScopedCreate) raw(s *Scoped) *OnsiteFormAuthorCreate {
+	b := s.c.OnsiteFormAuthor.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *OnsiteFormAuthorScopedCreate) build(s *Scoped) *OnsiteFormAuthorCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OnsiteFormAuthorScopedCreate) SetCreatedAt(v time.Time) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormAuthorScopedCreate) SetUpdatedAt(v time.Time) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOnsiteFormID sets the "onsite_form_id" field.
+func (x *OnsiteFormAuthorScopedCreate) SetOnsiteFormID(v int64) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetOnsiteFormID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetOnsiteFormID = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *OnsiteFormAuthorScopedCreate) SetKind(v authorkind.Kind) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetKind = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *OnsiteFormAuthorScopedCreate) SetUserID(v int64) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableUserID(v *int64) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *OnsiteFormAuthorScopedCreate) SetUserName(v string) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableUserName(v *string) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *OnsiteFormAuthorScopedCreate) SetTokenID(v int64) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableTokenID(v *int64) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *OnsiteFormAuthorScopedCreate) SetTokenName(v string) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableTokenName(v *string) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *OnsiteFormAuthorScopedCreate) SetClientName(v string) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableClientName(v *string) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *OnsiteFormAuthorScopedCreate) SetClientHost(v string) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableClientHost(v *string) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *OnsiteFormAuthorScopedCreate) SetApprovedAt(v time.Time) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetApprovedAt = RoleStep
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedCreate) SetNillableApprovedAt(v *time.Time) *OnsiteFormAuthorScopedCreate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetNillableApprovedAt = RoleStep
+
+// SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormAuthorScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetOnsiteForm(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetOnsiteForm = RoleStep
+
+// SetUser sets the "user" edge to the User entity.
+func (x *OnsiteFormAuthorScopedCreate) SetUser(v *User) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *OnsiteFormAuthorScopedCreate) SetToken(v *ApiToken) *OnsiteFormAuthorScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorCreate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedCreate_SetToken = RoleStep
+
+const (
+	TypeOf_OnsiteFormAuthorScopedCreate                        = TypeScopedCreate
+	EntityOf_OnsiteFormAuthorScopedCreate                      = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedCreate_Save                   = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreate_Exec                   = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_OnsiteFormAuthorScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the OnsiteFormAuthor.
+func (x *OnsiteFormAuthorScopedCreate) Save(ctx context.Context) (*OnsiteFormAuthor, error) {
+	var created *OnsiteFormAuthor
+	err := x.s.writeOnsiteFormAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormAuthor(ctx, err, b.Mutation())
+			return wrote[OnsiteFormAuthor]{}, err
+		}
+		return wrote[OnsiteFormAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormAuthorScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OnsiteFormAuthorScopedCreateBulk creates several OnsiteFormAuthor entities of one Workspace at once.
+type OnsiteFormAuthorScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OnsiteFormAuthorScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OnsiteFormAuthorScoped) CreateBulk(xs ...*OnsiteFormAuthorScopedCreate) *OnsiteFormAuthorScopedCreateBulk {
+	return &OnsiteFormAuthorScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OnsiteFormAuthorScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OnsiteFormAuthor: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *OnsiteFormAuthorScopedCreateBulk) build(s *Scoped) *OnsiteFormAuthorCreateBulk {
+	builders := make([]*OnsiteFormAuthorCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.OnsiteFormAuthor.CreateBulk(builders...)
+}
+
+// Save creates the OnsiteFormAuthor entities.
+func (b *OnsiteFormAuthorScopedCreateBulk) Save(ctx context.Context) ([]*OnsiteFormAuthor, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OnsiteFormAuthor
+	err := b.s.writeOnsiteFormAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormAuthor(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[OnsiteFormAuthor]{}, err
+		}
+		return wrote[OnsiteFormAuthor]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OnsiteFormAuthorScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_OnsiteFormAuthorScopedCreateBulk                 = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_Save              = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_Exec              = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// OnsiteFormAuthorScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type OnsiteFormAuthorScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_OnsiteFormAuthorScopedUpsert   = TypeScopedUpsert
+	EntityOf_OnsiteFormAuthorScopedUpsert = "OnsiteFormAuthor"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetUpdatedAt(v time.Time) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateUpdatedAt() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetUserID(v int64) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldUserID, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetUserID = RoleStep
+
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateUserID() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearUserID() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldUserID)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetUserName(v string) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldUserName, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetUserName = RoleStep
+
+// UpdateUserName sets the "user_name" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateUserName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearUserName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldUserName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearUserName = RoleStep
+
+// UpdateTokenID sets the "token_id" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateTokenID() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearTokenID() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldTokenID)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetTokenName(v string) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldTokenName, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetTokenName = RoleStep
+
+// UpdateTokenName sets the "token_name" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateTokenName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearTokenName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldTokenName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetClientName(v string) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldClientName, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetClientName = RoleStep
+
+// UpdateClientName sets the "client_name" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateClientName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearClientName() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldClientName)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetClientHost(v string) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldClientHost, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetClientHost = RoleStep
+
+// UpdateClientHost sets the "client_host" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateClientHost() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearClientHost() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldClientHost)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (u *OnsiteFormAuthorScopedUpsert) SetApprovedAt(v time.Time) *OnsiteFormAuthorScopedUpsert {
+	u.u.Set(onsiteformauthor.FieldApprovedAt, v)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_SetApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpsert_SetApprovedAt = "ApprovedAt"
+
+// UpdateApprovedAt sets the "approved_at" field to the value that was provided on create.
+func (u *OnsiteFormAuthorScopedUpsert) UpdateApprovedAt() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetExcluded(onsiteformauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_UpdateApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpsert_UpdateApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (u *OnsiteFormAuthorScopedUpsert) ClearApprovedAt() *OnsiteFormAuthorScopedUpsert {
+	u.u.SetNull(onsiteformauthor.FieldApprovedAt)
+	return u
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpsert_ClearApprovedAt = RoleStep
+
+const ClearsState_OnsiteFormAuthorScopedUpsert_ClearApprovedAt = "ApprovedAt"
+
+// OnsiteFormAuthorScopedUpsertOne is the "upsert" of one OnsiteFormAuthor: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type OnsiteFormAuthorScopedUpsertOne struct {
+	x        *OnsiteFormAuthorScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*OnsiteFormAuthorUpsertOne)
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_OnsiteFormAuthorScopedUpsertOne               = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_Update          = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_Exec            = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *OnsiteFormAuthorScopedCreate) OnConflictColumns(columns ...string) *OnsiteFormAuthorScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *OnsiteFormAuthorScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OnsiteFormAuthorScopedUpsertOne {
+	return &OnsiteFormAuthorScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OnsiteFormAuthorScopedUpsertOne) UpdateNewValues() *OnsiteFormAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OnsiteFormAuthorScopedUpsertOne) Ignore() *OnsiteFormAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OnsiteFormAuthorScopedUpsertOne) DoNothing() *OnsiteFormAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OnsiteFormAuthorScopedUpsertOne) Update(set func(*OnsiteFormAuthorScopedUpsert)) *OnsiteFormAuthorScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertOne) {
+		r.Update(func(s *OnsiteFormAuthorUpsert) { set(&OnsiteFormAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *OnsiteFormAuthorScopedUpsertOne) build(s *Scoped) (*OnsiteFormAuthorUpsertOne, *OnsiteFormAuthorMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *OnsiteFormAuthorScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *OnsiteFormAuthorScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeOnsiteFormAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormAuthor(ctx, err, m)
+			return wrote[OnsiteFormAuthor]{}, err
+		}
+		return wrote[OnsiteFormAuthor]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// OnsiteFormAuthorScopedUpsertBulk is the "upsert" of several OnsiteFormAuthor entities.
+type OnsiteFormAuthorScopedUpsertBulk struct {
+	b        *OnsiteFormAuthorScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OnsiteFormAuthorUpsertBulk)
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_OnsiteFormAuthorScopedUpsertBulk               = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertBulk_Update          = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *OnsiteFormAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *OnsiteFormAuthorScopedUpsertBulk {
+	return &OnsiteFormAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OnsiteFormAuthorScopedUpsertBulk) UpdateNewValues() *OnsiteFormAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OnsiteFormAuthorScopedUpsertBulk) Ignore() *OnsiteFormAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OnsiteFormAuthorScopedUpsertBulk) DoNothing() *OnsiteFormAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OnsiteFormAuthorScopedUpsertBulk) Update(set func(*OnsiteFormAuthorScopedUpsert)) *OnsiteFormAuthorScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormAuthorUpsertBulk) {
+		r.Update(func(s *OnsiteFormAuthorUpsert) { set(&OnsiteFormAuthorScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *OnsiteFormAuthorScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeOnsiteFormAuthor(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[OnsiteFormAuthor]{}, s.refusedParentsOnsiteFormAuthor(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// OnsiteFormAuthorScopedUpdateOne updates one OnsiteFormAuthor. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OnsiteFormAuthorScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormAuthor
+	set   []func(*OnsiteFormAuthorUpdateOne)
+}
+
+// UpdateOneID updates the OnsiteFormAuthor with the id; a row of another Workspace is not found.
+func (t *OnsiteFormAuthorScoped) UpdateOneID(id int64) *OnsiteFormAuthorScopedUpdateOne {
+	return &OnsiteFormAuthorScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormAuthorScopedUpdateOne) Where(ps ...predicate.OnsiteFormAuthor) *OnsiteFormAuthorScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetUpdatedAt(v time.Time) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetUserID(v int64) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableUserID(v *int64) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearUserID() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetUserName(v string) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableUserName(v *string) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearUserName() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetTokenID(v int64) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableTokenID(v *int64) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearTokenID() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetTokenName(v string) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableTokenName(v *string) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearTokenName() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetClientName(v string) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableClientName(v *string) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearClientName() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetClientHost(v string) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableClientHost(v *string) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearClientHost() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetApprovedAt(v time.Time) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpdateOne_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetNillableApprovedAt(v *time.Time) *OnsiteFormAuthorScopedUpdateOne {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetNillableApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpdateOne_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearApprovedAt() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearApprovedAt = RoleStep
+
+const ClearsState_OnsiteFormAuthorScopedUpdateOne_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetUser(v *User) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearUser() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) SetToken(v *ApiToken) *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) ClearToken() *OnsiteFormAuthorScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdateOne) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdateOne_ClearToken = RoleStep
+
+// Save updates the OnsiteFormAuthor.
+func (x *OnsiteFormAuthorScopedUpdateOne) Save(ctx context.Context) (*OnsiteFormAuthor, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormAuthorScopedUpdateOne) build(s *Scoped) *OnsiteFormAuthorUpdateOne {
+	b := s.c.OnsiteFormAuthor.UpdateOneID(x.id).Where(s.inOnsiteFormAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OnsiteFormAuthorScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OnsiteFormAuthor, error) {
+	where := x.s.inOnsiteFormAuthor(x.where...)
+	var updated *OnsiteFormAuthor
+	err := x.s.writeOnsiteFormAuthor(ctx, verb, append([]predicate.OnsiteFormAuthor{onsiteformauthor.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormAuthor(ctx, err, b.Mutation())
+		return wrote[OnsiteFormAuthor]{rows: []*OnsiteFormAuthor{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormAuthorScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OnsiteFormAuthorScopedUpdateOne     = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedUpdateOne_Where = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpdateOne_Save  = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpdateOne_Exec  = RoleStep
+)
+
+// OnsiteFormAuthorScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OnsiteFormAuthorScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OnsiteFormAuthor
+	set   []func(*OnsiteFormAuthorUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OnsiteFormAuthor entities of the Workspace that match the predicates.
+func (t *OnsiteFormAuthorScoped) Update() *OnsiteFormAuthorScopedUpdate {
+	return &OnsiteFormAuthorScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormAuthorScopedUpdate) Where(ps ...predicate.OnsiteFormAuthor) *OnsiteFormAuthorScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OnsiteFormAuthorScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OnsiteFormAuthorScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(onsiteformauthor.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetUpdatedAt(v time.Time) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetUserID(v int64) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetUserID = RoleStep
+
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableUserID(v *int64) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableUserID = RoleStep
+
+// ClearUserID clears the value of the "user_id" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearUserID() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearUserID() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearUserID = RoleStep
+
+// SetUserName sets the "user_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetUserName(v string) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetUserName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetUserName = RoleStep
+
+// SetNillableUserName sets the "user_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableUserName(v *string) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetUserName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableUserName = RoleStep
+
+// ClearUserName clears the value of the "user_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearUserName() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearUserName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearUserName = RoleStep
+
+// SetTokenID sets the "token_id" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetTokenID(v int64) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetTokenID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetTokenID = RoleStep
+
+// SetNillableTokenID sets the "token_id" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableTokenID(v *int64) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableTokenID = RoleStep
+
+// ClearTokenID clears the value of the "token_id" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearTokenID() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearTokenID() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearTokenID = RoleStep
+
+// SetTokenName sets the "token_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetTokenName(v string) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetTokenName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetTokenName = RoleStep
+
+// SetNillableTokenName sets the "token_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableTokenName(v *string) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetTokenName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableTokenName = RoleStep
+
+// ClearTokenName clears the value of the "token_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearTokenName() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearTokenName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearTokenName = RoleStep
+
+// SetClientName sets the "client_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetClientName(v string) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetClientName(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetClientName = RoleStep
+
+// SetNillableClientName sets the "client_name" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableClientName(v *string) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientName(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableClientName = RoleStep
+
+// ClearClientName clears the value of the "client_name" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearClientName() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearClientName() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearClientName = RoleStep
+
+// SetClientHost sets the "client_host" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetClientHost(v string) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetClientHost(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetClientHost = RoleStep
+
+// SetNillableClientHost sets the "client_host" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableClientHost(v *string) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetClientHost(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableClientHost = RoleStep
+
+// ClearClientHost clears the value of the "client_host" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearClientHost() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearClientHost() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearClientHost = RoleStep
+
+// SetApprovedAt sets the "approved_at" field.
+func (x *OnsiteFormAuthorScopedUpdate) SetApprovedAt(v time.Time) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetApprovedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpdate_SetApprovedAt = "ApprovedAt"
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (x *OnsiteFormAuthorScopedUpdate) SetNillableApprovedAt(v *time.Time) *OnsiteFormAuthorScopedUpdate {
+	if v != nil {
+		x.SetApprovedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetNillableApprovedAt = RoleStep
+
+const SetsState_OnsiteFormAuthorScopedUpdate_SetNillableApprovedAt = "ApprovedAt"
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (x *OnsiteFormAuthorScopedUpdate) ClearApprovedAt() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearApprovedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearApprovedAt = RoleStep
+
+const ClearsState_OnsiteFormAuthorScopedUpdate_ClearApprovedAt = "ApprovedAt"
+
+// SetUser sets the "user" edge to the User entity.
+func (x *OnsiteFormAuthorScopedUpdate) SetUser(v *User) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetUser(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetUser = RoleStep
+
+// ClearUser clears the "user" edge to the User entity.
+func (x *OnsiteFormAuthorScopedUpdate) ClearUser() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearUser() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearUser = RoleStep
+
+// SetToken sets the "token" edge to the ApiToken entity.
+func (x *OnsiteFormAuthorScopedUpdate) SetToken(v *ApiToken) *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.SetToken(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_SetToken = RoleStep
+
+// ClearToken clears the "token" edge to the ApiToken entity.
+func (x *OnsiteFormAuthorScopedUpdate) ClearToken() *OnsiteFormAuthorScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormAuthorUpdate) { b.ClearToken() })
+	return x
+}
+
+const RoleOf_OnsiteFormAuthorScopedUpdate_ClearToken = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormAuthorScopedUpdate) build(s *Scoped) *OnsiteFormAuthorUpdate {
+	b := s.c.OnsiteFormAuthor.Update().Where(s.inOnsiteFormAuthor(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *OnsiteFormAuthorScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOnsiteFormAuthor(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormAuthor(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormAuthor], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormAuthor(ctx, err, b.Mutation())
+		return wrote[OnsiteFormAuthor]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OnsiteFormAuthorScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormAuthorScopedUpdate        = TypeScopedUpdate
+	EntityOf_OnsiteFormAuthorScopedUpdate      = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedUpdate_Where  = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpdate_Modify = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpdate_Save   = RoleStep
+	RoleOf_OnsiteFormAuthorScopedUpdate_Exec   = RoleStep
+)
+
+// OnsiteFormVersionScoped reaches OnsiteFormVersion entities of one Workspace.
+type OnsiteFormVersionScoped struct{ s *Scoped }
+
+// OnsiteFormVersion returns the OnsiteFormVersion entities of the Workspace.
+func (s *Scoped) OnsiteFormVersion() *OnsiteFormVersionScoped { return &OnsiteFormVersionScoped{s: s} }
+
+const (
+	TypeOf_OnsiteFormVersionScoped             = TypeWrapper
+	EntityOf_OnsiteFormVersionScoped           = "OnsiteFormVersion"
+	RoleOf_Scoped_OnsiteFormVersion            = RoleNone
+	RoleOf_OnsiteFormVersionScoped_Query       = RoleRead
+	RoleOf_OnsiteFormVersionScoped_Get         = RoleRead
+	RoleOf_OnsiteFormVersionScoped_DeleteOneID = RoleStart
+	RoleOf_OnsiteFormVersionScoped_UpdateOneID = RoleStart
+	RoleOf_OnsiteFormVersionScoped_Delete      = RoleStart
+	RoleOf_OnsiteFormVersionScoped_Create      = RoleStart
+	RoleOf_OnsiteFormVersionScoped_CreateBulk  = RoleStart
+	RoleOf_OnsiteFormVersionScoped_Update      = RoleStart
+)
+
+// inOnsiteFormVersion confines predicates of OnsiteFormVersion rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOnsiteFormVersion(ps ...predicate.OnsiteFormVersion) []predicate.OnsiteFormVersion {
+	return append([]predicate.OnsiteFormVersion{onsiteformversion.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OnsiteFormVersion query already confined to the Workspace.
+func (t *OnsiteFormVersionScoped) Query() *OnsiteFormVersionQuery {
+	return t.s.c.OnsiteFormVersion.Query().Where(t.s.inOnsiteFormVersion()...)
+}
+
+// Get returns the OnsiteFormVersion with the id; a row of another Workspace is not found.
+func (t *OnsiteFormVersionScoped) Get(ctx context.Context, id int64) (*OnsiteFormVersion, error) {
+	return t.Query().Where(onsiteformversion.ID(id)).Only(ctx)
+}
+
+// writeOnsiteFormVersion runs a write of OnsiteFormVersion rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself. A row the write creates, or
+// one of whose Authored fields it changes, records the scope's Author in the OnsiteFormAuthor rows
+// of its OnsiteForm, in the same transaction (ADR 0132).
+func (s *Scoped) writeOnsiteFormVersion(ctx context.Context, verb string, where []predicate.OnsiteFormVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormVersion], error)) error {
+	return refusedReference(s.unrefusedWriteOnsiteFormVersion(ctx, verb, where, unchanged, run), "OnsiteFormVersion")
+}
+
+// refusedParentsOnsiteFormVersion is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// OnsiteFormVersion rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsOnsiteFormVersion(ctx context.Context, err error, ms ...*OnsiteFormVersionMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteOnsiteFormVersion is writeOnsiteFormVersion before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteOnsiteFormVersion(ctx context.Context, verb string, where []predicate.OnsiteFormVersion, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormVersion], error)) error {
+	if s.auditing() {
+		author, err := s.Author()
+		if err != nil {
+			return err
+		}
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*OnsiteFormVersion
+			if where != nil {
+				var err error
+				if before, err = ts.c.OnsiteFormVersion.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*OnsiteFormVersion, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*OnsiteFormVersion, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.OnsiteFormVersion.Query().Where(onsiteformversion.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if author.Kind != "" && authoredOnsiteFormVersion(beforeByID[id], afterByID[id]) {
+					object, err := ts.authorObjectOnsiteFormVersion(ctx, afterByID[id])
+					if err != nil {
+						return err
+					}
+					if err := ts.recordAuthorOnsiteForm(ctx, author, object); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// OnsiteFormVersionScopedDeleteOne deletes one OnsiteFormVersion: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OnsiteFormVersionScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormVersion
+}
+
+// DeleteOneID deletes the OnsiteFormVersion with the id; a row of another Workspace is not found.
+func (t *OnsiteFormVersionScoped) DeleteOneID(id int64) *OnsiteFormVersionScopedDeleteOne {
+	return &OnsiteFormVersionScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormVersionScopedDeleteOne) Where(ps ...predicate.OnsiteFormVersion) *OnsiteFormVersionScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormVersionScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OnsiteFormVersionScopedDeleteOne     = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedDeleteOne_Where = RoleStep
+	RoleOf_OnsiteFormVersionScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OnsiteFormVersionScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOnsiteFormVersion(x.where...)
+	return x.s.writeOnsiteFormVersion(ctx, "delete", append([]predicate.OnsiteFormVersion{onsiteformversion.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		return wrote[OnsiteFormVersion]{gone: true}, s.c.OnsiteFormVersion.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OnsiteFormVersionScopedDelete deletes the OnsiteFormVersion rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OnsiteFormVersionScopedDelete struct {
+	s     *Scoped
+	where []predicate.OnsiteFormVersion
+}
+
+// Delete deletes the OnsiteFormVersion entities of the Workspace that match the predicates.
+func (t *OnsiteFormVersionScoped) Delete() *OnsiteFormVersionScopedDelete {
+	return &OnsiteFormVersionScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormVersionScopedDelete) Where(ps ...predicate.OnsiteFormVersion) *OnsiteFormVersionScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormVersionScopedDelete       = TypeScopedDelete
+	EntityOf_OnsiteFormVersionScopedDelete     = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedDelete_Where = RoleStep
+	RoleOf_OnsiteFormVersionScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OnsiteFormVersionScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOnsiteFormVersion(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormVersion(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		var err error
+		n, err = s.c.OnsiteFormVersion.Delete().Where(where...).Exec(ctx)
+		return wrote[OnsiteFormVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OnsiteFormVersionScopedCreate creates a OnsiteFormVersion of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OnsiteFormVersionScopedCreate struct {
+	s   *Scoped
+	set []func(*OnsiteFormVersionCreate)
+}
+
+// Create starts a OnsiteFormVersion in the Workspace.
+func (t *OnsiteFormVersionScoped) Create() *OnsiteFormVersionScopedCreate {
+	return &OnsiteFormVersionScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *OnsiteFormVersionScopedCreate) raw(s *Scoped) *OnsiteFormVersionCreate {
+	b := s.c.OnsiteFormVersion.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *OnsiteFormVersionScopedCreate) build(s *Scoped) *OnsiteFormVersionCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OnsiteFormVersionScopedCreate) SetCreatedAt(v time.Time) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormVersionScopedCreate) SetUpdatedAt(v time.Time) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOnsiteFormID sets the "onsite_form_id" field.
+func (x *OnsiteFormVersionScopedCreate) SetOnsiteFormID(v int64) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetOnsiteFormID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetOnsiteFormID = RoleStep
+
+// SetVersion sets the "version" field.
+func (x *OnsiteFormVersionScopedCreate) SetVersion(v int) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetVersion = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *OnsiteFormVersionScopedCreate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetPublicationState = RoleStep
+
+// SetContent sets the "content" field.
+func (x *OnsiteFormVersionScopedCreate) SetContent(v onsiteformdef.Content) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetContent = RoleStep
+
+// SetDisplayRules sets the "display_rules" field.
+func (x *OnsiteFormVersionScopedCreate) SetDisplayRules(v onsiteformdef.Rules) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetDisplayRules(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetDisplayRules = RoleStep
+
+// SetPublishedAt sets the "published_at" field.
+func (x *OnsiteFormVersionScopedCreate) SetPublishedAt(v time.Time) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetPublishedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetPublishedAt = RoleStep
+
+// SetNillablePublishedAt sets the "published_at" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillablePublishedAt(v *time.Time) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetPublishedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillablePublishedAt = RoleStep
+
+// SetCompletionDeadline sets the "completion_deadline" field.
+func (x *OnsiteFormVersionScopedCreate) SetCompletionDeadline(v time.Time) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetCompletionDeadline(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetCompletionDeadline = RoleStep
+
+// SetNillableCompletionDeadline sets the "completion_deadline" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillableCompletionDeadline(v *time.Time) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetCompletionDeadline(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillableCompletionDeadline = RoleStep
+
+// SetAudience sets the "audience" field.
+func (x *OnsiteFormVersionScopedCreate) SetAudience(v onsiteformdef.Audience) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetAudience(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetAudience = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *OnsiteFormVersionScopedCreate) SetSegmentID(v int64) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetSegmentID = RoleStep
+
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedCreate) SetNillableSegmentID(v *int64) *OnsiteFormVersionScopedCreate {
+	if v != nil {
+		x.SetSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetNillableSegmentID = RoleStep
+
+// SetAudienceCondition sets the "audience_condition" field.
+func (x *OnsiteFormVersionScopedCreate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetAudienceCondition(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetAudienceCondition = RoleStep
+
+// SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormVersionScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetOnsiteForm(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetOnsiteForm = RoleStep
+
+const (
+	TypeOf_OnsiteFormVersionScopedCreate      = TypeScopedCreate
+	EntityOf_OnsiteFormVersionScopedCreate    = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedCreate_Save = RoleStep
+	RoleOf_OnsiteFormVersionScopedCreate_Exec = RoleStep
+)
+
+// Save creates the OnsiteFormVersion.
+func (x *OnsiteFormVersionScopedCreate) Save(ctx context.Context) (*OnsiteFormVersion, error) {
+	var created *OnsiteFormVersion
+	err := x.s.writeOnsiteFormVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormVersion(ctx, err, b.Mutation())
+			return wrote[OnsiteFormVersion]{}, err
+		}
+		return wrote[OnsiteFormVersion]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormVersionScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OnsiteFormVersionScopedCreateBulk creates several OnsiteFormVersion entities of one Workspace at once.
+type OnsiteFormVersionScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OnsiteFormVersionScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OnsiteFormVersionScoped) CreateBulk(xs ...*OnsiteFormVersionScopedCreate) *OnsiteFormVersionScopedCreateBulk {
+	return &OnsiteFormVersionScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OnsiteFormVersionScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OnsiteFormVersion: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *OnsiteFormVersionScopedCreateBulk) build(s *Scoped) *OnsiteFormVersionCreateBulk {
+	builders := make([]*OnsiteFormVersionCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.OnsiteFormVersion.CreateBulk(builders...)
+}
+
+// Save creates the OnsiteFormVersion entities.
+func (b *OnsiteFormVersionScopedCreateBulk) Save(ctx context.Context) ([]*OnsiteFormVersion, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OnsiteFormVersion
+	err := b.s.writeOnsiteFormVersion(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormVersion(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[OnsiteFormVersion]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[OnsiteFormVersion]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OnsiteFormVersionScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormVersionScopedCreateBulk      = TypeScopedCreate
+	EntityOf_OnsiteFormVersionScopedCreateBulk    = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedCreateBulk_Save = RoleStep
+	RoleOf_OnsiteFormVersionScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// OnsiteFormVersionScopedUpdateOne updates one OnsiteFormVersion. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OnsiteFormVersionScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormVersion
+	set   []func(*OnsiteFormVersionUpdateOne)
+}
+
+// UpdateOneID updates the OnsiteFormVersion with the id; a row of another Workspace is not found.
+func (t *OnsiteFormVersionScoped) UpdateOneID(id int64) *OnsiteFormVersionScopedUpdateOne {
+	return &OnsiteFormVersionScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormVersionScopedUpdateOne) Where(ps ...predicate.OnsiteFormVersion) *OnsiteFormVersionScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetUpdatedAt(v time.Time) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetOnsiteFormID sets the "onsite_form_id" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetOnsiteFormID(v int64) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetOnsiteFormID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetOnsiteFormID = RoleStep
+
+// SetNillableOnsiteFormID sets the "onsite_form_id" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableOnsiteFormID(v *int64) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetOnsiteFormID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableOnsiteFormID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetPublicationState = RoleStep
+
+const SetsState_OnsiteFormVersionScopedUpdateOne_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillablePublicationState = RoleStep
+
+const SetsState_OnsiteFormVersionScopedUpdateOne_SetNillablePublicationState = "PublicationState"
+
+// SetContent sets the "content" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetContent(v onsiteformdef.Content) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetContent = RoleStep
+
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableContent(v *onsiteformdef.Content) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetContent(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableContent = RoleStep
+
+// SetDisplayRules sets the "display_rules" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetDisplayRules(v onsiteformdef.Rules) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetDisplayRules(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetDisplayRules = RoleStep
+
+// SetNillableDisplayRules sets the "display_rules" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableDisplayRules(v *onsiteformdef.Rules) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetDisplayRules(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableDisplayRules = RoleStep
+
+// SetPublishedAt sets the "published_at" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetPublishedAt(v time.Time) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetPublishedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetPublishedAt = RoleStep
+
+// SetNillablePublishedAt sets the "published_at" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillablePublishedAt(v *time.Time) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetPublishedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillablePublishedAt = RoleStep
+
+// ClearPublishedAt clears the value of the "published_at" field.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearPublishedAt() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearPublishedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearPublishedAt = RoleStep
+
+// SetCompletionDeadline sets the "completion_deadline" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetCompletionDeadline(v time.Time) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetCompletionDeadline(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetCompletionDeadline = RoleStep
+
+// SetNillableCompletionDeadline sets the "completion_deadline" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableCompletionDeadline(v *time.Time) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetCompletionDeadline(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableCompletionDeadline = RoleStep
+
+// ClearCompletionDeadline clears the value of the "completion_deadline" field.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearCompletionDeadline() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearCompletionDeadline() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearCompletionDeadline = RoleStep
+
+// SetAudience sets the "audience" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetAudience(v onsiteformdef.Audience) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetAudience(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetAudience = RoleStep
+
+// SetNillableAudience sets the "audience" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableAudience(v *onsiteformdef.Audience) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetAudience(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableAudience = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetSegmentID(v int64) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetSegmentID = RoleStep
+
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdateOne) SetNillableSegmentID(v *int64) *OnsiteFormVersionScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableSegmentID = RoleStep
+
+// AddSegmentID adds value to the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdateOne) AddSegmentID(v int64) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.AddSegmentID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_AddSegmentID = RoleStep
+
+// ClearSegmentID clears the value of the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearSegmentID() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearSegmentID() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearSegmentID = RoleStep
+
+// SetAudienceCondition sets the "audience_condition" field.
+func (x *OnsiteFormVersionScopedUpdateOne) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetAudienceCondition(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetAudienceCondition = RoleStep
+
+// ClearAudienceCondition clears the value of the "audience_condition" field.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearAudienceCondition() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearAudienceCondition() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearAudienceCondition = RoleStep
+
+// SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormVersionScopedUpdateOne) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetOnsiteForm(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetOnsiteForm = RoleStep
+
+// ClearOnsiteForm clears the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearOnsiteForm() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearOnsiteForm() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearOnsiteForm = RoleStep
+
+// Save updates the OnsiteFormVersion.
+func (x *OnsiteFormVersionScopedUpdateOne) Save(ctx context.Context) (*OnsiteFormVersion, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormVersionScopedUpdateOne) build(s *Scoped) *OnsiteFormVersionUpdateOne {
+	b := s.c.OnsiteFormVersion.UpdateOneID(x.id).Where(s.inOnsiteFormVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OnsiteFormVersionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OnsiteFormVersion, error) {
+	where := x.s.inOnsiteFormVersion(x.where...)
+	var updated *OnsiteFormVersion
+	err := x.s.writeOnsiteFormVersion(ctx, verb, append([]predicate.OnsiteFormVersion{onsiteformversion.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormVersion(ctx, err, b.Mutation())
+		return wrote[OnsiteFormVersion]{rows: []*OnsiteFormVersion{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormVersionScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormVersionScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OnsiteFormVersionScopedUpdateOne     = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedUpdateOne_Where = RoleStep
+	RoleOf_OnsiteFormVersionScopedUpdateOne_Save  = RoleStep
+	RoleOf_OnsiteFormVersionScopedUpdateOne_Exec  = RoleStep
+)
+
+// OnsiteFormVersionScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OnsiteFormVersionScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OnsiteFormVersion
+	set   []func(*OnsiteFormVersionUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OnsiteFormVersion entities of the Workspace that match the predicates.
+func (t *OnsiteFormVersionScoped) Update() *OnsiteFormVersionScopedUpdate {
+	return &OnsiteFormVersionScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormVersionScopedUpdate) Where(ps ...predicate.OnsiteFormVersion) *OnsiteFormVersionScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OnsiteFormVersionScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OnsiteFormVersionScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(onsiteformversion.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OnsiteFormVersionUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormVersionScopedUpdate) SetUpdatedAt(v time.Time) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetOnsiteFormID sets the "onsite_form_id" field.
+func (x *OnsiteFormVersionScopedUpdate) SetOnsiteFormID(v int64) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetOnsiteFormID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetOnsiteFormID = RoleStep
+
+// SetNillableOnsiteFormID sets the "onsite_form_id" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableOnsiteFormID(v *int64) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetOnsiteFormID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableOnsiteFormID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *OnsiteFormVersionScopedUpdate) SetPublicationState(v onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetPublicationState = RoleStep
+
+const SetsState_OnsiteFormVersionScopedUpdate_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillablePublicationState(v *onsiteformversion.PublicationState) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillablePublicationState = RoleStep
+
+const SetsState_OnsiteFormVersionScopedUpdate_SetNillablePublicationState = "PublicationState"
+
+// SetContent sets the "content" field.
+func (x *OnsiteFormVersionScopedUpdate) SetContent(v onsiteformdef.Content) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetContent(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetContent = RoleStep
+
+// SetNillableContent sets the "content" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableContent(v *onsiteformdef.Content) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetContent(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableContent = RoleStep
+
+// SetDisplayRules sets the "display_rules" field.
+func (x *OnsiteFormVersionScopedUpdate) SetDisplayRules(v onsiteformdef.Rules) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetDisplayRules(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetDisplayRules = RoleStep
+
+// SetNillableDisplayRules sets the "display_rules" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableDisplayRules(v *onsiteformdef.Rules) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetDisplayRules(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableDisplayRules = RoleStep
+
+// SetPublishedAt sets the "published_at" field.
+func (x *OnsiteFormVersionScopedUpdate) SetPublishedAt(v time.Time) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetPublishedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetPublishedAt = RoleStep
+
+// SetNillablePublishedAt sets the "published_at" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillablePublishedAt(v *time.Time) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetPublishedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillablePublishedAt = RoleStep
+
+// ClearPublishedAt clears the value of the "published_at" field.
+func (x *OnsiteFormVersionScopedUpdate) ClearPublishedAt() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearPublishedAt() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearPublishedAt = RoleStep
+
+// SetCompletionDeadline sets the "completion_deadline" field.
+func (x *OnsiteFormVersionScopedUpdate) SetCompletionDeadline(v time.Time) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetCompletionDeadline(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetCompletionDeadline = RoleStep
+
+// SetNillableCompletionDeadline sets the "completion_deadline" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableCompletionDeadline(v *time.Time) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetCompletionDeadline(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableCompletionDeadline = RoleStep
+
+// ClearCompletionDeadline clears the value of the "completion_deadline" field.
+func (x *OnsiteFormVersionScopedUpdate) ClearCompletionDeadline() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearCompletionDeadline() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearCompletionDeadline = RoleStep
+
+// SetAudience sets the "audience" field.
+func (x *OnsiteFormVersionScopedUpdate) SetAudience(v onsiteformdef.Audience) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetAudience(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetAudience = RoleStep
+
+// SetNillableAudience sets the "audience" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableAudience(v *onsiteformdef.Audience) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetAudience(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableAudience = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdate) SetSegmentID(v int64) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetSegmentID = RoleStep
+
+// SetNillableSegmentID sets the "segment_id" field if the given value is not nil.
+func (x *OnsiteFormVersionScopedUpdate) SetNillableSegmentID(v *int64) *OnsiteFormVersionScopedUpdate {
+	if v != nil {
+		x.SetSegmentID(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableSegmentID = RoleStep
+
+// AddSegmentID adds value to the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdate) AddSegmentID(v int64) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.AddSegmentID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_AddSegmentID = RoleStep
+
+// ClearSegmentID clears the value of the "segment_id" field.
+func (x *OnsiteFormVersionScopedUpdate) ClearSegmentID() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearSegmentID() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearSegmentID = RoleStep
+
+// SetAudienceCondition sets the "audience_condition" field.
+func (x *OnsiteFormVersionScopedUpdate) SetAudienceCondition(v *conditiontree.Segment) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetAudienceCondition(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetAudienceCondition = RoleStep
+
+// ClearAudienceCondition clears the value of the "audience_condition" field.
+func (x *OnsiteFormVersionScopedUpdate) ClearAudienceCondition() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearAudienceCondition() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearAudienceCondition = RoleStep
+
+// SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormVersionScopedUpdate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetOnsiteForm(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetOnsiteForm = RoleStep
+
+// ClearOnsiteForm clears the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormVersionScopedUpdate) ClearOnsiteForm() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearOnsiteForm() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearOnsiteForm = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormVersionScopedUpdate) build(s *Scoped) *OnsiteFormVersionUpdate {
+	b := s.c.OnsiteFormVersion.Update().Where(s.inOnsiteFormVersion(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *OnsiteFormVersionScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOnsiteFormVersion(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormVersion(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormVersion], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormVersion(ctx, err, b.Mutation())
+		return wrote[OnsiteFormVersion]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OnsiteFormVersionScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormVersionScopedUpdate        = TypeScopedUpdate
+	EntityOf_OnsiteFormVersionScopedUpdate      = "OnsiteFormVersion"
+	RoleOf_OnsiteFormVersionScopedUpdate_Where  = RoleStep
+	RoleOf_OnsiteFormVersionScopedUpdate_Modify = RoleStep
+	RoleOf_OnsiteFormVersionScopedUpdate_Save   = RoleStep
+	RoleOf_OnsiteFormVersionScopedUpdate_Exec   = RoleStep
 )
 
 // OrderScoped reaches Order entities of one Workspace.

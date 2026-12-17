@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 )
@@ -354,6 +356,273 @@ func (p *AutomationVersionedStore) Newest(ctx context.Context, id int64) (int, e
 func (p *AutomationVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.AutomationVersion().DeleteOneID(versionID).
 		Where(automationversion.AutomationID(id), automationversion.PublicationStateEQ(automationversion.PublicationStateDraft)).
+		Exec(ctx)
+}
+
+var _ VersionedStore[OnsiteForm, OnsiteFormVersion] = (*OnsiteFormVersionedStore)(nil)
+
+// VersionState returns the OnsiteForm's state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
+func (_m *OnsiteForm) VersionState() VersionState[OnsiteForm, OnsiteFormVersion] {
+	st := VersionState[OnsiteForm, OnsiteFormVersion]{
+		Row:         _m,
+		ID:          _m.ID,
+		Name:        _m.Name,
+		Revision:    _m.Revision,
+		ActivatedAt: _m.ActivatedAt,
+		Live:        _m.LiveVersion(),
+		Draft:       _m.DraftVersion(),
+	}
+	st.Active = _m.ActivityState == onsiteform.ActivityStateActive
+	st.Archived = _m.ArchivedAt != nil
+	if st.Live != nil {
+		st.LiveID = st.Live.ID
+	}
+	if st.Draft != nil {
+		st.DraftID = st.Draft.ID
+	}
+	return st
+}
+
+// LiveVersion returns the OnsiteForm's live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *OnsiteForm) LiveVersion() *OnsiteFormVersion {
+	return _m.versionIn(onsiteformversion.PublicationStateLive)
+}
+
+// DraftVersion returns the OnsiteForm's draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *OnsiteForm) DraftVersion() *OnsiteFormVersion {
+	return _m.versionIn(onsiteformversion.PublicationStateDraft)
+}
+
+func (_m *OnsiteForm) versionIn(state onsiteformversion.PublicationState) *OnsiteFormVersion {
+	for _, v := range _m.Edges.Versions {
+		if v.PublicationState == state {
+			return v
+		}
+	}
+	return nil
+}
+
+const (
+	RoleOf_OnsiteForm_VersionState = RoleNone
+	RoleOf_OnsiteForm_LiveVersion  = RoleNone
+	RoleOf_OnsiteForm_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the OnsiteForm's live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *OnsiteFormQuery) WithLiveVersion(opts ...func(*OnsiteFormVersionQuery)) *OnsiteFormQuery {
+	return q.withPublication(opts, onsiteformversion.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the OnsiteForm's live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *OnsiteFormQuery) WithLiveAndDraftVersions(opts ...func(*OnsiteFormVersionQuery)) *OnsiteFormQuery {
+	return q.withPublication(opts, onsiteformversion.PublicationStateLive, onsiteformversion.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *OnsiteFormQuery) withPublication(opts []func(*OnsiteFormVersionQuery), states ...onsiteformversion.PublicationState) *OnsiteFormQuery {
+	return q.WithVersions(func(vq *OnsiteFormVersionQuery) {
+		for _, opt := range opts {
+			opt(vq)
+		}
+		vq.Where(onsiteformversion.PublicationStateIn(states...))
+		vq.Modify(func(s *sql.Selector) {
+			if column := s.C(onsiteformversion.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+				s.AppendSelect(column)
+			}
+		})
+	})
+}
+
+const (
+	RoleOf_OnsiteFormQuery_WithLiveVersion          = RoleStep
+	RoleOf_OnsiteFormQuery_WithLiveAndDraftVersions = RoleStep
+)
+
+// OnsiteFormVersionedStore is the operations on the activity state of the Workspace's OnsiteForm rows,
+// a Versioned definition, and on the publication state of their versions.
+// internal/domain/orchestration/versioneddefinition is its one caller.
+type OnsiteFormVersionedStore struct {
+	t    *OnsiteFormScoped
+	with []func(*OnsiteFormVersionQuery)
+}
+
+// VersionedStore returns the store of the OnsiteForm's lifecycle; with is applied to every version a
+// read loads (its child rows).
+func (t *OnsiteFormScoped) VersionedStore(with ...func(*OnsiteFormVersionQuery)) *OnsiteFormVersionedStore {
+	return &OnsiteFormVersionedStore{t: t, with: with}
+}
+
+// VersionedStore starts the write of a Versioned definition's position, and each move on it starts one.
+const (
+	TypeOf_OnsiteFormVersionedStore                = TypeVersionedStore
+	EntityOf_OnsiteFormVersionedStore              = "OnsiteForm"
+	RoleOf_OnsiteFormScoped_VersionedStore         = RoleStart
+	RoleOf_OnsiteFormVersionedStore_Load           = RoleRead
+	RoleOf_OnsiteFormVersionedStore_Read           = RoleRead
+	RoleOf_OnsiteFormVersionedStore_Position       = RoleRead
+	RoleOf_OnsiteFormVersionedStore_Lock           = RoleRead
+	RoleOf_OnsiteFormVersionedStore_Newest         = RoleRead
+	RoleOf_OnsiteFormVersionedStore_CompareAndSwap = RoleStart
+	RoleOf_OnsiteFormVersionedStore_DeleteDraft    = RoleStart
+)
+
+func (p *OnsiteFormVersionedStore) query(id int64) *OnsiteFormQuery {
+	return p.t.all().Where(onsiteform.ID(id)).WithLiveAndDraftVersions(p.with...)
+}
+
+// Load returns the OnsiteForm with the id, archived or not, with its live version and draft.
+func (p *OnsiteFormVersionedStore) Load(ctx context.Context, id int64) (*OnsiteForm, error) {
+	return p.query(id).Only(ctx)
+}
+
+// Read loads the position without taking a row lock; CompareAndSwap decides a race.
+func (p *OnsiteFormVersionedStore) Read(ctx context.Context, id int64) (VersionState[OnsiteForm, OnsiteFormVersion], error) {
+	row, err := p.Load(ctx, id)
+	if err != nil {
+		return VersionState[OnsiteForm, OnsiteFormVersion]{}, err
+	}
+	return row.VersionState(), nil
+}
+
+// Position loads the position like Read, without the versions' bodies: for a move that writes the
+// position and reads no definition.
+func (p *OnsiteFormVersionedStore) Position(ctx context.Context, id int64) (VersionState[OnsiteForm, OnsiteFormVersion], error) {
+	row, err := p.t.all().Where(onsiteform.ID(id)).
+		WithLiveAndDraftVersions(func(q *OnsiteFormVersionQuery) { q.Select(onsiteformversion.FieldID) }).
+		Only(ctx)
+	if err != nil {
+		return VersionState[OnsiteForm, OnsiteFormVersion]{}, err
+	}
+	st := row.VersionState()
+	st.Live, st.Draft = nil, nil
+	return st, nil
+}
+
+// Lock takes the OnsiteForm's row for update, as the write of its position does, and holds it to the
+// end of the transaction: a Position read after it is the one no other writer changes before this
+// transaction ends, whether or not this transaction then writes it, and a writer of the row, or an
+// Enrollment-like reader that share-locks it, waits for this one. The OnsiteForm is NotFound when it
+// is gone.
+func (p *OnsiteFormVersionedStore) Lock(ctx context.Context, id int64) error {
+	_, err := p.t.all().Where(onsiteform.ID(id)).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+		OnlyID(ctx)
+	return err
+}
+
+// CompareAndSwap writes the activity state and the deletion markers in one conditional update of
+// the owner, then moves the versions' publication state in the same transaction: the old live
+// version to superseded before the draft to live, since the one-live index is checked per
+// statement. Matching Revision fences every move, an edit of an existing draft included: every
+// change of a version's publication state is a move, and the Revision hook every client carries
+// moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
+// sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
+func (p *OnsiteFormVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[OnsiteForm, OnsiteFormVersion], after VersionPosition, at time.Time, _ *OnsiteForm) (bool, error) {
+	if after.Discarded {
+		return false, ErrNotDiscardable
+	}
+	u := p.t.UpdateOneID(before.ID).Where(onsiteform.RevisionEQ(before.Revision))
+	if after.Rename != "" {
+		u.SetName(after.Rename)
+	}
+	if before.Active {
+		u.Where(onsiteform.ActivityStateEQ(onsiteform.ActivityStateActive))
+	} else {
+		u.Where(onsiteform.ActivityStateEQ(onsiteform.ActivityStateInactive))
+	}
+	verb := "update"
+	switch {
+	case after.Active && (!before.Active || after.LiveID != before.LiveID):
+		verb = "publish"
+	case before.Active && !after.Active:
+		verb = "deactivate"
+	case before.DraftID != 0 && after.DraftID == 0:
+		verb = "revert"
+	}
+	if before.Archived {
+		u.Where(onsiteform.ArchivedAtNotNil())
+	} else {
+		u.Where(onsiteform.ArchivedAtIsNil())
+	}
+	if after.Archived && !before.Archived {
+		u.SetArchivedAt(at)
+		verb = "archive"
+	} else if !after.Archived {
+		u.ClearArchivedAt()
+		if before.Archived {
+			verb = "unarchive"
+		}
+	}
+	if after.Active {
+		u.SetActivityState(onsiteform.ActivityStateActive)
+		if !before.Active {
+			u.SetActivatedAt(at)
+		}
+	} else {
+		u.SetActivityState(onsiteform.ActivityStateInactive)
+	}
+	_, err := u.move(ctx, verb)
+	if IsNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if after.LiveID != before.LiveID {
+		if before.LiveID != 0 {
+			if err := p.publication(ctx, before.ID, before.LiveID, onsiteformversion.PublicationStateLive, onsiteformversion.PublicationStateSuperseded); err != nil {
+				return false, err
+			}
+		}
+		if err := p.publication(ctx, before.ID, after.LiveID, onsiteformversion.PublicationStateDraft, onsiteformversion.PublicationStateLive); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// publication moves the OnsiteForm's version from one publication state to the next. The owner's
+// move fenced it, so a version that is not in the state it is moved from is a broken invariant,
+// not a race.
+func (p *OnsiteFormVersionedStore) publication(ctx context.Context, id, versionID int64, from, to onsiteformversion.PublicationState) error {
+	n, err := p.t.s.OnsiteFormVersion().Update().
+		Where(onsiteformversion.ID(versionID), onsiteformversion.OnsiteFormID(id), onsiteformversion.PublicationStateEQ(from)).
+		SetPublicationState(to).
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return fmt.Errorf("ent: OnsiteForm %d: version %d is not %s", id, versionID, from)
+	}
+	return nil
+}
+
+// Newest returns the number of the OnsiteForm's newest version, 0 when it has none.
+func (p *OnsiteFormVersionedStore) Newest(ctx context.Context, id int64) (int, error) {
+	newest, err := p.t.s.OnsiteFormVersion().Query().
+		Where(onsiteformversion.OnsiteFormID(id)).
+		Order(Desc(onsiteformversion.FieldVersion)).
+		Limit(1).
+		Select(onsiteformversion.FieldVersion).
+		Ints(ctx)
+	if err != nil || len(newest) == 0 {
+		return 0, err
+	}
+	return newest[0], nil
+}
+
+// DeleteDraft removes the OnsiteForm's draft with the versionID; any other version stays.
+func (p *OnsiteFormVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
+	return p.t.s.OnsiteFormVersion().DeleteOneID(versionID).
+		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublicationStateEQ(onsiteformversion.PublicationStateDraft)).
 		Exec(ctx)
 }
 

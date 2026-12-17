@@ -4,12 +4,13 @@ The diagram, goverter and the generated-versus-hand-written rules. The list of g
 never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-generated`).
 
 ```
-typespec/{site,external,collect,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
+typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
   openapi/site      ──ogen──▶ gen/site       (Go server)   ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
   openapi/external  ──ogen──▶ gen/external    (Go server)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
   openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}
   openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──openapi-ts──▶ packages/analytics/src/generated/collect (types only)
+  openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──openapi-ts──▶ packages/analytics/src/generated/forms (types and generated operation paths)
   openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──openapi-ts──▶ src/generated/staff (TS client + react-query + zod)
   openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──openapi-ts──▶ src/generated/staffee (TS client + react-query + zod)
   openapi/service   ──ogen──▶ gen/service     (Go server, internal listener only, with the `staff` license)

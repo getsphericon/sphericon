@@ -8,6 +8,9 @@ namespace Sphericon;
  * which may not take a System event's namespace; a webhook's event types may also name the Audit
  * log's `audit.entry`. */
 enum SystemEventAction {
+  /** A visitor submitted a displayed version of an On-site form. */
+  onsiteFormSubmitted: "onsite_form.submitted",
+
   /** A Contact was created */
   contactCreated: "contact.created",
 

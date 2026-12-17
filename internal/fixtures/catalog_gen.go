@@ -13451,6 +13451,30 @@ const (
 	OllivandersOlgaMembershipID = 7950
 	// OllivandersReeseMembershipID is from fixtures/memberships.
 	OllivandersReeseMembershipID = 7954
+	// OnsiteFormAcmeGraceID is from fixtures/onsite_forms.
+	OnsiteFormAcmeGraceID = 985010
+	// OnsiteFormAcmeGraceName is from fixtures/onsite_forms.
+	OnsiteFormAcmeGraceName = "Form under test"
+	// OnsiteFormSqConfirmerAnonymousID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerAnonymousID = 974034
+	// OnsiteFormSqConfirmerAnonymousName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerAnonymousName = "For anonymous Visitors"
+	// OnsiteFormSqConfirmerExcludedID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerExcludedID = 974032
+	// OnsiteFormSqConfirmerExcludedName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerExcludedName = "For visitors outside the Segment"
+	// OnsiteFormSqConfirmerKnownID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerKnownID = 974033
+	// OnsiteFormSqConfirmerKnownName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerKnownName = "For known Visitors"
+	// OnsiteFormSqConfirmerMemberID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerMemberID = 974031
+	// OnsiteFormSqConfirmerMemberName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerMemberName = "For Segment members"
+	// OnsiteFormSqConfirmerSignupID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerSignupID = 974030
+	// OnsiteFormSqConfirmerSignupName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerSignupName = "Signup without tracking consent"
 	// OperatorNewsCurrentID is from fixtures/legal_document_versions.
 	OperatorNewsCurrentID = 3
 	// OperatorNewsCurrentLabel is from fixtures/legal_document_versions.

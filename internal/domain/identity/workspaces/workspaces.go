@@ -139,6 +139,11 @@ func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped
 	return edit(s, revision).SetEngagementTrackingDefault(d).Save(ctx)
 }
 
+// SetTrackerConsent sets whether the browser tracker requires an explicit grant (ADR 0296).
+func (m *Module) SetTrackerConsent(ctx context.Context, s *ent.Scoped, revision *int64, required bool) (*ent.Workspace, error) {
+	return edit(s, revision).SetRequireTrackerConsent(required).Save(ctx)
+}
+
 // SetLinkIdentityInput is the Workspace's Link identity token settings (ADR 0160): the switch and
 // the hostnames of its own sites, which replace the ones stored.
 type SetLinkIdentityInput struct {

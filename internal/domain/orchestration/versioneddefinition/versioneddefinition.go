@@ -81,7 +81,7 @@ type Errors struct {
 type Archiving[O, V, E, B any] interface {
 	Definition[O, V, E, B]
 	// Archivable refuses to archive the object while live work still needs it, read under the
-	// Workspace lock (ADR 0108).
+	// Workspace lock (ADR 0108). It may also end in-flight work in that transaction.
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
 }
 
@@ -90,7 +90,13 @@ type Activating[O, V, E, B any] interface {
 	Definition[O, V, E, B]
 	// Published runs after the move in the Publish transaction. wasActive is the object's state
 	// before the move.
-	Published(ctx context.Context, l *ent.WorkspaceLocked, version *V, wasActive bool) error
+	Published(ctx context.Context, l *ent.WorkspaceLocked, version, previousLive *V, wasActive bool) error
+}
+
+// Deactivating is a Definition that ends or limits in-flight work when it goes inactive.
+type Deactivating interface {
+	// Deactivated runs under the Workspace lock after an active object becomes inactive.
+	Deactivated(ctx context.Context, l *ent.WorkspaceLocked, liveID int64) error
 }
 
 // Lifecycle runs the moves of one kind of Versioned definition.
@@ -374,7 +380,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 		return err
 	}
 	if a, ok := l.def.(Activating[O, V, E, B]); ok {
-		return a.Published(ctx, wl, version, st.Active)
+		return a.Published(ctx, wl, version, st.Live, st.Active)
 	}
 	return nil
 }
@@ -414,7 +420,34 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 // stay. It is authoring: it can only stop sending, never start it. A discarded object is as good
 // as absent here (NotFound); an archived one takes no owner write (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	return l.DeactivateThen(ctx, s, id, nil)
+	deactivation, ok := l.def.(Deactivating)
+	if !ok {
+		return l.DeactivateThen(ctx, s, id, nil)
+	}
+
+	var deactivated *O
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := wl.Scope()
+		store := l.def.Store(ts)
+		st, err := l.position(ctx, store, id)
+		if err != nil {
+			return err
+		}
+		if err := l.move(ctx, store, st, Change{Trigger: Deactivate}, "", nil); err != nil {
+			return err
+		}
+		if st.Active {
+			if err := deactivation.Deactivated(ctx, wl, st.LiveID); err != nil {
+				return err
+			}
+		}
+		deactivated, err = l.get(ctx, ts, id)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return deactivated, nil
 }
 
 // Then is what a move of a kind whose work in flight ends with it does in the transaction of the

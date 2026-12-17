@@ -98,7 +98,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
    the bound the OAuth consent and the minting of a Personal token apply too); the Workspace's API
    token meets neither;
-3. collect: `CollectSecurityHandler` in `internal/api/auth/auth.go`, from the collect key; and the
+3. collect and public On-site forms: `CollectSecurityHandler` in `internal/api/auth/auth.go`, from the collect key; and the
    Event sources' intake (ADR 0236): `EventSourceSecurity` in `internal/api/auth/eventsource.go`, from the
    Key an Event source's platform sends as a bearer (`eventsources.Module.Resolve` names the Event
    source, and with it the Workspace, before any scope exists);
@@ -223,7 +223,9 @@ of roles, so a new entity is covered with nothing to declare. The entity is reac
 `Scoped`, `Tx`, `QueryContext` and `Underlying`; it holds the client privately and returns none, so the
 raw client is out of its reach. A function that also needs an entity of no Workspace takes the
 `*ent.Client` beside it. An entity of no Workspace (a User, a Staff member, the Instance's rows, the Workspace row
-itself, the Login throttle's attempts) stays on `*ent.Client` and `*ent.Tx`.
+itself, the Login throttle's attempts) stays on `*ent.Client` and `*ent.Tx`. The throttle also
+takes the bus transaction's `*ent.Unscoped` when a Form submit reserves a confirmation email
+so the attempt counter, receipt and email job commit together.
 
 **`*ent.Unscoped` and `ent.NewUnscoped`**: easement's two `forbid_symbol` items say who holds the type
 (the composition roots, the job runner `internal/jobs`, the bus `internal/infra/events`, the

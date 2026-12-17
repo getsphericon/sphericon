@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -67,11 +68,11 @@ type Handlers struct {
 }
 
 // Origins are the public origins besides the app's own that a Workspace resource names: where an
-// AI agent connects (config.MCPOrigin) and where the tracker snippet loads from and posts to
-// (config.TrackerOrigin). A new one is a field here, one line in the resource and one in the wiring.
+// AI agent connects, where the SDK loads from and where the tracker posts to by default.
 type Origins struct {
 	MCP     origin.Origin
 	Tracker origin.Origin
+	Form    origin.Origin
 }
 
 // Deps is everything the /site handlers are built from: the modules /api is built from too
@@ -79,6 +80,9 @@ type Origins struct {
 // module is constructed, and the ones only /site calls.
 type Deps struct {
 	surface.Shared
+
+	OnsiteForms     *onsiteforms.Module
+	FormSubmissions *onsiteforms.Submissions
 
 	ConfirmationEmailSaving *confirmationemailsaving.UseCase
 

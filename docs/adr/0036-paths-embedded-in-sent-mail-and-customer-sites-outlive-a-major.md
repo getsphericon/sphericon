@@ -4,6 +4,10 @@ status: accepted
 
 # Paths embedded in sent mail and customer sites outlive a Major
 
+> **Browser SDK deployment (ADR 0296):** the published SDK path is `/t.js` on the Form host.
+> Tracking requests use `/collect` on the tracking endpoint. The path guarantees below apply to
+> both origins.
+
 An Instance puts its own paths where it cannot update them: the tracker snippet (`/t.js`) and
 `/collect` on customer sites, the signed unsubscribe, confirm and tracking links in mail that is
 already delivered, and the inbound URLs pasted into a provider's or a customer data platform's

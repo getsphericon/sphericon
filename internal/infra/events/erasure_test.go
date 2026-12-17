@@ -14,7 +14,7 @@ import (
 // customer's own, the consent proof (a tracking grant's and a return to everything or to Telegram too), the person's own words and the
 // Contact's own changes.
 var deletedOnErasure = []string{
-	events.NameCollected, systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
+	events.NameCollected, systemevent.OnsiteFormSubmitted, systemevent.MarketingConfirmed, systemevent.SmsConfirmed,
 	systemevent.TelegramReceived, systemevent.SmsReceived, systemevent.ContactErased,
 	systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactFieldChanged, systemevent.ContactOptOutsCarried,
 	systemevent.AutomationEnrolled, systemevent.AutomationCompleted, systemevent.AutomationGoalReached,

@@ -35,6 +35,7 @@ func (h *Handlers) instanceValues() resources.Instance {
 		SupportEmail: h.SupportEmail,
 		MCPURL:       h.Origins.MCP.String(),
 		TrackerURL:   h.Origins.Tracker.String(),
+		FormURL:      h.Origins.Form.String(),
 		AccountLink:  h.AccountLink != nil,
 		ImageUpload:  h.Images.Available(),
 	}
@@ -134,6 +135,15 @@ func (h *Handlers) SiteWorkspacesSetTimezone(ctx context.Context, req *siteapi.S
 // (Permission workspace:update, ADR 0120).
 func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *siteapi.SiteSetEngagementTrackingDefaultInput, _ siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams) (*siteapi.SiteWorkspaceResource, error) {
 	v, err := h.WorkspaceView.SetEngagementTrackingDefault(ctx, workspaceScope(ctx), callerOf(ctx), inputs.EngagementTrackingDefaultSet(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(h.workspaceResource(v)), nil
+}
+
+// SiteWorkspacesSetTrackerConsent changes the Workspace's browser tracking policy (ADR 0296).
+func (h *Handlers) SiteWorkspacesSetTrackerConsent(ctx context.Context, req *siteapi.SiteSetTrackerConsentInput, _ siteapi.SiteWorkspacesSetTrackerConsentParams) (*siteapi.SiteWorkspaceResource, error) {
+	v, err := h.WorkspaceView.SetTrackerConsent(ctx, workspaceScope(ctx), callerOf(ctx), inputs.TrackerConsentSet(req))
 	if err != nil {
 		return nil, err
 	}

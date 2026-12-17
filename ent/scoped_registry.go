@@ -57,6 +57,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -4196,6 +4199,235 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "membership", Target: "Membership", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OAuthCode().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["OnsiteForm"],
+			Name:           "OnsiteForm",
+			Wrapper:        reflect.TypeFor[*OnsiteFormScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormUpdate](), reflect.TypeFor[*OnsiteFormUpdateOne](), reflect.TypeFor[*OnsiteFormScopedUpdateOne]()},
+			AuditActions:   []string{"onsite_form.create", "onsite_form.update", "onsite_form.delete", "onsite_form.archive", "onsite_form.unarchive", "onsite_form.publish", "onsite_form.revert", "onsite_form.deactivate"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OnsiteForm.Query().Where(onsiteform.WorkspaceID(ws)).Order(Asc(onsiteform.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OnsiteForm().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteForm().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteForm().Update().Where(onsiteform.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteForm().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteForm().Purge().Where(onsiteform.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.OnsiteForm.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OnsiteForm().Create()
+				if src.ArchivedAt != nil {
+					b.SetArchivedAt(*src.ArchivedAt)
+				}
+				b.SetRevision(src.Revision)
+				b.SetActivityState(src.ActivityState)
+				if src.ActivatedAt != nil {
+					b.SetActivatedAt(*src.ActivatedAt)
+				}
+				b.SetName(src.Name)
+				b.SetFormat(src.Format)
+				switch via {
+				case ReplantBulk:
+					created, err := s.OnsiteForm().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "versions", Target: "OnsiteFormVersion", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.OnsiteForm().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["OnsiteFormAuthor"],
+			Name:           "OnsiteFormAuthor",
+			Wrapper:        reflect.TypeFor[*OnsiteFormAuthorScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormAuthorUpdate](), reflect.TypeFor[*OnsiteFormAuthorUpdateOne](), reflect.TypeFor[*OnsiteFormAuthorScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OnsiteFormAuthor.Query().Where(onsiteformauthor.WorkspaceID(ws)).Order(Asc(onsiteformauthor.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OnsiteFormAuthor().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormAuthor().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormAuthor().Update().Where(onsiteformauthor.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormAuthor().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormAuthor().Delete().Where(onsiteformauthor.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.OnsiteFormAuthor.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OnsiteFormAuthor().Create()
+				b.SetOnsiteFormID(remap("onsite_form", "OnsiteForm", src.OnsiteFormID))
+				b.SetKind(src.Kind)
+				if src.UserID != nil {
+					b.SetUserID(*src.UserID)
+				}
+				if src.UserName != nil {
+					b.SetUserName(*src.UserName)
+				}
+				{
+					var stored int64
+					if src.TokenID != nil {
+						stored = *src.TokenID
+					}
+					if to := remap("token", "ApiToken", stored); to != 0 {
+						b.SetTokenID(to)
+					}
+				}
+				if src.TokenName != nil {
+					b.SetTokenName(*src.TokenName)
+				}
+				if src.ClientName != nil {
+					b.SetClientName(*src.ClientName)
+				}
+				if src.ClientHost != nil {
+					b.SetClientHost(*src.ClientHost)
+				}
+				if src.ApprovedAt != nil {
+					b.SetApprovedAt(*src.ApprovedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.OnsiteFormAuthor().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(onsiteformauthor.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "token", Target: "ApiToken", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.OnsiteFormAuthor().UpdateOneID(id).SetTokenID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["OnsiteFormVersion"],
+			Name:           "OnsiteFormVersion",
+			Wrapper:        reflect.TypeFor[*OnsiteFormVersionScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormVersionUpdate](), reflect.TypeFor[*OnsiteFormVersionUpdateOne](), reflect.TypeFor[*OnsiteFormVersionScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OnsiteFormVersion.Query().Where(onsiteformversion.WorkspaceID(ws)).Order(Asc(onsiteformversion.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OnsiteFormVersion().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormVersion().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormVersion().Update().Where(onsiteformversion.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormVersion().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormVersion().Delete().Where(onsiteformversion.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.OnsiteFormVersion.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OnsiteFormVersion().Create()
+				b.SetOnsiteFormID(remap("onsite_form", "OnsiteForm", src.OnsiteFormID))
+				b.SetVersion(src.Version)
+				b.SetPublicationState(src.PublicationState)
+				b.SetContent(src.Content)
+				b.SetDisplayRules(src.DisplayRules)
+				if src.PublishedAt != nil {
+					b.SetPublishedAt(*src.PublishedAt)
+				}
+				if src.CompletionDeadline != nil {
+					b.SetCompletionDeadline(*src.CompletionDeadline)
+				}
+				b.SetAudience(src.Audience)
+				if src.SegmentID != nil {
+					b.SetSegmentID(*src.SegmentID)
+				}
+				if !reflect.ValueOf(src.AudienceCondition).IsZero() {
+					b.SetAudienceCondition(src.AudienceCondition)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.OnsiteFormVersion().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "onsite_form", Target: "OnsiteForm", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.OnsiteFormVersion().UpdateOneID(id).SetOnsiteFormID(target).Exec(ctx)
 					},
 				},
 			},

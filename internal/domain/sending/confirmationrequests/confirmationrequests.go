@@ -66,6 +66,7 @@ var (
 // satisfies it.
 type Budget interface {
 	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
+	TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error)
 }
 
 // Module decides Confirmation requests and sends their emails.
@@ -136,7 +137,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if refusal.Wait > 0 {
 		return "", &ratelimit.WaitError{Policy: ratelimit.PolicyConfirmation, Refusal: refusal, At: m.now()}
 	}
-	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByWorkspace, "")
+	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByWorkspace, linktarget.Confirmation{ContactID: c.ID})
 }
 
 // AskByPerson is a Confirmation request the person makes from the page of an expired link (ADR
@@ -160,7 +161,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err != nil {
 		return "", err
 	}
-	if confirmed {
+	if confirmed && link.FormEngagementConsentAt == 0 {
 		return Confirmed, nil
 	}
 	c, err := s.Contact().Get(ctx, link.ContactID)
@@ -187,7 +188,30 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if refusal.Wait > 0 {
 		return Accepted, nil
 	}
-	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByPerson, address)
+	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByPerson, link)
+}
+
+// AskByFormIn queues the confirmation email in the Form submit's transaction. A visitor
+// receives the same successful response when Suppression or the per-address budget blocks it.
+func (m *Module) AskByFormIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) error {
+	if err := m.setUp(ctx, s); err != nil {
+		return err
+	}
+	address, err := emailaddress.Parse(target.Destination)
+	if err != nil {
+		return err
+	}
+	dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{
+		Channel: channels.Email, Destination: address.String(), Mode: eligibility.ConfirmationByPerson(),
+	})
+	if err != nil || !dec.Eligible {
+		return err
+	}
+	refusal, err := m.budget.TakeConfirmationIn(ctx, m.bus, s, address)
+	if err != nil || refusal.Wait > 0 {
+		return err
+	}
+	return m.bus.EnqueueIn(ctx, s, job(s.WorkspaceID(), outboundmessages.AskedByPerson, target), nil)
 }
 
 // Page is what the confirmation page of a link shows (ADR 0013): whether the link has expired, and
@@ -245,13 +269,18 @@ func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool
 }
 
 // enqueue queues the request's email, under a key of its own.
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, contactID int64, by outboundmessages.ConfirmationAsker, destination string) error {
+func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) error {
 	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		return q.Enqueue(ctx, SendArgs{
-			WorkspaceID: ts.WorkspaceID(),
-			ContactID:   contactID, AskedBy: by, Request: ulid.Make().String(), Destination: destination,
-		}, nil)
+		return q.Enqueue(ctx, job(ts.WorkspaceID(), by, target), nil)
 	})
+}
+
+func job(workspaceID int64, by outboundmessages.ConfirmationAsker, target linktarget.Confirmation) SendArgs {
+	return SendArgs{
+		WorkspaceID: workspaceID,
+		ContactID:   target.ContactID, AskedBy: by, Request: ulid.Make().String(), Destination: target.Destination,
+		FormEngagementConsentAt: target.FormEngagementConsentAt,
+	}
 }
 
 // SendArgs is the job of one Confirmation request's email: the Contact, who asked, and the
@@ -263,7 +292,8 @@ type SendArgs struct {
 	AskedBy   outboundmessages.ConfirmationAsker `json:"asked_by"`
 	Request   string                             `json:"request"`
 	// Destination binds a person’s request to the address they asked to confirm.
-	Destination string `json:"destination,omitempty"`
+	Destination             string `json:"destination,omitempty"`
+	FormEngagementConsentAt int64  `json:"form_engagement_consent_at,omitempty"`
 }
 
 // Kind is the job's kind, which Erasure purges by its Contact.
@@ -303,6 +333,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	}
 	req := outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
 		Request: args.Request, Contact: c, AskedBy: args.AskedBy, Email: workspaces.ConfirmationEmailOf(ws),
+		FormEngagementConsentAt: args.FormEngagementConsentAt,
 	})
 	res, err := m.out.Send(ctx, s, req)
 	switch {

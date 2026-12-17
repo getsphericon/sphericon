@@ -91,6 +91,14 @@ public enum AuditAction implements ValuedEnum {
     Join_domainCreate("join_domain.create"),
     Join_domainUpdate("join_domain.update"),
     Join_domainDelete("join_domain.delete"),
+    Onsite_formCreate("onsite_form.create"),
+    Onsite_formUpdate("onsite_form.update"),
+    Onsite_formDelete("onsite_form.delete"),
+    Onsite_formArchive("onsite_form.archive"),
+    Onsite_formUnarchive("onsite_form.unarchive"),
+    Onsite_formPublish("onsite_form.publish"),
+    Onsite_formRevert("onsite_form.revert"),
+    Onsite_formDeactivate("onsite_form.deactivate"),
     RuleCreate("rule.create"),
     RuleUpdate("rule.update"),
     RuleDelete("rule.delete"),
@@ -214,6 +222,14 @@ public enum AuditAction implements ValuedEnum {
             case "join_domain.create": return Join_domainCreate;
             case "join_domain.update": return Join_domainUpdate;
             case "join_domain.delete": return Join_domainDelete;
+            case "onsite_form.create": return Onsite_formCreate;
+            case "onsite_form.update": return Onsite_formUpdate;
+            case "onsite_form.delete": return Onsite_formDelete;
+            case "onsite_form.archive": return Onsite_formArchive;
+            case "onsite_form.unarchive": return Onsite_formUnarchive;
+            case "onsite_form.publish": return Onsite_formPublish;
+            case "onsite_form.revert": return Onsite_formRevert;
+            case "onsite_form.deactivate": return Onsite_formDeactivate;
             case "rule.create": return RuleCreate;
             case "rule.update": return RuleUpdate;
             case "rule.delete": return RuleDelete;

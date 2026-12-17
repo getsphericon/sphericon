@@ -1727,6 +1727,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) ext
 		externalapiContactExportSource = external.ContactExportSourceInstance
 	case contact.SourceManual:
 		externalapiContactExportSource = external.ContactExportSourceManual
+	case contact.SourceOnsiteForm:
+		externalapiContactExportSource = external.ContactExportSourceOnsiteForm
 	case contact.SourceTracker:
 		externalapiContactExportSource = external.ContactExportSourceTracker
 	default:

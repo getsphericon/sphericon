@@ -153,8 +153,9 @@ var process = sync.OnceValues(func() (testProcess, error) {
 	cfg.Signin = config.SigninProviders{}
 	// Nor a Turnstile bot check: WithTurnstile turns it on.
 	cfg.Turnstile = config.Turnstile{}
-	// The dev stack serves the tracker on its own host; a test starts on the app origin.
+	// A test starts with the Collect API and SDK on the app origin.
 	cfg.TrackerURL = ""
+	cfg.FormURL = ""
 	return testProcess{cfg: cfg, cleaner: cleaner}, nil
 })
 

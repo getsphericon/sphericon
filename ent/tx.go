@@ -140,6 +140,12 @@ type Tx struct {
 	OAuthCode *OAuthCodeClient
 	// OAuthRefreshToken is the client for interacting with the OAuthRefreshToken builders.
 	OAuthRefreshToken *OAuthRefreshTokenClient
+	// OnsiteForm is the client for interacting with the OnsiteForm builders.
+	OnsiteForm *OnsiteFormClient
+	// OnsiteFormAuthor is the client for interacting with the OnsiteFormAuthor builders.
+	OnsiteFormAuthor *OnsiteFormAuthorClient
+	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
+	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
 	Order *OrderClient
 	// OrderFact is the client for interacting with the OrderFact builders.
@@ -456,6 +462,9 @@ func (tx *Tx) init() {
 	tx.OAuthClient = NewOAuthClientClient(tx.config)
 	tx.OAuthCode = NewOAuthCodeClient(tx.config)
 	tx.OAuthRefreshToken = NewOAuthRefreshTokenClient(tx.config)
+	tx.OnsiteForm = NewOnsiteFormClient(tx.config)
+	tx.OnsiteFormAuthor = NewOnsiteFormAuthorClient(tx.config)
+	tx.OnsiteFormVersion = NewOnsiteFormVersionClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderFact = NewOrderFactClient(tx.config)
 	tx.OrderFactIdentity = NewOrderFactIdentityClient(tx.config)

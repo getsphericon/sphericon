@@ -257,6 +257,30 @@ enum AuditAction {
   /** Deleted a join domain */
   joinDomainDelete: "join_domain.delete",
 
+  /** Created an On-site form */
+  onsiteFormCreate: "onsite_form.create",
+
+  /** Changed an On-site form */
+  onsiteFormUpdate: "onsite_form.update",
+
+  /** Deleted an On-site form */
+  onsiteFormDelete: "onsite_form.delete",
+
+  /** Archived an On-site form */
+  onsiteFormArchive: "onsite_form.archive",
+
+  /** Restored an On-site form */
+  onsiteFormUnarchive: "onsite_form.unarchive",
+
+  /** Published an On-site form */
+  onsiteFormPublish: "onsite_form.publish",
+
+  /** Reverted an On-site form's draft */
+  onsiteFormRevert: "onsite_form.revert",
+
+  /** Deactivated an On-site form */
+  onsiteFormDeactivate: "onsite_form.deactivate",
+
   /** Created a rule */
   ruleCreate: "rule.create",
 

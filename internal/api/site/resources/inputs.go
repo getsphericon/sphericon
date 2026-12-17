@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -47,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -74,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -148,6 +151,19 @@ import (
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
 type Inputs interface {
+	// goverter:enum:transform value
+	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteform.Format
+
+	// goverter:enum:transform value
+	OnsiteFormAudience(source siteapi.SiteOnsiteFormAudience) onsiteformdef.Audience
+
+	// goverter:map . Definition | onsiteFormCreateDefinition
+	// goverter:map Format | onsiteFormFormatIn
+	OnsiteFormCreate(source *siteapi.SiteOnsiteFormCreateInput) onsiteforms.CreateInput
+
+	// goverter:map . Definition | onsiteFormDraftDefinition
+	OnsiteFormDraft(source *siteapi.SiteOnsiteFormInput) onsiteforms.UpdateInput
+
 	CustomerImportMode(source siteapi.CustomerImportMode) connection.CustomerImportMode
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
@@ -204,6 +220,7 @@ type Inputs interface {
 	// goverter:enum:map EngagementTrackingDecisionTrack EngagementTrackingDefaultTrack
 	// goverter:enum:map EngagementTrackingDecisionDontTrack EngagementTrackingDefaultDontTrack
 	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) workspace.EngagementTrackingDefault
+	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
 	// goverter:enum:transform value
@@ -1619,4 +1636,59 @@ func oauthConnectionID(id siteapi.OptEntityId) int64 {
 		return EntityKey(value)
 	}
 	return 0
+}
+
+func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteform.Format {
+	return c.OnsiteFormFormat(input.Or(siteapi.SiteOnsiteFormFormatPopup))
+}
+
+func onsiteFormCreateDefinition(c Inputs, input *siteapi.SiteOnsiteFormCreateInput) onsiteforms.Definition {
+	return onsiteFormDefinition(c, &input.Definition)
+}
+
+func onsiteFormDraftDefinition(c Inputs, input *siteapi.SiteOnsiteFormInput) onsiteforms.Definition {
+	return onsiteFormDefinition(c, &input.Definition)
+}
+
+func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) onsiteforms.Definition {
+	campaign, _ := input.EntryCampaign.Get()
+	schedule, _ := input.Schedule.Get()
+
+	return onsiteforms.Definition{
+		Content: onsiteformdef.Content{
+			Title: input.Title, Description: input.Description, Email: input.Email.Or(false),
+			FirstName: input.FirstName.Or(false), PermissionStatement: input.PermissionStatement.Or(""),
+		},
+		DisplayRules: onsiteformdef.Rules{
+			Placement:          input.Placement.Or(""),
+			Priority:           string(input.Priority.Or("")),
+			CloseFrequency:     string(input.CloseFrequency.Or("")),
+			CloseFrequencyDays: input.CloseFrequencyDays.Or(0),
+			DelaySeconds:       input.DelaySeconds.Or(0),
+			URLInclude:         onsiteFormURLRule(input.UrlInclude),
+			URLExclude:         onsiteFormURLRule(input.UrlExclude),
+			Device:             string(input.Device.Or("")),
+			Visitor:            string(input.Visitor.Or("")),
+			EntryCampaign: onsiteformdef.EntryCampaign{
+				Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""), Campaign: campaign.Campaign.Or(""),
+				Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
+			},
+			EntryReferrer:     onsiteFormURLRule(input.EntryReferrer),
+			Manual:            input.Manual.Or(false),
+			ShowPopupDirectly: input.ShowPopupDirectly.Or(false),
+			Schedule:          onsiteformdef.Schedule{StartsAt: schedule.StartsAt, EndsAt: schedule.EndsAt},
+			ScrollPercent:     input.ScrollPercent.Or(0),
+			ExitIntent:        input.ExitIntent.Or(false),
+			ClickSelector:     input.ClickSelector.Or(""),
+			MinPages:          input.MinPages.Or(0),
+			Event:             input.Event.Or(""),
+		},
+		Audience:  c.OnsiteFormAudience(input.Audience),
+		SegmentID: convert.KeyPtr[siteapi.EntityId](input.SegmentId),
+	}
+}
+
+func onsiteFormURLRule(input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URLRule {
+	rule, _ := input.Get()
+	return onsiteformdef.URLRule{Operator: string(rule.Operator), Value: rule.Value}
 }

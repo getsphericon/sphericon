@@ -800,6 +800,48 @@ func encodeSiteOAuthDecideRequest(
 	return nil
 }
 
+func encodeSiteOnsiteFormsCreateRequest(
+	req *SiteOnsiteFormCreateInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOnsiteFormsPublishRequest(
+	req *RevisionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOnsiteFormsUpdateRequest(
+	req *SiteOnsiteFormInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteOptionalConsentsSetRequest(
 	req *SiteOptionalConsentChange,
 	r *http.Request,
@@ -1600,6 +1642,20 @@ func encodeSiteWorkspacesSetLinkIdentityRequest(
 
 func encodeSiteWorkspacesSetTimezoneRequest(
 	req *SiteWorkspaceTimezoneInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWorkspacesSetTrackerConsentRequest(
+	req *SiteSetTrackerConsentInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

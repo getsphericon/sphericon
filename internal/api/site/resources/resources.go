@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
@@ -274,6 +275,13 @@ import (
 // goverter:extend nilSmsOptOut
 // goverter:extend connectionAccountBalance
 type Converter interface {
+	// goverter:enum:transform value
+	OnsiteFormFormat(source onsiteform.Format) siteapi.SiteOnsiteFormFormat
+
+	// goverter:map ID ID | EntityID
+	// goverter:map Revision Revision | revision
+	OnsiteFormToResource(source *ent.OnsiteForm) siteapi.SiteOnsiteFormResource
+
 	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry
 	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
 	// The contact is read with its tags loaded (`WithTags`).
@@ -341,6 +349,7 @@ type Converter interface {
 	// goverter:map Summary.Workspace SupportEmail | supportEmail
 	// goverter:map McpUrl | mcpURL
 	// goverter:map TrackerUrl | trackerURL
+	// goverter:map FormUrl | formURL
 	// goverter:map ImageUploadAvailable | imageUploadAvailable
 	// goverter:map Summary.TrackingTarget TrackingTarget | optNonZeroString
 	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
@@ -3107,6 +3116,7 @@ type Instance struct {
 	SupportEmail string
 	MCPURL       string
 	TrackerURL   string
+	FormURL      string
 	// AccountLink is whether the installation is configured for the Account link.
 	AccountLink bool
 	// ImageUpload is whether the installation has storage for uploads.
@@ -3160,6 +3170,9 @@ func mcpURL(instance Instance) string { return instance.MCPURL }
 
 // goverter:context instance
 func trackerURL(instance Instance) string { return instance.TrackerURL }
+
+// goverter:context instance
+func formURL(instance Instance) string { return instance.FormURL }
 
 // goverter:context instance
 func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload }

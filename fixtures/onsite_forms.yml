@@ -1,0 +1,89 @@
+# InRazedAll: an archived form for the Workspace Erasure test.
+- id: 985000
+  name: Newsletter signup
+  format: popup
+  revision: 2
+  activity_state: inactive
+  activated_at: '{{daysAgo 40}}'
+  archived_at: '{{daysAgo 39}}'
+  workspace_id: 985000
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 39}}'
+
+# SqConfirmer: an email form whose optional Engagement tracking checkbox is left unchecked.
+- id: 974030 # fixture: OnsiteFormSqConfirmerSignup
+  name: Signup without tracking consent
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+
+# Acme and Globex: inactive forms for scoped-client isolation and Audit entry tests.
+- id: 985001
+  name: Acme newsletter
+  format: popup
+  revision: 1
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 985002
+  name: Globex newsletter
+  format: popup
+  revision: 4
+  activity_state: inactive
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# Acme: a draft that becomes the first display in the publication-grace scenario.
+- id: 985010 # fixture: OnsiteFormAcmeGrace
+  name: Form under test
+  format: popup
+  revision: 1
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# SqConfirmer: each private or anonymous audience of the Form host.
+- id: 974031 # fixture: OnsiteFormSqConfirmerMember
+  name: For Segment members
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974032 # fixture: OnsiteFormSqConfirmerExcluded
+  name: For visitors outside the Segment
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974033 # fixture: OnsiteFormSqConfirmerKnown
+  name: For known Visitors
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974034 # fixture: OnsiteFormSqConfirmerAnonymous
+  name: For anonymous Visitors
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

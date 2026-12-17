@@ -486,11 +486,15 @@ func (l *Limiter) Middleware(next http.Handler) http.Handler {
 		// The per-IP /collect budget needs no credential, so it is applied up front (CORS has
 		// already answered preflights); the Workspace budget follows the collect key in the
 		// security handler.
-		if strings.HasPrefix(r.URL.Path, paths.Collect+"/") && !l.collectIP.Allow(w, r, ip) {
+		if collectBudgetPath(r.URL.Path) && !l.collectIP.Allow(w, r, ip) {
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func collectBudgetPath(path string) bool {
+	return strings.HasPrefix(path, paths.Collect+"/") || path == "/forms/challenge" || path == "/forms/submit"
 }
 
 // RouteLimit is how the server limits an operation per client address, as the contract's

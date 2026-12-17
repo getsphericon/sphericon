@@ -106,11 +106,12 @@ const (
 	OriginImport      Origin = "import"
 	OriginInstance    Origin = "instance"
 	OriginEventSource Origin = "event_source"
+	OriginOnsiteForm  Origin = "onsite_form"
 )
 
 // Origins is every origin.
 var Origins = closedset.Order[Origin]{
-	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5,
+	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5, OriginOnsiteForm: 6,
 }
 
 // Entry is the channel an Event came in at and, for an Event source, the platform of the source.

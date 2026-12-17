@@ -42,11 +42,11 @@ func TestTrackingHostGateLooksUpOnlyNamesThatCanBeATrackingDomain(t *testing.T) 
 	}))
 
 	for _, host := range []string{"t.sphericon.example", "203.0.113.9", "localhost", "umbrella.test"} {
-		hostReq(env, http.MethodGet, host, "/t.js")
+		hostReq(env, http.MethodGet, host, "/healthz")
 	}
 	assert.Zero(t, lookups)
 
-	hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, "/t.js")
+	hostReq(env, http.MethodGet, fixtures.TrackingDomainServingHost, "/healthz")
 	assert.Equal(t, 1, lookups, "a candidate host is looked up")
 }
 
@@ -125,9 +125,8 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	}
 }
 
-// A verified Tracking host also serves the first-party tracker (ADR 0059): the script, and the
-// collect API for its own Workspace's key only.
-func TestTrackingHostServesTheFirstPartyTracker(t *testing.T) {
+// A verified Tracking host serves the collect API for its own Workspace's key only.
+func TestTrackingHostScopesCollectToItsWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	collect := func(host, key string) int {
@@ -135,20 +134,21 @@ func TestTrackingHostServesTheFirstPartyTracker(t *testing.T) {
 		req.Host = host
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("X-Collect-Key", key)
+		req.Header.Set("Origin", "https://customer.example")
 		w := env.Serve(req)
+		assert.Equal(t, "https://customer.example", w.Header().Get("Access-Control-Allow-Origin"))
 		return w.Code
 	}
 
-	// A host serves the tracker from dns_verified on, like the probe (ADR 0059), and a retired
-	// host keeps serving the snippets installed on it (ADR 0071).
+	// A host serves Collect from dns_verified on. A retired host still accepts requests
+	// from existing installations (ADR 0071).
 	for host, key := range map[string]string{
 		fixtures.TrackingDomainServingHost:     fixtures.UmbrellaCollectKey,
 		fixtures.TrackingDomainRetiredHost:     fixtures.UmbrellaCollectKey,
 		fixtures.TrackingDomainDNSVerifiedHost: fixtures.InitechCollectKey,
 	} {
 		script := hostReq(env, http.MethodGet, host, "/t.js")
-		assert.Equalf(t, http.StatusOK, script.Code, "script on %s", host)
-		assert.Contains(t, script.Header().Get("Content-Type"), "javascript")
+		assert.Equalf(t, http.StatusNotFound, script.Code, "script on %s", host)
 		assert.Equalf(t, http.StatusNoContent, collect(host, key), "the host's own key on %s", host)
 		assert.Equalf(t, http.StatusUnauthorized, collect(host, fixtures.AcmeCollectKey), "another Workspace's key on %s is refused like a wrong one", host)
 	}

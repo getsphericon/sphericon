@@ -19,12 +19,14 @@ its own; Drip, Customer.io and Braze are blocked as one host. Decided in the del
 
 ## Decisions
 
-- **Forms load from the Form host,** a hostname of the Instance's own apart from the Tracking
-  domain: the display code, the Workspace's form config and the audience answer. A Self-hoster
-  sets it, and it defaults to the Instance's host. A Form submit still goes to `/collect` on the
-  Tracking domain. Blocking the Form host stops forms only. The customer's CSP lists one more host.
-- **The snippet does not change.** `t.js` fetches the config and loads the display code only when a
-  live form may show on the page.
+- **The Form host serves `/t.js`, form configuration, display code, version content, audience
+  answers and Form submits.** A Self-hoster sets `SPHERICON_FORM_URL`, defaulting to the Instance's
+  app origin. The Tracking domain remains the endpoint for tracking requests. Blocking only the
+  Tracking domain leaves the SDK and form routes reachable. Blocking the Form host can prevent the
+  SDK itself from loading (ADR 0296).
+- **One snippet loads the SDK and identifies the Workspace's collect endpoint.** The customer's
+  Content Security Policy allows the SDK and display code from the Form origin, connections to the
+  Form and tracking origins, and the inline stub through a nonce or hash.
 - **The config is public and cached.** It holds the live versions of the Workspace's forms: content,
   triggers, page rules, schedule, frequency and the kind of audience. It holds no Segment, no
   Condition and no draft, since a Condition can reveal what a customer selects on ("lifetime value

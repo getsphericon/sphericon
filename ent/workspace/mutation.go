@@ -51,6 +51,7 @@ type Mutation struct {
 	send_cap                                 *int
 	addsend_cap                              *int
 	domain_join_enabled                      *bool
+	require_tracker_consent                  *bool
 	link_identity_enabled                    *bool
 	link_identity_hosts                      *[]string
 	appendlink_identity_hosts                []string
@@ -214,6 +215,9 @@ type Mutation struct {
 	rule_authors                             map[int64]struct{}
 	removedrule_authors                      map[int64]struct{}
 	clearedrule_authors                      bool
+	onsite_form_authors                      map[int64]struct{}
+	removedonsite_form_authors               map[int64]struct{}
+	clearedonsite_form_authors               bool
 	broadcast_recipients                     map[int64]struct{}
 	removedbroadcast_recipients              map[int64]struct{}
 	clearedbroadcast_recipients              bool
@@ -259,6 +263,12 @@ type Mutation struct {
 	rule_versions                            map[int64]struct{}
 	removedrule_versions                     map[int64]struct{}
 	clearedrule_versions                     bool
+	onsite_forms                             map[int64]struct{}
+	removedonsite_forms                      map[int64]struct{}
+	clearedonsite_forms                      bool
+	onsite_form_versions                     map[int64]struct{}
+	removedonsite_form_versions              map[int64]struct{}
+	clearedonsite_form_versions              bool
 	rule_version_triggers                    map[int64]struct{}
 	removedrule_version_triggers             map[int64]struct{}
 	clearedrule_version_triggers             bool
@@ -1250,6 +1260,25 @@ func (m *Mutation) DomainJoinEnabled() (r bool, exists bool) {
 // ResetDomainJoinEnabled resets all changes to the "domain_join_enabled" field.
 func (m *Mutation) ResetDomainJoinEnabled() {
 	m.domain_join_enabled = nil
+}
+
+// SetRequireTrackerConsent sets the "require_tracker_consent" field.
+func (m *Mutation) SetRequireTrackerConsent(b bool) {
+	m.require_tracker_consent = &b
+}
+
+// RequireTrackerConsent returns the value of the "require_tracker_consent" field in the mutation.
+func (m *Mutation) RequireTrackerConsent() (r bool, exists bool) {
+	v := m.require_tracker_consent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequireTrackerConsent resets all changes to the "require_tracker_consent" field.
+func (m *Mutation) ResetRequireTrackerConsent() {
+	m.require_tracker_consent = nil
 }
 
 // SetLinkIdentityEnabled sets the "link_identity_enabled" field.
@@ -4280,6 +4309,60 @@ func (m *Mutation) ResetRuleAuthors() {
 	m.removedrule_authors = nil
 }
 
+// AddOnsiteFormAuthorIDs adds the "onsite_form_authors" edge to the OnsiteFormAuthor entity by ids.
+func (m *Mutation) AddOnsiteFormAuthorIDs(ids ...int64) {
+	if m.onsite_form_authors == nil {
+		m.onsite_form_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.onsite_form_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOnsiteFormAuthors clears the "onsite_form_authors" edge to the OnsiteFormAuthor entity.
+func (m *Mutation) ClearOnsiteFormAuthors() {
+	m.clearedonsite_form_authors = true
+}
+
+// OnsiteFormAuthorsCleared reports if the "onsite_form_authors" edge to the OnsiteFormAuthor entity was cleared.
+func (m *Mutation) OnsiteFormAuthorsCleared() bool {
+	return m.clearedonsite_form_authors
+}
+
+// RemoveOnsiteFormAuthorIDs removes the "onsite_form_authors" edge to the OnsiteFormAuthor entity by IDs.
+func (m *Mutation) RemoveOnsiteFormAuthorIDs(ids ...int64) {
+	if m.removedonsite_form_authors == nil {
+		m.removedonsite_form_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.onsite_form_authors, ids[i])
+		m.removedonsite_form_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOnsiteFormAuthors returns the removed IDs of the "onsite_form_authors" edge to the OnsiteFormAuthor entity.
+func (m *Mutation) RemovedOnsiteFormAuthorsIDs() (ids []int64) {
+	for id := range m.removedonsite_form_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OnsiteFormAuthorsIDs returns the "onsite_form_authors" edge IDs in the mutation.
+func (m *Mutation) OnsiteFormAuthorsIDs() (ids []int64) {
+	for id := range m.onsite_form_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOnsiteFormAuthors resets all changes to the "onsite_form_authors" edge.
+func (m *Mutation) ResetOnsiteFormAuthors() {
+	m.onsite_form_authors = nil
+	m.clearedonsite_form_authors = false
+	m.removedonsite_form_authors = nil
+}
+
 // AddBroadcastRecipientIDs adds the "broadcast_recipients" edge to the BroadcastRecipient entity by ids.
 func (m *Mutation) AddBroadcastRecipientIDs(ids ...int64) {
 	if m.broadcast_recipients == nil {
@@ -5088,6 +5171,114 @@ func (m *Mutation) ResetRuleVersions() {
 	m.rule_versions = nil
 	m.clearedrule_versions = false
 	m.removedrule_versions = nil
+}
+
+// AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by ids.
+func (m *Mutation) AddOnsiteFormIDs(ids ...int64) {
+	if m.onsite_forms == nil {
+		m.onsite_forms = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.onsite_forms[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOnsiteForms clears the "onsite_forms" edge to the OnsiteForm entity.
+func (m *Mutation) ClearOnsiteForms() {
+	m.clearedonsite_forms = true
+}
+
+// OnsiteFormsCleared reports if the "onsite_forms" edge to the OnsiteForm entity was cleared.
+func (m *Mutation) OnsiteFormsCleared() bool {
+	return m.clearedonsite_forms
+}
+
+// RemoveOnsiteFormIDs removes the "onsite_forms" edge to the OnsiteForm entity by IDs.
+func (m *Mutation) RemoveOnsiteFormIDs(ids ...int64) {
+	if m.removedonsite_forms == nil {
+		m.removedonsite_forms = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.onsite_forms, ids[i])
+		m.removedonsite_forms[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOnsiteForms returns the removed IDs of the "onsite_forms" edge to the OnsiteForm entity.
+func (m *Mutation) RemovedOnsiteFormsIDs() (ids []int64) {
+	for id := range m.removedonsite_forms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OnsiteFormsIDs returns the "onsite_forms" edge IDs in the mutation.
+func (m *Mutation) OnsiteFormsIDs() (ids []int64) {
+	for id := range m.onsite_forms {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOnsiteForms resets all changes to the "onsite_forms" edge.
+func (m *Mutation) ResetOnsiteForms() {
+	m.onsite_forms = nil
+	m.clearedonsite_forms = false
+	m.removedonsite_forms = nil
+}
+
+// AddOnsiteFormVersionIDs adds the "onsite_form_versions" edge to the OnsiteFormVersion entity by ids.
+func (m *Mutation) AddOnsiteFormVersionIDs(ids ...int64) {
+	if m.onsite_form_versions == nil {
+		m.onsite_form_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.onsite_form_versions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOnsiteFormVersions clears the "onsite_form_versions" edge to the OnsiteFormVersion entity.
+func (m *Mutation) ClearOnsiteFormVersions() {
+	m.clearedonsite_form_versions = true
+}
+
+// OnsiteFormVersionsCleared reports if the "onsite_form_versions" edge to the OnsiteFormVersion entity was cleared.
+func (m *Mutation) OnsiteFormVersionsCleared() bool {
+	return m.clearedonsite_form_versions
+}
+
+// RemoveOnsiteFormVersionIDs removes the "onsite_form_versions" edge to the OnsiteFormVersion entity by IDs.
+func (m *Mutation) RemoveOnsiteFormVersionIDs(ids ...int64) {
+	if m.removedonsite_form_versions == nil {
+		m.removedonsite_form_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.onsite_form_versions, ids[i])
+		m.removedonsite_form_versions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOnsiteFormVersions returns the removed IDs of the "onsite_form_versions" edge to the OnsiteFormVersion entity.
+func (m *Mutation) RemovedOnsiteFormVersionsIDs() (ids []int64) {
+	for id := range m.removedonsite_form_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OnsiteFormVersionsIDs returns the "onsite_form_versions" edge IDs in the mutation.
+func (m *Mutation) OnsiteFormVersionsIDs() (ids []int64) {
+	for id := range m.onsite_form_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOnsiteFormVersions resets all changes to the "onsite_form_versions" edge.
+func (m *Mutation) ResetOnsiteFormVersions() {
+	m.onsite_form_versions = nil
+	m.clearedonsite_form_versions = false
+	m.removedonsite_form_versions = nil
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by ids.
@@ -6337,7 +6528,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 40)
+	fields := make([]string, 0, 41)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -6424,6 +6615,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.domain_join_enabled != nil {
 		fields = append(fields, FieldDomainJoinEnabled)
+	}
+	if m.require_tracker_consent != nil {
+		fields = append(fields, FieldRequireTrackerConsent)
 	}
 	if m.link_identity_enabled != nil {
 		fields = append(fields, FieldLinkIdentityEnabled)
@@ -6524,6 +6718,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SendCap()
 	case FieldDomainJoinEnabled:
 		return m.DomainJoinEnabled()
+	case FieldRequireTrackerConsent:
+		return m.RequireTrackerConsent()
 	case FieldLinkIdentityEnabled:
 		return m.LinkIdentityEnabled()
 	case FieldLinkIdentityHosts:
@@ -6764,6 +6960,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDomainJoinEnabled(v)
+		return nil
+	case FieldRequireTrackerConsent:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequireTrackerConsent(v)
 		return nil
 	case FieldLinkIdentityEnabled:
 		v, ok := value.(bool)
@@ -7200,6 +7403,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDomainJoinEnabled:
 		m.ResetDomainJoinEnabled()
 		return nil
+	case FieldRequireTrackerConsent:
+		m.ResetRequireTrackerConsent()
+		return nil
 	case FieldLinkIdentityEnabled:
 		m.ResetLinkIdentityEnabled()
 		return nil
@@ -7239,7 +7445,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 88)
+	edges := make([]string, 0, 91)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7390,6 +7596,9 @@ func (m *Mutation) AddedEdges() []string {
 	if m.rule_authors != nil {
 		edges = append(edges, EdgeRuleAuthors)
 	}
+	if m.onsite_form_authors != nil {
+		edges = append(edges, EdgeOnsiteFormAuthors)
+	}
 	if m.broadcast_recipients != nil {
 		edges = append(edges, EdgeBroadcastRecipients)
 	}
@@ -7434,6 +7643,12 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.rule_versions != nil {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.onsite_forms != nil {
+		edges = append(edges, EdgeOnsiteForms)
+	}
+	if m.onsite_form_versions != nil {
+		edges = append(edges, EdgeOnsiteFormVersions)
 	}
 	if m.rule_version_triggers != nil {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -7811,6 +8026,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOnsiteFormAuthors:
+		ids := make([]ent.Value, 0, len(m.onsite_form_authors))
+		for id := range m.onsite_form_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.broadcast_recipients))
 		for id := range m.broadcast_recipients {
@@ -7898,6 +8119,18 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeRuleVersions:
 		ids := make([]ent.Value, 0, len(m.rule_versions))
 		for id := range m.rule_versions {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOnsiteForms:
+		ids := make([]ent.Value, 0, len(m.onsite_forms))
+		for id := range m.onsite_forms {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOnsiteFormVersions:
+		ids := make([]ent.Value, 0, len(m.onsite_form_versions))
+		for id := range m.onsite_form_versions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8041,7 +8274,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 88)
+	edges := make([]string, 0, 91)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8192,6 +8425,9 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedrule_authors != nil {
 		edges = append(edges, EdgeRuleAuthors)
 	}
+	if m.removedonsite_form_authors != nil {
+		edges = append(edges, EdgeOnsiteFormAuthors)
+	}
 	if m.removedbroadcast_recipients != nil {
 		edges = append(edges, EdgeBroadcastRecipients)
 	}
@@ -8236,6 +8472,12 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedrule_versions != nil {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.removedonsite_forms != nil {
+		edges = append(edges, EdgeOnsiteForms)
+	}
+	if m.removedonsite_form_versions != nil {
+		edges = append(edges, EdgeOnsiteFormVersions)
 	}
 	if m.removedrule_version_triggers != nil {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -8607,6 +8849,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOnsiteFormAuthors:
+		ids := make([]ent.Value, 0, len(m.removedonsite_form_authors))
+		for id := range m.removedonsite_form_authors {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeBroadcastRecipients:
 		ids := make([]ent.Value, 0, len(m.removedbroadcast_recipients))
 		for id := range m.removedbroadcast_recipients {
@@ -8694,6 +8942,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeRuleVersions:
 		ids := make([]ent.Value, 0, len(m.removedrule_versions))
 		for id := range m.removedrule_versions {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOnsiteForms:
+		ids := make([]ent.Value, 0, len(m.removedonsite_forms))
+		for id := range m.removedonsite_forms {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeOnsiteFormVersions:
+		ids := make([]ent.Value, 0, len(m.removedonsite_form_versions))
+		for id := range m.removedonsite_form_versions {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8829,7 +9089,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 88)
+	edges := make([]string, 0, 91)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8980,6 +9240,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedrule_authors {
 		edges = append(edges, EdgeRuleAuthors)
 	}
+	if m.clearedonsite_form_authors {
+		edges = append(edges, EdgeOnsiteFormAuthors)
+	}
 	if m.clearedbroadcast_recipients {
 		edges = append(edges, EdgeBroadcastRecipients)
 	}
@@ -9024,6 +9287,12 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedrule_versions {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.clearedonsite_forms {
+		edges = append(edges, EdgeOnsiteForms)
+	}
+	if m.clearedonsite_form_versions {
+		edges = append(edges, EdgeOnsiteFormVersions)
 	}
 	if m.clearedrule_version_triggers {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -9201,6 +9470,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedautomation_authors
 	case EdgeRuleAuthors:
 		return m.clearedrule_authors
+	case EdgeOnsiteFormAuthors:
+		return m.clearedonsite_form_authors
 	case EdgeBroadcastRecipients:
 		return m.clearedbroadcast_recipients
 	case EdgeAutomationSkippedEntries:
@@ -9231,6 +9502,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedrules
 	case EdgeRuleVersions:
 		return m.clearedrule_versions
+	case EdgeOnsiteForms:
+		return m.clearedonsite_forms
+	case EdgeOnsiteFormVersions:
+		return m.clearedonsite_form_versions
 	case EdgeRuleVersionTriggers:
 		return m.clearedrule_version_triggers
 	case EdgeRuleFirings:
@@ -9449,6 +9724,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeRuleAuthors:
 		m.ResetRuleAuthors()
 		return nil
+	case EdgeOnsiteFormAuthors:
+		m.ResetOnsiteFormAuthors()
+		return nil
 	case EdgeBroadcastRecipients:
 		m.ResetBroadcastRecipients()
 		return nil
@@ -9493,6 +9771,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeRuleVersions:
 		m.ResetRuleVersions()
+		return nil
+	case EdgeOnsiteForms:
+		m.ResetOnsiteForms()
+		return nil
+	case EdgeOnsiteFormVersions:
+		m.ResetOnsiteFormVersions()
 		return nil
 	case EdgeRuleVersionTriggers:
 		m.ResetRuleVersionTriggers()

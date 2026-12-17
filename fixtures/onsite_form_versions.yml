@@ -1,0 +1,116 @@
+# InRazedAll: the archived form's formerly live definition.
+- id: 985000
+  onsite_form_id: 985000
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"title":"Join the newsletter"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 40}}'
+  workspace_id: 985000
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 40}}'
+
+- id: 974030
+  onsite_form_id: 974030
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"title":"Join the newsletter","email":true,"firstName":true,"permissionStatement":"Allow engagement tracking"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+
+- id: 985001
+  onsite_form_id: 985001
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"title":"Get Acme news"}'
+  display_rules: '{}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 985002
+  onsite_form_id: 985002
+  version: 2
+  publication_state: live
+  audience: everyone
+  content: '{"title":"Get Globex news"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 985003
+  onsite_form_id: 985002
+  version: 1
+  publication_state: superseded
+  audience: everyone
+  content: '{"title":"News from Globex"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 2}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'
+
+- id: 985010
+  onsite_form_id: 985010
+  version: 1
+  publication_state: draft
+  audience: everyone
+  content: '{"title":"Join the newsletter","email":true,"firstName":true,"permissionStatement":"Allow engagement tracking"}'
+  display_rules: '{}'
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 974031
+  onsite_form_id: 974031
+  version: 1
+  publication_state: live
+  audience: inSegment
+  segment_id: 974030
+  audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
+  content: '{"title":"For Segment members"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974032
+  onsite_form_id: 974032
+  version: 1
+  publication_state: live
+  audience: notInSegment
+  segment_id: 974030
+  audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
+  content: '{"title":"For visitors outside the Segment"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974033
+  onsite_form_id: 974033
+  version: 1
+  publication_state: live
+  audience: known
+  content: '{"title":"For known Visitors"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974034
+  onsite_form_id: 974034
+  version: 1
+  publication_state: live
+  audience: anonymous
+  content: '{"title":"For anonymous Visitors"}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

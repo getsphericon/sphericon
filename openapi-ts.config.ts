@@ -143,6 +143,15 @@ export default defineConfig([
   surface('site'),
   surface('staff'),
   surface('staffee'),
+  {
+    input: './openapi/forms.openapi.json',
+    output: {
+      header,
+      importFileExtension: '.ts',
+      path: './packages/analytics/src/generated/forms',
+    },
+    plugins: [{ enums: 'javascript', name: '@hey-api/typescript' }],
+  },
   // The collect ingestion client of the tracker: types and SDK over ky, whose retry (backoff,
   // Retry-After) is how the tracker resends a refused batch.
   {

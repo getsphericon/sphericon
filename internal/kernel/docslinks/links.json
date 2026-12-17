@@ -4,6 +4,7 @@
   "configuration": "/docs/configuration",
   "guide-deliverability": "/docs/guide/deliverability",
   "guide-mcp": "/docs/guide/mcp",
+  "guide-tracker-consent": "/docs/guide/tracker-consent",
   "guide-tracking": "/docs/guide/tracking",
   "integration-rudderstack": "/docs/integrations/rudderstack",
   "integration-segment": "/docs/integrations/segment",

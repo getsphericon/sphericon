@@ -140,9 +140,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 	// Collect API — /collect (x-collect-key via generated SecurityHandler).
 	observer := intakeObserver{now: site.Clock}
+	collectKeys := apiauth.NewCollectSecurityHandler(client)
 	colSrv, err := collectapi.NewServer(
 		collectErrors{Handler: collect, observer: observer},
-		apiauth.NewCollectSecurityHandler(client),
+		collectKeys,
 		collectapi.WithPathPrefix(paths.Collect),
 		collectapi.WithMiddleware(observer.observeTracking),
 		collectapi.WithErrorHandler(problem.ErrorHandler),
@@ -156,8 +157,15 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	mux.Handle(paths.Healthz, healthzHandler())
 	mux.Handle(paths.Readyz, readyzHandler(db))
 
-	// Public tracking snippet (no auth) — embedded IIFE bundle.
+	// Public browser SDK (no auth) on the Form host — embedded IIFE bundle.
 	mux.Handle("/t.js", trackerHandler())
+	mux.Handle("GET "+formDisplayPath, formDisplayHandler())
+	mux.Handle("GET "+formPrefix+"/solver.js", formSolverHandler())
+	formAPI, err := newFormAPI(collectKeys, site.OnsiteForms, site.FormSubmissions)
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle(formPrefix+"/", formAPI)
 
 	// Public engagement endpoints (open pixel, click redirect, unsubscribe, a short tracked link).
 	mux.Handle(paths.Links, surfaces.Links)

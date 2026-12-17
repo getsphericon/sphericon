@@ -93,6 +93,9 @@ model SiteWorkspaceResource {
    * consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it. */
   engagementTrackingDefault: EngagementTrackingDecision;
 
+  /** Require an explicit site grant before browser tracking (ADR 0296). */
+  requireTrackerConsent: boolean;
+
   /** Whether the click of a tracked link adds a Link identity token to a destination on one of
    * `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the
    * recipient's contact. Off until an Owner or Admin turns it on. */
@@ -128,9 +131,13 @@ model SiteWorkspaceResource {
    * own host, otherwise the app origin. */
   mcpUrl: string;
 
-  /** The public origin the tracker snippet loads `/t.js` from and posts `/collect` to:
-   * SPHERICON_TRACKER_URL when the tracker has its own host, otherwise the app origin. */
+  /** The default public origin for `/collect` when the Workspace has no serving Tracking domain:
+   * SPHERICON_TRACKER_URL when set, otherwise the app origin. */
   trackerUrl: string;
+
+  /** The public Form origin from which customer sites load the browser SDK at `/t.js`:
+   * SPHERICON_FORM_URL when set, otherwise the app origin. */
+  formUrl: string;
 
   /** The edge host a Tracking domain's CNAME points at (ADR 0071); absent when the Instance offers
    * no Tracking domains (SPHERICON_TRACKING_CNAME_TARGET unset). */
@@ -278,6 +285,12 @@ model SiteSetEngagementTrackingDefaultInput {
    * once it grants its consent. It decides every message rendered from then on, and every open or
    * click recorded from then on. */
   engagementTrackingDefault: EngagementTrackingDecision;
+}
+
+/** Set whether the browser tracker requires consent (ADR 0296). */
+@takesTheRead(SiteWorkspaceResource)
+model SiteSetTrackerConsentInput {
+  requireTrackerConsent: boolean;
 }
 
 /** Set the Link identity token settings (ADR 0160) */
@@ -705,6 +718,15 @@ namespace SiteWorkspaces {
   op setEngagementTrackingDefault(
     @path workspaceId: EntityId,
     @body body: SiteSetEngagementTrackingDefaultInput,
+  ): SiteWorkspaceResource | Problem;
+
+  /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
+  @put
+  @route("/{workspaceId}/tracker-consent")
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op setTrackerConsent(
+    @path workspaceId: EntityId,
+    @body body: SiteSetTrackerConsentInput,
   ): SiteWorkspaceResource | Problem;
 
   /** Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the

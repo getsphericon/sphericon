@@ -75,6 +75,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -253,6 +256,9 @@ func checkColumn(t, c string) error {
 			oauthclient.Table:                   oauthclient.ValidColumn,
 			oauthcode.Table:                     oauthcode.ValidColumn,
 			oauthrefreshtoken.Table:             oauthrefreshtoken.ValidColumn,
+			onsiteform.Table:                    onsiteform.ValidColumn,
+			onsiteformauthor.Table:              onsiteformauthor.ValidColumn,
+			onsiteformversion.Table:             onsiteformversion.ValidColumn,
 			order.Table:                         order.ValidColumn,
 			orderfact.Table:                     orderfact.ValidColumn,
 			orderfactidentity.Table:             orderfactidentity.ValidColumn,

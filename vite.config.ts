@@ -78,7 +78,7 @@ export default defineConfig({
   // components and hooks with React Compiler's oxc port (oxc-transform-react).
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-    react({ compiler: true }),
+    react({ compiler: true, exclude: /\/(?:node_modules|packages\/analytics)\// }),
     devLocalePlugin(),
     mswWorkerPlugin(),
   ],
@@ -105,9 +105,13 @@ export default defineConfig({
       '@mantine/notifications',
       '@mantine/tiptap',
       '@react-querybuilder/mantine',
-      '@sphericon/analytics > es-toolkit',
+      '@sphericon/analytics > altcha-lib/v1',
       '@sphericon/analytics > js-cookie',
       '@sphericon/analytics > ky',
+      '@sphericon/analytics > preact',
+      '@sphericon/analytics > preact/hooks',
+      '@sphericon/analytics > preact/jsx-runtime',
+      '@sphericon/analytics > preact/jsx-dev-runtime',
       '@sphericon/analytics > uuid',
       '@sphericon/analytics > xstate',
       '@tanstack/react-form',

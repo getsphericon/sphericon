@@ -68,6 +68,7 @@ const channelGroups: Record<ActionChannel<WordedAction>, EventActionGroupKey> = 
   telegram: ChannelStateChannel.TELEGRAM,
   automation: 'automation',
   page: 'website',
+  onsite_form: 'website',
   audit: 'workspace',
 }
 

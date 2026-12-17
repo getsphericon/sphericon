@@ -163,6 +163,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
         permissions: [],
         mcpUrl: 'https://sphericon.test',
         trackerUrl: 'https://t.sphericon.test',
+        formUrl: 'https://forms.sphericon.test',
         shortLinkLength: 35,
         smsMaxLength: { gsm7: 1600, ucs2: 700 },
         holds: [],

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -36,6 +37,7 @@ type Module struct {
 	stamps     *consentstamps.Module
 	superseded *consentstamps.Superseded
 	locks      *contactlock.Module
+	tracking   *engagementtracking.Module
 	now        func() time.Time
 }
 
@@ -43,7 +45,7 @@ type Module struct {
 // opt-outs and the Instance clock, which dates a consent given now.
 func New(bus *events.Bus, unsubs *unsubscribes.Module, now func() time.Time) *Module {
 	return &Module{
-		bus: bus, unsubs: unsubs, stamps: consentstamps.New(), superseded: consentstamps.NewSuperseded(bus), locks: contactlock.New(), now: now,
+		bus: bus, unsubs: unsubs, tracking: engagementtracking.New(bus, now), stamps: consentstamps.New(), superseded: consentstamps.NewSuperseded(bus), locks: contactlock.New(), now: now,
 	}
 }
 

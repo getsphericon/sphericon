@@ -87,6 +87,23 @@ func isLeap(year int) bool {
 // is no date.
 var isoLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999", time.DateOnly}
 
+// ISOMoment reads the supported ISO date forms as instants. A date-time with an explicit
+// offset names its own instant. The Workspace zone supplies the clock and midnight otherwise.
+func ISOMoment(value string, workspace *time.Location) (time.Time, error) {
+	if localDateTimePattern.MatchString(value) {
+		return Moment(value, workspace)
+	}
+	var err error
+	for _, layout := range isoLayouts {
+		var at time.Time
+		at, err = time.ParseInLocation(layout, value, workspace)
+		if err == nil {
+			return at, nil
+		}
+	}
+	return time.Time{}, err
+}
+
 // IsISODate reports whether s is a date in one of the ISO forms a datetime Custom field's value
 // takes.
 func IsISODate(s string) bool {

@@ -18893,6 +18893,14 @@
           "join_domain.create",
           "join_domain.update",
           "join_domain.delete",
+          "onsite_form.create",
+          "onsite_form.update",
+          "onsite_form.delete",
+          "onsite_form.archive",
+          "onsite_form.unarchive",
+          "onsite_form.publish",
+          "onsite_form.revert",
+          "onsite_form.deactivate",
           "rule.create",
           "rule.update",
           "rule.delete",
@@ -26091,7 +26099,7 @@
       },
       "ContactExportSource": {
         "type": "string",
-        "enum": ["manual", "api", "tracker", "import", "instance", "event_source"],
+        "enum": ["manual", "api", "tracker", "import", "instance", "event_source", "onsite_form"],
         "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {
@@ -34561,6 +34569,56 @@
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
       },
+      "OnsiteFormSubmittedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["onsite_form.submitted"],
+            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerEventWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
       "OpenCount": {
         "type": "object",
         "required": ["value", "confidence"],
@@ -35377,6 +35435,7 @@
           "brand_kit:manage",
           "join_domains:manage",
           "tracking_domains:manage",
+          "onsite_forms:publish",
           "holds:resolve",
           "account_link:open",
           "workspace:delete",
@@ -40791,6 +40850,7 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.submitted",
           "contact.created",
           "contact.erased",
           "email.sent",
@@ -44448,6 +44508,9 @@
         "type": "object",
         "oneOf": [
           {
+            "$ref": "#/components/schemas/OnsiteFormSubmittedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/ContactCreatedWebhookEvent"
           },
           {
@@ -44589,6 +44652,7 @@
         "discriminator": {
           "propertyName": "type",
           "mapping": {
+            "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedWebhookEvent",
             "contact.created": "#/components/schemas/ContactCreatedWebhookEvent",
             "contact.erased": "#/components/schemas/ContactErasedWebhookEvent",
             "email.sent": "#/components/schemas/EmailSentWebhookEvent",

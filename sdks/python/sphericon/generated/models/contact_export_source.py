@@ -7,4 +7,5 @@ class ContactExportSource(str, Enum):
     Import_ = "import",
     Instance = "instance",
     Event_source = "event_source",
+    Onsite_form = "onsite_form",
 

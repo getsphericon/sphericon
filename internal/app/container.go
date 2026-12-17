@@ -98,6 +98,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -1054,7 +1055,7 @@ var sendingPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host()},
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host()},
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
@@ -1209,6 +1210,12 @@ var orchestrationPackage = do.Package(
 			own = append(own, cfg.MediaURL)
 		}
 		return knownhosts.New(own...), nil
+	}),
+	do.Lazy(func(i do.Injector) (*onsiteforms.Module, error) {
+		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*onsiteforms.Submissions, error) {
+		return onsiteforms.NewSubmissions(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
@@ -1668,6 +1675,8 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		return nil, err
 	}
 	return &apisite.Deps{
+		OnsiteForms:             do.MustInvoke[*onsiteforms.Module](i),
+		FormSubmissions:         do.MustInvoke[*onsiteforms.Submissions](i),
 		ConfirmationEmailSaving: do.MustInvoke[*confirmationemailsaving.UseCase](i),
 
 		Shared:          do.MustInvoke[apisurface.Shared](i),
@@ -1680,7 +1689,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,
 		Locale:          cfg.Locale,
-		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin()},
+		Origins:         apisite.Origins{MCP: cfg.MCPOrigin(), Tracker: cfg.TrackerOrigin(), Form: cfg.FormOrigin()},
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),

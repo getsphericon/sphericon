@@ -974,3 +974,11 @@
   workspace_id: 971000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# The Form audience fixture publishes a copy of this all-contacts condition.
+- id: 974030
+  revision: 1
+  name: All contacts
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

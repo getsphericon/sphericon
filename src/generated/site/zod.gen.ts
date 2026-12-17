@@ -242,6 +242,14 @@ export const zAuditAction = z.enum([
   'join_domain.create',
   'join_domain.update',
   'join_domain.delete',
+  'onsite_form.create',
+  'onsite_form.update',
+  'onsite_form.delete',
+  'onsite_form.archive',
+  'onsite_form.unarchive',
+  'onsite_form.publish',
+  'onsite_form.revert',
+  'onsite_form.deactivate',
   'rule.create',
   'rule.update',
   'rule.delete',
@@ -811,7 +819,8 @@ export const zContactExportSource = z.enum([
   'tracker',
   'import',
   'instance',
-  'event_source'
+  'event_source',
+  'onsite_form'
 ]);
 
 /**
@@ -1631,6 +1640,27 @@ export const zFigureConfidence = z.enum(['low']);
  * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
  */
 export const zFontFamily = z.string().max(200).regex(/^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$/);
+
+/**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export const zFormEntryCampaign = z.strictObject({
+  source: z.string().exactOptional(),
+  medium: z.string().exactOptional(),
+  campaign: z.string().exactOptional(),
+  term: z.string().exactOptional(),
+  content: z.string().exactOptional()
+});
+
+export const zFormScheduleInput = z.strictObject({
+  startsAt: z.string(),
+  endsAt: z.string()
+});
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export const zFormVisitKind = z.enum(['new', 'returning']);
 
 /**
  * A Channel a Frequency cap counts marketing messages on (ADR 0137)
@@ -2567,6 +2597,7 @@ export const zPermission = z.enum([
   'brand_kit:manage',
   'join_domains:manage',
   'tracking_domains:manage',
+  'onsite_forms:publish',
   'holds:resolve',
   'account_link:open',
   'workspace:delete',
@@ -4536,6 +4567,153 @@ export const zSiteOAuthDecisionResult = z.object({
 });
 
 /**
+ * Who can see the On-site form.
+ */
+export const zSiteOnsiteFormAudience = z.enum([
+  'everyone',
+  'anonymous',
+  'known',
+  'inSegment',
+  'notInSegment'
+]);
+
+/**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export const zSiteOnsiteFormCloseFrequency = z.enum([
+  'never',
+  'afterDays',
+  'nextVisit'
+]);
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export const zSiteOnsiteFormDevice = z.enum(['desktop', 'mobile']);
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export const zSiteOnsiteFormFormat = z.enum([
+  'popup',
+  'slide-in',
+  'bar',
+  'embedded'
+]);
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export const zSiteOnsiteFormPriority = z.enum([
+  'high',
+  'normal',
+  'low'
+]);
+
+/**
+ * An On-site form and the revision a Publish approves.
+ */
+export const zSiteOnsiteFormResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  format: zSiteOnsiteFormFormat,
+  revision: zRevision
+});
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export const zSiteOnsiteFormUrlMatch = z.enum([
+  'equals',
+  'contains',
+  'startsWith',
+  'wildcard'
+]);
+
+export const zSiteOnsiteFormUrlRule = z.strictObject({
+  operator: zSiteOnsiteFormUrlMatch,
+  value: z.string()
+});
+
+/**
+ * Public display rules. Conditions from Segments and Visitor attributes stay private.
+ */
+export const zFormDisplayRules = z.object({
+  delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
+  urlInclude: zSiteOnsiteFormUrlRule.exactOptional(),
+  urlExclude: zSiteOnsiteFormUrlRule.exactOptional(),
+  device: zSiteOnsiteFormDevice.exactOptional(),
+  visitor: zFormVisitKind.exactOptional(),
+  entryCampaign: zFormEntryCampaign.exactOptional(),
+  entryReferrer: zSiteOnsiteFormUrlRule.exactOptional(),
+  manual: z.boolean().exactOptional(),
+  showPopupDirectly: z.boolean().exactOptional(),
+  scrollPercent: z.int().gte(0).lte(100).exactOptional(),
+  exitIntent: z.boolean().exactOptional(),
+  clickSelector: z.string().exactOptional(),
+  minPages: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  event: z.string().exactOptional(),
+  placement: z.string().exactOptional(),
+  priority: zSiteOnsiteFormPriority.exactOptional(),
+  closeFrequency: zSiteOnsiteFormCloseFrequency.exactOptional(),
+  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
+ * The material and local rules a draft will use when published.
+ */
+export const zSiteOnsiteFormDefinition = z.strictObject({
+  title: z.string().min(1).max(200),
+  description: z.string().max(2000),
+  audience: zSiteOnsiteFormAudience,
+  segmentId: zEntityId.exactOptional(),
+  email: z.boolean().exactOptional(),
+  firstName: z.boolean().exactOptional(),
+  permissionStatement: z.string().max(2000).exactOptional(),
+  delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
+  urlInclude: zSiteOnsiteFormUrlRule.exactOptional(),
+  urlExclude: zSiteOnsiteFormUrlRule.exactOptional(),
+  device: zSiteOnsiteFormDevice.exactOptional(),
+  visitor: zFormVisitKind.exactOptional(),
+  entryCampaign: zFormEntryCampaign.exactOptional(),
+  entryReferrer: zSiteOnsiteFormUrlRule.exactOptional(),
+  manual: z.boolean().exactOptional(),
+  showPopupDirectly: z.boolean().exactOptional(),
+  scrollPercent: z.int().gte(0).lte(100).exactOptional(),
+  exitIntent: z.boolean().exactOptional(),
+  clickSelector: z.string().exactOptional(),
+  minPages: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  event: z.string().exactOptional(),
+  placement: z.string().exactOptional(),
+  priority: zSiteOnsiteFormPriority.exactOptional(),
+  closeFrequency: zSiteOnsiteFormCloseFrequency.exactOptional(),
+  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  schedule: zFormScheduleInput.exactOptional()
+});
+
+/**
+ * Create an inactive On-site form. Omitting format creates a popup.
+ */
+export const zSiteOnsiteFormCreateInput = z.strictObject({
+  name: zName,
+  definition: zSiteOnsiteFormDefinition,
+  format: zSiteOnsiteFormFormat.exactOptional(),
+  id: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
+});
+
+/**
+ * A write replaces the draft of an On-site form.
+ */
+export const zSiteOnsiteFormInput = z.strictObject({
+  name: zName,
+  definition: zSiteOnsiteFormDefinition,
+  id: z.unknown().exactOptional(),
+  format: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
+});
+
+/**
  * A change of the User's answer to an optional consent
  */
 export const zSiteOptionalConsentChange = z.strictObject({
@@ -5015,6 +5193,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -5024,6 +5203,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -5477,6 +5657,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -5486,6 +5667,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -5524,6 +5706,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   consentStatementRequired: z.unknown().exactOptional(),
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -5533,6 +5716,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -5565,6 +5749,7 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
   permissions: z.unknown().exactOptional(),
   suspendedAt: z.unknown().exactOptional(),
@@ -5572,6 +5757,48 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
+});
+
+/**
+ * Set whether the browser tracker requires consent (ADR 0296).
+ */
+export const zSiteSetTrackerConsentInput = z.strictObject({
+  requireTrackerConsent: z.boolean(),
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -6067,6 +6294,7 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -6076,6 +6304,7 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -7064,6 +7293,7 @@ export const zSuppressionReason = z.enum([
  * log's `audit.entry`.
  */
 export const zSystemEventAction = z.enum([
+  'onsite_form.submitted',
   'contact.created',
   'contact.erased',
   'email.sent',
@@ -7611,6 +7841,7 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
+  requireTrackerConsent: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -7620,6 +7851,7 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   supportEmail: z.unknown().exactOptional(),
   mcpUrl: z.unknown().exactOptional(),
   trackerUrl: z.unknown().exactOptional(),
+  formUrl: z.unknown().exactOptional(),
   trackingTarget: z.unknown().exactOptional(),
   shortLinkLength: z.unknown().exactOptional(),
   smsMaxLength: z.unknown().exactOptional(),
@@ -9347,6 +9579,7 @@ export const zSiteWorkspaceResource = z.object({
   consentStatementRequiredWithoutConfirmedOptIn: z.boolean(),
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,
+  requireTrackerConsent: z.boolean(),
   linkIdentityEnabled: z.boolean(),
   linkIdentityHosts: z.array(z.string()),
   role: zSiteMembershipRole,
@@ -9356,6 +9589,7 @@ export const zSiteWorkspaceResource = z.object({
   supportEmail: z.string().nullable(),
   mcpUrl: z.string(),
   trackerUrl: z.string(),
+  formUrl: z.string(),
   trackingTarget: z.string().exactOptional(),
   shortLinkLength: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   smsMaxLength: zSiteSmsLengthLimit,
@@ -12492,6 +12726,20 @@ export const zSiteMembershipResourceKeyWorkspaceId = zEntityId;
  */
 export const zSiteMembershipResourceParentKey = zEntityId;
 
+export const zSiteOnsiteFormResourceKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteOnsiteFormResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteOnsiteFormResourceParentKey = zEntityId;
+
 /**
  * Unique identifier
  */
@@ -14928,6 +15176,71 @@ export const zSiteMembershipsResetSecondFactorPath = z.object({
  */
 export const zSiteMembershipsResetSecondFactorResponse = z.void();
 
+export const zSiteOnsiteFormsCreateBody = zSiteOnsiteFormCreateInput;
+
+export const zSiteOnsiteFormsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsCreateResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsUpdateBody = zSiteOnsiteFormInput;
+
+export const zSiteOnsiteFormsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsUpdateResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsArchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsArchiveResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsDeactivatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsDeactivateResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsPublishBody = zRevisionInput;
+
+export const zSiteOnsiteFormsPublishPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsPublishResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsUnarchiveResponse = zSiteOnsiteFormResource;
+
 export const zSitePersonalTokensGrantableScopesPath = z.object({
   workspaceId: zEntityId
 });
@@ -15511,6 +15824,17 @@ export const zSiteTopicsUnarchivePath = z.object({
  * The request has succeeded.
  */
 export const zSiteTopicsUnarchiveResponse = zSiteTopicResource;
+
+export const zSiteWorkspacesSetTrackerConsentBody = zSiteSetTrackerConsentInput;
+
+export const zSiteWorkspacesSetTrackerConsentPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesSetTrackerConsentResponse = zSiteWorkspaceResource;
 
 export const zSiteTrackingDomainsListPath = z.object({
   workspaceId: zEntityId

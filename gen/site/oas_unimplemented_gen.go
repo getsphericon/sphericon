@@ -1731,6 +1731,60 @@ func (UnimplementedHandler) SiteOAuthDescribe(ctx context.Context, params SiteOA
 	return r, ht.ErrNotImplemented
 }
 
+// SiteOnsiteFormsArchive implements SiteOnsiteForms_archive operation.
+//
+// Archive the form and stop accepting submissions from all versions immediately.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/archive
+func (UnimplementedHandler) SiteOnsiteFormsArchive(ctx context.Context, params SiteOnsiteFormsArchiveParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsCreate implements SiteOnsiteForms_create operation.
+//
+// Create an inactive form with a draft.
+//
+// POST /workspaces/{workspaceId}/onsite-forms
+func (UnimplementedHandler) SiteOnsiteFormsCreate(ctx context.Context, req *SiteOnsiteFormCreateInput, params SiteOnsiteFormsCreateParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsDeactivate implements SiteOnsiteForms_deactivate operation.
+//
+// Stop showing the form. Visitors have one hour to finish the version already on screen.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
+func (UnimplementedHandler) SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
+//
+// Make the approved definition live.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
+func (UnimplementedHandler) SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsUnarchive implements SiteOnsiteForms_unarchive operation.
+//
+// Restore the form as inactive. Previously closed versions remain closed.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/unarchive
+func (UnimplementedHandler) SiteOnsiteFormsUnarchive(ctx context.Context, params SiteOnsiteFormsUnarchiveParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsUpdate implements SiteOnsiteForms_update operation.
+//
+// Save the next draft.
+//
+// PUT /workspaces/{workspaceId}/onsite-forms/{id}
+func (UnimplementedHandler) SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 //
 // The optional consents in effect (not deleted, with a published version) and the User's current
@@ -3143,6 +3197,15 @@ func (UnimplementedHandler) SiteWorkspacesSetLinkIdentity(ctx context.Context, r
 //
 // PUT /workspaces/{workspaceId}/timezone
 func (UnimplementedHandler) SiteWorkspacesSetTimezone(ctx context.Context, req *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (r *SiteWorkspaceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesSetTrackerConsent implements SiteWorkspaces_setTrackerConsent operation.
+//
+// Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
+//
+// PUT /workspaces/{workspaceId}/tracker-consent
+func (UnimplementedHandler) SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

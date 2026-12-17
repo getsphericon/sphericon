@@ -1446,6 +1446,14 @@ const (
 	AuditActionJoinDomainCreate              AuditAction = "join_domain.create"
 	AuditActionJoinDomainUpdate              AuditAction = "join_domain.update"
 	AuditActionJoinDomainDelete              AuditAction = "join_domain.delete"
+	AuditActionOnsiteFormCreate              AuditAction = "onsite_form.create"
+	AuditActionOnsiteFormUpdate              AuditAction = "onsite_form.update"
+	AuditActionOnsiteFormDelete              AuditAction = "onsite_form.delete"
+	AuditActionOnsiteFormArchive             AuditAction = "onsite_form.archive"
+	AuditActionOnsiteFormUnarchive           AuditAction = "onsite_form.unarchive"
+	AuditActionOnsiteFormPublish             AuditAction = "onsite_form.publish"
+	AuditActionOnsiteFormRevert              AuditAction = "onsite_form.revert"
+	AuditActionOnsiteFormDeactivate          AuditAction = "onsite_form.deactivate"
 	AuditActionRuleCreate                    AuditAction = "rule.create"
 	AuditActionRuleUpdate                    AuditAction = "rule.update"
 	AuditActionRuleDelete                    AuditAction = "rule.delete"
@@ -1564,6 +1572,14 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionJoinDomainCreate,
 		AuditActionJoinDomainUpdate,
 		AuditActionJoinDomainDelete,
+		AuditActionOnsiteFormCreate,
+		AuditActionOnsiteFormUpdate,
+		AuditActionOnsiteFormDelete,
+		AuditActionOnsiteFormArchive,
+		AuditActionOnsiteFormUnarchive,
+		AuditActionOnsiteFormPublish,
+		AuditActionOnsiteFormRevert,
+		AuditActionOnsiteFormDeactivate,
 		AuditActionRuleCreate,
 		AuditActionRuleUpdate,
 		AuditActionRuleDelete,
@@ -1765,6 +1781,22 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionJoinDomainUpdate:
 		return []byte(s), nil
 	case AuditActionJoinDomainDelete:
+		return []byte(s), nil
+	case AuditActionOnsiteFormCreate:
+		return []byte(s), nil
+	case AuditActionOnsiteFormUpdate:
+		return []byte(s), nil
+	case AuditActionOnsiteFormDelete:
+		return []byte(s), nil
+	case AuditActionOnsiteFormArchive:
+		return []byte(s), nil
+	case AuditActionOnsiteFormUnarchive:
+		return []byte(s), nil
+	case AuditActionOnsiteFormPublish:
+		return []byte(s), nil
+	case AuditActionOnsiteFormRevert:
+		return []byte(s), nil
+	case AuditActionOnsiteFormDeactivate:
 		return []byte(s), nil
 	case AuditActionRuleCreate:
 		return []byte(s), nil
@@ -2082,6 +2114,30 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionJoinDomainDelete:
 		*s = AuditActionJoinDomainDelete
+		return nil
+	case AuditActionOnsiteFormCreate:
+		*s = AuditActionOnsiteFormCreate
+		return nil
+	case AuditActionOnsiteFormUpdate:
+		*s = AuditActionOnsiteFormUpdate
+		return nil
+	case AuditActionOnsiteFormDelete:
+		*s = AuditActionOnsiteFormDelete
+		return nil
+	case AuditActionOnsiteFormArchive:
+		*s = AuditActionOnsiteFormArchive
+		return nil
+	case AuditActionOnsiteFormUnarchive:
+		*s = AuditActionOnsiteFormUnarchive
+		return nil
+	case AuditActionOnsiteFormPublish:
+		*s = AuditActionOnsiteFormPublish
+		return nil
+	case AuditActionOnsiteFormRevert:
+		*s = AuditActionOnsiteFormRevert
+		return nil
+	case AuditActionOnsiteFormDeactivate:
+		*s = AuditActionOnsiteFormDeactivate
 		return nil
 	case AuditActionRuleCreate:
 		*s = AuditActionRuleCreate
@@ -13080,6 +13136,7 @@ const (
 	ContactExportSourceImport      ContactExportSource = "import"
 	ContactExportSourceInstance    ContactExportSource = "instance"
 	ContactExportSourceEventSource ContactExportSource = "event_source"
+	ContactExportSourceOnsiteForm  ContactExportSource = "onsite_form"
 )
 
 // AllValues returns all ContactExportSource values.
@@ -13091,6 +13148,7 @@ func (ContactExportSource) AllValues() []ContactExportSource {
 		ContactExportSourceImport,
 		ContactExportSourceInstance,
 		ContactExportSourceEventSource,
+		ContactExportSourceOnsiteForm,
 	}
 }
 
@@ -13108,6 +13166,8 @@ func (s ContactExportSource) MarshalText() ([]byte, error) {
 	case ContactExportSourceInstance:
 		return []byte(s), nil
 	case ContactExportSourceEventSource:
+		return []byte(s), nil
+	case ContactExportSourceOnsiteForm:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13134,6 +13194,9 @@ func (s *ContactExportSource) UnmarshalText(data []byte) error {
 		return nil
 	case ContactExportSourceEventSource:
 		*s = ContactExportSourceEventSource
+		return nil
+	case ContactExportSourceOnsiteForm:
+		*s = ContactExportSourceOnsiteForm
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -23684,6 +23747,135 @@ func (s *FilterPropertyLeafKind) UnmarshalText(data []byte) error {
 
 type FontFamily string
 
+// UTM values from the start of the visit. Configured values must all match.
+// Ref: #/components/schemas/FormEntryCampaign
+type FormEntryCampaign struct {
+	Source   OptString `json:"source"`
+	Medium   OptString `json:"medium"`
+	Campaign OptString `json:"campaign"`
+	Term     OptString `json:"term"`
+	Content  OptString `json:"content"`
+}
+
+// GetSource returns the value of Source.
+func (s *FormEntryCampaign) GetSource() OptString {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *FormEntryCampaign) GetMedium() OptString {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *FormEntryCampaign) GetCampaign() OptString {
+	return s.Campaign
+}
+
+// GetTerm returns the value of Term.
+func (s *FormEntryCampaign) GetTerm() OptString {
+	return s.Term
+}
+
+// GetContent returns the value of Content.
+func (s *FormEntryCampaign) GetContent() OptString {
+	return s.Content
+}
+
+// SetSource sets the value of Source.
+func (s *FormEntryCampaign) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *FormEntryCampaign) SetMedium(val OptString) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *FormEntryCampaign) SetCampaign(val OptString) {
+	s.Campaign = val
+}
+
+// SetTerm sets the value of Term.
+func (s *FormEntryCampaign) SetTerm(val OptString) {
+	s.Term = val
+}
+
+// SetContent sets the value of Content.
+func (s *FormEntryCampaign) SetContent(val OptString) {
+	s.Content = val
+}
+
+// Ref: #/components/schemas/FormScheduleInput
+type FormScheduleInput struct {
+	StartsAt string `json:"startsAt"`
+	EndsAt   string `json:"endsAt"`
+}
+
+// GetStartsAt returns the value of StartsAt.
+func (s *FormScheduleInput) GetStartsAt() string {
+	return s.StartsAt
+}
+
+// GetEndsAt returns the value of EndsAt.
+func (s *FormScheduleInput) GetEndsAt() string {
+	return s.EndsAt
+}
+
+// SetStartsAt sets the value of StartsAt.
+func (s *FormScheduleInput) SetStartsAt(val string) {
+	s.StartsAt = val
+}
+
+// SetEndsAt sets the value of EndsAt.
+func (s *FormScheduleInput) SetEndsAt(val string) {
+	s.EndsAt = val
+}
+
+// Whether this is the Visitor's first visit to this site and Workspace.
+// Ref: #/components/schemas/FormVisitKind
+type FormVisitKind string
+
+const (
+	FormVisitKindNew       FormVisitKind = "new"
+	FormVisitKindReturning FormVisitKind = "returning"
+)
+
+// AllValues returns all FormVisitKind values.
+func (FormVisitKind) AllValues() []FormVisitKind {
+	return []FormVisitKind{
+		FormVisitKindNew,
+		FormVisitKindReturning,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FormVisitKind) MarshalText() ([]byte, error) {
+	switch s {
+	case FormVisitKindNew:
+		return []byte(s), nil
+	case FormVisitKindReturning:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FormVisitKind) UnmarshalText(data []byte) error {
+	switch FormVisitKind(data) {
+	case FormVisitKindNew:
+		*s = FormVisitKindNew
+		return nil
+	case FormVisitKindReturning:
+		*s = FormVisitKindReturning
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
 // Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
 // that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -33665,6 +33857,201 @@ func (o OptFloat64) Ptr() *float64 {
 	return &v
 }
 
+// NewOptFormEntryCampaign returns new OptFormEntryCampaign with value set to v.
+func NewOptFormEntryCampaign(v FormEntryCampaign) OptFormEntryCampaign {
+	return OptFormEntryCampaign{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormEntryCampaign is optional FormEntryCampaign.
+type OptFormEntryCampaign struct {
+	Value FormEntryCampaign
+	Set   bool
+}
+
+// IsSet returns true if OptFormEntryCampaign was set.
+func (o OptFormEntryCampaign) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormEntryCampaign) Reset() {
+	var v FormEntryCampaign
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormEntryCampaign) SetTo(v FormEntryCampaign) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormEntryCampaign) Get() (v FormEntryCampaign, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormEntryCampaign) Or(d FormEntryCampaign) FormEntryCampaign {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormEntryCampaignFromPtr returns new OptFormEntryCampaign with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormEntryCampaignFromPtr(v *FormEntryCampaign) OptFormEntryCampaign {
+	if v == nil {
+		return OptFormEntryCampaign{}
+	}
+	return NewOptFormEntryCampaign(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormEntryCampaign) Ptr() *FormEntryCampaign {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFormScheduleInput returns new OptFormScheduleInput with value set to v.
+func NewOptFormScheduleInput(v FormScheduleInput) OptFormScheduleInput {
+	return OptFormScheduleInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormScheduleInput is optional FormScheduleInput.
+type OptFormScheduleInput struct {
+	Value FormScheduleInput
+	Set   bool
+}
+
+// IsSet returns true if OptFormScheduleInput was set.
+func (o OptFormScheduleInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormScheduleInput) Reset() {
+	var v FormScheduleInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormScheduleInput) SetTo(v FormScheduleInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormScheduleInput) Get() (v FormScheduleInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormScheduleInput) Or(d FormScheduleInput) FormScheduleInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormScheduleInputFromPtr returns new OptFormScheduleInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormScheduleInputFromPtr(v *FormScheduleInput) OptFormScheduleInput {
+	if v == nil {
+		return OptFormScheduleInput{}
+	}
+	return NewOptFormScheduleInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormScheduleInput) Ptr() *FormScheduleInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFormVisitKind returns new OptFormVisitKind with value set to v.
+func NewOptFormVisitKind(v FormVisitKind) OptFormVisitKind {
+	return OptFormVisitKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormVisitKind is optional FormVisitKind.
+type OptFormVisitKind struct {
+	Value FormVisitKind
+	Set   bool
+}
+
+// IsSet returns true if OptFormVisitKind was set.
+func (o OptFormVisitKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormVisitKind) Reset() {
+	var v FormVisitKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormVisitKind) SetTo(v FormVisitKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormVisitKind) Get() (v FormVisitKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormVisitKind) Or(d FormVisitKind) FormVisitKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormVisitKindFromPtr returns new OptFormVisitKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormVisitKindFromPtr(v *FormVisitKind) OptFormVisitKind {
+	if v == nil {
+		return OptFormVisitKind{}
+	}
+	return NewOptFormVisitKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormVisitKind) Ptr() *FormVisitKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptHttpBodyDropped returns new OptHttpBodyDropped with value set to v.
 func NewOptHttpBodyDropped(v HttpBodyDropped) OptHttpBodyDropped {
 	return OptHttpBodyDropped{
@@ -37220,6 +37607,331 @@ func NewOptSiteMaskedDestinationFromPtr(v *SiteMaskedDestination) OptSiteMaskedD
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteMaskedDestination) Ptr() *SiteMaskedDestination {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormCloseFrequency returns new OptSiteOnsiteFormCloseFrequency with value set to v.
+func NewOptSiteOnsiteFormCloseFrequency(v SiteOnsiteFormCloseFrequency) OptSiteOnsiteFormCloseFrequency {
+	return OptSiteOnsiteFormCloseFrequency{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormCloseFrequency is optional SiteOnsiteFormCloseFrequency.
+type OptSiteOnsiteFormCloseFrequency struct {
+	Value SiteOnsiteFormCloseFrequency
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormCloseFrequency was set.
+func (o OptSiteOnsiteFormCloseFrequency) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormCloseFrequency) Reset() {
+	var v SiteOnsiteFormCloseFrequency
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormCloseFrequency) SetTo(v SiteOnsiteFormCloseFrequency) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormCloseFrequency) Get() (v SiteOnsiteFormCloseFrequency, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormCloseFrequency) Or(d SiteOnsiteFormCloseFrequency) SiteOnsiteFormCloseFrequency {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormCloseFrequencyFromPtr returns new OptSiteOnsiteFormCloseFrequency with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormCloseFrequencyFromPtr(v *SiteOnsiteFormCloseFrequency) OptSiteOnsiteFormCloseFrequency {
+	if v == nil {
+		return OptSiteOnsiteFormCloseFrequency{}
+	}
+	return NewOptSiteOnsiteFormCloseFrequency(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormCloseFrequency) Ptr() *SiteOnsiteFormCloseFrequency {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormDevice returns new OptSiteOnsiteFormDevice with value set to v.
+func NewOptSiteOnsiteFormDevice(v SiteOnsiteFormDevice) OptSiteOnsiteFormDevice {
+	return OptSiteOnsiteFormDevice{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormDevice is optional SiteOnsiteFormDevice.
+type OptSiteOnsiteFormDevice struct {
+	Value SiteOnsiteFormDevice
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormDevice was set.
+func (o OptSiteOnsiteFormDevice) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormDevice) Reset() {
+	var v SiteOnsiteFormDevice
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormDevice) SetTo(v SiteOnsiteFormDevice) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormDevice) Get() (v SiteOnsiteFormDevice, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormDevice) Or(d SiteOnsiteFormDevice) SiteOnsiteFormDevice {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormDeviceFromPtr returns new OptSiteOnsiteFormDevice with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormDeviceFromPtr(v *SiteOnsiteFormDevice) OptSiteOnsiteFormDevice {
+	if v == nil {
+		return OptSiteOnsiteFormDevice{}
+	}
+	return NewOptSiteOnsiteFormDevice(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormDevice) Ptr() *SiteOnsiteFormDevice {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormFormat returns new OptSiteOnsiteFormFormat with value set to v.
+func NewOptSiteOnsiteFormFormat(v SiteOnsiteFormFormat) OptSiteOnsiteFormFormat {
+	return OptSiteOnsiteFormFormat{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormFormat is optional SiteOnsiteFormFormat.
+type OptSiteOnsiteFormFormat struct {
+	Value SiteOnsiteFormFormat
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormFormat was set.
+func (o OptSiteOnsiteFormFormat) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormFormat) Reset() {
+	var v SiteOnsiteFormFormat
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormFormat) SetTo(v SiteOnsiteFormFormat) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormFormat) Get() (v SiteOnsiteFormFormat, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormFormat) Or(d SiteOnsiteFormFormat) SiteOnsiteFormFormat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormFormatFromPtr returns new OptSiteOnsiteFormFormat with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormFormatFromPtr(v *SiteOnsiteFormFormat) OptSiteOnsiteFormFormat {
+	if v == nil {
+		return OptSiteOnsiteFormFormat{}
+	}
+	return NewOptSiteOnsiteFormFormat(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormFormat) Ptr() *SiteOnsiteFormFormat {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormPriority returns new OptSiteOnsiteFormPriority with value set to v.
+func NewOptSiteOnsiteFormPriority(v SiteOnsiteFormPriority) OptSiteOnsiteFormPriority {
+	return OptSiteOnsiteFormPriority{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormPriority is optional SiteOnsiteFormPriority.
+type OptSiteOnsiteFormPriority struct {
+	Value SiteOnsiteFormPriority
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormPriority was set.
+func (o OptSiteOnsiteFormPriority) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormPriority) Reset() {
+	var v SiteOnsiteFormPriority
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormPriority) SetTo(v SiteOnsiteFormPriority) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormPriority) Get() (v SiteOnsiteFormPriority, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormPriority) Or(d SiteOnsiteFormPriority) SiteOnsiteFormPriority {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormPriorityFromPtr returns new OptSiteOnsiteFormPriority with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormPriorityFromPtr(v *SiteOnsiteFormPriority) OptSiteOnsiteFormPriority {
+	if v == nil {
+		return OptSiteOnsiteFormPriority{}
+	}
+	return NewOptSiteOnsiteFormPriority(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormPriority) Ptr() *SiteOnsiteFormPriority {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormURLRule returns new OptSiteOnsiteFormURLRule with value set to v.
+func NewOptSiteOnsiteFormURLRule(v SiteOnsiteFormURLRule) OptSiteOnsiteFormURLRule {
+	return OptSiteOnsiteFormURLRule{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormURLRule is optional SiteOnsiteFormURLRule.
+type OptSiteOnsiteFormURLRule struct {
+	Value SiteOnsiteFormURLRule
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormURLRule was set.
+func (o OptSiteOnsiteFormURLRule) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormURLRule) Reset() {
+	var v SiteOnsiteFormURLRule
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormURLRule) SetTo(v SiteOnsiteFormURLRule) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormURLRule) Get() (v SiteOnsiteFormURLRule, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormURLRule) Or(d SiteOnsiteFormURLRule) SiteOnsiteFormURLRule {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormURLRuleFromPtr returns new OptSiteOnsiteFormURLRule with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormURLRuleFromPtr(v *SiteOnsiteFormURLRule) OptSiteOnsiteFormURLRule {
+	if v == nil {
+		return OptSiteOnsiteFormURLRule{}
+	}
+	return NewOptSiteOnsiteFormURLRule(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormURLRule) Ptr() *SiteOnsiteFormURLRule {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -41879,6 +42591,7 @@ const (
 	PermissionBrandKitManage        Permission = "brand_kit:manage"
 	PermissionJoinDomainsManage     Permission = "join_domains:manage"
 	PermissionTrackingDomainsManage Permission = "tracking_domains:manage"
+	PermissionOnsiteFormsPublish    Permission = "onsite_forms:publish"
 	PermissionHoldsResolve          Permission = "holds:resolve"
 	PermissionAccountLinkOpen       Permission = "account_link:open"
 	PermissionWorkspaceDelete       Permission = "workspace:delete"
@@ -41909,6 +42622,7 @@ func (Permission) AllValues() []Permission {
 		PermissionBrandKitManage,
 		PermissionJoinDomainsManage,
 		PermissionTrackingDomainsManage,
+		PermissionOnsiteFormsPublish,
 		PermissionHoldsResolve,
 		PermissionAccountLinkOpen,
 		PermissionWorkspaceDelete,
@@ -41959,6 +42673,8 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionJoinDomainsManage:
 		return []byte(s), nil
 	case PermissionTrackingDomainsManage:
+		return []byte(s), nil
+	case PermissionOnsiteFormsPublish:
 		return []byte(s), nil
 	case PermissionHoldsResolve:
 		return []byte(s), nil
@@ -42037,6 +42753,9 @@ func (s *Permission) UnmarshalText(data []byte) error {
 		return nil
 	case PermissionTrackingDomainsManage:
 		*s = PermissionTrackingDomainsManage
+		return nil
+	case PermissionOnsiteFormsPublish:
+		*s = PermissionOnsiteFormsPublish
 		return nil
 	case PermissionHoldsResolve:
 		*s = PermissionHoldsResolve
@@ -63414,6 +64133,827 @@ func (s *SiteOAuthDecisionResult) SetRedirectUrl(val string) {
 	s.RedirectUrl = val
 }
 
+// Who can see the On-site form.
+// Ref: #/components/schemas/SiteOnsiteFormAudience
+type SiteOnsiteFormAudience string
+
+const (
+	SiteOnsiteFormAudienceEveryone     SiteOnsiteFormAudience = "everyone"
+	SiteOnsiteFormAudienceAnonymous    SiteOnsiteFormAudience = "anonymous"
+	SiteOnsiteFormAudienceKnown        SiteOnsiteFormAudience = "known"
+	SiteOnsiteFormAudienceInSegment    SiteOnsiteFormAudience = "inSegment"
+	SiteOnsiteFormAudienceNotInSegment SiteOnsiteFormAudience = "notInSegment"
+)
+
+// AllValues returns all SiteOnsiteFormAudience values.
+func (SiteOnsiteFormAudience) AllValues() []SiteOnsiteFormAudience {
+	return []SiteOnsiteFormAudience{
+		SiteOnsiteFormAudienceEveryone,
+		SiteOnsiteFormAudienceAnonymous,
+		SiteOnsiteFormAudienceKnown,
+		SiteOnsiteFormAudienceInSegment,
+		SiteOnsiteFormAudienceNotInSegment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormAudience) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormAudienceEveryone:
+		return []byte(s), nil
+	case SiteOnsiteFormAudienceAnonymous:
+		return []byte(s), nil
+	case SiteOnsiteFormAudienceKnown:
+		return []byte(s), nil
+	case SiteOnsiteFormAudienceInSegment:
+		return []byte(s), nil
+	case SiteOnsiteFormAudienceNotInSegment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormAudience) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormAudience(data) {
+	case SiteOnsiteFormAudienceEveryone:
+		*s = SiteOnsiteFormAudienceEveryone
+		return nil
+	case SiteOnsiteFormAudienceAnonymous:
+		*s = SiteOnsiteFormAudienceAnonymous
+		return nil
+	case SiteOnsiteFormAudienceKnown:
+		*s = SiteOnsiteFormAudienceKnown
+		return nil
+	case SiteOnsiteFormAudienceInSegment:
+		*s = SiteOnsiteFormAudienceInSegment
+		return nil
+	case SiteOnsiteFormAudienceNotInSegment:
+		*s = SiteOnsiteFormAudienceNotInSegment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// When the form can return after a visitor closes it. Defaults to afterDays.
+// Ref: #/components/schemas/SiteOnsiteFormCloseFrequency
+type SiteOnsiteFormCloseFrequency string
+
+const (
+	SiteOnsiteFormCloseFrequencyNever     SiteOnsiteFormCloseFrequency = "never"
+	SiteOnsiteFormCloseFrequencyAfterDays SiteOnsiteFormCloseFrequency = "afterDays"
+	SiteOnsiteFormCloseFrequencyNextVisit SiteOnsiteFormCloseFrequency = "nextVisit"
+)
+
+// AllValues returns all SiteOnsiteFormCloseFrequency values.
+func (SiteOnsiteFormCloseFrequency) AllValues() []SiteOnsiteFormCloseFrequency {
+	return []SiteOnsiteFormCloseFrequency{
+		SiteOnsiteFormCloseFrequencyNever,
+		SiteOnsiteFormCloseFrequencyAfterDays,
+		SiteOnsiteFormCloseFrequencyNextVisit,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormCloseFrequency) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormCloseFrequencyNever:
+		return []byte(s), nil
+	case SiteOnsiteFormCloseFrequencyAfterDays:
+		return []byte(s), nil
+	case SiteOnsiteFormCloseFrequencyNextVisit:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormCloseFrequency) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormCloseFrequency(data) {
+	case SiteOnsiteFormCloseFrequencyNever:
+		*s = SiteOnsiteFormCloseFrequencyNever
+		return nil
+	case SiteOnsiteFormCloseFrequencyAfterDays:
+		*s = SiteOnsiteFormCloseFrequencyAfterDays
+		return nil
+	case SiteOnsiteFormCloseFrequencyNextVisit:
+		*s = SiteOnsiteFormCloseFrequencyNextVisit
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Create an inactive On-site form. Omitting format creates a popup.
+// Ref: #/components/schemas/SiteOnsiteFormCreateInput
+type SiteOnsiteFormCreateInput struct {
+	Name       Name                     `json:"name"`
+	Definition SiteOnsiteFormDefinition `json:"definition"`
+	Format     OptSiteOnsiteFormFormat  `json:"format"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteOnsiteFormCreateInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *SiteOnsiteFormCreateInput) GetDefinition() SiteOnsiteFormDefinition {
+	return s.Definition
+}
+
+// GetFormat returns the value of Format.
+func (s *SiteOnsiteFormCreateInput) GetFormat() OptSiteOnsiteFormFormat {
+	return s.Format
+}
+
+// GetID returns the value of ID.
+func (s *SiteOnsiteFormCreateInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormCreateInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetName sets the value of Name.
+func (s *SiteOnsiteFormCreateInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *SiteOnsiteFormCreateInput) SetDefinition(val SiteOnsiteFormDefinition) {
+	s.Definition = val
+}
+
+// SetFormat sets the value of Format.
+func (s *SiteOnsiteFormCreateInput) SetFormat(val OptSiteOnsiteFormFormat) {
+	s.Format = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteOnsiteFormCreateInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormCreateInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// The material and local rules a draft will use when published.
+// Ref: #/components/schemas/SiteOnsiteFormDefinition
+type SiteOnsiteFormDefinition struct {
+	Title       string                 `json:"title"`
+	Description string                 `json:"description"`
+	Audience    SiteOnsiteFormAudience `json:"audience"`
+	// The Segment selected for a membership or exclusion audience.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Include a required email field.
+	Email OptBool `json:"email"`
+	// Include a first-name field mapped to the Contact's first name.
+	FirstName OptBool `json:"firstName"`
+	// Optional text displayed next to the visitor's unchecked permission checkbox.
+	PermissionStatement OptString                `json:"permissionStatement"`
+	DelaySeconds        OptInt32                 `json:"delaySeconds"`
+	UrlInclude          OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	UrlExclude          OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	Device              OptSiteOnsiteFormDevice  `json:"device"`
+	Visitor             OptFormVisitKind         `json:"visitor"`
+	EntryCampaign       OptFormEntryCampaign     `json:"entryCampaign"`
+	EntryReferrer       OptSiteOnsiteFormURLRule `json:"entryReferrer"`
+	// Wait for an explicit site request to show the form.
+	Manual OptBool `json:"manual"`
+	// Open a popup directly on touch devices. The default shows its teaser first.
+	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
+	ScrollPercent     OptInt32  `json:"scrollPercent"`
+	ExitIntent        OptBool   `json:"exitIntent"`
+	ClickSelector     OptString `json:"clickSelector"`
+	MinPages          OptInt32  `json:"minPages"`
+	Event             OptString `json:"event"`
+	// The data-sphericon-placement name reserved by the site for an embedded form.
+	Placement      OptString                       `json:"placement"`
+	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
+	CloseFrequency OptSiteOnsiteFormCloseFrequency `json:"closeFrequency"`
+	// Days to wait when closeFrequency is afterDays. Defaults to seven days.
+	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
+	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
+	Schedule OptFormScheduleInput `json:"schedule"`
+}
+
+// GetTitle returns the value of Title.
+func (s *SiteOnsiteFormDefinition) GetTitle() string {
+	return s.Title
+}
+
+// GetDescription returns the value of Description.
+func (s *SiteOnsiteFormDefinition) GetDescription() string {
+	return s.Description
+}
+
+// GetAudience returns the value of Audience.
+func (s *SiteOnsiteFormDefinition) GetAudience() SiteOnsiteFormAudience {
+	return s.Audience
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteOnsiteFormDefinition) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteOnsiteFormDefinition) GetEmail() OptBool {
+	return s.Email
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *SiteOnsiteFormDefinition) GetFirstName() OptBool {
+	return s.FirstName
+}
+
+// GetPermissionStatement returns the value of PermissionStatement.
+func (s *SiteOnsiteFormDefinition) GetPermissionStatement() OptString {
+	return s.PermissionStatement
+}
+
+// GetDelaySeconds returns the value of DelaySeconds.
+func (s *SiteOnsiteFormDefinition) GetDelaySeconds() OptInt32 {
+	return s.DelaySeconds
+}
+
+// GetUrlInclude returns the value of UrlInclude.
+func (s *SiteOnsiteFormDefinition) GetUrlInclude() OptSiteOnsiteFormURLRule {
+	return s.UrlInclude
+}
+
+// GetUrlExclude returns the value of UrlExclude.
+func (s *SiteOnsiteFormDefinition) GetUrlExclude() OptSiteOnsiteFormURLRule {
+	return s.UrlExclude
+}
+
+// GetDevice returns the value of Device.
+func (s *SiteOnsiteFormDefinition) GetDevice() OptSiteOnsiteFormDevice {
+	return s.Device
+}
+
+// GetVisitor returns the value of Visitor.
+func (s *SiteOnsiteFormDefinition) GetVisitor() OptFormVisitKind {
+	return s.Visitor
+}
+
+// GetEntryCampaign returns the value of EntryCampaign.
+func (s *SiteOnsiteFormDefinition) GetEntryCampaign() OptFormEntryCampaign {
+	return s.EntryCampaign
+}
+
+// GetEntryReferrer returns the value of EntryReferrer.
+func (s *SiteOnsiteFormDefinition) GetEntryReferrer() OptSiteOnsiteFormURLRule {
+	return s.EntryReferrer
+}
+
+// GetManual returns the value of Manual.
+func (s *SiteOnsiteFormDefinition) GetManual() OptBool {
+	return s.Manual
+}
+
+// GetShowPopupDirectly returns the value of ShowPopupDirectly.
+func (s *SiteOnsiteFormDefinition) GetShowPopupDirectly() OptBool {
+	return s.ShowPopupDirectly
+}
+
+// GetScrollPercent returns the value of ScrollPercent.
+func (s *SiteOnsiteFormDefinition) GetScrollPercent() OptInt32 {
+	return s.ScrollPercent
+}
+
+// GetExitIntent returns the value of ExitIntent.
+func (s *SiteOnsiteFormDefinition) GetExitIntent() OptBool {
+	return s.ExitIntent
+}
+
+// GetClickSelector returns the value of ClickSelector.
+func (s *SiteOnsiteFormDefinition) GetClickSelector() OptString {
+	return s.ClickSelector
+}
+
+// GetMinPages returns the value of MinPages.
+func (s *SiteOnsiteFormDefinition) GetMinPages() OptInt32 {
+	return s.MinPages
+}
+
+// GetEvent returns the value of Event.
+func (s *SiteOnsiteFormDefinition) GetEvent() OptString {
+	return s.Event
+}
+
+// GetPlacement returns the value of Placement.
+func (s *SiteOnsiteFormDefinition) GetPlacement() OptString {
+	return s.Placement
+}
+
+// GetPriority returns the value of Priority.
+func (s *SiteOnsiteFormDefinition) GetPriority() OptSiteOnsiteFormPriority {
+	return s.Priority
+}
+
+// GetCloseFrequency returns the value of CloseFrequency.
+func (s *SiteOnsiteFormDefinition) GetCloseFrequency() OptSiteOnsiteFormCloseFrequency {
+	return s.CloseFrequency
+}
+
+// GetCloseFrequencyDays returns the value of CloseFrequencyDays.
+func (s *SiteOnsiteFormDefinition) GetCloseFrequencyDays() OptInt32 {
+	return s.CloseFrequencyDays
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteOnsiteFormDefinition) GetSchedule() OptFormScheduleInput {
+	return s.Schedule
+}
+
+// SetTitle sets the value of Title.
+func (s *SiteOnsiteFormDefinition) SetTitle(val string) {
+	s.Title = val
+}
+
+// SetDescription sets the value of Description.
+func (s *SiteOnsiteFormDefinition) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetAudience sets the value of Audience.
+func (s *SiteOnsiteFormDefinition) SetAudience(val SiteOnsiteFormAudience) {
+	s.Audience = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteOnsiteFormDefinition) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteOnsiteFormDefinition) SetEmail(val OptBool) {
+	s.Email = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *SiteOnsiteFormDefinition) SetFirstName(val OptBool) {
+	s.FirstName = val
+}
+
+// SetPermissionStatement sets the value of PermissionStatement.
+func (s *SiteOnsiteFormDefinition) SetPermissionStatement(val OptString) {
+	s.PermissionStatement = val
+}
+
+// SetDelaySeconds sets the value of DelaySeconds.
+func (s *SiteOnsiteFormDefinition) SetDelaySeconds(val OptInt32) {
+	s.DelaySeconds = val
+}
+
+// SetUrlInclude sets the value of UrlInclude.
+func (s *SiteOnsiteFormDefinition) SetUrlInclude(val OptSiteOnsiteFormURLRule) {
+	s.UrlInclude = val
+}
+
+// SetUrlExclude sets the value of UrlExclude.
+func (s *SiteOnsiteFormDefinition) SetUrlExclude(val OptSiteOnsiteFormURLRule) {
+	s.UrlExclude = val
+}
+
+// SetDevice sets the value of Device.
+func (s *SiteOnsiteFormDefinition) SetDevice(val OptSiteOnsiteFormDevice) {
+	s.Device = val
+}
+
+// SetVisitor sets the value of Visitor.
+func (s *SiteOnsiteFormDefinition) SetVisitor(val OptFormVisitKind) {
+	s.Visitor = val
+}
+
+// SetEntryCampaign sets the value of EntryCampaign.
+func (s *SiteOnsiteFormDefinition) SetEntryCampaign(val OptFormEntryCampaign) {
+	s.EntryCampaign = val
+}
+
+// SetEntryReferrer sets the value of EntryReferrer.
+func (s *SiteOnsiteFormDefinition) SetEntryReferrer(val OptSiteOnsiteFormURLRule) {
+	s.EntryReferrer = val
+}
+
+// SetManual sets the value of Manual.
+func (s *SiteOnsiteFormDefinition) SetManual(val OptBool) {
+	s.Manual = val
+}
+
+// SetShowPopupDirectly sets the value of ShowPopupDirectly.
+func (s *SiteOnsiteFormDefinition) SetShowPopupDirectly(val OptBool) {
+	s.ShowPopupDirectly = val
+}
+
+// SetScrollPercent sets the value of ScrollPercent.
+func (s *SiteOnsiteFormDefinition) SetScrollPercent(val OptInt32) {
+	s.ScrollPercent = val
+}
+
+// SetExitIntent sets the value of ExitIntent.
+func (s *SiteOnsiteFormDefinition) SetExitIntent(val OptBool) {
+	s.ExitIntent = val
+}
+
+// SetClickSelector sets the value of ClickSelector.
+func (s *SiteOnsiteFormDefinition) SetClickSelector(val OptString) {
+	s.ClickSelector = val
+}
+
+// SetMinPages sets the value of MinPages.
+func (s *SiteOnsiteFormDefinition) SetMinPages(val OptInt32) {
+	s.MinPages = val
+}
+
+// SetEvent sets the value of Event.
+func (s *SiteOnsiteFormDefinition) SetEvent(val OptString) {
+	s.Event = val
+}
+
+// SetPlacement sets the value of Placement.
+func (s *SiteOnsiteFormDefinition) SetPlacement(val OptString) {
+	s.Placement = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *SiteOnsiteFormDefinition) SetPriority(val OptSiteOnsiteFormPriority) {
+	s.Priority = val
+}
+
+// SetCloseFrequency sets the value of CloseFrequency.
+func (s *SiteOnsiteFormDefinition) SetCloseFrequency(val OptSiteOnsiteFormCloseFrequency) {
+	s.CloseFrequency = val
+}
+
+// SetCloseFrequencyDays sets the value of CloseFrequencyDays.
+func (s *SiteOnsiteFormDefinition) SetCloseFrequencyDays(val OptInt32) {
+	s.CloseFrequencyDays = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteOnsiteFormDefinition) SetSchedule(val OptFormScheduleInput) {
+	s.Schedule = val
+}
+
+// The device type determined by the browser's primary pointer.
+// Ref: #/components/schemas/SiteOnsiteFormDevice
+type SiteOnsiteFormDevice string
+
+const (
+	SiteOnsiteFormDeviceDesktop SiteOnsiteFormDevice = "desktop"
+	SiteOnsiteFormDeviceMobile  SiteOnsiteFormDevice = "mobile"
+)
+
+// AllValues returns all SiteOnsiteFormDevice values.
+func (SiteOnsiteFormDevice) AllValues() []SiteOnsiteFormDevice {
+	return []SiteOnsiteFormDevice{
+		SiteOnsiteFormDeviceDesktop,
+		SiteOnsiteFormDeviceMobile,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormDevice) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormDeviceDesktop:
+		return []byte(s), nil
+	case SiteOnsiteFormDeviceMobile:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormDevice) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormDevice(data) {
+	case SiteOnsiteFormDeviceDesktop:
+		*s = SiteOnsiteFormDeviceDesktop
+		return nil
+	case SiteOnsiteFormDeviceMobile:
+		*s = SiteOnsiteFormDeviceMobile
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How the On-site form occupies the page, fixed at creation.
+// Ref: #/components/schemas/SiteOnsiteFormFormat
+type SiteOnsiteFormFormat string
+
+const (
+	SiteOnsiteFormFormatPopup    SiteOnsiteFormFormat = "popup"
+	SiteOnsiteFormFormatSlideIn  SiteOnsiteFormFormat = "slide-in"
+	SiteOnsiteFormFormatBar      SiteOnsiteFormFormat = "bar"
+	SiteOnsiteFormFormatEmbedded SiteOnsiteFormFormat = "embedded"
+)
+
+// AllValues returns all SiteOnsiteFormFormat values.
+func (SiteOnsiteFormFormat) AllValues() []SiteOnsiteFormFormat {
+	return []SiteOnsiteFormFormat{
+		SiteOnsiteFormFormatPopup,
+		SiteOnsiteFormFormatSlideIn,
+		SiteOnsiteFormFormatBar,
+		SiteOnsiteFormFormatEmbedded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormFormat) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormFormatPopup:
+		return []byte(s), nil
+	case SiteOnsiteFormFormatSlideIn:
+		return []byte(s), nil
+	case SiteOnsiteFormFormatBar:
+		return []byte(s), nil
+	case SiteOnsiteFormFormatEmbedded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormFormat) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormFormat(data) {
+	case SiteOnsiteFormFormatPopup:
+		*s = SiteOnsiteFormFormatPopup
+		return nil
+	case SiteOnsiteFormFormatSlideIn:
+		*s = SiteOnsiteFormFormatSlideIn
+		return nil
+	case SiteOnsiteFormFormatBar:
+		*s = SiteOnsiteFormFormatBar
+		return nil
+	case SiteOnsiteFormFormatEmbedded:
+		*s = SiteOnsiteFormFormatEmbedded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A write replaces the draft of an On-site form.
+// Ref: #/components/schemas/SiteOnsiteFormInput
+type SiteOnsiteFormInput struct {
+	Name       Name                     `json:"name"`
+	Definition SiteOnsiteFormDefinition `json:"definition"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `format` as read: taken and ignored.
+	Format jx.Raw `json:"format"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteOnsiteFormInput) GetName() Name {
+	return s.Name
+}
+
+// GetDefinition returns the value of Definition.
+func (s *SiteOnsiteFormInput) GetDefinition() SiteOnsiteFormDefinition {
+	return s.Definition
+}
+
+// GetID returns the value of ID.
+func (s *SiteOnsiteFormInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetFormat returns the value of Format.
+func (s *SiteOnsiteFormInput) GetFormat() jx.Raw {
+	return s.Format
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetName sets the value of Name.
+func (s *SiteOnsiteFormInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *SiteOnsiteFormInput) SetDefinition(val SiteOnsiteFormDefinition) {
+	s.Definition = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteOnsiteFormInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetFormat sets the value of Format.
+func (s *SiteOnsiteFormInput) SetFormat(val jx.Raw) {
+	s.Format = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Which of the qualifying On-site forms takes precedence. Defaults to normal.
+// Ref: #/components/schemas/SiteOnsiteFormPriority
+type SiteOnsiteFormPriority string
+
+const (
+	SiteOnsiteFormPriorityHigh   SiteOnsiteFormPriority = "high"
+	SiteOnsiteFormPriorityNormal SiteOnsiteFormPriority = "normal"
+	SiteOnsiteFormPriorityLow    SiteOnsiteFormPriority = "low"
+)
+
+// AllValues returns all SiteOnsiteFormPriority values.
+func (SiteOnsiteFormPriority) AllValues() []SiteOnsiteFormPriority {
+	return []SiteOnsiteFormPriority{
+		SiteOnsiteFormPriorityHigh,
+		SiteOnsiteFormPriorityNormal,
+		SiteOnsiteFormPriorityLow,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormPriority) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormPriorityHigh:
+		return []byte(s), nil
+	case SiteOnsiteFormPriorityNormal:
+		return []byte(s), nil
+	case SiteOnsiteFormPriorityLow:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormPriority) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormPriority(data) {
+	case SiteOnsiteFormPriorityHigh:
+		*s = SiteOnsiteFormPriorityHigh
+		return nil
+	case SiteOnsiteFormPriorityNormal:
+		*s = SiteOnsiteFormPriorityNormal
+		return nil
+	case SiteOnsiteFormPriorityLow:
+		*s = SiteOnsiteFormPriorityLow
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An On-site form and the revision a Publish approves.
+// Ref: #/components/schemas/SiteOnsiteFormResource
+type SiteOnsiteFormResource struct {
+	ID       EntityId             `json:"id"`
+	Name     string               `json:"name"`
+	Format   SiteOnsiteFormFormat `json:"format"`
+	Revision Revision             `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOnsiteFormResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOnsiteFormResource) GetName() string {
+	return s.Name
+}
+
+// GetFormat returns the value of Format.
+func (s *SiteOnsiteFormResource) GetFormat() SiteOnsiteFormFormat {
+	return s.Format
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *SiteOnsiteFormResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOnsiteFormResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetFormat sets the value of Format.
+func (s *SiteOnsiteFormResource) SetFormat(val SiteOnsiteFormFormat) {
+	s.Format = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// How a page URL is compared with a rule value.
+// Ref: #/components/schemas/SiteOnsiteFormURLMatch
+type SiteOnsiteFormURLMatch string
+
+const (
+	SiteOnsiteFormURLMatchEquals     SiteOnsiteFormURLMatch = "equals"
+	SiteOnsiteFormURLMatchContains   SiteOnsiteFormURLMatch = "contains"
+	SiteOnsiteFormURLMatchStartsWith SiteOnsiteFormURLMatch = "startsWith"
+	SiteOnsiteFormURLMatchWildcard   SiteOnsiteFormURLMatch = "wildcard"
+)
+
+// AllValues returns all SiteOnsiteFormURLMatch values.
+func (SiteOnsiteFormURLMatch) AllValues() []SiteOnsiteFormURLMatch {
+	return []SiteOnsiteFormURLMatch{
+		SiteOnsiteFormURLMatchEquals,
+		SiteOnsiteFormURLMatchContains,
+		SiteOnsiteFormURLMatchStartsWith,
+		SiteOnsiteFormURLMatchWildcard,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormURLMatch) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormURLMatchEquals:
+		return []byte(s), nil
+	case SiteOnsiteFormURLMatchContains:
+		return []byte(s), nil
+	case SiteOnsiteFormURLMatchStartsWith:
+		return []byte(s), nil
+	case SiteOnsiteFormURLMatchWildcard:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormURLMatch) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormURLMatch(data) {
+	case SiteOnsiteFormURLMatchEquals:
+		*s = SiteOnsiteFormURLMatchEquals
+		return nil
+	case SiteOnsiteFormURLMatchContains:
+		*s = SiteOnsiteFormURLMatchContains
+		return nil
+	case SiteOnsiteFormURLMatchStartsWith:
+		*s = SiteOnsiteFormURLMatchStartsWith
+		return nil
+	case SiteOnsiteFormURLMatchWildcard:
+		*s = SiteOnsiteFormURLMatchWildcard
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SiteOnsiteFormURLRule
+type SiteOnsiteFormURLRule struct {
+	Operator SiteOnsiteFormURLMatch `json:"operator"`
+	Value    string                 `json:"value"`
+}
+
+// GetOperator returns the value of Operator.
+func (s *SiteOnsiteFormURLRule) GetOperator() SiteOnsiteFormURLMatch {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SiteOnsiteFormURLRule) GetValue() string {
+	return s.Value
+}
+
+// SetOperator sets the value of Operator.
+func (s *SiteOnsiteFormURLRule) SetOperator(val SiteOnsiteFormURLMatch) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SiteOnsiteFormURLRule) SetValue(val string) {
+	s.Value = val
+}
+
 // An optional consent in effect, with the User's current answer to it (ADR 0062).
 // Ref: #/components/schemas/SiteOptionalConsent
 type SiteOptionalConsent struct {
@@ -66476,6 +68016,8 @@ type SiteRequireSecondFactorInput struct {
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
 	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
 	// The resource's `linkIdentityHosts` as read: taken and ignored.
@@ -66494,6 +68036,8 @@ type SiteRequireSecondFactorInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -66574,6 +68118,11 @@ func (s *SiteRequireSecondFactorInput) GetEngagementTrackingDefault() jx.Raw {
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteRequireSecondFactorInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteRequireSecondFactorInput) GetLinkIdentityEnabled() jx.Raw {
 	return s.LinkIdentityEnabled
@@ -66617,6 +68166,11 @@ func (s *SiteRequireSecondFactorInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteRequireSecondFactorInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteRequireSecondFactorInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -66739,6 +68293,11 @@ func (s *SiteRequireSecondFactorInput) SetEngagementTrackingDefault(val jx.Raw) 
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteRequireSecondFactorInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteRequireSecondFactorInput) SetLinkIdentityEnabled(val jx.Raw) {
 	s.LinkIdentityEnabled = val
@@ -66782,6 +68341,11 @@ func (s *SiteRequireSecondFactorInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteRequireSecondFactorInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteRequireSecondFactorInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -70408,6 +71972,8 @@ type SiteSetConfirmedOptInInput struct {
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
 	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
 	// The resource's `linkIdentityHosts` as read: taken and ignored.
@@ -70426,6 +71992,8 @@ type SiteSetConfirmedOptInInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -70516,6 +72084,11 @@ func (s *SiteSetConfirmedOptInInput) GetEngagementTrackingDefault() jx.Raw {
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteSetConfirmedOptInInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteSetConfirmedOptInInput) GetLinkIdentityEnabled() jx.Raw {
 	return s.LinkIdentityEnabled
@@ -70559,6 +72132,11 @@ func (s *SiteSetConfirmedOptInInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteSetConfirmedOptInInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteSetConfirmedOptInInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -70691,6 +72269,11 @@ func (s *SiteSetConfirmedOptInInput) SetEngagementTrackingDefault(val jx.Raw) {
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteSetConfirmedOptInInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteSetConfirmedOptInInput) SetLinkIdentityEnabled(val jx.Raw) {
 	s.LinkIdentityEnabled = val
@@ -70734,6 +72317,11 @@ func (s *SiteSetConfirmedOptInInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteSetConfirmedOptInInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteSetConfirmedOptInInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -70860,6 +72448,8 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
 	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
 	// The resource's `linkIdentityHosts` as read: taken and ignored.
@@ -70878,6 +72468,8 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -70958,6 +72550,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetRequireConfirmedOptIn() jx.Ra
 	return s.RequireConfirmedOptIn
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteSetEngagementTrackingDefaultInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteSetEngagementTrackingDefaultInput) GetLinkIdentityEnabled() jx.Raw {
 	return s.LinkIdentityEnabled
@@ -71001,6 +72598,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteSetEngagementTrackingDefaultInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -71123,6 +72725,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetRequireConfirmedOptIn(val jx.
 	s.RequireConfirmedOptIn = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteSetEngagementTrackingDefaultInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteSetEngagementTrackingDefaultInput) SetLinkIdentityEnabled(val jx.Raw) {
 	s.LinkIdentityEnabled = val
@@ -71166,6 +72773,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteSetEngagementTrackingDefaultInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -71268,6 +72880,8 @@ type SiteSetLinkIdentityInput struct {
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `role` as read: taken and ignored.
 	Role jx.Raw `json:"role"`
 	// The resource's `permissions` as read: taken and ignored.
@@ -71282,6 +72896,8 @@ type SiteSetLinkIdentityInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -71372,6 +72988,11 @@ func (s *SiteSetLinkIdentityInput) GetEngagementTrackingDefault() jx.Raw {
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteSetLinkIdentityInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetRole returns the value of Role.
 func (s *SiteSetLinkIdentityInput) GetRole() jx.Raw {
 	return s.Role
@@ -71405,6 +73026,11 @@ func (s *SiteSetLinkIdentityInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteSetLinkIdentityInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteSetLinkIdentityInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -71537,6 +73163,11 @@ func (s *SiteSetLinkIdentityInput) SetEngagementTrackingDefault(val jx.Raw) {
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteSetLinkIdentityInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetRole sets the value of Role.
 func (s *SiteSetLinkIdentityInput) SetRole(val jx.Raw) {
 	s.Role = val
@@ -71570,6 +73201,11 @@ func (s *SiteSetLinkIdentityInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteSetLinkIdentityInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteSetLinkIdentityInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -71639,6 +73275,430 @@ func (s *SiteSetLinkIdentityInput) SetCreatedAt(val jx.Raw) {
 
 // SetRevision sets the value of Revision.
 func (s *SiteSetLinkIdentityInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Set whether the browser tracker requires consent (ADR 0296).
+// Ref: #/components/schemas/SiteSetTrackerConsentInput
+type SiteSetTrackerConsentInput struct {
+	RequireTrackerConsent bool `json:"requireTrackerConsent"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteSetTrackerConsentInput) GetRequireTrackerConsent() bool {
+	return s.RequireTrackerConsent
+}
+
+// GetID returns the value of ID.
+func (s *SiteSetTrackerConsentInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSetTrackerConsentInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteSetTrackerConsentInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteSetTrackerConsentInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteSetTrackerConsentInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteSetTrackerConsentInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteSetTrackerConsentInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetTrackerConsentInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteSetTrackerConsentInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteSetTrackerConsentInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteSetTrackerConsentInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteSetTrackerConsentInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteSetTrackerConsentInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteSetTrackerConsentInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteSetTrackerConsentInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteSetTrackerConsentInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteSetTrackerConsentInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteSetTrackerConsentInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteSetTrackerConsentInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteSetTrackerConsentInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteSetTrackerConsentInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteSetTrackerConsentInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteSetTrackerConsentInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteSetTrackerConsentInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteSetTrackerConsentInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteSetTrackerConsentInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteSetTrackerConsentInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteSetTrackerConsentInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetTrackerConsentInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteSetTrackerConsentInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteSetTrackerConsentInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteSetTrackerConsentInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSetTrackerConsentInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetTrackerConsentInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteSetTrackerConsentInput) SetRequireTrackerConsent(val bool) {
+	s.RequireTrackerConsent = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteSetTrackerConsentInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSetTrackerConsentInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteSetTrackerConsentInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteSetTrackerConsentInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteSetTrackerConsentInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteSetTrackerConsentInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteSetTrackerConsentInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetTrackerConsentInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteSetTrackerConsentInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteSetTrackerConsentInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteSetTrackerConsentInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteSetTrackerConsentInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteSetTrackerConsentInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteSetTrackerConsentInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteSetTrackerConsentInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteSetTrackerConsentInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteSetTrackerConsentInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteSetTrackerConsentInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteSetTrackerConsentInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteSetTrackerConsentInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteSetTrackerConsentInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteSetTrackerConsentInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteSetTrackerConsentInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteSetTrackerConsentInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteSetTrackerConsentInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteSetTrackerConsentInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteSetTrackerConsentInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteSetTrackerConsentInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetTrackerConsentInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteSetTrackerConsentInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteSetTrackerConsentInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteSetTrackerConsentInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSetTrackerConsentInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetTrackerConsentInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
@@ -78460,6 +80520,8 @@ type SiteUpdateWorkspaceInput struct {
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
 	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
 	// The resource's `linkIdentityHosts` as read: taken and ignored.
@@ -78478,6 +80540,8 @@ type SiteUpdateWorkspaceInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -78558,6 +80622,11 @@ func (s *SiteUpdateWorkspaceInput) GetEngagementTrackingDefault() jx.Raw {
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteUpdateWorkspaceInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteUpdateWorkspaceInput) GetLinkIdentityEnabled() jx.Raw {
 	return s.LinkIdentityEnabled
@@ -78601,6 +80670,11 @@ func (s *SiteUpdateWorkspaceInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteUpdateWorkspaceInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteUpdateWorkspaceInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -78723,6 +80797,11 @@ func (s *SiteUpdateWorkspaceInput) SetEngagementTrackingDefault(val jx.Raw) {
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteUpdateWorkspaceInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteUpdateWorkspaceInput) SetLinkIdentityEnabled(val jx.Raw) {
 	s.LinkIdentityEnabled = val
@@ -78766,6 +80845,11 @@ func (s *SiteUpdateWorkspaceInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteUpdateWorkspaceInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteUpdateWorkspaceInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -79528,6 +81612,8 @@ type SiteWorkspaceResource struct {
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
+	// Require an explicit site grant before browser tracking (ADR 0296).
+	RequireTrackerConsent bool `json:"requireTrackerConsent"`
 	// Whether the click of a tracked link adds a Link identity token to a destination on one of
 	// `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the recipient's
 	// contact. Off until an Owner or Admin turns it on.
@@ -79553,9 +81639,12 @@ type SiteWorkspaceResource struct {
 	// The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its own
 	// host, otherwise the app origin.
 	McpUrl string `json:"mcpUrl"`
-	// The public origin the tracker snippet loads `/t.js` from and posts `/collect` to:
-	// SPHERICON_TRACKER_URL when the tracker has its own host, otherwise the app origin.
+	// The default public origin for `/collect` when the Workspace has no serving Tracking domain:
+	// SPHERICON_TRACKER_URL when set, otherwise the app origin.
 	TrackerUrl string `json:"trackerUrl"`
+	// The public Form origin from which customer sites load the browser SDK at `/t.js`: SPHERICON_FORM_URL
+	// when set, otherwise the app origin.
+	FormUrl string `json:"formUrl"`
 	// The edge host a Tracking domain's CNAME points at (ADR 0071); absent when the Instance offers no
 	// Tracking domains (SPHERICON_TRACKING_CNAME_TARGET unset).
 	TrackingTarget OptString `json:"trackingTarget"`
@@ -79657,6 +81746,11 @@ func (s *SiteWorkspaceResource) GetEngagementTrackingDefault() EngagementTrackin
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteWorkspaceResource) GetRequireTrackerConsent() bool {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteWorkspaceResource) GetLinkIdentityEnabled() bool {
 	return s.LinkIdentityEnabled
@@ -79700,6 +81794,11 @@ func (s *SiteWorkspaceResource) GetMcpUrl() string {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteWorkspaceResource) GetTrackerUrl() string {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteWorkspaceResource) GetFormUrl() string {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -79822,6 +81921,11 @@ func (s *SiteWorkspaceResource) SetEngagementTrackingDefault(val EngagementTrack
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteWorkspaceResource) SetRequireTrackerConsent(val bool) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteWorkspaceResource) SetLinkIdentityEnabled(val bool) {
 	s.LinkIdentityEnabled = val
@@ -79865,6 +81969,11 @@ func (s *SiteWorkspaceResource) SetMcpUrl(val string) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteWorkspaceResource) SetTrackerUrl(val string) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteWorkspaceResource) SetFormUrl(val string) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -79960,6 +82069,8 @@ type SiteWorkspaceTimezoneInput struct {
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `requireTrackerConsent` as read: taken and ignored.
+	RequireTrackerConsent jx.Raw `json:"requireTrackerConsent"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
 	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
 	// The resource's `linkIdentityHosts` as read: taken and ignored.
@@ -79978,6 +82089,8 @@ type SiteWorkspaceTimezoneInput struct {
 	McpUrl jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
 	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `formUrl` as read: taken and ignored.
+	FormUrl jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
@@ -80058,6 +82171,11 @@ func (s *SiteWorkspaceTimezoneInput) GetEngagementTrackingDefault() jx.Raw {
 	return s.EngagementTrackingDefault
 }
 
+// GetRequireTrackerConsent returns the value of RequireTrackerConsent.
+func (s *SiteWorkspaceTimezoneInput) GetRequireTrackerConsent() jx.Raw {
+	return s.RequireTrackerConsent
+}
+
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
 func (s *SiteWorkspaceTimezoneInput) GetLinkIdentityEnabled() jx.Raw {
 	return s.LinkIdentityEnabled
@@ -80101,6 +82219,11 @@ func (s *SiteWorkspaceTimezoneInput) GetMcpUrl() jx.Raw {
 // GetTrackerUrl returns the value of TrackerUrl.
 func (s *SiteWorkspaceTimezoneInput) GetTrackerUrl() jx.Raw {
 	return s.TrackerUrl
+}
+
+// GetFormUrl returns the value of FormUrl.
+func (s *SiteWorkspaceTimezoneInput) GetFormUrl() jx.Raw {
+	return s.FormUrl
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -80223,6 +82346,11 @@ func (s *SiteWorkspaceTimezoneInput) SetEngagementTrackingDefault(val jx.Raw) {
 	s.EngagementTrackingDefault = val
 }
 
+// SetRequireTrackerConsent sets the value of RequireTrackerConsent.
+func (s *SiteWorkspaceTimezoneInput) SetRequireTrackerConsent(val jx.Raw) {
+	s.RequireTrackerConsent = val
+}
+
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
 func (s *SiteWorkspaceTimezoneInput) SetLinkIdentityEnabled(val jx.Raw) {
 	s.LinkIdentityEnabled = val
@@ -80266,6 +82394,11 @@ func (s *SiteWorkspaceTimezoneInput) SetMcpUrl(val jx.Raw) {
 // SetTrackerUrl sets the value of TrackerUrl.
 func (s *SiteWorkspaceTimezoneInput) SetTrackerUrl(val jx.Raw) {
 	s.TrackerUrl = val
+}
+
+// SetFormUrl sets the value of FormUrl.
+func (s *SiteWorkspaceTimezoneInput) SetFormUrl(val jx.Raw) {
+	s.FormUrl = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.

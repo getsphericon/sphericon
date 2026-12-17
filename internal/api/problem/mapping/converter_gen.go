@@ -8,6 +8,7 @@ import (
 	ent "github.com/getsphericon/sphericon/ent"
 	collect "github.com/getsphericon/sphericon/gen/collect"
 	external "github.com/getsphericon/sphericon/gen/external"
+	forms "github.com/getsphericon/sphericon/gen/forms"
 	service "github.com/getsphericon/sphericon/gen/service"
 	site "github.com/getsphericon/sphericon/gen/site"
 	staff "github.com/getsphericon/sphericon/gen/staff"
@@ -397,6 +398,150 @@ func (c *ConverterImpl) ExternalUsedByKind(source site.UsedByKind) external.Used
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiUsedByKind
+}
+func (c *ConverterImpl) Forms(source *site.ProblemDetails) forms.ProblemDetails {
+	var formsapiProblemDetails forms.ProblemDetails
+	if source != nil {
+		formsapiProblemDetails.Code = c.FormsCode((*source).Code)
+		formsapiProblemDetails.Type = c.siteapiOptStringToFormsapiOptString((*source).Type)
+		formsapiProblemDetails.Title = c.siteapiOptStringToFormsapiOptString((*source).Title)
+		formsapiProblemDetails.Status = c.siteapiOptInt32ToFormsapiOptInt32((*source).Status)
+		formsapiProblemDetails.Detail = c.siteapiOptStringToFormsapiOptString((*source).Detail)
+		formsapiProblemDetails.Instance = c.siteapiOptStringToFormsapiOptString((*source).Instance)
+		if (*source).Errors != nil {
+			formsapiProblemDetails.Errors = make([]forms.FieldProblem, len((*source).Errors))
+			for i := 0; i < len((*source).Errors); i++ {
+				formsapiProblemDetails.Errors[i] = c.siteapiFieldProblemToFormsapiFieldProblem((*source).Errors[i])
+			}
+		}
+		formsapiProblemDetails.RetryAfter = c.siteapiOptInt32ToFormsapiOptInt32((*source).RetryAfter)
+		formsapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToFormsapiOptTimestamp((*source).NextRequestAt)
+		formsapiProblemDetails.Via = c.siteapiOptStringToFormsapiOptString((*source).Via)
+		formsapiProblemDetails.Debug = c.siteapiOptProblemDebugToFormsapiOptProblemDebug((*source).Debug)
+		if (*source).UsedBy != nil {
+			formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len((*source).UsedBy))
+			for j := 0; j < len((*source).UsedBy); j++ {
+				formsapiProblemDetails.UsedBy[j] = c.siteapiUsedByToFormsapiUsedBy((*source).UsedBy[j])
+			}
+		}
+		if (*source).Workspaces != nil {
+			formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
+			for k := 0; k < len((*source).Workspaces); k++ {
+				formsapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
+			}
+		}
+	}
+	return formsapiProblemDetails
+}
+func (c *ConverterImpl) FormsCode(source site.ProblemCode) forms.ProblemCode {
+	var formsapiProblemCode forms.ProblemCode
+	switch source {
+	case site.ProblemCodeAlreadyExists:
+		formsapiProblemCode = forms.ProblemCodeAlreadyExists
+	case site.ProblemCodeArchived:
+		formsapiProblemCode = forms.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		formsapiProblemCode = forms.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		formsapiProblemCode = forms.ProblemCodeBotCheckUnavailable
+	case site.ProblemCodeConfirmationEmailRequired:
+		formsapiProblemCode = forms.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		formsapiProblemCode = forms.ProblemCodeConsentStatementRequired
+	case site.ProblemCodeEmailVerificationRequired:
+		formsapiProblemCode = forms.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeForbidden:
+		formsapiProblemCode = forms.ProblemCodeForbidden
+	case site.ProblemCodeGone:
+		formsapiProblemCode = forms.ProblemCodeGone
+	case site.ProblemCodeIdempotencyKeyInUse:
+		formsapiProblemCode = forms.ProblemCodeIdempotencyKeyInUse
+	case site.ProblemCodeIdempotencyKeyReused:
+		formsapiProblemCode = forms.ProblemCodeIdempotencyKeyReused
+	case site.ProblemCodeImageStorageNotConfigured:
+		formsapiProblemCode = forms.ProblemCodeImageStorageNotConfigured
+	case site.ProblemCodeInUse:
+		formsapiProblemCode = forms.ProblemCodeInUse
+	case site.ProblemCodeInputRequired:
+		formsapiProblemCode = forms.ProblemCodeInputRequired
+	case site.ProblemCodeInternalError:
+		formsapiProblemCode = forms.ProblemCodeInternalError
+	case site.ProblemCodeInvalidReference:
+		formsapiProblemCode = forms.ProblemCodeInvalidReference
+	case site.ProblemCodeInvalidRequest:
+		formsapiProblemCode = forms.ProblemCodeInvalidRequest
+	case site.ProblemCodeInvalidState:
+		formsapiProblemCode = forms.ProblemCodeInvalidState
+	case site.ProblemCodeInvalidType:
+		formsapiProblemCode = forms.ProblemCodeInvalidType
+	case site.ProblemCodeInvalidValue:
+		formsapiProblemCode = forms.ProblemCodeInvalidValue
+	case site.ProblemCodeLicenseRequired:
+		formsapiProblemCode = forms.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		formsapiProblemCode = forms.ProblemCodeLocalTimePassed
+	case site.ProblemCodeMigrationsPending:
+		formsapiProblemCode = forms.ProblemCodeMigrationsPending
+	case site.ProblemCodeNotFound:
+		formsapiProblemCode = forms.ProblemCodeNotFound
+	case site.ProblemCodePayloadTooLarge:
+		formsapiProblemCode = forms.ProblemCodePayloadTooLarge
+	case site.ProblemCodePermissionRequired:
+		formsapiProblemCode = forms.ProblemCodePermissionRequired
+	case site.ProblemCodePostalAddressRequired:
+		formsapiProblemCode = forms.ProblemCodePostalAddressRequired
+	case site.ProblemCodePreconditionRequired:
+		formsapiProblemCode = forms.ProblemCodePreconditionRequired
+	case site.ProblemCodeRateLimited:
+		formsapiProblemCode = forms.ProblemCodeRateLimited
+	case site.ProblemCodeRequired:
+		formsapiProblemCode = forms.ProblemCodeRequired
+	case site.ProblemCodeRevisionChanged:
+		formsapiProblemCode = forms.ProblemCodeRevisionChanged
+	case site.ProblemCodeSecondFactorRequired:
+		formsapiProblemCode = forms.ProblemCodeSecondFactorRequired
+	case site.ProblemCodeSignupClosed:
+		formsapiProblemCode = forms.ProblemCodeSignupClosed
+	case site.ProblemCodeStaffTotpReconfirmationRequired:
+		formsapiProblemCode = forms.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicArchived:
+		formsapiProblemCode = forms.ProblemCodeTopicArchived
+	case site.ProblemCodeTopicFixed:
+		formsapiProblemCode = forms.ProblemCodeTopicFixed
+	case site.ProblemCodeUnauthorized:
+		formsapiProblemCode = forms.ProblemCodeUnauthorized
+	case site.ProblemCodeUnavailable:
+		formsapiProblemCode = forms.ProblemCodeUnavailable
+	case site.ProblemCodeUnknownAPIVersion:
+		formsapiProblemCode = forms.ProblemCodeUnknownAPIVersion
+	case site.ProblemCodeUnknownProperty:
+		formsapiProblemCode = forms.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		formsapiProblemCode = forms.ProblemCodeUnsubscribeNotLiftable
+	case site.ProblemCodeUnverifiedFrom:
+		formsapiProblemCode = forms.ProblemCodeUnverifiedFrom
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiProblemCode
+}
+func (c *ConverterImpl) FormsUsedByKind(source site.UsedByKind) forms.UsedByKind {
+	var formsapiUsedByKind forms.UsedByKind
+	switch source {
+	case site.UsedByKindAutomation:
+		formsapiUsedByKind = forms.UsedByKindAutomation
+	case site.UsedByKindBroadcast:
+		formsapiUsedByKind = forms.UsedByKindBroadcast
+	case site.UsedByKindEnrollment:
+		formsapiUsedByKind = forms.UsedByKindEnrollment
+	case site.UsedByKindRule:
+		formsapiUsedByKind = forms.UsedByKindRule
+	case site.UsedByKindSegment:
+		formsapiUsedByKind = forms.UsedByKindSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiUsedByKind
 }
 func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDetails {
 	var serviceapiProblemDetails service.ProblemDetails
@@ -878,6 +1023,13 @@ func (c *ConverterImpl) siteapiFieldProblemToExternalapiFieldProblem(source site
 	externalapiFieldProblem.Detail = source.Detail
 	return externalapiFieldProblem
 }
+func (c *ConverterImpl) siteapiFieldProblemToFormsapiFieldProblem(source site.FieldProblem) forms.FieldProblem {
+	var formsapiFieldProblem forms.FieldProblem
+	formsapiFieldProblem.Pointer = source.Pointer
+	formsapiFieldProblem.Code = c.FormsCode(source.Code)
+	formsapiFieldProblem.Detail = source.Detail
+	return formsapiFieldProblem
+}
 func (c *ConverterImpl) siteapiFieldProblemToServiceapiFieldProblem(source site.FieldProblem) service.FieldProblem {
 	var serviceapiFieldProblem service.FieldProblem
 	serviceapiFieldProblem.Pointer = source.Pointer
@@ -911,6 +1063,12 @@ func (c *ConverterImpl) siteapiOptInt32ToExternalapiOptInt32(source site.OptInt3
 	externalapiOptInt32.Set = source.Set
 	return externalapiOptInt32
 }
+func (c *ConverterImpl) siteapiOptInt32ToFormsapiOptInt32(source site.OptInt32) forms.OptInt32 {
+	var formsapiOptInt32 forms.OptInt32
+	formsapiOptInt32.Value = source.Value
+	formsapiOptInt32.Set = source.Set
+	return formsapiOptInt32
+}
 func (c *ConverterImpl) siteapiOptInt32ToServiceapiOptInt32(source site.OptInt32) service.OptInt32 {
 	var serviceapiOptInt32 service.OptInt32
 	serviceapiOptInt32.Value = source.Value
@@ -940,6 +1098,12 @@ func (c *ConverterImpl) siteapiOptProblemDebugToExternalapiOptProblemDebug(sourc
 	externalapiOptProblemDebug.Value = c.siteapiProblemDebugToExternalapiProblemDebug(source.Value)
 	externalapiOptProblemDebug.Set = source.Set
 	return externalapiOptProblemDebug
+}
+func (c *ConverterImpl) siteapiOptProblemDebugToFormsapiOptProblemDebug(source site.OptProblemDebug) forms.OptProblemDebug {
+	var formsapiOptProblemDebug forms.OptProblemDebug
+	formsapiOptProblemDebug.Value = c.siteapiProblemDebugToFormsapiProblemDebug(source.Value)
+	formsapiOptProblemDebug.Set = source.Set
+	return formsapiOptProblemDebug
 }
 func (c *ConverterImpl) siteapiOptProblemDebugToServiceapiOptProblemDebug(source site.OptProblemDebug) service.OptProblemDebug {
 	var serviceapiOptProblemDebug service.OptProblemDebug
@@ -971,6 +1135,12 @@ func (c *ConverterImpl) siteapiOptStringToExternalapiOptString(source site.OptSt
 	externalapiOptString.Set = source.Set
 	return externalapiOptString
 }
+func (c *ConverterImpl) siteapiOptStringToFormsapiOptString(source site.OptString) forms.OptString {
+	var formsapiOptString forms.OptString
+	formsapiOptString.Value = source.Value
+	formsapiOptString.Set = source.Set
+	return formsapiOptString
+}
 func (c *ConverterImpl) siteapiOptStringToServiceapiOptString(source site.OptString) service.OptString {
 	var serviceapiOptString service.OptString
 	serviceapiOptString.Value = source.Value
@@ -1000,6 +1170,12 @@ func (c *ConverterImpl) siteapiOptTimestampToExternalapiOptTimestamp(source site
 	externalapiOptTimestamp.Value = externalTimestamp(source.Value)
 	externalapiOptTimestamp.Set = source.Set
 	return externalapiOptTimestamp
+}
+func (c *ConverterImpl) siteapiOptTimestampToFormsapiOptTimestamp(source site.OptTimestamp) forms.OptTimestamp {
+	var formsapiOptTimestamp forms.OptTimestamp
+	formsapiOptTimestamp.Value = formsTimestamp(source.Value)
+	formsapiOptTimestamp.Set = source.Set
+	return formsapiOptTimestamp
 }
 func (c *ConverterImpl) siteapiOptTimestampToServiceapiOptTimestamp(source site.OptTimestamp) service.OptTimestamp {
 	var serviceapiOptTimestamp service.OptTimestamp
@@ -1036,6 +1212,15 @@ func (c *ConverterImpl) siteapiProblemDebugToExternalapiProblemDebug(source site
 	externalapiProblemDebug.Method = source.Method
 	externalapiProblemDebug.Path = source.Path
 	return externalapiProblemDebug
+}
+func (c *ConverterImpl) siteapiProblemDebugToFormsapiProblemDebug(source site.ProblemDebug) forms.ProblemDebug {
+	var formsapiProblemDebug forms.ProblemDebug
+	formsapiProblemDebug.Error = source.Error
+	formsapiProblemDebug.Stack = c.siteapiOptStringToFormsapiOptString(source.Stack)
+	formsapiProblemDebug.RequestId = c.siteapiOptStringToFormsapiOptString(source.RequestId)
+	formsapiProblemDebug.Method = source.Method
+	formsapiProblemDebug.Path = source.Path
+	return formsapiProblemDebug
 }
 func (c *ConverterImpl) siteapiProblemDebugToServiceapiProblemDebug(source site.ProblemDebug) service.ProblemDebug {
 	var serviceapiProblemDebug service.ProblemDebug
@@ -1076,6 +1261,12 @@ func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace
 	externalapiSoleOwnedWorkspace.Name = source.Name
 	return externalapiSoleOwnedWorkspace
 }
+func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) forms.SoleOwnedWorkspace {
+	var formsapiSoleOwnedWorkspace forms.SoleOwnedWorkspace
+	formsapiSoleOwnedWorkspace.ID = forms.EntityId(source.ID)
+	formsapiSoleOwnedWorkspace.Name = source.Name
+	return formsapiSoleOwnedWorkspace
+}
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace
 	serviceapiSoleOwnedWorkspace.ID = service.EntityId(source.ID)
@@ -1109,6 +1300,14 @@ func (c *ConverterImpl) siteapiUsedByToExternalapiUsedBy(source site.UsedBy) ext
 	externalapiUsedBy.Name = source.Name
 	externalapiUsedBy.Count = c.siteapiOptInt32ToExternalapiOptInt32(source.Count)
 	return externalapiUsedBy
+}
+func (c *ConverterImpl) siteapiUsedByToFormsapiUsedBy(source site.UsedBy) forms.UsedBy {
+	var formsapiUsedBy forms.UsedBy
+	formsapiUsedBy.Kind = c.FormsUsedByKind(source.Kind)
+	formsapiUsedBy.ID = forms.EntityId(source.ID)
+	formsapiUsedBy.Name = source.Name
+	formsapiUsedBy.Count = c.siteapiOptInt32ToFormsapiOptInt32(source.Count)
+	return formsapiUsedBy
 }
 func (c *ConverterImpl) siteapiUsedByToServiceapiUsedBy(source site.UsedBy) service.UsedBy {
 	var serviceapiUsedBy service.UsedBy

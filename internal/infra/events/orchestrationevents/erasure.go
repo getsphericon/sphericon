@@ -7,3 +7,6 @@ import "github.com/getsphericon/sphericon/internal/infra/events"
 // count; every other Event is deleted.
 
 func (*EnrollmentChange) OnErasure() events.Erasure { return events.ErasureDeleted }
+
+// OnErasure deletes the Form submission, which may contain the person’s answers and permission disclosure.
+func (*OnsiteFormSubmitted) OnErasure() events.Erasure { return events.ErasureDeleted }

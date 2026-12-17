@@ -1,9 +1,10 @@
-import { range, throttle } from 'es-toolkit'
 import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
 import { assign, assertEvent, createActor, fromPromise, setup } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
+import { clearGrantedFormHistory } from './formHistory.ts'
+import { replaceLinkIdentityURL } from './formNavigation.ts'
 import { createClient } from './generated/collect/client/index.ts'
 import type { Client } from './generated/collect/client/index.ts'
 import {
@@ -18,10 +19,9 @@ import type {
   EmailAddress,
   JsonObject,
 } from './generated/collect/types.gen.ts'
+import { observeWorkspaceConfig } from './workspaceConfig.ts'
 
-const VISITOR_COOKIE_NAME = 'om_vid'
 const FLUSH_DELAY_MS = 200
-const QUEUE_KEY = 'om_q'
 // The offline queue is sent whole in one request, so it holds at most what one request may carry.
 const QUEUE_LIMIT = CollectEventsMaxItems
 const RETRY_BASE_MS = 1000
@@ -41,6 +41,8 @@ export interface TrackerConfig {
    * serves, the instance's origin otherwise, e.g. `https://sphericon.example.com`.
    */
   baseUrl: string
+  /** The Form host origin. Defaults to baseUrl when the instance uses one origin. */
+  formUrl?: string
 }
 
 // Public payload shapes are derived from the generated collect contract;
@@ -54,19 +56,28 @@ export interface IdentifyInput extends Omit<CollectIdentifyInput, 'visitorId' | 
 export type EventProperties = JsonObject | null
 export type { EmailAddress, JsonObject }
 
-type QueueCommand =
-  | ['init', Partial<TrackerConfig>]
+/** Permission for this browser to use the tracker. */
+// contractcopy-ignore-next-line -- The site's browser consent is independent of the consent recorded by the API.
+export type TrackerConsent = 'granted' | 'pending' | 'denied'
+
+type DeferredCommand =
   | ['identify', IdentifyInput?]
   | ['track', string, EventProperties | undefined]
   | ['reset']
 
-type QueueApi = QueueCommand[] & {
-  push: (...items: QueueCommand[]) => number
+type QueueCommand =
+  | DeferredCommand
+  | ['setTrackerConsent', TrackerConsent]
+  | ['init', Partial<TrackerConfig>]
+interface WorkspaceConsentPolicy {
+  requireTrackerConsent: boolean
 }
 
 interface Runtime {
   client: Client
   visitorId: string
+  requests: AbortController
+  queueKey: string
 }
 
 declare global {
@@ -84,7 +95,7 @@ function normalizeConfig(config: Partial<TrackerConfig> | null | undefined): Tra
 
   const baseUrl = (config?.baseUrl?.trim() || '').replace(/\/$/, '')
 
-  return { collectKey, baseUrl }
+  return { collectKey, baseUrl, formUrl: config?.formUrl?.trim() ?? '' }
 }
 
 function findConfigInQueue(commands: QueueCommand[]): TrackerConfig | null {
@@ -112,7 +123,7 @@ function collectClient(config: TrackerConfig): Client {
     retry: {
       limit: Number.MAX_SAFE_INTEGER,
       methods: ['post'],
-      statusCodes: [429, ...range(500, 600)],
+      statusCodes: [429, ...Array.from({ length: 100 }, (_, index) => 500 + index)],
       retryOnTimeout: true,
       delay: (attempt) => RETRY_BASE_MS * 2 ** (attempt - 1),
       backoffLimit: RETRY_MAX_MS,
@@ -121,28 +132,36 @@ function collectClient(config: TrackerConfig): Client {
   })
 }
 
+function visitorCookieName(collectKey: string): string {
+  return `om_vid_${collectKey}`
+}
+
+function eventQueueKey(collectKey: string): string {
+  return `om_q_${collectKey}`
+}
+
 // newVisitorId starts a visitor of its own on this browser: a fresh id in the cookie.
-function newVisitorId(): string {
+function newVisitorId(collectKey: string): string {
   const created = uuid()
-  Cookies.set(VISITOR_COOKIE_NAME, created, { path: '/', expires: 365, sameSite: 'Lax' })
+  Cookies.set(visitorCookieName(collectKey), created, { path: '/', expires: 365, sameSite: 'Lax' })
 
   return created
 }
 
-function getOrCreateVisitorId(): string {
-  const existing = Cookies.get(VISITOR_COOKIE_NAME)
+function getOrCreateVisitorId(collectKey: string): string {
+  const existing = Cookies.get(visitorCookieName(collectKey))
 
   if (existing) {
     return existing
   }
 
-  return newVisitorId()
+  return newVisitorId(collectKey)
 }
 
 // Unsent events live in localStorage so a restart of the instance, or a page load, never loses them.
-function readQueue(): CollectEventInput[] {
+function readQueue(queueKey: string): CollectEventInput[] {
   try {
-    const stored: CollectEventInput[] | null = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+    const stored: CollectEventInput[] | null = JSON.parse(localStorage.getItem(queueKey) ?? '[]')
 
     return Array.isArray(stored) ? stored.slice(-QUEUE_LIMIT) : []
   } catch {
@@ -150,18 +169,38 @@ function readQueue(): CollectEventInput[] {
   }
 }
 
-function saveQueue(events: CollectEventInput[]): void {
+function saveQueue(queueKey: string, events: CollectEventInput[]): void {
   try {
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(events))
+    localStorage.setItem(queueKey, JSON.stringify(events))
   } catch {
     // storage is full or blocked: the in-memory queue still retries
   }
 }
 
-// The existing throttle schedules flush requests independently of an active submission.
-const flushSoon = throttle(requestFlush, FLUSH_DELAY_MS, {
-  edges: ['trailing'],
-})
+// The tracker only needs one trailing flush per interval. A browser timer avoids shipping a
+// general-purpose throttle with the standalone snippet.
+let flushTimer: number | undefined
+let flushPending = false
+
+function flushSoon(): void {
+  flushPending = true
+  flushTimer ??= window.setTimeout(onFlushWindowEnd, FLUSH_DELAY_MS)
+}
+
+function onFlushWindowEnd(): void {
+  flushTimer = undefined
+  if (flushPending) {
+    flushSoon()
+    flushPending = false
+    requestFlush()
+  }
+}
+
+function cancelScheduledFlush(): void {
+  window.clearTimeout(flushTimer)
+  flushTimer = undefined
+  flushPending = false
+}
 
 // A fulfilled client call can mean acceptance, a final refusal, or no HTTP response. Only
 // the first two settle the batch; an unconfirmed result leaves the recoverable queue intact.
@@ -189,10 +228,11 @@ const deliveryTypes: { context?: DeliveryContext; events?: DeliveryEvent } = {}
 const deliveryMachine = setup({
   types: deliveryTypes,
   actors: {
-    submitBatch: fromPromise<SubmissionOutcome, Submission>(async ({ input }) => {
+    submitBatch: fromPromise<SubmissionOutcome, Submission>(async ({ input, signal }) => {
       // Ky owns all retry attempts for this one captured submission.
       const { response } = await collectEventsCreate({
         client: input.client,
+        signal,
         body: { events: input.events },
       })
       if (!response) {
@@ -223,7 +263,11 @@ const deliveryMachine = setup({
       batch: [],
     })),
     releaseBatch: assign({ batch: () => [] }),
-    persistQueue: ({ context }) => saveQueue(context.pendingEvents),
+    persistQueue: ({ context }) => {
+      if (context.runtime) {
+        saveQueue(context.runtime.queueKey, context.pendingEvents)
+      }
+    },
     scheduleFlush: () => flushSoon(),
   },
 }).createMachine({
@@ -273,18 +317,258 @@ const deliveryMachine = setup({
   },
 })
 
-const delivery = createActor(deliveryMachine).start()
+let delivery = createActor(deliveryMachine).start()
+let trackerConfig: TrackerConfig | null = null
+let siteChoice: TrackerConsent | undefined
+let workspacePolicy: WorkspaceConsentPolicy | null | undefined = undefined
+let policyExpiresAt = Infinity
+let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
+let suspendedEvents: CollectEventInput[] | undefined
+let initializing = false
+let resetOnResume = false
+let discardStoredEvents = false
+let withdrawalChannel: BroadcastChannel | undefined
+const deferredCommands: { command: DeferredCommand; explicitlyGranted: boolean }[] = []
+let notifiedConsent: TrackerConsent = 'pending'
+const consentListeners = new Set<(state: TrackerConsent) => void>()
+let stopLinkInteraction: (() => void) | undefined
+// The page keeps its Link identity token until presentation or reset. The Identity token from its
+// latest Identify is also memory-only (ADR 0171).
+let linkIdentityToken: string | null = null
+let identityToken: string | null = null
+
+/** Returns the current permission to track. */
+export function getTrackerConsent(): TrackerConsent {
+  if (siteChoice === 'denied') {
+    return 'denied'
+  }
+  if (!workspacePolicy) {
+    return 'pending'
+  }
+  return siteChoice ?? (workspacePolicy.requireTrackerConsent ? 'pending' : 'granted')
+}
+
+/** Observes effective consent changes. Returns a function that removes the listener. */
+export function onTrackerConsentChange(callback: (state: TrackerConsent) => void): () => void {
+  if (isBrowser) {
+    consentListeners.add(callback)
+  }
+  return () => {
+    consentListeners.delete(callback)
+  }
+}
+
+function pauseDelivery(): void {
+  const { runtime, pendingEvents } = delivery.getSnapshot().context
+  if (!runtime) {
+    return
+  }
+  suspendedEvents = pendingEvents
+  cancelScheduledFlush()
+  stopLinkInteraction?.()
+  delivery.stop()
+  runtime.requests.abort()
+  delivery = createActor(deliveryMachine).start()
+}
+
+function applySiteChoice(state: TrackerConsent): void {
+  siteChoice = state
+  if (state !== 'granted') {
+    deferredCommands.length = 0
+    pauseDelivery()
+  }
+  if (state === 'denied') {
+    suspendedEvents = undefined
+    identityToken = null
+    linkIdentityToken = null
+    resetOnResume = true
+    removeLinkIdentityParam()
+    if (trackerConfig) {
+      Cookies.remove(visitorCookieName(trackerConfig.collectKey), { path: '/' })
+      discardStoredEvents = !removeStoredEvents(eventQueueKey(trackerConfig.collectKey))
+      clearGrantedFormHistory(trackerConfig.collectKey)
+    }
+  }
+  if (!initializing) {
+    resumeDelivery()
+    notifyConsent()
+  }
+}
+
+/**
+ * @internal
+ * Supplies the live Workspace policy. Undefined is the initial load, and null is an unavailable or
+ * expired configuration. Only the initial load can defer tracking calls.
+ */
+export function configureTrackerConsent(
+  policy: WorkspaceConsentPolicy | null | undefined,
+  expiresAt = Infinity,
+): void {
+  workspacePolicy = policy
+  policyExpiresAt = expiresAt
+  if (getTrackerConsent() !== 'granted') {
+    pauseDelivery()
+  }
+  if (policy === null) {
+    deferredCommands.length = 0
+  }
+  replayDeferredCommands()
+  resumeDelivery()
+  notifyConsent()
+}
+
+// Storage can be blocked during withdrawal. Before resuming, discard the old queue without reading
+// it if the previous removal could not complete.
+function removeStoredEvents(queueKey: string): boolean {
+  try {
+    localStorage.removeItem(queueKey)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function notifyConsent(): void {
+  const effective = getTrackerConsent()
+  if (effective === notifiedConsent) {
+    return
+  }
+  notifiedConsent = effective
+  configObserver?.consentChanged(effective)
+  for (const callback of consentListeners) {
+    try {
+      callback(effective)
+    } catch (error) {
+      window.reportError(error)
+    }
+  }
+}
+
+function hasLiveGrant(): boolean {
+  return getTrackerConsent() === 'granted' && Date.now() < policyExpiresAt
+}
+
+function resumeDelivery(): Runtime | null {
+  if (!trackerConfig || !hasLiveGrant()) {
+    return null
+  }
+  const current = delivery.getSnapshot().context.runtime
+  if (current) {
+    return current
+  }
+  const { collectKey } = trackerConfig
+  const queueKey = eventQueueKey(collectKey)
+  const runtime = {
+    client: collectClient(trackerConfig),
+    visitorId: resetOnResume ? newVisitorId(collectKey) : getOrCreateVisitorId(collectKey),
+    queueKey,
+    requests: new AbortController(),
+  }
+  if (resetOnResume) {
+    resetOnResume = false
+    removeLinkIdentityParam()
+  }
+  const events = discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey))
+  suspendedEvents = undefined
+  if (discardStoredEvents) {
+    discardStoredEvents = !removeStoredEvents(queueKey)
+  }
+  delivery.send({ type: 'initialize', runtime, events })
+  flushSoon()
+  presentLinkIdentityOnInteraction()
+  return runtime
+}
+
+/** Reports the site's Tracker consent choice for this page. */
+export function setTrackerConsent(state: TrackerConsent): void {
+  // contractcopy-ignore-next-line -- Validate the site's browser consent, independent of the consent recorded by the API.
+  if (!isBrowser || !['granted', 'pending', 'denied'].includes(state)) {
+    return
+  }
+  if (!trackerConfig) {
+    enqueue(['setTrackerConsent', state])
+  }
+  const wasDenied = siteChoice === 'denied'
+  applySiteChoice(state)
+  if (state === 'denied' && !wasDenied) {
+    // BroadcastChannel messages already stay on the sender's origin.
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin
+    withdrawalChannel?.postMessage('denied')
+  }
+}
+
+/** Resolves to `unavailable` while the tracker has no web push service. */
+export async function subscribeToPush(): Promise<'unavailable'> {
+  return Promise.resolve('unavailable')
+}
 
 function requestFlush(): void {
-  delivery.send({ type: 'flush' })
+  if (Date.now() < policyExpiresAt) {
+    delivery.send({ type: 'flush' })
+  }
 }
 
 function flushEventsOnPageHide(): void {
-  flushSoon.cancel()
+  cancelScheduledFlush()
   requestFlush()
 }
 
+function enqueue(command: QueueCommand): void {
+  window._omq ??= []
+  Array.prototype.push.call(window._omq, command)
+}
+
+function deferCommand(command: DeferredCommand): boolean {
+  if (!initializing && workspacePolicy !== undefined) {
+    return false
+  }
+  if (
+    workspacePolicy !== null &&
+    (siteChoice === 'granted' ||
+      (siteChoice === undefined && workspacePolicy?.requireTrackerConsent !== true))
+  ) {
+    deferredCommands.push({ command, explicitlyGranted: siteChoice === 'granted' })
+  }
+  return true
+}
+
+function runtimeForCommand(command: DeferredCommand): Runtime | null {
+  if (!isBrowser) {
+    return null
+  }
+  if (!trackerConfig) {
+    if (siteChoice !== 'pending' && siteChoice !== 'denied') {
+      enqueue(command)
+    }
+    return null
+  }
+  if (deferCommand(command)) {
+    return null
+  }
+  return resumeDelivery()
+}
+
+function replayDeferredCommands(): void {
+  if (!workspacePolicy) {
+    return
+  }
+  const commands = deferredCommands.splice(0)
+  if (getTrackerConsent() !== 'granted') {
+    return
+  }
+  for (const { command, explicitlyGranted } of commands) {
+    if (explicitlyGranted || !workspacePolicy.requireTrackerConsent) {
+      processQueueCommand(command)
+    }
+  }
+}
+
 function processQueueCommand(command: QueueCommand): void {
+  if (command[0] === 'setTrackerConsent') {
+    setTrackerConsent(command[1])
+    return
+  }
+
   if (command[0] === 'init') {
     // Config is resolved during initTracking; ignore late init commands.
     return
@@ -303,35 +587,19 @@ function processQueueCommand(command: QueueCommand): void {
   track(command[1], command[2] ?? null)
 }
 
-function createQueueApi(initial: QueueCommand[]): QueueApi {
-  const push = (...items: QueueCommand[]) => {
-    for (const item of items) {
-      processQueueCommand(item)
-    }
-
-    return initial.length
-  }
-
-  return Object.assign(initial, { push })
-}
-
 /**
- * Starts the tracker in this page: gives the browser a visitor id, sends the events queued on
- * `window._omq` and those an earlier page could not send. A later call does nothing, and so does a
- * call on the server.
+ * Starts the tracker for this page. With Tracker consent it gives the browser a Visitor id and
+ * sends eligible Events from `window._omq` and the durable queue. Start it once in the browser.
  *
  * @param config Where to send. Without it the tracker takes the `init` command queued on
  * `window._omq`, and without that it does not start.
  */
-export function initTracking(config?: TrackerConfig): void {
-  const current = delivery.getSnapshot().context.runtime
-  if (!isBrowser || current) {
+export function initTracking(config?: TrackerConfig, scriptOrigin?: string): void {
+  if (!isBrowser || trackerConfig) {
     return
   }
 
   const initialQueue = Array.isArray(window._omq) ? [...window._omq] : []
-
-  window._omq = createQueueApi([])
 
   const resolved = normalizeConfig(config) ?? findConfigInQueue(initialQueue)
 
@@ -339,34 +607,55 @@ export function initTracking(config?: TrackerConfig): void {
     return
   }
 
-  const client = collectClient(resolved)
-  const visitorId = getOrCreateVisitorId()
-  const events = readQueue()
-  delivery.send({ type: 'initialize', runtime: { client, visitorId }, events })
-
+  trackerConfig = resolved
+  window._omq = []
+  window._omq.push = (...commands) => {
+    for (const command of commands) {
+      processQueueCommand(command)
+    }
+    return 0
+  }
+  // Direct pre-init setters were also placed in the queue. Evaluate their order with other calls.
+  siteChoice = undefined
+  initializing = true
+  if (typeof BroadcastChannel !== 'undefined') {
+    withdrawalChannel = new BroadcastChannel(`sphericon-tracker-consent:${resolved.collectKey}`)
+    withdrawalChannel.addEventListener('message', (message: MessageEvent<unknown>) => {
+      if (message.data === 'denied') {
+        applySiteChoice('denied')
+      }
+    })
+  }
   for (const command of initialQueue) {
     processQueueCommand(command)
   }
+  initializing = false
 
   window.addEventListener('pagehide', flushEventsOnPageHide)
-  flushSoon()
-  presentLinkIdentityOnInteraction()
+  if (workspacePolicy === undefined) {
+    configObserver = observeWorkspaceConfig(resolved, scriptOrigin, {
+      apply: configureTrackerConsent,
+      suspend: pauseDelivery,
+      granted: hasLiveGrant,
+      getVisitorId: () =>
+        hasLiveGrant() ? delivery.getSnapshot().context.runtime?.visitorId : undefined,
+    })
+  }
+  replayDeferredCommands()
+  resumeDelivery()
+  notifyConsent()
 }
 
-// The query parameter a tracked link's click adds a Link identity token in (ADR 0160): the server's
-// messagetoken.LinkIdentityParam.
+// The parameter matches the server's messagetoken.LinkIdentityParam (ADR 0160).
 const LINK_IDENTITY_PARAM = 'sph_lit'
+
 // The interactions only a person makes: a scanner that loads the page and runs this script makes
 // none, so it binds no one.
 const INTERACTIONS = ['pointerdown', 'keydown', 'touchstart'] as const
 
-// The Link identity token of this page, kept in memory only and for this page only, until it is
-// presented or reset forgets it.
-let linkIdentityToken: string | null = null
-
-// takeLinkIdentityToken removes the token from the address, so a copied URL does not carry it on,
-// and returns it. The rest of the address stays as it was written.
-function takeLinkIdentityToken(): string | null {
+// Remove the token from the address without changing the encoding, order or spelling of the other
+// parameters. A withdrawal discards this value without decoding or keeping it.
+function removeLinkIdentityParam(): string | null {
   const prefix = `${LINK_IDENTITY_PARAM}=`
   const params = window.location.search.replace(/^\?/, '').split('&')
   const found = params.find((param) => param.startsWith(prefix))
@@ -375,10 +664,18 @@ function takeLinkIdentityToken(): string | null {
   }
   const rest = params.filter((param) => param !== found).join('&')
   const { pathname, hash } = window.location
-  history.replaceState(history.state, '', `${pathname}${rest ? `?${rest}` : ''}${hash}`)
+  replaceLinkIdentityURL(`${pathname}${rest ? `?${rest}` : ''}${hash}`)
 
+  return found.slice(prefix.length)
+}
+
+function takeLinkIdentityToken(): string | null {
+  const encoded = removeLinkIdentityParam()
+  if (!encoded) {
+    return null
+  }
   try {
-    return decodeURIComponent(found.slice(prefix.length)) || null
+    return decodeURIComponent(encoded) || null
   } catch {
     // A token no link of ours could carry (a broken escape): there is nothing to present.
     return null
@@ -389,14 +686,15 @@ function takeLinkIdentityToken(): string | null {
 // person's first pointer press, key press or touch, once: the request outlives a click that leaves
 // the page (keepalive).
 function presentLinkIdentityOnInteraction(): void {
-  linkIdentityToken = takeLinkIdentityToken()
+  linkIdentityToken ??= takeLinkIdentityToken()
   if (!linkIdentityToken) {
     return
   }
   const present = () => {
-    for (const interaction of INTERACTIONS) {
-      window.removeEventListener(interaction, present, true)
+    if (Date.now() >= policyExpiresAt) {
+      return
     }
+    stopLinkInteraction?.()
     const runtime = delivery.getSnapshot().context.runtime
     const token = linkIdentityToken
     linkIdentityToken = null
@@ -405,42 +703,47 @@ function presentLinkIdentityOnInteraction(): void {
     }
     void collectLinkIdentitiesCreate({
       client: runtime.client,
+      signal: runtime.requests.signal,
       retry: 0,
       body: { visitorId: runtime.visitorId, token },
-    }).catch(() => undefined)
+    })
+      .then((answer) => {
+        if (answer.response?.ok && !runtime.requests.signal.aborted) {
+          configObserver?.refreshAudience()
+        }
+        return answer
+      })
+      .catch(() => undefined)
   }
   for (const interaction of INTERACTIONS) {
     window.addEventListener(interaction, present, { capture: true, passive: true })
   }
+  stopLinkInteraction = () => {
+    for (const interaction of INTERACTIONS) {
+      window.removeEventListener(interaction, present, true)
+    }
+    stopLinkInteraction = undefined
+  }
 }
-
-// The Identity token of the page's latest identify (ADR 0171), kept in memory only: the start link
-// asks for it so a chat started after a proven sign-in is the person's. A page that signs no one in
-// has none.
-let identityToken: string | null = null
 
 /**
  * Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its
  * traits. Without an Identity token it is a claim, which fills only what the contact lacks; with
- * one your server signed it is proven. Called before {@link initTracking}, it waits in the queue.
+ * one your server signed it is proven. The tracker sends Identify only with Tracker consent.
  *
- * A failed identify is dropped, not retried: the returned promise always resolves.
+ * The returned promise always resolves. An Identify that fails is discarded.
  */
 export async function identify(payload: IdentifyInput): Promise<void> {
-  identityToken = payload.identityToken ?? identityToken
-  const runtime = delivery.getSnapshot().context.runtime
+  const runtime = runtimeForCommand(['identify', payload])
   if (!runtime) {
-    if (isBrowser) {
-      window._omq ??= []
-      Array.prototype.push.call(window._omq, ['identify', payload])
-    }
-
     return
   }
+  identityToken = payload.identityToken ?? identityToken
 
   // An identify is sent once: a failure is dropped, not retried.
-  await collectIdentifyCreate({
+  const answer = await collectIdentifyCreate({
     client: runtime.client,
+    signal: runtime.requests.signal,
     retry: 0,
     body: {
       visitorId: runtime.visitorId,
@@ -452,13 +755,17 @@ export async function identify(payload: IdentifyInput): Promise<void> {
       context: browserContext(),
     },
   }).catch(() => undefined)
+  if (answer?.response?.ok && !runtime.requests.signal.aborted) {
+    configObserver?.refreshAudience()
+  }
 }
 
 /**
  * Call it when the person signs out. The browser forgets the Identity token of the page's latest
  * identify, so a chat started next is not theirs, and the Link identity token of the page not yet
  * presented, and starts a visitor of its own, so what the next person does here is not stitched
- * onto them. Events queued before it keep the visitor they were made for.
+ * onto them. Events queued before it keep the Visitor they were made for. Tracker consent
+ * stays in effect.
  */
 export function reset(): void {
   identityToken = null
@@ -466,13 +773,25 @@ export function reset(): void {
   if (!isBrowser) {
     return
   }
-  const runtime = delivery.getSnapshot().context.runtime
-  if (!runtime) {
-    window._omq ??= []
-    Array.prototype.push.call(window._omq, ['reset'])
+  stopLinkInteraction?.()
+  if (!trackerConfig) {
+    enqueue(['reset'])
     return
   }
-  delivery.send({ type: 'reset', visitorId: newVisitorId() })
+  if (siteChoice === 'pending' || workspacePolicy === null) {
+    resetOnResume = true
+    return
+  }
+  if (deferCommand(['reset'])) {
+    return
+  }
+  const runtime = resumeDelivery()
+  if (runtime) {
+    delivery.send({ type: 'reset', visitorId: newVisitorId(trackerConfig.collectKey) })
+    configObserver?.refreshAudience()
+  } else {
+    resetOnResume = true
+  }
 }
 
 /**
@@ -480,23 +799,24 @@ export function reset(): void {
  * draws. Whoever presses Start in the bot with it binds their chat to this browser; after a proven
  * {@link identify} on this page, to the person its Identity token proves.
  *
- * @returns The link, or `null` when there is nothing to link to: the tracker is not started, the
- * Workspace has no enabled default Telegram bot, or the call failed.
+ * @returns The link, or `null` if Tracker consent is absent, the tracker has yet to start,
+ * the Workspace has no enabled default Telegram bot, or the call failed.
  */
 export async function telegramStartLink(): Promise<string | null> {
   const runtime = delivery.getSnapshot().context.runtime
-  if (!runtime) {
+  if (!runtime || Date.now() >= policyExpiresAt) {
     return null
   }
 
   try {
     const { data } = await collectTelegramStartLinksCreate({
       client: runtime.client,
+      signal: runtime.requests.signal,
       retry: 0,
       body: { visitorId: runtime.visitorId, identityToken },
     })
 
-    return data?.url ?? null
+    return runtime.requests.signal.aborted ? null : (data?.url ?? null)
   } catch {
     return null
   }
@@ -513,23 +833,19 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
 /**
  * Records something the visitor did. The event is queued and sent in a batch shortly after, and
  * when the page is hidden; an event the instance could not take is kept and sent again later.
- * Called before {@link initTracking}, it waits in the queue.
+ * The tracker accepts Events only with Tracker consent.
  *
  * @param action The event's name, e.g. `viewed_pricing`. Names starting with `email.`,
  * `marketing.` or `contact.` belong to Sphericon and are refused.
  * @param properties Any JSON object, kept as sent.
  */
 export function track(action: string, properties?: EventProperties): void {
-  const runtime = delivery.getSnapshot().context.runtime
+  const runtime = runtimeForCommand(['track', action, properties])
   if (!runtime) {
-    if (isBrowser) {
-      window._omq ??= []
-      Array.prototype.push.call(window._omq, ['track', action, properties])
-    }
-
     return
   }
 
+  configObserver?.track(action)
   delivery.send({
     type: 'track',
     event: {
@@ -552,5 +868,6 @@ export function trackPageView(input: {
   referrer: string
   locale: string
 }): void {
+  configObserver?.check()
   track('page.view', input)
 }

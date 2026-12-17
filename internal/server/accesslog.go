@@ -50,7 +50,7 @@ func accessLevel(path string, status int) slog.Level {
 		return slog.LevelError
 	case status >= http.StatusBadRequest:
 		return slog.LevelWarn
-	case path == "/t.js" || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
+	case path == "/t.js" || strings.HasPrefix(path, "/forms/") || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
 		return slog.LevelDebug
 	default:
 		return slog.LevelInfo

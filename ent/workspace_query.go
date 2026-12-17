@@ -65,6 +65,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
@@ -164,6 +167,7 @@ type WorkspaceQuery struct {
 	withBroadcastAuthors               *BroadcastAuthorQuery
 	withAutomationAuthors              *AutomationAuthorQuery
 	withRuleAuthors                    *RuleAuthorQuery
+	withOnsiteFormAuthors              *OnsiteFormAuthorQuery
 	withBroadcastRecipients            *BroadcastRecipientQuery
 	withAutomationSkippedEntries       *AutomationSkippedEntryQuery
 	withNotifies                       *NotifyQuery
@@ -179,6 +183,8 @@ type WorkspaceQuery struct {
 	withAutomationStepRecords          *AutomationStepRecordQuery
 	withRules                          *RuleQuery
 	withRuleVersions                   *RuleVersionQuery
+	withOnsiteForms                    *OnsiteFormQuery
+	withOnsiteFormVersions             *OnsiteFormVersionQuery
 	withRuleVersionTriggers            *RuleVersionTriggerQuery
 	withRuleFirings                    *RuleFiringQuery
 	withAttentionItems                 *AttentionItemQuery
@@ -1361,6 +1367,28 @@ func (_q *WorkspaceQuery) QueryRuleAuthors() *RuleAuthorQuery {
 	return query
 }
 
+// QueryOnsiteFormAuthors chains the current query on the "onsite_form_authors" edge.
+func (_q *WorkspaceQuery) QueryOnsiteFormAuthors() *OnsiteFormAuthorQuery {
+	query := (&OnsiteFormAuthorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(onsiteformauthor.Table, onsiteformauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormAuthorsTable, workspace.OnsiteFormAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryBroadcastRecipients chains the current query on the "broadcast_recipients" edge.
 func (_q *WorkspaceQuery) QueryBroadcastRecipients() *BroadcastRecipientQuery {
 	query := (&BroadcastRecipientClient{config: _q.config}).Query()
@@ -1684,6 +1712,50 @@ func (_q *WorkspaceQuery) QueryRuleVersions() *RuleVersionQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RuleVersionsTable, workspace.RuleVersionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOnsiteForms chains the current query on the "onsite_forms" edge.
+func (_q *WorkspaceQuery) QueryOnsiteForms() *OnsiteFormQuery {
+	query := (&OnsiteFormClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormsTable, workspace.OnsiteFormsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOnsiteFormVersions chains the current query on the "onsite_form_versions" edge.
+func (_q *WorkspaceQuery) QueryOnsiteFormVersions() *OnsiteFormVersionQuery {
+	query := (&OnsiteFormVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(onsiteformversion.Table, onsiteformversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormVersionsTable, workspace.OnsiteFormVersionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2440,6 +2512,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withBroadcastAuthors:               _q.withBroadcastAuthors.Clone(),
 		withAutomationAuthors:              _q.withAutomationAuthors.Clone(),
 		withRuleAuthors:                    _q.withRuleAuthors.Clone(),
+		withOnsiteFormAuthors:              _q.withOnsiteFormAuthors.Clone(),
 		withBroadcastRecipients:            _q.withBroadcastRecipients.Clone(),
 		withAutomationSkippedEntries:       _q.withAutomationSkippedEntries.Clone(),
 		withNotifies:                       _q.withNotifies.Clone(),
@@ -2455,6 +2528,8 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAutomationStepRecords:          _q.withAutomationStepRecords.Clone(),
 		withRules:                          _q.withRules.Clone(),
 		withRuleVersions:                   _q.withRuleVersions.Clone(),
+		withOnsiteForms:                    _q.withOnsiteForms.Clone(),
+		withOnsiteFormVersions:             _q.withOnsiteFormVersions.Clone(),
 		withRuleVersionTriggers:            _q.withRuleVersionTriggers.Clone(),
 		withRuleFirings:                    _q.withRuleFirings.Clone(),
 		withAttentionItems:                 _q.withAttentionItems.Clone(),
@@ -3046,6 +3121,17 @@ func (_q *WorkspaceQuery) WithRuleAuthors(opts ...func(*RuleAuthorQuery)) *Works
 	return _q
 }
 
+// WithOnsiteFormAuthors tells the query-builder to eager-load the nodes that are connected to
+// the "onsite_form_authors" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOnsiteFormAuthors(opts ...func(*OnsiteFormAuthorQuery)) *WorkspaceQuery {
+	query := (&OnsiteFormAuthorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOnsiteFormAuthors = query
+	return _q
+}
+
 // WithBroadcastRecipients tells the query-builder to eager-load the nodes that are connected to
 // the "broadcast_recipients" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithBroadcastRecipients(opts ...func(*BroadcastRecipientQuery)) *WorkspaceQuery {
@@ -3208,6 +3294,28 @@ func (_q *WorkspaceQuery) WithRuleVersions(opts ...func(*RuleVersionQuery)) *Wor
 		opt(query)
 	}
 	_q.withRuleVersions = query
+	return _q
+}
+
+// WithOnsiteForms tells the query-builder to eager-load the nodes that are connected to
+// the "onsite_forms" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOnsiteForms(opts ...func(*OnsiteFormQuery)) *WorkspaceQuery {
+	query := (&OnsiteFormClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOnsiteForms = query
+	return _q
+}
+
+// WithOnsiteFormVersions tells the query-builder to eager-load the nodes that are connected to
+// the "onsite_form_versions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOnsiteFormVersions(opts ...func(*OnsiteFormVersionQuery)) *WorkspaceQuery {
+	query := (&OnsiteFormVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOnsiteFormVersions = query
 	return _q
 }
 
@@ -3542,7 +3650,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [89]bool{
+		loadedTypes = [92]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3594,6 +3702,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withBroadcastAuthors != nil,
 			_q.withAutomationAuthors != nil,
 			_q.withRuleAuthors != nil,
+			_q.withOnsiteFormAuthors != nil,
 			_q.withBroadcastRecipients != nil,
 			_q.withAutomationSkippedEntries != nil,
 			_q.withNotifies != nil,
@@ -3609,6 +3718,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAutomationStepRecords != nil,
 			_q.withRules != nil,
 			_q.withRuleVersions != nil,
+			_q.withOnsiteForms != nil,
+			_q.withOnsiteFormVersions != nil,
 			_q.withRuleVersionTriggers != nil,
 			_q.withRuleFirings != nil,
 			_q.withAttentionItems != nil,
@@ -4030,6 +4141,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withOnsiteFormAuthors; query != nil {
+		if err := _q.loadOnsiteFormAuthors(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.OnsiteFormAuthors = []*OnsiteFormAuthor{} },
+			func(n *Workspace, e *OnsiteFormAuthor) {
+				n.Edges.OnsiteFormAuthors = append(n.Edges.OnsiteFormAuthors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withBroadcastRecipients; query != nil {
 		if err := _q.loadBroadcastRecipients(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.BroadcastRecipients = []*BroadcastRecipient{} },
@@ -4146,6 +4266,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadRuleVersions(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.RuleVersions = []*RuleVersion{} },
 			func(n *Workspace, e *RuleVersion) { n.Edges.RuleVersions = append(n.Edges.RuleVersions, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOnsiteForms; query != nil {
+		if err := _q.loadOnsiteForms(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.OnsiteForms = []*OnsiteForm{} },
+			func(n *Workspace, e *OnsiteForm) { n.Edges.OnsiteForms = append(n.Edges.OnsiteForms, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOnsiteFormVersions; query != nil {
+		if err := _q.loadOnsiteFormVersions(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.OnsiteFormVersions = []*OnsiteFormVersion{} },
+			func(n *Workspace, e *OnsiteFormVersion) {
+				n.Edges.OnsiteFormVersions = append(n.Edges.OnsiteFormVersions, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5856,6 +5992,36 @@ func (_q *WorkspaceQuery) loadRuleAuthors(ctx context.Context, query *RuleAuthor
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadOnsiteFormAuthors(ctx context.Context, query *OnsiteFormAuthorQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *OnsiteFormAuthor)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(onsiteformauthor.FieldWorkspaceID)
+	}
+	query.Where(predicate.OnsiteFormAuthor(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.OnsiteFormAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadBroadcastRecipients(ctx context.Context, query *BroadcastRecipientQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastRecipient)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -6291,6 +6457,66 @@ func (_q *WorkspaceQuery) loadRuleVersions(ctx context.Context, query *RuleVersi
 	}
 	query.Where(predicate.RuleVersion(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.RuleVersionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadOnsiteForms(ctx context.Context, query *OnsiteFormQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *OnsiteForm)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(onsiteform.FieldWorkspaceID)
+	}
+	query.Where(predicate.OnsiteForm(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.OnsiteFormsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadOnsiteFormVersions(ctx context.Context, query *OnsiteFormVersionQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *OnsiteFormVersion)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(onsiteformversion.FieldWorkspaceID)
+	}
+	query.Where(predicate.OnsiteFormVersion(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.OnsiteFormVersionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

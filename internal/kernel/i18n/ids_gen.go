@@ -384,6 +384,12 @@ var (
 	ErrorsOauthRedirectUrisCount                          = ID{key: "errors.oauth_redirect_uris_count"}
 	ErrorsOauthRequestInvalid                             = ID{key: "errors.oauth_request_invalid"}
 	ErrorsOauthScopeExceedsGrant                          = ID{key: "errors.oauth_scope_exceeds_grant"}
+	ErrorsOnsiteFormArchived                              = ID{key: "errors.onsite_form.archived"}
+	ErrorsOnsiteFormNotFound                              = ID{key: "errors.onsite_form.not_found"}
+	ErrorsOnsiteFormNothingToPublish                      = ID{key: "errors.onsite_form.nothing_to_publish"}
+	ErrorsOnsiteFormNothingToRevert                       = ID{key: "errors.onsite_form.nothing_to_revert"}
+	ErrorsOnsiteFormRevisionChanged                       = ID{key: "errors.onsite_form.revision_changed"}
+	ErrorsOnsiteFormScheduleInvalid                       = ID{key: "errors.onsite_form.schedule_invalid"}
 	ErrorsOperationClosedToTokens                         = ID{key: "errors.operation_closed_to_tokens"}
 	ErrorsOptionalConsentNotFound                         = ID{key: "errors.optional_consent_not_found"}
 	ErrorsOptionalConsentNotOptional                      = ID{key: "errors.optional_consent_not_optional"}
@@ -415,6 +421,7 @@ var (
 	ErrorsPermissionIntegrationsManage                    = ID{key: "errors.permission.integrations_manage"}
 	ErrorsPermissionJoinDomainsManage                     = ID{key: "errors.permission.join_domains_manage"}
 	ErrorsPermissionMembersManage                         = ID{key: "errors.permission.members_manage"}
+	ErrorsPermissionOnsiteFormsPublish                    = ID{key: "errors.permission.onsite_forms_publish"}
 	ErrorsPermissionOwnersManage                          = ID{key: "errors.permission.owners_manage"}
 	ErrorsPermissionReleaseRead                           = ID{key: "errors.permission.release_read"}
 	ErrorsPermissionRevenueConfigure                      = ID{key: "errors.permission.revenue_configure"}

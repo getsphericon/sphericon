@@ -17,21 +17,27 @@ func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, fn func(*en
 	})
 }
 
-// ReserveAndPublishIn reserves the identity of a collected Event in the transaction s is bound
+type reservableEvent interface {
+	Projected
+	identifiable
+}
+
+// ReserveAndPublishIn reserves the identity of an Event in the transaction s is bound
 // to (its Workspace's), runs prepare, and publishes the Event if prepare says so. available is false when the
 // identity is taken already, by an earlier receipt or by an Event in the log; either can still
 // hold a client ID after the other has expired, and a competing claim waits for the owning
 // transaction to finish. prepare does the intake's own work between the two (checks, writes,
 // completing the Event) and returns whether to publish; an Event whose identity is taken is never
-// published. An Event without a DedupID has no identity to reserve.
-func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev *CollectedEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
+// published. An Event without an external ID has no identity to reserve.
+func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev reservableEvent, prepare func(ctx context.Context, available bool) (publish bool, err error)) error {
 	pub, err := b.publisherOf(s)
 	if err != nil {
 		return err
 	}
 	available := true
-	if ev.DedupID != "" {
-		env := Envelope{WorkspaceID: ev.WorkspaceID, Name: ev.EventName(), DedupKey: ev.DedupID}
+	key := ev.EventID()
+	if key != "" {
+		env := Envelope{WorkspaceID: ev.Workspace(), Name: ev.EventName(), DedupKey: key}
 		first, err := pub.claimExternal(ctx, env)
 		if err != nil {
 			return err
@@ -49,7 +55,7 @@ func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev *Collec
 	if err != nil || !publish || !available {
 		return err
 	}
-	if err := pub.publish(ctx, ev, ev.DedupID != ""); err != nil {
+	if err := pub.publish(ctx, ev, key != ""); err != nil {
 		return err
 	}
 	// Counted as stored once the transaction committed, under the entry ctx carries (none for the

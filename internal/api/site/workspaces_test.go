@@ -133,8 +133,9 @@ func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
 
 // The tracker snippet is built on the tracker's own host when the instance has one
 // (SPHERICON_TRACKER_URL) and on the app origin otherwise.
-func TestSiteWorkspacesListExposesTrackerURL(t *testing.T) {
+func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
 	const trackerURL = "https://t.sphericon.example"
+	const formURL = "https://forms.sphericon.example"
 	ctx := t.Context()
 
 	env := testhelper.Setup(t)
@@ -142,14 +143,19 @@ func TestSiteWorkspacesListExposesTrackerURL(t *testing.T) {
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
 	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}, ids)
-	assert.Equal(t, env.AppURL, list[0].TrackerUrl, "without a tracker host the app origin serves it")
+	assert.Equal(t, env.AppURL, list[0].TrackerUrl)
+	assert.Equal(t, env.AppURL, list[0].FormUrl)
 
-	split := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.TrackerURL = trackerURL }))
+	split := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.TrackerURL = trackerURL
+		c.FormURL = formURL
+	}))
 	list, err = split.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(ctx)
 	require.NoError(t, err)
 	ids = listedWorkspaceIDs(list)
 	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}, ids)
 	assert.Equal(t, trackerURL, list[0].TrackerUrl)
+	assert.Equal(t, formURL, list[0].FormUrl)
 }
 
 // Every member sees the Staff holds on their Workspace (ADR 0009), told apart from a

@@ -893,6 +893,7 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.submitted",
           "contact.created",
           "contact.erased",
           "email.sent",
