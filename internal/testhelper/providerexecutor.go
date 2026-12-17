@@ -46,11 +46,12 @@ func RemoteProviderExecution() Option {
 
 func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, certs inbound.Certificates) {
 	t.Helper()
-	if s.remoteProviderExecution {
+	switch {
+	case s.remoteProviderExecution:
 		do.OverrideValue(injector, remoteProviderFixture(t, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, certs))
-	} else if s.providerExecutor != nil {
+	case s.providerExecutor != nil:
 		do.OverrideValue(injector, s.providerExecutor)
-	} else {
+	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
 			return offlineChecks{r}
 		}))
