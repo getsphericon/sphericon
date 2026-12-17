@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -95,13 +96,21 @@ const PROMOTIONS: SiteTopicResource = {
   ...TIMESTAMPS,
 }
 
+// The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
+function listing(kept: object[], archived: object[] = []) {
+  return ({ request }: { request: Request }) =>
+    HttpResponse.json(
+      pageOf(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept),
+    )
+}
+
 async function editing(steps: AutomationStep[] = [TAG]) {
   return renderEditor(
     draftAutomation(steps),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList({ body: pageOf([THIS, NURTURE, BIRTHDAY]) }),
-    handleSiteTopicsList({ body: pageOf([PROMOTIONS]) }),
+    handleSiteAutomationsList(listing([THIS, NURTURE, BIRTHDAY])),
+    handleSiteTopicsList(listing([PROMOTIONS])),
   )
 }
 
@@ -506,4 +515,65 @@ test('a Record opt-out names a Topic on email and saves the Step with it', async
       },
     ],
   ])
+})
+
+test('a stored Record opt-out of an archived Topic shows its name', async () => {
+  const stored: AutomationStep = {
+    id: stepId(13),
+    type: 'record_opt_out',
+    channel: 'email',
+    sendingSource: { kind: 'topic', topicId: testId(32) },
+  }
+  const { screen } = await renderEditor(
+    draftAutomation([stored]),
+    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
+    handleSiteMembershipsList({ body: [ANN] }),
+    handleSiteAutomationsList(listing([THIS])),
+    handleSiteTopicsList(
+      listing(
+        [PROMOTIONS],
+        [
+          {
+            ...PROMOTIONS,
+            id: testId(32),
+            name: 'Old promotions',
+            archivedAt: TIMESTAMPS.createdAt,
+          },
+        ],
+      ),
+    ),
+  )
+
+  await nodeButton(screen, 'Record opt-out').click()
+
+  await expect
+    .element(panelOf(screen, 'Record opt-out').getByRole('combobox', { name: 'Topic' }))
+    .toHaveValue('Old promotions (archived)')
+})
+
+test('a stored Record opt-out of an archived Automation shows its name', async () => {
+  const stored: AutomationStep = {
+    id: stepId(13),
+    type: 'record_opt_out',
+    channel: 'email',
+    sendingSource: { kind: 'automation', automationId: testId(9) },
+  }
+  const { screen } = await renderEditor(
+    draftAutomation([stored]),
+    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
+    handleSiteMembershipsList({ body: [ANN] }),
+    handleSiteAutomationsList(
+      listing(
+        [THIS, NURTURE],
+        [liveAutomation({ id: testId(9), name: 'Old flow', archivedAt: TIMESTAMPS.createdAt })],
+      ),
+    ),
+    handleSiteTopicsList(listing([PROMOTIONS])),
+  )
+
+  await nodeButton(screen, 'Record opt-out').click()
+
+  await expect
+    .element(panelOf(screen, 'Record opt-out').getByRole('combobox', { name: 'Automation' }))
+    .toHaveValue('Old flow (archived)')
 })

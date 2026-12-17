@@ -11,6 +11,7 @@ import {
   siteCustomFieldsListOptions,
   siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
 import {
   ChannelStateChannel,
   CustomFieldType,
@@ -294,10 +295,13 @@ export function NotifyForm({
   )
 }
 
+type Named = Pick<SiteTopicResource, 'id' | 'name'>
+
 // A Record opt-out's panel (ADR 0277): the Channel whose Destination opts out and what the Contact
 // leaves, as a Rule's Action has it. SMS and Telegram take `everything` alone, so only that is
 // offered there; on email an Automation of the Workspace may be named, this one included, which ends
-// the Enrollment.
+// the Enrollment. The list of each source hides the archived rows, so the archived ones are read
+// too, marked, while its kind is selected: a saved Step may name one.
 export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_out'>) {
   const { t } = useTranslation()
   const { workspaceId } = automationsEditRoute.useParams()
@@ -306,20 +310,32 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
     schema: stepSchemas.record_opt_out,
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
-  const automations = useQuery({
+  const automationQuery = (archived: boolean) => ({
     ...siteAutomationsListOptions({
       path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
+      query: { pageSize: maxPageSize(zSiteAutomationsListQuery), archived },
     }),
     enabled: step.draft.sourceKind === SendingSourceKind.AUTOMATION,
   })
-  const topics = useQuery({
+  const topicQuery = (archived: boolean) => ({
     ...siteTopicsListOptions({
       path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+      query: { pageSize: maxPageSize(zSiteTopicsListQuery), archived },
     }),
     enabled: step.draft.sourceKind === SendingSourceKind.TOPIC,
   })
+  const automations = useQuery(automationQuery(false))
+  const oldAutomations = useQuery(automationQuery(true))
+  const topics = useQuery(topicQuery(false))
+  const oldTopics = useQuery(topicQuery(true))
+  // The kept rows, then the archived ones marked, which a saved Step may still name.
+  const named = (kept: Named[] = [], old: Named[] = []) => [
+    ...kept.map(({ id, name }) => ({ value: id, label: name })),
+    ...old.map(({ id, name }) => ({
+      value: id,
+      label: t(($) => $.conditions.archivedSender, { name }),
+    })),
+  ]
   const narrowSource = takesNarrowSource[step.draft.channel]
   // One name per value of the contract, so that a value it gains fails the type until it is named.
   const channelNames: Record<ChannelStateChannel, string> = {
@@ -379,10 +395,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
               label={t(($) => $.automations.enrollAutomationLabel)}
               searchable
               allowDeselect={false}
-              data={(automations.data?.items ?? []).map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
+              data={named(automations.data?.items, oldAutomations.data?.items)}
             />
           )}
         </form.AppField>
@@ -394,7 +407,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
               label={t(($) => $.rules.recordOptOut.topicLabel)}
               searchable
               allowDeselect={false}
-              data={(topics.data?.items ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+              data={named(topics.data?.items, oldTopics.data?.items)}
             />
           )}
         </form.AppField>
