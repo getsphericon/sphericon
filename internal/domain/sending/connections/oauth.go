@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"net/url"
 	"slices"
 	"strconv"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -102,11 +102,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if err != nil || redirect.Scheme != "https" || redirect.Hostname() == "" || redirect.User != nil {
 		return "", errVerificationUnavailable
 	}
-	encoded, err := json.Marshal(attempt)
-	if err != nil {
-		return "", err
-	}
-	sealed, err := m.cipher.Encrypt(encoded)
+	sealed, err := secrets.SealJSON(m.cipher, attempt)
 	if err != nil {
 		return "", err
 	}
@@ -185,12 +181,8 @@ func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQ
 	if count != 1 {
 		return oauthAttempt{}, "", errOAuthCallback
 	}
-	raw, err := m.cipher.Decrypt(row.PayloadEncrypted)
+	attempt, err := secrets.OpenJSON[oauthAttempt](m.cipher, row.PayloadEncrypted)
 	if err != nil {
-		return oauthAttempt{}, "", err
-	}
-	var attempt oauthAttempt
-	if err := json.Unmarshal(raw, &attempt); err != nil {
 		return oauthAttempt{}, "", err
 	}
 	return attempt, state, nil
@@ -278,16 +270,12 @@ func (m *Module) sealOAuthTokens(response *v1.OAuthResponse) (string, error) {
 		return "", errVerificationUnavailable
 	}
 	now := m.now()
-	raw, err := json.Marshal(oauthAuthorization{
+	return secrets.SealJSON(m.cipher, oauthAuthorization{
 		AccessToken: tokens.GetAccessToken(), RefreshToken: tokens.GetRefreshToken(),
 		ExpiresAt:        now.Add(time.Duration(tokens.GetExpiresInSeconds()) * time.Second),
 		RefreshExpiresAt: now.Add(time.Duration(tokens.GetRefreshExpiresInSeconds()) * time.Second),
 		GrantedScopes:    slices.Clone(tokens.GetGrantedScopes()),
 	})
-	if err != nil {
-		return "", err
-	}
-	return m.cipher.Encrypt(raw)
 }
 
 func oauthIssue(issue v1.CheckIssue) error {
@@ -352,15 +340,7 @@ func (m *Module) openOAuth(sealed string) (oauthAuthorization, error) {
 	if sealed == "" {
 		return oauthAuthorization{}, errOAuthRequired
 	}
-	raw, err := m.cipher.Decrypt(sealed)
-	if err != nil {
-		return oauthAuthorization{}, err
-	}
-	var auth oauthAuthorization
-	if err := json.Unmarshal(raw, &auth); err != nil {
-		return oauthAuthorization{}, err
-	}
-	return auth, nil
+	return secrets.OpenJSON[oauthAuthorization](m.cipher, sealed)
 }
 
 func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Connection, auth oauthAuthorization) (oauthAuthorization, error) {

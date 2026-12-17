@@ -36,6 +36,31 @@ func TestCipherRoundTrip(t *testing.T) {
 	assert.Equal(t, plaintext, dec)
 }
 
+func TestJSONRoundTrip(t *testing.T) {
+	c := testCipher(t)
+	settings := map[string]string{"host": "smtp.example.com", "password": "s3cret"}
+
+	sealed, err := secrets.SealJSON(c, settings)
+	require.NoError(t, err)
+	opened, err := secrets.OpenJSON[map[string]string](c, sealed)
+	require.NoError(t, err)
+	assert.Equal(t, settings, opened)
+
+	// The password decodes although the host does not: nothing of it comes back.
+	type numericHost struct {
+		Password string `json:"password"`
+		Host     int    `json:"host"`
+	}
+	partial, err := secrets.OpenJSON[numericHost](c, sealed)
+	require.Error(t, err)
+	require.NotErrorIs(t, err, secrets.ErrCiphertext)
+	assert.NotContains(t, err.Error(), "s3cret")
+	assert.Zero(t, partial)
+
+	_, err = secrets.OpenJSON[map[string]string](testCipher(t), sealed)
+	require.ErrorIs(t, err, secrets.ErrCiphertext)
+}
+
 func TestSealedTokenAuthenticatesItsPurpose(t *testing.T) {
 	c := testCipher(t)
 	plaintext := []byte("payload")

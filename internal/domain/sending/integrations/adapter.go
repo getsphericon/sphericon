@@ -1,7 +1,6 @@
 package integrations
 
 import (
-	"encoding/json"
 	"fmt"
 	"slices"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -154,7 +154,7 @@ func (m *Module) sealAdapter(rule adapterRule, stored *ent.Integration, in inbou
 	if retire {
 		merged = inbound.Retired(merged)
 	}
-	return m.sealSettings(merged)
+	return secrets.SealJSON(m.cipher, merged)
 }
 
 // retireAdapter drops the retiring secret of every rotating pair of the stored settings of an
@@ -164,16 +164,8 @@ func (m *Module) retireAdapter(row *ent.Integration) (sealed string, changed boo
 	if err != nil || settings == nil {
 		return "", false, err
 	}
-	sealed, err = m.sealSettings(inbound.Retired(settings))
+	sealed, err = secrets.SealJSON(m.cipher, inbound.Retired(settings))
 	return sealed, true, err
-}
-
-func (m *Module) sealSettings(s inbound.Settings) (string, error) {
-	raw, err := json.Marshal(s)
-	if err != nil {
-		return "", err
-	}
-	return m.cipher.Encrypt(raw)
 }
 
 // settingsRefusal is each issue of the adapter's settings as a refusal on the setting's own field

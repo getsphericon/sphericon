@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -107,11 +108,7 @@ func (m *Module) repointConnectedTwilio(ctx context.Context, s *ent.Scoped, row 
 	if err != nil {
 		return nil, err
 	}
-	raw, err := json.Marshal(cfg)
-	if err != nil {
-		return nil, err
-	}
-	sealed, err := m.cipher.Encrypt(raw)
+	sealed, err := secrets.SealJSON(m.cipher, cfg)
 	return &sealed, err
 }
 
@@ -127,13 +124,7 @@ func (m *Module) configureConnectedTwilio(ctx context.Context, account connectio
 }
 
 func (m *Module) smsConnectionConfig(row *ent.Integration) (vonagesms.Config, error) {
-	raw, err := m.cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return vonagesms.Config{}, err
-	}
-	var cfg vonagesms.Config
-	err = json.Unmarshal(raw, &cfg)
-	return cfg, err
+	return secrets.OpenJSON[vonagesms.Config](m.cipher, row.ConfigEncrypted)
 }
 
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {

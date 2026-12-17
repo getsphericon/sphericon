@@ -55,49 +55,33 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckRepor
 }
 
 func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, provider string) (CheckReport, error) {
-	if provider == shopify.ID {
-		return m.checkOAuth(ctx, s, id)
-	}
+	var settings map[string]string
+	var err error
 	switch provider {
+	case shopify.ID:
+		return m.checkOAuth(ctx, s, id)
 	case smtp.ID, smtp.MailgunID, smtp.PostmarkID:
-		account, err := m.AuthorizeSMTP(ctx, s, id, false)
+		var account SMTPAccount
+		account, err = m.AuthorizeSMTP(ctx, s, id, false)
+		settings = account.Settings
+	case sharedses.ID, telegram.ID:
+		_, settings, err = m.openAccount(ctx, s, id, false, provider)
+	default:
+		auth, err := m.AuthorizeSMS(ctx, s, id, false)
 		if err != nil {
 			return CheckReport{}, err
 		}
-		setup, err := m.catalog.AccountSetup(ctx, account.Provider)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		return checkReport(m.catalog.CheckSMS(ctx, setup, account.Settings), false), nil
+		report := m.catalog.CheckSMS(ctx, auth.Setup, auth.SendCredentials())
+		return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
 	}
-	if provider == sharedses.ID {
-		values, err := m.AuthorizeSES(ctx, s, id, false)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		setup, err := m.catalog.AccountSetup(ctx, sharedses.ID)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		return checkReport(m.catalog.CheckSMS(ctx, setup, values), false), nil
-	}
-	if provider == telegram.ID {
-		token, err := m.AuthorizeTelegram(ctx, s, id, false)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		setup, err := m.catalog.AccountSetup(ctx, provider)
-		if err != nil {
-			return CheckReport{}, err
-		}
-		return checkReport(m.catalog.CheckSMS(ctx, setup, map[string]string{"token": token}), false), nil
-	}
-	auth, err := m.AuthorizeSMS(ctx, s, id, false)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report := m.catalog.CheckSMS(ctx, auth.Setup, auth.SendCredentials())
-	return checkReport(report, len(auth.CallbackCredentials()) != 0), nil
+	setup, err := m.catalog.AccountSetup(ctx, provider)
+	if err != nil {
+		return CheckReport{}, err
+	}
+	return checkReport(m.catalog.CheckSMS(ctx, setup, settings), false), nil
 }
 
 func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigured bool) CheckReport {
