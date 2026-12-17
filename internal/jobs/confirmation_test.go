@@ -57,3 +57,27 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed)).ExistX(ctx)
 	assert.False(t, failed)
 }
+
+// A confirmation email the provider defers comes back by the one retry policy: the wait it asks for
+// plus a random part, so the emails a spent quota holds back do not all wake in the same instant.
+func TestADeferredConfirmationEmailWaitsByTheRetryPolicy(t *testing.T) {
+	env := testhelper.Setup(t)
+	sender := &refusingSender{err: messaging.ErrQuotaExceeded}
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
+
+	// test writes: delivering the Confirmation request over the provider's spent quota is the operation under test: the job must wait by the retry policy
+	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
+
+	require.NoError(t, out.Err)
+	assertDeferredWithJitter(t, out.Wait, outboundmessages.QuotaBackoff)
+}
+
+// assertDeferredWithJitter checks that wait is base plus the random part the retry policy adds, up to
+// a fifth of it.
+func assertDeferredWithJitter(t *testing.T, wait, base time.Duration) {
+	t.Helper()
+	assert.Greater(t, wait, base, "the random part is added")
+	assert.LessOrEqual(t, wait, base+base/5)
+}

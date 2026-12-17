@@ -1127,7 +1127,8 @@ var sendingPackage = do.Package(
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
 	// Outbound send's.
 	do.Lazy(func(i do.Injector) (*preferencerequests.Module, error) {
-		return preferencerequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+		return preferencerequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),

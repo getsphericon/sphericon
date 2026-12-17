@@ -39,11 +39,12 @@ type Module struct {
 	bus    *events.Bus
 	budget Budget
 	out    *outboundmessages.Module
+	now    func() time.Time
 }
 
-// New builds the module for fresh Preference page links.
-func New(bus *events.Bus, budget Budget, out *outboundmessages.Module) *Module {
-	return &Module{bus: bus, budget: budget, out: out}
+// New builds the module for fresh Preference page links on the Instance clock.
+func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, budget: budget, out: out, now: now}
 }
 
 // Ask queues one fresh link for the Destination of a verified Preference page link. A recipient
@@ -199,10 +200,8 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 		return jobrun.Outcome{Err: err}
 	}
 	switch res.Outcome {
-	case outboundmessages.Held:
-		return jobrun.Outcome{Wait: outboundmessages.HoldRetry().After}
-	case outboundmessages.Deferral:
-		return jobrun.Outcome{Wait: res.Wait}
+	case outboundmessages.Held, outboundmessages.Deferral:
+		return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
 	case outboundmessages.Sent, outboundmessages.Unconfirmed, outboundmessages.Skipped, outboundmessages.Failed,
 		outboundmessages.Refused, outboundmessages.Withdrawn:
 	}
