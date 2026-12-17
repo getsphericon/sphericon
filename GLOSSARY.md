@@ -235,6 +235,10 @@ one transaction, or each Event in one of its own. A **Backfill** needs a time th
 a live Event older than the live window is refused as history.
 _Avoid_: Event submission, track call
 
+**Data source**:
+A website, application or service supplying customer data to a Workspace. An **Event source** is
+one kind of Data source. A store can supply both historical records and live Business events.
+
 **Event source**:
 A Workspace's door for the Events and Identify calls a customer data platform forwards, one per
 platform (for example, Segment or RudderStack), made on the platform's first connect and kept for its Visitors,
@@ -2119,9 +2123,10 @@ Workspace: its Members read the Events, its Contacts are erased and it is delete
 _Avoid_: Service workspace, system workspace, internal workspace
 
 **Setup checklist**:
-The Workspace's two steps for basic setup on Overview: connect an **Integration** for any **Channel**
-and add a **Contact** from any source. A Test inbox does not count as an Integration for setup.
-The Workspace completes the checklist permanently when both steps are first found complete.
+The Workspace's two steps on Overview, set up sending and send the first message. The first real
+Broadcast, Automation or Transactional message **Sent** through any Channel completes it permanently.
+Test sends and Test inbox captures never count. No Contact import is required. A Member may dismiss
+it without affecting anyone else.
 _Avoid_: Onboarding wizard, getting started, tour
 
 **Recommendation**:

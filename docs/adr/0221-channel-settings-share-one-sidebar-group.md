@@ -5,6 +5,8 @@ build: done
 
 # Channel settings share one sidebar group
 
+> Superseded by [ADR 0297](0297-settings-group-provider-uses-by-task.md).
+
 [ADR 0220](0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup.md) gave each Channel a
 direct settings link. As more Channels gain settings, a flat list takes up an extra row per Channel
 on every settings page.

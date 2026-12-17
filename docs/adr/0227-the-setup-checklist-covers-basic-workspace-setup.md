@@ -5,6 +5,8 @@ build: done
 
 # The Setup checklist covers basic Workspace setup
 
+> Superseded by [ADR 0298](0298-the-first-real-send-completes-setup.md).
+
 The Setup checklist on Overview helps a Member connect a Channel and add a Contact. It used to
 follow a Workspace through its first email, which mixed configuration with sending and left
 Workspaces using SMS or Telegram with irrelevant email steps.
