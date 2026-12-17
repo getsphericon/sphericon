@@ -18,6 +18,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type {
   AutomationDraftReview,
+  AutomationVersion,
   SiteAutomationResource,
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
@@ -1279,4 +1280,104 @@ test('shows what each Set field, Notify, Enroll and Record opt-out step did and 
   const optOut = screen.getByRole('row', { name: /^4\. Record opt-out/ }).getByRole('cell')
   await expect.element(optOut.nth(1)).toHaveTextContent('3')
   await expect.element(optOut.nth(2)).toMatchTextContent(/^4\s*No address on the channel: 4$/)
+})
+
+// A live version whose only email Step is in the `otherwise` path of a Branch.
+const NESTED_LIVE: AutomationVersion = {
+  number: 2,
+  trigger: {
+    kind: 'event',
+    action: 'signup',
+    entryPolicy: 'once',
+    cooldownHours: 1,
+    enrollmentKey: '',
+  },
+  exitEvents: [],
+  goalEvent: null,
+  steps: {
+    id: stepId(1),
+    steps: [
+      {
+        id: stepId(11),
+        type: 'branch',
+        paths: [],
+        otherwise: {
+          id: stepId(12),
+          steps: [
+            {
+              id: stepId(13),
+              type: 'email',
+              subject: 'Inside the fork',
+              previewText: '',
+              style: DEFAULT_STYLE,
+              body: '',
+              integrationId: null,
+              doc: null,
+            },
+          ],
+        },
+      },
+    ],
+  },
+}
+
+test('the live version lists its Steps inside forks, and the report names them', async () => {
+  worker.use(
+    handleSiteAutomationsGet({ body: { ...PENDING, live: NESTED_LIVE, draft: null } }),
+    handleSiteAutomationReportsGet({
+      body: {
+        ...NO_AUTOMATION_REPORT,
+        steps: [
+          {
+            stepId: stepId(13),
+            figures: {
+              channel: 'email',
+              delivered: 0,
+              bounced: 0,
+              complained: 0,
+              captured: 0,
+              clicks: 0,
+              opens: { value: 0, confidence: 'low' },
+              machineOpens: { value: 0, confidence: 'low' },
+              unsubscribed: 0,
+            },
+            sent: 4,
+            unconfirmed: 0,
+            skipped: 0,
+            skippedByReason: [],
+            waitingByCause: [],
+            singleZone: 0,
+            revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+          },
+        ],
+      },
+    }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteWorkspacesList({ body: [workspace()] }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+
+  await screen.getByRole('tab', { name: 'Steps' }).click()
+  await expect
+    .element(screen.getByRole('row', { name: /^2\. Send email: Inside the fork/ }))
+    .toBeVisible()
+  await expect.element(screen.getByText('Not in the live version')).not.toBeInTheDocument()
+
+  await screen.getByRole('tab', { name: 'Live version' }).click()
+  const live = screen.getByRole('tabpanel', { name: 'Live version' })
+  await expect.element(live.getByText('Send email: Inside the fork')).toBeVisible()
+})
+
+test('an email Step inside a fork shows the missing postal address', async () => {
+  worker.use(
+    handleSiteAutomationsGet({ body: { ...PENDING, live: NESTED_LIVE, draft: null } }),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteWorkspacesList({ body: [workspace({ postalAddress: null })] }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+
+  await expect.element(screen.getByText(/This workspace has no postal address/)).toBeVisible()
 })
