@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Anchor,
   Badge,
   Button,
   Card,
@@ -15,7 +14,7 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core'
-import { IconInfoCircle } from '@tabler/icons-react'
+import { IconBook, IconInfoCircle } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -244,11 +243,25 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                   {setupStatus[entry.setup]}
                 </Text>
               )}
-              <Group mt="auto">
+              <Group mt="auto" justify="end">
                 {entry.documentationUrl && (
-                  <Anchor href={entry.documentationUrl} size="sm" target="_blank" rel="noreferrer">
-                    {t(($) => $.settings.providerCatalog.documentation)}
-                  </Anchor>
+                  <Tooltip
+                    label={t(($) => $.settings.providerCatalog.documentation)}
+                    events={{ hover: true, focus: true, touch: false }}
+                  >
+                    <ActionIcon
+                      component="a"
+                      href={entry.documentationUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="subtle"
+                      color="gray"
+                      me="auto"
+                      aria-label={t(($) => $.settings.providerCatalog.documentation)}
+                    >
+                      <IconBook size={18} aria-hidden />
+                    </ActionIcon>
+                  </Tooltip>
                 )}
                 {entry.route && (
                   <ButtonLink
@@ -262,9 +275,6 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                 )}
                 {canManage && entry.setup === 'oauthNotConfigured' && (
                   <Group gap="xs">
-                    <Button disabled size="compact-sm">
-                      {t(($) => $.settings.providerCatalog.connect)}
-                    </Button>
                     <Tooltip
                       label={t(($) => $.settings.connectionOAuth.unconfigured)}
                       events={{ hover: true, focus: true, touch: true }}
@@ -279,6 +289,9 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                         <IconInfoCircle size={16} aria-hidden />
                       </ActionIcon>
                     </Tooltip>
+                    <Button disabled size="compact-sm">
+                      {t(($) => $.settings.providerCatalog.connect)}
+                    </Button>
                   </Group>
                 )}
                 {canManage && (usesConnectionSettings(entry.setup) || entry.setup === 'oauth') && (
