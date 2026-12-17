@@ -16,11 +16,11 @@ import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as platformRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
-import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
@@ -101,7 +101,13 @@ const ACTIONS = {
   consentStatement: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
-  eventSources: workspacePage(sourcesRoute.to),
+  eventSources: {
+    object: false,
+    link: ({ workspaceId, subject }: Subject) =>
+      subject?.type === 'eventSource'
+        ? linkOptions({ to: platformRoute.to, params: { workspaceId, platform: subject.platform } })
+        : undefined,
+  },
 } as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's

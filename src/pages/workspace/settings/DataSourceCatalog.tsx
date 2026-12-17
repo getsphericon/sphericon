@@ -6,19 +6,21 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as connectStoreRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
+import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
-import { Route as eventSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 
 export function DataSourceCatalog({
   workspaceId,
+  canManageEventSources,
   opened,
   onClose,
 }: {
   workspaceId: string
+  canManageEventSources: boolean
   opened: boolean
   onClose: () => void
 }) {
@@ -39,13 +41,16 @@ export function DataSourceCatalog({
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.providerCatalog.loadError)}
         >
-          <ProviderSources workspaceId={workspaceId} onClose={onClose} />
+          <ProviderSources
+            workspaceId={workspaceId}
+            canManageEventSources={canManageEventSources}
+            onClose={onClose}
+          />
         </QueryBoundary>
         <Stack gap="xs">
           <Title order={3}>{t(($) => $.settings.dataSources.custom)}</Title>
-          <Anchor href={docsLink('guide-api')}>{t(($) => $.settings.dataSources.httpApi)}</Anchor>
-          <AnchorLink to={apiKeysRoute.to} params={params} onClick={onClose}>
-            {t(($) => $.settings.nav.apiKeys)}
+          <AnchorLink to={httpApiRoute.to} params={params} onClick={onClose}>
+            {t(($) => $.settings.dataSources.httpApi)}
           </AnchorLink>
         </Stack>
       </Stack>
@@ -53,7 +58,15 @@ export function DataSourceCatalog({
   )
 }
 
-function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+function ProviderSources({
+  workspaceId,
+  canManageEventSources,
+  onClose,
+}: {
+  workspaceId: string
+  canManageEventSources: boolean
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const params = { workspaceId }
   const { data } = useSuspenseQuery(siteConnectionsCatalogOptions({ path: params }))
@@ -62,14 +75,14 @@ function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClos
 
   return (
     <>
-      {platforms.length > 0 && (
+      {canManageEventSources && platforms.length > 0 && (
         <Stack gap="xs">
           <Title order={3}>{t(($) => $.settings.dataSources.customerDataPlatforms)}</Title>
           {platforms.map((entry) => (
             <AnchorLink
               key={entry.providerId}
-              to={eventSourcesRoute.to}
-              params={params}
+              to={platformRoute.to}
+              params={{ workspaceId, platform: entry.providerId }}
               onClick={onClose}
             >
               {entry.displayName}
