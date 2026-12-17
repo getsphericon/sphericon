@@ -1,0 +1,79 @@
+import { Alert, Group, Stack, Text } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
+
+import type { ConnectionCheck } from '../../../generated/site/types.gen.ts'
+
+export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
+  const { t, i18n } = useTranslation()
+  const states: Record<string, string> = {
+    available: t(($) => $.settings.connectionCheck.available),
+    unavailable: t(($) => $.settings.connectionCheck.unavailable),
+    unknown: t(($) => $.settings.connectionCheck.unknown),
+  }
+  const state = (value: string) => states[value] ?? states.unknown
+  const issues: Record<string, string> = {
+    invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
+    permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
+    setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
+    temporarilyUnavailable: t(($) => $.settings.connections.checkError),
+    unsupported: t(($) => $.settings.connectionCheck.unsupported),
+  }
+  const capabilities: Record<string, string> = {
+    commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
+    businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
+    smsSend: t(($) => $.settings.providerCatalog.smsSend),
+    telegramBot: t(($) => $.settings.integrations.providers.telegram),
+    emailSend: t(($) => $.settings.providerCatalog.emailSend),
+    deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
+  }
+  const hooks: Record<string, string> = {
+    configured: t(($) => $.settings.connectionCheck.hookConfigured),
+    setupRequired: t(($) => $.settings.connectionCheck.hookSetupRequired),
+    verified: t(($) => $.settings.connectionCheck.hookVerified),
+  }
+  const balance =
+    report.accountBalance &&
+    new Intl.NumberFormat(i18n.resolvedLanguage, {
+      style: 'currency',
+      currency: report.accountBalance.currency,
+    }).format(report.accountBalance.amount)
+
+  return (
+    <Stack gap="sm" aria-live="polite">
+      <Group justify="space-between">
+        <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
+        <Text fw={500}>{state(report.access)}</Text>
+      </Group>
+      {issues[report.issue] && <Alert color="yellow">{issues[report.issue]}</Alert>}
+      {report.permissions.map((permission) => (
+        <Group key={permission.permission} justify="space-between">
+          <Text>
+            {permission.permission === 'accountBalanceRead'
+              ? t(($) => $.settings.connectionCheck.balancePermission)
+              : permission.permission}
+          </Text>
+          <Text fw={500}>{state(permission.availability)}</Text>
+        </Group>
+      ))}
+      {balance && (
+        <Group justify="space-between">
+          <Text>{t(($) => $.settings.connectionCheck.balance)}</Text>
+          <Text fw={500}>{balance}</Text>
+        </Group>
+      )}
+      {report.features.map(
+        (feature) =>
+          capabilities[feature.capability] && (
+            <Stack key={feature.capability} gap={4}>
+              <Group justify="space-between">
+                <Text>{capabilities[feature.capability]}</Text>
+                <Text fw={500}>{state(feature.availability)}</Text>
+              </Group>
+              {hooks[feature.hookState] && <Text size="sm">{hooks[feature.hookState]}</Text>}
+              {issues[feature.issue] && <Text size="sm">{issues[feature.issue]}</Text>}
+            </Stack>
+          ),
+      )}
+    </Stack>
+  )
+}
