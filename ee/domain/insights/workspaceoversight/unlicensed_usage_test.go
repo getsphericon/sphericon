@@ -67,16 +67,21 @@ func TestWithoutALicenseTheServiceEndpointsAnswer404OnThePublicPort(t *testing.T
 }
 
 func TestSendOutcomesMatchWithAndWithoutALicenseUntilAHoldExists(t *testing.T) {
-	licensed := newHarness(t)
-	plain := newHarness(t, testhelper.WithoutLicense())
-
-	licensed.sendOnAPI(t, "a@example.com")
-	plain.sendOnAPI(t, "a@example.com")
-
-	licensedMail := licensed.env.CustomerMail.Messages()
-	plainMail := plain.env.CustomerMail.Messages()
-	licensedTo := lo.Map(licensedMail, func(m messaging.EmailMessage, _ int) string { return m.To })
-	plainTo := lo.Map(plainMail, func(m messaging.EmailMessage, _ int) string { return m.To })
-	require.Equal(t, []string{"a@example.com"}, licensedTo)
-	assert.Equal(t, licensedTo, plainTo)
+	// Each send completes setup on the same fixture Workspace. Let the first transaction
+	// release its standing row before the second one tries to complete setup.
+	for _, tc := range []struct {
+		name string
+		opts []testhelper.Option
+	}{
+		{name: "licensed"},
+		{name: "unlicensed", opts: []testhelper.Option{testhelper.WithoutLicense()}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, tc.opts...)
+			h.sendOnAPI(t, "a@example.com")
+			mail := h.env.CustomerMail.Messages()
+			to := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
+			assert.Equal(t, []string{"a@example.com"}, to)
+		})
+	}
 }
