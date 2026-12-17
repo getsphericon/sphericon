@@ -8,6 +8,8 @@ import {
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteIntegrationsCreate,
+  handleSiteIntegrationsGet,
+  handleSiteIntegrationsUpdate,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
@@ -129,7 +131,7 @@ test('groups senders and shows an unused sending account', async () => {
   await expectAccessible()
 })
 
-test('saves a sender on its account and resumes DNS verification', async () => {
+test('resumes DNS verification, skips feedback and then repairs it from the sender', async () => {
   const workspace = workspacePayload({
     permissions: ['integrations:manage', 'sending_domains:manage'],
   })
@@ -145,6 +147,7 @@ test('saves a sender on its account and resumes DNS verification', async () => {
   })
   const records = [first]
   const requests: unknown[] = []
+  let stored = added
   let domains: SendingDomainResource[] = []
   let checkedDomain = { ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }
   worker.use(
@@ -155,6 +158,24 @@ test('saves a sender on its account and resumes DNS verification', async () => {
       requests.push(await request.json())
       records.push(added)
       return HttpResponse.json(added, { status: 201 })
+    }),
+    handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
+    handleSiteIntegrationsUpdate(async ({ request }) => {
+      expect(await request.json()).toMatchObject({
+        inbound: { adapter: 'postmark', user: 'notices', secret: 'provider-password' },
+      })
+      stored = {
+        ...added,
+        inbound: {
+          adapter: 'postmark',
+          user: 'notices',
+          secret: '',
+          secretsSet: ['secret'],
+          secretsRetiring: [],
+        },
+      }
+      records[1] = stored
+      return HttpResponse.json(stored)
     }),
     handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
     handleSiteSendingDomainsCreate(async ({ request }) => {
@@ -196,8 +217,20 @@ test('saves a sender on its account and resumes DNS verification', async () => {
   checkedDomain = { ...verifiedDns, lastCheckedAt: TIMESTAMPS.updatedAt }
   await resumed.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(resumed.getByText('Verified', { exact: true })).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish' }).click()
-  await expect.element(group.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
+  await expect.element(resumed.getByText(added.hookUrl)).toBeVisible()
+  await expect.element(resumed.getByText('No delivery notice has arrived yet')).toBeVisible()
+  await resumed.getByRole('button', { name: 'Skip delivery notifications' }).click()
+  await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
+  const repair = row.getByRole('button', { name: 'Set up delivery notifications' })
+  await repair.click()
+  const feedback = screen.getByRole('dialog', { name: /Inbound callbacks/ })
+  await feedback.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'Postmark' }).click()
+  await expect.element(feedback.getByText(/message stream’s webhook/)).toBeVisible()
+  await feedback.getByLabelText(/^Basic auth user name/).fill('notices')
+  await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
+  await feedback.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.element(repair).not.toBeInTheDocument()
   expect(requests).toMatchObject([
     {
       config: { kind: 'connectedSmtp', connectionId: backup.id, from: 'sales@example.com' },
@@ -210,7 +243,15 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
     permissions: ['integrations:manage', 'sending_domains:manage'],
   })
   const first = sender(1, 'Newsletter', 'news@example.com')
-  const second = sender(2, 'Announcements', 'updates@example.com')
+  const second = emailIntegration(testId(2), 'Announcements', {
+    ...sender(2, 'Announcements', 'updates@example.com'),
+    inbound: {
+      adapter: 'mailgun',
+      signingKey: '',
+      secretsSet: ['signingKey'],
+      secretsRetiring: [],
+    },
+  })
   const senders = [first]
   let record = verifiedDns
   worker.use(

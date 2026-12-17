@@ -23,6 +23,7 @@ import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { senderDomain } from './senderDomain.ts'
+import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
 import { SenderSetupProgress } from './SenderSetupProgress.tsx'
 
 interface SenderSetupProps {
@@ -114,9 +115,7 @@ function SenderSetup({
         />
       </QueryBoundary>
     ) : (
-      <Button onClick={() => onDone(sender)}>
-        {t(($) => $.settings.sendingProviders.finishSetup)}
-      </Button>
+      <SenderFeedbackStep workspaceId={workspaceId} sender={sender} onDone={onDone} />
     )
   }
 
@@ -137,7 +136,10 @@ function SenderSetup({
         )}
         onBack={onClose}
         onDone={(sender) => {
-          if (senderDomain(sender)) {
+          if (
+            senderDomain(sender) ||
+            (sender.config.kind === 'connectedSms' && sender.provider === 'twilio')
+          ) {
             setSavedSenderId(sender.id)
           } else {
             onDone(sender)

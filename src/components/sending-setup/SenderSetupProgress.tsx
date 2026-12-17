@@ -12,6 +12,7 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 import { SendingDomainRecords } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from '../sending-domains/SendingDomainStatus.tsx'
 import { senderDomainOptions } from './senderDomain.ts'
+import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
 
 export function SenderSetupProgress({
   workspaceId,
@@ -50,11 +51,15 @@ export function SenderSetupProgress({
           <Text>{record.domain}</Text>
           <SendingDomainStatus record={record} />
         </Group>
-        <Group justify="flex-end">
-          <Button disabled={isFetching || verify.isPending} onClick={finish}>
-            {t(($) => $.settings.sendingProviders.finishSetup)}
-          </Button>
-        </Group>
+        {sender.inbound === null ? (
+          <SenderFeedbackStep workspaceId={workspaceId} sender={sender} onDone={onDone} />
+        ) : (
+          <Group justify="flex-end">
+            <Button disabled={isFetching || verify.isPending} onClick={finish}>
+              {t(($) => $.settings.sendingProviders.finishSetup)}
+            </Button>
+          </Group>
+        )}
       </Stack>
     )
   }

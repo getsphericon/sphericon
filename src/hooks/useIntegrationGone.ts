@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
-import { useNotify } from '../../hooks/useNotify.ts'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { hasErrorStatus } from '../utils/apiErrors.ts'
+import { useNotify } from './useNotify.ts'
 
 // useIntegrationGone handles a write from an Integration's window that answers 404: someone
 // deleted the Integration while the window was open. It says so in a toast under the write's
