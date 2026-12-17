@@ -4,21 +4,26 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../components/PageHeader.tsx'
+import type { PageKind } from '../../../components/PageHeader.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 
 // SettingsFrame is the chrome every settings page shares: its title, with the page's add control
-// (an AddButton) beside it, then the loaded workspace handed to `children` (or the load error / spinner while
+// (an AddButton) beside it, or what the resource is when the page is of one (its `logo` and `kind`), then the loaded workspace handed to `children` (or the load error / spinner while
 // it is not there).
 export function SettingsFrame({
   workspaceId,
   title,
+  kind,
+  logo,
   renderAdd,
   children,
 }: {
   workspaceId: string
   title: string
+  kind?: PageKind
+  logo?: ReactNode
   renderAdd?: (workspace: SiteWorkspaceResource) => ReactNode
   children: (workspace: SiteWorkspaceResource) => ReactNode
 }) {
@@ -28,7 +33,9 @@ export function SettingsFrame({
 
   return (
     <Stack>
-      <PageHeader title={title}>{workspace && renderAdd ? renderAdd(workspace) : null}</PageHeader>
+      <PageHeader title={title} leftSection={logo} {...(kind && { kind })}>
+        {workspace && renderAdd ? renderAdd(workspace) : null}
+      </PageHeader>
 
       {workspaceQuery.isError ? (
         <Alert color="red" title={t(($) => $.settings.loadErrorTitle)}>

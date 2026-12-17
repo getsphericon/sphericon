@@ -12,10 +12,13 @@ export function ProviderLogo({
   entry,
   workspaceId,
   fallbackIcon: FallbackIcon,
+  size = 32,
 }: {
   entry: Pick<SiteProviderCatalogEntry, 'displayName' | 'iconUrl' | 'logoHash'> | undefined
   workspaceId: string
   fallbackIcon?: Icon
+  // In pixels: a tile's and a header's by default, less in a table's row.
+  size?: number
 }) {
   if (!entry?.logoHash && entry?.iconUrl) {
     return (
@@ -34,8 +37,8 @@ export function ProviderLogo({
       })
     : null
   return (
-    <Avatar src={src} alt="" aria-hidden size={32} radius="sm" color="gray">
-      {FallbackIcon && <FallbackIcon size={20} />}
+    <Avatar src={src} alt="" aria-hidden size={size} radius="sm" color="gray">
+      {FallbackIcon && <FallbackIcon size={size * 0.65} />}
     </Avatar>
   )
 }

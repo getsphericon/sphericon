@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
@@ -22,6 +22,7 @@ import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
+import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { StoreOrderEvents } from './StoreOrderEvents.tsx'
@@ -42,6 +43,7 @@ export function StoreSourcePage() {
 function StoreSource() {
   const { t } = useTranslation()
   const { workspaceId, connectionId } = Route.useParams()
+  const kind = useResourceKind('dataSource')
   const path = { workspaceId }
   const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
   const { data: store } = useSuspenseQuery(
@@ -51,12 +53,14 @@ function StoreSource() {
     (entry) => entry.providerId === store.providerId && isStoreProvider(entry),
   )
   return (
-    <SettingsFrame workspaceId={workspaceId} title={store.name}>
+    <SettingsFrame
+      workspaceId={workspaceId}
+      kind={kind}
+      logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" />}
+      title={store.name}
+    >
       {(workspace) => (
         <Stack gap="xl">
-          <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.settings.dataSources.title)}
-          </AnchorLink>
           {!provider ? (
             <Alert>{t(($) => $.settings.store.setupUnavailable)}</Alert>
           ) : (

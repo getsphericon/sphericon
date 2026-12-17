@@ -1,9 +1,10 @@
-import { Anchor, Modal, Stack, Title } from '@mantine/core'
+import { Modal, SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ChoiceAnchor, ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as connectStoreRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
@@ -13,6 +14,7 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
+import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 
 export function DataSourceCatalog({
   workspaceId,
@@ -29,15 +31,26 @@ export function DataSourceCatalog({
   const params = { workspaceId }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.settings.dataSources.add)}>
+    <Modal size="xl" opened={opened} onClose={onClose} title={t(($) => $.settings.dataSources.add)}>
       <Stack>
-        <Stack gap="xs">
-          <Title order={3}>{t(($) => $.settings.dataSources.websiteAndApps)}</Title>
-          <AnchorLink to={websiteRoute.to} params={params} onClick={onClose}>
-            {t(($) => $.settings.dataSources.website)}
-          </AnchorLink>
-          <Anchor href={docsLink('sdk-analytics')}>{t(($) => $.settings.browserSdkLink)}</Anchor>
-        </Stack>
+        <SourceGroup title={t(($) => $.settings.dataSources.websiteAndApps)}>
+          <ChoiceLink
+            to={websiteRoute.to}
+            params={params}
+            onClick={onClose}
+            logo={<OwnSourceLogo source="website" />}
+            name={t(($) => $.settings.dataSources.website)}
+            description={t(($) => $.settings.dataSources.websiteDescription)}
+          />
+          <ChoiceAnchor
+            href={docsLink('sdk-analytics')}
+            target="_blank"
+            rel="noreferrer"
+            logo={<OwnSourceLogo source="browserSdk" />}
+            name={t(($) => $.settings.browserSdkLink)}
+            description={t(($) => $.settings.dataSources.browserSdkDescription)}
+          />
+        </SourceGroup>
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.providerCatalog.loadError)}
@@ -48,15 +61,24 @@ export function DataSourceCatalog({
             onClose={onClose}
           />
         </QueryBoundary>
-        <Stack gap="xs">
-          <Title order={3}>{t(($) => $.settings.dataSources.custom)}</Title>
-          <AnchorLink to={httpApiRoute.to} params={params} onClick={onClose}>
-            {t(($) => $.settings.dataSources.httpApi)}
-          </AnchorLink>
-          <AnchorLink to={makeRoute.to} params={params} onClick={onClose}>
-            {t(($) => $.settings.dataSources.make.title)}
-          </AnchorLink>
-        </Stack>
+        <SourceGroup title={t(($) => $.settings.dataSources.custom)}>
+          <ChoiceLink
+            to={httpApiRoute.to}
+            params={params}
+            onClick={onClose}
+            logo={<OwnSourceLogo source="httpApi" />}
+            name={t(($) => $.settings.dataSources.httpApi)}
+            description={t(($) => $.settings.dataSources.httpApiHint)}
+          />
+          <ChoiceLink
+            to={makeRoute.to}
+            params={params}
+            onClick={onClose}
+            logo={<OwnSourceLogo source="make" />}
+            name={t(($) => $.settings.dataSources.make.title)}
+            description={t(($) => $.settings.dataSources.make.description)}
+          />
+        </SourceGroup>
       </Stack>
     </Modal>
   )
@@ -80,35 +102,53 @@ function ProviderSources({
   return (
     <>
       {canManageEventSources && platforms.length > 0 && (
-        <Stack gap="xs">
-          <Title order={3}>{t(($) => $.settings.dataSources.customerDataPlatforms)}</Title>
+        <SourceGroup title={t(($) => $.settings.dataSources.customerDataPlatforms)}>
           {platforms.map((entry) => (
-            <AnchorLink
+            <ChoiceLink
               key={entry.providerId}
               to={platformRoute.to}
               params={{ workspaceId, platform: entry.providerId }}
               onClick={onClose}
-            >
-              {entry.displayName}
-            </AnchorLink>
+              logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" />}
+              name={entry.displayName}
+              description={
+                entry.description ||
+                t(($) => $.settings.dataSources.platformDescription, {
+                  platform: entry.displayName,
+                })
+              }
+            />
           ))}
-        </Stack>
+        </SourceGroup>
       )}
       {stores.length > 0 && (
-        <Stack gap="xs">
-          <Title order={3}>{t(($) => $.settings.dataSources.ecommerce)}</Title>
+        <SourceGroup title={t(($) => $.settings.dataSources.ecommerce)}>
           {stores.map((entry) => (
-            <AnchorLink
+            <ChoiceLink
               key={entry.providerId}
               to={connectStoreRoute.to}
               params={{ ...params, providerId: entry.providerId }}
               onClick={onClose}
-            >
-              {entry.displayName}
-            </AnchorLink>
+              logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind="store" />}
+              name={entry.displayName}
+              description={entry.description}
+            />
           ))}
-        </Stack>
+        </SourceGroup>
       )}
     </>
+  )
+}
+
+function SourceGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Stack gap="xs">
+      <Title order={3} size="h4">
+        {title}
+      </Title>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+        {children}
+      </SimpleGrid>
+    </Stack>
   )
 }

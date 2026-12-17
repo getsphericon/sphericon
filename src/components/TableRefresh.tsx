@@ -1,8 +1,8 @@
 import { ActionIcon, Button, Group, Tooltip } from '@mantine/core'
 import type { ActionIconProps } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
-import { useIsFetching, useQueryClient } from '@tanstack/react-query'
-import type { QueryKey } from '@tanstack/react-query'
+import { hashKey, useIsFetching, useQueryClient } from '@tanstack/react-query'
+import type { Query, QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -66,17 +66,21 @@ function TableToolbarIconAction({
   )
 }
 
-// The table's own refresh: it reloads the shown query with its filters and page.
+// The table's own refresh: it reloads the shown query with its filters and page, and the other
+// queries the rows are drawn from (`alsoQueryKeys`).
 export function TableRefresh({
   queryKey,
+  alsoQueryKeys,
   size,
 }: {
   queryKey: QueryKey
+  alsoQueryKeys?: readonly QueryKey[] | undefined
   size?: ActionIconProps['size'] | undefined
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
-  const filter = { queryKey, exact: true }
+  const shown = new Set([queryKey, ...(alsoQueryKeys ?? [])].map((key) => hashKey(key)))
+  const filter = { predicate: (query: Query) => shown.has(query.queryHash) }
   const fetching = useIsFetching(filter)
   // Alone above a table it keeps to the right, as it does at the end of a toolbar.
   return (

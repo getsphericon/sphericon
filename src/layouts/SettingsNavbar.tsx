@@ -5,7 +5,6 @@ import {
   IconKey,
   IconLock,
   IconPlugConnected,
-  IconRadar,
   IconRobot,
   IconSettings,
   IconShieldLock,
@@ -64,7 +63,7 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
     {
       route: dataSourcesRoute,
       label: t(($) => $.settings.dataSources.title),
-      icon: <IconRadar size={18} />,
+      icon: <resourceIcons.dataSource size={18} />,
     },
     {
       route: aiAgentsRoute,

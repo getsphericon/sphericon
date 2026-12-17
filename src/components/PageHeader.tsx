@@ -19,7 +19,7 @@ export interface PageKind {
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
 // sides of the name, centered on its line, as Mantine's own sections do. `kind` says what the
 // page's resource is, after its name (`useResourceKind`): then the line is aligned on the title's
-// baseline.
+// baseline, but for `leftSection`, a picture with no baseline of its own.
 export function PageHeader({
   title,
   headingProps,
@@ -44,13 +44,15 @@ export function PageHeader({
       wrap={kind ? 'wrap' : 'nowrap'}
       mb={order === 1 ? 'md' : 'sm'}
     >
-      <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
+      <Group gap="sm" wrap="nowrap">
         {leftSection}
-        <Title {...headingProps} order={order}>
-          {title}
-        </Title>
-        {kind ? <Kind order={order} {...kind} /> : null}
-        {rightSection}
+        <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
+          <Title {...headingProps} order={order}>
+            {title}
+          </Title>
+          {kind ? <Kind order={order} {...kind} /> : null}
+          {rightSection}
+        </Group>
       </Group>
       {children}
     </Group>

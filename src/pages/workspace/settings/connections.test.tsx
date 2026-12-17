@@ -136,7 +136,7 @@ test('validates and reviews manifest fields before adding an account without a s
   await expectAccessible()
   await screen.getByRole('button', { name: 'Add integration' }).click()
   await screen.getByRole('tab', { name: 'SMS' }).click()
-  await screen.getByRole('button', { name: 'Vonage' }).click()
+  await screen.getByRole('button', { name: /^Vonage/ }).click()
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog).toBeVisible()
   await expectAccessible()
@@ -249,7 +249,7 @@ test('offers known values by name, takes another one and links to the setup guid
     routeMount(Route, { workspaceId: workspace.id }),
   )
   await screen.getByRole('button', { name: 'Add integration' }).click()
-  await screen.getByRole('button', { name: 'Amazon SES' }).click()
+  await screen.getByRole('button', { name: /^Amazon SES/ }).click()
   const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByRole('link', { name: 'How to connect Amazon SES' }))

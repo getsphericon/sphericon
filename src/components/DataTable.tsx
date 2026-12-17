@@ -42,6 +42,8 @@ type DataTableProps<T extends RowData> = Omit<
   rowClick: NoInfer<RowClick<T>>
   // Refresh of the toolbar, which reloads this query's list. A table without it has none.
   refreshQueryKey?: QueryKey | undefined
+  // The other queries its rows are drawn from, which Refresh reloads too.
+  refreshAlsoQueryKeys?: readonly QueryKey[]
   // The grid's text search at the left of the toolbar. By default a table has it when it has
   // Refresh; either can be had without the other.
   search?: boolean
@@ -73,6 +75,7 @@ export function DataTable<T extends RowData>({
   getRowId,
   rowClick,
   refreshQueryKey,
+  refreshAlsoQueryKeys,
   search,
   searchPlaceholder,
   toolbarFilter,
@@ -107,6 +110,7 @@ export function DataTable<T extends RowData>({
     switches,
     tableActions,
     refreshQueryKey,
+    refreshAlsoQueryKeys,
   })
   const noMatchActive = noMatch ? noMatch.active : withSearch && Boolean(store.globalFilter)
   const emptyState = noMatchActive ? (
@@ -190,12 +194,14 @@ function gridToolbar({
   switches,
   tableActions,
   refreshQueryKey,
+  refreshAlsoQueryKeys,
 }: {
   searchPlaceholder: string | null
   toolbarFilter: ReactNode
   switches: ReactNode
   tableActions: ReactNode
   refreshQueryKey: QueryKey | undefined
+  refreshAlsoQueryKeys: readonly QueryKey[] | undefined
 }) {
   if (
     searchPlaceholder === null &&
@@ -216,7 +222,13 @@ function gridToolbar({
       {switches}
       <div data-toolbar-spacer />
       {tableActions}
-      {refreshQueryKey ? <TableRefresh queryKey={refreshQueryKey} size="grid-toolbar" /> : null}
+      {refreshQueryKey ? (
+        <TableRefresh
+          queryKey={refreshQueryKey}
+          alsoQueryKeys={refreshAlsoQueryKeys}
+          size="grid-toolbar"
+        />
+      ) : null}
     </DataGrid.Toolbar>
   )
 }

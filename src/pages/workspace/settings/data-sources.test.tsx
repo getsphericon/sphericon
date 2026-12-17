@@ -63,13 +63,15 @@ test('a new Workspace can find Website before its first event', async () => {
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Data sources' })).toBeVisible()
+  const website = screen.getByRole('row', { name: /Website/ })
+  await expect
+    .element(website.getByRole('link', { name: 'Website' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/website')
+  await expectAccessible()
+  await website.getByRole('button', { name: 'No recent events' }).click()
   await expect
     .element(screen.getByText('No accepted website events in the last 24 hours'))
     .toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Website' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/website')
-  await expectAccessible()
 })
 
 test('groups the available ways to add a data source', async () => {
@@ -96,17 +98,17 @@ test('groups the available ways to add a data source', async () => {
   await expect.element(catalog.getByRole('heading', { name: 'Ecommerce' })).toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Custom sources' })).toBeVisible()
   await expect
-    .element(catalog.getByRole('link', { name: 'Segment' }))
+    .element(catalog.getByRole('link', { name: /^Segment/ }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
   await expect
-    .element(catalog.getByRole('link', { name: 'Shopify' }))
+    .element(catalog.getByRole('link', { name: /^Shopify/ }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
   await expect
-    .element(catalog.getByRole('link', { name: 'Make' }))
+    .element(catalog.getByRole('link', { name: /^Make/ }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/make')
   await expectAccessible()
 
-  await catalog.getByRole('link', { name: 'HTTP API' }).click()
+  await catalog.getByRole('link', { name: /^HTTP API/ }).click()
   await expect.element(screen.getByRole('heading', { name: 'HTTP API' })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Read the API guide' }))
@@ -132,8 +134,8 @@ test('a Member without permission can find HTTP API and Website without platform
   await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
-  await expect.element(catalog.getByRole('link', { name: 'HTTP API' })).toBeVisible()
-  await expect.element(catalog.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
+  await expect.element(catalog.getByRole('link', { name: /^HTTP API/ })).toBeVisible()
+  await expect.element(catalog.getByRole('link', { name: /^Segment/ })).not.toBeInTheDocument()
 })
 
 test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
@@ -176,13 +178,18 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
-  await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered /)).toBeVisible()
+  const row = screen.getByRole('row', { name: /Segment/ })
+  await expect.element(row.getByText('Quiet', { exact: true })).toBeVisible()
+  await expect.element(row.getByText('Connected', { exact: true })).not.toBeInTheDocument()
+  await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-02T00:00:00Z')
   await screen.getByRole('link', { name: 'Segment' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
+  await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
-  await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('button', { name: 'Source actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Disconnect' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
   await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()
@@ -237,7 +244,90 @@ test('shows the store’s live subscription and latest observed activity', async
     <DataSourcesPage />,
     routeMount(dataSourcesRoute, { workspaceId: '101' }),
   )
-  await expect.element(screen.getByRole('link', { name: 'Test store' })).toBeVisible()
-  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
-  await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
+  const store = screen.getByRole('row', { name: /Test store/ })
+  await expect
+    .element(store.getByRole('link', { name: 'Test store' }))
+    .toHaveAttribute('href', `/workspaces/101/settings/data-sources/stores/${testId(45)}`)
+  await expect.element(store.getByText('Live orders are on')).toBeVisible()
+  await expect.element(store.getByText('Accepted', { exact: true })).toBeVisible()
+  await expectAccessible()
+})
+
+test('a paused store says so, and one with a stuck subscription says what to retry', async () => {
+  const store = {
+    providerId: 'shopify',
+    settingsVersion: 1,
+    managed: false,
+    canChangeAuthorization: true,
+    canSetPause: true,
+    canDelete: true,
+  } as const
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteConnectionsList({
+      body: [
+        {
+          ...store,
+          id: testId(45),
+          name: 'Paused store',
+          paused: true,
+          orderSubscriptionState: 'active',
+        },
+        {
+          ...store,
+          id: testId(46),
+          name: 'Stuck store',
+          paused: false,
+          orderSubscriptionState: 'registering',
+        },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <DataSourcesPage />,
+    routeMount(dataSourcesRoute, { workspaceId: '101' }),
+  )
+
+  const paused = screen.getByRole('row', { name: /Paused store/ })
+  await expect.element(paused.getByText('Paused', { exact: true })).toBeVisible()
+  await expect.element(paused.getByText('Live orders are on')).not.toBeInTheDocument()
+  const stuck = screen.getByRole('row', { name: /Stuck store/ })
+  await stuck.getByRole('button', { name: 'Needs retry' }).click()
+  await expect
+    .element(screen.getByText('Live order registration needs to be retried'))
+    .toBeVisible()
+})
+
+test('Refresh reads every query the rows are drawn from', async () => {
+  let connected: SiteEventSourceResource[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [segment] }),
+    handleSiteAttentionGet({ body: { items: [] } }),
+    handleSiteEventSourcesList(() => HttpResponse.json(connected)),
+  )
+  const { screen } = await renderWithRouter(
+    <DataSourcesPage />,
+    routeMount(dataSourcesRoute, { workspaceId: '101' }),
+  )
+
+  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
+  connected = [
+    {
+      id: testId(7),
+      platform: 'segment',
+      keyPrefix: 'abcdefghij12',
+      keyIssuedAt: '2026-01-01T00:00:00Z',
+      serverOnly: true,
+      lastDeliveredAt: null,
+      createdAt: '2026-01-01T00:00:00Z',
+    },
+  ]
+  await screen.getByRole('button', { name: 'Refresh' }).click()
+  await expect.element(screen.getByRole('link', { name: 'Segment' })).toBeVisible()
 })

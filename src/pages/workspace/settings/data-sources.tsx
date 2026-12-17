@@ -1,19 +1,30 @@
-import { Card, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQueries } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
+import type { LinkOptions } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { DataTable } from '../../../components/DataTable.tsx'
+import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { RowLink } from '../../../components/RowLink.tsx'
+import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteAttentionGetOptions,
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
   siteConnectionsListStoreOrderEventsOptions,
   siteEventSourcesListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  ConnectionResource,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
+import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
@@ -21,10 +32,9 @@ import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/s
 import { can } from '../../../utils/permissions.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
-import { EventSourceActivity, EventSourceStatus } from './EventSourcesSection.tsx'
+import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
+import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { StoreOrderStatus } from './StoreOrderStatus.tsx'
-import { WebsiteActivity } from './WebsiteTracking.tsx'
 
 export function DataSourcesPage() {
   const { workspaceId } = dataSourcesRoute.useParams()
@@ -45,35 +55,11 @@ export function DataSourcesPage() {
             opened={opened}
             onClose={close}
           />
-          <Card withBorder>
-            <Stack gap="xs">
-              <Title order={2}>
-                <AnchorLink to={websiteRoute.to} params={{ workspaceId }} inherit>
-                  {t(($) => $.settings.dataSources.website)}
-                </AnchorLink>
-              </Title>
-              <Text size="sm" c="dimmed">
-                {t(($) => $.settings.dataSources.websiteType)}
-              </Text>
-              <WebsiteActivity workspaceId={workspaceId} />
-            </Stack>
-          </Card>
-          {can(workspace, 'event_sources:manage') && (
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.eventSources.loadError)}
-            >
-              <PlatformSources workspaceId={workspaceId} />
-            </QueryBoundary>
-          )}
           <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.connections.loadError)}
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.dataSources.loadError)}
           >
-            <StoreSources
-              workspaceId={workspaceId}
-              canManage={can(workspace, 'integrations:manage')}
-            />
+            <DataSourcesTable workspace={workspace} />
           </QueryBoundary>
         </>
       )}
@@ -81,56 +67,221 @@ export function DataSourcesPage() {
   )
 }
 
-function StoreSources({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
+// A row of the table. The sources are of three kinds with no common resource, so each says what
+// its cells show.
+interface DataSource {
+  id: string
+  name: string
+  type: string
+  logo: ReactNode
+  link: LinkOptions
+  status: ReactNode
+  lastActivity: ReactNode
+}
+
+// The height of a row's text, so a logo does not make the row taller.
+const ROW_LOGO = 20
+
+const storeActivityOptions = (workspaceId: string, connectionId: string) =>
+  siteConnectionsListStoreOrderEventsOptions({ path: { workspaceId, id: connectionId } })
+
+function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
+  const workspaceId = workspace.id
   const path = { workspaceId }
-  const { data: connections } = useSuspenseQuery(siteConnectionsListOptions({ path }))
-  const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
-  const providers = new Map(
-    catalog.filter((entry) => isStoreProvider(entry)).map((entry) => [entry.providerId, entry]),
-  )
-  return connections.flatMap((store) => {
+  const connectionsOptions = siteConnectionsListOptions({ path })
+  const eventSourcesOptions = siteEventSourcesListOptions({ path })
+  const [{ data: connections }, { data: catalog }] = useSuspenseQueries({
+    queries: [connectionsOptions, siteConnectionsCatalogOptions({ path })],
+  })
+  // The API refuses the Event sources to anyone who may not manage them.
+  const managedQueries = can(workspace, 'event_sources:manage') ? [eventSourcesOptions] : []
+  const [eventSources] = useSuspenseQueries({ queries: managedQueries })
+  const canReadOrders = can(workspace, 'integrations:manage')
+  const providers = new Map(catalog.map((entry) => [entry.providerId, entry]))
+
+  const website: DataSource = {
+    id: 'website',
+    name: t(($) => $.settings.dataSources.website),
+    type: t(($) => $.settings.dataSources.websiteType),
+    logo: <OwnSourceLogo source="website" size={ROW_LOGO} />,
+    link: linkOptions({ to: websiteRoute.to, params: path }),
+    status: <WebsiteStatus workspaceId={workspaceId} />,
+    lastActivity: <WebsiteLastActivity workspaceId={workspaceId} />,
+  }
+  const platforms = (eventSources?.data ?? []).map((source): DataSource => {
+    const entry = providers.get(source.platform)
+    return {
+      id: `platform-${source.id}`,
+      name: entry?.displayName ?? source.platform,
+      type: t(($) => $.settings.dataSources.customerDataPlatform),
+      logo: (
+        <DataSourceLogo entry={entry} workspaceId={workspaceId} kind="platform" size={ROW_LOGO} />
+      ),
+      link: linkOptions({
+        to: platformRoute.to,
+        params: { workspaceId, platform: source.platform },
+      }),
+      status: (
+        <EventSourceStatus
+          workspaceId={workspaceId}
+          source={source}
+          available={entry?.eventSourceAvailable === true}
+        />
+      ),
+      lastActivity:
+        source.lastDeliveredAt === null ? '-' : <RelativeTime value={source.lastDeliveredAt} />,
+    }
+  })
+  const stores = connections.flatMap((store) => {
     const provider = providers.get(store.providerId)
-    if (!provider) {
+    if (!provider || !isStoreProvider(provider)) {
       return []
     }
     const tracksOrders =
       provider.providerId === 'shopify' && provider.capabilities.includes('businessEvents')
-    return (
-      <Card key={store.id} withBorder>
-        <Stack gap="xs">
-          <Title order={2}>
-            <AnchorLink
-              to={storeSourceRoute.to}
-              params={{ workspaceId, connectionId: store.id }}
-              inherit
-            >
-              {store.name}
-            </AnchorLink>
-          </Title>
-          <Text size="sm" c="dimmed">
-            {provider.displayName}
-          </Text>
-          {store.paused ? (
-            <Text size="sm">{t(($) => $.settings.store.connectionPaused)}</Text>
-          ) : (
-            tracksOrders && <StoreOrderStatus state={store.orderSubscriptionState} />
-          )}
-          {tracksOrders && canManage && (
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.orderEvents.retryHistory)}
-            >
-              <StoreActivity workspaceId={workspaceId} connectionId={store.id} />
-            </QueryBoundary>
-          )}
-        </Stack>
-      </Card>
-    )
+    return [{ store, provider, tracksOrders, showsOrders: tracksOrders && canReadOrders }]
   })
+  const storeRows = stores.map(({ store, provider, tracksOrders, showsOrders }): DataSource => ({
+    id: `store-${store.id}`,
+    name: store.name,
+    type: provider.displayName,
+    logo: (
+      <DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" size={ROW_LOGO} />
+    ),
+    link: linkOptions({
+      to: storeSourceRoute.to,
+      params: { workspaceId, connectionId: store.id },
+    }),
+    status: <StoreStatus store={store} tracksOrders={tracksOrders} />,
+    lastActivity: showsOrders ? (
+      <StoreLastActivity workspaceId={workspaceId} connectionId={store.id} />
+    ) : (
+      '-'
+    ),
+  }))
+
+  return (
+    <DataTable
+      striped
+      data={[website, ...platforms, ...storeRows]}
+      getRowId={(source) => source.id}
+      rowClick={{ link: (source) => source.link }}
+      refreshQueryKey={connectionsOptions.queryKey}
+      refreshAlsoQueryKeys={[
+        eventSourcesOptions.queryKey,
+        siteAttentionGetOptions({ path }).queryKey,
+        websiteActivityOptions(workspaceId).queryKey,
+        ...stores.map(({ store }) => storeActivityOptions(workspaceId, store.id).queryKey),
+      ]}
+      columns={[
+        {
+          accessorKey: 'name',
+          header: t(($) => $.settings.dataSources.columns.source),
+          cell: ({ row: { original: source } }) => (
+            <Group gap="xs" wrap="nowrap">
+              {source.logo}
+              <RowLink link={source.link}>{source.name}</RowLink>
+            </Group>
+          ),
+        },
+        { accessorKey: 'type', header: t(($) => $.settings.dataSources.columns.type) },
+        {
+          id: 'status',
+          header: t(($) => $.settings.dataSources.columns.status),
+          // As wide as its words: a badge cuts them on a narrow screen before the table scrolls.
+          cell: ({ row }) => <Box w="max-content">{row.original.status}</Box>,
+        },
+        {
+          id: 'lastActivity',
+          header: t(($) => $.settings.dataSources.lastActivity),
+          cell: ({ row }): ReactNode => row.original.lastActivity,
+        },
+      ]}
+    />
+  )
 }
 
-function StoreActivity({
+function WebsiteStatus({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const activity = useWebsiteActivity(workspaceId)
+  if (activity.isPending) {
+    return <Skeleton height={20} width={120} />
+  }
+  if (activity.isError) {
+    return (
+      <Text size="sm" c="dimmed">
+        {t(($) => $.settings.installStatusUnavailable)}
+      </Text>
+    )
+  }
+  return activity.data.items.length > 0 ? (
+    <Badge variant="light" color="teal">
+      {t(($) => $.settings.dataSources.websiteReceiving)}
+    </Badge>
+  ) : (
+    <DetailsBadge
+      variant="light"
+      color="gray"
+      details={[t(($) => $.settings.installStatusWaiting)]}
+    >
+      {t(($) => $.settings.dataSources.websiteQuiet)}
+    </DetailsBadge>
+  )
+}
+
+function WebsiteLastActivity({ workspaceId }: { workspaceId: string }) {
+  const activity = useWebsiteActivity(workspaceId)
+  const [latest] = activity.data?.items ?? []
+  return latest ? <RelativeTime value={latest.receivedAt} /> : '-'
+}
+
+function StoreStatus({
+  store,
+  tracksOrders,
+}: {
+  store: ConnectionResource
+  tracksOrders: boolean
+}) {
+  const { t } = useTranslation()
+  if (store.paused) {
+    return (
+      <Badge variant="light" color="gray">
+        {t(($) => $.settings.dataSources.storePaused)}
+      </Badge>
+    )
+  }
+  if (!tracksOrders) {
+    return '-'
+  }
+  return {
+    active: (
+      <Badge variant="light" color="teal">
+        {t(($) => $.settings.store.receivingOrders)}
+      </Badge>
+    ),
+    inactive: (
+      <Badge variant="light" color="gray">
+        {t(($) => $.settings.store.ordersInactive)}
+      </Badge>
+    ),
+    registering: <NeedsRetry reason={t(($) => $.settings.store.registrationPending)} />,
+    releasing: <NeedsRetry reason={t(($) => $.settings.store.releasePending)} />,
+  }[store.orderSubscriptionState]
+}
+
+function NeedsRetry({ reason }: { reason: string }) {
+  const { t } = useTranslation()
+  return (
+    <DetailsBadge variant="light" color="yellow" details={[reason]}>
+      {t(($) => $.settings.dataSources.storeNeedsRetry)}
+    </DetailsBadge>
+  )
+}
+
+// The store's latest order event and what came of it. The history and its errors are on the
+// store's page.
+function StoreLastActivity({
   workspaceId,
   connectionId,
 }: {
@@ -138,61 +289,26 @@ function StoreActivity({
   connectionId: string
 }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(
-    siteConnectionsListStoreOrderEventsOptions({
-      path: { workspaceId, id: connectionId },
-    }),
-  )
-  const latest = data.items[0]
-  return latest ? (
-    <Group gap="xs">
-      <Text size="sm" c="dimmed">
-        {t(($) => $.settings.orderEvents.receivedAt)}
-      </Text>
-      <RelativeTime value={latest.receivedAt} />
-      <Text size="sm">{t(($) => $.settings.orderEvents.outcomes[latest.outcome])}</Text>
-    </Group>
-  ) : null
-}
-
-function PlatformSources({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data: sources } = useSuspenseQuery(siteEventSourcesListOptions({ path }))
-  const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
-  const platforms = new Map(
-    catalog
-      .filter((entry) => entry.capabilities.includes('eventSource'))
-      .map((entry) => [entry.providerId, entry]),
-  )
-
-  return sources.map((source) => {
-    const entry = platforms.get(source.platform)
+  const activity = useQuery(storeActivityOptions(workspaceId, connectionId))
+  if (activity.isPending) {
+    return <Skeleton height={20} width={120} />
+  }
+  if (activity.isError) {
     return (
-      <Card key={source.id} withBorder>
-        <Stack gap="xs">
-          <Group gap="xs">
-            <Title order={2}>
-              <AnchorLink
-                to={platformRoute.to}
-                params={{ workspaceId, platform: source.platform }}
-                inherit
-              >
-                {entry?.displayName ?? source.platform}
-              </AnchorLink>
-            </Title>
-            <EventSourceStatus
-              workspaceId={workspaceId}
-              source={source}
-              available={entry?.eventSourceAvailable === true}
-            />
-          </Group>
-          <Text size="sm" c="dimmed">
-            {t(($) => $.settings.dataSources.customerDataPlatforms)}
-          </Text>
-          <EventSourceActivity source={source} />
-        </Stack>
-      </Card>
+      <Text size="sm" c="dimmed">
+        {t(($) => $.settings.dataSources.activityUnavailable)}
+      </Text>
     )
-  })
+  }
+  const [latest] = activity.data.items
+  return latest ? (
+    <Stack gap={0}>
+      <RelativeTime value={latest.receivedAt} />
+      <Text size="xs" c="dimmed">
+        {t(($) => $.settings.orderEvents.outcomes[latest.outcome])}
+      </Text>
+    </Stack>
+  ) : (
+    '-'
+  )
 }

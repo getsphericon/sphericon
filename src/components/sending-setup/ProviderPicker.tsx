@@ -1,12 +1,11 @@
-import { Group, Paper, SimpleGrid, Stack, Tabs, Text, Title, UnstyledButton } from '@mantine/core'
-import { useId } from 'react'
-import type { ReactNode } from 'react'
+import { SimpleGrid, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type {
   IntegrationChannel,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
+import { ChoiceButton } from '../ChoiceTile.tsx'
 import { SendingProviderLogo, TestInboxLogo } from './ProviderHeader.tsx'
 
 // ProviderPicker offers the providers of each Channel on a tab of its own, or under a heading when
@@ -51,7 +50,7 @@ export function ProviderPicker({
   const choicesOf = ({ offers, showInbox }: (typeof groups)[number]) => (
     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
       {offers.map(({ provider }) => (
-        <ProviderChoice
+        <ChoiceButton
           key={provider.providerId}
           logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
           name={provider.displayName}
@@ -60,7 +59,7 @@ export function ProviderPicker({
         />
       ))}
       {showInbox && (
-        <ProviderChoice
+        <ChoiceButton
           logo={<TestInboxLogo />}
           name={t(($) => $.settings.integrations.providers.inbox)}
           description={t(($) => $.settings.integrations.providers.inboxHint)}
@@ -94,42 +93,5 @@ export function ProviderPicker({
         </Tabs.Panel>
       ))}
     </Tabs>
-  )
-}
-
-function ProviderChoice({
-  logo,
-  name,
-  description,
-  onClick,
-}: {
-  logo: ReactNode
-  name: string
-  description: string
-  onClick: () => void
-}) {
-  const id = useId()
-  return (
-    <UnstyledButton
-      onClick={onClick}
-      aria-labelledby={`${id}-name`}
-      aria-describedby={description ? `${id}-description` : undefined}
-    >
-      <Paper withBorder p="sm" h="100%">
-        <Group gap="sm" wrap="nowrap" align="start">
-          {logo}
-          <Stack gap={4}>
-            <Text id={`${id}-name`} fw={500}>
-              {name}
-            </Text>
-            {description && (
-              <Text id={`${id}-description`} size="sm" c="dimmed" lineClamp={3}>
-                {description}
-              </Text>
-            )}
-          </Stack>
-        </Group>
-      </Paper>
-    </UnstyledButton>
   )
 }

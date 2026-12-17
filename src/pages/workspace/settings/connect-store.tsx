@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
@@ -11,11 +12,11 @@ import {
   siteConnectionsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
-import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { isStoreProvider } from '../../../utils/storeProvider.ts'
+import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -34,6 +35,7 @@ export function ConnectStorePage() {
 function ConnectStore() {
   const { t } = useTranslation()
   const { workspaceId, providerId } = Route.useParams()
+  const kind = useResourceKind('dataSource')
   const path = { workspaceId }
   const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
     queries: [siteConnectionsCatalogOptions({ path }), siteConnectionsListOptions({ path })],
@@ -87,16 +89,11 @@ function ConnectStore() {
   return (
     <SettingsFrame
       workspaceId={workspaceId}
+      kind={kind}
+      logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" />}
       title={provider?.displayName ?? t(($) => $.settings.store.connect)}
     >
-      {(workspace) => (
-        <Stack>
-          <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.settings.dataSources.title)}
-          </AnchorLink>
-          {setup(can(workspace, 'integrations:manage'))}
-        </Stack>
-      )}
+      {(workspace) => <Stack>{setup(can(workspace, 'integrations:manage'))}</Stack>}
     </SettingsFrame>
   )
 }

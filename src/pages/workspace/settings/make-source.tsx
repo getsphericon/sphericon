@@ -5,12 +5,13 @@ import { Trans, useTranslation } from 'react-i18next'
 import { CodeBlock } from '../../../components/CodeBlock.tsx'
 import { CopyField } from '../../../components/CopyField.tsx'
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
-import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
 import makeEvent from '../../../examples/make-event.json' with { type: 'json' }
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as makeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
+import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 const EXAMPLE_BODY = JSON.stringify(makeEvent, null, 2)
@@ -20,24 +21,25 @@ const EXAMPLE_BODY = JSON.stringify(makeEvent, null, 2)
 // so the guide stays where the person left it.
 export function MakeSourcePage() {
   const { workspaceId } = makeRoute.useParams()
+  const kind = useResourceKind('dataSource')
   const { t } = useTranslation()
 
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.dataSources.make.title)}>
+    <SettingsFrame
+      workspaceId={workspaceId}
+      kind={kind}
+      logo={<OwnSourceLogo source="make" />}
+      title={t(($) => $.settings.dataSources.make.title)}
+    >
       {() => (
-        <Stack>
-          <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
-            {t(($) => $.settings.dataSources.title)}
-          </AnchorLink>
-          <Grid gap="xl">
-            <Grid.Col span={{ base: 12, lg: 5 }}>
-              <Steps workspaceId={workspaceId} />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, lg: 7 }}>
-              <RequestValues />
-            </Grid.Col>
-          </Grid>
-        </Stack>
+        <Grid gap="xl">
+          <Grid.Col span={{ base: 12, lg: 5 }}>
+            <Steps workspaceId={workspaceId} />
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, lg: 7 }}>
+            <RequestValues />
+          </Grid.Col>
+        </Grid>
       )}
     </SettingsFrame>
   )

@@ -6,28 +6,20 @@ import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
-  siteLiveEventsListOptions,
   siteTrackingDomainsListOptions,
   siteWorkspacesSetTrackerConsentMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useWebsiteActivity } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
 
-// The same accepted Browser events appear in Live Events. Activity is limited to its retention window.
-export function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
+function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const filters = { source: 'browser', call: 'event', outcome: 'accepted' } as const
-  const statusQuery = useQuery({
-    ...siteLiveEventsListOptions({
-      path: { workspaceId },
-      query: { page: 1, pageSize: 1, ...filters },
-    }),
-    refetchInterval: 5000,
-  })
+  const statusQuery = useWebsiteActivity(workspaceId)
   const lastEvent = statusQuery.data?.items[0]
   if (statusQuery.isPending) {
     return <Text size="sm">{t(($) => $.settings.installStatusChecking)}</Text>
