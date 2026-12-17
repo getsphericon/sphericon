@@ -8,13 +8,18 @@ import {
   handleSiteAutomationsDeactivate,
   handleSiteAutomationsGet,
   handleSiteAutomationsList,
+  handleSiteCustomFieldsList,
   handleSiteAutomationsReview,
   handleSiteTopicsList,
   handleSiteEnrollmentsList,
   handleSiteAutomationsUnarchive,
 } from '../../generated/site/msw.gen.ts'
 import { HostUse } from '../../generated/site/types.gen.ts'
-import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationTrigger,
+  SiteAutomationResource,
+  SiteCustomFieldResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -27,6 +32,9 @@ import {
   page,
   stepId,
   testId,
+  TIMESTAMPS,
+  eventTrigger,
+  liveAutomation,
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -580,4 +588,71 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
     LIST_REQUEST,
     'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true',
   ])
+})
+
+// A Custom field of the catalogue, a date.
+const RENEWAL: SiteCustomFieldResource = {
+  id: testId(40),
+  key: 'renews_on',
+  name: 'Renewal date',
+  type: 'datetime',
+  conditionTests: { text: [], number: [], moment: [], withinLast: false, presence: [] },
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
+function withTrigger(id: number, name: string, trigger: AutomationTrigger): SiteAutomationResource {
+  return liveAutomation({
+    id: testId(id),
+    name,
+    live: {
+      number: 1,
+      trigger,
+      exitEvents: [],
+      goalEvent: null,
+      steps: { id: stepId(1), steps: [] },
+    },
+  })
+}
+
+const DATE_TRIGGER = {
+  kind: 'date',
+  recurrence: 'yearly',
+  offsetDays: 0,
+  localTime: '09:00',
+} as const
+
+test('the Trigger cell names its kind: a System event, a customer event and a date', async () => {
+  worker.use(
+    handleSiteCustomFieldsList({ body: page([RENEWAL]) }),
+    handleSiteAutomationsList({
+      body: page([
+        withTrigger(11, 'System flow', eventTrigger('contact.created')),
+        withTrigger(12, 'Own flow', eventTrigger('lesson_completed')),
+        withTrigger(13, 'Renewal flow', {
+          ...DATE_TRIGGER,
+          field: { kind: 'customField', key: 'renews_on' },
+        }),
+        withTrigger(14, 'Birthday flow', { ...DATE_TRIGGER, field: { kind: 'birthday' } }),
+      ]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  const row = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
+  const system = row('System flow')
+  await expect.element(system.getByText('An event', { exact: true })).toBeInTheDocument()
+  await expect.element(system.getByText('contact.created', { exact: true })).toBeInTheDocument()
+  const own = row('Own flow')
+  await expect.element(own.getByText('An event', { exact: true })).toBeInTheDocument()
+  await expect.element(own.getByText('lesson_completed', { exact: true })).toBeInTheDocument()
+  await expect.element(own.getByText('Custom event', { exact: true })).toBeInTheDocument()
+  const renewal = row('Renewal flow')
+  await expect.element(renewal.getByText('A date', { exact: true })).toBeInTheDocument()
+  await expect.element(renewal.getByText('Renewal date', { exact: true })).toBeInTheDocument()
+  const birthday = row('Birthday flow')
+  await expect.element(birthday.getByText('A date', { exact: true })).toBeInTheDocument()
+  await expect.element(birthday.getByText('Birthday', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
 })
