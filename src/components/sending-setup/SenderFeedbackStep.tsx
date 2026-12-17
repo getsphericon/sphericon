@@ -5,6 +5,7 @@ import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { InboundForm, TwilioFeedbackDetails } from './InboundModal.tsx'
+import { missingSenderFeedback } from './senderSetup.ts'
 
 export function SenderFeedbackStep({
   workspaceId,
@@ -18,10 +19,8 @@ export function SenderFeedbackStep({
   const { t } = useTranslation()
   const { config } = sender
   const twilio = config.kind === 'connectedSms' && sender.provider === 'twilio'
-  const manualEmail =
-    sender.channel === 'email' && sender.provider !== 'inbox' && sender.inbound === null
   const finish = () => onDone(sender)
-  if (manualEmail) {
+  if (missingSenderFeedback(sender)) {
     return (
       <Stack>
         <Title order={3}>{t(($) => $.settings.integrations.feedback.title)}</Title>

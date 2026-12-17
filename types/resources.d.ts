@@ -3704,7 +3704,6 @@ export default interface Resources {
         "deleteConsequence": "The provider stops sending and is deleted for good: it cannot be restored. What it already sent keeps its history and reports.",
         "deleteError": "Failed to delete the provider",
         "deleted": "Provider deleted",
-        "description": "Connect the providers this workspace sends through: an email provider for mail, a Telegram bot for Telegram, a Vonage or Twilio account for SMS. Each channel has its own default.",
         "empty": "No providers connected yet",
         "feedback": {
           "continue": "Continue",
@@ -3786,7 +3785,6 @@ export default interface Resources {
         "makeDefault": "Set as default",
         "nameHint": "Leave blank to name it after the provider",
         "nameLabel": "Name",
-        "providerLabel": "Provider",
         "providerLimit": {
           "badge": {
             "probation": "Under review",
@@ -3820,14 +3818,6 @@ export default interface Resources {
           "unlimitedWarning": "Set a limit that matches your provider account. Without a limit, a large send may be throttled or blocked by the provider."
         },
         "providers": {
-          "connectedSes": "SES Connection",
-          "connectedSesHint": "Use an existing Connection to Amazon SES or an SES-compatible service.",
-          "connectedSms": "SMS Connection",
-          "connectedSmsHint": "Choose an SMS sender from a connected Provider.",
-          "connectedSmtp": "SMTP Connection",
-          "connectedSmtpHint": "Use a connected SMTP relay, Mailgun or Postmark account.",
-          "connectedTelegram": "Telegram Connection",
-          "connectedTelegramHint": "Use a connected Telegram bot.",
           "inbox": "Test inbox",
           "inboxHint": "Keeps messages instead of sending them. No credentials.",
           "telegram": "Telegram bot"
@@ -3844,7 +3834,6 @@ export default interface Resources {
           "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
           "title": "Connecting replaces the bot's webhook"
         },
-        "title": "Providers",
         "twilioCallbacks": {
           "body": "sphericon could not set where Twilio posts replies and delivery reports for this sender. In the Twilio Console, paste this address as the inbound message webhook and the status callback, method POST. An alphanumeric sender ID receives no replies.",
           "title": "Callbacks not configured"
