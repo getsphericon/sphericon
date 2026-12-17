@@ -150,13 +150,29 @@ func (m *Module) sendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *e
 		return Result{}, ErrTestEmailRequired
 	}
 	content.Subject = TestSubjectPrefix + content.Subject
-	res, err := m.SendTest(ctx, s, TestRequest{
+	return m.sendEmailTest(ctx, s, TestRequest{
 		To:        to,
 		Content:   content,
 		Variables: testVariables(to),
 		// The Integration a real send of the Broadcast would go through.
 		IntegrationID: b.IntegrationID,
 	})
+}
+
+// SendEmailSetupTest previews the selected email Integration with fixed content and no draft.
+func (m *Module) SendEmailSetupTest(ctx context.Context, s *ent.Scoped, integrationID int64, to string) (Result, error) {
+	return m.sendEmailTest(ctx, s, TestRequest{
+		To: to,
+		Content: EmailContent{
+			Subject: TestSubjectPrefix + "Sender setup",
+			Body:    "<p>This is a test from Sphericon's sender setup.</p>",
+		},
+		IntegrationID: &integrationID,
+	})
+}
+
+func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestRequest) (Result, error) {
+	res, err := m.SendTest(ctx, s, req)
 	if err != nil {
 		return Result{}, err
 	}

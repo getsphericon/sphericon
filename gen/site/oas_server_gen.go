@@ -1123,6 +1123,13 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
+	// SiteIntegrationsTestSend implements SiteIntegrations_testSend operation.
+	//
+	// Send a test email to the signed-in User through this Integration. The result identifies any System
+	// sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
+	//
+	// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.

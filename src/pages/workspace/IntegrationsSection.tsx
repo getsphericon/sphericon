@@ -40,6 +40,7 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
+import { emailSenderReadiness } from '../../components/sending-setup/emailSenderReadiness.ts'
 import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
 import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
@@ -68,6 +69,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
@@ -152,7 +154,7 @@ function IntegrationsList({
   const { data } = useSuspenseQuery(listOptions)
   const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
   const [issuesId, setIssuesId] = useState<string | null>(null)
-  const [setupId, setSetupId] = useState<string | null>(null)
+  const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
@@ -335,7 +337,8 @@ function IntegrationsList({
                           <ContinueSenderSetupButton
                             workspaceId={workspaceId}
                             sender={record}
-                            onClick={() => setSetupId(record.id)}
+                            connection={account.connection}
+                            onClick={(testOnly) => setSetup({ senderId: record.id, testOnly })}
                           />
                         )}
                         <RowActionsMenu>
@@ -406,11 +409,12 @@ function IntegrationsList({
           )}
         </Stack>
       ))}
-      {setupId && (
+      {setup && (
         <SenderSetupModal
           workspaceId={workspaceId}
-          senderId={setupId}
-          onClose={() => setSetupId(null)}
+          senderId={setup.senderId}
+          testOnly={setup.testOnly}
+          onClose={() => setSetup(undefined)}
         />
       )}
       {selected ? (
@@ -423,11 +427,13 @@ function IntegrationsList({
 function ContinueSenderSetupButton({
   workspaceId,
   sender,
+  connection,
   onClick,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
-  onClick: () => void
+  connection: ConnectionResource
+  onClick: (testOnly: boolean) => void
 }) {
   const { t } = useTranslation()
   const domain = senderDomain(sender)
@@ -435,12 +441,30 @@ function ContinueSenderSetupButton({
     ...senderDomainOptions(workspaceId, domain),
     enabled: domain !== '',
   })
-  if (!domain || isPending || data?.verified) {
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  if (!domain || isPending || !workspace || data === undefined) {
+    return null
+  }
+  const readiness = emailSenderReadiness({
+    workspace,
+    sender,
+    connection,
+    domain: data,
+    intendedUse: 'marketing',
+  })
+  if (
+    data?.verified &&
+    !readiness.ready &&
+    !readiness.needsPostalAddress &&
+    !readiness.needsConsent
+  ) {
     return null
   }
   return (
-    <Button size="compact-sm" variant="default" onClick={onClick}>
-      {t(($) => $.settings.sendingProviders.continueSetup)}
+    <Button size="compact-sm" variant="default" onClick={() => onClick(readiness.ready)}>
+      {readiness.ready
+        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+        : t(($) => $.settings.sendingProviders.continueSetup)}
     </Button>
   )
 }

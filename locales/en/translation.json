@@ -3798,6 +3798,16 @@
       "deleteError": "Failed to delete the provider",
       "description": "Connect the providers this workspace sends through: an email provider for mail, a Telegram bot for Telegram, a Vonage or Twilio account for SMS. Each channel has its own default.",
       "empty": "No providers connected yet",
+      "feedback": {
+        "continue": "Continue",
+        "missing": "Bounces and complaints are not configured",
+        "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
+        "registered": "Delivery callbacks registered with Twilio",
+        "repair": "Set up delivery notifications",
+        "save": "Save delivery notifications",
+        "skip": "Skip delivery notifications",
+        "title": "Delivery notifications"
+      },
       "fields": {
         "authToken": "Auth Token",
         "authTokenHint": "Twilio signs its callbacks with it, even when messages are sent with an API key.",
@@ -3810,16 +3820,6 @@
         "fromNameHint": "The name shown beside the address, such as your company or product.",
         "secretKeep": "Leave blank to keep the stored one.",
         "smsFrom": "Send from"
-      },
-      "feedback": {
-        "continue": "Continue",
-        "missing": "Bounces and complaints are not configured",
-        "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
-        "registered": "Delivery callbacks registered with Twilio",
-        "repair": "Set up delivery notifications",
-        "save": "Save delivery notifications",
-        "skip": "Skip delivery notifications",
-        "title": "Delivery notifications"
       },
       "gone": "This provider was deleted, so the change was not made. The list shows the providers that remain.",
       "inbound": {
@@ -4249,11 +4249,6 @@
       "verifyNow": "Verify now"
     },
     "sendingProviders": {
-      "checkSavedSetup": "Check again",
-      "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
-      "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
-      "saveUnconfirmed": "Save unconfirmed",
-      "startSetupOver": "Start a new attempt",
       "accounts": "Accounts",
       "addSender": "Add sender",
       "addSenderTo": "Add sender to {{name}}",
@@ -4261,15 +4256,34 @@
       "authorizationConfigured": "Configured",
       "channel": "Channel",
       "channelSettings": "Channel settings",
+      "checkSavedSetup": "Check again",
       "chooseAccount": "Choose an existing account or connect another one.",
       "connectAccount": "Connect a new account",
       "continueSetup": "Continue setup",
       "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
+      "emailSetupDetails": {
+        "intendedUse": "What will you send?",
+        "marketing": "Marketing email",
+        "marketingReady": "Ready for marketing email",
+        "postalAddressPermission": "Ask an Owner or Admin to add the Workspace’s postal address.",
+        "routeUnavailable": "This sender cannot send right now. Check its Connection, sender settings and Workspace sending status.",
+        "sendTest": "Send me a test email",
+        "testError": "Could not send the test email",
+        "testSender": "Test sender",
+        "testSent": "Test email sent from {{from}}",
+        "testSentSystem": "Test email sent by the System sender from {{from}}. Verify your Sending domain to test the configured sender.",
+        "transactional": "Transactional email",
+        "transactionalReady": "Ready for transactional email"
+      },
       "finishLater": "Finish later",
       "finishSetup": "Finish",
       "noAvailableProviders": "No sending providers are available.",
-      "senderUnavailable": "This sender is no longer available",
+      "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
+      "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
+      "saveUnconfirmed": "Save unconfirmed",
       "sender": "Sender",
+      "senderUnavailable": "This sender is no longer available",
+      "startSetupOver": "Start a new attempt",
       "title": "Sending providers"
     },
     "sendingRules": {

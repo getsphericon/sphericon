@@ -844,6 +844,7 @@ type Converter interface {
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
+	// goverter:map AuthorizationRefused | optTrue
 	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
 	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the

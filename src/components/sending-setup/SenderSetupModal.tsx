@@ -21,6 +21,7 @@ import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
+import type { EmailSendingUse } from './emailSenderReadiness.ts'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
@@ -34,6 +35,8 @@ interface SenderSetupProps {
   connection?: ConnectionResource
   senderId?: string
   includeInbox?: boolean
+  intendedUse?: EmailSendingUse
+  testOnly?: boolean
   onClose: () => void
   onDone?: (sender: SiteIntegrationResource) => void
 }
@@ -44,7 +47,9 @@ export function SenderSetupModal(props: SenderSetupProps) {
   const { t } = useTranslation()
   const { connection } = props
   let title: string = t(($) => $.settings.integrations.create)
-  if (props.senderId) {
+  if (props.testOnly) {
+    title = t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+  } else if (props.senderId) {
     title = t(($) => $.settings.sendingProviders.continueSetup)
   } else if (connection) {
     title = t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
@@ -66,6 +71,8 @@ function SenderSetup({
   channel,
   connection,
   includeInbox,
+  intendedUse,
+  testOnly,
   senderId,
   onClose,
   onDone = onClose,
@@ -174,7 +181,16 @@ function SenderSetup({
     if (sender === undefined) {
       return <Text>{t(($) => $.settings.sendingProviders.senderUnavailable)}</Text>
     }
-    return <SavedSenderSetup workspaceId={workspaceId} sender={sender} onDone={onDone} />
+    return (
+      <SavedSenderSetup
+        workspaceId={workspaceId}
+        sender={sender}
+        connections={connections}
+        intendedUse={intendedUse}
+        testOnly={testOnly}
+        onDone={onDone}
+      />
+    )
   }
 
   if (inbox) {
@@ -285,10 +301,16 @@ function SenderSetup({
 function SavedSenderSetup({
   workspaceId,
   sender,
+  connections,
+  intendedUse,
+  testOnly,
   onDone,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
+  connections: ConnectionResource[]
+  intendedUse: EmailSendingUse | undefined
+  testOnly: boolean | undefined
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
@@ -303,6 +325,11 @@ function SavedSenderSetup({
         workspaceId={workspaceId}
         sender={sender}
         domain={domain}
+        connection={connections.find(
+          ({ id }) => 'connectionId' in sender.config && sender.config.connectionId === id,
+        )}
+        intendedUse={intendedUse}
+        testOnly={testOnly}
         onDone={onDone}
       />
     </QueryBoundary>

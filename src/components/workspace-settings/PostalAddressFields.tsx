@@ -4,17 +4,17 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { submitRefusals } from '../../../forms/refusals.ts'
-import { withForm } from '../../../forms/useAppForm.ts'
+import { submitRefusals } from '../../forms/refusals.ts'
+import { withForm } from '../../forms/useAppForm.ts'
 import {
   sitePostalAddressFormatsGetOptions,
   sitePostalAddressFormatsListCountriesOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceUpdateResult,
-} from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateWorkspaceInput } from '../../../generated/site/zod.gen.ts'
+} from '../../generated/site/types.gen.ts'
+import { zSiteUpdateWorkspaceInput } from '../../generated/site/zod.gen.ts'
 import { PostalFormatPrefetch } from './PostalFormatPrefetch.tsx'
 
 // The Workspace's name and postal address as the General section edits them: its update's input,

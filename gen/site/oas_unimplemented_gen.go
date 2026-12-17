@@ -1572,6 +1572,16 @@ func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
+// SiteIntegrationsTestSend implements SiteIntegrations_testSend operation.
+//
+// Send a test email to the signed-in User through this Integration. The result identifies any System
+// sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
+//
+// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+func (UnimplementedHandler) SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 //
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.

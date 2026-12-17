@@ -6722,6 +6722,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   channel: z.unknown().exactOptional(),
   provider: z.unknown().exactOptional(),
   providerLimit: z.unknown().exactOptional(),
+  authorizationRefused: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
@@ -10129,6 +10130,7 @@ export const zSiteIntegrationResource = z.object({
   maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   providerLimit: zProviderLimitStatus,
+  authorizationRefused: z.boolean().exactOptional(),
   config: zSiteIntegrationConfig,
   inbound: zSiteInbound.nullable(),
   inboundAdapters: z.array(zInboundAdapterName),
@@ -15017,6 +15019,16 @@ export const zSiteIntegrationsRegenerateKeyPath = z.object({
  * The request has succeeded.
  */
 export const zSiteIntegrationsRegenerateKeyResponse = zSiteIntegrationResource;
+
+export const zSiteIntegrationsTestSendPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteIntegrationsTestSendResponse = zTestSendEmailBroadcastResult;
 
 export const zSiteInvitationsListPath = z.object({
   workspaceId: zEntityId

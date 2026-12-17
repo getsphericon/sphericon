@@ -10,6 +10,7 @@ import {
   handleSiteIntegrationsCreate,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsUpdate,
+  handleSiteIntegrationsTestSend,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
@@ -177,6 +178,14 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
       records[1] = stored
       return HttpResponse.json(stored)
     }),
+    handleSiteIntegrationsTestSend(({ params }) => {
+      expect(params).toMatchObject({ workspaceId: workspace.id, id: added.id })
+      return HttpResponse.json({
+        from: 'sales@example.com',
+        sender: 'integration',
+        captured: false,
+      })
+    }),
     handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
     handleSiteSendingDomainsCreate(async ({ request }) => {
       expect(await request.json()).toMatchObject({ domain: 'example.com' })
@@ -204,6 +213,9 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
   await dialog.getByRole('button', { name: 'Add sending domain' }).click()
   await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
   await expect.element(dialog.getByText('Pending', { exact: true })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('button', { name: 'Send me a test email' }))
+    .not.toBeInTheDocument()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(dialog.getByText(/The DKIM record was not found/)).toBeVisible()
@@ -220,7 +232,19 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
   await expect.element(resumed.getByText(added.hookUrl)).toBeVisible()
   await expect.element(resumed.getByText('No delivery notice has arrived yet')).toBeVisible()
   await resumed.getByRole('button', { name: 'Skip delivery notifications' }).click()
+  await expect.element(resumed.getByText('Ready for marketing email')).toBeVisible()
+  await expect.element(resumed.getByText('Bounces and complaints are not configured')).toBeVisible()
+  await resumed.getByRole('button', { name: 'Send me a test email' }).click()
+  await expect.element(resumed.getByText('Test email sent from sales@example.com')).toBeVisible()
+  await resumed.getByRole('button', { name: 'Finish', exact: true }).click()
   await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
+  await row.getByRole('button', { name: 'Test sender' }).click()
+  const testSender = screen.getByRole('dialog', { name: 'Test sender' })
+  await expect
+    .element(testSender.getByRole('button', { name: 'Send me a test email' }))
+    .toBeVisible()
+  await testSender.getByRole('button', { name: 'Finish', exact: true }).click()
+
   const repair = row.getByRole('button', { name: 'Set up delivery notifications' })
   await repair.click()
   const feedback = screen.getByRole('dialog', { name: /Inbound callbacks/ })
@@ -524,4 +548,43 @@ test('resumes a saved account and sender after both save responses are lost', as
   await dialog.getByRole('button', { name: /news@example.com/ }).click()
   await dialog.getByRole('button', { name: 'Finish later' }).click()
   await expect.element(screen.getByRole('row', { name: /News/ })).toBeVisible()
+})
+
+test('asks for business details for marketing from the sender account and skips them for Transactional email', async () => {
+  const workspace = workspacePayload({
+    permissions: ['integrations:manage'],
+    postalAddress: null,
+    consentStatementRequired: true,
+  })
+  const configured = sender(1, 'Newsletter', 'news@example.com')
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [account] }),
+    handleSiteIntegrationsList({ body: [configured] }),
+    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
+    handleSiteIntegrationsGet({ body: configured }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  const row = screen.getByRole('row', { name: /Newsletter/ })
+  await row.getByRole('button', { name: 'Continue setup' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
+  await dialog.getByRole('button', { name: 'Skip delivery notifications' }).click()
+  await expect
+    .element(dialog.getByText('Ask an Owner or Admin to add the Workspace’s postal address.'))
+    .toBeVisible()
+  await expect.element(dialog.getByRole('heading', { name: 'Consent statement' })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('button', { name: 'Send me a test email' }))
+    .not.toBeInTheDocument()
+  await dialog.getByText('Transactional email', { exact: true }).click()
+  await expect.element(dialog.getByText('Ready for transactional email')).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Send me a test email' })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('heading', { name: 'Consent statement' }))
+    .not.toBeInTheDocument()
 })

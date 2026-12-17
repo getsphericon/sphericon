@@ -62275,6 +62275,9 @@ type SiteIntegrationResource struct {
 	MaxPerDay NilInt32 `json:"maxPerDay"`
 	// The Provider limit as enforced (manual and provider-reported values) and 24-hour usage.
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// True when the provider refused this sender's authorization and sending waits for the credentials to
+	// be saved again.
+	AuthorizationRefused OptBool `json:"authorizationRefused"`
 	// Provider config, its secrets blank.
 	Config SiteIntegrationConfig `json:"config"`
 	// The Inbound adapter this Integration's provider callbacks are read with, with its settings; null
@@ -62346,6 +62349,11 @@ func (s *SiteIntegrationResource) GetMaxPerDay() NilInt32 {
 // GetProviderLimit returns the value of ProviderLimit.
 func (s *SiteIntegrationResource) GetProviderLimit() ProviderLimitStatus {
 	return s.ProviderLimit
+}
+
+// GetAuthorizationRefused returns the value of AuthorizationRefused.
+func (s *SiteIntegrationResource) GetAuthorizationRefused() OptBool {
+	return s.AuthorizationRefused
 }
 
 // GetConfig returns the value of Config.
@@ -62436,6 +62444,11 @@ func (s *SiteIntegrationResource) SetMaxPerDay(val NilInt32) {
 // SetProviderLimit sets the value of ProviderLimit.
 func (s *SiteIntegrationResource) SetProviderLimit(val ProviderLimitStatus) {
 	s.ProviderLimit = val
+}
+
+// SetAuthorizationRefused sets the value of AuthorizationRefused.
+func (s *SiteIntegrationResource) SetAuthorizationRefused(val OptBool) {
+	s.AuthorizationRefused = val
 }
 
 // SetConfig sets the value of Config.
@@ -78674,6 +78687,8 @@ type SiteUpdateIntegrationInput struct {
 	Provider jx.Raw `json:"provider"`
 	// The resource's `providerLimit` as read: taken and ignored.
 	ProviderLimit jx.Raw `json:"providerLimit"`
+	// The resource's `authorizationRefused` as read: taken and ignored.
+	AuthorizationRefused jx.Raw `json:"authorizationRefused"`
 	// The resource's `config` as read: taken and ignored.
 	Config jx.Raw `json:"config"`
 	// The resource's `inboundAdapters` as read: taken and ignored.
@@ -78745,6 +78760,11 @@ func (s *SiteUpdateIntegrationInput) GetProvider() jx.Raw {
 // GetProviderLimit returns the value of ProviderLimit.
 func (s *SiteUpdateIntegrationInput) GetProviderLimit() jx.Raw {
 	return s.ProviderLimit
+}
+
+// GetAuthorizationRefused returns the value of AuthorizationRefused.
+func (s *SiteUpdateIntegrationInput) GetAuthorizationRefused() jx.Raw {
+	return s.AuthorizationRefused
 }
 
 // GetConfig returns the value of Config.
@@ -78840,6 +78860,11 @@ func (s *SiteUpdateIntegrationInput) SetProvider(val jx.Raw) {
 // SetProviderLimit sets the value of ProviderLimit.
 func (s *SiteUpdateIntegrationInput) SetProviderLimit(val jx.Raw) {
 	s.ProviderLimit = val
+}
+
+// SetAuthorizationRefused sets the value of AuthorizationRefused.
+func (s *SiteUpdateIntegrationInput) SetAuthorizationRefused(val jx.Raw) {
+	s.AuthorizationRefused = val
 }
 
 // SetConfig sets the value of Config.

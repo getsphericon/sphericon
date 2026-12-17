@@ -1,12 +1,12 @@
 import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesStateConsentMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { can } from '../../../utils/permissions.ts'
+import { siteWorkspacesStateConsentMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useFormat } from '../../hooks/useFormat.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { can } from '../../utils/permissions.ts'
 
 // ConsentStatementSection holds the Workspace's Consent statement (ADR 0268): that the people on its
 // list agreed to receive its marketing. Every member sees who stated it and when; an Owner or Admin

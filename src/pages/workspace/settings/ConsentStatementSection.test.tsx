@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
 import {
   handleSiteWorkspacesList,
   handleSiteWorkspacesStateConsent,
@@ -10,7 +11,6 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
-import { ConsentStatementSection } from './ConsentStatementSection.tsx'
 
 const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceResource =>
   workspacePayload({

@@ -1,9 +1,10 @@
 import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useQueryClient, useSuspenseQueries } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteSendingDomainsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -11,6 +12,8 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SendingDomainRecords } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from '../sending-domains/SendingDomainStatus.tsx'
+import type { EmailSendingUse } from './emailSenderReadiness.ts'
+import { EmailSenderSetupDetails } from './EmailSenderSetupDetails.tsx'
 import { senderDomainOptions } from './senderDomain.ts'
 import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
 
@@ -18,14 +21,21 @@ export function SenderSetupProgress({
   workspaceId,
   sender,
   domain,
+  connection,
+  intendedUse,
+  testOnly,
   onDone,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
   domain: string
+  connection: ConnectionResource | undefined
+  intendedUse: EmailSendingUse | undefined
+  testOnly: boolean | undefined
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
+  const [feedbackComplete, setFeedbackComplete] = useState(false)
   const client = useQueryClient()
   const path = { workspaceId }
   const domainOptions = senderDomainOptions(workspaceId, domain)
@@ -44,21 +54,30 @@ export function SenderSetupProgress({
   const verify = useVerifySendingDomain()
   const finish = () => onDone(sender)
 
-  if (record?.verified) {
+  if (record?.verified && workspace) {
+    const needsFeedback = sender.inbound === null && sender.inboundAdapters.length > 0
+    const showFeedback = needsFeedback && !testOnly && !feedbackComplete
     return (
       <Stack>
         <Group>
           <Text>{record.domain}</Text>
           <SendingDomainStatus record={record} />
         </Group>
-        {sender.inbound === null ? (
-          <SenderFeedbackStep workspaceId={workspaceId} sender={sender} onDone={onDone} />
+        {showFeedback ? (
+          <SenderFeedbackStep
+            workspaceId={workspaceId}
+            sender={sender}
+            onDone={() => setFeedbackComplete(true)}
+          />
         ) : (
-          <Group justify="flex-end">
-            <Button disabled={isFetching || verify.isPending} onClick={finish}>
-              {t(($) => $.settings.sendingProviders.finishSetup)}
-            </Button>
-          </Group>
+          <EmailSenderSetupDetails
+            workspace={workspace}
+            sender={sender}
+            connection={connection}
+            domain={record}
+            intendedUse={intendedUse}
+            onDone={finish}
+          />
         )}
       </Stack>
     )

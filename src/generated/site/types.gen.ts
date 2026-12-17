@@ -14622,6 +14622,10 @@ export type SiteIntegrationResource = {
    */
   providerLimit: ProviderLimitStatus;
   /**
+   * True when the provider refused this sender's authorization and sending waits for the credentials to be saved again.
+   */
+  authorizationRefused?: boolean;
+  /**
    * Provider config, its secrets blank
    */
   config: SiteIntegrationConfig;
@@ -19626,6 +19630,10 @@ export type SiteUpdateIntegrationInput = {
    * The resource's `providerLimit` as read: taken and ignored
    */
   providerLimit?: unknown;
+  /**
+   * The resource's `authorizationRefused` as read: taken and ignored
+   */
+  authorizationRefused?: unknown;
   /**
    * The resource's `config` as read: taken and ignored
    */
@@ -31539,6 +31547,46 @@ export type SiteIntegrationsRegenerateKeyResponses = {
 };
 
 export type SiteIntegrationsRegenerateKeyResponse = SiteIntegrationsRegenerateKeyResponses[keyof SiteIntegrationsRegenerateKeyResponses];
+
+export type SiteIntegrationsTestSendData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/integrations/{id}/test-send';
+};
+
+export type SiteIntegrationsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteIntegrationsTestSendError = SiteIntegrationsTestSendErrors[keyof SiteIntegrationsTestSendErrors];
+
+export type SiteIntegrationsTestSendResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TestSendEmailBroadcastResult;
+};
+
+export type SiteIntegrationsTestSendResponse = SiteIntegrationsTestSendResponses[keyof SiteIntegrationsTestSendResponses];
 
 export type SiteInvitationsListData = {
   body?: never;

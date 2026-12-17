@@ -23,6 +23,8 @@ import (
 type View struct {
 	Row        *ent.Integration
 	ProviderID string
+	// AuthorizationRefused says a previous send was refused for its credentials.
+	AuthorizationRefused bool
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
@@ -133,13 +135,14 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			providerID = providerIDs[*row.ConnectionID]
 		}
 		out[i] = View{
-			ProviderID:      providerID,
-			Row:             row,
-			Inbound:         inb,
-			InboundAdapters: adapters,
-			Config:          cfg,
-			HookURL:         m.HookURL(row),
-			ProviderLimit:   limits[row.ID],
+			ProviderID:           providerID,
+			AuthorizationRefused: providerlimit.Refused(row) != nil,
+			Row:                  row,
+			Inbound:              inb,
+			InboundAdapters:      adapters,
+			Config:               cfg,
+			HookURL:              m.HookURL(row),
+			ProviderLimit:        limits[row.ID],
 		}
 		if state := row.Edges.ProviderState; state != nil {
 			out[i].LastDeliveryNoticeAt = state.LastDeliveryNoticeAt

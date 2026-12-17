@@ -3654,6 +3654,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 	}
 	siteapiSiteIntegrationResource.MaxPerDay = nilInt32(pInt2)
 	siteapiSiteIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
+	siteapiSiteIntegrationResource.AuthorizationRefused = optTrue(source.AuthorizationRefused)
 	siteapiSiteIntegrationConfig, err := integrationConfig(c, source.Config)
 	if err != nil {
 		return siteapiSiteIntegrationResource, err
