@@ -15,6 +15,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ConnectionResource,
+  CreateConnectionInput,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import {
@@ -288,8 +289,6 @@ function senderFrom(config: SenderValues['config']) {
 }
 
 // The values the form holds: the account's, and the sender's under their own names.
-type ConnectValues = {
-  name: string
-  authorization: Record<string, string>
+type ConnectValues = Pick<CreateConnectionInput, 'name' | 'authorization'> & {
   [SENDER_NAME]?: string
 } & Pick<SenderValues, 'isDefault' | 'maxPerSecond' | 'maxPerDay' | 'config'>
