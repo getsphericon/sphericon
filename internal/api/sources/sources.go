@@ -1,67 +1,60 @@
 // Package sources is the intake of the Event sources (ADR 0236), a driver beside the API surfaces
 // like the Ingest hook (ADR 0111): `POST /sources/segment` and `POST /sources/rudderstack`, each the
-// webhook destination of a customer data platform, which sends one message of the Segment spec per
-// request with the Event source's Key as `Authorization: Bearer`. It is not a TypeSpec surface: the
-// body is the platforms' format, free-form and varying by `type`, and is not sphericon's contract to
-// document.
+// webhook destination of a customer data platform. Send a single message or a batch with the Event
+// source's Key as `Authorization: Bearer`. Each adapter defines its platform's body format.
 //
 // A request is authenticated first (a failed-auth block, the Key, the Workspace's budget of the
-// Event sources: auth.EventSourceSecurity), then its body is read by the one parser of the spec
-// (kernel/segmentspec) and handed to the use case that records it (usecase/eventsourceintake). The
-// answers follow the platforms' retries: 2xx for a message stored, deduplicated or ignored, 401 for a Key that does not
-// match, 400 with its reason for a message that can never be valid, 429 over a budget and 5xx only
-// for a failure of ours. Every request after the Key is a tracking attempt in Live Events under its
-// platform; the Authorization header is never stored.
+// Event sources: auth.EventSourceSecurity), then the adapter normalizes the body. The use case
+// applies operations in input order. A request with at least one accepted or ignored operation
+// answers 200 once every operation has a final outcome. A wholly invalid request answers 400.
+// A temporary failure interrupts processing and returns 5xx for a retry. The handler records
+// each processed operation in Live Events and omits the Authorization header.
 package sources
 
 import (
+	"fmt"
 	"io"
+	"iter"
 	"log/slog"
 	"net/http"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
-	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
-)
-
-// The Live Events outcomes of a request through an Event source are the contract's.
-const (
-	outcomePending   = string(siteapi.SiteTrackingOutcomePending)
-	outcomeAccepted  = string(siteapi.SiteTrackingOutcomeAccepted)
-	outcomeDuplicate = string(siteapi.SiteTrackingOutcomeDuplicate)
-	outcomeRejected  = string(siteapi.SiteTrackingOutcomeRejected)
-	outcomeIgnored   = string(siteapi.SiteTrackingOutcomeIgnored)
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // New is the handler of the Event sources' paths.
-func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, now func() time.Time) http.Handler {
-	h := &handler{keys: keys, intake: intake, now: now}
+func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, normalizer providerexec.EventSourceNormalizer, now func() time.Time) http.Handler {
+	h := &handler{keys: keys, intake: intake, normalizer: normalizer, now: now}
 	mux := http.NewServeMux()
-	// Both platforms speak the Segment spec, which one parser reads; a quirk of a platform (how it
-	// batches, retries or names its time) is a branch of serve on the platform.
-	for _, name := range eventsources.Platform("").Values() {
-		platform := eventsources.Platform(name)
-		mux.HandleFunc(http.MethodPost+" "+paths.Sources+name, func(w http.ResponseWriter, r *http.Request) { h.serve(platform, w, r) })
-	}
+	mux.HandleFunc(http.MethodPost+" "+paths.Sources+"{platform}", func(w http.ResponseWriter, r *http.Request) {
+		platform := r.PathValue("platform")
+		if !visitornamespace.ValidPlatformID(platform) {
+			http.NotFound(w, r)
+			return
+		}
+		h.serve(platform, w, r)
+	})
 	return mux
 }
 
 type handler struct {
-	keys   *auth.EventSourceSecurity
-	intake *eventsourceintake.UseCase
-	now    func() time.Time
+	keys       *auth.EventSourceSecurity
+	intake     *eventsourceintake.UseCase
+	normalizer providerexec.EventSourceNormalizer
+	now        func() time.Time
 }
 
 func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r *http.Request) {
@@ -73,78 +66,74 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		return
 	}
 	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now(), EventSourceID: &authed.Source.ID,
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: platform, Received: h.now(), EventSourceID: &authed.Source.ID,
 		// A body that is no message names no call: it is recorded as an Event until it is read.
 		Call: trackingattempt.CallEvent}
 	attempt.OmitCredentials(auth.Bearer(authorization))
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		h.record(r, s, &attempt, nil, outcomeRejected, "Could not read the request body")
+		recordRejected(r, s, &attempt, nil, "Could not read the request body")
 		h.intake.CountUnreadable(ctx, platform)
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
-	message, err := segmentspec.Parse(body)
+	results, err := h.normalize(ctx, platform, body)
 	if err != nil {
-		h.record(r, s, &attempt, item(message, body), outcomeRejected, validation.Message(err))
+		recordRejected(r, s, &attempt, item(eventsourceintake.Message{}, body), validation.Message(errNormalization))
+		problem.ErrorHandler(ctx, w, r, errNormalization)
+		return
+	}
+	if len(results) > providerexec.MaxEventSourceOperations {
+		reason := fmt.Sprintf("batch exceeds the limit of %d messages", providerexec.MaxEventSourceOperations)
+		recordRejected(r, s, &attempt, nil, reason)
 		h.intake.CountUnreadable(ctx, platform)
+		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
+		return
+	}
+	// A batch is adapter-defined. Use each normalized result for diagnostics rather
+	// than copy the envelope, and with it other items' data, into every attempt.
+	if len(results) > 1 {
+		body = nil
+	}
+	if len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
+		reason := results[0].GetRefusal().GetReason()
+		attempt.Call = callOf(results[0])
+		recordRejected(r, s, &attempt, item(eventsourceintake.Message{}, body), reason)
+		h.intake.CountUnreadable(ctx, platform)
+		problem.ErrorHandler(ctx, w, r, eventintake.Reject(reason))
+		return
+	}
+	items := iter.Seq2[eventsourceintake.Item, error](func(yield func(eventsourceintake.Item, error) bool) {
+		for _, normalized := range results {
+			message, err := toMessage(normalized)
+			in := eventsourceintake.Item{Message: message, Call: callOf(normalized), Payload: item(message, body)}
+			if !yield(in, err) {
+				return
+			}
+		}
+	})
+	input := eventsourceintake.Delivery{Source: authed.Source, Attempt: attempt, Items: items}
+	result, err := h.intake.ReceiveDelivery(ctx, s, input)
+	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
-
-	attempt.Call = callOfMessage(message.Type)
-	rows := h.record(r, s, &attempt, item(message, body), outcomePending, "")
-	ctx, observation := trackingintake.Observe(ctx, 1)
-	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{Platform: platform, SourceID: authed.Source.ID, ServerOnly: authed.Source.ServerOnly, Message: message})
-	settled := events.AttemptResult{Outcome: outcomeAccepted, Verification: observation.Verification, ContactID: observation.Items[0].ContactID}
-	switch {
-	case err != nil:
-		settled.Outcome, settled.Reason = outcomeRejected, "Tracking request failed"
-		if shown, ok := validation.Shown(err); ok {
-			settled.Reason = shown
+	if result.Refusal != nil {
+		status, detail := problem.Of(ctx, result.Refusal)
+		if status != http.StatusBadRequest {
+			detail = problem.Body(http.StatusBadRequest, detail.Detail.Value)
 		}
-	case result.Outcome == eventsourceintake.Ignored:
-		settled.Outcome, settled.Reason = outcomeIgnored, result.Reason
-	case observation.Items[0].IgnoredReason != "":
-		settled.Outcome, settled.Reason = outcomeIgnored, observation.Items[0].IgnoredReason
-	case observation.Items[0].Duplicate:
-		settled.Outcome = outcomeDuplicate
-	default:
-		settled.Reason = result.Reason
-	}
-	for _, row := range rows {
-		if finishErr := attempt.FinishAttempt(ctx, s, row, settled); finishErr != nil {
-			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", attempt.ID)
-		}
-	}
-	if err != nil {
-		problem.ErrorHandler(ctx, w, r, err)
+		problem.Write(ctx, w, http.StatusBadRequest, detail)
 		return
 	}
 	w.WriteHeader(http.StatusOK)
 }
 
-// record stores the request as a tracking attempt with outcome; a failure to store it is logged and
-// never fails the request, as on the other doors.
-func (h *handler) record(r *http.Request, s *ent.Scoped, attempt *events.TrackingRequest, payload map[string]any, outcome, reason string) []*ent.TrackingAttempt {
-	rows, err := attempt.BeginAttempts(r.Context(), s, []map[string]any{payload}, events.AttemptResult{Outcome: outcome, Reason: reason})
+// recordRejected stores a refusal that prevented the request from reaching intake.
+func recordRejected(r *http.Request, s *ent.Scoped, attempt *events.TrackingRequest, payload map[string]any, reason string) {
+	_, err := attempt.BeginAttempts(r.Context(), s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingRejected, Reason: reason})
 	if err != nil {
 		slog.WarnContext(r.Context(), "could not store tracking attempts", "request_id", attempt.ID)
-		return nil
 	}
-	return rows
-}
-
-// callOfMessage is the call an attempt records for a message type: track, page and screen are Events.
-func callOfMessage(messageType string) trackingattempt.Call {
-	switch messageType {
-	case segmentspec.TypeIdentify:
-		return trackingattempt.CallIdentify
-	case segmentspec.TypeGroup:
-		return trackingattempt.CallGroup
-	case segmentspec.TypeAlias:
-		return trackingattempt.CallAlias
-	}
-	return trackingattempt.CallEvent
 }

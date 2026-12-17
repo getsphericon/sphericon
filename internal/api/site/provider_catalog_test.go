@@ -89,7 +89,11 @@ func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
 
 func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest()
-	manifest.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100}
+	manifest.Capabilities = []integrationv1.Capability{
+		integrationv1.Capability_CAPABILITY_SMS_SEND,
+		integrationv1.Capability_CAPABILITY_EVENT_SOURCE,
+		100,
+	}
 	manifest.AccountSchemaJson = `{
 		"type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
 		"properties":{
@@ -106,7 +110,8 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
-	assert.Equal(t, []string{"smsSend"}, catalog[0].Capabilities)
+	assert.Equal(t, []string{"smsSend", "eventSource"}, catalog[0].Capabilities)
+	assert.True(t, catalog[0].EventSourceAvailable.Value)
 	assert.Equal(t, "vonage", catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)

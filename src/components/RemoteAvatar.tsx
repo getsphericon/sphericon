@@ -3,8 +3,8 @@ import type { MantineSize } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// A Contact's avatar, whose URL someone outside the Workspace wrote (Identify, an import): its
-// initials until a Member clicks, and only then the image, so opening a page tells no stranger's
+// An image whose URL came from outside the Workspace, such as a Contact's avatar or a Provider's
+// icon: initials until a Member clicks, and only then the image, so opening a page tells no stranger's
 // server that a Member looked (ADR 0132). This is the one place such a URL reaches an image `src`:
 // the ast-grep rule `remote-image-loads-on-click` refuses any other.
 export function RemoteAvatar({

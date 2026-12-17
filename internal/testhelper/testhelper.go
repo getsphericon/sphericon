@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
@@ -1016,6 +1017,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewAttentionTickWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))

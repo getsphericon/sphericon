@@ -38,7 +38,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -831,6 +830,10 @@ type Converter interface {
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.ConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
+	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
+	// goverter:map IconURL IconUrl | optNonZeroString
+	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
+	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
@@ -1481,8 +1484,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
 	// goverter:enum:transform value
-	EventSourcePlatformToResource(source eventsource.Platform) siteapi.EventSourcePlatform
-	// goverter:enum:transform value
 	AutomationActivityStateToResource(source automation.ActivityState) siteapi.AutomationActivityState
 	// goverter:enum:transform value
 	BroadcastSendStateToResource(source broadcast.SendState) siteapi.BroadcastSendState
@@ -1494,8 +1495,6 @@ type Converter interface {
 	PreferenceChannelToResource(source channels.Channel) siteapi.SitePreferenceChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
-	// goverter:enum:transform value
-	VisitorNamespaceToResource(source eventsource.Platform) siteapi.VisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2949,22 +2948,22 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topic
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
 // (the export loads the Event source edge).
-func visitorNamespace(c Converter, v *ent.Visitor) siteapi.VisitorNamespace {
+func visitorNamespace(_ Converter, v *ent.Visitor) string {
 	if v.Edges.EventSource == nil {
-		return siteapi.VisitorNamespaceTracker
+		return "tracker"
 	}
-	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
+	return v.Edges.EventSource.Platform
 }
 
 // eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
-func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilVisitorNamespace {
+func eventVisitorNamespace(_ Converter, e *ent.Event) siteapi.NilString {
 	switch {
 	case e.VisitorID == nil:
-		return siteapi.NilVisitorNamespace{Null: true}
+		return siteapi.NilString{Null: true}
 	case e.Edges.EventSource == nil:
-		return siteapi.NewNilVisitorNamespace(siteapi.VisitorNamespaceTracker)
+		return siteapi.NewNilString("tracker")
 	}
-	return siteapi.NewNilVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
+	return siteapi.NewNilString(e.Edges.EventSource.Platform)
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

@@ -3,7 +3,6 @@
 package eventsource
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -86,6 +85,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
+	PlatformValidator func(string) error
 	// KeyPrefixValidator is a validator for the "key_prefix" field. It is called by the builders before save.
 	KeyPrefixValidator func(string) error
 	// KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
@@ -93,29 +94,6 @@ var (
 	// DefaultServerOnly holds the default value on creation for the "server_only" field.
 	DefaultServerOnly bool
 )
-
-// Platform defines the type for the "platform" enum field.
-type Platform string
-
-// Platform values.
-const (
-	PlatformSegment     Platform = "segment"
-	PlatformRudderstack Platform = "rudderstack"
-)
-
-func (pl Platform) String() string {
-	return string(pl)
-}
-
-// PlatformValidator is a validator for the "platform" field enum values. It is called by the builders before save.
-func PlatformValidator(pl Platform) error {
-	switch pl {
-	case PlatformSegment, PlatformRudderstack:
-		return nil
-	default:
-		return fmt.Errorf("eventsource: invalid enum value for platform field: %q", pl)
-	}
-}
 
 // OrderOption defines the ordering options for the EventSource queries.
 type OrderOption func(*sql.Selector)
@@ -216,8 +194,3 @@ const (
 	ReadsOf_ByVisitorsCount  = "Visitor"
 	ReadsOf_ByVisitors       = "Visitor"
 )
-
-// Values is every value of the Platform enum, in the schema's order.
-func (Platform) Values() []string {
-	return []string{"segment", "rudderstack"}
-}

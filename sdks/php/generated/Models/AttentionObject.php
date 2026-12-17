@@ -79,7 +79,7 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(BroadcastChannel::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'platform' => fn(ParseNode $n) => $o->setPlatform($n->getEnumValue(EventSourcePlatform::class)),
+            'platform' => fn(ParseNode $n) => $o->setPlatform($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(AttentionObject_type::class)),
         ];
     }
@@ -98,11 +98,11 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the platform property value. The platform it receives from.
-     * @return EventSourcePlatform|null
+     * @return string|null
     */
-    public function getPlatform(): ?EventSourcePlatform {
+    public function getPlatform(): ?string {
         $val = $this->getBackingStore()->get('platform');
-        if (is_null($val) || $val instanceof EventSourcePlatform) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'platform'");
@@ -127,7 +127,7 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeEnumValue('platform', $this->getPlatform());
+        $writer->writeStringValue('platform', $this->getPlatform());
         $writer->writeEnumValue('type', $this->getType());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -166,9 +166,9 @@ class AttentionObject implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the platform property value. The platform it receives from.
-     * @param EventSourcePlatform|null $value Value to set for the platform property.
+     * @param string|null $value Value to set for the platform property.
     */
-    public function setPlatform(?EventSourcePlatform $value): void {
+    public function setPlatform(?string $value): void {
         $this->getBackingStore()->set('platform', $value);
     }
 

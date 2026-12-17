@@ -1,19 +1,56 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleSiteConnectionsCatalog,
   handleSiteEventSourcesIssueKey,
   handleSiteEventSourcesList,
   handleSiteEventSourcesRevokeKey,
   handleSiteEventSourcesUpdate,
 } from '../../../generated/site/msw.gen.ts'
-import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteProviderCatalogEntry,
+  SiteEventSourceResource,
+} from '../../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS } from '../../../test/payloads.ts'
+import { serveRemoteImage } from '../../../test/remoteImage.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { EventSourcesSection } from './EventSourcesSection.tsx'
+
+function sourceEntry(
+  providerId: string,
+  displayName: string,
+  documentationUrl: string,
+): SiteProviderCatalogEntry {
+  return {
+    providerId,
+    logoHash: '',
+    displayName,
+    documentationUrl,
+    description: '',
+    categories: ['eventSources'],
+    capabilities: ['eventSource'],
+    accountSchema: '',
+    smsSendSchema: '',
+    maturity: 'stable',
+    setup: 'eventSource',
+    eventSourceAvailable: true,
+  }
+}
+
+beforeEach(() => {
+  worker.use(
+    handleSiteConnectionsCatalog({
+      body: [
+        sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+        sourceEntry('rudderstack', 'RudderStack', docsLink('integration-rudderstack')),
+      ],
+    }),
+  )
+})
 
 const segment: SiteEventSourceResource = {
   id: testId(7),
@@ -160,4 +197,75 @@ test('each Event source says when it last delivered, or that it never has', asyn
 
   await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
   await expect.element(screen.getByText('Nothing delivered yet')).toBeVisible()
+})
+
+test('shows the display name, icon and instructions for a discovered Event source', async () => {
+  const icon = 'https://example.com/example-cdp.svg'
+  const requests = serveRemoteImage(icon)
+  worker.use(
+    handleSiteEventSourcesList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'example-cdp',
+          displayName: 'Example CDP',
+          description: '',
+          documentationUrl: '',
+          iconUrl: icon,
+          logoHash: '',
+          setupInstructions: 'Set the destination to the URL below.',
+          categories: ['eventSources'],
+          capabilities: ['eventSource'],
+          accountSchema: '',
+          smsSendSchema: '',
+          maturity: 'stable',
+          setup: 'eventSource',
+          eventSourceAvailable: true,
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
+
+  await expect.element(screen.getByRole('button', { name: 'Connect Example CDP' })).toBeVisible()
+  await expect.element(screen.getByText('Set the destination to the URL below.')).toBeVisible()
+  const reveal = screen.getByRole('button', { name: 'Show the photo from example.com' })
+  await expect.element(reveal).toBeVisible()
+  expect(requests).toEqual([])
+  await reveal.click()
+  await expect.element(screen.getByRole('img', { name: 'Example CDP' })).toBeVisible()
+  await expect.poll(() => requests).toEqual([icon])
+})
+
+test('an unavailable executor preserves a connected Event source and its controls', async () => {
+  worker.use(
+    handleSiteEventSourcesList({
+      body: [{ ...segment, serverOnly: true, lastDeliveredAt: TIMESTAMPS.createdAt }],
+    }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...sourceEntry('segment', 'Segment', docsLink('integration-segment')),
+          setup: 'executorUnavailable',
+          eventSourceAvailable: false,
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
+
+  await expect.element(screen.getByText('Unavailable', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Disconnect' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Regenerate Key' })).toBeEnabled()
+  await expect.element(screen.getByText('Key starting omes_abcdefghij12')).toBeVisible()
+  await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
+  await expect
+    .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
+    .toHaveValue(`${window.location.origin}/sources/segment`)
+  await expect
+    .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
+    .toBeChecked()
 })

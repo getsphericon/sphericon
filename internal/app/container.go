@@ -573,6 +573,7 @@ var infraPackage = do.Package(
 			SegmentErasure:        do.MustInvoke[*contacterasure.UseCase](i),
 			Segments:              do.MustInvoke[*segments.Module](i),
 			CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
+			EventSources:          do.MustInvoke[*eventsources.Module](i),
 			Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
 			Workspaces:            do.MustInvoke[*workspaces.Module](i),
 			Attention:             do.MustInvoke[*needsattentionreport.UseCase](i),
@@ -857,7 +858,8 @@ var identityPackage = do.Package(
 		return downloadlinks.New(do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*eventsources.Module, error) {
-		return eventsources.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		catalog := do.MustInvoke[*providercatalog.Module](i)
+		return eventsources.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), catalog.RequireEventSource), nil
 	}),
 	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
 		return joindomains.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
@@ -1597,7 +1599,9 @@ func linksSurface(i do.Injector) http.Handler {
 // eventSourcesSurface serves the Event sources' intake (`/sources/`, internal/api/sources).
 func eventSourcesSurface(i do.Injector) http.Handler {
 	keys := apiauth.NewEventSourceSecurity(do.MustInvoke[*ent.Client](i), do.MustInvoke[*eventsources.Module](i))
-	return apisources.New(keys, do.MustInvoke[*eventsourceintake.UseCase](i), do.MustInvoke[Clock](i))
+	executor := do.MustInvoke[providerexec.Executor](i)
+	normalizer, _ := executor.(providerexec.EventSourceNormalizer)
+	return apisources.New(keys, do.MustInvoke[*eventsourceintake.UseCase](i), normalizer, do.MustInvoke[Clock](i))
 }
 
 // sharedDeps is what the /api and the /site handlers are both built from.

@@ -9,6 +9,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/segment"
 	"github.com/getsphericon/integrations/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -60,6 +61,43 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+}
+
+func TestSiteEventSourceKeyRotationWorksDuringAnAdapterOutage(t *testing.T) {
+	ctx := t.Context()
+	policy := providerexecutor.Policy{
+		Routes:    map[string]string{"segment": "cdp"},
+		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
+	}
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{segment.New().Manifest()})
+	installed, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": remote}, policy)
+	require.NoError(t, err)
+	_, err = installed.Refresh(ctx)
+	require.NoError(t, err)
+
+	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": offlineCatalogExecutor{}}, policy)
+	require.NoError(t, err)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	params := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), Platform: "segment"}
+	// test writes: a new connection needs an available adapter.
+	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+
+	params.Platform = "not-a-platform"
+	// test writes: an unknown platform is an invalid reference.
+	_, err = actor.SiteEventSourcesIssueKey(ctx, params)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
+
+	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	params = siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: globex, Platform: "segment"}
+	// test writes: rotate the existing Key while the chosen adapter cannot answer.
+	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesIssueKey(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.EventSourceGlobexSegmentID), rotated.Resource.ID)
+	assert.NotEqual(t, "globexsegmnt", rotated.Resource.KeyPrefix.Value)
 }
 
 type offlineCatalogExecutor struct {

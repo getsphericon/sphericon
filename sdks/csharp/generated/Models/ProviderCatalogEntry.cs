@@ -118,6 +118,28 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("documentationUrl", value); }
         }
 #endif
+        /// <summary>The selected adapter is available and supports Event source intake.</summary>
+        public bool? EventSourceAvailable
+        {
+            get { return BackingStore?.Get<bool?>("eventSourceAvailable"); }
+            set { BackingStore?.Set("eventSourceAvailable", value); }
+        }
+        /// <summary>The iconUrl property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? IconUrl
+        {
+            get { return BackingStore?.Get<string?>("iconUrl"); }
+            set { BackingStore?.Set("iconUrl", value); }
+        }
+#nullable restore
+#else
+        public string IconUrl
+        {
+            get { return BackingStore?.Get<string>("iconUrl"); }
+            set { BackingStore?.Set("iconUrl", value); }
+        }
+#endif
         /// <summary>The maturity property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -164,6 +186,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<string>("setup"); }
             set { BackingStore?.Set("setup", value); }
+        }
+#endif
+        /// <summary>The setupInstructions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SetupInstructions
+        {
+            get { return BackingStore?.Get<string?>("setupInstructions"); }
+            set { BackingStore?.Set("setupInstructions", value); }
+        }
+#nullable restore
+#else
+        public string SetupInstructions
+        {
+            get { return BackingStore?.Get<string>("setupInstructions"); }
+            set { BackingStore?.Set("setupInstructions", value); }
         }
 #endif
         /// <summary>The smsSendSchema property</summary>
@@ -214,9 +252,12 @@ namespace Sphericon.Generated.Models
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "documentationUrl", n => { DocumentationUrl = n.GetStringValue(); } },
+                { "eventSourceAvailable", n => { EventSourceAvailable = n.GetBoolValue(); } },
+                { "iconUrl", n => { IconUrl = n.GetStringValue(); } },
                 { "maturity", n => { Maturity = n.GetStringValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "setup", n => { Setup = n.GetStringValue(); } },
+                { "setupInstructions", n => { SetupInstructions = n.GetStringValue(); } },
                 { "smsSendSchema", n => { SmsSendSchema = n.GetStringValue(); } },
             };
         }
@@ -233,9 +274,12 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("documentationUrl", DocumentationUrl);
+            writer.WriteBoolValue("eventSourceAvailable", EventSourceAvailable);
+            writer.WriteStringValue("iconUrl", IconUrl);
             writer.WriteStringValue("maturity", Maturity);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteStringValue("setup", Setup);
+            writer.WriteStringValue("setupInstructions", SetupInstructions);
             writer.WriteStringValue("smsSendSchema", SmsSendSchema);
             writer.WriteAdditionalData(AdditionalData);
         }

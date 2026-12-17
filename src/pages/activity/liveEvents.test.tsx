@@ -1,8 +1,11 @@
 import { HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteLiveEventsList } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteConnectionsCatalog,
+  handleSiteLiveEventsList,
+} from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -10,6 +13,10 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LiveEventsPage } from './liveEvents.tsx'
+
+beforeEach(() => {
+  worker.use(handleSiteConnectionsCatalog({ body: [] }))
+})
 
 const attempt = (n: number) => ({
   id: testId(n),

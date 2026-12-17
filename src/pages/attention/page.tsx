@@ -1,4 +1,5 @@
 import { Accordion, Box, Group, Stack, Text } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -8,6 +9,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { HoldReason } from '../../generated/site/types.gen.ts'
 import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
@@ -168,7 +170,15 @@ function Names({
   )
 }
 
-function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId: string }) {
+function AttentionRowItem({
+  row,
+  workspaceId,
+  eventSourceNames,
+}: {
+  row: AttentionRow
+  workspaceId: string
+  eventSourceNames: ReadonlyMap<string, string>
+}) {
   const { items } = row
   const { t } = useTranslation()
   const format = useFormat()
@@ -179,7 +189,9 @@ function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId
   // Whether the action opens the object an item is about, worked out once for the row: a group's
   // names then link to their objects and the row has no link of its own.
   const linksObjects = action !== null && ACTIONS[action].object
-  const { title, detail } = say(t, items, format)
+  const sourceName =
+    first.subject?.type === 'eventSource' ? eventSourceNames.get(first.subject.platform) : undefined
+  const { title, detail } = say(t, items, { format, eventSourceName: sourceName })
 
   return (
     <Accordion.Item value={row.key} component="li" display="block">
@@ -210,6 +222,11 @@ function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId
 function AttentionRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const rows = useAttentionRows(workspaceId)
+  const { data: catalog } = useQuery({
+    ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
+    enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
+  })
+  const eventSourceNames = new Map(catalog?.map((entry) => [entry.providerId, entry.displayName]))
   const [first] = rows
   if (!first) {
     return <CenteredEmptyState title={t(($) => $.attention.empty)} />
@@ -219,7 +236,12 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
       <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
         {rows.map((row) => (
-          <AttentionRowItem key={row.key} row={row} workspaceId={workspaceId} />
+          <AttentionRowItem
+            key={row.key}
+            row={row}
+            workspaceId={workspaceId}
+            eventSourceNames={eventSourceNames}
+          />
         ))}
       </Box>
     </Accordion>

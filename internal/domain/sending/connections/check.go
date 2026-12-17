@@ -117,7 +117,8 @@ func checkReport(report *integrationv1.CheckConnectionResponse, callbackConfigur
 		switch feature.GetCapability() {
 		case integrationv1.Capability_CAPABILITY_UNSPECIFIED,
 			integrationv1.Capability_CAPABILITY_COMMERCE_SYNC,
-			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:
+			integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS,
+			integrationv1.Capability_CAPABILITY_EVENT_SOURCE:
 			continue
 		case integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:
 			result.Features = append(result.Features, FeatureCheck{

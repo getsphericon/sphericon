@@ -136,6 +136,18 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Gets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
+     * @return bool|null
+    */
+    public function getEventSourceAvailable(): ?bool {
+        $val = $this->getBackingStore()->get('eventSourceAvailable');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'eventSourceAvailable'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -162,11 +174,26 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
             'documentationUrl' => fn(ParseNode $n) => $o->setDocumentationUrl($n->getStringValue()),
+            'eventSourceAvailable' => fn(ParseNode $n) => $o->setEventSourceAvailable($n->getBooleanValue()),
+            'iconUrl' => fn(ParseNode $n) => $o->setIconUrl($n->getStringValue()),
             'maturity' => fn(ParseNode $n) => $o->setMaturity($n->getStringValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'setup' => fn(ParseNode $n) => $o->setSetup($n->getStringValue()),
+            'setupInstructions' => fn(ParseNode $n) => $o->setSetupInstructions($n->getStringValue()),
             'smsSendSchema' => fn(ParseNode $n) => $o->setSmsSendSchema($n->getStringValue()),
         ];
+    }
+
+    /**
+     * Gets the iconUrl property value. The iconUrl property
+     * @return string|null
+    */
+    public function getIconUrl(): ?string {
+        $val = $this->getBackingStore()->get('iconUrl');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'iconUrl'");
     }
 
     /**
@@ -206,6 +233,18 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Gets the setupInstructions property value. The setupInstructions property
+     * @return string|null
+    */
+    public function getSetupInstructions(): ?string {
+        $val = $this->getBackingStore()->get('setupInstructions');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setupInstructions'");
+    }
+
+    /**
      * Gets the smsSendSchema property value. The smsSendSchema property
      * @return string|null
     */
@@ -228,9 +267,12 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
         $writer->writeStringValue('documentationUrl', $this->getDocumentationUrl());
+        $writer->writeBooleanValue('eventSourceAvailable', $this->getEventSourceAvailable());
+        $writer->writeStringValue('iconUrl', $this->getIconUrl());
         $writer->writeStringValue('maturity', $this->getMaturity());
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeStringValue('setup', $this->getSetup());
+        $writer->writeStringValue('setupInstructions', $this->getSetupInstructions());
         $writer->writeStringValue('smsSendSchema', $this->getSmsSendSchema());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -300,6 +342,22 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Sets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
+     * @param bool|null $value Value to set for the eventSourceAvailable property.
+    */
+    public function setEventSourceAvailable(?bool $value): void {
+        $this->getBackingStore()->set('eventSourceAvailable', $value);
+    }
+
+    /**
+     * Sets the iconUrl property value. The iconUrl property
+     * @param string|null $value Value to set for the iconUrl property.
+    */
+    public function setIconUrl(?string $value): void {
+        $this->getBackingStore()->set('iconUrl', $value);
+    }
+
+    /**
      * Sets the maturity property value. The maturity property
      * @param string|null $value Value to set for the maturity property.
     */
@@ -321,6 +379,14 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function setSetup(?string $value): void {
         $this->getBackingStore()->set('setup', $value);
+    }
+
+    /**
+     * Sets the setupInstructions property value. The setupInstructions property
+     * @param string|null $value Value to set for the setupInstructions property.
+    */
+    public function setSetupInstructions(?string $value): void {
+        $this->getBackingStore()->set('setupInstructions', $value);
     }
 
     /**

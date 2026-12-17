@@ -100,6 +100,8 @@ type Unscoped struct {
 	EventReceipt *EventReceiptClient
 	// EventSource is the client for interacting with the EventSource builders.
 	EventSource *EventSourceClient
+	// EventSourceIdentify is the client for interacting with the EventSourceIdentify builders.
+	EventSourceIdentify *EventSourceIdentifyClient
 	// FrequencyCap is the client for interacting with the FrequencyCap builders.
 	FrequencyCap *FrequencyCapClient
 	// FrequencyCount is the client for interacting with the FrequencyCount builders.
@@ -307,6 +309,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		EventJournalEntry:             c.EventJournalEntry,
 		EventReceipt:                  c.EventReceipt,
 		EventSource:                   c.EventSource,
+		EventSourceIdentify:           c.EventSourceIdentify,
 		FrequencyCap:                  c.FrequencyCap,
 		FrequencyCount:                c.FrequencyCount,
 		HeldOrderEvent:                c.HeldOrderEvent,

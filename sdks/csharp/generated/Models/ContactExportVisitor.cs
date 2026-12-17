@@ -51,11 +51,21 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("lastSeenAt", value); }
         }
         /// <summary>Whose id it is: the tracker&apos;s or a customer data platform&apos;s</summary>
-        public global::Sphericon.Generated.Models.VisitorNamespace? Namespace
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Namespace
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VisitorNamespace?>("namespace"); }
+            get { return BackingStore?.Get<string?>("namespace"); }
             set { BackingStore?.Set("namespace", value); }
         }
+#nullable restore
+#else
+        public string Namespace
+        {
+            get { return BackingStore?.Get<string>("namespace"); }
+            set { BackingStore?.Set("namespace", value); }
+        }
+#endif
         /// <summary>The visitor id the tracker or the platform assigned</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -101,7 +111,7 @@ namespace Sphericon.Generated.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "lastSeenAt", n => { LastSeenAt = n.GetDateTimeOffsetValue(); } },
-                { "namespace", n => { Namespace = n.GetEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>(); } },
+                { "namespace", n => { Namespace = n.GetStringValue(); } },
                 { "visitorId", n => { VisitorId = n.GetStringValue(); } },
             };
         }
@@ -115,7 +125,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteDateTimeOffsetValue("lastSeenAt", LastSeenAt);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>("namespace", Namespace);
+            writer.WriteStringValue("namespace", Namespace);
             writer.WriteStringValue("visitorId", VisitorId);
             writer.WriteAdditionalData(AdditionalData);
         }

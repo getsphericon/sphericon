@@ -2328,7 +2328,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "platform", Type: field.TypeEnum, Enums: []string{"segment", "rudderstack"}},
+		{Name: "platform", Type: field.TypeString},
 		{Name: "key_prefix", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "key_hash", Type: field.TypeString, Nullable: true},
 		{Name: "server_only", Type: field.TypeBool, Default: false},
@@ -2354,6 +2354,47 @@ var (
 				Name:    "eventsource_workspace_id_platform",
 				Unique:  true,
 				Columns: []*schema.Column{EventSourcesColumns[9], EventSourcesColumns[3]},
+			},
+		},
+	}
+	// EventSourceIdentifiesColumns holds the columns for the "event_source_identifies" table.
+	EventSourceIdentifiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "message_id_hash", Type: field.TypeBytes},
+		{Name: "event_source_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// EventSourceIdentifiesTable holds the schema information for the "event_source_identifies" table.
+	EventSourceIdentifiesTable = &schema.Table{
+		Name:       "event_source_identifies",
+		Columns:    EventSourceIdentifiesColumns,
+		PrimaryKey: []*schema.Column{EventSourceIdentifiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "event_source_identifies_event_sources_event_source",
+				Columns:    []*schema.Column{EventSourceIdentifiesColumns[4]},
+				RefColumns: []*schema.Column{EventSourcesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "event_source_identifies_workspaces_event_source_identifies",
+				Columns:    []*schema.Column{EventSourceIdentifiesColumns[5]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "event_source_identifies_source_message_key",
+				Unique:  true,
+				Columns: []*schema.Column{EventSourceIdentifiesColumns[5], EventSourceIdentifiesColumns[4], EventSourceIdentifiesColumns[3]},
+			},
+			{
+				Name:    "eventsourceidentify_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventSourceIdentifiesColumns[1], EventSourceIdentifiesColumns[0]},
 			},
 		},
 	}
@@ -5873,6 +5914,7 @@ var (
 		EventJournalEntriesTable,
 		EventReceiptsTable,
 		EventSourcesTable,
+		EventSourceIdentifiesTable,
 		FrequencyCapsTable,
 		FrequencyCountsTable,
 		HeldOrderEventsTable,
@@ -6167,6 +6209,11 @@ func init() {
 	EventSourcesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	EventSourcesTable.Annotation = &entsql.Annotation{
 		Table: "event_sources",
+	}
+	EventSourceIdentifiesTable.ForeignKeys[0].RefTable = EventSourcesTable
+	EventSourceIdentifiesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	EventSourceIdentifiesTable.Annotation = &entsql.Annotation{
+		Table: "event_source_identifies",
 	}
 	FrequencyCapsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	FrequencyCapsTable.Annotation = &entsql.Annotation{

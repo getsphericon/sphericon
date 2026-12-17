@@ -1,5 +1,6 @@
 {
   "type": "identify",
+  "messageId": "segment-identify-aliased-email",
   "userId": "user-aliased",
   "traits": {
     "email": "keeps.alias@stark.test"

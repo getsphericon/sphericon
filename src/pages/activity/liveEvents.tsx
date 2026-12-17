@@ -1,6 +1,7 @@
 import { JsonViewer } from '@mantine/code-highlight'
 import { Stack, Switch, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,12 +9,9 @@ import { EventActionCell } from '../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
-import {
-  zSiteTrackingCall,
-  zSiteTrackingSource,
-  zSiteTrackingOutcome,
-} from '../../generated/site/zod.gen.ts'
+import { zSiteTrackingCall, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { liveEventsListQuery } from '../../utils/listQueries.ts'
@@ -24,6 +22,15 @@ export function LiveEventsPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const [live, setLive] = useState(true)
+  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } })).data
+  const eventSources = catalog?.filter((entry) => entry.capabilities.includes('eventSource')) ?? []
+  const sourceFilters = new Map(['browser', 'server', 'backfill'].map((value) => [value, value]))
+  for (const entry of eventSources) {
+    sourceFilters.set(entry.providerId, entry.displayName)
+  }
+  if (search.source && !sourceFilters.has(search.source)) {
+    sourceFilters.set(search.source, search.source)
+  }
   const update = (values: Partial<typeof search>) =>
     void navigate({ search: (prev) => ({ ...prev, page: 1, ...values }), replace: true })
   return (
@@ -44,7 +51,7 @@ export function LiveEventsPage() {
             <DataGrid.SelectFilter
               column="source"
               multiple={false}
-              data={zSiteTrackingSource.options}
+              data={Array.from(sourceFilters, ([value, label]) => ({ value, label }))}
             />
             <DataGrid.SelectFilter
               column="call"
@@ -92,6 +99,8 @@ export function LiveEventsPage() {
         {
           accessorKey: 'source',
           header: t(($) => $.liveEvents.source),
+          cell: ({ row: { original: record } }) =>
+            sourceFilters.get(record.source) ?? record.source,
           filterFn: selectFilterFn,
         },
         {

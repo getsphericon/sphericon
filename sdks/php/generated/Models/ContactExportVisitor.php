@@ -73,11 +73,11 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the namespace property value. Whose id it is: the tracker's or a customer data platform's
-     * @return VisitorNamespace|null
+     * @return string|null
     */
-    public function getEscapedNamespace(): ?VisitorNamespace {
+    public function getEscapedNamespace(): ?string {
         $val = $this->getBackingStore()->get('escapedNamespace');
-        if (is_null($val) || $val instanceof VisitorNamespace) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'escapedNamespace'");
@@ -91,7 +91,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'namespace' => fn(ParseNode $n) => $o->setEscapedNamespace($n->getEnumValue(VisitorNamespace::class)),
+            'namespace' => fn(ParseNode $n) => $o->setEscapedNamespace($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'lastSeenAt' => fn(ParseNode $n) => $o->setLastSeenAt($n->getDateTimeValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
@@ -140,7 +140,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
-        $writer->writeEnumValue('namespace', $this->getEscapedNamespace());
+        $writer->writeStringValue('namespace', $this->getEscapedNamespace());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeDateTimeValue('lastSeenAt', $this->getLastSeenAt());
         $writer->writeStringValue('visitorId', $this->getVisitorId());
@@ -173,9 +173,9 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the namespace property value. Whose id it is: the tracker's or a customer data platform's
-     * @param VisitorNamespace|null $value Value to set for the namespace property.
+     * @param string|null $value Value to set for the namespace property.
     */
-    public function setEscapedNamespace(?VisitorNamespace $value): void {
+    public function setEscapedNamespace(?string $value): void {
         $this->getBackingStore()->set('escapedNamespace', $value);
     }
 

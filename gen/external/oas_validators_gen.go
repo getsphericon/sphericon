@@ -602,17 +602,6 @@ func (s *AttentionEventSourceObject) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if err := s.Platform.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "platform",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -8219,24 +8208,6 @@ func (s *ContactErasureInput) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if value, ok := s.VisitorNamespace.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "visitorNamespace",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -8621,24 +8592,6 @@ func (s *ContactExportEvent) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if value, ok := s.VisitorNamespace.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "visitorNamespace",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -8939,17 +8892,6 @@ func (s *ContactExportVisitor) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Namespace.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "namespace",
 			Error: err,
 		})
 	}
@@ -15216,17 +15158,6 @@ func (s EventResultStatus) Validate() error {
 	case "accepted":
 		return nil
 	case "failed":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s EventSourcePlatform) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -30717,19 +30648,6 @@ func (s UsedByKind) Validate() error {
 	case "rule":
 		return nil
 	case "enrollment":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s VisitorNamespace) Validate() error {
-	switch s {
-	case "tracker":
-		return nil
-	case "segment":
-		return nil
-	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

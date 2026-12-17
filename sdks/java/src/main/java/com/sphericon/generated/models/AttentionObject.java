@@ -75,7 +75,7 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
-        deserializerMap.put("platform", (n) -> { this.setPlatform(n.getEnumValue(EventSourcePlatform::forValue)); });
+        deserializerMap.put("platform", (n) -> { this.setPlatform(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(AttentionObjectType::forValue)); });
         return deserializerMap;
     }
@@ -89,10 +89,10 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
     }
     /**
      * Gets the platform property value. The platform it receives from.
-     * @return a {@link EventSourcePlatform}
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public EventSourcePlatform getPlatform() {
+    public String getPlatform() {
         return this.backingStore.get("platform");
     }
     /**
@@ -111,7 +111,7 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("id", this.getId());
-        writer.writeEnumValue("platform", this.getPlatform());
+        writer.writeStringValue("platform", this.getPlatform());
         writer.writeEnumValue("type", this.getType());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -148,7 +148,7 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
      * Sets the platform property value. The platform it receives from.
      * @param value Value to set for the platform property.
      */
-    public void setPlatform(@jakarta.annotation.Nullable final EventSourcePlatform value) {
+    public void setPlatform(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("platform", value);
     }
     /**

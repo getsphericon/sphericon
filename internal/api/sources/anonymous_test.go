@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
@@ -116,10 +115,11 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 
 func TestTwoEventSourcesKeepTheSameAnonymousIdApart(t *testing.T) {
 	env := setup(t)
-	deliverSegment(t, env, "track_anonymous")
-	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "track_anonymous")})
+	track := recorded(t, "segment", "track_anonymous")
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: track})
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: track})
 
-	deliverSegment(t, env, "identify_anonymous")
+	deliverSegmentOK(t, env, "identify_anonymous")
 
 	rudder := int64(fixtures.EventSourceStarkRudderStackID)
 	got4 := whoseEvents(t, env, events.VisitorRef{EventSourceID: &rudder, VisitorID: anonymousID}, "Pricing Viewed")
@@ -191,12 +191,12 @@ func TestRevokingTheKeyClosesTheIntakeAndIssuingOneAgainKeepsTheVisitorsBindings
 	deliverSegment(t, env, "identify_anonymous")
 
 	// test writes: revoking the key is the operation that closes the intake, which the test asserts
-	require.NoError(t, sources.RevokeKey(t.Context(), scoped, eventsource.PlatformSegment))
+	require.NoError(t, sources.RevokeKey(t.Context(), scoped, "segment"))
 	closed := deliverSegment(t, env, "track_anonymous")
 	require.Equal(t, http.StatusUnauthorized, closed.Code, closed.Body.String())
 
 	// test writes: issuing the key again is the operation whose reopened intake and kept bindings the test asserts
-	issued, err := sources.IssueKey(t.Context(), scoped, eventsource.PlatformSegment)
+	issued, err := sources.IssueKey(t.Context(), scoped, "segment")
 	require.NoError(t, err)
 	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})
 	got7 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")

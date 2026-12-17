@@ -18,12 +18,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 const upgradeRequired = providerexecutor.UpgradeRequired
 
 var (
 	errCatalogUnavailable = validation.Unavailable("provider catalog unavailable", i18n.ErrorsProviderCatalogUnavailable)
+	errEventSourceUnknown = validation.InvalidReference("unknown event source platform", i18n.ErrorsProviderSetupUnsupported)
 	errSetupUnsupported   = validation.Refuse("provider setup unsupported", i18n.ErrorsProviderSetupUnsupported)
 )
 
@@ -55,18 +57,21 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
-	LogoHash         string
-	ProviderID       string
-	DisplayName      string
-	Description      string
-	DocumentationURL string
-	Maturity         string
-	Categories       []string
-	Capabilities     []string
-	Setup            string
-	AccountSchema    string
-	SmsSendSchema    string
-	settings         Setup
+	LogoHash             string
+	ProviderID           string
+	DisplayName          string
+	Description          string
+	DocumentationURL     string
+	IconURL              string
+	SetupInstructions    string
+	EventSourceAvailable bool
+	Maturity             string
+	Categories           []string
+	Capabilities         []string
+	Setup                string
+	AccountSchema        string
+	SmsSendSchema        string
+	settings             Setup
 }
 
 // Entries reads only the chosen executor. It never falls back to embedded metadata for
@@ -85,6 +90,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
 		manifest := observation.Manifest
+		isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
 		id := manifest.GetProviderId()
 		if id == "" || manifest.GetDisplayName() == "" {
 			return nil, errCatalogUnavailable
@@ -113,19 +119,26 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 				logos[hash] = manifest.GetLogoPng()
 			}
 		}
+		categories := knownNames(manifest.GetCategories(), categoryNames)
+		if isEventSource {
+			categories = append(categories, "eventSources")
+		}
 		entries = append(entries, Entry{
-			LogoHash:         hash,
-			ProviderID:       id,
-			DisplayName:      manifest.GetDisplayName(),
-			Description:      manifest.GetDescription(),
-			DocumentationURL: documentationURL(manifest.GetDocumentationUrl()),
-			Maturity:         maturityNames[manifest.GetMaturity()],
-			Categories:       knownNames(manifest.GetCategories(), categoryNames),
-			Capabilities:     knownNames(manifest.GetCapabilities(), capabilityNames),
-			Setup:            status,
-			AccountSchema:    accountJSON,
-			SmsSendSchema:    smsJSON,
-			settings:         settings,
+			LogoHash:             hash,
+			ProviderID:           id,
+			DisplayName:          manifest.GetDisplayName(),
+			Description:          manifest.GetDescription(),
+			DocumentationURL:     documentationURL(manifest.GetDocumentationUrl()),
+			Maturity:             maturityNames[manifest.GetMaturity()],
+			Categories:           categories,
+			IconURL:              documentationURL(manifest.GetIconUrl()),
+			SetupInstructions:    manifest.GetSetupInstructions(),
+			EventSourceAvailable: observation.Status == "" && supportsEventSource(manifest),
+			Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
+			Setup:                status,
+			AccountSchema:        accountJSON,
+			SmsSendSchema:        smsJSON,
+			settings:             settings,
 		})
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
@@ -163,6 +176,31 @@ func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexec
 		observations = append(observations, item)
 	}
 	return observations, nil
+}
+
+// RequireEventSource checks that the selected adapter supports Event source setup.
+func (m *Module) RequireEventSource(ctx context.Context, platform string) error {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return err
+	}
+	for i := range entries {
+		entry := &entries[i]
+		if entry.ProviderID != platform {
+			continue
+		}
+		if !slices.Contains(entry.Capabilities, "eventSource") {
+			return errEventSourceUnknown
+		}
+		if entry.EventSourceAvailable {
+			return nil
+		}
+		return errCatalogUnavailable
+	}
+	if router, ok := m.executor.(*providerexecutor.Router); ok && router.ResolutionStatus(ctx, platform) == providerexecutor.Unavailable {
+		return errCatalogUnavailable
+	}
+	return errEventSourceUnknown
 }
 
 func (m *Module) VonageSetup(ctx context.Context) (Setup, error) {
@@ -217,6 +255,7 @@ var categoryNames = map[integrationv1.Category]string{
 }
 
 var capabilityNames = map[integrationv1.Capability]string{
+	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      "eventSource",
 	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     "commerceSync",
 	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   "businessEvents",
 	integrationv1.Capability_CAPABILITY_SMS_SEND:          "smsSend",
@@ -253,7 +292,7 @@ func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, st
 	return settings, status
 }
 
-func setupStatus(manifest *integrationv1.ProviderManifest) string {
+func manifestStatus(manifest *integrationv1.ProviderManifest) string {
 	for _, capability := range manifest.GetRequiredCapabilities() {
 		if capabilityNames[capability] == "" || !slices.Contains(manifest.GetCapabilities(), capability) {
 			return upgradeRequired
@@ -265,8 +304,22 @@ func setupStatus(manifest *integrationv1.ProviderManifest) string {
 	case integrationv1.Maturity_MATURITY_STABLE, integrationv1.Maturity_MATURITY_BETA,
 		integrationv1.Maturity_MATURITY_EXPERIMENTAL,
 		integrationv1.Maturity_MATURITY_UNSPECIFIED:
+		return ""
 	default:
 		return upgradeRequired
+	}
+}
+
+func supportsEventSource(manifest *integrationv1.ProviderManifest) bool {
+	return manifestStatus(manifest) == "" &&
+		slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) &&
+		manifest.GetSettingsVersion() == providerexecutor.EventSourceSettingsVersion &&
+		visitornamespace.ValidPlatformID(manifest.GetProviderId())
+}
+
+func setupStatus(manifest *integrationv1.ProviderManifest) string {
+	if status := manifestStatus(manifest); status != "" {
+		return status
 	}
 	if manifest.GetProviderId() == shopify.ID {
 		if manifest.GetSettingsVersion() == shopify.SettingsVersion && manifest.GetOauth() != nil {
@@ -294,6 +347,12 @@ func setupStatus(manifest *integrationv1.ProviderManifest) string {
 	if manifest.GetProviderId() != string(providers.Vonage) {
 		if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
 			return "sms"
+		}
+		if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
+			if supportsEventSource(manifest) {
+				return "eventSource"
+			}
+			return upgradeRequired
 		}
 		return "unsupportedProvider"
 	}

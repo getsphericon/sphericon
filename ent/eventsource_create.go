@@ -59,7 +59,7 @@ func (_c *EventSourceCreate) SetWorkspaceID(v int64) *EventSourceCreate {
 }
 
 // SetPlatform sets the "platform" field.
-func (_c *EventSourceCreate) SetPlatform(v eventsource.Platform) *EventSourceCreate {
+func (_c *EventSourceCreate) SetPlatform(v string) *EventSourceCreate {
 	_c.mutation.SetPlatform(v)
 	return _c
 }
@@ -286,7 +286,7 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.Platform(); ok {
-		_spec.SetField(eventsource.FieldPlatform, field.TypeEnum, value)
+		_spec.SetField(eventsource.FieldPlatform, field.TypeString, value)
 		_node.Platform = value
 	}
 	if value, ok := _c.mutation.KeyPrefix(); ok {

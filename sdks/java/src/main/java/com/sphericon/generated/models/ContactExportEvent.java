@@ -111,7 +111,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("sourceId", (n) -> { this.setSourceId(n.getObjectValue(ContactExportEventSourceId::createFromDiscriminatorValue)); });
         deserializerMap.put("subjectId", (n) -> { this.setSubjectId(n.getStringValue()); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getObjectValue(ContactExportEventVisitorId::createFromDiscriminatorValue)); });
-        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getEnumValue(VisitorNamespace::forValue)); });
+        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getObjectValue(ContactExportEventVisitorNamespace::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -172,10 +172,10 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
-     * @return a {@link VisitorNamespace}
+     * @return a {@link ContactExportEventVisitorNamespace}
      */
     @jakarta.annotation.Nullable
-    public VisitorNamespace getVisitorNamespace() {
+    public ContactExportEventVisitorNamespace getVisitorNamespace() {
         return this.backingStore.get("visitorNamespace");
     }
     /**
@@ -195,7 +195,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("sourceId", this.getSourceId());
         writer.writeStringValue("subjectId", this.getSubjectId());
         writer.writeObjectValue("visitorId", this.getVisitorId());
-        writer.writeEnumValue("visitorNamespace", this.getVisitorNamespace());
+        writer.writeObjectValue("visitorNamespace", this.getVisitorNamespace());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -294,7 +294,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      * Sets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
      * @param value Value to set for the visitorNamespace property.
      */
-    public void setVisitorNamespace(@jakarta.annotation.Nullable final VisitorNamespace value) {
+    public void setVisitorNamespace(@jakarta.annotation.Nullable final ContactExportEventVisitorNamespace value) {
         this.backingStore.set("visitorNamespace", value);
     }
     /**
@@ -696,6 +696,108 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
          */
         public void setContactExportEventVisitorIdMember1(@jakarta.annotation.Nullable final ContactExportEventVisitorIdMember1 value) {
             this.backingStore.set("contactExportEventVisitorIdMember1", value);
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link ContactExportEventVisitorNamespaceMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ContactExportEventVisitorNamespace implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ContactExportEventVisitorNamespace} and sets the default values.
+         */
+        public ContactExportEventVisitorNamespace() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ContactExportEventVisitorNamespace}
+         */
+        @jakarta.annotation.Nonnull
+        public static ContactExportEventVisitorNamespace createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ContactExportEventVisitorNamespace result = new ContactExportEventVisitorNamespace();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setContactExportEventVisitorNamespaceMember1(new ContactExportEventVisitorNamespaceMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the ContactExportEvent_visitorNamespaceMember1 property value. Composed type representation for type {@link ContactExportEventVisitorNamespaceMember1}
+         * @return a {@link ContactExportEventVisitorNamespaceMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ContactExportEventVisitorNamespaceMember1 getContactExportEventVisitorNamespaceMember1() {
+            return this.backingStore.get("contactExportEventVisitorNamespaceMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getContactExportEventVisitorNamespaceMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getContactExportEventVisitorNamespaceMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getContactExportEventVisitorNamespaceMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the ContactExportEvent_visitorNamespaceMember1 property value. Composed type representation for type {@link ContactExportEventVisitorNamespaceMember1}
+         * @param value Value to set for the ContactExportEvent_visitorNamespaceMember1 property.
+         */
+        public void setContactExportEventVisitorNamespaceMember1(@jakarta.annotation.Nullable final ContactExportEventVisitorNamespaceMember1 value) {
+            this.backingStore.set("contactExportEventVisitorNamespaceMember1", value);
         }
         /**
          * Sets the string property value. Composed type representation for type {@link String}

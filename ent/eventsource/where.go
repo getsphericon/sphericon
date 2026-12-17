@@ -70,6 +70,11 @@ func WorkspaceID(v int64) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
+// Platform applies equality check predicate on the "platform" field. It's identical to PlatformEQ.
+func Platform(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldPlatform, v))
+}
+
 // KeyPrefix applies equality check predicate on the "key_prefix" field. It's identical to KeyPrefixEQ.
 func KeyPrefix(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldKeyPrefix, v))
@@ -196,23 +201,68 @@ func WorkspaceIDNotIn(vs ...int64) predicate.EventSource {
 }
 
 // PlatformEQ applies the EQ predicate on the "platform" field.
-func PlatformEQ(v Platform) predicate.EventSource {
+func PlatformEQ(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldPlatform, v))
 }
 
 // PlatformNEQ applies the NEQ predicate on the "platform" field.
-func PlatformNEQ(v Platform) predicate.EventSource {
+func PlatformNEQ(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldNEQ(FieldPlatform, v))
 }
 
 // PlatformIn applies the In predicate on the "platform" field.
-func PlatformIn(vs ...Platform) predicate.EventSource {
+func PlatformIn(vs ...string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldIn(FieldPlatform, vs...))
 }
 
 // PlatformNotIn applies the NotIn predicate on the "platform" field.
-func PlatformNotIn(vs ...Platform) predicate.EventSource {
+func PlatformNotIn(vs ...string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldNotIn(FieldPlatform, vs...))
+}
+
+// PlatformGT applies the GT predicate on the "platform" field.
+func PlatformGT(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGT(FieldPlatform, v))
+}
+
+// PlatformGTE applies the GTE predicate on the "platform" field.
+func PlatformGTE(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGTE(FieldPlatform, v))
+}
+
+// PlatformLT applies the LT predicate on the "platform" field.
+func PlatformLT(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLT(FieldPlatform, v))
+}
+
+// PlatformLTE applies the LTE predicate on the "platform" field.
+func PlatformLTE(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLTE(FieldPlatform, v))
+}
+
+// PlatformContains applies the Contains predicate on the "platform" field.
+func PlatformContains(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldContains(FieldPlatform, v))
+}
+
+// PlatformHasPrefix applies the HasPrefix predicate on the "platform" field.
+func PlatformHasPrefix(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldHasPrefix(FieldPlatform, v))
+}
+
+// PlatformHasSuffix applies the HasSuffix predicate on the "platform" field.
+func PlatformHasSuffix(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldHasSuffix(FieldPlatform, v))
+}
+
+// PlatformEqualFold applies the EqualFold predicate on the "platform" field.
+func PlatformEqualFold(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEqualFold(FieldPlatform, v))
+}
+
+// PlatformContainsFold applies the ContainsFold predicate on the "platform" field.
+func PlatformContainsFold(v string) predicate.EventSource {
+	return predicate.EventSource(sql.FieldContainsFold(FieldPlatform, v))
 }
 
 // KeyPrefixEQ applies the EQ predicate on the "key_prefix" field.

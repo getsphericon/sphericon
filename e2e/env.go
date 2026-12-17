@@ -38,6 +38,7 @@ type Env struct {
 	// BaseURL is the application's public URL (the base of every link in an email).
 	BaseURL     string
 	clockOffset atomic.Int64
+	cdp         *eventSourceExecutor
 	mailpit     *Mailpit
 	hooks       *Hooks
 	// dns is the suite's DNS server, where a scenario publishes the records of its domains.
@@ -86,6 +87,12 @@ func Boot() (_ *Env, _ func(), err error) {
 	}
 	stops = append(stops, stopHooks)
 
+	cdp, providerExecution, providerCache, stopCDP, err := startEventSourceExecutor()
+	if err != nil {
+		return nil, nil, err
+	}
+	stops = append(stops, stopCDP)
+
 	// The DNS is up before the application is built: every lookup of the process goes to it.
 	dnsServer, stopDNS, err := StartDNS()
 	if err != nil {
@@ -110,14 +117,16 @@ func Boot() (_ *Env, _ func(), err error) {
 		return nil, nil, err
 	}
 	for k, v := range map[string]string{
-		"SPHERICON_SMTP_HOST":             mp.SMTPHost,
-		"SPHERICON_SMTP_PORT":             strconv.Itoa(mp.SMTPPort),
-		"SPHERICON_SYSTEM_EMAIL_FROM":     SystemSenderFrom,
-		"SPHERICON_MODE":                  "saas",
-		"SPHERICON_LICENSE_KEY":           licenseKey,
-		"SPHERICON_STAFF_JWT_SECRET":      "e2e-staff-secret-distinct-from-the-site-one",
-		"SPHERICON_INTERNAL_ADDR":         fmt.Sprintf("127.0.0.1:%d", internalPort),
-		"SPHERICON_TRACKING_CNAME_TARGET": "edge.sphericon.e2e.test",
+		"SPHERICON_PROVIDER_EXECUTION":     providerExecution,
+		"SPHERICON_PROVIDER_CATALOG_CACHE": providerCache,
+		"SPHERICON_SMTP_HOST":              mp.SMTPHost,
+		"SPHERICON_SMTP_PORT":              strconv.Itoa(mp.SMTPPort),
+		"SPHERICON_SYSTEM_EMAIL_FROM":      SystemSenderFrom,
+		"SPHERICON_MODE":                   "saas",
+		"SPHERICON_LICENSE_KEY":            licenseKey,
+		"SPHERICON_STAFF_JWT_SECRET":       "e2e-staff-secret-distinct-from-the-site-one",
+		"SPHERICON_INTERNAL_ADDR":          fmt.Sprintf("127.0.0.1:%d", internalPort),
+		"SPHERICON_TRACKING_CNAME_TARGET":  "edge.sphericon.e2e.test",
 		// The suite polls freely: every per-policy rate limit is off (0), so a test client never
 		// trips a budget (ADR 0025).
 		"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE":                     "0",
@@ -190,6 +199,7 @@ func Boot() (_ *Env, _ func(), err error) {
 	testEnv.mailpit = mp
 	testEnv.hooks = hooks
 	testEnv.dns = dnsServer
+	testEnv.cdp = cdp
 	testEnv.users = acc
 	testEnv.creation = creation
 	testEnv.memberships = ms

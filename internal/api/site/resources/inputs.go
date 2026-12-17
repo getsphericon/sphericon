@@ -1583,7 +1583,7 @@ func auditActorKindIn(o siteapi.OptAuditActorKind) string { return string(o.Or("
 
 func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
 
-func trackingSourceIn(o siteapi.OptSiteTrackingSource) string { return string(o.Or("")) }
+func trackingSourceIn(o siteapi.OptString) string { return o.Or("") }
 
 func trackingCallIn(o siteapi.OptSiteTrackingCall) string { return string(o.Or("")) }
 

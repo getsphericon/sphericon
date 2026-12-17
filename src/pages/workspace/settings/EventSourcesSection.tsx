@@ -8,56 +8,68 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteConnectionsCatalogOptions,
   siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
   siteEventSourcesRevokeKeyMutation,
   siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { EventSourcePlatform } from '../../../generated/site/types.gen.ts'
-import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteProviderCatalogEntry,
+  SiteEventSourceResource,
+} from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { docsLink } from '../../../utils/docs.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
-
-// The platforms an Event source receives from (ADR 0236) are the contract's; each is served at
-// /sources/<platform>.
-const PLATFORMS = Object.values(EventSourcePlatform)
-
-// Each platform's page on our site, which leads to the platform's guide to its generic webhook
-// destination, where the URL and the Key are pasted: a vendor's page is reached through a Docs link
-// (ADR 0259).
-const SETUP_GUIDES: Record<EventSourcePlatform, string> = {
-  segment: docsLink('integration-segment'),
-  rudderstack: docsLink('integration-rudderstack'),
-}
+import { ProviderLogo } from './ProviderLogo.tsx'
 
 // A Key just issued, shown once: the section keeps it only while it stays mounted, so a reload
 // does not bring it back.
 interface IssuedKey {
-  platform: EventSourcePlatform
+  platform: string
   key: string
+}
+
+function EventSourceStatus({ connected, available }: { connected: boolean; available: boolean }) {
+  const { t } = useTranslation()
+  if (!connected) {
+    return (
+      <Badge variant="light" color="gray">
+        {t(($) => $.settings.eventSources.notConnected)}
+      </Badge>
+    )
+  }
+  return (
+    <Badge variant="light" color={available ? 'teal' : 'yellow'}>
+      {available
+        ? t(($) => $.settings.eventSources.connected)
+        : t(($) => $.settings.eventSources.unavailable)}
+    </Badge>
+  )
 }
 
 function EventSourceRow({
   workspaceId,
   platform,
+  entry,
   source,
   issued,
   onIssued,
 }: {
   workspaceId: string
-  platform: EventSourcePlatform
+  platform: string
+  entry: SiteProviderCatalogEntry | undefined
   source: SiteEventSourceResource | undefined
   issued: IssuedKey | null
   onIssued: (issued: IssuedKey) => void
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const name = t(($) => $.settings.eventSources.platforms[platform])
+  const name = entry?.displayName ?? platform
   // An Event source without a Key is disconnected: it stays for its Visitors and its declaration.
   const keyPrefix = source?.keyPrefix ?? null
   const connected = keyPrefix !== null
+  const available = entry?.eventSourceAvailable === true
   // The URL is the instance's own address: the console is served from it.
   const url = `${window.location.origin}/sources/${platform}`
 
@@ -99,20 +111,19 @@ function EventSourceRow({
         <Group justify="space-between">
           <Stack gap={2}>
             <Group gap="xs">
+              <ProviderLogo entry={entry} workspaceId={workspaceId} />
               <Text fw={600}>{name}</Text>
-              {connected ? (
-                <Badge variant="light" color="teal">
-                  {t(($) => $.settings.eventSources.connected)}
-                </Badge>
-              ) : (
-                <Badge variant="light" color="gray">
-                  {t(($) => $.settings.eventSources.notConnected)}
-                </Badge>
-              )}
+              <EventSourceStatus connected={connected} available={available} />
             </Group>
-            <Anchor href={SETUP_GUIDES[platform]} target="_blank" rel="noreferrer" size="xs">
-              {t(($) => $.settings.eventSources.setupGuide, { platform: name })}
-            </Anchor>
+            {!available && (
+              <Text size="sm">{t(($) => $.settings.eventSources.executorUnavailable)}</Text>
+            )}
+            {entry?.setupInstructions && <Text size="sm">{entry.setupInstructions}</Text>}
+            {entry?.documentationUrl && (
+              <Anchor href={entry.documentationUrl} target="_blank" rel="noreferrer" size="xs">
+                {t(($) => $.settings.eventSources.setupGuide, { platform: name })}
+              </Anchor>
+            )}
           </Stack>
           {connected ? (
             <Group gap="xs">
@@ -133,6 +144,7 @@ function EventSourceRow({
               variant="default"
               size="compact-sm"
               loading={issue.isPending}
+              disabled={!available}
               aria-label={t(($) => $.settings.eventSources.connectPlatform, { platform: name })}
               onClick={() => issue.mutate({ path: { workspaceId, platform } })}
             >
@@ -184,15 +196,23 @@ function EventSourceRow({
 
 function EventSourceRows({ workspaceId }: { workspaceId: string }) {
   const sources = useSuspenseQuery(siteEventSourcesListOptions({ path: { workspaceId } })).data
+  const catalog = useSuspenseQuery(siteConnectionsCatalogOptions({ path: { workspaceId } })).data
+  const entries = new Map(
+    catalog
+      .filter((entry) => entry.capabilities.includes('eventSource'))
+      .map((entry) => [entry.providerId, entry]),
+  )
+  const platforms = [...new Set([...entries.keys(), ...sources.map((source) => source.platform)])]
   const [issued, setIssued] = useState<IssuedKey | null>(null)
 
   return (
     <Stack>
-      {PLATFORMS.map((platform) => (
+      {platforms.map((platform) => (
         <EventSourceRow
           key={platform}
           workspaceId={workspaceId}
           platform={platform}
+          entry={entries.get(platform)}
           source={sources.find((source) => source.platform === platform)}
           issued={issued}
           onIssued={setIssued}
@@ -203,7 +223,7 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
 }
 
 // EventSourcesSection is where an Owner or Admin connects a customer data platform (ADR 0236): it
-// lists the two platforms, issues the Key that connects one (or revokes it), and shows the URL to paste and the Key once.
+// lists discovered platforms, issues the Key that connects one (or revokes it), and shows the URL to paste and the Key once.
 // The page offers it only with event_sources:manage, as the API refuses everyone else.
 export function EventSourcesSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()

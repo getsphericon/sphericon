@@ -132,6 +132,9 @@ type EventReceipt func(*sql.Selector)
 // EventSource is the predicate function for eventsource builders.
 type EventSource func(*sql.Selector)
 
+// EventSourceIdentify is the predicate function for eventsourceidentify builders.
+type EventSourceIdentify func(*sql.Selector)
+
 // FrequencyCap is the predicate function for frequencycap builders.
 type FrequencyCap func(*sql.Selector)
 

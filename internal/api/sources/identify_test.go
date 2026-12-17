@@ -87,7 +87,7 @@ func TestAnIdentifyWithAnAddressWithoutMailCreatesTheContactWithoutIt(t *testing
 func TestAnIdentifyWithAnAddressAlreadyHeldPassesTheMailCheck(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"identify","userId":"user-held","traits":{"email":"` + fixtures.ContactStarkFullEmail + `"}}`})
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"identify","userId":"user-held","messageId":"identify-held-address","traits":{"email":"` + fixtures.ContactStarkFullEmail + `"}}`})
 	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkFullID)
 	require.NoError(t, err)
 	assert.Equal(t, "user-1", *c.SubjectID, "the Contact that holds the address is the one named, and it keeps its Subject ID")

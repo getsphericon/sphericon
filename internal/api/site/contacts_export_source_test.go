@@ -38,13 +38,13 @@ func TestSiteContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testi
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })
-	namespaces := lo.Map(ofSameID, func(v siteapi.ContactExportVisitor, _ int) string { return string(v.Namespace) })
+	namespaces := lo.Map(ofSameID, func(v siteapi.ContactExportVisitor, _ int) string { return v.Namespace })
 	assert.ElementsMatch(t, []string{"tracker", "rudderstack"}, namespaces)
 	ofTheTest := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool {
 		return e.Action == "Tracker Viewed" || e.Action == "Platform Viewed"
 	})
 	byAction := lo.SliceToMap(ofTheTest, func(e siteapi.ContactExportEvent) (string, string) {
-		return e.Action, string(e.VisitorNamespace.Value)
+		return e.Action, e.VisitorNamespace.Value
 	})
 	assert.Equal(t, map[string]string{"Tracker Viewed": "tracker", "Platform Viewed": "rudderstack"}, byAction)
 }

@@ -767,3 +767,9 @@ var APIVersions = Table{
 		return b.String(), nil
 	},
 }
+
+// TrackingOutcomes is the Live Events vocabulary used when settling a tracking attempt.
+var TrackingOutcomes = Table{
+	Spec: siteSpec, Out: "internal/infra/events/tracking_outcomes_gen.go", Package: "events",
+	Decls: Enum{Schema: "SiteTrackingOutcome", Prefix: "Tracking"}.Decls,
+}

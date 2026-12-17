@@ -13,6 +13,8 @@ import (
 	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/rudderstack"
+	"github.com/getsphericon/integrations/segment"
 	"github.com/getsphericon/integrations/ses"
 	"github.com/getsphericon/integrations/shopify"
 	"github.com/getsphericon/integrations/smtp"
@@ -34,6 +36,7 @@ type remoteOperations interface {
 	providerexec.CallbackExecutor
 	providerexec.TelegramExecutor
 	providerexec.EmailExecutor
+	providerexec.EventSourceNormalizer
 	providerexec.OptionLister
 	providerexec.ConnectionChecker
 	providerexec.OAuthExecutor
@@ -87,6 +90,12 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		if err := embedded.Register(provider); err != nil {
 			return nil, err
 		}
+	}
+	if err := embedded.Register(segment.New()); err != nil {
+		return nil, err
+	}
+	if err := embedded.Register(rudderstack.New()); err != nil {
+		return nil, err
 	}
 	var policy providerExecutionConfig
 	if cfg.ProviderExecution != "" {

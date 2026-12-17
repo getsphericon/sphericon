@@ -71,7 +71,7 @@ module Sphericon
             "email" => ->(n) { @backing_store.set("email", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) },
-            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_enum_value(Sphericon::Generated::Models::VisitorNamespace)) }
+            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_string_value) }
           }
         end
 
@@ -84,7 +84,7 @@ module Sphericon
           writer.write_string_value("email", @backing_store.get("email"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("visitorId", @backing_store.get("visitorId"))
-          writer.write_enum_value("visitorNamespace", @backing_store.get("visitorNamespace"))
+          writer.write_string_value("visitorNamespace", @backing_store.get("visitorNamespace"))
         end
       end
     end

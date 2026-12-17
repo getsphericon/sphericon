@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // A request an intake path refuses before a module reads it (a body over its cap or with a NUL, a
@@ -30,7 +30,7 @@ func entryOfRequest(r *http.Request) (_ intakemetrics.Entry, ok bool) {
 	case paths.API + "/events":
 		return intakemetrics.APIEntry, true
 	}
-	if name, found := strings.CutPrefix(r.URL.Path, paths.Sources); found && eventsource.PlatformValidator(eventsource.Platform(name)) == nil {
+	if name, found := strings.CutPrefix(r.URL.Path, paths.Sources); found && visitornamespace.ValidPlatformID(name) {
 		return intakemetrics.SourceEntry(intakemetrics.Platform(name)), true
 	}
 	return intakemetrics.Entry{}, false

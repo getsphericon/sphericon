@@ -18,7 +18,7 @@ type Mutation struct {
 	typ               string
 	created_at        *time.Time
 	updated_at        *time.Time
-	platform          *Platform
+	platform          *string
 	key_prefix        *string
 	key_hash          *string
 	server_only       *bool
@@ -105,12 +105,12 @@ func (m *Mutation) ResetWorkspaceID() {
 }
 
 // SetPlatform sets the "platform" field.
-func (m *Mutation) SetPlatform(e Platform) {
-	m.platform = &e
+func (m *Mutation) SetPlatform(s string) {
+	m.platform = &s
 }
 
 // Platform returns the value of the "platform" field in the mutation.
-func (m *Mutation) Platform() (r Platform, exists bool) {
+func (m *Mutation) Platform() (r string, exists bool) {
 	v := m.platform
 	if v == nil {
 		return
@@ -477,7 +477,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetWorkspaceID(v)
 		return nil
 	case FieldPlatform:
-		v, ok := value.(Platform)
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

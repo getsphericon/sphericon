@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAttentionGet } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteAttentionGet,
+  handleSiteConnectionsCatalog,
+} from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
@@ -651,6 +654,23 @@ test('a provider rejecting a Sending domain says the provider, the domain, the c
 test('each Quiet Event source is a row of its own that opens the Event sources', async () => {
   const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1))
   worker.use(
+    handleSiteConnectionsCatalog({
+      body: [
+        { providerId: 'segment', displayName: 'Renamed Segment' },
+        { providerId: 'rudderstack', displayName: 'RudderStack' },
+      ].map((entry) => ({
+        ...entry,
+        logoHash: '',
+        description: '',
+        documentationUrl: '',
+        categories: ['eventSources'],
+        capabilities: ['eventSource'],
+        accountSchema: '',
+        smsSendSchema: '',
+        maturity: 'stable',
+        setup: 'eventSource',
+      })),
+    }),
     handleSiteAttentionGet({
       body: {
         items: [
@@ -670,7 +690,9 @@ test('each Quiet Event source is a row of its own that opens the Event sources',
   await expect
     .element(screen.getByText('No events recorded from RudderStack for a day'))
     .toBeVisible()
-  await expect.element(screen.getByText('No events recorded from Segment for a day')).toBeVisible()
+  await expect
+    .element(screen.getByText('No events recorded from Renamed Segment for a day'))
+    .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open event sources' }))
     .toHaveAttribute('href', routeMount(sourcesRoute, { workspaceId: '101' }).initialPath)

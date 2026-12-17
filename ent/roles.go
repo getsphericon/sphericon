@@ -2703,6 +2703,71 @@ const (
 	RoleOf_EventSourceCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for EventSourceIdentify.
+const (
+	TypeOf_EventSourceIdentify             = TypeEntity
+	TypeOf_EventSourceIdentifies           = TypeOther
+	TypeOf_EventSourceIdentifyEdges        = TypeOther
+	EntityOf_EventSourceIdentifyEdges      = "EventSourceIdentify"
+	TypeOf_EventSourceIdentifyMutation     = TypeOther
+	TypeOf_EventSourceIdentifyClient       = TypeClient
+	TypeOf_EventSourceIdentifyQuery        = TypeQuery
+	TypeOf_EventSourceIdentifySelect       = TypeQuery
+	TypeOf_EventSourceIdentifyGroupBy      = TypeQuery
+	TypeOf_EventSourceIdentifyCreate       = TypeCreate
+	TypeOf_EventSourceIdentifyCreateBulk   = TypeCreate
+	TypeOf_EventSourceIdentifyUpdate       = TypeUpdate
+	TypeOf_EventSourceIdentifyUpdateOne    = TypeUpdate
+	TypeOf_EventSourceIdentifyDelete       = TypeDelete
+	TypeOf_EventSourceIdentifyDeleteOne    = TypeDelete
+	TypeOf_EventSourceIdentifyUpsert       = TypeUpsert
+	TypeOf_EventSourceIdentifyUpsertOne    = TypeUpsert
+	TypeOf_EventSourceIdentifyUpsertBulk   = TypeUpsert
+	EntityOf_EventSourceIdentifies         = "EventSourceIdentify"
+	EntityOf_EventSourceIdentify           = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyMutation   = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyClient     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyQuery      = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifySelect     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyGroupBy    = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyCreate     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyCreateBulk = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyUpdate     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyUpdateOne  = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyDelete     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyDeleteOne  = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyUpsert     = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyUpsertOne  = "EventSourceIdentify"
+	EntityOf_EventSourceIdentifyUpsertBulk = "EventSourceIdentify"
+)
+
+// The reads and the writes ent's methods for EventSourceIdentify start.
+const (
+	RoleOf_EventSourceIdentifyClient_Create                = RoleStart
+	RoleOf_EventSourceIdentifyClient_CreateBulk            = RoleStart
+	RoleOf_EventSourceIdentifyClient_MapCreateBulk         = RoleStart
+	RoleOf_EventSourceIdentifyClient_Update                = RoleStart
+	RoleOf_EventSourceIdentifyClient_UpdateOne             = RoleStart
+	RoleOf_EventSourceIdentifyClient_Delete                = RoleStart
+	RoleOf_EventSourceIdentifyClient_Query                 = RoleRead
+	RoleOf_EventSourceIdentifyClient_UpdateOneID           = RoleStart
+	RoleOf_EventSourceIdentifyClient_DeleteOne             = RoleStart
+	RoleOf_EventSourceIdentifyClient_DeleteOneID           = RoleStart
+	RoleOf_EventSourceIdentifyClient_Get                   = RoleRead
+	RoleOf_EventSourceIdentifyClient_GetX                  = RoleRead
+	RoleOf_EventSourceIdentifyClient_QueryWorkspace        = RoleRead
+	RoleOf_EventSourceIdentify_QueryWorkspace              = RoleRead
+	RoleOf_EventSourceIdentifyQuery_QueryWorkspace         = RoleRead
+	RoleOf_EventSourceIdentifyClient_QueryEventSource      = RoleRead
+	RoleOf_EventSourceIdentify_QueryEventSource            = RoleRead
+	RoleOf_EventSourceIdentifyQuery_QueryEventSource       = RoleRead
+	RoleOf_EventSourceIdentify_Update                      = RoleStart
+	RoleOf_EventSourceIdentifyCreate_OnConflict            = RoleStart
+	RoleOf_EventSourceIdentifyCreate_OnConflictColumns     = RoleStart
+	RoleOf_EventSourceIdentifyCreateBulk_OnConflict        = RoleStart
+	RoleOf_EventSourceIdentifyCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for FrequencyCap.
 const (
 	TypeOf_FrequencyCap             = TypeEntity
@@ -7444,6 +7509,9 @@ const (
 	RoleOf_WorkspaceClient_QueryEventSources                   = RoleRead
 	RoleOf_Workspace_QueryEventSources                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventSources                    = RoleRead
+	RoleOf_WorkspaceClient_QueryEventSourceIdentifies          = RoleRead
+	RoleOf_Workspace_QueryEventSourceIdentifies                = RoleRead
+	RoleOf_WorkspaceQuery_QueryEventSourceIdentifies           = RoleRead
 	RoleOf_WorkspaceClient_QueryKnownHosts                     = RoleRead
 	RoleOf_Workspace_QueryKnownHosts                           = RoleRead
 	RoleOf_WorkspaceQuery_QueryKnownHosts                      = RoleRead

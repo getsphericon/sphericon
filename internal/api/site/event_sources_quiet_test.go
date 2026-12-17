@@ -67,7 +67,7 @@ func quietSources(t *testing.T, env *testhelper.TestEnv) []quietItem {
 func quietSegment(since time.Time) quietItem {
 	return quietItem{
 		Source: siteapi.SiteAttentionEventSourceSubject{
-			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentID), Platform: siteapi.EventSourcePlatformSegment,
+			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentID), Platform: "segment",
 		},
 		Severity: siteapi.AttentionSeverityDegraded, Since: since,
 	}
@@ -127,11 +127,11 @@ func TestTheEventSourcesListSaysWhenEachLastDelivered(t *testing.T) {
 	list, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: hushed()})
 
 	require.NoError(t, err)
-	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (siteapi.EventSourcePlatform, time.Time) {
+	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (string, time.Time) {
 		return it.Platform, time.Time(it.LastDeliveredAt.Value).UTC()
 	})
-	assert.Equal(t, map[siteapi.EventSourcePlatform]time.Time{
-		siteapi.EventSourcePlatformSegment:     clock.Now(),
-		siteapi.EventSourcePlatformRudderstack: last,
+	assert.Equal(t, map[string]time.Time{
+		"segment":     clock.Now(),
+		"rudderstack": last,
 	}, delivered)
 }

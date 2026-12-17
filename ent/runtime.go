@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1082,6 +1083,10 @@ func init() {
 	eventsource.DefaultUpdatedAt = eventsourceDescUpdatedAt.Default.(func() time.Time)
 	// eventsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventsource.UpdateDefaultUpdatedAt = eventsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventsourceDescPlatform is the schema descriptor for platform field.
+	eventsourceDescPlatform := eventsourceFields[1].Descriptor()
+	// eventsource.PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
+	eventsource.PlatformValidator = eventsourceDescPlatform.Validators[0].(func(string) error)
 	// eventsourceDescKeyPrefix is the schema descriptor for key_prefix field.
 	eventsourceDescKeyPrefix := eventsourceFields[2].Descriptor()
 	// eventsource.KeyPrefixValidator is a validator for the "key_prefix" field. It is called by the builders before save.
@@ -1094,6 +1099,21 @@ func init() {
 	eventsourceDescServerOnly := eventsourceFields[4].Descriptor()
 	// eventsource.DefaultServerOnly holds the default value on creation for the server_only field.
 	eventsource.DefaultServerOnly = eventsourceDescServerOnly.Default.(bool)
+	eventsourceidentifyMixin := schema.EventSourceIdentify{}.Mixin()
+	eventsourceidentifyMixinFields0 := eventsourceidentifyMixin[0].Fields()
+	_ = eventsourceidentifyMixinFields0
+	eventsourceidentifyFields := schema.EventSourceIdentify{}.Fields()
+	_ = eventsourceidentifyFields
+	// eventsourceidentifyDescCreatedAt is the schema descriptor for created_at field.
+	eventsourceidentifyDescCreatedAt := eventsourceidentifyMixinFields0[0].Descriptor()
+	// eventsourceidentify.DefaultCreatedAt holds the default value on creation for the created_at field.
+	eventsourceidentify.DefaultCreatedAt = eventsourceidentifyDescCreatedAt.Default.(func() time.Time)
+	// eventsourceidentifyDescUpdatedAt is the schema descriptor for updated_at field.
+	eventsourceidentifyDescUpdatedAt := eventsourceidentifyMixinFields0[1].Descriptor()
+	// eventsourceidentify.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	eventsourceidentify.DefaultUpdatedAt = eventsourceidentifyDescUpdatedAt.Default.(func() time.Time)
+	// eventsourceidentify.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	eventsourceidentify.UpdateDefaultUpdatedAt = eventsourceidentifyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	frequencycapMixin := schema.FrequencyCap{}.Mixin()
 	frequencycapMixinFields0 := frequencycapMixin[0].Fields()
 	_ = frequencycapMixinFields0

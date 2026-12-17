@@ -14437,7 +14437,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EventSourcePlatform"
+              "type": "string"
             }
           }
         ],
@@ -14519,7 +14519,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EventSourcePlatform"
+              "type": "string"
             }
           }
         ],
@@ -14589,7 +14589,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/EventSourcePlatform"
+              "type": "string"
             }
           }
         ],
@@ -16361,7 +16361,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/SiteTrackingSource"
+              "type": "string"
             },
             "explode": false
           },
@@ -28519,7 +28519,7 @@
           "visitorNamespace": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VisitorNamespace"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -29020,7 +29020,7 @@
             "description": "The visitor id the tracker or the platform assigned"
           },
           "namespace": {
-            "$ref": "#/components/schemas/VisitorNamespace",
+            "type": "string",
             "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
@@ -32949,11 +32949,6 @@
         },
         "description": "What a test asks of an Event property, including a filter of one list element."
       },
-      "EventSourcePlatform": {
-        "type": "string",
-        "enum": ["segment", "rudderstack"],
-        "description": "A customer data platform an Event source receives from (ADR 0236)"
-      },
       "EventTrigger": {
         "type": "object",
         "required": ["kind", "action", "entryPolicy", "cooldownHours", "enrollmentKey"],
@@ -36254,6 +36249,18 @@
           "smsSendSchema"
         ],
         "properties": {
+          "iconUrl": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "setupInstructions": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "eventSourceAvailable": {
+            "type": "boolean",
+            "description": "The selected adapter is available and supports Event source intake."
+          },
           "providerId": {
             "type": "string"
           },
@@ -40103,7 +40110,7 @@
             "description": "The Event source's id"
           },
           "platform": {
-            "$ref": "#/components/schemas/EventSourcePlatform",
+            "type": "string",
             "description": "The platform it receives from"
           }
         },
@@ -44307,7 +44314,7 @@
             "description": "Unique identifier"
           },
           "platform": {
-            "$ref": "#/components/schemas/EventSourcePlatform",
+            "type": "string",
             "description": "The platform it receives from"
           },
           "keyPrefix": {
@@ -46525,6 +46532,18 @@
           "logoHash"
         ],
         "properties": {
+          "iconUrl": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "setupInstructions": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "eventSourceAvailable": {
+            "type": "boolean",
+            "description": "The selected adapter is available and supports Event source intake."
+          },
           "providerId": {
             "type": "string"
           },
@@ -50441,7 +50460,8 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "source": {
-            "$ref": "#/components/schemas/SiteTrackingSource"
+            "type": "string",
+            "description": "Browser, server, backfill or the permanent platform ID of an Event source."
           },
           "call": {
             "$ref": "#/components/schemas/SiteTrackingCall",
@@ -50483,10 +50503,6 @@
       "SiteTrackingOutcome": {
         "type": "string",
         "enum": ["pending", "accepted", "duplicate", "rejected", "ignored"]
-      },
-      "SiteTrackingSource": {
-        "type": "string",
-        "enum": ["browser", "server", "backfill", "segment", "rudderstack"]
       },
       "SiteTransactionalEmailChannel": {
         "type": "string",
@@ -54567,11 +54583,6 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are\ntrimmed; an empty name, or one with a control, line-breaking or invisible character, is refused\nby the handler (400), which applies the same limit to a Sign-in provider's name."
-      },
-      "VisitorNamespace": {
-        "type": "string",
-        "enum": ["tracker", "segment", "rudderstack"],
-        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "WaitForEventAwaits": {
         "type": "object",

@@ -53,3 +53,11 @@ func Refusal(err error) error {
 	}
 	return err
 }
+
+// CheckSourceMessageID requires a stable ID for replay protection without changing its value.
+func CheckSourceMessageID(id string) error {
+	if strings.TrimSpace(id) == "" {
+		return Reject("messageId is required: supply a stable ID and reuse it on retries")
+	}
+	return nil
+}

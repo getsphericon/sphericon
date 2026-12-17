@@ -1330,7 +1330,7 @@ type AttentionEventSourceObject struct {
 	Type AttentionEventSourceObjectType `json:"type"`
 	ID   EntityId                       `json:"id"`
 	// The platform it receives from.
-	Platform EventSourcePlatform `json:"platform"`
+	Platform string `json:"platform"`
 }
 
 // GetType returns the value of Type.
@@ -1344,7 +1344,7 @@ func (s *AttentionEventSourceObject) GetID() EntityId {
 }
 
 // GetPlatform returns the value of Platform.
-func (s *AttentionEventSourceObject) GetPlatform() EventSourcePlatform {
+func (s *AttentionEventSourceObject) GetPlatform() string {
 	return s.Platform
 }
 
@@ -1359,7 +1359,7 @@ func (s *AttentionEventSourceObject) SetID(val EntityId) {
 }
 
 // SetPlatform sets the value of Platform.
-func (s *AttentionEventSourceObject) SetPlatform(val EventSourcePlatform) {
+func (s *AttentionEventSourceObject) SetPlatform(val string) {
 	s.Platform = val
 }
 
@@ -17379,7 +17379,7 @@ type ContactErasureInput struct {
 	VisitorId OptString `json:"visitorId"`
 	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
 	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
-	VisitorNamespace OptVisitorNamespace `json:"visitorNamespace"`
+	VisitorNamespace OptString `json:"visitorNamespace"`
 }
 
 // GetID returns the value of ID.
@@ -17398,7 +17398,7 @@ func (s *ContactErasureInput) GetVisitorId() OptString {
 }
 
 // GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactErasureInput) GetVisitorNamespace() OptVisitorNamespace {
+func (s *ContactErasureInput) GetVisitorNamespace() OptString {
 	return s.VisitorNamespace
 }
 
@@ -17418,7 +17418,7 @@ func (s *ContactErasureInput) SetVisitorId(val OptString) {
 }
 
 // SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactErasureInput) SetVisitorNamespace(val OptVisitorNamespace) {
+func (s *ContactErasureInput) SetVisitorNamespace(val OptString) {
 	s.VisitorNamespace = val
 }
 
@@ -18007,7 +18007,7 @@ type ContactExportEvent struct {
 	// Visitor id the event was tracked under.
 	VisitorId NilString `json:"visitorId"`
 	// The namespace of that visitor id; null when the event has no visitor.
-	VisitorNamespace NilVisitorNamespace `json:"visitorNamespace"`
+	VisitorNamespace NilString `json:"visitorNamespace"`
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
 	// Email address associated with the event.
@@ -18042,7 +18042,7 @@ func (s *ContactExportEvent) GetVisitorId() NilString {
 }
 
 // GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactExportEvent) GetVisitorNamespace() NilVisitorNamespace {
+func (s *ContactExportEvent) GetVisitorNamespace() NilString {
 	return s.VisitorNamespace
 }
 
@@ -18102,7 +18102,7 @@ func (s *ContactExportEvent) SetVisitorId(val NilString) {
 }
 
 // SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactExportEvent) SetVisitorNamespace(val NilVisitorNamespace) {
+func (s *ContactExportEvent) SetVisitorNamespace(val NilString) {
 	s.VisitorNamespace = val
 }
 
@@ -18840,7 +18840,7 @@ type ContactExportVisitor struct {
 	// The visitor id the tracker or the platform assigned.
 	VisitorId string `json:"visitorId"`
 	// Whose id it is: the tracker's or a customer data platform's.
-	Namespace VisitorNamespace `json:"namespace"`
+	Namespace string `json:"namespace"`
 	// When the visitor was last seen.
 	LastSeenAt Timestamp `json:"lastSeenAt"`
 	// Creation timestamp.
@@ -18858,7 +18858,7 @@ func (s *ContactExportVisitor) GetVisitorId() string {
 }
 
 // GetNamespace returns the value of Namespace.
-func (s *ContactExportVisitor) GetNamespace() VisitorNamespace {
+func (s *ContactExportVisitor) GetNamespace() string {
 	return s.Namespace
 }
 
@@ -18883,7 +18883,7 @@ func (s *ContactExportVisitor) SetVisitorId(val string) {
 }
 
 // SetNamespace sets the value of Namespace.
-func (s *ContactExportVisitor) SetNamespace(val VisitorNamespace) {
+func (s *ContactExportVisitor) SetNamespace(val string) {
 	s.Namespace = val
 }
 
@@ -29555,49 +29555,6 @@ func (s *EventResultStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// A customer data platform an Event source receives from (ADR 0236).
-// Ref: #/components/schemas/EventSourcePlatform
-type EventSourcePlatform string
-
-const (
-	EventSourcePlatformSegment     EventSourcePlatform = "segment"
-	EventSourcePlatformRudderstack EventSourcePlatform = "rudderstack"
-)
-
-// AllValues returns all EventSourcePlatform values.
-func (EventSourcePlatform) AllValues() []EventSourcePlatform {
-	return []EventSourcePlatform{
-		EventSourcePlatformSegment,
-		EventSourcePlatformRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EventSourcePlatform) MarshalText() ([]byte, error) {
-	switch s {
-	case EventSourcePlatformSegment:
-		return []byte(s), nil
-	case EventSourcePlatformRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EventSourcePlatform) UnmarshalText(data []byte) error {
-	switch EventSourcePlatform(data) {
-	case EventSourcePlatformSegment:
-		*s = EventSourcePlatformSegment
-		return nil
-	case EventSourcePlatformRudderstack:
-		*s = EventSourcePlatformRudderstack
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on that
 // Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders only. An
 // Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -39121,72 +39078,6 @@ func (o NilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
-// NewNilVisitorNamespace returns new NilVisitorNamespace with value set to v.
-func NewNilVisitorNamespace(v VisitorNamespace) NilVisitorNamespace {
-	return NilVisitorNamespace{
-		Value: v,
-	}
-}
-
-// NilVisitorNamespace is nullable VisitorNamespace.
-type NilVisitorNamespace struct {
-	Value VisitorNamespace
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVisitorNamespace) SetTo(v VisitorNamespace) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVisitorNamespace) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVisitorNamespace) SetToNull() {
-	o.Null = true
-	var v VisitorNamespace
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVisitorNamespace) Get() (v VisitorNamespace, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVisitorNamespace) Or(d VisitorNamespace) VisitorNamespace {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVisitorNamespaceFromPtr returns new NilVisitorNamespace with value set to *v.
-//
-// A nil v is null.
-func NewNilVisitorNamespaceFromPtr(v *VisitorNamespace) NilVisitorNamespace {
-	if v == nil {
-		return NilVisitorNamespace{
-			Null: true,
-		}
-	}
-	return NewNilVisitorNamespace(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // An Action that mails chosen Members of the Workspace a Notice about the Contact, from the System
 // sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The recipients
 // are Memberships, never addresses: a Member who left the Workspace stops getting it. Over the
@@ -46027,71 +45918,6 @@ func (o OptTrackingReason) Ptr() *TrackingReason {
 	return &v
 }
 
-// NewOptVisitorNamespace returns new OptVisitorNamespace with value set to v.
-func NewOptVisitorNamespace(v VisitorNamespace) OptVisitorNamespace {
-	return OptVisitorNamespace{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptVisitorNamespace is optional VisitorNamespace.
-type OptVisitorNamespace struct {
-	Value VisitorNamespace
-	Set   bool
-}
-
-// IsSet returns true if OptVisitorNamespace was set.
-func (o OptVisitorNamespace) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptVisitorNamespace) Reset() {
-	var v VisitorNamespace
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptVisitorNamespace) SetTo(v VisitorNamespace) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptVisitorNamespace) Get() (v VisitorNamespace, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptVisitorNamespace) Or(d VisitorNamespace) VisitorNamespace {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptVisitorNamespaceFromPtr returns new OptVisitorNamespace with value set to *v.
-//
-// A nil v is not set.
-func NewOptVisitorNamespaceFromPtr(v *VisitorNamespace) OptVisitorNamespace {
-	if v == nil {
-		return OptVisitorNamespace{}
-	}
-	return NewOptVisitorNamespace(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptVisitorNamespace) Ptr() *VisitorNamespace {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptWaitForEventCondition returns new OptWaitForEventCondition with value set to v.
 func NewOptWaitForEventCondition(v WaitForEventCondition) OptWaitForEventCondition {
 	return OptWaitForEventCondition{
@@ -50879,16 +50705,35 @@ func NewPresenceTestPropertyTestSum(v PresenceTest) PropertyTestSum {
 // Installed Provider metadata independent of any connected account.
 // Ref: #/components/schemas/ProviderCatalogEntry
 type ProviderCatalogEntry struct {
-	ProviderId       string   `json:"providerId"`
-	DisplayName      string   `json:"displayName"`
-	Description      string   `json:"description"`
-	DocumentationUrl string   `json:"documentationUrl"`
-	Maturity         string   `json:"maturity"`
-	Categories       []string `json:"categories"`
-	Capabilities     []string `json:"capabilities"`
-	Setup            string   `json:"setup"`
-	AccountSchema    string   `json:"accountSchema"`
-	SmsSendSchema    string   `json:"smsSendSchema"`
+	IconUrl           OptString `json:"iconUrl"`
+	SetupInstructions OptString `json:"setupInstructions"`
+	// The selected adapter is available and supports Event source intake.
+	EventSourceAvailable OptBool  `json:"eventSourceAvailable"`
+	ProviderId           string   `json:"providerId"`
+	DisplayName          string   `json:"displayName"`
+	Description          string   `json:"description"`
+	DocumentationUrl     string   `json:"documentationUrl"`
+	Maturity             string   `json:"maturity"`
+	Categories           []string `json:"categories"`
+	Capabilities         []string `json:"capabilities"`
+	Setup                string   `json:"setup"`
+	AccountSchema        string   `json:"accountSchema"`
+	SmsSendSchema        string   `json:"smsSendSchema"`
+}
+
+// GetIconUrl returns the value of IconUrl.
+func (s *ProviderCatalogEntry) GetIconUrl() OptString {
+	return s.IconUrl
+}
+
+// GetSetupInstructions returns the value of SetupInstructions.
+func (s *ProviderCatalogEntry) GetSetupInstructions() OptString {
+	return s.SetupInstructions
+}
+
+// GetEventSourceAvailable returns the value of EventSourceAvailable.
+func (s *ProviderCatalogEntry) GetEventSourceAvailable() OptBool {
+	return s.EventSourceAvailable
 }
 
 // GetProviderId returns the value of ProviderId.
@@ -50939,6 +50784,21 @@ func (s *ProviderCatalogEntry) GetAccountSchema() string {
 // GetSmsSendSchema returns the value of SmsSendSchema.
 func (s *ProviderCatalogEntry) GetSmsSendSchema() string {
 	return s.SmsSendSchema
+}
+
+// SetIconUrl sets the value of IconUrl.
+func (s *ProviderCatalogEntry) SetIconUrl(val OptString) {
+	s.IconUrl = val
+}
+
+// SetSetupInstructions sets the value of SetupInstructions.
+func (s *ProviderCatalogEntry) SetSetupInstructions(val OptString) {
+	s.SetupInstructions = val
+}
+
+// SetEventSourceAvailable sets the value of EventSourceAvailable.
+func (s *ProviderCatalogEntry) SetEventSourceAvailable(val OptBool) {
+	s.EventSourceAvailable = val
 }
 
 // SetProviderId sets the value of ProviderId.
@@ -69180,57 +69040,6 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindEnrollment:
 		*s = UsedByKindEnrollment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The namespace of a visitor id: the tracker's, or that of the customer data platform whose
-// anonymousId it is (ADR 0236). The same text in two namespaces is two visitors.
-// Ref: #/components/schemas/VisitorNamespace
-type VisitorNamespace string
-
-const (
-	VisitorNamespaceTracker     VisitorNamespace = "tracker"
-	VisitorNamespaceSegment     VisitorNamespace = "segment"
-	VisitorNamespaceRudderstack VisitorNamespace = "rudderstack"
-)
-
-// AllValues returns all VisitorNamespace values.
-func (VisitorNamespace) AllValues() []VisitorNamespace {
-	return []VisitorNamespace{
-		VisitorNamespaceTracker,
-		VisitorNamespaceSegment,
-		VisitorNamespaceRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VisitorNamespace) MarshalText() ([]byte, error) {
-	switch s {
-	case VisitorNamespaceTracker:
-		return []byte(s), nil
-	case VisitorNamespaceSegment:
-		return []byte(s), nil
-	case VisitorNamespaceRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VisitorNamespace) UnmarshalText(data []byte) error {
-	switch VisitorNamespace(data) {
-	case VisitorNamespaceTracker:
-		*s = VisitorNamespaceTracker
-		return nil
-	case VisitorNamespaceSegment:
-		*s = VisitorNamespaceSegment
-		return nil
-	case VisitorNamespaceRudderstack:
-		*s = VisitorNamespaceRudderstack
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
@@ -32,7 +32,7 @@ func TestAnEventSourceMessageIsCountedReceivedAndWritten(t *testing.T) {
 			door := map[string]string{"channel": "source", "platform": tc.platform}
 			assert.InDelta(t, 1, value("ingest_events_received_total", door), 0)
 			assert.InDelta(t, 1, value("ingest_events_written_total", door), 0)
-			for _, name := range lo.Without(eventsource.Platform("").Values(), tc.platform) {
+			for _, name := range lo.Without(intakemetrics.Platforms.Values(), tc.platform, string(intakemetrics.PlatformNone)) {
 				other := map[string]string{"channel": "source", "platform": name}
 				assert.Zero(t, value("ingest_events_received_total", other), "no other platform counts it")
 			}

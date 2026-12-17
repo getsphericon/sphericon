@@ -513,6 +513,18 @@ func (f EventSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventSourceMutation", m)
 }
 
+// The EventSourceIdentifyFunc type is an adapter to allow the use of ordinary
+// function as EventSourceIdentify mutator.
+type EventSourceIdentifyFunc func(context.Context, *ent.EventSourceIdentifyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EventSourceIdentifyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.EventSourceIdentifyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EventSourceIdentifyMutation", m)
+}
+
 // The FrequencyCapFunc type is an adapter to allow the use of ordinary
 // function as FrequencyCap mutator.
 type FrequencyCapFunc func(context.Context, *ent.FrequencyCapMutation) (ent.Value, error)

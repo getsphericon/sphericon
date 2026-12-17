@@ -1627,11 +1627,6 @@ export const zEntryPolicy = z.enum(['once', 'again']);
 export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
 
 /**
- * A customer data platform an Event source receives from (ADR 0236)
- */
-export const zEventSourcePlatform = z.enum(['segment', 'rudderstack']);
-
-/**
  * How reliably a reported figure describes a recipient's engagement
  */
 export const zFigureConfidence = z.enum(['low']);
@@ -2901,6 +2896,9 @@ export const zProblemDebug = z.object({
  * Installed Provider metadata independent of any connected account.
  */
 export const zProviderCatalogEntry = z.object({
+  iconUrl: z.string().exactOptional(),
+  setupInstructions: z.string().exactOptional(),
+  eventSourceAvailable: z.boolean().exactOptional(),
   providerId: z.string(),
   displayName: z.string(),
   description: z.string(),
@@ -3925,7 +3923,7 @@ export const zSiteAttentionBroadcastSubject = z.object({
 export const zSiteAttentionEventSourceSubject = z.object({
   type: z.enum(['eventSource']),
   id: zEntityId,
-  platform: zEventSourcePlatform
+  platform: z.string()
 });
 
 /**
@@ -5102,6 +5100,9 @@ export const zSitePreviewTelegramResult = z.object({
 });
 
 export const zSiteProviderCatalogEntry = z.object({
+  iconUrl: z.string().exactOptional(),
+  setupInstructions: z.string().exactOptional(),
+  eventSourceAvailable: z.boolean().exactOptional(),
   providerId: z.string(),
   displayName: z.string(),
   description: z.string(),
@@ -6067,14 +6068,6 @@ export const zSiteTrackingOutcome = z.enum([
   'duplicate',
   'rejected',
   'ignored'
-]);
-
-export const zSiteTrackingSource = z.enum([
-  'browser',
-  'server',
-  'backfill',
-  'segment',
-  'rudderstack'
 ]);
 
 /**
@@ -8048,6 +8041,24 @@ export const zContactExportContact = z.object({
 });
 
 /**
+ * An event tracked for the contact or its visitors
+ */
+export const zContactExportEvent = z.object({
+  id: zEntityId,
+  sourceId: z.string().nullable(),
+  visitorId: z.string().nullable(),
+  visitorNamespace: z.string().nullable(),
+  subjectId: z.string(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  action: z.string(),
+  properties: zJsonObject.nullable(),
+  occurredAt: zTimestamp,
+  backfill: z.boolean(),
+  createdAt: zTimestamp
+});
+
+/**
  * Delivery metadata of one outbound message; the rendered message is not included
  */
 export const zContactExportOutboundMessage = z.object({
@@ -8115,6 +8126,34 @@ export const zContactExportUnsubscribe = z.object({
   sendingSource: zSendingSource,
   via: zOptOutVia.nullable(),
   createdAt: zTimestamp
+});
+
+/**
+ * An anonymous device (visitor) bound to the contact
+ */
+export const zContactExportVisitor = z.object({
+  id: zEntityId,
+  visitorId: z.string(),
+  namespace: z.string(),
+  lastSeenAt: zTimestamp,
+  createdAt: zTimestamp
+});
+
+/**
+ * Everything held about one contact (subject access, GDPR Art. 15/20). The
+ * download is this document streamed member by member; rendered message bodies
+ * are never part of it.
+ */
+export const zContactExportDocument = z.object({
+  contact: zContactExportContact,
+  tags: z.array(zContactExportTag),
+  visitors: z.array(zContactExportVisitor),
+  unsubscribes: z.array(zContactExportUnsubscribe),
+  suppressions: z.array(zContactExportSuppression),
+  confirmations: z.array(zContactExportConfirmation),
+  events: z.array(zContactExportEvent),
+  outboundMessages: z.array(zContactExportOutboundMessage),
+  broadcastRecipients: z.array(zContactExportBroadcastRecipient)
 });
 
 /**
@@ -9097,7 +9136,7 @@ export const zSiteEventResource = z.object({
  */
 export const zSiteEventSourceResource = z.object({
   id: zEntityId,
-  platform: zEventSourcePlatform,
+  platform: z.string(),
   keyPrefix: z.string().nullable(),
   keyIssuedAt: zTimestamp.nullable(),
   serverOnly: z.boolean(),
@@ -9519,7 +9558,7 @@ export const zSiteTrackingAttempt = z.object({
   id: zEntityId,
   requestId: z.string(),
   receivedAt: zTimestamp,
-  source: zSiteTrackingSource,
+  source: z.string(),
   call: zSiteTrackingCall,
   action: z.string(),
   outcome: zSiteTrackingOutcome,
@@ -10293,61 +10332,6 @@ export const zSiteUpdateMeInput = z.strictObject({
   emailVerified: z.unknown().exactOptional(),
   signupSurveyDue: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional()
-});
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const zVisitorNamespace = z.enum([
-  'tracker',
-  'segment',
-  'rudderstack'
-]);
-
-/**
- * An event tracked for the contact or its visitors
- */
-export const zContactExportEvent = z.object({
-  id: zEntityId,
-  sourceId: z.string().nullable(),
-  visitorId: z.string().nullable(),
-  visitorNamespace: zVisitorNamespace.nullable(),
-  subjectId: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  action: z.string(),
-  properties: zJsonObject.nullable(),
-  occurredAt: zTimestamp,
-  backfill: z.boolean(),
-  createdAt: zTimestamp
-});
-
-/**
- * An anonymous device (visitor) bound to the contact
- */
-export const zContactExportVisitor = z.object({
-  id: zEntityId,
-  visitorId: z.string(),
-  namespace: zVisitorNamespace,
-  lastSeenAt: zTimestamp,
-  createdAt: zTimestamp
-});
-
-/**
- * Everything held about one contact (subject access, GDPR Art. 15/20). The
- * download is this document streamed member by member; rendered message bodies
- * are never part of it.
- */
-export const zContactExportDocument = z.object({
-  contact: zContactExportContact,
-  tags: z.array(zContactExportTag),
-  visitors: z.array(zContactExportVisitor),
-  unsubscribes: z.array(zContactExportUnsubscribe),
-  suppressions: z.array(zContactExportSuppression),
-  confirmations: z.array(zContactExportConfirmation),
-  events: z.array(zContactExportEvent),
-  outboundMessages: z.array(zContactExportOutboundMessage),
-  broadcastRecipients: z.array(zContactExportBroadcastRecipient)
 });
 
 /**
@@ -14821,7 +14805,7 @@ export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
 
 export const zSiteEventSourcesUpdatePath = z.object({
   workspaceId: zEntityId,
-  platform: zEventSourcePlatform
+  platform: z.string()
 });
 
 /**
@@ -14831,7 +14815,7 @@ export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
 
 export const zSiteEventSourcesRevokeKeyPath = z.object({
   workspaceId: zEntityId,
-  platform: zEventSourcePlatform
+  platform: z.string()
 });
 
 /**
@@ -14841,7 +14825,7 @@ export const zSiteEventSourcesRevokeKeyResponse = z.void();
 
 export const zSiteEventSourcesIssueKeyPath = z.object({
   workspaceId: zEntityId,
-  platform: zEventSourcePlatform
+  platform: z.string()
 });
 
 /**
@@ -15131,7 +15115,7 @@ export const zSiteLiveEventsListPath = z.object({
 export const zSiteLiveEventsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  source: zSiteTrackingSource.exactOptional(),
+  source: z.string().exactOptional(),
   call: zSiteTrackingCall.exactOptional(),
   action: z.string().exactOptional(),
   outcome: zSiteTrackingOutcome.exactOptional(),

@@ -61,17 +61,21 @@ func TestAnEventSourceAttemptRecordsItsCallApartFromItsAction(t *testing.T) {
 	}
 }
 
-func TestACallTypeThatIsNotRecordedAnswers200RecordsNothingAndShowsAsIgnored(t *testing.T) {
+func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T) {
 	for _, message := range []string{"group", "alias", "unknown_type"} {
 		t.Run(message, func(t *testing.T) {
 			env := setup(t)
 
-			deliverSegmentOK(t, env, message)
+			body := recorded(t, "segment", message)
+			deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+			deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: body})
 			actions, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Select(event.FieldAction).Strings(t.Context())
 			require.NoError(t, err)
-			outcomes := attemptOutcomes(t, env, "segment")
+			segment := attemptOutcomes(t, env, "segment")
+			rudder := attemptOutcomes(t, env, "rudderstack")
 			assert.Empty(t, actions)
-			assert.Equal(t, []string{"ignored"}, outcomes)
+			assert.Equal(t, []string{"ignored"}, segment)
+			assert.Equal(t, []string{"ignored"}, rudder)
 		})
 	}
 }

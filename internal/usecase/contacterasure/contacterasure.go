@@ -472,7 +472,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		return nil, err
 	}
 	namespaceOf := lo.SliceToMap(sources, func(e *ent.EventSource) (int64, visitornamespace.Namespace) {
-		return e.ID, visitornamespace.OfPlatform(string(e.Platform))
+		return e.ID, visitornamespace.OfPlatform(e.Platform)
 	})
 	t.Visitors = lo.Map(bound, func(v *ent.Visitor, _ int) events.VisitorRef {
 		ns := visitornamespace.Tracker
@@ -543,7 +543,7 @@ func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.Visi
 	if !ok {
 		return ref, true, nil
 	}
-	sourceID, err := s.EventSource().Query().Where(eventsource.PlatformEQ(eventsource.Platform(platform))).OnlyID(ctx)
+	sourceID, err := s.EventSource().Query().Where(eventsource.PlatformEQ(platform)).OnlyID(ctx)
 	if ent.IsNotFound(err) {
 		return ref, false, nil
 	}

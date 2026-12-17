@@ -65,7 +65,7 @@ class ContactErasureInput implements BackedModel, Parsable
             'email' => fn(ParseNode $n) => $o->setEmail($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
-            'visitorNamespace' => fn(ParseNode $n) => $o->setVisitorNamespace($n->getEnumValue(VisitorNamespace::class)),
+            'visitorNamespace' => fn(ParseNode $n) => $o->setVisitorNamespace($n->getStringValue()),
         ];
     }
 
@@ -95,11 +95,11 @@ class ContactErasureInput implements BackedModel, Parsable
 
     /**
      * Gets the visitorNamespace property value. Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
-     * @return VisitorNamespace|null
+     * @return string|null
     */
-    public function getVisitorNamespace(): ?VisitorNamespace {
+    public function getVisitorNamespace(): ?string {
         $val = $this->getBackingStore()->get('visitorNamespace');
-        if (is_null($val) || $val instanceof VisitorNamespace) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'visitorNamespace'");
@@ -113,7 +113,7 @@ class ContactErasureInput implements BackedModel, Parsable
         $writer->writeStringValue('email', $this->getEmail());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('visitorId', $this->getVisitorId());
-        $writer->writeEnumValue('visitorNamespace', $this->getVisitorNamespace());
+        $writer->writeStringValue('visitorNamespace', $this->getVisitorNamespace());
     }
 
     /**
@@ -150,9 +150,9 @@ class ContactErasureInput implements BackedModel, Parsable
 
     /**
      * Sets the visitorNamespace property value. Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
-     * @param VisitorNamespace|null $value Value to set for the visitorNamespace property.
+     * @param string|null $value Value to set for the visitorNamespace property.
     */
-    public function setVisitorNamespace(?VisitorNamespace $value): void {
+    public function setVisitorNamespace(?string $value): void {
         $this->getBackingStore()->set('visitorNamespace', $value);
     }
 

@@ -36,12 +36,12 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	}
 
 	segment := erase(externalapi.ContactErasureInput{
-		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceSegment)})
+		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptString("segment")})
 	testhelper.ExternalRefusal(t, segment, http.StatusNotFound)
 	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing found, nothing erased")
 
 	require.NoError(t, erase(externalapi.ContactErasureInput{
-		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceRudderstack)}))
+		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptString("rudderstack")}))
 	assert.Equal(t, []*int64{nil}, namespacesLeft(), "only the RudderStack Visitor is erased")
 	actions, err := scoped.Event().Query().Select("action").Strings(ctx)
 	require.NoError(t, err)

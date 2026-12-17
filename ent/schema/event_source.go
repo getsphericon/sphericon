@@ -35,8 +35,8 @@ func (EventSource) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		// The platform the Event source receives from. Set once: another platform is another row.
-		field.Enum("platform").
-			Values("segment", "rudderstack").
+		field.String("platform").
+			NotEmpty().
 			Immutable(),
 		// The public half of the Key, by which the Event source is found; null while it is
 		// disconnected. Drawn at random, and replaced with the Key by each issue.

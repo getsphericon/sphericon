@@ -19402,7 +19402,7 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 // SiteEventSourcesIssueKeyParams is parameters of SiteEventSources_issueKey operation.
 type SiteEventSourcesIssueKeyParams struct {
 	WorkspaceId EntityId
-	Platform    EventSourcePlatform
+	Platform    string
 }
 
 func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params SiteEventSourcesIssueKeyParams) {
@@ -19418,7 +19418,7 @@ func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params 
 			Name: "platform",
 			In:   "path",
 		}
-		params.Platform = packed[key].(EventSourcePlatform)
+		params.Platform = packed[key].(string)
 	}
 	return params
 }
@@ -19513,15 +19513,7 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 					return err
 				}
 
-				params.Platform = EventSourcePlatform(c)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Platform.Validate(); err != nil {
-					return err
-				}
+				params.Platform = c
 				return nil
 			}(); err != nil {
 				return err
@@ -19623,7 +19615,7 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 // SiteEventSourcesRevokeKeyParams is parameters of SiteEventSources_revokeKey operation.
 type SiteEventSourcesRevokeKeyParams struct {
 	WorkspaceId EntityId
-	Platform    EventSourcePlatform
+	Platform    string
 }
 
 func unpackSiteEventSourcesRevokeKeyParams(packed middleware.Parameters) (params SiteEventSourcesRevokeKeyParams) {
@@ -19639,7 +19631,7 @@ func unpackSiteEventSourcesRevokeKeyParams(packed middleware.Parameters) (params
 			Name: "platform",
 			In:   "path",
 		}
-		params.Platform = packed[key].(EventSourcePlatform)
+		params.Platform = packed[key].(string)
 	}
 	return params
 }
@@ -19734,15 +19726,7 @@ func decodeSiteEventSourcesRevokeKeyParams(args [2]string, argsEscaped bool, r *
 					return err
 				}
 
-				params.Platform = EventSourcePlatform(c)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Platform.Validate(); err != nil {
-					return err
-				}
+				params.Platform = c
 				return nil
 			}(); err != nil {
 				return err
@@ -19764,7 +19748,7 @@ func decodeSiteEventSourcesRevokeKeyParams(args [2]string, argsEscaped bool, r *
 // SiteEventSourcesUpdateParams is parameters of SiteEventSources_update operation.
 type SiteEventSourcesUpdateParams struct {
 	WorkspaceId EntityId
-	Platform    EventSourcePlatform
+	Platform    string
 }
 
 func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params SiteEventSourcesUpdateParams) {
@@ -19780,7 +19764,7 @@ func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params Si
 			Name: "platform",
 			In:   "path",
 		}
-		params.Platform = packed[key].(EventSourcePlatform)
+		params.Platform = packed[key].(string)
 	}
 	return params
 }
@@ -19875,15 +19859,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 					return err
 				}
 
-				params.Platform = EventSourcePlatform(c)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.Platform.Validate(); err != nil {
-					return err
-				}
+				params.Platform = c
 				return nil
 			}(); err != nil {
 				return err
@@ -23272,7 +23248,7 @@ type SiteLiveEventsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize   OptInt32               `json:",omitempty,omitzero"`
-	Source     OptSiteTrackingSource  `json:",omitempty,omitzero"`
+	Source     OptString              `json:",omitempty,omitzero"`
 	Call       OptSiteTrackingCall    `json:",omitempty,omitzero"`
 	Action     OptString              `json:",omitempty,omitzero"`
 	Outcome    OptSiteTrackingOutcome `json:",omitempty,omitzero"`
@@ -23311,7 +23287,7 @@ func unpackSiteLiveEventsListParams(packed middleware.Parameters) (params SiteLi
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Source = v.(OptSiteTrackingSource)
+			params.Source = v.(OptString)
 		}
 	}
 	{
@@ -23567,7 +23543,7 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotSourceVal SiteTrackingSource
+				var paramsDotSourceVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23579,7 +23555,7 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotSourceVal = SiteTrackingSource(c)
+					paramsDotSourceVal = c
 					return nil
 				}(); err != nil {
 					return err
@@ -23587,21 +23563,6 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 				params.Source.SetTo(paramsDotSourceVal)
 				return nil
 			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Source.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
 				return err
 			}
 		}

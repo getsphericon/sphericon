@@ -18,7 +18,6 @@ import (
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -214,7 +213,7 @@ func (c *ConverterImpl) AttentionEventSourceObjectToResource(source needsattenti
 	var externalapiAttentionEventSourceObject external.AttentionEventSourceObject
 	externalapiAttentionEventSourceObject.Type = attentionEventSourceType(source.Type)
 	externalapiAttentionEventSourceObject.ID = EntityID(source.ID)
-	externalapiAttentionEventSourceObject.Platform = c.EventSourcePlatformToResource(source.Platform)
+	externalapiAttentionEventSourceObject.Platform = source.Platform
 	return externalapiAttentionEventSourceObject
 }
 func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
@@ -2374,18 +2373,6 @@ func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *e
 	externalapiEventActionList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEventActionList
 }
-func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) external.EventSourcePlatform {
-	var externalapiEventSourcePlatform external.EventSourcePlatform
-	switch source {
-	case eventsource.PlatformRudderstack:
-		externalapiEventSourcePlatform = external.EventSourcePlatformRudderstack
-	case eventsource.PlatformSegment:
-		externalapiEventSourcePlatform = external.EventSourcePlatformSegment
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiEventSourcePlatform
-}
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
@@ -3193,12 +3180,39 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return externalapiPreviewSendVerdict
 }
+func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) external.ProviderCatalogEntry {
+	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
+	externalapiProviderCatalogEntry.IconUrl = optNonEmpty(source.IconURL)
+	externalapiProviderCatalogEntry.SetupInstructions = optNonEmpty(source.SetupInstructions)
+	externalapiProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
+	externalapiProviderCatalogEntry.ProviderId = source.ProviderID
+	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
+	externalapiProviderCatalogEntry.Description = source.Description
+	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	externalapiProviderCatalogEntry.Maturity = source.Maturity
+	if source.Categories != nil {
+		externalapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		for i := 0; i < len(source.Categories); i++ {
+			externalapiProviderCatalogEntry.Categories[i] = source.Categories[i]
+		}
+	}
+	if source.Capabilities != nil {
+		externalapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		for j := 0; j < len(source.Capabilities); j++ {
+			externalapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+		}
+	}
+	externalapiProviderCatalogEntry.Setup = source.Setup
+	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
+	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	return externalapiProviderCatalogEntry
+}
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntryList []external.ProviderCatalogEntry
 	if source != nil {
 		externalapiProviderCatalogEntryList = make([]external.ProviderCatalogEntry, len(source))
 		for i := 0; i < len(source); i++ {
-			externalapiProviderCatalogEntryList[i] = c.providercatalogEntryToExternalapiProviderCatalogEntry(source[i])
+			externalapiProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
 		}
 	}
 	return externalapiProviderCatalogEntryList
@@ -4623,18 +4637,6 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 	}
 	return externalapiUnsubscribeResource
 }
-func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) external.VisitorNamespace {
-	var externalapiVisitorNamespace external.VisitorNamespace
-	switch source {
-	case eventsource.PlatformRudderstack:
-		externalapiVisitorNamespace = external.VisitorNamespaceRudderstack
-	case eventsource.PlatformSegment:
-		externalapiVisitorNamespace = external.VisitorNamespaceSegment
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiVisitorNamespace
-}
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExportVisitor {
 	var externalapiContactExportVisitor external.ContactExportVisitor
 	if source != nil {
@@ -5182,30 +5184,6 @@ func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) exter
 		externalapiTimestamp = timestamp((*source))
 	}
 	return externalapiTimestamp
-}
-func (c *ConverterImpl) providercatalogEntryToExternalapiProviderCatalogEntry(source providercatalog.Entry) external.ProviderCatalogEntry {
-	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
-	externalapiProviderCatalogEntry.ProviderId = source.ProviderID
-	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
-	externalapiProviderCatalogEntry.Description = source.Description
-	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
-	externalapiProviderCatalogEntry.Maturity = source.Maturity
-	if source.Categories != nil {
-		externalapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
-		for i := 0; i < len(source.Categories); i++ {
-			externalapiProviderCatalogEntry.Categories[i] = source.Categories[i]
-		}
-	}
-	if source.Capabilities != nil {
-		externalapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
-		for j := 0; j < len(source.Capabilities); j++ {
-			externalapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
-		}
-	}
-	externalapiProviderCatalogEntry.Setup = source.Setup
-	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
-	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
-	return externalapiProviderCatalogEntry
 }
 func (c *ConverterImpl) providerlimitValueToExternalapiProviderLimitValue(source providerlimit.Value) external.ProviderLimitValue {
 	var externalapiProviderLimitValue external.ProviderLimitValue

@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 )
 
 // The Event source operations are thin adapters over internal/domain/contacts/eventsources
@@ -22,7 +21,7 @@ func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEvent
 // SiteEventSourcesIssueKey issues the platform's Key, making its Event source on the first connect, and
 // answers the Key once.
 func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.IssueKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
+	issued, err := h.EventSources.IssueKey(ctx, workspaceScope(ctx), params.Platform)
 	if err != nil {
 		return nil, err
 	}
@@ -31,12 +30,12 @@ func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.
 
 // SiteEventSourcesRevokeKey revokes the platform's Key; its Event source stays.
 func (h *Handlers) SiteEventSourcesRevokeKey(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeyParams) error {
-	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
+	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), params.Platform)
 }
 
 // SiteEventSourcesUpdate declares whether an Event source receives only from server-side sources.
 func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceResource, error) {
-	row, err := h.EventSources.SetServerOnly(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform), req.ServerOnly)
+	row, err := h.EventSources.SetServerOnly(ctx, workspaceScope(ctx), params.Platform, req.ServerOnly)
 	if err != nil {
 		return nil, err
 	}

@@ -22157,7 +22157,7 @@ func (c *Client) sendSiteEventSourcesIssueKey(ctx context.Context, params SiteEv
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(string(params.Platform)))
+			return e.EncodeValue(conv.StringToString(params.Platform))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -22449,7 +22449,7 @@ func (c *Client) sendSiteEventSourcesRevokeKey(ctx context.Context, params SiteE
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(string(params.Platform)))
+			return e.EncodeValue(conv.StringToString(params.Platform))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -22607,7 +22607,7 @@ func (c *Client) sendSiteEventSourcesUpdate(ctx context.Context, request *SiteUp
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(string(params.Platform)))
+			return e.EncodeValue(conv.StringToString(params.Platform))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -26893,7 +26893,7 @@ func (c *Client) sendSiteLiveEventsList(ctx context.Context, params SiteLiveEven
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Source.Get(); ok {
-				return e.EncodeValue(conv.StringToString(string(val)))
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {
