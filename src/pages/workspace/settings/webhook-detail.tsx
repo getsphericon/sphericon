@@ -7,7 +7,6 @@ import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
@@ -88,7 +87,11 @@ function WebhookDetail() {
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.settings.webhooks.secret)}</DataList.ItemLabel>
           <DataList.ItemValue>
-            <CopyTextButton value={data.secret} label={t(($) => $.settings.webhooks.copySecret)} />
+            <CopyTextButton
+              value={data.secret}
+              size="compact-sm"
+              label={t(($) => $.settings.webhooks.copySecret)}
+            />
           </DataList.ItemValue>
         </DataList.Item>
       </DataList>
@@ -146,19 +149,13 @@ function WebhookDetail() {
 }
 
 export function WebhookDetailPage() {
-  const { workspaceId } = Route.useParams()
   const { t } = useTranslation()
   return (
-    <Stack>
-      <AnchorLink to={listRoute.to} params={{ workspaceId }}>
-        {t(($) => $.settings.nav.webhooks)}
-      </AnchorLink>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.webhooks.loadError)}
-      >
-        <WebhookDetail />
-      </QueryBoundary>
-    </Stack>
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.webhooks.loadError)}
+    >
+      <WebhookDetail />
+    </QueryBoundary>
   )
 }
