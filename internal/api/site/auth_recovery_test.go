@@ -75,6 +75,18 @@ func TestForgotPasswordUnknownEmailIsSilent(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages(), "no email for an unknown address (no enumeration)")
 }
 
+// An address with a typo is told so, instead of a mail that never comes.
+func TestForgotPasswordRefusesAnAddressNoAccountCanBeMailedAt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := env.SiteAnonymous(t).SiteAuthForgotPassword(t.Context(),
+		&siteapi.SiteForgotPasswordInput{Email: "john@example"})
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, map[string][]string{
+		"/email": {"enter an email address you can receive mail at, like name@example.com"},
+	}, testhelper.FieldDetails(problem.Errors))
+}
+
 func TestResetPasswordRejectsInvalidToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)

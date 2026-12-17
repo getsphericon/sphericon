@@ -60409,7 +60409,7 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// Request a password-reset link (always accepted; no account enumeration).
+// Request a password-reset link (every well-formed address is accepted; no account enumeration).
 // Ref: #/components/schemas/SiteForgotPasswordInput
 type SiteForgotPasswordInput struct {
 	Email EmailAddress `json:"email"`

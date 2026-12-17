@@ -194,7 +194,7 @@ export const zAuditTarget = z.object({
  */
 export const zCountryCode = z.string().regex(/^[A-Z]{2}$/);
 
-export const zEmailAddress = z.string().min(1).max(320).regex(/\S/);
+export const zEmailAddress = z.email({ pattern: z.regexes.unicodeEmail }).max(320);
 
 /**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern

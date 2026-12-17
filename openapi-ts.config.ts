@@ -41,45 +41,12 @@ const binaryBodies = (spec: object): void => {
   }
 }
 
-// An email address's syntax is the server's to judge (`emailaddress.Parse`, ADR 0244): it takes an
-// internationalized domain and converts it to ASCII, which zod's `z.email()` refuses, and it
-// refuses some addresses zod takes. A schema of `format: email` loses the format before the
-// generator reads it, so the client checks only that an address is there (`minLength: 1` and a
-// character other than a space, `pattern: \S`, which leaves the value as typed) and the contract's
-// other bounds, and the server's refusal of a malformed one shows under its field. Every
-// `format: email` is walked, not only `EmailAddress`, so that no address gets a rule of its own.
-// The served contract keeps the format.
-const leaveEmailSyntaxToServer = (value: unknown): void => {
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      leaveEmailSyntaxToServer(item)
-    }
-    return
-  }
-  if (!isRecord(value)) {
-    return
-  }
-  if (value.format === 'email') {
-    delete value.format
-    value.minLength = Math.max(1, typeof value.minLength === 'number' ? value.minLength : 0)
-    value.pattern ??= String.raw`\S`
-  }
-  for (const member of Object.values(value)) {
-    leaveEmailSyntaxToServer(member)
-  }
-}
-
-const patchInput = (spec: object): void => {
-  binaryBodies(spec)
-  leaveEmailSyntaxToServer(spec)
-}
-
 // The full client of a browser-facing surface: types, fetch client, SDK with zod request
 // validation, react-query options, zod schemas and MSW handlers.
 const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
   input: `./openapi/${name}.openapi.json`,
   output: { header, importFileExtension: '.ts', path: `./src/generated/${name}` },
-  parser: { patch: { input: patchInput } },
+  parser: { patch: { input: binaryBodies } },
   plugins: [
     {
       enums: 'javascript',
@@ -134,12 +101,22 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
           }
           return z.attr('string').call().attr('regex').call(ctx.$.regexp('^[0-9]+$'))
         },
-        // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
-        // output reads it as a string.
-        string: (ctx) =>
-          ctx.schema.format === 'binary'
-            ? ctx.$(ctx.plugin.imports.z).attr('instanceof').call(ctx.$.id('Blob'))
-            : undefined,
+        string: (ctx) => {
+          const z = ctx.$(ctx.plugin.imports.z)
+          // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
+          // output reads it as a string.
+          if (ctx.schema.format === 'binary') {
+            return z.attr('instanceof').call(ctx.$.id('Blob'))
+          }
+          // The stock `z.email()` refuses an internationalized domain, which the server takes
+          // (ADR 0244). Zod's own loose rule for such addresses catches a typo, and the server
+          // judges the rest. The contract's other bounds stay stock.
+          if (ctx.schema.format === 'email') {
+            const pattern = z.attr('regexes').attr('unicodeEmail')
+            ctx.nodes.format = () => z.attr('email').call(ctx.$.fromValue({ pattern }))
+          }
+          return undefined
+        },
         object: (ctx) =>
           ctx.nodes.base({
             ...ctx,

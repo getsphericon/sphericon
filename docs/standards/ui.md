@@ -262,9 +262,9 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   by the contract or the server before any throttle counts it, never only by the page. The page
   checks a value itself only when the server reads it after a step it cannot undo (a Passkey's
   name, read once the authenticator has made the key), with that reason next to the check.
-- **An email address's syntax is the server's.** The generated schema of an `EmailAddress` checks
-  only that one is there and its length (`openapi-ts.config.ts`); the server's rule (ADR 0244),
-  which takes an internationalized domain, refuses the rest under the field.
+- **An email address's syntax is the server's.** The generated schema of an `EmailAddress` is zod's
+  loose `unicodeEmail` (`openapi-ts.config.ts`): it catches a typo such as a missing `@` and takes an
+  internationalized domain. The server's rule (ADR 0244) refuses the rest under the field.
 - **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
   of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`
   of `useSubmitActions`, which also holds it for the validator, since TanStack Form gives the

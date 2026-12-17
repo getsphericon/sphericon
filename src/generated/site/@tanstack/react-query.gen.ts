@@ -63,10 +63,10 @@ export const siteAuthConfirmEmailChangeMutation = (options?: Partial<Options<Sit
 export const siteAuthForgotPasswordMutationKey = (options?: Partial<Options<SiteAuthForgotPasswordData>>) => createMutationKey('siteAuthForgotPassword', options, ['Site Auth']);
 
 /**
- * Request a password-reset link. Always returns 202 regardless of whether
- * the email matches an account and even when the address has used its hourly
- * mail budget, to avoid leaking which addresses exist. Answers 429 over the
- * per-IP limit.
+ * Request a password-reset link. An address no account can be mailed at answers 400 with
+ * the field error. Any other answers 202 regardless of whether the email matches an account
+ * and even when the address has used its hourly mail budget, to avoid leaking which addresses
+ * exist. Answers 429 over the per-IP limit.
  */
 export const siteAuthForgotPasswordMutation = (options?: Partial<Options<SiteAuthForgotPasswordData>>): UseMutationOptions<unknown, SiteAuthForgotPasswordError, Options<SiteAuthForgotPasswordData>> => {
   const mutationOptions: UseMutationOptions<unknown, SiteAuthForgotPasswordError, Options<SiteAuthForgotPasswordData>> = {

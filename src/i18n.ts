@@ -72,14 +72,13 @@ export function setRegionalFormat(tag: string | undefined): void {
 
 // Zod's default message for a missing required value ("Invalid input: expected string,
 // received undefined") is useless in a form. Whatever the rule that failed, a value is missing
-// when it is absent (resource forms drop blank fields), null (a Select with nothing chosen), a
-// string of nothing but spaces (a text input left blank, trimmed or not) or an empty required
-// collection.
+// when it is absent (resource forms drop blank fields), null (a Select with nothing chosen) or
+// an empty string (a trimmed text input left blank) or an empty required collection.
 z.config({
   customError: (issue) =>
     issue.input === undefined ||
     issue.input === null ||
-    (typeof issue.input === 'string' && issue.input.trim() === '') ||
+    issue.input === '' ||
     (Array.isArray(issue.input) && issue.input.length === 0)
       ? i18n.t(($) => $.validation.required)
       : undefined,

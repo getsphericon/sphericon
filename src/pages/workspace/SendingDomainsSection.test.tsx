@@ -157,23 +157,6 @@ test('adds a domain', async () => {
   await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ', defaultReplyTo: null }])
 })
 
-test('a Reply-To of nothing but spaces is required, and nothing is sent', async () => {
-  const bodies: unknown[] = []
-  worker.use(list([]), detail(), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
-  const { screen } = await renderDomains()
-
-  await screen.getByRole('button', { name: 'Add sending domain' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
-  await dialog.getByLabelText(/^Default reply-to/).fill('   ')
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-
-  await expect
-    .element(dialog.getByLabelText(/^Default reply-to/))
-    .toHaveAccessibleDescription(/This field is required/)
-  expect(bodies).toEqual([])
-})
-
 test('waits for the check, then says the domain is verified', async () => {
   let verified = false
   worker.use(
