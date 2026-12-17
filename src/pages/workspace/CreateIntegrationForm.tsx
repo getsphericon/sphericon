@@ -13,13 +13,15 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 import { useSmsSenderSetup } from './providerSetup.ts'
-
-export type ConnectTile = 'connectedSes' | 'connectedSmtp' | 'connectedSms' | 'connectedTelegram'
+import type { ConnectTile } from './providerSetup.ts'
 
 // The new Integration as the form holds it.
 type CreateValues = z.input<typeof zSiteCreateIntegrationInput>
 
-const BLANK_CONFIG: Record<ConnectTile, CreateValues['config']> = {
+const BLANK_CONFIG: Record<
+  ConnectTile,
+  Extract<CreateValues['config'], { connectionId: string }>
+> = {
   connectedSes: {
     kind: 'connectedSes',
     connectionId: '',
@@ -39,12 +41,14 @@ export function CreateIntegrationForm({
   workspaceId,
   tile,
   hasActive,
+  connectionId,
   onBack,
   onDone,
 }: {
   workspaceId: string
   tile: ConnectTile
   hasActive: boolean
+  connectionId?: string
   onBack: () => void
   onDone: () => void
 }) {
@@ -55,7 +59,7 @@ export function CreateIntegrationForm({
     isDefault: false,
     maxPerSecond: null,
     maxPerDay: null,
-    config: BLANK_CONFIG[tile],
+    config: { ...BLANK_CONFIG[tile], connectionId: connectionId ?? '' },
   }
   const senderSetup = useSmsSenderSetup(workspaceId, tile === 'connectedSms')
   const form = useAppForm({
@@ -104,6 +108,7 @@ export function CreateIntegrationForm({
           form={form}
           fields={{ config: 'config' }}
           workspaceId={workspaceId}
+          fixedConnection={Boolean(connectionId)}
           smsFieldsFor={senderSetup.fieldsFor}
         />
         {showLimits && limitFields}
@@ -139,10 +144,12 @@ export function CreateIntegrationForm({
 
         <Group justify="space-between">
           <Button variant="default" onClick={onBack}>
-            {t(($) => $.settings.integrations.back)}
+            {connectionId ? t(($) => $.actions.cancel) : t(($) => $.settings.integrations.back)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.settings.integrations.create)}
+            {connectionId
+              ? t(($) => $.settings.sendingProviders.addSender)
+              : t(($) => $.settings.integrations.create)}
           </Button>
         </Group>
       </Stack>

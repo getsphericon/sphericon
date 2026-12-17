@@ -4103,6 +4103,17 @@ export default interface Resources {
         "verifyError": "Could not check the domain",
         "verifyNow": "Verify now"
       },
+      "sendingProviders": {
+        "accounts": "Accounts",
+        "addSender": "Add sender",
+        "addSenderTo": "Add sender to {{name}}",
+        "authorization": "Authorization",
+        "authorizationConfigured": "Configured",
+        "channel": "Channel",
+        "channelSettings": "Channel settings",
+        "sender": "Sender",
+        "title": "Sending providers"
+      },
       "sendingRules": {
         "addCap": "Add cap",
         "addWindow": "Add country window",

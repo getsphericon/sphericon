@@ -23,11 +23,12 @@ export const ConfigFields = withFieldGroup({
   defaultValues: noConfig,
   props: {
     workspaceId: '',
+    fixedConnection: false,
     smsFieldsFor: undefined as
       | ((connectionId: string) => Record<string, SetupField> | undefined)
       | undefined,
   },
-  render: function Render({ group, workspaceId, smsFieldsFor }) {
+  render: function Render({ group, workspaceId, fixedConnection, smsFieldsFor }) {
     const { i18n, t } = useTranslation()
     const currentConfig = useSelector(group.store, (state) => state.values.config)
     const { kind } = currentConfig
@@ -36,25 +37,27 @@ export const ConfigFields = withFieldGroup({
       case 'connectedTelegram':
         return (
           <>
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.connections.loadError)}
-            >
-              <SenderConnections workspaceId={workspaceId} provider="telegram">
-                {(options) => (
-                  <group.AppField name="config.connectionId">
-                    {(field) => (
-                      <field.SelectField
-                        label={t(($) => $.settings.integrations.fields.connection)}
-                        data={options}
-                        allowDeselect={false}
-                        required
-                      />
-                    )}
-                  </group.AppField>
-                )}
-              </SenderConnections>
-            </QueryBoundary>
+            {!fixedConnection && (
+              <QueryBoundary
+                fallback={<BlockSkeleton />}
+                errorTitle={t(($) => $.settings.connections.loadError)}
+              >
+                <SenderConnections workspaceId={workspaceId} provider="telegram">
+                  {(options) => (
+                    <group.AppField name="config.connectionId">
+                      {(field) => (
+                        <field.SelectField
+                          label={t(($) => $.settings.integrations.fields.connection)}
+                          data={options}
+                          allowDeselect={false}
+                          required
+                        />
+                      )}
+                    </group.AppField>
+                  )}
+                </SenderConnections>
+              </QueryBoundary>
+            )}
             <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
           </>
         )
@@ -67,36 +70,38 @@ export const ConfigFields = withFieldGroup({
         const sender = senderFrom ? setupText(senderFrom, i18n.language) : undefined
         return (
           <>
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.connections.loadError)}
-            >
-              <SenderConnections
-                workspaceId={workspaceId}
-                accepts={(id) => Boolean(smsFieldsFor?.(id))}
+            {!fixedConnection && (
+              <QueryBoundary
+                fallback={<BlockSkeleton />}
+                errorTitle={t(($) => $.settings.connections.loadError)}
               >
-                {(options) => (
-                  <group.AppField
-                    name="config.connectionId"
-                    listeners={{
-                      onChange: () => {
-                        group.setFieldValue('config.from', '')
-                        group.setFieldValue('config.dependencies', {})
-                      },
-                    }}
-                  >
-                    {(field) => (
-                      <field.SelectField
-                        label={t(($) => $.settings.integrations.fields.connection)}
-                        data={options}
-                        allowDeselect={false}
-                        required
-                      />
-                    )}
-                  </group.AppField>
-                )}
-              </SenderConnections>
-            </QueryBoundary>
+                <SenderConnections
+                  workspaceId={workspaceId}
+                  accepts={(id) => Boolean(smsFieldsFor?.(id))}
+                >
+                  {(options) => (
+                    <group.AppField
+                      name="config.connectionId"
+                      listeners={{
+                        onChange: () => {
+                          group.setFieldValue('config.from', '')
+                          group.setFieldValue('config.dependencies', {})
+                        },
+                      }}
+                    >
+                      {(field) => (
+                        <field.SelectField
+                          label={t(($) => $.settings.integrations.fields.connection)}
+                          data={options}
+                          allowDeselect={false}
+                          required
+                        />
+                      )}
+                    </group.AppField>
+                  )}
+                </SenderConnections>
+              </QueryBoundary>
+            )}
             <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             {optionSource?.dependsOn.map((name) => {
               const upstream = fields?.[name]
@@ -177,25 +182,27 @@ export const ConfigFields = withFieldGroup({
       case 'connectedSes':
         return (
           <>
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.connections.loadError)}
-            >
-              <SenderConnections workspaceId={workspaceId} provider="ses">
-                {(options) => (
-                  <group.AppField name="config.connectionId">
-                    {(field) => (
-                      <field.SelectField
-                        label={t(($) => $.settings.integrations.fields.connection)}
-                        data={options}
-                        allowDeselect={false}
-                        required
-                      />
-                    )}
-                  </group.AppField>
-                )}
-              </SenderConnections>
-            </QueryBoundary>
+            {!fixedConnection && (
+              <QueryBoundary
+                fallback={<BlockSkeleton />}
+                errorTitle={t(($) => $.settings.connections.loadError)}
+              >
+                <SenderConnections workspaceId={workspaceId} provider="ses">
+                  {(options) => (
+                    <group.AppField name="config.connectionId">
+                      {(field) => (
+                        <field.SelectField
+                          label={t(($) => $.settings.integrations.fields.connection)}
+                          data={options}
+                          allowDeselect={false}
+                          required
+                        />
+                      )}
+                    </group.AppField>
+                  )}
+                </SenderConnections>
+              </QueryBoundary>
+            )}
             <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             <group.AppField name="config.from">
               {(field) => (
@@ -219,28 +226,30 @@ export const ConfigFields = withFieldGroup({
       case 'connectedSmtp':
         return (
           <>
-            <QueryBoundary
-              fallback={<BlockSkeleton />}
-              errorTitle={t(($) => $.settings.connections.loadError)}
-            >
-              <SenderConnections
-                workspaceId={workspaceId}
-                providers={['smtp', 'mailgun', 'postmark']}
+            {!fixedConnection && (
+              <QueryBoundary
+                fallback={<BlockSkeleton />}
+                errorTitle={t(($) => $.settings.connections.loadError)}
               >
-                {(options) => (
-                  <group.AppField name="config.connectionId">
-                    {(field) => (
-                      <field.SelectField
-                        label={t(($) => $.settings.integrations.fields.connection)}
-                        data={options}
-                        allowDeselect={false}
-                        required
-                      />
-                    )}
-                  </group.AppField>
-                )}
-              </SenderConnections>
-            </QueryBoundary>
+                <SenderConnections
+                  workspaceId={workspaceId}
+                  providers={['smtp', 'mailgun', 'postmark']}
+                >
+                  {(options) => (
+                    <group.AppField name="config.connectionId">
+                      {(field) => (
+                        <field.SelectField
+                          label={t(($) => $.settings.integrations.fields.connection)}
+                          data={options}
+                          allowDeselect={false}
+                          required
+                        />
+                      )}
+                    </group.AppField>
+                  )}
+                </SenderConnections>
+              </QueryBoundary>
+            )}
             <SenderGuideLink workspaceId={workspaceId} connectionId={currentConfig.connectionId} />
             <group.AppField name="config.from">
               {(field) => (

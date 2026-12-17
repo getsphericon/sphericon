@@ -84,6 +84,7 @@ import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './rout
 import { Route as WorkspacesWorkspaceIdSettingsEmailRouteImport } from './routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsPrivacyRouteImport } from './routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSecurityRouteImport } from './routes/workspaces/$workspaceId/settings/security.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsSmsRouteImport } from './routes/workspaces/$workspaceId/settings/sms.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTeamRouteImport } from './routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTelegramRouteImport } from './routes/workspaces/$workspaceId/settings/telegram.tsx'
@@ -750,6 +751,16 @@ const WorkspacesWorkspaceIdSettingsSecurityRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsSendingProvidersRoute =
+  WorkspacesWorkspaceIdSettingsSendingProvidersRouteImport.update({
+    id: '/sending-providers',
+    path: '/sending-providers',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/sending-providers.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsSmsRoute =
   WorkspacesWorkspaceIdSettingsSmsRouteImport.update({
     id: '/sms',
@@ -1229,6 +1240,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
   '/workspaces/$workspaceId/settings/security': typeof WorkspacesWorkspaceIdSettingsSecurityRoute
+  '/workspaces/$workspaceId/settings/sending-providers': typeof WorkspacesWorkspaceIdSettingsSendingProvidersRoute
   '/workspaces/$workspaceId/settings/sms': typeof WorkspacesWorkspaceIdSettingsSmsRoute
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/telegram': typeof WorkspacesWorkspaceIdSettingsTelegramRoute
@@ -1338,6 +1350,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
   '/workspaces/$workspaceId/settings/security': typeof WorkspacesWorkspaceIdSettingsSecurityRoute
+  '/workspaces/$workspaceId/settings/sending-providers': typeof WorkspacesWorkspaceIdSettingsSendingProvidersRoute
   '/workspaces/$workspaceId/settings/sms': typeof WorkspacesWorkspaceIdSettingsSmsRoute
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/telegram': typeof WorkspacesWorkspaceIdSettingsTelegramRoute
@@ -1457,6 +1470,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
   '/workspaces/$workspaceId/settings/security': typeof WorkspacesWorkspaceIdSettingsSecurityRoute
+  '/workspaces/$workspaceId/settings/sending-providers': typeof WorkspacesWorkspaceIdSettingsSendingProvidersRoute
   '/workspaces/$workspaceId/settings/sms': typeof WorkspacesWorkspaceIdSettingsSmsRoute
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamRoute
   '/workspaces/$workspaceId/settings/telegram': typeof WorkspacesWorkspaceIdSettingsTelegramRoute
@@ -1575,6 +1589,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
     | '/workspaces/$workspaceId/settings/security'
+    | '/workspaces/$workspaceId/settings/sending-providers'
     | '/workspaces/$workspaceId/settings/sms'
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/telegram'
@@ -1684,6 +1699,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
     | '/workspaces/$workspaceId/settings/security'
+    | '/workspaces/$workspaceId/settings/sending-providers'
     | '/workspaces/$workspaceId/settings/sms'
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/telegram'
@@ -1802,6 +1818,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
     | '/workspaces/$workspaceId/settings/security'
+    | '/workspaces/$workspaceId/settings/sending-providers'
     | '/workspaces/$workspaceId/settings/sms'
     | '/workspaces/$workspaceId/settings/team'
     | '/workspaces/$workspaceId/settings/telegram'
@@ -2409,6 +2426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSecurityRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/sending-providers': {
+      id: '/workspaces/$workspaceId/settings/sending-providers'
+      path: '/sending-providers'
+      fullPath: '/workspaces/$workspaceId/settings/sending-providers'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/sms': {
       id: '/workspaces/$workspaceId/settings/sms'
       path: '/sms'
@@ -2842,6 +2866,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsEmailRoute: typeof WorkspacesWorkspaceIdSettingsEmailRoute
   WorkspacesWorkspaceIdSettingsPrivacyRoute: typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
   WorkspacesWorkspaceIdSettingsSecurityRoute: typeof WorkspacesWorkspaceIdSettingsSecurityRoute
+  WorkspacesWorkspaceIdSettingsSendingProvidersRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersRoute
   WorkspacesWorkspaceIdSettingsSmsRoute: typeof WorkspacesWorkspaceIdSettingsSmsRoute
   WorkspacesWorkspaceIdSettingsTeamRoute: typeof WorkspacesWorkspaceIdSettingsTeamRoute
   WorkspacesWorkspaceIdSettingsTelegramRoute: typeof WorkspacesWorkspaceIdSettingsTelegramRoute
@@ -2872,6 +2897,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsPrivacyRoute,
     WorkspacesWorkspaceIdSettingsSecurityRoute:
       WorkspacesWorkspaceIdSettingsSecurityRoute,
+    WorkspacesWorkspaceIdSettingsSendingProvidersRoute:
+      WorkspacesWorkspaceIdSettingsSendingProvidersRoute,
     WorkspacesWorkspaceIdSettingsSmsRoute:
       WorkspacesWorkspaceIdSettingsSmsRoute,
     WorkspacesWorkspaceIdSettingsTeamRoute:

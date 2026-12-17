@@ -118,6 +118,7 @@ function CredentialsForm({
             form={form}
             fields={{ config: 'config' }}
             workspaceId={workspaceId}
+            fixedConnection={false}
             smsFieldsFor={senderSetup.fieldsFor}
           />
           <FromNameField form={form} fields={{ config: 'config' }} />

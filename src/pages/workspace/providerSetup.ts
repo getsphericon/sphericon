@@ -6,6 +6,7 @@ import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
 import { IntegrationProvider } from '../../generated/site/types.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
@@ -42,6 +43,15 @@ const objectSchema = localized.extend({
   properties: z.record(z.string(), property),
   required: z.array(z.string()).default([]),
 })
+
+export type ConnectTile = 'connectedSes' | 'connectedSmtp' | 'connectedSms' | 'connectedTelegram'
+
+export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> = {
+  connectedSes: 'email',
+  connectedSmtp: 'email',
+  connectedSms: 'sms',
+  connectedTelegram: 'telegram',
+}
 
 const connectionSettingsKinds = new Set<string>([
   IntegrationProvider.VONAGE,

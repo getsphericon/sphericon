@@ -237,13 +237,6 @@ function ConnectionsTable({
     mutation: siteConnectionsSetPauseMutation(),
     errorTitle: t(($) => $.settings.connections.pauseError),
   })
-  const remove = useDeleteResource({
-    mutation: siteConnectionsDeleteMutation(),
-    workspaceId,
-    errorTitle: t(($) => $.settings.connections.deleteError),
-    consequence: t(($) => $.settings.connections.deleteDescription),
-    onDone: () => setReviewing(undefined),
-  })
 
   return (
     <>
@@ -459,29 +452,19 @@ function ConnectionsTable({
           onReauthorize={() => reauthorize(checking)}
         />
       )}
-      <Modal
-        opened={reviewing !== undefined}
-        onClose={() => setReviewing(undefined)}
-        title={t(($) => $.settings.connections.reviewUses)}
-      >
-        {reviewing && (
-          <QueryBoundary
-            errorTitle={t(($) => $.settings.connections.usesError)}
-            fallback={<Loader />}
-          >
-            <ConnectionUses
-              workspaceId={workspaceId}
-              connection={reviewing}
-              onRemove={canManage && reviewing.canDelete ? () => remove(reviewing.id) : undefined}
-            />
-          </QueryBoundary>
-        )}
-      </Modal>
+      {reviewing && (
+        <ConnectionUsesDialog
+          workspaceId={workspaceId}
+          connection={reviewing}
+          canManage={canManage}
+          onClose={() => setReviewing(undefined)}
+        />
+      )}
     </>
   )
 }
 
-function ConnectionCheckModal({
+export function ConnectionCheckModal({
   record,
   report,
   pending,
@@ -498,7 +481,7 @@ function ConnectionCheckModal({
   onClose: () => void
   onRetry: () => void
   onEdit: ((record: ConnectionResource) => void) | undefined
-  onReauthorize: () => void
+  onReauthorize?: () => void
 }) {
   const { t } = useTranslation()
   return (
@@ -525,7 +508,7 @@ function ConnectionCheckModal({
                 onClick={() => {
                   onClose()
                   if (record.providerId === 'shopify') {
-                    onReauthorize()
+                    onReauthorize?.()
                   } else {
                     onEdit(record)
                   }
@@ -616,6 +599,38 @@ function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
   )
 }
 
+export function ConnectionUsesDialog({
+  workspaceId,
+  connection,
+  canManage,
+  onClose,
+}: {
+  workspaceId: string
+  connection: ConnectionResource
+  canManage: boolean
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const remove = useDeleteResource({
+    mutation: siteConnectionsDeleteMutation(),
+    workspaceId,
+    errorTitle: t(($) => $.settings.connections.deleteError),
+    consequence: t(($) => $.settings.connections.deleteDescription),
+    onDone: onClose,
+  })
+  return (
+    <Modal opened onClose={onClose} title={t(($) => $.settings.connections.reviewUses)}>
+      <QueryBoundary errorTitle={t(($) => $.settings.connections.usesError)} fallback={<Loader />}>
+        <ConnectionUses
+          workspaceId={workspaceId}
+          connection={connection}
+          onRemove={canManage && connection.canDelete ? () => remove(connection.id) : undefined}
+        />
+      </QueryBoundary>
+    </Modal>
+  )
+}
+
 function ConnectionUses({
   workspaceId,
   connection,
@@ -662,7 +677,7 @@ function ConnectionUses({
   )
 }
 
-function EditConnectionForm({
+export function EditConnectionForm({
   workspaceId,
   record,
   onDone,
