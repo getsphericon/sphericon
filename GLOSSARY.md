@@ -237,11 +237,12 @@ _Avoid_: Event submission, track call
 
 **Event source**:
 A Workspace's door for the Events and Identify calls a customer data platform forwards, one per
-platform (Segment, RudderStack), made on the platform's first connect and kept for its Visitors,
+platform (for example, Segment or RudderStack), made on the platform's first connect and kept for its Visitors,
 never archived or discarded. It is authenticated by its own **Key**, which is what an Owner or Admin
 issues, regenerates and revokes: without a Key the Event source is disconnected and receives nothing,
-with its Visitors intact. It records what the external API
-records, creates the Contacts it names as a claim, and records an Event that arrives after the
+with its Visitors intact. A platform keeps its identity across name changes. Each Event and Identify
+has a stable message ID within its Event source so retries can be recognized. The source records
+what the external API records, creates the Contacts it names as a claim, and records an Event that arrives after the
 live window as a **Backfill**. Its Identify is a claim unless an Owner or Admin declares that it
 receives only server-side sources.
 _Avoid_: CDP integration, connector, webhook (unqualified), Integration (that sends)
