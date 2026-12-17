@@ -8,6 +8,8 @@ import {
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteConnectionsGet,
+  handleSiteConnectionsGetOrderImport,
+  handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsPreviewCustomerImport,
   handleSiteConnectionsRunCustomerImport,
   handleSiteConnectionsSetCustomerImport,
@@ -468,6 +470,10 @@ test('previews a store field selection before activating and running the custome
         canDelete: true,
       },
     }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
     handleSiteConnectionsPreviewCustomerImport({
       body: {
         settings: { mode: 'disabled', fields: [] },
