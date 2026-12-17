@@ -275,8 +275,7 @@ func (m *Module) AdoptReportingCurrency(ctx context.Context, s *ent.Scoped, code
 	return err
 }
 
-// SetupCompletedAt is when the scoped Workspace's Setup checklist was first found complete, nil
-// before (its standing, ADR 0168).
+// SetupCompletedAt is when the scoped Workspace completed setup, nil until then (ADR 0298).
 func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Time, error) {
 	standing, err := standingIn(ctx, m.client, s.WorkspaceID())
 	if err != nil {
@@ -285,26 +284,20 @@ func (m *Module) SetupCompletedAt(ctx context.Context, s *ent.Scoped) (*time.Tim
 	return standing.SetupCompletedAt, nil
 }
 
-// MarkSetupComplete stamps the scoped Workspace's Setup checklist complete now, once: a
-// Workspace already stamped keeps its first moment. It returns the moment the Workspace holds.
-// Nothing a member chose changes, so no Audit entry is written.
-func (m *Module) MarkSetupComplete(ctx context.Context, s *ent.Scoped) (time.Time, error) {
-	now := m.now()
+// MarkSetupCompleteIn latches the Workspace's completion at the first real provider
+// acceptance, in the transaction that records the send (ADR 0298).
+func (m *Module) MarkSetupCompleteIn(ctx context.Context, s *ent.Scoped, at time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := m.client.WorkspaceStanding.Update().
-			Where(workspacestanding.WorkspaceID(s.WorkspaceID()), workspacestanding.SetupCompletedAtIsNil()).
-			SetSetupCompletedAt(now).
+		n, err := s.UpdateWorkspaceStanding().
+			Where(workspacestanding.SetupCompletedAtIsNil()).
+			SetSetupCompletedAt(at).
 			Save(ctx)
 		return n > 0, err
 	})
-	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return time.Time{}, err
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil // the Workspace already completed setup
 	}
-	standing, err := standingIn(ctx, m.client, s.WorkspaceID())
-	if err != nil {
-		return time.Time{}, err
-	}
-	return *standing.SetupCompletedAt, nil
+	return err
 }
 
 // SetSecondFactorRequirementInput is the switch of the Two-factor requirement: Required on or off,

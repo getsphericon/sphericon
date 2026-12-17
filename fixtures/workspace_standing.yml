@@ -168,6 +168,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 95
   workspace_id: 95
+  setup_completed_at: '2026-01-02 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 91

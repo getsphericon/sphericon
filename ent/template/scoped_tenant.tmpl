@@ -17,7 +17,14 @@ import (
 
 	"{{ $.Config.Package }}/predicate"
 	"{{ $.Config.Package }}/{{ $P }}"
+	"{{ $.Config.Package }}/workspacestanding"
 )
+
+// UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
+// it through the same client, including when the scope is bound to a transaction.
+func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
+	return s.c.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(s.ws))
+}
 
 {{ template "helper/write" $n }}
 

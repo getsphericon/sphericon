@@ -1388,7 +1388,8 @@ func EnrollmentVariables(run *ent.AutomationRun, kept Kept) map[string]any {
 }
 
 // recordSent marks the claim Sent and publishes the Channel's sent Event in one transaction, so
-// the send fact reaches the Event log iff the message is recorded as sent. The provider call
+// the send fact reaches the Event log iff the message is recorded as sent. The first real send
+// also completes the Workspace's Setup checklist in this transaction. The provider call
 // precedes this transaction, so delivery to the provider is at-least-once; the idempotency key and
 // the Event DedupID make a retry safe.
 func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
@@ -1443,7 +1444,7 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		}); err != nil {
 			return err
 		}
-		return g.route.Sender.publishSent(ctx, pub, sentFact{
+		if err := g.route.Sender.publishSent(ctx, pub, sentFact{
 			observedAt:    now,
 			workspaceID:   s.WorkspaceID(),
 			req:           req,
@@ -1454,7 +1455,17 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			receipt:       receipt,
 			captured:      g.captured(),
 			integrationID: integrationID,
-		})
+		}); err != nil {
+			return err
+		}
+		if !g.captured() {
+			switch req.Kind() {
+			case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
+				return m.workspaces.MarkSetupCompleteIn(ctx, ts, now)
+			case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		return Result{}, err
