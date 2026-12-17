@@ -1,18 +1,36 @@
 package site
 
 import (
+	"bytes"
 	"context"
+	"strings"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
-func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.ProviderCatalogEntry, error) {
+func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
 	entries, err := h.ProviderCatalog.Entries(ctx)
 	if err != nil {
 		return nil, err
 	}
 	return mapper.ProviderCatalogToResources(entries), nil
+}
+
+func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteConnectionsLogoParams) (siteapi.SiteConnectionsLogoRes, error) {
+	data, err := h.ProviderCatalog.Logo(ctx, params.Hash)
+	if err != nil {
+		return nil, err
+	}
+	const cache = "private, max-age=86400, immutable"
+	etag := `"` + params.Hash + `"`
+	for token := range strings.SplitSeq(params.IfNoneMatch.Or(""), ",") {
+		value := strings.TrimSpace(token)
+		if value == "*" || strings.TrimPrefix(value, "W/") == etag {
+			return &siteapi.SiteConnectionsLogoNotModified{CacheControl: cache, ETag: etag}, nil
+		}
+	}
+	return &siteapi.SiteConnectionsLogoOKHeaders{CacheControl: cache, ETag: etag, Response: siteapi.SiteConnectionsLogoOK{Data: bytes.NewReader(data)}}, nil
 }
 
 func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnectionsListParams) ([]siteapi.ConnectionResource, error) {

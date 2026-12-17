@@ -202,6 +202,11 @@ func ConnectionsListStoreOrderEvents(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/order-events").Link(workspaceId, id)
 }
 
+// ConnectionsLogo is the link of GET /site/workspaces/{workspaceId}/provider-catalog/logos/{hash} (SiteConnections_logo).
+func ConnectionsLogo(workspaceId, hash string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/provider-catalog/logos/{hash}").Link(workspaceId, hash)
+}
+
 // ContactConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/consent (SiteContactConsents_get).
 func ContactConsentsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/consent").Link(workspaceId, contactId)

@@ -44562,121 +44562,6 @@ func NewPresenceTestPropertyTestSum(v PresenceTest) PropertyTestSum {
 	return s
 }
 
-// Installed Provider metadata independent of any connected account.
-// Ref: #/components/schemas/ProviderCatalogEntry
-type ProviderCatalogEntry struct {
-	ProviderId       string   `json:"providerId"`
-	DisplayName      string   `json:"displayName"`
-	Description      string   `json:"description"`
-	DocumentationUrl string   `json:"documentationUrl"`
-	Maturity         string   `json:"maturity"`
-	Categories       []string `json:"categories"`
-	Capabilities     []string `json:"capabilities"`
-	Setup            string   `json:"setup"`
-	AccountSchema    string   `json:"accountSchema"`
-	SmsSendSchema    string   `json:"smsSendSchema"`
-}
-
-// GetProviderId returns the value of ProviderId.
-func (s *ProviderCatalogEntry) GetProviderId() string {
-	return s.ProviderId
-}
-
-// GetDisplayName returns the value of DisplayName.
-func (s *ProviderCatalogEntry) GetDisplayName() string {
-	return s.DisplayName
-}
-
-// GetDescription returns the value of Description.
-func (s *ProviderCatalogEntry) GetDescription() string {
-	return s.Description
-}
-
-// GetDocumentationUrl returns the value of DocumentationUrl.
-func (s *ProviderCatalogEntry) GetDocumentationUrl() string {
-	return s.DocumentationUrl
-}
-
-// GetMaturity returns the value of Maturity.
-func (s *ProviderCatalogEntry) GetMaturity() string {
-	return s.Maturity
-}
-
-// GetCategories returns the value of Categories.
-func (s *ProviderCatalogEntry) GetCategories() []string {
-	return s.Categories
-}
-
-// GetCapabilities returns the value of Capabilities.
-func (s *ProviderCatalogEntry) GetCapabilities() []string {
-	return s.Capabilities
-}
-
-// GetSetup returns the value of Setup.
-func (s *ProviderCatalogEntry) GetSetup() string {
-	return s.Setup
-}
-
-// GetAccountSchema returns the value of AccountSchema.
-func (s *ProviderCatalogEntry) GetAccountSchema() string {
-	return s.AccountSchema
-}
-
-// GetSmsSendSchema returns the value of SmsSendSchema.
-func (s *ProviderCatalogEntry) GetSmsSendSchema() string {
-	return s.SmsSendSchema
-}
-
-// SetProviderId sets the value of ProviderId.
-func (s *ProviderCatalogEntry) SetProviderId(val string) {
-	s.ProviderId = val
-}
-
-// SetDisplayName sets the value of DisplayName.
-func (s *ProviderCatalogEntry) SetDisplayName(val string) {
-	s.DisplayName = val
-}
-
-// SetDescription sets the value of Description.
-func (s *ProviderCatalogEntry) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetDocumentationUrl sets the value of DocumentationUrl.
-func (s *ProviderCatalogEntry) SetDocumentationUrl(val string) {
-	s.DocumentationUrl = val
-}
-
-// SetMaturity sets the value of Maturity.
-func (s *ProviderCatalogEntry) SetMaturity(val string) {
-	s.Maturity = val
-}
-
-// SetCategories sets the value of Categories.
-func (s *ProviderCatalogEntry) SetCategories(val []string) {
-	s.Categories = val
-}
-
-// SetCapabilities sets the value of Capabilities.
-func (s *ProviderCatalogEntry) SetCapabilities(val []string) {
-	s.Capabilities = val
-}
-
-// SetSetup sets the value of Setup.
-func (s *ProviderCatalogEntry) SetSetup(val string) {
-	s.Setup = val
-}
-
-// SetAccountSchema sets the value of AccountSchema.
-func (s *ProviderCatalogEntry) SetAccountSchema(val string) {
-	s.AccountSchema = val
-}
-
-// SetSmsSendSchema sets the value of SmsSendSchema.
-func (s *ProviderCatalogEntry) SetSmsSendSchema(val string) {
-	s.SmsSendSchema = val
-}
-
 // Where an effective Provider limit comes from.
 // Ref: #/components/schemas/ProviderLimitSource
 type ProviderLimitSource string
@@ -56151,6 +56036,87 @@ func (s *SiteConnectionOAuthRedirect) SetAuthorizationUrl(val string) {
 
 // SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
 type SiteConnectionsDeleteNoContent struct{}
+
+// SiteConnectionsLogoNotModified is response for SiteConnectionsLogo operation.
+type SiteConnectionsLogoNotModified struct {
+	CacheControl string
+	ETag         string
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *SiteConnectionsLogoNotModified) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetETag returns the value of ETag.
+func (s *SiteConnectionsLogoNotModified) GetETag() string {
+	return s.ETag
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *SiteConnectionsLogoNotModified) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetETag sets the value of ETag.
+func (s *SiteConnectionsLogoNotModified) SetETag(val string) {
+	s.ETag = val
+}
+
+func (*SiteConnectionsLogoNotModified) siteConnectionsLogoRes() {}
+
+type SiteConnectionsLogoOK struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteConnectionsLogoOK) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// SiteConnectionsLogoOKHeaders wraps SiteConnectionsLogoOK with response headers.
+type SiteConnectionsLogoOKHeaders struct {
+	CacheControl string
+	ETag         string
+	Response     SiteConnectionsLogoOK
+}
+
+// GetCacheControl returns the value of CacheControl.
+func (s *SiteConnectionsLogoOKHeaders) GetCacheControl() string {
+	return s.CacheControl
+}
+
+// GetETag returns the value of ETag.
+func (s *SiteConnectionsLogoOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteConnectionsLogoOKHeaders) GetResponse() SiteConnectionsLogoOK {
+	return s.Response
+}
+
+// SetCacheControl sets the value of CacheControl.
+func (s *SiteConnectionsLogoOKHeaders) SetCacheControl(val string) {
+	s.CacheControl = val
+}
+
+// SetETag sets the value of ETag.
+func (s *SiteConnectionsLogoOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteConnectionsLogoOKHeaders) SetResponse(val SiteConnectionsLogoOK) {
+	s.Response = val
+}
+
+func (*SiteConnectionsLogoOKHeaders) siteConnectionsLogoRes() {}
 
 // SiteConnectionsRetryStoreOrderEventNoContent is response for SiteConnectionsRetryStoreOrderEvent operation.
 type SiteConnectionsRetryStoreOrderEventNoContent struct{}
@@ -67674,6 +67640,132 @@ func (s *SitePreviewTelegramResult) GetText() string {
 // SetText sets the value of Text.
 func (s *SitePreviewTelegramResult) SetText(val string) {
 	s.Text = val
+}
+
+// Ref: #/components/schemas/SiteProviderCatalogEntry
+type SiteProviderCatalogEntry struct {
+	ProviderId       string   `json:"providerId"`
+	DisplayName      string   `json:"displayName"`
+	Description      string   `json:"description"`
+	DocumentationUrl string   `json:"documentationUrl"`
+	Maturity         string   `json:"maturity"`
+	Categories       []string `json:"categories"`
+	Capabilities     []string `json:"capabilities"`
+	Setup            string   `json:"setup"`
+	AccountSchema    string   `json:"accountSchema"`
+	SmsSendSchema    string   `json:"smsSendSchema"`
+	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
+	LogoHash string `json:"logoHash"`
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *SiteProviderCatalogEntry) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *SiteProviderCatalogEntry) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetDescription returns the value of Description.
+func (s *SiteProviderCatalogEntry) GetDescription() string {
+	return s.Description
+}
+
+// GetDocumentationUrl returns the value of DocumentationUrl.
+func (s *SiteProviderCatalogEntry) GetDocumentationUrl() string {
+	return s.DocumentationUrl
+}
+
+// GetMaturity returns the value of Maturity.
+func (s *SiteProviderCatalogEntry) GetMaturity() string {
+	return s.Maturity
+}
+
+// GetCategories returns the value of Categories.
+func (s *SiteProviderCatalogEntry) GetCategories() []string {
+	return s.Categories
+}
+
+// GetCapabilities returns the value of Capabilities.
+func (s *SiteProviderCatalogEntry) GetCapabilities() []string {
+	return s.Capabilities
+}
+
+// GetSetup returns the value of Setup.
+func (s *SiteProviderCatalogEntry) GetSetup() string {
+	return s.Setup
+}
+
+// GetAccountSchema returns the value of AccountSchema.
+func (s *SiteProviderCatalogEntry) GetAccountSchema() string {
+	return s.AccountSchema
+}
+
+// GetSmsSendSchema returns the value of SmsSendSchema.
+func (s *SiteProviderCatalogEntry) GetSmsSendSchema() string {
+	return s.SmsSendSchema
+}
+
+// GetLogoHash returns the value of LogoHash.
+func (s *SiteProviderCatalogEntry) GetLogoHash() string {
+	return s.LogoHash
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *SiteProviderCatalogEntry) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *SiteProviderCatalogEntry) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetDescription sets the value of Description.
+func (s *SiteProviderCatalogEntry) SetDescription(val string) {
+	s.Description = val
+}
+
+// SetDocumentationUrl sets the value of DocumentationUrl.
+func (s *SiteProviderCatalogEntry) SetDocumentationUrl(val string) {
+	s.DocumentationUrl = val
+}
+
+// SetMaturity sets the value of Maturity.
+func (s *SiteProviderCatalogEntry) SetMaturity(val string) {
+	s.Maturity = val
+}
+
+// SetCategories sets the value of Categories.
+func (s *SiteProviderCatalogEntry) SetCategories(val []string) {
+	s.Categories = val
+}
+
+// SetCapabilities sets the value of Capabilities.
+func (s *SiteProviderCatalogEntry) SetCapabilities(val []string) {
+	s.Capabilities = val
+}
+
+// SetSetup sets the value of Setup.
+func (s *SiteProviderCatalogEntry) SetSetup(val string) {
+	s.Setup = val
+}
+
+// SetAccountSchema sets the value of AccountSchema.
+func (s *SiteProviderCatalogEntry) SetAccountSchema(val string) {
+	s.AccountSchema = val
+}
+
+// SetSmsSendSchema sets the value of SmsSendSchema.
+func (s *SiteProviderCatalogEntry) SetSmsSendSchema(val string) {
+	s.SmsSendSchema = val
+}
+
+// SetLogoHash sets the value of LogoHash.
+func (s *SiteProviderCatalogEntry) SetLogoHash(val string) {
+	s.LogoHash = val
 }
 
 // The Brand kit of a public page, as it stands.

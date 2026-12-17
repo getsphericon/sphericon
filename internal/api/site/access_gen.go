@@ -92,6 +92,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteConnectionsGetOrderImportOperation:              {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteConnectionsListOperation:                        {workspace: true},
 	siteapi.SiteConnectionsListStoreOrderEventsOperation:        {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteConnectionsLogoOperation:                        {workspace: true},
 	siteapi.SiteConnectionsPreviewCustomerImportOperation:       {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage, memberships.PermContactsImport}},
 	siteapi.SiteConnectionsRetryStoreOrderEventOperation:        {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteConnectionsRevokeOAuthOperation:                 {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},

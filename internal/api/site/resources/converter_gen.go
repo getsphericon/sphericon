@@ -4857,15 +4857,15 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return siteapiPreviewSendVerdict
 }
-func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.ProviderCatalogEntry {
-	var siteapiProviderCatalogEntryList []site.ProviderCatalogEntry
+func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
+	var siteapiSiteProviderCatalogEntryList []site.SiteProviderCatalogEntry
 	if source != nil {
-		siteapiProviderCatalogEntryList = make([]site.ProviderCatalogEntry, len(source))
+		siteapiSiteProviderCatalogEntryList = make([]site.SiteProviderCatalogEntry, len(source))
 		for i := 0; i < len(source); i++ {
-			siteapiProviderCatalogEntryList[i] = c.providercatalogEntryToSiteapiProviderCatalogEntry(source[i])
+			siteapiSiteProviderCatalogEntryList[i] = c.providercatalogEntryToSiteapiSiteProviderCatalogEntry(source[i])
 		}
 	}
-	return siteapiProviderCatalogEntryList
+	return siteapiSiteProviderCatalogEntryList
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -7778,29 +7778,30 @@ func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source p
 	siteapiPostalAddressRegion.Name = source.Name
 	return siteapiPostalAddressRegion
 }
-func (c *ConverterImpl) providercatalogEntryToSiteapiProviderCatalogEntry(source providercatalog.Entry) site.ProviderCatalogEntry {
-	var siteapiProviderCatalogEntry site.ProviderCatalogEntry
-	siteapiProviderCatalogEntry.ProviderId = source.ProviderID
-	siteapiProviderCatalogEntry.DisplayName = source.DisplayName
-	siteapiProviderCatalogEntry.Description = source.Description
-	siteapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
-	siteapiProviderCatalogEntry.Maturity = source.Maturity
+func (c *ConverterImpl) providercatalogEntryToSiteapiSiteProviderCatalogEntry(source providercatalog.Entry) site.SiteProviderCatalogEntry {
+	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
+	siteapiSiteProviderCatalogEntry.ProviderId = source.ProviderID
+	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
+	siteapiSiteProviderCatalogEntry.Description = source.Description
+	siteapiSiteProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	siteapiSiteProviderCatalogEntry.Maturity = source.Maturity
 	if source.Categories != nil {
-		siteapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		siteapiSiteProviderCatalogEntry.Categories = make([]string, len(source.Categories))
 		for i := 0; i < len(source.Categories); i++ {
-			siteapiProviderCatalogEntry.Categories[i] = source.Categories[i]
+			siteapiSiteProviderCatalogEntry.Categories[i] = source.Categories[i]
 		}
 	}
 	if source.Capabilities != nil {
-		siteapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		siteapiSiteProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
 		for j := 0; j < len(source.Capabilities); j++ {
-			siteapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+			siteapiSiteProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
 		}
 	}
-	siteapiProviderCatalogEntry.Setup = source.Setup
-	siteapiProviderCatalogEntry.AccountSchema = source.AccountSchema
-	siteapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
-	return siteapiProviderCatalogEntry
+	siteapiSiteProviderCatalogEntry.Setup = source.Setup
+	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
+	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
+	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue

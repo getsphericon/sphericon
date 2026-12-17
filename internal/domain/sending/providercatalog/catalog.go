@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -27,6 +28,7 @@ var (
 )
 
 type Module struct {
+	logos     atomic.Pointer[map[string][]byte]
 	executor  providerexec.Executor
 	oauthApps map[string]OAuthApp
 }
@@ -53,6 +55,7 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
+	LogoHash         string
 	ProviderID       string
 	DisplayName      string
 	Description      string
@@ -79,6 +82,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	}
 	entries := make([]Entry, 0, len(observations))
 	seen := make(map[string]struct{}, len(observations))
+	logos := make(map[string][]byte)
 	for _, observation := range observations {
 		manifest := observation.Manifest
 		id := manifest.GetProviderId()
@@ -102,7 +106,15 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		if observation.Status != "" {
 			status = observation.Status
 		}
+		var hash string
+		if refresh {
+			hash = logoHash(manifest.GetLogoPng())
+			if hash != "" {
+				logos[hash] = manifest.GetLogoPng()
+			}
+		}
 		entries = append(entries, Entry{
+			LogoHash:         hash,
 			ProviderID:       id,
 			DisplayName:      manifest.GetDisplayName(),
 			Description:      manifest.GetDescription(),
@@ -119,6 +131,9 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	slices.SortFunc(entries, func(a, b Entry) int {
 		return strings.Compare(a.ProviderID, b.ProviderID)
 	})
+	if refresh {
+		m.logos.Store(&logos)
+	}
 	return entries, nil
 }
 

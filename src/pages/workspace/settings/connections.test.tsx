@@ -7,6 +7,7 @@ import {
   handleSiteConnectionsCreate,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
+  handleSiteConnectionsLogo,
   handleSiteConnectionsPreviewCustomerImport,
   handleSiteConnectionsRunCustomerImport,
   handleSiteConnectionsSetCustomerImport,
@@ -45,6 +46,7 @@ test('validates and reviews manifest fields before adding an account without a s
           capabilities: ['smsSend'],
           setup: 'vonage',
           smsSendSchema: '',
+          logoHash: '',
           accountSchema: JSON.stringify({
             type: 'object',
             required: ['apiKey', 'apiSecret', 'region'],
@@ -252,7 +254,12 @@ test('shows account access separately from a feature that needs setup', async ()
 
 test('discovers and filters a remote provider alongside other integration flows', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const logos: string[] = []
   worker.use(
+    handleSiteConnectionsLogo(({ params }) => {
+      logos.push(params.hash)
+      return new HttpResponse(null, { status: 404 })
+    }),
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({
@@ -266,6 +273,7 @@ test('discovers and filters a remote provider alongside other integration flows'
           categories: [],
           capabilities: [],
           setup: 'oauthNotConfigured',
+          logoHash: 'a'.repeat(64),
           accountSchema: '',
           smsSendSchema: '',
         },
@@ -278,6 +286,7 @@ test('discovers and filters a remote provider alongside other integration flows'
           categories: ['messaging', 'sms'],
           capabilities: ['smsSend'],
           setup: 'upgradeRequired',
+          logoHash: '',
           accountSchema: '',
           smsSendSchema: '',
         },
@@ -290,6 +299,7 @@ test('discovers and filters a remote provider alongside other integration flows'
           categories: ['messaging', 'email'],
           capabilities: ['emailSend'],
           setup: 'smtp',
+          logoHash: '',
           accountSchema: '',
           smsSendSchema: '',
         },
@@ -310,6 +320,7 @@ test('discovers and filters a remote provider alongside other integration flows'
     .element(dialog.getByRole('link', { name: 'Documentation' }))
     .toHaveAttribute('href', docsLink('integration-shopify'))
   await expect.element(dialog.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled()
+  await expect.poll(() => logos).toContain('a'.repeat(64))
   const reason = 'Ask the Instance operator to configure the Shopify app.'
   await dialog.getByRole('button', { name: reason }).hover()
   await expect.element(screen.getByRole('tooltip')).toHaveTextContent(reason)

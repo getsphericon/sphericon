@@ -97,6 +97,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteConnectionsGetOrderImportOperation:              []string{},
 	SiteConnectionsListOperation:                        []string{},
 	SiteConnectionsListStoreOrderEventsOperation:        []string{},
+	SiteConnectionsLogoOperation:                        []string{},
 	SiteConnectionsPreviewCustomerImportOperation:       []string{},
 	SiteConnectionsRetryStoreOrderEventOperation:        []string{},
 	SiteConnectionsRevokeOAuthOperation:                 []string{},

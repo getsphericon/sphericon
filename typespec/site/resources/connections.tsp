@@ -113,7 +113,37 @@ namespace SiteConnections {
     | Problem;
 }
 
+model SiteProviderCatalogEntry {
+  ...ProviderCatalogEntry;
+
+  /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
+  logoHash: string;
+}
+
 namespace SiteConnections {
+  /** Fetch an installed adapter's catalog logo. */
+  @route("/workspaces/{workspaceId}/provider-catalog/logos/{hash}")
+  @get
+  @requiresPermissions(#[])
+  op logo(
+    @path workspaceId: EntityId,
+    @path hash: string,
+    @header("If-None-Match") ifNoneMatch?: string,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @header contentType: "image/png";
+        @header("Cache-Control") cacheControl: string;
+        @header("ETag") etag: string;
+        @body body: bytes;
+      }
+    | {
+        @statusCode statusCode: 304;
+        @header("Cache-Control") cacheControl: string;
+        @header("ETag") etag: string;
+      }
+    | Problem;
+
   /** Discover the effective Provider implementations on this Instance. */
   @route("/workspaces/{workspaceId}/provider-catalog")
   @get
@@ -121,7 +151,7 @@ namespace SiteConnections {
   op catalog(@path workspaceId: EntityId):
     | {
         @statusCode statusCode: 200;
-        @body body: ProviderCatalogEntry[];
+        @body body: SiteProviderCatalogEntry[];
       }
     | Problem;
 }

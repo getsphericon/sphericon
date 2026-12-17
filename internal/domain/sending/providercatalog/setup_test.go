@@ -106,3 +106,23 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 	remote.manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
 	require.Empty(t, read(), "a restricted provider cannot receive background checks")
 }
+
+func TestCatalogLogo(t *testing.T) {
+	manifest := vonage.New(nil, "").Manifest()
+	catalog := providercatalog.New(executorFixture{manifest: manifest})
+	entries, err := catalog.Entries(t.Context())
+	require.NoError(t, err)
+	hash := entries[0].LogoHash
+	require.NotEmpty(t, hash)
+	logo, err := catalog.Logo(t.Context(), hash)
+	require.NoError(t, err)
+	require.Equal(t, manifest.GetLogoPng(), logo)
+	for _, invalid := range [][]byte{nil, []byte("not an image"), make([]byte, 16385)} {
+		manifest.LogoPng = invalid
+		entries, err = catalog.Entries(t.Context())
+		require.NoError(t, err)
+		require.Empty(t, entries[0].LogoHash)
+		_, err = catalog.Logo(t.Context(), hash)
+		require.Error(t, err)
+	}
+}

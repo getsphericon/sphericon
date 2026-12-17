@@ -578,7 +578,7 @@ type Handler interface {
 	// Discover the effective Provider implementations on this Instance.
 	//
 	// GET /workspaces/{workspaceId}/provider-catalog
-	SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) ([]ProviderCatalogEntry, error)
+	SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) ([]SiteProviderCatalogEntry, error)
 	// SiteConnectionsCheck implements SiteConnections_check operation.
 	//
 	// Test saved account access without sending a message or changing settings.
@@ -631,6 +631,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{id}/order-events
 	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// SiteConnectionsLogo implements SiteConnections_logo operation.
+	//
+	// Fetch an installed adapter's catalog logo.
+	//
+	// GET /workspaces/{workspaceId}/provider-catalog/logos/{hash}
+	SiteConnectionsLogo(ctx context.Context, params SiteConnectionsLogoParams) (SiteConnectionsLogoRes, error)
 	// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
 	//
 	// Preview the fields in a page from the connected store.

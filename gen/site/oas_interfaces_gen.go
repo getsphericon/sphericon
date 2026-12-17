@@ -5,6 +5,10 @@ type SiteConfirmationRequestsCreateRes interface {
 	siteConfirmationRequestsCreateRes()
 }
 
+type SiteConnectionsLogoRes interface {
+	siteConnectionsLogoRes()
+}
+
 type SiteContactsExportRes interface {
 	siteContactsExportRes()
 }

@@ -317,7 +317,7 @@ func TestSiteIntegrationsUsesSMTPConnections(t *testing.T) {
 			globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 			catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme})
 			require.NoError(t, err)
-			entry, ok := lo.Find(catalog, func(entry siteapi.ProviderCatalogEntry) bool {
+			entry, ok := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool {
 				return entry.ProviderId == provider
 			})
 			require.True(t, ok)

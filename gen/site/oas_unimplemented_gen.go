@@ -793,7 +793,7 @@ func (UnimplementedHandler) SiteConfirmationRequestsCreate(ctx context.Context, 
 // Discover the effective Provider implementations on this Instance.
 //
 // GET /workspaces/{workspaceId}/provider-catalog
-func (UnimplementedHandler) SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) (r []ProviderCatalogEntry, _ error) {
+func (UnimplementedHandler) SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) (r []SiteProviderCatalogEntry, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -873,6 +873,15 @@ func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params Site
 //
 // GET /workspaces/{workspaceId}/connections/{id}/order-events
 func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsLogo implements SiteConnections_logo operation.
+//
+// Fetch an installed adapter's catalog logo.
+//
+// GET /workspaces/{workspaceId}/provider-catalog/logos/{hash}
+func (UnimplementedHandler) SiteConnectionsLogo(ctx context.Context, params SiteConnectionsLogoParams) (r SiteConnectionsLogoRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

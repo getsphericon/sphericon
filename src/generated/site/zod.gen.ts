@@ -5101,6 +5101,20 @@ export const zSitePreviewTelegramResult = z.object({
   text: z.string()
 });
 
+export const zSiteProviderCatalogEntry = z.object({
+  providerId: z.string(),
+  displayName: z.string(),
+  description: z.string(),
+  documentationUrl: z.string(),
+  maturity: z.string(),
+  categories: z.array(z.string()),
+  capabilities: z.array(z.string()),
+  setup: z.string(),
+  accountSchema: z.string(),
+  smsSendSchema: z.string(),
+  logoHash: z.string()
+});
+
 /**
  * The Brand kit of a public page, as it stands
  */
@@ -15287,7 +15301,21 @@ export const zSiteConnectionsCatalogPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteConnectionsCatalogResponse = z.array(zProviderCatalogEntry);
+export const zSiteConnectionsCatalogResponse = z.array(zSiteProviderCatalogEntry);
+
+export const zSiteConnectionsLogoHeaders = z.object({
+  'If-None-Match': z.string().exactOptional()
+});
+
+export const zSiteConnectionsLogoPath = z.object({
+  workspaceId: zEntityId,
+  hash: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteConnectionsLogoResponse = z.instanceof(Blob);
 
 export const zSiteWorkspacesGetRevenueSettingsPath = z.object({
   workspaceId: zEntityId

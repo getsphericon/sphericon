@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"io"
 	"net"
 	"net/http"
 	"testing"
@@ -42,19 +43,48 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
-	assert.Equal(t, siteapi.ProviderCatalogEntry{
+	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
 		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
 		Maturity: "beta", Categories: []string{"messaging", "sms"}, Capabilities: []string{"smsSend"},
 		Setup: "unsupportedProvider",
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, "upgradeRequired", catalog[1].Setup)
+	assert.Empty(t, catalog[1].LogoHash)
 
 	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+}
+
+func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
+	manifest := vonage.New(nil, "").Manifest()
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	require.NotEmpty(t, catalog[0].LogoHash)
+	params := siteapi.SiteConnectionsLogoParams{WorkspaceId: workspaceID, Hash: catalog[0].LogoHash}
+	result, err := actor.SiteConnectionsLogo(t.Context(), params)
+	require.NoError(t, err)
+	logo, ok := result.(*siteapi.SiteConnectionsLogoOKHeaders)
+	require.True(t, ok)
+	data, err := io.ReadAll(logo.Response.Data)
+	require.NoError(t, err)
+	require.Equal(t, manifest.GetLogoPng(), data)
+	require.Equal(t, `"`+params.Hash+`"`, logo.ETag)
+	require.Contains(t, logo.CacheControl, "private")
+	params.IfNoneMatch = siteapi.NewOptString("W/" + logo.ETag)
+	cached, err := actor.SiteConnectionsLogo(t.Context(), params)
+	require.NoError(t, err)
+	require.IsType(t, &siteapi.SiteConnectionsLogoNotModified{}, cached)
+	params.Hash = "missing"
+	_, err = actor.SiteConnectionsLogo(t.Context(), params)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
@@ -103,7 +133,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.Equal(t, update.Name, updated.Name)
 }
 
-func providerCatalogID(entry siteapi.ProviderCatalogEntry, _ int) string {
+func providerCatalogID(entry siteapi.SiteProviderCatalogEntry, _ int) string {
 	return entry.ProviderId
 }
 

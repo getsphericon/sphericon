@@ -831,7 +831,7 @@ type Converter interface {
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.ConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
-	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.ProviderCatalogEntry
+	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
 	// (the Inbound adapter, the hook URL and the Provider limit). The config is a oneOf,

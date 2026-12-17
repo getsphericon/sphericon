@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Avatar,
   Badge,
   Button,
   Card,
@@ -14,7 +15,14 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core'
-import { IconBook, IconInfoCircle } from '@tabler/icons-react'
+import {
+  IconApi,
+  IconBook,
+  IconInfoCircle,
+  IconMail,
+  IconPlug,
+  IconWebhook,
+} from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,13 +32,20 @@ import { ButtonLink } from '../../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { ProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import { client } from '../../../generated/site/client.gen.ts'
+import type {
+  SiteConnectionsLogoData,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site/types.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { usesConnectionSettings } from '../providerSetup.ts'
+// Built-in event sources have no executor manifest. Marks from gilbarbara/logos at 875d71c5.
+import rudderstackLogo from './rudderstack.svg'
+import segmentLogo from './segment.svg'
 
 const providerDocs = new Map([
   ['mailgun', docsLink('integration-mailgun')],
@@ -44,14 +59,37 @@ const providerDocs = new Map([
   ['vonage', docsLink('integration-vonage')],
 ])
 
-type CardEntry = ProviderCatalogEntry & { route?: WorkspacePage }
+type CardEntry = SiteProviderCatalogEntry & {
+  route?: WorkspacePage
+  logo?: string
+  icon?: typeof IconPlug
+}
+
+function ProviderLogo({ entry, workspaceId }: { entry: CardEntry; workspaceId: string }) {
+  const src = entry.logoHash
+    ? client.buildUrl<SiteConnectionsLogoData>({
+        url: '/workspaces/{workspaceId}/provider-catalog/logos/{hash}',
+        path: { workspaceId, hash: entry.logoHash },
+      })
+    : entry.logo
+  const Icon = entry.icon ?? (entry.setup === 'smtp' ? IconMail : IconPlug)
+  return (
+    <Avatar src={src ?? null} alt="" aria-hidden size={32} radius="sm" color="gray">
+      <Icon size={20} />
+    </Avatar>
+  )
+}
 
 function toolEntry(
-  entry: Pick<CardEntry, 'providerId' | 'displayName' | 'description' | 'categories' | 'route'> & {
+  entry: Pick<
+    CardEntry,
+    'providerId' | 'displayName' | 'description' | 'categories' | 'route' | 'logo' | 'icon'
+  > & {
     documentationUrl?: string
   },
 ): CardEntry {
   return {
+    logoHash: '',
     documentationUrl: '',
     accountSchema: '',
     smsSendSchema: '',
@@ -65,7 +103,7 @@ function toolEntry(
 interface ProviderCatalogProps {
   workspaceId: string
   canManage: boolean
-  onConnect: (entry: ProviderCatalogEntry) => void
+  onConnect: (entry: SiteProviderCatalogEntry) => void
 }
 
 export function ProviderCatalog(props: ProviderCatalogProps) {
@@ -124,6 +162,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
   const tools = [
     toolEntry({
       providerId: 'segment',
+      logo: segmentLogo,
       displayName: t(($) => $.settings.eventSources.platforms.segment),
       description: t(($) => $.settings.providerCatalog.eventSourceHint),
       categories: ['eventSources'],
@@ -132,6 +171,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     }),
     toolEntry({
       providerId: 'rudderstack',
+      logo: rudderstackLogo,
       displayName: t(($) => $.settings.eventSources.platforms.rudderstack),
       description: t(($) => $.settings.providerCatalog.eventSourceHint),
       categories: ['eventSources'],
@@ -140,6 +180,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     }),
     toolEntry({
       providerId: 'api',
+      icon: IconApi,
       displayName: t(($) => $.settings.providerCatalog.api),
       description: t(($) => $.settings.providerCatalog.apiHint),
       categories: ['externalTools'],
@@ -148,6 +189,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     }),
     toolEntry({
       providerId: 'webhooks',
+      icon: IconWebhook,
       displayName: t(($) => $.settings.providerCatalog.webhooks),
       description: t(($) => $.settings.providerCatalog.webhooksHint),
       categories: ['externalTools'],
@@ -235,8 +277,27 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
             padding="md"
           >
             <Stack gap="sm" h="100%">
-              <Group>
+              <Group gap="xs">
+                <ProviderLogo entry={entry} workspaceId={workspaceId} />
                 <Title order={4}>{entry.displayName}</Title>
+                {entry.documentationUrl && (
+                  <Tooltip
+                    label={t(($) => $.settings.providerCatalog.documentation)}
+                    events={{ hover: true, focus: true, touch: false }}
+                  >
+                    <ActionIcon
+                      component="a"
+                      href={entry.documentationUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="subtle"
+                      color="gray"
+                      aria-label={t(($) => $.settings.providerCatalog.documentation)}
+                    >
+                      <IconBook size={18} aria-hidden />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
                 {maturity[entry.maturity] && (
                   <Badge
                     variant="light"
@@ -262,25 +323,6 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                 </Text>
               )}
               <Group mt="auto" justify="end">
-                {entry.documentationUrl && (
-                  <Tooltip
-                    label={t(($) => $.settings.providerCatalog.documentation)}
-                    events={{ hover: true, focus: true, touch: false }}
-                  >
-                    <ActionIcon
-                      component="a"
-                      href={entry.documentationUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      variant="subtle"
-                      color="gray"
-                      me="auto"
-                      aria-label={t(($) => $.settings.providerCatalog.documentation)}
-                    >
-                      <IconBook size={18} aria-hidden />
-                    </ActionIcon>
-                  </Tooltip>
-                )}
                 {entry.route && (
                   <ButtonLink
                     to={entry.route}

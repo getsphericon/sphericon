@@ -86,6 +86,7 @@ const (
 	SiteConnectionsGetOrderImportOperation              OperationName = "SiteConnectionsGetOrderImport"
 	SiteConnectionsListOperation                        OperationName = "SiteConnectionsList"
 	SiteConnectionsListStoreOrderEventsOperation        OperationName = "SiteConnectionsListStoreOrderEvents"
+	SiteConnectionsLogoOperation                        OperationName = "SiteConnectionsLogo"
 	SiteConnectionsPreviewCustomerImportOperation       OperationName = "SiteConnectionsPreviewCustomerImport"
 	SiteConnectionsRetryStoreOrderEventOperation        OperationName = "SiteConnectionsRetryStoreOrderEvent"
 	SiteConnectionsRevokeOAuthOperation                 OperationName = "SiteConnectionsRevokeOAuth"

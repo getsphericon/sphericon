@@ -59,7 +59,7 @@ import type {
   ConnectionCheck,
   ConnectionResource,
   CreateConnectionInput,
-  ProviderCatalogEntry,
+  SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import {
   zCreateConnectionInput,
@@ -84,7 +84,7 @@ export function ConnectionsPage() {
   const { workspaceId } = Route.useParams()
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure()
-  const [connecting, setConnecting] = useState<ProviderCatalogEntry>()
+  const [connecting, setConnecting] = useState<SiteProviderCatalogEntry>()
   const [editing, setEditing] = useState<ConnectionResource>()
   function openCatalog() {
     setConnecting(undefined)
