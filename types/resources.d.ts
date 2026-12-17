@@ -4180,7 +4180,7 @@ export default interface Resources {
         "connectAccount": "Connect a new account",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
-        "draftDomainPending": "Verify the Sending domain {{domain}} before sending. You can keep editing this draft in the meantime.",
+        "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
         "emailSetupDetails": {
           "intendedUse": "What will you send?",
           "marketing": "Marketing email",
