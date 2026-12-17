@@ -216,7 +216,7 @@ func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 
 	sends := env.CustomerMail.Messages()
 	require.NotEmpty(t, sends)
-	body := fmt.Sprintf(`{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","Email":%q,"MessageID":"<test-1@sphericon.test>"}`, string(sends[0].To))
+	body := fmt.Sprintf(`{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","Email":%q,"MessageID":"<test-1@sphericon.test>"}`, sends[0].To)
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, strings.NewReader(body))
 	req.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 	require.Equal(t, http.StatusOK, env.Serve(req).Code)

@@ -1682,6 +1682,12 @@ func (c *InputsImpl) SendingDomainReplyToUpdate(source *site.UpdateSiteSendingDo
 	}
 	return sendingdomainsUpdateInput
 }
+func (c *InputsImpl) SendingDomainsListFilter(source site.SiteSendingDomainsListParams) sendingdomains.ListFilter {
+	var sendingdomainsListFilter sendingdomains.ListFilter
+	sendingdomainsListFilter.Search = stringIn(source.Search)
+	sendingdomainsListFilter.Domain = stringIn(source.Domain)
+	return sendingdomainsListFilter
+}
 func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput {
 	var workspacesReplaceSendingRulesInput workspaces.ReplaceSendingRulesInput
 	if source != nil {
