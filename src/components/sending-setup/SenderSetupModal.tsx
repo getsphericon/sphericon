@@ -22,11 +22,14 @@ import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
+import { senderDomain } from './senderDomain.ts'
+import { SenderSetupProgress } from './SenderSetupProgress.tsx'
 
 interface SenderSetupProps {
   workspaceId: string
   channel?: IntegrationChannel
   connection?: ConnectionResource
+  senderId?: string
   includeInbox?: boolean
   onClose: () => void
   onDone?: (sender: SiteIntegrationResource) => void
@@ -37,16 +40,14 @@ interface SenderSetupProps {
 export function SenderSetupModal(props: SenderSetupProps) {
   const { t } = useTranslation()
   const { connection } = props
+  let title = t(($) => $.settings.integrations.create)
+  if (props.senderId) {
+    title = t(($) => $.settings.sendingProviders.continueSetup)
+  } else if (connection) {
+    title = t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
+  }
   return (
-    <Modal
-      opened
-      onClose={props.onClose}
-      title={
-        connection
-          ? t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
-          : t(($) => $.settings.integrations.create)
-      }
-    >
+    <Modal opened size="lg" onClose={props.onClose} title={title}>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.settings.integrations.loadError)}
@@ -62,6 +63,7 @@ function SenderSetup({
   channel,
   connection,
   includeInbox,
+  senderId,
   onClose,
   onDone = onClose,
 }: SenderSetupProps) {
@@ -78,6 +80,7 @@ function SenderSetup({
   const [accountId, setAccountId] = useState(connection?.id)
   const [newAccount, setNewAccount] = useState(false)
   const [inbox, setInbox] = useState(false)
+  const [savedSenderId, setSavedSenderId] = useState(senderId)
 
   const providers = catalog.flatMap((provider) => {
     const tile = sendingProviderTile(provider)
@@ -89,6 +92,32 @@ function SenderSetup({
     setProviderId(undefined)
     setAccountId(undefined)
     setNewAccount(false)
+  }
+
+  if (savedSenderId) {
+    const sender = senders.find(({ id }) => id === savedSenderId)
+    if (sender === undefined) {
+      return <Text>{t(($) => $.settings.sendingProviders.senderUnavailable)}</Text>
+    }
+    const domain = senderDomain(sender)
+    return domain ? (
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
+      >
+        <SenderSetupProgress
+          key={sender.id}
+          workspaceId={workspaceId}
+          sender={sender}
+          domain={domain}
+          onDone={onDone}
+        />
+      </QueryBoundary>
+    ) : (
+      <Button onClick={() => onDone(sender)}>
+        {t(($) => $.settings.sendingProviders.finishSetup)}
+      </Button>
+    )
   }
 
   if (inbox) {
@@ -107,7 +136,13 @@ function SenderSetup({
           (sender) => sender.channel === selected.channel && sender.isDefault,
         )}
         onBack={onClose}
-        onDone={onDone}
+        onDone={(sender) => {
+          if (senderDomain(sender)) {
+            setSavedSenderId(sender.id)
+          } else {
+            onDone(sender)
+          }
+        }}
       />
     )
   }

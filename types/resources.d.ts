@@ -4130,8 +4130,13 @@ export default interface Resources {
         "channelSettings": "Channel settings",
         "chooseAccount": "Choose an existing account or connect another one.",
         "connectAccount": "Connect a new account",
+        "continueSetup": "Continue setup",
+        "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
+        "finishLater": "Finish later",
+        "finishSetup": "Finish",
         "noAvailableProviders": "No sending providers are available.",
         "sender": "Sender",
+        "senderUnavailable": "This sender is no longer available",
         "title": "Sending providers"
       },
       "sendingRules": {

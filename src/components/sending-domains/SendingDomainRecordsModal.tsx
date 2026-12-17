@@ -3,9 +3,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { HighlightedCode } from '../../components/HighlightedCode.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { siteSendingDomainsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   MailFromStatus,
@@ -15,6 +12,9 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { docsLink } from '../../utils/docs.ts'
+import { HighlightedCode } from '../HighlightedCode.tsx'
+import { QueryBoundary } from '../QueryBoundary.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
 // ReadOnlyValue is a value to copy, in HighlightedCode: selectable, with its copy button
@@ -220,10 +220,10 @@ function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
   )
 }
 
-function SendingDomainRecords({ record }: { record: SendingDomainResource }) {
+export function SendingDomainRecords({ record }: { record: SendingDomainResource }) {
   const { t } = useTranslation()
   return (
-    <Stack p="md" gap="md">
+    <Stack gap="md">
       <Text variant="description" size="sm">
         {t(($) => $.settings.sendingDomains.recordsHint)}
       </Text>
@@ -349,7 +349,7 @@ function SendingDomainDetail({
           <Tabs.Tab value="records">{t(($) => $.settings.sendingDomains.showRecords)}</Tabs.Tab>
           <Tabs.Tab value="agent">{t(($) => $.settings.sendingDomains.agentTab)}</Tabs.Tab>
         </Tabs.List>
-        <Tabs.Panel value="records">
+        <Tabs.Panel value="records" p="md">
           <SendingDomainRecords record={record} />
         </Tabs.Panel>
         <Tabs.Panel value="agent">
