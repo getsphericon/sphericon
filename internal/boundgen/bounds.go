@@ -2,6 +2,7 @@ package boundgen
 
 const (
 	collect   = "openapi/collect.openapi.json"
+	forms     = "openapi/forms.openapi.json"
 	site      = "openapi/site.openapi.json"
 	external  = "openapi/external.openapi.json"
 	service   = "openapi/service.openapi.json"
@@ -40,6 +41,7 @@ const (
 // A bound added here is checked by each of its owners: the bound-ownership test refuses one that an
 // owner's code does not use. An entry that repeats a Name is another place of that bound.
 var Bounds = []Bound{
+	{Name: "FirstName", Doc: "is the first name accepted in a Form submission.", Spec: forms, Schema: "FormSubmitInput", Property: "firstName", Owners: []string{onsiteFormOwner}},
 	{Name: "Title", Doc: "is the text at the top of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "title", Owners: []string{onsiteFormOwner}},
 	{Name: "Description", Doc: "is the explanatory text of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "description", Owners: []string{onsiteFormOwner}},
 	{Name: "PermissionStatement", Doc: "is the permission text displayed on the form.", Spec: site, Schema: onsiteFormDefinition, Property: "permissionStatement", Owners: []string{onsiteFormOwner}},

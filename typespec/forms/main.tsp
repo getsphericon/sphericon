@@ -109,7 +109,10 @@ model FormSubmitInput {
   ...FormFilling;
   proof: FormProof;
   email?: EmailAddress;
+
+  @maxLength(255)
   firstName?: string;
+
   visitorId?: string;
   permission?: boolean;
 }

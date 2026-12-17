@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/onsiteformsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -89,7 +89,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 
 func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, ev *orchestrationevents.OnsiteFormSubmitted) error {
 	in.FirstName = strings.TrimSpace(in.FirstName)
-	if err := validation.MaxLength(fieldname.FirstName, in.FirstName, contactbounds.CityMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.FirstName, in.FirstName, onsiteformsbounds.FirstNameMaxLength); err != nil {
 		return err
 	}
 	if in.VisitorID != "" {

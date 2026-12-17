@@ -3,6 +3,12 @@
 // Package onsiteformsbounds is the bounds of the contract that its owner checks (ADR 0264).
 package onsiteformsbounds
 
+// FirstName is the first name accepted in a Form submission.
+// From forms FormSubmitInput.firstName.
+const (
+	FirstNameMaxLength = 255
+)
+
 // Title is the text at the top of an On-site form.
 // From site SiteOnsiteFormDefinition.title.
 const (
@@ -51,6 +57,7 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
+	"FirstNameMaxLength":           {"internal/domain/orchestration/onsiteforms"},
 	"TitleMinLength":               {"internal/domain/orchestration/onsiteforms"},
 	"TitleMaxLength":               {"internal/domain/orchestration/onsiteforms"},
 	"DescriptionMaxLength":         {"internal/domain/orchestration/onsiteforms"},

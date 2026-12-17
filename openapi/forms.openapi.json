@@ -746,7 +746,8 @@
             "$ref": "#/components/schemas/EmailAddress"
           },
           "firstName": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 255
           },
           "visitorId": {
             "type": "string"
