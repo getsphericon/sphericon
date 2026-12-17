@@ -1,8 +1,5 @@
-// Package setupchecklist reads the Workspace's Setup checklist (GLOSSARY "Setup checklist"):
-// two steps, each read off rows the Workspace already has, never ticked by hand; no step blocks
-// another. The steps are read now, every time. Its one state is the moment the checklist was first
-// found complete: from then on it is done for good, so a step that later regresses does not bring
-// the onboarding back (the overview lists that as an item that needs attention).
+// Package setupchecklist reads the Workspace's Setup checklist. Its steps reflect current
+// configuration and its permanent completion comes from the Workspace's standing (ADR 0298).
 package setupchecklist
 
 import (
@@ -31,18 +28,11 @@ type Steps struct {
 // Checklist is the read model for one Workspace.
 type Checklist struct {
 	Steps Steps
-	// CompletedAt is when every step was first found done; nil until then.
+	// CompletedAt is when the Workspace first completed setup; nil until then.
 	CompletedAt *time.Time
 }
 
-// allDone reports whether every step is done now.
-func (s Steps) allDone() bool {
-	return s.Integration == Done && s.Contact == Done
-}
-
-// Module reads checklists and has the Workspaces module stamp the first complete one: the
-// Workspace keeps the moment its checklist was first found complete, nil before, dated by that
-// module's clock.
+// Module reads checklists.
 type Module struct {
 	workspaces *workspaces.Module
 }
@@ -52,8 +42,7 @@ func New(ws *workspaces.Module) *Module {
 	return &Module{workspaces: ws}
 }
 
-// Read computes the checklist of the Workspace behind s. The read that first finds every step
-// done stamps the Workspace, so the checklist stays complete after.
+// Read computes the checklist of the Workspace behind s.
 func (m *Module) Read(ctx context.Context, s *ent.Scoped) (Checklist, error) {
 	c, err := steps(ctx, s)
 	if err != nil {
@@ -62,14 +51,6 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped) (Checklist, error) {
 	if c.CompletedAt, err = m.workspaces.SetupCompletedAt(ctx, s); err != nil {
 		return Checklist{}, err
 	}
-	if c.CompletedAt != nil || !c.Steps.allDone() {
-		return c, nil
-	}
-	at, err := m.workspaces.MarkSetupComplete(ctx, s)
-	if err != nil {
-		return Checklist{}, err
-	}
-	c.CompletedAt = &at
 	return c, nil
 }
 

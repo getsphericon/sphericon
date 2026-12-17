@@ -65,6 +65,8 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	assert.Equal(t, int32(1), stats.SentCount)
 	assert.Equal(t, int32(1), stats.CapturedCount)
 	assert.Equal(t, int32(1), stats.DeliveredCount, "captured messages are stamped delivered, so the report tells them apart")
+	checklist := readSetupChecklist(t, jane, idStr(fixtures.GlobexID))
+	assert.True(t, checklist.CompletedAt.Null)
 }
 
 func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
