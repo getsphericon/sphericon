@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
+import { requiresProviderLimit } from '../../components/sending-setup/providerLimit.ts'
 import type { SiteIntegrationConfig } from '../../generated/site/types.gen.ts'
-import { requiresProviderLimit } from './providerLimit.ts'
 
 const amazon: SiteIntegrationConfig = {
   kind: 'ses',

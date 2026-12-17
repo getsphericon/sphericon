@@ -6,8 +6,10 @@ import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
-import { IntegrationProvider } from '../../generated/site/types.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteProviderCatalogEntry,
+} from '../../generated/site/types.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
 const text = z.object({ title: z.string().optional(), description: z.string().optional() })
@@ -53,16 +55,21 @@ export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> =
   connectedTelegram: 'telegram',
 }
 
-const connectionSettingsKinds = new Set<string>([
-  IntegrationProvider.VONAGE,
-  'sms',
-  IntegrationProvider.SES,
-  IntegrationProvider.SMTP,
-  IntegrationProvider.TELEGRAM,
+const senderSetups = new Map<string, { tile: ConnectTile; capability: string }>([
+  ['ses', { tile: 'connectedSes', capability: 'emailSend' }],
+  ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
+  ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
+  ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
+  ['vonage', { tile: 'connectedSms', capability: 'smsSend' }],
 ])
 
 export function usesConnectionSettings(setup: string) {
-  return connectionSettingsKinds.has(setup)
+  return senderSetups.has(setup)
+}
+
+export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
+  const setup = senderSetups.get(provider.setup)
+  return setup && provider.capabilities.includes(setup.capability) ? setup.tile : undefined
 }
 
 export type SetupField = z.output<typeof property>
