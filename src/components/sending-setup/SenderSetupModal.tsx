@@ -40,7 +40,7 @@ interface SenderSetupProps {
 export function SenderSetupModal(props: SenderSetupProps) {
   const { t } = useTranslation()
   const { connection } = props
-  let title = t(($) => $.settings.integrations.create)
+  let title: string = t(($) => $.settings.integrations.create)
   if (props.senderId) {
     title = t(($) => $.settings.sendingProviders.continueSetup)
   } else if (connection) {
