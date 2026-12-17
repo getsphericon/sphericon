@@ -15,7 +15,7 @@ import (
 // Outbound send's clock: what an Erasure that removed a Contact's pending recipients asks of each
 // Broadcast it touched (broadcastsunchecked). The Delivery settles the same way after each send.
 func (m *Module) Finalize(ctx context.Context, s *ent.Scoped, broadcastID int64) error {
-	return finalize(ctx, s, m.bus, broadcastID, m.out.Now())
+	return finalize(ctx, s, m.bus, broadcastID, m.now())
 }
 
 // finalize is Finalize at the time at. The finalize move (sending -> sent, a compare-and-swap) makes

@@ -185,6 +185,7 @@ var (
 	ErrorsBroadcastNotSendable                            = ID{key: "errors.broadcast_not_sendable"}
 	ErrorsBroadcastNotSending                             = ID{key: "errors.broadcast_not_sending"}
 	ErrorsBroadcastRevisionChanged                        = ID{key: "errors.broadcast_revision_changed"}
+	ErrorsBroadcastScheduleRequired                       = ID{key: "errors.broadcast_schedule_required"}
 	ErrorsBroadcastSegmentArchived                        = ID{key: "errors.broadcast_segment_archived"}
 	ErrorsBroadcastSegmentNotFound                        = ID{key: "errors.broadcast_segment_not_found"}
 	ErrorsBroadcastTextBlank                              = ID{key: "errors.broadcast_text_blank"}

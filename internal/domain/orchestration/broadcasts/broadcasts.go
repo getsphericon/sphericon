@@ -70,6 +70,8 @@ var (
 	// ErrNotSending: only a sending Broadcast is cancelled (ADR 0150); a draft, a scheduled one and
 	// a finished one (sent, failed, cancelled) are not.
 	ErrNotSending = validation.Conflict("broadcasts: broadcast is not sending", i18n.ErrorsBroadcastNotSending)
+	// ErrScheduleRequired refuses a missing schedule before dispatching to its variant.
+	ErrScheduleRequired = validation.RefuseField(fieldname.Schedule, "broadcasts: schedule is required", i18n.ErrorsBroadcastScheduleRequired).Coded(validation.CodeRequired)
 	// ErrNotScheduled: the Broadcast is not scheduled, so there is no schedule to clear (409).
 	ErrNotScheduled = validation.Conflict("broadcasts: broadcast is not scheduled", i18n.ErrorsBroadcastNotScheduled)
 )
@@ -107,6 +109,7 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
+	now    func() time.Time
 	bus    *events.Bus
 	out    *outboundmessages.Module
 	clicks *linkclick.Module
@@ -132,8 +135,8 @@ type Module struct {
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132); revenues reads what its Broadcasts earned.
-func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module) *Module {
-	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates}
+func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module, now func() time.Time) *Module {
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -170,7 +173,10 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		recipients = n
 		return err
 	}
-	armed, err := in.Schedule.arm(m.out.Now())
+	if lo.IsNil(in.Schedule) {
+		return Scheduled{}, ErrScheduleRequired
+	}
+	armed, err := in.Schedule.arm(m.now())
 	if err != nil {
 		return Scheduled{}, err
 	}
@@ -431,7 +437,7 @@ func checkWritten(b *ent.Broadcast) error {
 // delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
 // scheduled Broadcast is ErrNotScheduled.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.out.Now(), clearSchedule)
+	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.now(), clearSchedule)
 	if err != nil {
 		return nil, err
 	}
@@ -455,8 +461,8 @@ type Cancelled struct {
 // reach hand-over (ADR 0290). Anything but a sending Broadcast is ErrNotSending. Read the Unsent
 // count after the move from the Recipients already placed by its plan.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerCancel}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
-		u.SetCancelledAt(m.out.Now()).ClearHoldReason()
+	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerCancel}, m.now(), func(u *ent.BroadcastScopedUpdate) {
+		u.SetCancelledAt(m.now()).ClearHoldReason()
 	})
 	if err != nil {
 		return Cancelled{}, err
@@ -538,7 +544,7 @@ func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision 
 			set(u)
 		}
 	}
-	return tableOn(m.bus).fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.out.Now(), fenced)
+	return tableOn(m.bus).fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.now(), fenced)
 }
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---
@@ -1057,7 +1063,7 @@ var archivable = []broadcast.SendState{broadcast.SendStateDraft, broadcast.SendS
 func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
 	var archived *ent.Broadcast
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
-		err := wl.Broadcast().Archive(ctx, id, m.out.Now(), broadcast.SendStateIn(archivable...))
+		err := wl.Broadcast().Archive(ctx, id, m.now(), broadcast.SendStateIn(archivable...))
 		if err != nil && !ent.IsNotFound(err) {
 			return err
 		}
@@ -1125,7 +1131,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 	if err != nil {
 		return Report{}, err
 	}
-	due, err := m.dueOf(ctx, s, b, m.out.Now())
+	due, err := m.dueOf(ctx, s, b, m.now())
 	if err != nil {
 		return Report{}, err
 	}

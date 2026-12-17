@@ -24,12 +24,11 @@ import (
 )
 
 // runQueued runs the plan job queued for a Broadcast (at the schedule given, nil for a send now)
-// and returns its outcome with what the scheduler saw.
-func (d *delivery) runQueued(id int64, scheduledAt *time.Time) (jobrun.Outcome, *recordingScheduler) {
-	*d.sched = recordingScheduler{}
+// and returns its outcome with the jobs in River.
+func (d *delivery) runQueued(id int64, scheduledAt *time.Time) (jobrun.Outcome, *queuedSends) {
 	// test writes: RunQueued is the operation under test: every caller asserts its outcome and what it schedules
 	out := d.del.RunQueued(d.t.Context(), d.s, broadcasts.SendArgs{BroadcastID: id, ScheduledAt: scheduledAt})
-	return out, d.sched
+	return out, d.queued(id)
 }
 
 // firstAttempt and lastAttempt are a recipient job's runs under a budget of three.

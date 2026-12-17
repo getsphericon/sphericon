@@ -80,7 +80,7 @@ func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (D
 	if err != nil {
 		return Detail{}, err
 	}
-	now := m.out.Now()
+	now := m.now()
 	d := Detail{Stats: figures[b.ID]}
 	if d.Due, err = m.dueOf(ctx, s, b, now); err != nil {
 		return Detail{}, err

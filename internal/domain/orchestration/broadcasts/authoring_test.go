@@ -105,7 +105,8 @@ func TestCreateRefusesABroadcastWithNoContent(t *testing.T) {
 	_, err := testhelper.Module[*broadcasts.Module](env).Create(ctx, s, broadcasts.CreateInput{Name: &name})
 	require.ErrorIs(t, err, broadcasts.ErrNoChannel)
 
-	assert.False(t, s.Broadcast().Query().Where(broadcast.NameEQ(name)).ExistX(ctx), "nothing is stored")
+	stored := s.Broadcast().Query().Where(broadcast.NameEQ(name)).ExistX(ctx)
+	assert.False(t, stored, "nothing is stored")
 }
 
 // A Broadcast keeps the Channel it was created on (ADR 0080): an edit that carries another

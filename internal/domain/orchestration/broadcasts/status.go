@@ -206,14 +206,14 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 // sending stays (a re-plan converges on the same recipient rows). A sent or failed one, and a
 // draft for triggerResume, is lifecycle.ErrInvalidTransition and keeps its status.
 func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
-	at := d.out.Now()
+	at := d.now()
 	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return tableOn(d.bus).fire(ctx, ts, id, c, at, nil)
 	})
 }
 
-// canBegin is begin's verdict on the Broadcast read by the plan, without a write (ADR 0208).
-func canBegin(ctx context.Context, b *ent.Broadcast, c change) error {
+// canTransition asks the same table as a write, without a write (ADR 0208).
+func canTransition(ctx context.Context, b *ent.Broadcast, c change) error {
 	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[broadcast.SendState]) *stateless.StateMachine {
 		return table(b, c, lifecycle.Storage[broadcast.SendState]{Write: write}, nil)
 	}, c.trigger)

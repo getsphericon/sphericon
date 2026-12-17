@@ -13,27 +13,17 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
-	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
-// module is the Broadcasts module over the delivery's Outbound send.
-func (d *delivery) module() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env), testhelper.Module[*reputation.Module](d.env))
-}
-
 // cancel cancels the Broadcast through the module.
 func (d *delivery) cancel(id int64) (broadcasts.Cancelled, error) {
 	// test writes: Cancel is the operation under test: every caller asserts the answer and the state it leaves
-	return d.module().Cancel(d.t.Context(), d.s, id)
+	return d.broadcasts().Cancel(d.t.Context(), d.s, id)
 }
 
 // messages are the ids of the Outbound messages of a recipient's send.
@@ -90,12 +80,14 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 func TestAClaimRacingCancelLoses(t *testing.T) {
 	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
 	alice := d.recipient(fixtures.ContactDispatchAliceID)
-	cancelled := make(chan broadcasts.Cancelled, 1)
-	cancelOnceTheClaimCommits(d, cancelled)
-
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
-
-	answer := testhelper.Receive(t, cancelled, "Cancel landed after the claim")
+	var answer broadcasts.Cancelled
+	afterClaimCommit(d, func() {
+		var err error
+		answer, err = d.cancel(d.broadcastID)
+		require.NoError(t, err)
+	})
+	require.NoError(t, d.del.SendRecipient(t.Context(), d.s, alice))
+	require.NotNil(t, answer.Broadcast)
 	assert.Equal(t, broadcast.SendStateCancelled, answer.Broadcast.SendState)
 	assert.Empty(t, d.box.sent, "the claim lost: the Recipient was left unsent")
 	sent := d.messages(alice)
@@ -103,18 +95,29 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
-// A Skipped that races Cancel loses too: a Recipient Send-eligibility forbids (Dan opted out of
-// Broadcasts) or with no address to send to is Skipped before any claim, and a Cancel that lands right after its row is written
-// withdraws it.
+// Cancel while loading Dan, after the initial Broadcast read and before the
+// transaction that records the skip under a shared lock on the Broadcast.
 func TestASkippedRacingCancelLoses(t *testing.T) {
 	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchDID)
 	dan := d.recipient(fixtures.ContactDispatchDanID)
-	cancelled := make(chan broadcasts.Cancelled, 1)
-	d.env.Unscoped.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
+	var answer broadcasts.Cancelled
+	done := false
+	d.env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
+			if !done {
+				done = true
+				var err error
+				// test writes: Cancel races the skip, and the test checks its answer and the absence of a message
+				answer, err = d.broadcasts().Cancel(ctx, d.s, d.broadcastID)
+				if err != nil {
+					return nil, err
+				}
+			}
+			return next.Query(ctx, q)
+		})
+	}))
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, dan))
-
-	answer := testhelper.Receive(t, cancelled, "Cancel landed after the Skipped row")
 	assert.Equal(t, broadcast.SendStateCancelled, answer.Broadcast.SendState)
 	sent := d.messages(dan)
 	assert.Empty(t, sent)
@@ -159,7 +162,7 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 			}
 			done = true
 			// test writes: Cancel is the writer raced against the claim: the test asserts the answer it gets
-			answer, cerr := d.module().Cancel(ctx, d.s, d.broadcastID)
+			answer, cerr := d.broadcasts().Cancel(ctx, d.s, d.broadcastID)
 			if cerr != nil {
 				return v, cerr
 			}
@@ -169,10 +172,8 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 	}
 }
 
-// cancelOnceTheClaimCommits cancels the sending Broadcast once, right after the transaction that
-// writes the claim (under its Destination locks) commits, from that transaction's commit hook. It
-// hands over what Cancel answered.
-func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelled) {
+// afterClaimCommit runs once, between the claim and hand-over.
+func afterClaimCommit(d *delivery, run func()) {
 	done := false
 	d.env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
@@ -185,27 +186,17 @@ func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelle
 			tx, terr := claim.Tx()
 			if terr == nil {
 				done = true
-				onCommitCancel(d, tx, cancelled)
+				tx.OnCommit(func(commit ent.Committer) ent.Committer {
+					return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
+						if err := commit.Commit(ctx, tx); err != nil {
+							return err
+						}
+						run()
+						return nil
+					})
+				})
 			}
 			return v, err
-		})
-	})
-}
-
-// onCommitCancel cancels the sending Broadcast right after tx commits and hands over the answer.
-func onCommitCancel(d *delivery, tx *ent.Tx, cancelled chan<- broadcasts.Cancelled) {
-	tx.OnCommit(func(commit ent.Committer) ent.Committer {
-		return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
-			if err := commit.Commit(ctx, tx); err != nil {
-				return err
-			}
-			// test writes: Cancel is the writer raced against the commit: the test asserts the answer it gets
-			answer, err := d.module().Cancel(ctx, d.s, d.broadcastID)
-			if err != nil {
-				return err
-			}
-			cancelled <- answer
-			return nil
 		})
 	})
 }
@@ -292,7 +283,7 @@ func TestACancelledBroadcastIsArchived(t *testing.T) {
 	_, err := d.cancel(fixtures.BroadcastSendingID)
 	require.NoError(t, err)
 
-	archived, err := d.module().Archive(d.t.Context(), d.s, fixtures.BroadcastSendingID)
+	archived, err := d.broadcasts().Archive(d.t.Context(), d.s, fixtures.BroadcastSendingID)
 	require.NoError(t, err)
 
 	assert.NotNil(t, archived.ArchivedAt)

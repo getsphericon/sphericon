@@ -282,6 +282,7 @@
   "errors.broadcast_not_found": "broadcast not found",
   "errors.broadcast_not_draft": "only draft broadcasts can be changed",
   "errors.broadcast_not_sendable": "only draft or scheduled broadcasts can be sent or scheduled",
+  "errors.broadcast_schedule_required": "choose a time to schedule the broadcast",
   "errors.broadcast_not_scheduled": "only scheduled broadcasts can be unscheduled",
   "errors.broadcast_not_sending": "only a sending broadcast can be cancelled",
   "errors.broadcast_not_held_for_bounces": "only a broadcast held for hard bounces or content refusals can be continued",

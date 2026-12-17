@@ -1,7 +1,7 @@
 package broadcasts_test
 
 import (
-	"context"
+	"encoding/json"
 	"slices"
 	"testing"
 	"time"
@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -36,7 +37,7 @@ func (d *delivery) recipientIDs(id int64) []int64 {
 
 // requireScheduledAudience fails the test unless the schedule holds one send for each recipient row
 // of the Broadcast, and the rows are the given Contacts': three sends to space apart.
-func (d *delivery) requireScheduledAudience(sched *recordingScheduler, id int64, contacts ...int64) {
+func (d *delivery) requireScheduledAudience(sched *queuedSends, id int64, contacts ...int64) {
 	d.t.Helper()
 	rows, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).All(d.t.Context())
 	require.NoError(d.t, err)
@@ -56,26 +57,34 @@ func atFixedNow() func() time.Time {
 	return func() time.Time { return fixedNow }
 }
 
-// recordingScheduler is the scheduling seam recording what it is asked, so a test asserts
-// the pacing times without waiting for them.
-type recordingScheduler struct {
+// queuedSends is the persisted schedule of one Broadcast, ordered by job ID.
+type queuedSends struct {
 	workspaceID int64
 	broadcastID int64
 	sends       []broadcasts.Send
 }
 
-func (r *recordingScheduler) Schedule(_ context.Context, workspaceID, broadcastID int64, sends []broadcasts.Send) error {
-	r.workspaceID = workspaceID
-	r.broadcastID = broadcastID
-	r.sends = append(r.sends, sends...)
-	return nil
+func (d *delivery) queued(id int64) *queuedSends {
+	d.t.Helper()
+	result := &queuedSends{}
+	for _, row := range d.env.JobRowsOf(d.t, jobs.SendRecipientArgs{}.Kind()) {
+		var args jobs.SendRecipientArgs
+		require.NoError(d.t, json.Unmarshal(row.EncodedArgs, &args))
+		if args.BroadcastID != id {
+			continue
+		}
+		result.workspaceID = args.WorkspaceID
+		result.broadcastID = args.BroadcastID
+		result.sends = append(result.sends, broadcasts.Send{RecipientID: args.RecipientID, At: row.ScheduledAt, Resumed: args.Resumed})
+	}
+	return result
 }
 
-func (r *recordingScheduler) recipientIDs() []int64 {
+func (r *queuedSends) recipientIDs() []int64 {
 	return lo.Map(r.sends, func(s broadcasts.Send, _ int) int64 { return s.RecipientID })
 }
 
-func (r *recordingScheduler) times() []time.Time {
+func (r *queuedSends) times() []time.Time {
 	out := make([]time.Time, len(r.sends))
 	for i, s := range r.sends {
 		out[i] = s.At
@@ -83,12 +92,11 @@ func (r *recordingScheduler) times() []time.Time {
 	return out
 }
 
-// run plans, paces and schedules the draft Broadcast and returns what the scheduler saw of this run.
-func (d *delivery) run(id int64) (*recordingScheduler, error) {
-	*d.sched = recordingScheduler{}
+// run plans, paces and schedules the draft Broadcast and returns the jobs in River.
+func (d *delivery) run(id int64) (*queuedSends, error) {
 	// test writes: Run is the operation under test: every caller asserts what it plans and schedules
 	err := d.del.Run(d.t.Context(), d.s, id)
-	return d.sched, err
+	return d.queued(id), err
 }
 
 // A late or retried plan on a finished Broadcast must not move it back to sending.
@@ -331,7 +339,7 @@ func TestPaceLeavesAnUnlimitedBroadcastUnpaced(t *testing.T) {
 
 	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	for _, send := range sched.sends {
-		assert.True(t, send.At.IsZero(), "as soon as possible")
+		assert.False(t, send.At.After(time.Now()), "as soon as possible")
 	}
 	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).LastScheduledAt
 	assert.Nil(t, last)
@@ -477,7 +485,8 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayLoweredID)
 	ids := slices.Sorted(slices.Values(d.recipientIDs(fixtures.BroadcastBcRelayLoweredID)))
-	require.Equal(t, []int64{1100001, 1100002, 1100003}, ids, "the fixture's three recipients")
+	expected := []int64{d.recipient(fixtures.ContactBcRelayAliceID), d.recipient(fixtures.ContactBcRelayCarolID), d.recipient(fixtures.ContactBcRelayLiamID)}
+	require.ElementsMatch(t, expected, ids)
 
 	results := make([]error, len(ids))
 	for i, id := range ids {
