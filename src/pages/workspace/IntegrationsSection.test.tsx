@@ -121,19 +121,21 @@ beforeEach(() => {
   worker.use(
     handleSiteAuditList(() => problem(402)),
     handleSiteConnectionsCatalog({
-      body: ['smtp', 'ses', 'telegram', 'twilio'].map((providerId) => ({
-        providerId,
-        displayName: providerId.toUpperCase(),
-        description: '',
-        documentationUrl: '',
-        maturity: 'stable',
-        categories: [],
-        capabilities: [],
-        setup: providerId,
-        accountSchema: '',
-        smsSendSchema: '',
-        logoHash: '',
-      })),
+      body: [relayConnection, sesConnection, botConnection, twilioConnection].map(
+        ({ providerId }) => ({
+          providerId,
+          displayName: providerId.toUpperCase(),
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: [],
+          capabilities: [],
+          setup: providerId,
+          accountSchema: '',
+          smsSendSchema: '',
+          logoHash: '',
+        }),
+      ),
     }),
     handleSiteConnectionsList({
       body: [relayConnection, sesConnection, botConnection, twilioConnection],
