@@ -2,7 +2,6 @@ package automations
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -36,20 +35,29 @@ func keyValueOf(ctx context.Context, s *ent.Scoped, sourceID, key string) (*stri
 	if sourceID == "" {
 		return nil, nil
 	}
-	var rows []struct {
-		Value sql.NullString `sql:"value"`
-	}
-	err := s.Event().Query().
+	return scanKey(ctx, s.Event().Query().
 		Where(event.SourceID(sourceID)).
-		Modify(func(sel *entsql.Selector) {
-			// raw sql: ent has no expression for a JSON member read as text (->>).
-			sel.Select().AppendSelectExprAs(entsql.ExprFunc(keyText(sel, key)), "value")
-		}).
-		Scan(ctx, &rows)
-	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {
+		Modify(func(sel *entsql.Selector) { selectKey(sel, keyText(sel, key)) }))
+}
+
+// selectKey makes the statement read the key's value alone, as text writes it.
+func selectKey(sel *entsql.Selector, text func(*entsql.Builder)) {
+	// raw sql: ent has no expression for a JSON member read as text (->>).
+	sel.Select().AppendSelectExprAs(entsql.ExprFunc(text), "value")
+}
+
+// scanKey is the value the statement q reads (selectKey), nil when it reads no row or NULL.
+func scanKey(ctx context.Context, q interface {
+	Scan(ctx context.Context, rows any) error
+}) (*string, error) {
+	var rows []struct {
+		Value *string `sql:"value"`
+	}
+	err := q.Scan(ctx, &rows)
+	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	return &rows[0].Value.String, nil
+	return rows[0].Value, nil
 }
 
 // keyOf is the value of the key an entry carries: the one the stored Event it began on holds, or,
@@ -58,22 +66,13 @@ func keyOf(ctx context.Context, s *ent.Scoped, o origin, key string) (*string, e
 	if o.BegunOnRunID == 0 {
 		return keyValueOf(ctx, s, o.BegunOnSourceID, key)
 	}
-	var rows []struct {
-		Value sql.NullString `sql:"value"`
-	}
-	err := s.AutomationRun().Query().
+	return scanKey(ctx, s.AutomationRun().Query().
 		Where(automationrun.ID(o.BegunOnRunID)).
 		Modify(func(sel *entsql.Selector) {
-			// raw sql: ent has no expression for a JSON member read as text (->>).
-			sel.Select().AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
+			selectKey(sel, func(b *entsql.Builder) {
 				writeKeyText(b, key, func(b *entsql.Builder) { b.Ident(sel.C(automationrun.FieldEventProperties)) })
-			}), "value")
-		}).
-		Scan(ctx, &rows)
-	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {
-		return nil, err
-	}
-	return &rows[0].Value.String, nil
+			})
+		}))
 }
 
 // ofKey is the predicate that a stored Event may act on the Enrollment whose key value is value: it
@@ -124,19 +123,11 @@ func previewKey(ctx context.Context, s *ent.Scoped, contactID int64, key *string
 	if err != nil {
 		return nil, err
 	}
-	var rows []struct {
-		Value sql.NullString `sql:"value"`
-	}
-	err = s.Contact().Query().Where(contact.ID(contactID)).Modify(func(sel *entsql.Selector) {
-		// raw sql: read the sample JSON member with the same operator as an Event's stored properties.
-		sel.Select().AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
+	return scanKey(ctx, s.Contact().Query().Where(contact.ID(contactID)).Modify(func(sel *entsql.Selector) {
+		selectKey(sel, func(b *entsql.Builder) {
 			writeKeyText(b, *key, func(b *entsql.Builder) { b.Arg(string(raw)).WriteString("::jsonb") })
-		}), "value")
-	}).Scan(ctx, &rows)
-	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {
-		return nil, err
-	}
-	return &rows[0].Value.String, nil
+		})
+	}))
 }
 
 func writeKeyText(b *entsql.Builder, key string, document func(*entsql.Builder)) {

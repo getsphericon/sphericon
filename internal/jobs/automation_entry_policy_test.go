@@ -75,8 +75,9 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
 	require.Equal(t, []int{1, 2}, ordinals)
 	assert.Equal(t, automationrun.ProgressStateCompleted, runs[0].ProgressState, "the active Enrollment completed")
-	records, err := m.StepRecords(ctx, s, created.ID, runs[0].ID)
+	first, err := m.Enrollment(ctx, s, created.ID, runs[0].ID)
 	require.NoError(t, err)
+	records := first.Edges.StepRecords
 	require.NotEmpty(t, records)
 	assert.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason, "the active Enrollment skipped its email")
 	second := runs[1]

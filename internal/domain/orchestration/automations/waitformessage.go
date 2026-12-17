@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -161,13 +160,8 @@ func unknownPath(w automationstep.WaitForEvent) automationstep.ID {
 // then; run early (a restart), it queues itself again for the deadline. The move is the
 // compare-and-set on the cursor, so a wake that committed first leaves this job nothing to move.
 func (m *StepExecution) awaitMessage(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, w automationstep.WaitForEvent, a automationstep.AwaitedMessage) error {
-	rec, err := s.AutomationStepRecord().Query().
-		Where(automationsteprecord.RunID(run.ID), automationsteprecord.StepID(at.step), automationsteprecord.LeftAtIsNil()).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
+	rec, err := openRecord(ctx, s, run.ID, at.step)
+	if err != nil || rec == nil {
 		return err
 	}
 	if rec.DecidedPathID != nil {

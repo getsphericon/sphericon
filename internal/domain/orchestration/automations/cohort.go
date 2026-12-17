@@ -25,9 +25,9 @@ func (m *Module) cohortPerRecipient(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return orders.PerRecipient{}, err
 	}
-	tracked, err := trackedOf(ctx, s, []int64{id}, window...)
+	tracked, err := trackedOf(ctx, s, id, window...)
 	if err != nil {
 		return orders.PerRecipient{}, err
 	}
-	return credits.PerRecipient(tracked.Where(sentBy(id)), id), nil
+	return credits.PerRecipient(tracked.All(), id), nil
 }

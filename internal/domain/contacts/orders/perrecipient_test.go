@@ -151,7 +151,7 @@ func addByKey(t *rapid.T, keys []int) (by orders.TrackedBy[int], messages map[in
 }
 
 // For any tracked messages added by key: the keys asked for together are their counts added and the
-// latest send among them, every key that matches is all of them, and a key never added is none.
+// latest send among them, every key together is all of them, and a key never added is none.
 func TestTrackedMessagesByKeyAreTheMessagesAddedUnderTheKeysAskedFor(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		keys := rapid.SliceOfN(rapid.IntRange(0, 5), 0, 30).Draw(t, "keys")
@@ -163,8 +163,7 @@ func TestTrackedMessagesByKeyAreTheMessagesAddedUnderTheKeysAskedFor(t *testing.
 		assert.Equal(t, lo.SumBy(asked, func(k int) int { return messages[k] }), got.Messages)
 		latest := lo.MaxBy(lo.Map(asked, func(k int, _ int) time.Time { return last[k] }), func(x, y time.Time) bool { return x.After(y) })
 		assert.True(t, lo.FromPtr(got.LastSentAt).Equal(latest))
-		sameTracked(t, by.Of(lo.Uniq(keys)...), by.Where(func(int) bool { return true }))
-		sameTracked(t, by.Of(asked...), by.Where(func(k int) bool { return lo.Contains(asked, k) }))
+		sameTracked(t, by.Of(lo.Uniq(keys)...), by.All())
 		sameTracked(t, orders.Tracked{}, by.Of(6))
 	})
 }

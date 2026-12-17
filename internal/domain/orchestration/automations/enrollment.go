@@ -435,14 +435,8 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 	if key := v.EnrollmentKey; key != nil && o.KeyValue != nil {
 		where = append(where, ofKey(*key, *o.KeyValue))
 	}
-	first, err := s.Event().Query().
-		Where(where...).
-		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).
-		First(ctx)
-	if ent.IsNotFound(err) {
-		return "", time.Time{}, false, nil
-	}
-	if err != nil {
+	first, err := firstSatisfying(ctx, s, where)
+	if err != nil || first == nil {
 		return "", time.Time{}, false, err
 	}
 	t, ends, err := endingOf(ctx, s, v, a, first.Action, event.ID(first.ID), false)
@@ -541,7 +535,7 @@ func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, n
 	if err != nil || end == nil {
 		return err
 	}
-	return bus.PublishIn(end.in(ctx), s, end.change)
+	return bus.PublishIn(events.PassingThrough(ctx, end.Passing...), s, end.Event)
 }
 
 // ScopedEmailExitSubscriber applies configured scoped exits in the transaction that records the
@@ -622,7 +616,7 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 }
 
 // endingFor is the move the Event makes on the active Enrollment run, whose version is loaded:
-// none when the Event occurred before the Enrollment began or is the one it began on (begunBy),
+// none when the Event occurred before the Enrollment began or is the one it began on (begunOnSource),
 // else its version's ending (endingOf), on a keyed Enrollment only when the Event may act on its
 // key value (endsKey). values caches the Event's key values across the Contact's Enrollments.
 func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, ev Event, values map[string]*string, scopedOnly bool) (trigger, bool, error) {
@@ -633,9 +627,11 @@ func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent
 	if err != nil || !ends {
 		return "", false, err
 	}
-	own, err := begunBy(ctx, s, m.firings, run, ev.SourceID)
-	if err != nil || own {
-		return "", false, err
+	if ev.SourceID != "" {
+		begunOn, err := m.begunOnSource(ctx, s, run)
+		if err != nil || begunOn == ev.SourceID {
+			return "", false, err
+		}
 	}
 	ends, err = endsKey(ctx, s, run, ev.SourceID, values)
 	if err != nil || !ends {

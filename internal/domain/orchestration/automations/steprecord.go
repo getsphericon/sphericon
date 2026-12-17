@@ -174,6 +174,17 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 		Exec(ctx)
 }
 
+// openRecord is the record of the Step the Enrollment runID reached and has not left, nil for none.
+func openRecord(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) (*ent.AutomationStepRecord, error) {
+	rec, err := s.AutomationStepRecord().Query().
+		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(step), automationsteprecord.LeftAtIsNil()).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return rec, err
+}
+
 // leaving is how the Enrollment leaves a Step: done, skipped for a reason when skipped is set, or
 // down the path of a fork when path is set (ADR 0124); an HTTP step done with the response it
 // keeps when response is set (ADR 0161).

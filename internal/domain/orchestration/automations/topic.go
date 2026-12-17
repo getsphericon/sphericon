@@ -111,17 +111,13 @@ func (m *Module) hasSentMarketing(ctx context.Context, s *ent.Scoped, id int64) 
 		Exist(ctx)
 }
 
-// refuseOfArchivedTopic is ErrOfArchivedTopic for an Automation whose Topic is archived, read under
-// the Workspace's lock: the check of a Publish, which makes the Automation active.
-func (m *Module) refuseOfArchivedTopic(ctx context.Context, s *ent.Scoped, id int64) error {
-	row, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).Select(automation.FieldTopicID).Only(ctx)
-	if err != nil {
-		return db.NotFoundAs(err, ErrNotFound)
-	}
-	if row.TopicID == nil {
+// refuseOfArchivedTopic is ErrOfArchivedTopic for the Automation a, read under the Workspace's lock,
+// whose Topic is archived: the check of a Publish, which makes the Automation active.
+func (m *Module) refuseOfArchivedTopic(ctx context.Context, s *ent.Scoped, a *ent.Automation) error {
+	if a.TopicID == nil {
 		return nil
 	}
-	t, err := m.topics.Get(ctx, s, *row.TopicID)
+	t, err := m.topics.Get(ctx, s, *a.TopicID)
 	if err != nil {
 		return err
 	}

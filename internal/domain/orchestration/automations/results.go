@@ -125,13 +125,8 @@ func (c *ResultCounts) plus(o ResultCounts) {
 	c.Failed += o.Failed
 }
 
-// resultsOf reads the Results of the Automation id over the period ending today in the
-// Workspace time zone.
-func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod) (Results, error) {
-	cur, err := m.periodOf(ctx, s, p)
-	if err != nil {
-		return Results{}, err
-	}
+// resultsOf reads the Results of the Automation id over cur, the current period of p (periodOf).
+func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, cur reportday.Window) (Results, error) {
 	prev := cur.Previous()
 	// Twice the period ending today is both periods: the previous one and the current one.
 	byDay, err := countsByDay(ctx, s, id, reportday.Trailing(m.now(), cur.Loc, 2*int(p)))

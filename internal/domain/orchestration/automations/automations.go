@@ -1350,7 +1350,7 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 				return definition{}, place(err)
 			}
 		}
-		if err := checkEnrollTargets(ctx, ts, self, steps); err != nil {
+		if err := checkEnrollTargets(ctx, ts, self, steps, false); err != nil {
 			return definition{}, place(err)
 		}
 		def.steps = steps
@@ -1365,9 +1365,11 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 
 // checkEnrollTargets refuses an Enroll step (ADR 0125) that names the Automation self, the one being
 // saved (0 for a new one), an Automation the Workspace does not have, or one whose live version has a
-// date Trigger (ADR 0126: only its occurrences enroll into it; its draft is not read). An archived
-// one is the Workspace's own and is Publish's to refuse (checkEnrollTargetsKept).
-func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps automationstep.Path) error {
+// date Trigger (ADR 0126: only its occurrences enroll into it; its draft is not read). A save takes an
+// archived one, which is the Workspace's own; publish refuses it, since it enrolls nobody. Archive
+// and Publish read under the Workspace lock, so neither slips past the other, and neither does the
+// target's own Publish of a date Trigger, which reads the Enroll steps under it (refuseEnrollers).
+func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps automationstep.Path, publish bool) error {
 	named := enrollTargets(steps)
 	if len(named) == 0 {
 		return nil
@@ -1376,27 +1378,20 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 	if err != nil {
 		return err
 	}
-	held := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
+	held := lo.KeyBy(found, func(a *ent.Automation) int64 { return a.ID })
 	for id, st := range named {
-		if id == self {
-			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
-		}
 		target, ok := held[id]
-		if !ok {
+		switch {
+		case id == self:
+			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
+		case !ok:
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d not found", id))
+		case publish && target.ArchivedAt != nil:
+			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
 		}
-		if err := refuseDated(st, target); err != nil {
-			return err
+		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
+			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
 		}
-	}
-	return nil
-}
-
-// refuseDated refuses the Enroll step st when the target's live version has a date Trigger, naming
-// the target.
-func refuseDated(st *automationstep.Step, target *ent.Automation) error {
-	if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
-		return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
 	}
 	return nil
 }
@@ -1626,7 +1621,7 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	ts := l.Scope()
-	if err := v.m.refuseOfArchivedTopic(ctx, ts, version.AutomationID); err != nil {
+	if err := v.m.refuseOfArchivedTopic(ctx, ts, owner); err != nil {
 		return err
 	}
 	if err := validateEvents(definitionOf(version)); err != nil {
@@ -1643,7 +1638,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := checkUnknownPaths(version.Steps); err != nil {
 		return err
 	}
-	if err := v.checkEnrollTargetsKept(ctx, ts, version.Steps); err != nil {
+	if err := checkEnrollTargets(ctx, ts, version.AutomationID, version.Steps, true); err != nil {
 		return err
 	}
 	if err := v.m.checkEffects(ctx, ts, version.Steps, true); err != nil {
@@ -1738,34 +1733,6 @@ func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *
 		return ErrUnverifiedFrom.With(fmt.Sprintf("%s sends from %s", unverified.Integration, unverified.Address))
 	}
 	return err
-}
-
-// checkEnrollTargetsKept refuses to publish a version whose Enroll step names an archived
-// Automation (ADR 0125): an archived Automation enrolls nobody, and Archive and Publish read it under
-// the Workspace lock, so neither slips past the other. It refuses a target whose live version has a
-// date Trigger too (ADR 0126), which the target may have published since the save; the target's own
-// Publish of a date Trigger reads the Enroll steps under the same lock (refuseEnrollers), so the two
-// directions cannot both miss.
-func (v versioned) checkEnrollTargetsKept(ctx context.Context, ts *ent.Scoped, steps automationstep.Path) error {
-	named := enrollTargets(steps)
-	if len(named) == 0 {
-		return nil
-	}
-	found, err := ts.Automation().Query().Where(automation.IDIn(lo.Keys(named)...)).WithLiveVersion().All(ctx)
-	if err != nil {
-		return err
-	}
-	kept := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
-	for id, st := range named {
-		target, ok := kept[id]
-		if !ok {
-			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
-		}
-		if err := refuseDated(st, target); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // refuseEnrollers refuses to publish a date Trigger on the Automation while an active Rule or an
