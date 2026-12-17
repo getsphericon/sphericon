@@ -14,6 +14,7 @@ import { LineFilterButton } from './LineFilterButton.tsx'
 import { least, typed } from './numberInput.ts'
 import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
+import { WindowInput } from './WindowInput.tsx'
 
 const CURRENCIES = Intl.supportedValuesOf('currency')
 const leastAmount = least(zOrderRevenueTestInput.shape.amount.minValue)
@@ -21,7 +22,6 @@ const leastDays = least(zOrderRevenueTestInput.shape.withinDays.unwrap().minValu
 
 const AMOUNT_WIDTH = 120
 const CURRENCY_WIDTH = 96
-const DAYS_WIDTH = 72
 
 // OrderRevenueEditor is the value editor of the net revenue of Orders (ADR 0162): the amount, typed
 // in the currency's units and held in its minor unit, the currency of the Orders summed, and the
@@ -126,24 +126,12 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
           error={errors.at('test.currency')}
           onChange={chooseCurrency}
         />
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowLead)}
-        </Text>
-        <NumberInput
-          w={DAYS_WIDTH}
-          hideControls
-          aria-label={t(($) => $.segments.eventWindowLabel)}
-          placeholder={t(($) => $.segments.eventWindowEver)}
-          {...leastDays}
-          allowDecimal={false}
-          allowNegative={false}
-          value={value.withinDays ?? ''}
+        <WindowInput
+          least={leastDays}
+          days={value.withinDays}
           error={errors.at('test.withinDays')}
-          onChange={(input) => change({ ...value, withinDays: typed(input) })}
+          onChange={(withinDays) => change({ ...value, withinDays })}
         />
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowDays, { count: value.withinDays ?? 0 })}
-        </Text>
         <LineFilterButton
           context={context}
           errors={errors.under('test.line')}
