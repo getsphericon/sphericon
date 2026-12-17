@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"slices"
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -16,7 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -80,10 +83,9 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 		if err != nil {
 			return err
 		}
-		chunks := make([]*ent.ContactImportChunkScopedCreate, 0, len(data)/ChunkSize+1)
-		for seq := 0; seq*ChunkSize < len(data); seq++ {
-			part := data[seq*ChunkSize : min((seq+1)*ChunkSize, len(data))]
-			chunks = append(chunks, ts.ContactImportChunk().Create().SetContactImportID(imp.ID).SetSeq(seq).SetData(part))
+		var chunks []*ent.ContactImportChunkScopedCreate
+		for part := range slices.Chunk(data, ChunkSize) {
+			chunks = append(chunks, ts.ContactImportChunk().Create().SetContactImportID(imp.ID).SetSeq(len(chunks)).SetData(part))
 		}
 		return ts.ContactImportChunk().CreateBulk(chunks...).Exec(ctx)
 	})
@@ -123,6 +125,7 @@ func Inspect(data []byte) (File, error) {
 		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": contactimportbounds.ColumnsMaxItems})
 	}
 	f.Header = header
+	r.ReuseRecord = true // the rows are only counted
 	for {
 		record, err := r.Read()
 		if errors.Is(err, io.EOF) {
@@ -159,7 +162,7 @@ var delimiters = map[contactimport.Delimiter]rune{
 func detectDelimiter(data []byte) contactimport.Delimiter {
 	counts := map[rune]int{}
 	quoted := false
-	for _, c := range string(data) {
+	for _, c := range data {
 		if c == '"' {
 			quoted = !quoted
 			continue
@@ -168,7 +171,7 @@ func detectDelimiter(data []byte) contactimport.Delimiter {
 			break
 		}
 		if !quoted {
-			counts[c]++
+			counts[rune(c)]++
 		}
 	}
 	best := contactimport.DelimiterComma
@@ -189,54 +192,28 @@ func newReader(r io.Reader, d contactimport.Delimiter) *csv.Reader {
 	return reader
 }
 
-// fileOf reads the file of imp from its chunks, in order, one chunk at a time, from the chunk seq
-// at offset: the reader of a run that resumes, or of the whole file from 0, 0.
-func fileOf(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, seq int, offset int64) io.Reader {
-	load := func(seq int) ([]byte, bool, error) {
-		chunk, err := s.ContactImportChunk().Query().
-			Where(contactimportchunk.ContactImportID(imp.ID), contactimportchunk.Seq(seq)).
-			Only(ctx)
-		if ent.IsNotFound(err) {
-			return nil, false, nil
+// chunksFrom are the bytes of imp's file from offset, one chunk read at a time from the one that
+// holds it.
+func chunksFrom(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, offset int64) iter.Seq2[[]byte, error] {
+	return func(yield func([]byte, error) bool) {
+		skip := offset % ChunkSize
+		for seq := int(offset / ChunkSize); ; seq++ {
+			chunk, err := s.ContactImportChunk().Query().
+				Where(contactimportchunk.ContactImportID(imp.ID), contactimportchunk.Seq(seq)).
+				Only(ctx)
+			if ent.IsNotFound(err) {
+				return
+			}
+			if err != nil {
+				yield(nil, fmt.Errorf("read chunk %d: %w", seq, err))
+				return
+			}
+			if !yield(chunk.Data[min(skip, int64(len(chunk.Data))):], nil) {
+				return
+			}
+			skip = 0
 		}
-		if err != nil {
-			return nil, false, fmt.Errorf("read chunk %d: %w", seq, err)
-		}
-		return chunk.Data, true, nil
 	}
-	return &chunkReader{load: load, seq: seq, offset: offset}
-}
-
-// chunkReader reads a file's chunks in order, loading each (load: its bytes, false past the last)
-// when the one before it is read.
-type chunkReader struct {
-	load    func(seq int) ([]byte, bool, error)
-	seq     int
-	offset  int64
-	current []byte
-	done    bool
-}
-
-func (c *chunkReader) Read(p []byte) (int, error) {
-	for len(c.current) == 0 {
-		if c.done {
-			return 0, io.EOF
-		}
-		data, ok, err := c.load(c.seq)
-		if err != nil {
-			return 0, err
-		}
-		if !ok {
-			c.done = true
-			continue
-		}
-		c.current = data[min(c.offset, int64(len(data))):]
-		c.seq++
-		c.offset = 0
-	}
-	n := copy(p, c.current)
-	c.current = c.current[n:]
-	return n, nil
 }
 
 // record is a row of the file below its header: its number, from 1, its cells, and the offset in
@@ -256,8 +233,9 @@ func records(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) iter.Se
 // header is skipped when row is 0, so the first is row 1.
 func recordsFrom(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, row int, offset int64) iter.Seq2[record, error] {
 	return func(yield func(record, error) bool) {
-		seq := int(offset / ChunkSize)
-		r := newReader(fileOf(ctx, s, imp, seq, offset%ChunkSize), imp.Delimiter)
+		file := seqreader.New(chunksFrom(ctx, s, imp, offset))
+		defer cleanup.Close(file, "the file of a contact import")
+		r := newReader(file, imp.Delimiter)
 		if row == 0 {
 			if _, err := r.Read(); err != nil {
 				yield(record{}, err)

@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -34,19 +33,18 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 	}
 	ctx = events.WithCause(ctx, b.cause)
 	s := events.Unaudited(b.member)
+	contactID := int64(0)
+	if item.Err == nil {
+		contactID = item.Value.Contact.ID
+	}
 	var notRecorded []csvimport.Issue
 	for _, f := range r.read.refusals {
 		destinations := []string{f.destination}
-		contactID := int64(0)
-		if item.Err == nil && item.Value.Contact != nil {
-			contactID = item.Value.Contact.ID
-		}
 		switch f.channel {
 		case channels.Telegram:
 			destinations = users[contactID]
 			if len(destinations) == 0 {
-				at := f.column
-				notRecorded = append(notRecorded, issue(&at, csvimport.ReasonNoDestination, b.rd.header))
+				notRecorded = append(notRecorded, issue(&f.column, csvimport.ReasonNoDestination, b.rd.header))
 			}
 		case channels.Email, channels.SMS:
 			// The row's own Destination, read with its keys.
@@ -67,11 +65,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 			if !ok {
 				return nil, fmt.Errorf("record a refusal of import row %d: %w", r.rec.row, err)
 			}
-			at := f.column
-			notRecorded = append(notRecorded, csvimport.Issue{
-				Column: &at, Reason: csvimport.ReasonRefusalNotRecorded,
-				Message: i18n.T(reasonMessages[csvimport.ReasonRefusalNotRecorded], map[string]any{"Column": cellAt(b.rd.header, at), "Detail": shown}),
-			})
+			notRecorded = append(notRecorded, detailedIssue(&f.column, csvimport.ReasonRefusalNotRecorded, b.rd.header, shown))
 		}
 	}
 	return notRecorded, nil
@@ -107,7 +101,7 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 func (b batchRun) telegramUsers(ctx context.Context, written []readRecord, items []batch.Item[contacts.Result]) (map[int64][]string, error) {
 	var ids []int64
 	for i, item := range items {
-		if item.Err != nil || item.Value.Contact == nil {
+		if item.Err != nil {
 			continue
 		}
 		if lo.ContainsBy(written[i].read.refusals, func(f refusalFact) bool { return f.channel == channels.Telegram }) {

@@ -139,16 +139,13 @@ func (e exported) column(header string, at int, cells []string) (csvimport.Colum
 	return csvimport.Column{}, false
 }
 
-// customField is the column of an export's Custom field key: the Workspace's field of the key, else
-// a new field of the key, labelled by it and typed as its sample reads (newFieldType); none when
-// no new field may take the key or the Member's Role may not create one.
+// customField is the column of an export's Custom field key: the Workspace's field of the key, whose
+// date format propose fills as any datetime field's, else a new field of the key, labelled by it and
+// typed as its sample reads (newFieldType); none when no new field may take the key, undecided when
+// the Member's Role may not create one.
 func (e exported) customField(key string, cells []string) (csvimport.Column, bool) {
-	if t, ok := e.fields[key]; ok {
-		col := csvimport.Column{Kind: csvimport.KindCustomField, Key: key}
-		if t == customfield.TypeDatetime {
-			col.DateFormat = proposedFormat(cells, csvimport.DateTimeRFC3339)
-		}
-		return col, true
+	if _, ok := e.fields[key]; ok {
+		return csvimport.Column{Kind: csvimport.KindCustomField, Key: key}, true
 	}
 	if contacts.CheckNewCustomFieldKey(key, false) != nil {
 		return csvimport.Column{}, false
@@ -192,30 +189,25 @@ func codeLike(cell string) bool {
 	return strings.HasPrefix(c, "+") || (len(c) > 1 && c[0] == '0' && c[1] >= '0' && c[1] <= '9')
 }
 
-// times points each time column of an export at the column whose part it times (by header), and
-// skips a time without a corresponding fact and leaves it undecided if the fact is undecided.
+// times points each proposed time column, which only an export's header gets, at the column whose
+// part it times (by header). One whose timed column is missing or records no fact is skipped; one
+// whose timed column is undecided is undecided too.
 func times(columns []csvimport.Column, header []string) {
-	at := map[string]int{}
-	for i, h := range header {
-		if _, seen := at[strings.TrimSpace(h)]; !seen {
-			at[strings.TrimSpace(h)] = i
-		}
-	}
 	for i := range columns {
 		col := &columns[i]
-		if col.Kind != csvimport.KindTime || col.Fact == nil || col.Fact.Of != nil {
+		if col.Kind != csvimport.KindTime {
 			continue
 		}
 		cp := channelParts[strings.TrimSpace(header[i])]
-		of, ok := at[contactsexport.ChannelHeader(cp.channel, timedPart[cp.part])]
-		if ok && columns[of].Kind == csvimport.KindUndecided {
+		timed := contactsexport.ChannelHeader(cp.channel, timedPart[cp.part])
+		of := slices.IndexFunc(header, func(h string) bool { return strings.TrimSpace(h) == timed })
+		switch {
+		case of >= 0 && columns[of].Kind == csvimport.KindUndecided:
 			*col = csvimport.Column{Kind: csvimport.KindUndecided}
-			continue
-		}
-		if !ok || !timesFacts(columns[of].Kind) {
+		case of < 0 || !timesFacts(columns[of].Kind):
 			*col = csvimport.Column{Kind: csvimport.KindIgnore}
-			continue
+		default:
+			col.Fact.Of = new(of)
 		}
-		col.Fact.Of = new(of)
 	}
 }

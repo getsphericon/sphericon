@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // Refusals of a mapping. A refusal of a column names the field of it refused, by the column's
@@ -143,11 +142,12 @@ func (m *Module) checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.Con
 	out.Columns = make([]csvimport.Column, len(mapping.Columns))
 	for i, col := range mapping.Columns {
 		at := fieldpath.Index(fieldname.Columns, i)
-		checked, target, err := checkedColumn(col, fields)
+		checked, err := checkedColumn(col, fields)
 		if err != nil {
 			return csvimport.Mapping{}, columnRefusal(err, at)
 		}
-		if target != "" && written[target] {
+		target := targetOf(checked)
+		if written[target] {
 			return csvimport.Mapping{}, ErrTargetRepeated.On(at)
 		}
 		written[target] = target != ""
@@ -183,55 +183,64 @@ func columnRefusal(err error, at string) error {
 	return r.On(validation.Nested(at, r.Field()))
 }
 
-// checkedColumn is a column as a mapping keeps it and the value it writes (its kind and name, ""
-// for Tags and an ignored column), or its refusal. A date format is kept on a date column only: a
-// column of another kind or type ignores the one it carries (ADR 0206).
-func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, string, error) {
+// checkedColumn is a column as a mapping keeps it, or its refusal. A date format is kept on a date
+// column only: a column of another kind or type ignores the one it carries (ADR 0206). What a time
+// column and an evidence part name of the other columns is checked by pairs.
+func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, error) {
 	switch col.Kind {
 	case csvimport.KindKey:
 		if !lo.Contains(keys, col.Key) {
-			return col, "", ErrUnknownTarget
+			return col, ErrUnknownTarget
 		}
-		return csvimport.Column{Kind: col.Kind, Key: col.Key}, "key:" + col.Key, nil
+		return csvimport.Column{Kind: col.Kind, Key: col.Key}, nil
 	case csvimport.KindAttribute:
 		if !lo.Contains(attributes, col.Attribute) {
-			return col, "", ErrUnknownTarget
+			return col, ErrUnknownTarget
 		}
 		out := csvimport.Column{Kind: col.Kind, Attribute: col.Attribute}
 		if col.Attribute == fieldname.Birthday {
-			if col.DateFormat.Layout() == "" {
-				return col, "", ErrDateFormatRequired
-			}
-			out.DateFormat = col.DateFormat
+			return dated(out, col.DateFormat)
 		}
-		return out, "attribute:" + col.Attribute, nil
+		return out, nil
 	case csvimport.KindCustomField:
 		t, ok := fields[col.Key]
 		if !ok {
-			return col, "", ErrUnknownCustomField.Args(map[string]any{"Key": col.Key})
+			return col, ErrUnknownCustomField.Args(map[string]any{"Key": col.Key})
 		}
 		out := csvimport.Column{Kind: col.Kind, Key: col.Key}
 		if t == customfield.TypeDatetime {
-			if col.DateFormat.Layout() == "" {
-				return col, "", ErrDateFormatRequired
-			}
-			out.DateFormat = col.DateFormat
+			return dated(out, col.DateFormat)
 		}
-		return out, "customField:" + col.Key, nil
+		return out, nil
 	case csvimport.KindNewCustomField:
 		return checkedNewCustomField(col, fields)
 	case csvimport.KindUndecided:
-		return col, "", ErrColumnUndecided
+		return col, ErrColumnUndecided
 	case csvimport.KindTags, csvimport.KindIgnore:
-		return csvimport.Column{Kind: col.Kind}, "", nil
-	case csvimport.KindRefusal, csvimport.KindTime:
-		out, err := checkedFactColumn(&col)
-		return out, "", err
-	case csvimport.KindConsent, csvimport.KindEngagementTracking:
-		out, err := checkedFactColumn(&col)
-		return out, string(col.Kind) + ":" + string(lo.FromPtr(col.Fact).Channel), err
+		return csvimport.Column{Kind: col.Kind}, nil
+	case csvimport.KindRefusal:
+		return checkedFact(col, checkedRefusal)
+	case csvimport.KindConsent:
+		return checkedFact(col, checkedConsent)
+	case csvimport.KindEngagementTracking:
+		return checkedFact(col, checkedTracking)
+	case csvimport.KindTime:
+		of := lo.FromPtr(col.Fact).Of
+		if of == nil {
+			return col, ErrTimeOf
+		}
+		return dated(csvimport.Column{Kind: col.Kind, Fact: &csvimport.Fact{Of: of}}, col.DateFormat)
 	}
-	return col, "", ErrUnknownTarget
+	return col, ErrUnknownTarget
+}
+
+// dated is the date column out with its format, or ErrDateFormatRequired when it names none.
+func dated(out csvimport.Column, format csvimport.DateFormat) (csvimport.Column, error) {
+	if format.Layout() == "" {
+		return out, ErrDateFormatRequired
+	}
+	out.DateFormat = format
+	return out, nil
 }
 
 // customFieldTypes are the types of the Workspace's Custom fields the columns name, by key.
@@ -273,11 +282,7 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 	if err != nil {
 		return csvimport.Mapping{}, err
 	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return csvimport.Mapping{}, err
-	}
-	zone, err := localcalendar.Zone(nil, ws.Timezone)
+	zone, err := workspaceZone(ctx, s)
 	if err != nil {
 		return csvimport.Mapping{}, err
 	}
@@ -319,16 +324,16 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 		if !ok {
 			col, ok = targets[key]
 		}
-		target := lo.CoalesceOrEmpty(targetOf(col), "header:"+proposalHeaderKey(h))
+		target := targetOf(col)
 		if !ok || used[target] {
 			mapping.Columns = append(mapping.Columns, csvimport.Column{Kind: csvimport.KindUndecided})
 			continue
 		}
-		used[target] = true
+		used[target] = target != ""
 		switch {
 		case col.Attribute == fieldname.Birthday:
 			col.DateFormat = proposedFormat(cells, csvimport.DateISO)
-		case col.Kind == csvimport.KindCustomField && fields[col.Key] == customfield.TypeDatetime && col.DateFormat == "":
+		case col.Kind == csvimport.KindCustomField && fields[col.Key] == customfield.TypeDatetime:
 			col.DateFormat = proposedFormat(cells, csvimport.DateTimeRFC3339)
 		}
 		mapping.Columns = append(mapping.Columns, col)
@@ -337,9 +342,9 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 	return mapping, nil
 }
 
-// targetOf is the value a proposed column writes, which no other proposed column may write: its
-// key, attribute, Custom field, Tags or consent; "" for a refusal or a time column, which only a
-// repeated header repeats.
+// targetOf is the value a column writes, which no other column of its mapping may write: its key,
+// attribute, Custom field, or its Channel's consent or Engagement tracking; "" for a column whose
+// kind several columns may be (Tags, a refusal, a time, an ignored column).
 func targetOf(col csvimport.Column) string {
 	switch col.Kind {
 	case csvimport.KindKey:
@@ -348,11 +353,9 @@ func targetOf(col csvimport.Column) string {
 		return "attribute:" + col.Attribute
 	case csvimport.KindCustomField, csvimport.KindNewCustomField:
 		return "customField:" + col.Key
-	case csvimport.KindTags:
-		return "tags"
-	case csvimport.KindConsent:
-		return "consent:" + string(col.Fact.Channel)
-	case csvimport.KindRefusal, csvimport.KindTime, csvimport.KindEngagementTracking, csvimport.KindIgnore, csvimport.KindUndecided:
+	case csvimport.KindConsent, csvimport.KindEngagementTracking:
+		return string(col.Kind) + ":" + string(col.Fact.Channel)
+	case csvimport.KindTags, csvimport.KindRefusal, csvimport.KindTime, csvimport.KindIgnore, csvimport.KindUndecided:
 	}
 	return ""
 }
