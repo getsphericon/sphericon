@@ -214,20 +214,46 @@ function stepDetail(step: FlowStep): string {
   return ''
 }
 
-// What a send Step sent and skipped, by its id over every version that had it; nothing for a Step
-// that sends no message, or before the report is read.
+// What a send Step sent and skipped, and what a Step that sends nothing did and skipped, by its id
+// over every version that had it; nothing for the other Steps, or before the report is read.
 function useStepFigures(step: FlowStep): string | null {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const { figures } = useControls()
-  if (figures === null || !sendsMessage(step)) {
+  if (figures === null) {
     return null
   }
-  const { sent, skipped } = figures.step(step.id, step.kind)
-  return t(($) => $.automations.nodeFigures, {
-    sent: formatNumber(sent),
-    skipped: formatNumber(skipped),
-  })
+  if (sendsMessage(step)) {
+    const { sent, skipped } = figures.step(step.id, step.kind)
+    return t(($) => $.automations.nodeFigures, {
+      sent: formatNumber(sent),
+      skipped: formatNumber(skipped),
+    })
+  }
+  switch (step.kind) {
+    case 'set_field':
+    case 'notify':
+    case 'enroll':
+    case 'record_opt_out': {
+      const { done, skipped } = figures.effect(step.id)
+      return t(($) => $.automations.nodeEffectFigures, {
+        done: formatNumber(done),
+        skipped: formatNumber(skipped),
+      })
+    }
+    case 'apply_tag':
+    case 'branch':
+    case 'end':
+    case 'http':
+    case 'kept':
+    case 'remove_tag':
+    case 'split':
+    case 'wait':
+    case 'wait_for_event':
+    case 'wait_until':
+      return null
+  }
+  throw new Error('Unexpected Step', { cause: step satisfies never })
 }
 
 function StepNodeView({ data: { step } }: NodeProps<StepNode>) {

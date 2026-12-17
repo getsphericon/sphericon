@@ -1172,3 +1172,111 @@ test('an archived automation is read-only: it offers no edit and no publish', as
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
 })
+
+test('shows what each Set field, Notify, Enroll and Record opt-out step did and skipped, every reason in words', async () => {
+  const live = {
+    number: 1,
+    trigger: {
+      kind: 'event' as const,
+      action: 'signup',
+      entryPolicy: 'once' as const,
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+    exitEvents: [],
+    goalEvent: null,
+    steps: {
+      id: stepId(1),
+      steps: [
+        {
+          id: stepId(21),
+          type: 'set_field' as const,
+          field: 'plan',
+          value: { kind: 'clear' as const },
+        },
+        { id: stepId(22), type: 'notify' as const, membershipIds: [], text: 'Hi' },
+        { id: stepId(23), type: 'enroll' as const, automationId: testId(6) },
+        {
+          id: stepId(24),
+          type: 'record_opt_out' as const,
+          channel: 'sms' as const,
+          sendingSource: { kind: 'everything' as const },
+        },
+      ],
+    },
+  }
+  worker.use(
+    handleSiteAutomationsGet({ body: { ...PENDING, live, draft: null } }),
+    handleSiteAutomationReportsGet({
+      body: {
+        ...NO_AUTOMATION_REPORT,
+        setFieldSteps: [
+          {
+            stepId: stepId(21),
+            done: 40,
+            skippedTotal: 6,
+            skipped: { noProperty: 1, typeMismatch: 2, noField: 3 },
+          },
+        ],
+        notifySteps: [
+          {
+            stepId: stepId(22),
+            done: 9,
+            skippedTotal: 10,
+            skipped: { noMembers: 1, notifyCap: 2, noSystemSender: 3, renderFailed: 4 },
+          },
+        ],
+        enrollSteps: [
+          {
+            stepId: stepId(23),
+            done: 7,
+            skippedTotal: 36,
+            skipped: {
+              noEnrollmentKey: 1,
+              cycle: 2,
+              activeEnrollment: 3,
+              once: 4,
+              cooldown: 5,
+              enrollmentCeiling: 6,
+              inactiveTarget: 7,
+              dateTrigger: 8,
+            },
+          },
+        ],
+        optOutSteps: [
+          { stepId: stepId(24), done: 3, skippedTotal: 4, skipped: { noDestination: 4 } },
+        ],
+      },
+    }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+
+  await screen.getByRole('tab', { name: 'Steps' }).click()
+  await expect.element(screen.getByText('Steps that send nothing')).toBeVisible()
+  const field = screen.getByRole('row', { name: /^1\. Set a field/ }).getByRole('cell')
+  await expect.element(field.nth(1)).toHaveTextContent('40')
+  await expect
+    .element(field.nth(2))
+    .toMatchTextContent(
+      /^6\s*The event lacked the property: 1\s*The field's type does not read the value: 2\s*The field is gone or its type changed: 3$/,
+    )
+  const notify = screen.getByRole('row', { name: /^2\. Notify the team/ }).getByRole('cell')
+  await expect.element(notify.nth(1)).toHaveTextContent('9')
+  await expect
+    .element(notify.nth(2))
+    .toMatchTextContent(
+      /^10\s*Every member named has left the workspace: 1\s*The hourly cap of notices was reached: 2\s*No outbound mail to send the notice from: 3\s*The text could not be rendered with the contact's data: 4$/,
+    )
+  const enroll = screen.getByRole('row', { name: /^3\. Enroll in an automation/ }).getByRole('cell')
+  await expect.element(enroll.nth(1)).toHaveTextContent('7')
+  await expect
+    .element(enroll.nth(2))
+    .toMatchTextContent(
+      /^36\s*The event lacked the enrollment key: 1\s*Caused by this automation: 2\s*An enrollment was active: 3\s*Enrolled before: 4\s*Within the cooldown: 5\s*Too many enrollments of one contact: 6\s*The target is inactive or archived: 7\s*The target starts on a date, so no entry was made: 8$/,
+    )
+  const optOut = screen.getByRole('row', { name: /^4\. Record opt-out/ }).getByRole('cell')
+  await expect.element(optOut.nth(1)).toHaveTextContent('3')
+  await expect.element(optOut.nth(2)).toMatchTextContent(/^4\s*No address on the channel: 4$/)
+})

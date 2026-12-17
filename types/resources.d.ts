@@ -585,6 +585,24 @@ export default interface Resources {
       "deactivateTitle": "Deactivate this automation?",
       "delivered": "Delivered",
       "editMessage": "Edit message",
+      "effectFigures": {
+        "done": "Done",
+        "hint": "What each Set a field, Notify the team, Enroll in an automation and Record opt-out step did in the period, and the contacts it skipped, with why. A skipped step moves the contact on to the next step.",
+        "reasons": {
+          "dateTrigger": "The target starts on a date, so no entry was made",
+          "inactiveTarget": "The target is inactive or archived",
+          "noField": "The field is gone or its type changed",
+          "noMembers": "Every member named has left the workspace",
+          "noProperty": "The event lacked the property",
+          "noSystemSender": "No outbound mail to send the notice from",
+          "notifyCap": "The hourly cap of notices was reached",
+          "renderFailed": "The text could not be rendered with the contact's data",
+          "typeMismatch": "The field's type does not read the value"
+        },
+        "skipped": "Skipped",
+        "step": "Step",
+        "title": "Steps that send nothing"
+      },
       "emailBodyLabel": "Email body",
       "emailNodeDescription": "Send an email to the contact",
       "emailSubjectLabel": "Subject",
@@ -677,6 +695,7 @@ export default interface Resources {
       "noFailedEnrollments": "No failed enrollments",
       "noRecords": "No automations",
       "noSkippedEntries": "No entries were skipped",
+      "nodeEffectFigures": "{{done}} done · {{skipped}} skipped",
       "nodeFigures": "{{sent}} sent · {{skipped}} skipped",
       "notify": {
         "membersHint": "Each one gets the notice by mail when a contact reaches this step",
