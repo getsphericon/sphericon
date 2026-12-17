@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0293 (a provider the app does not ship implements the adapter interface or serves the gRPC contract)
 build: [2892, 2893, 2894, 2895, 2897]
 ---
 
