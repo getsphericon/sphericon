@@ -587,7 +587,7 @@ jobs:
     # both, so no run installs packages from the Ubuntu archive, whose mirrors a runner cannot always
     # reach. Its version is package.json's `playwright` (`mise run check:playwright-image`).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
     strategy:
       fail-fast: false
       matrix:

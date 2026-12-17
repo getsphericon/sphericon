@@ -1,92 +1,83 @@
 title = "sphericon betterleaks config"
+minVersion = "v2.0.0"
+
+# Throwaway DKIM keys and fixture payloads in committed test data.
+prefilter = 'attributes["path"] startsWith "fixtures/"'
+
+# Keep the built-in rules. Limit each exception to the rule, path and value it covers,
+# including samples in files that are only in the Git history.
+filter = '''
+let path = attributes["path"];
+let rule = finding.rule_id;
+let credential = rule == "generic-credential-uri";
+let password = rule == "generic-password";
+
+// The Standard Webhooks test vector in internal/infra/webhook.
+finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
+
+// Checksums, generated files, development settings and the retired preset samples.
+(rule == "generic-api-key" && matchesAny(path, [
+  `^migrations/atlas\.sum$`,
+  `^gen/`,
+  `^internal/fixtures/catalog_gen\.go$`,
+  `^\.env\.test$`,
+  `^\.mise\.toml$`,
+  `^\.env\.docker\.sample$`,
+  `^internal/(domain/sending/)?preset/builtin/(generic|postmark|mailgun|telegram)\.yaml$`,
+])) ||
+
+// Throwaway passwords and connection URLs in tests.
+((password || credential) && matchesAny(path, [
+  `(^|/)[^/]+_test\.go$`,
+  `^src/.*\.test\.tsx?$`,
+  `^e2e/joindomain\.go$`,
+  `^internal/fixtures/catalog_gen\.go$`,
+])) ||
+
+// Field names, translation keys and audit labels.
+(password && matchesAny(path, [
+  `^internal/((kernel/)?validation/fields|api/site/fields|accounts/accounts|(domain/identity/)?users/users)\.go$`,
+  `^internal/(kernel/)?i18n/locales/en\.json$`,
+  `^locales/(en|ru|es)/translation\.json$`,
+  `^types/resources\.d\.ts$`,
+]) && finding.secret matches `(?i)^(password|newPassword|new password|current password|confirm password|confirm with your password instead of a link|changed|errors\.[a-z_]+|fields\.[a-z_]+|contraseña|пароль)$`) ||
+
+// In older JSON, a password section or URL precedes the first label or operation ID.
+(password && path matches `^(locales/(en|ru|es)/translation\.json|types/resources\.d\.ts)$` && (
+  (finding.line contains "backToLogin" && finding.secret in [
+    "Back to sign in", "Назад ко входу", "Volver a iniciar sesión",
+  ]) ||
+  (finding.line contains "confirmPasswordLabel" && finding.secret in [
+    "Confirm new password", "Подтвердите новый пароль", "Confirmar nueva contraseña",
+  ])
+)) ||
+(password && path matches `^openapi/(site|staff)\.openapi\.json$` &&
+  finding.line contains "operationId" && finding.secret in [
+    "StaffMe_changePassword", "SiteAuth_forgotPassword", "SiteAuth_resetPassword",
+  ]) ||
+
+// Placeholder credentials in operator documentation.
+(credential && matchesAny(path, [
+  `^config/config\.go$`,
+  `^docs/(configuration|self-hosting|guide/(quickstart|deliverability))\.md$`,
+  `^README\.md$`,
+  `^internal/(domain/sending/)?preset/builtin/postmark\.yaml$`,
+]) && finding.match matches `(postgres|https?)://user:(pass|password|secret)@(host|db)([:/]|$)`) ||
+
+// Local database URLs and passwords in retired development and CI configuration.
+(credential && matchesAny(path, [
+  `^\.env\.(sample|test|docker\.sample)$`,
+  `^(Makefile|docker-compose\.yml|drizzle\.config\.ts)$`,
+  `^plugins/(drizzle|job-queue)\.ts$`,
+  `^\.github/workflows/ci\.yml$`,
+  `^docs/self-hosting\.md$`,
+]) && finding.match matches `postgres(?:ql)?://postgres:postgres@(localhost|db):5432/`) ||
+(password && finding.secret == "postgres" && matchesAny(path, [
+  `^(application|docker-compose)\.yml$`,
+  `^\.github/workflows/ci\.yml$`,
+  `^docs/self-hosting\.md$`,
+]))
+'''
 
 [extend]
 useDefault = true
-
-# Known non-secrets. Keep these narrow (path + rule): a blanket path ignore would
-# hide a real leak that later lands in the same file.
-
-[[allowlists]]
-description = "Throwaway DKIM keys and fixture payloads in committed test data"
-paths = ['''^fixtures/''']
-
-[[allowlists]]
-description = "Hashes / generated code / committed dev+test env samples (incl. the removed .env.docker.sample and migrations/atlas.sum, still in history) that trip generic-api-key"
-targetRules = ["generic-api-key"]
-paths = [
-  '''^migrations/atlas\.sum$''',
-  '''^gen/''',
-  '''^internal/fixtures/catalog_gen\.go$''',
-  '''^\.env\.test$''',
-  '''^\.mise\.toml$''',
-  '''^\.env\.docker\.sample$''',
-  # The built-in Presets' own tests carried throwaway secrets and their signatures: the files are gone,
-  # the history scan still reads them.
-  '''^internal/(domain/sending/)?preset/builtin/(generic|postmark|mailgun|telegram)\.yaml$''',
-]
-
-[[allowlists]]
-description = "Standard Webhooks spec test vector used in internal/infra/webhook tests"
-regexes = ['''whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw''']
-
-[[allowlists]]
-description = "Throwaway passwords and credential URLs in Go and frontend tests"
-targetRules = ["generic-password", "generic-credential-uri"]
-paths = [
-  '''(^|/)[^/]+_test\.go$''',
-  '''^src/.*\.test\.tsx?$''',
-  '''^e2e/joindomain\.go$''',
-  '''^internal/fixtures/catalog_gen\.go$''',
-]
-
-[[allowlists]]
-description = "Password field names, translation keys and audit labels, including their history"
-targetRules = ["generic-password"]
-condition = "AND"
-paths = [
-  '''^internal/((kernel/)?validation/fields|api/site/fields|accounts/accounts|(domain/identity/)?users/users)\.go$''',
-  '''^internal/(kernel/)?i18n/locales/en\.json$''',
-  '''^locales/(en|ru|es)/translation\.json$''',
-  '''^types/resources\.d\.ts$''',
-]
-regexes = [
-  '''(?i)^(password|newPassword|new password|current password|confirm password|confirm with your password instead of a link|changed|errors\.[a-z_]+|fields\.[a-z_]+|contraseña|пароль)$''',
-]
-
-[[allowlists]]
-description = "Placeholder user credentials in operator documentation"
-targetRules = ["generic-credential-uri"]
-condition = "AND"
-paths = [
-  '''^config/config\.go$''',
-  '''^docs/(configuration|self-hosting|guide/(quickstart|deliverability))\.md$''',
-  '''^README\.md$''',
-  '''^internal/(domain/sending/)?preset/builtin/postmark\.yaml$''',
-]
-regexTarget = "match"
-regexes = ['''(postgres|https?)://user:(pass|password|secret)@(host|db)([:/]|$)''']
-
-[[allowlists]]
-description = "Local database connection URLs in retired dev and CI configuration"
-targetRules = ["generic-credential-uri"]
-condition = "AND"
-paths = [
-  '''^\.env\.(sample|test|docker\.sample)$''',
-  '''^(Makefile|docker-compose\.yml|drizzle\.config\.ts)$''',
-  '''^plugins/(drizzle|job-queue)\.ts$''',
-  '''^\.github/workflows/ci\.yml$''',
-  '''^docs/self-hosting\.md$''',
-]
-regexTarget = "match"
-regexes = ['''postgres(?:ql)?://postgres:postgres@(localhost|db):5432/''']
-
-[[allowlists]]
-description = "Throwaway Postgres password in retired dev and CI configuration"
-targetRules = ["generic-password"]
-condition = "AND"
-paths = [
-  '''^(application|docker-compose)\.yml$''',
-  '''^\.github/workflows/ci\.yml$''',
-  '''^docs/self-hosting\.md$''',
-]
-regexes = ['''^postgres$''']

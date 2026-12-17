@@ -12,7 +12,7 @@ import (
 
 // The schema of the Email blocks (ADR 0218), as the one JSON Schema (draft 2020-12) of a document
 // and the one of a message's style: the blocks, inline content and styles the editor's BlockNote
-// schema is made of, with the props BlockNote 0.57.1 stores for each and the values a prop may take.
+// schema is made of, with the props BlockNote 0.58.0 stores for each and the values a prop may take.
 // Check validates a write by these schemas, and email_schema gives an agent the same ones, so the
 // two cannot drift; Render reads the same names. A change of the pinned BlockNote version that
 // changes a prop shows here first, in the golden document's test.
@@ -110,17 +110,17 @@ type Color struct {
 	Background string
 }
 
-// colors are BlockNote's named colors with their values (COLORS_DEFAULT of @blocknote/core 0.57.1).
+// colors are BlockNote's named colors with their values (COLORS_DEFAULT of @blocknote/core 0.58.0).
 var colors = []Color{
-	{Name: "gray", Text: "#9b9a97", Background: "#ebeced"},
-	{Name: "brown", Text: "#64473a", Background: "#e9e5e3"},
-	{Name: "red", Text: "#e03e3e", Background: "#fbe4e4"},
-	{Name: "orange", Text: "#d9730d", Background: "#f6e9d9"},
-	{Name: "yellow", Text: "#dfab01", Background: "#fbf3db"},
-	{Name: "green", Text: "#4d6461", Background: "#ddedea"},
-	{Name: "blue", Text: "#0b6e99", Background: "#ddebf1"},
-	{Name: "purple", Text: "#6940a5", Background: "#eae4f2"},
-	{Name: "pink", Text: "#ad1a72", Background: "#f4dfeb"},
+	{Name: "gray", Text: "#676767", Background: "#e8e8e8"},
+	{Name: "brown", Text: "#7b5540", Background: "#f1e5df"},
+	{Name: "red", Text: "#994a37", Background: "#ffdfd6"},
+	{Name: "orange", Text: "#8f5509", Background: "#fbe3cd"},
+	{Name: "yellow", Text: "#796300", Background: "#f0e8cb"},
+	{Name: "green", Text: "#48722d", Background: "#ddeed4"},
+	{Name: "blue", Text: "#006d9a", Background: "#cfedff"},
+	{Name: "purple", Text: "#6f549a", Background: "#ece2ff"},
+	{Name: "pink", Text: "#904873", Background: "#fddeee"},
 }
 
 // colorNamed is each named color by its name.
@@ -168,6 +168,7 @@ func documentSchema() *jsonschema.Schema {
 			{"name", withDefault(&jsonschema.Schema{Type: jsonString}, "")},
 			{"url", withDefault(&jsonschema.Schema{Type: jsonString, Format: formatImageURL, Description: urlDescription(formatImageURL)}, "")},
 			{"caption", withDefault(&jsonschema.Schema{Type: jsonString}, "")},
+			// Stored images can carry showPreview. The editor now omits it and always shows the image.
 			{"showPreview", withDefault(&jsonschema.Schema{Type: jsonBoolean}, true)},
 			{"previewWidth", between(jsonNumber, 1, maxImageWidth)},
 		}},
