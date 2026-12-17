@@ -280,14 +280,12 @@ func (s TelegramSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings
 }
 
 // decodeStrict reads stored settings, refusing a field the type does not have.
-func decodeStrict[S Settings](raw []byte) (Settings, error) {
+func decodeStrict[S any](raw []byte) (S, error) {
 	var s S
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&s); err != nil {
-		return nil, err
-	}
-	return s, nil
+	err := dec.Decode(&s)
+	return s, err
 }
 
 // Decode reads the stored settings of an adapter (and, for SES, its Form), strictly: a field its
@@ -322,11 +320,9 @@ func decodeSES(form *inboundadapter.Form, raw []byte) (Settings, error) {
 }
 
 func decodeSESForm[F SESForm](raw []byte) (Settings, error) {
-	var f F
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&f); err != nil {
+	form, err := decodeStrict[F](raw)
+	if err != nil {
 		return nil, err
 	}
-	return SESSettings{Form: f}, nil
+	return SESSettings{Form: form}, nil
 }

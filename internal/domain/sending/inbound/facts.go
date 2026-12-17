@@ -1,10 +1,9 @@
 // Package inbound is the seam of the Inbound adapters (ADR 0254): the closed set of three facts
 // every adapter returns (Delivery notices, Inbound messages and Reachability changes), the limits
-// and validation they all go through, the Adapter interface, the registry of the built-in adapters
-// and the helpers that verify the schemes the adapters need. An adapter parses and verifies one
-// provider's callbacks and reads no meaning into a fact: what a fact means is the core's, per
-// Channel (internal/domain/sending/callbackinterpretation). The package does no I/O beyond what a
-// verification needs (an SNS signing certificate, through an injected Certificates).
+// and validation they all go through, the Adapter interface and the registry of the built-in
+// adapters. An adapter parses and verifies one provider's callbacks and reads no meaning into a
+// fact: what a fact means is the core's, per Channel
+// (internal/domain/sending/callbackinterpretation). The package does no I/O.
 package inbound
 
 import (
@@ -110,13 +109,6 @@ var channels = []Channel{
 	EmailChannel, SMSChannel, "whatsapp", Channel(kernelchannels.Telegram),
 	"web_push", "mobile_push",
 }
-
-// The kinds the two facts that are not Delivery notices are named by; a Delivery notice is named
-// by its own Kind.
-const (
-	KindInboundMessage     = "inbound_message"
-	KindReachabilityChange = "reachability_change"
-)
 
 // Limits of an Inbound message's free text. Longer values are cut, not refused: the person
 // wrote them, and refusing would have the provider redeliver the request forever.
