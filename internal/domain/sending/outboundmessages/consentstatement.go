@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -52,7 +53,7 @@ func (m *Module) ConsentStatementMissing(ctx context.Context, s *ent.Scoped, ws 
 	if !m.ConsentStatementRequired(ws) {
 		return false, nil
 	}
-	return hasEmailIntegration(ctx, s)
+	return integrations.NewRoutes().HasOn(ctx, s, channels.Email)
 }
 
 // RequireConsentStatement refuses to arm marketing email on ch while the Workspace of s must state

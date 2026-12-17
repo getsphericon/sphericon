@@ -139,9 +139,6 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
-	if m.tracker == nil {
-		return messaging.EmailMessage{}, ErrNoTracker
-	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, err

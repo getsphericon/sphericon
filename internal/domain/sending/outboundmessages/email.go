@@ -135,14 +135,22 @@ func (emailChannel) optedOut(context.Context, *ent.Scoped, events.Publisher, *en
 func (emailChannel) tracks(req Request) bool { return req.Track }
 
 func (c emailChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked, liveLinks{req: req, messageID: messageID, dest: dest, ws: ws})
+	return c.m.renderEmail(ctx, s, req, messageID, dest, ws, tracked)
 }
 
-// linkMint mints the tokens of an email's links: its unsubscribe link and the open and click
-// tracking of its body (keep names links to leave unwrapped).
+// linkMint mints the tokens of a message's links: its unsubscribe link and, on email, the open and
+// click tracking of its body (keep names links to leave unwrapped).
 type linkMint interface {
 	unsubscribeURL(tr *messagetoken.Tracker) (string, error)
 	instrument(tr *messagetoken.Tracker, html string, keep ...string) (string, error)
+}
+
+// linksOf mints the tokens of the links of req's message: inert ones when it is no send (ADR 0256).
+func linksOf(req Request, messageID int64, dest string, ws *ent.Workspace) linkMint {
+	if req.inert {
+		return inertLinks{ws: ws}
+	}
+	return liveLinks{req: req, messageID: messageID, dest: dest, ws: ws}
 }
 
 // liveLinks mints the tokens of a message that is sent: they name its Outbound message.
@@ -155,7 +163,7 @@ type liveLinks struct {
 
 func (l liveLinks) unsubscribeURL(tr *messagetoken.Tracker) (string, error) {
 	// The link names this message, so the unsubscribe Event is about it.
-	return tr.UnsubscribeURL(linktarget.UnsubscribeOf(channels.Email, l.req.source(), l.dest, l.ws.ID, l.req.contactID(), l.req.broadcastID(), l.messageID))
+	return tr.UnsubscribeURL(linktarget.UnsubscribeOf(l.req.Channel(), l.req.source(), l.dest, l.ws.ID, l.req.contactID(), l.req.broadcastID(), l.messageID))
 }
 
 func (l liveLinks) instrument(tr *messagetoken.Tracker, html string, keep ...string) (string, error) {
@@ -188,8 +196,7 @@ func emailContentOf(content Content) (EmailContent, error) {
 // unsubscribe footer and the one-click header, and the open/click tracking when tracked. A
 // contentError is deterministic for this message, so the caller records it as Failed; any other
 // error is not the message's and is returned to be retried. From and To are the adapter's.
-// links mints the tokens of the message's links, live or inert (ADR 0256).
-func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool, links linkMint) (messaging.EmailMessage, error) {
+func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (messaging.EmailMessage, error) {
 	switch req.Kind() {
 	case outboundmessage.KindPreference:
 		return m.renderPreferenceEmail(ctx, s, req, dest)
@@ -220,6 +227,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 			return messaging.EmailMessage{}, err
 		}
 	}
+	links := linksOf(req, messageID, dest, ws)
 	var unsubscribeURL string
 	if marketing {
 		if unsubscribeURL, err = links.unsubscribeURL(tr); err != nil {
@@ -240,20 +248,10 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		return messaging.EmailMessage{}, contentError{err}
 	}
 	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
-	if !marketing {
-		if !tracked {
-			// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered
-			// HTML's, its preheader left out.
-			out.Text = emailrender.HTMLToText(out.HTML)
-			return out, nil
-		}
-		// A tracked Transactional send: pixel and rewritten links, no footer, no header (ADR 0053).
-		html, err := links.instrument(tr, out.HTML)
-		if err != nil {
-			return messaging.EmailMessage{}, contentError{fmt.Errorf("tracking rewrite: %w", err)}
-		}
-		out.HTML = html
-		out.Text = emailrender.FinalHTMLToText(out.HTML)
+	if !marketing && !tracked {
+		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered
+		// HTML's, its preheader left out.
+		out.Text = emailrender.HTMLToText(out.HTML)
 		return out, nil
 	}
 	if tracked {
@@ -266,18 +264,24 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 		}
 		out.HTML = html
 	}
-	out.HTML = withMissingFooter(out.HTML, used, unsubscribeURL, address)
-	// RFC 8058 one-click header: the same source-scoped token the footer carries (ADR 0012); the
-	// provider adapter covers it with the DKIM signature.
-	out.ListUnsubscribeURL = unsubscribeURL
+	if marketing {
+		out.HTML = withMissingFooter(out.HTML, used, unsubscribeURL, address)
+		// RFC 8058 one-click header: the same source-scoped token the footer carries (ADR 0012); the
+		// provider adapter covers it with the DKIM signature. A tracked Transactional send has neither
+		// (ADR 0053).
+		out.ListUnsubscribeURL = unsubscribeURL
+	}
 	// The text part says what the HTML says, tracked links and footer included (ADR 0056).
 	out.Text = emailrender.FinalHTMLToText(out.HTML)
 	return out, nil
 }
 
 // trackerFor is the Tracker a message's links are built on: the Workspace's serving Tracking domain
-// when it has one (ADR 0038), else the Instance's own host.
+// when it has one (ADR 0038), else the Instance's own host. Without a Tracker it is ErrNoTracker.
 func (m *Module) trackerFor(ctx context.Context, s *ent.Scoped) (*messagetoken.Tracker, error) {
+	if m.tracker == nil {
+		return nil, ErrNoTracker
+	}
 	host, err := m.trackingDomains.ServingHost(ctx, s)
 	if err != nil {
 		return nil, fmt.Errorf("tracking host: %w", err)
@@ -347,15 +351,12 @@ func (a emailAdapter) send(ctx context.Context, as sendAs, msg any, to target, o
 	return a.sender.Send(ctx, email)
 }
 
-// classify is classifyEmail.
-func (emailAdapter) classify(err error) error { return classifyEmail(err) }
-
-// classifyEmail takes the course a refusal of the provider calls for, by whom it concerns (ADR
-// 0079), as classifySMS does: a From on a Sending domain the signer found unverified holds the send
+// classify takes the course a refusal of the provider calls for, by whom it concerns (ADR
+// 0079), as SMS's does: a From on a Sending domain the signer found unverified holds the send
 // (holdreason.UnverifiedDomain), a refusal of the account holds the Integration
 // (holdreason.ProviderRefused) until a person saves it again, and a refusal of the message fails it
 // alone (ReasonMessageRefused), with the provider's words. Any other error is left as it came.
-func classifyEmail(err error) error {
+func (emailAdapter) classify(err error) error {
 	switch {
 	case errors.Is(err, messaging.ErrUnverifiedSendingDomain):
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.UnverifiedDomain}, err)

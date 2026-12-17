@@ -45,9 +45,6 @@ func Preference(request string, target linktarget.Preference, contact *ent.Conta
 }
 
 func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, dest string) (string, error) {
-	if m.tracker == nil {
-		return "", ErrNoTracker
-	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return "", err
@@ -66,9 +63,6 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, 
 // NarrowingLink is the link a customer's server gets for the Preference page of an email address
 // (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
 func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (messagetoken.NarrowingLink, error) {
-	if m.tracker == nil {
-		return messagetoken.NarrowingLink{}, ErrNoTracker
-	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return messagetoken.NarrowingLink{}, err

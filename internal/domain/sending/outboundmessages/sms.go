@@ -167,15 +167,14 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 		return nil, contentError{errors.New(reasonContentEmpty)}
 	}
 	unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
-	if !tracked {
-		return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(smsrender.Links(body), unsub)}, nil
-	}
-	links, err := c.m.smsShortLinks(ctx, s, messageID, unsub)
-	if err != nil {
-		return nil, err
-	}
-	if body, err = smsrender.RewriteLinks(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
-		return nil, err
+	if tracked {
+		links, err := c.m.shortLinksFor(ctx, s, messageID, unsub)
+		if err != nil {
+			return nil, err
+		}
+		if body, err = smsrender.RewriteLinks(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
+			return nil, err
+		}
 	}
 	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(smsrender.Links(body), unsub)}, nil
 }
@@ -240,16 +239,13 @@ func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, orig
 	return messaging.Receipt{MessageID: sent.ID}, nil
 }
 
-// classify is classifySMS.
-func (smsAdapter) classify(err error) error { return classifySMS(err) }
-
-// classifySMS takes the course a refusal of the provider calls for, by whom the provider's adapter
+// classify takes the course a refusal of the provider calls for, by whom the provider's adapter
 // says it concerns (ADR 0079): the account holds the Integration (holdreason.ProviderRefused), a rate signal
 // defers the send, a number that opted out at the provider is the person's stop (optedOutError, the
 // send records it and Skips the message), a number that reaches no handset is suppressed, and a refusal of the number or one
 // that tells nothing fails this message alone (ReasonMessageRefused), with the provider's words and
 // code. A failure of the provider itself or of the network is left as it came: a retryable error.
-func classifySMS(err error) error {
+func (smsAdapter) classify(err error) error {
 	e, ok := errors.AsType[*messaging.SMSError](err)
 	if !ok {
 		return err
@@ -334,40 +330,40 @@ func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentF
 // classified: a refusal of a Test send holds nothing, defers nothing and suppresses no number (a typed
 // number that reaches no handset stays as it is), it is the author's ErrTestRefused with the
 // provider's words. A text that does not render is emailrender.ErrInvalidContent.
-func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSContent, raw string, integrationID *int64) (Result, error) {
+func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSContent, raw string, integrationID *int64) error {
 	to, err := phone.Normalize(raw, "")
 	if err != nil {
-		return Result{}, ErrTestPhoneInvalid
+		return ErrTestPhoneInvalid
 	}
 	ws, err := m.workspace(ctx, s)
 	if err != nil {
-		return Result{}, err
+		return err
 	}
 	g, err := m.gate(ctx, s, ws, content, integrationID)
 	if err != nil {
-		return Result{}, err
+		return err
 	}
 	if g.hold != "" {
-		return Result{}, ErrHeld.With(HoldDetail(g.hold))
+		return ErrHeld.With(HoldDetail(g.hold))
 	}
 	// Rendered as a Transactional message is: no unsubscribe link, since a Test send has no Sending source.
 	rendered, err := smsChannel{m}.render(ctx, s, Request{Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}, 0, to, ws, !content.NoLinkTracking)
 	if err != nil {
 		if isContentError(err) {
-			return Result{}, emailrender.InvalidContent("", err.Error())
+			return emailrender.InvalidContent("", err.Error())
 		}
-		return Result{}, err
+		return err
 	}
 	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
-			return Result{}, ErrTestRefused.With(refused.Reason())
+			return ErrTestRefused.With(refused.Reason())
 		}
 		if errors.Is(err, messaging.ErrAmbiguous) {
-			return Result{}, ErrTestRefused.With(err.Error())
+			return ErrTestRefused.With(err.Error())
 		}
-		return Result{}, fmt.Errorf("outbound: sms test send: %w", err)
+		return fmt.Errorf("outbound: sms test send: %w", err)
 	}
-	return Result{Outcome: Sent}, nil
+	return nil
 }
 
 // SMSPreview is an SMS's text rendered for a sample Contact, with the parts it is sent in.

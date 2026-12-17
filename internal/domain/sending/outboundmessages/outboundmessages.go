@@ -432,7 +432,9 @@ func (m *Module) channel(ch channels.Channel) (channel, error) {
 // content, whose Channel is the send's (a marketing surface passes its own copy, Transactional
 // the live Template's current content — see ADR 0003, 0005); the module never looks it up.
 type Request struct {
-	inertPreview bool
+	// inert marks a message that is no send (an email Test send's, a Preview's): the tokens of its links
+	// name only the Workspace (linksOf).
+	inert bool
 	// Key is unique per logical send: a retry of the same send repeats it. Required.
 	Key string
 
@@ -727,9 +729,6 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 			m.dropClaim(ctx, s, msg)
 		}
 		return *stopped, nil
-	}
-	if isSMS {
-		rendered = sms
 	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
 	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
@@ -1067,17 +1066,11 @@ type PreflightInput struct {
 // PreflightWith is Preflight for a caller that already holds the scope's Workspace row ws, as a
 // report that asks about many sends at once does.
 func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (holdreason.Reason, error) {
-	g, err := m.preflight(ctx, s, ws, in)
-	return g.hold, err
-}
-
-// preflight is PreflightWith's gate, with what it resolved: a hold keeps the route and the From it
-// stopped at, for a caller that names them (RequireVerifiedFrom).
-func (m *Module) preflight(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (gateResult, error) {
 	if in.Content == nil {
-		return gateResult{}, errors.New("outbound: content required")
+		return "", errors.New("outbound: content required")
 	}
-	return m.gate(ctx, s, ws, in.Content, in.IntegrationID)
+	g, err := m.gate(ctx, s, ws, in.Content, in.IntegrationID)
+	return g.hold, err
 }
 
 // MarkFailed gives up on a pending claim for good (a queue worker calls it when the
@@ -1249,16 +1242,14 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, con
 
 // through runs the checks of a send of content through a resolved Send route, after the Workspace
 // freeze: the route's own hold, then its adapter's (email: a verified Sending domain for the
-// effective From address).
+// effective From address). An adapter's hold keeps the route and the From it stopped at, for a
+// caller that names them (RequireVerifiedFrom).
 func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, content Content) (gateResult, error) {
 	if route.Held() {
 		return gateResult{hold: route.Hold}, nil
 	}
 	as, hold, err := route.Sender.prepare(ctx, s, content)
-	if err != nil || hold != "" {
-		return gateResult{hold: hold, route: route, as: as}, err
-	}
-	return gateResult{route: route, as: as}, nil
+	return gateResult{hold: hold, route: route, as: as}, err
 }
 
 func replayResult(msg *ent.OutboundMessage) Result {

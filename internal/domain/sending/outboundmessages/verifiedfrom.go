@@ -27,7 +27,7 @@ func (e *UnverifiedFromError) Error() string {
 
 // RequireVerifiedFrom refuses to arm a send of content through the Integration integrationID (nil:
 // its Channel's default) while its From is on no verified Sending domain (*UnverifiedFromError,
-// ADR 0233). It asks the send's own gate without sending (the module's preflight) and keeps only
+// ADR 0233). It asks the send's own gate without sending (gate) and keeps only
 // holdreason.UnverifiedDomain, so the start and the send cannot drift: every other hold is the
 // send's own to wait out, or an arming check's beside this one (RequirePostalAddress, Armable). A
 // sender that keeps its mail inside (a Test inbox) has no such hold, and a send that started from
@@ -37,7 +37,7 @@ func (m *Module) RequireVerifiedFrom(ctx context.Context, s *ent.Scoped, content
 	if err != nil {
 		return err
 	}
-	g, err := m.preflight(ctx, s, ws, PreflightInput{Content: content, IntegrationID: integrationID})
+	g, err := m.gate(ctx, s, ws, content, integrationID)
 	if err != nil || g.hold != holdreason.UnverifiedDomain {
 		return err
 	}

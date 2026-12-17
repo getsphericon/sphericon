@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -195,12 +194,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return err
 	}
-	var url string
-	if req.inertPreview {
-		url, err = tr.InertUnsubscribeURL(ws.ID)
-	} else {
-		url, err = tr.UnsubscribeURL(linktarget.UnsubscribeOf(req.Channel(), req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID))
-	}
+	url, err := linksOf(req, messageID, dest, ws).unsubscribeURL(tr)
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}
@@ -238,16 +232,13 @@ func (a telegramAdapter) send(ctx context.Context, _ sendAs, msg any, to target,
 	return messaging.Receipt{MessageID: strconv.FormatInt(sent.MessageID, 10)}, nil
 }
 
-// classify is classifyTelegram.
-func (telegramAdapter) classify(err error) error { return classifyTelegram(err) }
-
-// classifyTelegram sorts a refusal of the Bot API by whom it concerns (ADR 0079), reading the code
+// classify sorts a refusal of the Bot API by whom it concerns (ADR 0079), reading the code
 // and the description together. A 401 is the bot's (a Hold), a 429 the rate (a Deferral of at least
 // retry_after), a deactivated user or a missing chat the chat's (the Binding goes), any other 403 the chat's too
 // (it is refused for that chat only), any other 400 the message's own (it fails with Telegram's
 // description). A 403 for a block is the person's opt-out (optedOutError), for the send to record.
 // Anything else, a network error or a 5xx included, is left as it came: a retryable error.
-func classifyTelegram(err error) error {
+func (telegramAdapter) classify(err error) error {
 	te, ok := errors.AsType[*messaging.TelegramError](err)
 	if !ok {
 		return err
@@ -286,19 +277,15 @@ func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ event
 // telegram.unsubscribed as the update Telegram sends for it (ADR 0077), attributed to the message
 // that found out.
 func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integ *ent.Integration, msg *ent.OutboundMessage, to target, now time.Time) error {
-	var integrationID int64
-	if integ != nil {
-		integrationID = integ.ID
-	}
 	contactID, err := contactlock.New().Referenced(ctx, s, lo.FromPtr(msg.ContactID))
 	if err != nil {
 		return err
 	}
 	return pub.Publish(ctx, &sendingevents.TelegramStopObserved{
 		WorkspaceID: s.WorkspaceID(),
-		Destination: to.dest, IntegrationID: integrationID, Via: events.UnsubscribedByBlock,
+		Destination: to.dest, IntegrationID: integ.ID, Via: events.UnsubscribedByBlock,
 		OutboundMessageID: msg.ID, ContactID: contactID, BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
-		ObservedAt: now, DedupID: fmt.Sprintf("telegram:%d:send:%d:%s", integrationID, msg.ID, to.dest),
+		ObservedAt: now, DedupID: fmt.Sprintf("telegram:%d:send:%d:%s", integ.ID, msg.ID, to.dest),
 	})
 }
 
