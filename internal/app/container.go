@@ -219,9 +219,15 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, Version(buildinfo.Current().Version))
 	do.ProvideValue(injector, SigninEndpoints{})
 	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
+	do.ProvideValue(injector, EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor { return r }))
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
 }
+
+// EmbeddedProviders is what the Instance runs its embedded Providers through. The default is the
+// registry itself; a test wraps it so that a check of fixture credentials reaches no Provider's
+// network.
+type EmbeddedProviders func(*providerexec.Registry) providerexec.Executor
 
 // Clock is the one clock of the Instance: every module that reads the time reads this one.
 type Clock func() time.Time
@@ -423,7 +429,7 @@ var infraPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
 		compatibility := connections.NewCompatibility(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i), integrations.SenderSettingsWriter())
-		return newProviderExecutor(do.MustInvoke[*config.Config](i), compatibility)
+		return newProviderExecutor(do.MustInvoke[*config.Config](i), compatibility, do.MustInvoke[EmbeddedProviders](i))
 	}),
 	// The workspace→sender resolver.
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {

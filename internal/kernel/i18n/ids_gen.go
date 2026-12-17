@@ -202,6 +202,7 @@ var (
 	ErrorsConfirmationNotFound                            = ID{key: "errors.confirmation_not_found"}
 	ErrorsConfirmationRequestSuppressed                   = ID{key: "errors.confirmation_request_suppressed"}
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
+	ErrorsConnectionAuthorizationRejected                 = ID{key: "errors.connection_authorization_rejected"}
 	ErrorsConnectionDifferentAccount                      = ID{key: "errors.connection_different_account"}
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
 	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}

@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
+	"io"
 	"math/big"
 	"net"
 	"net/http"
@@ -100,7 +101,7 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 			}))
 			t.Cleanup(server.Close)
 			executor := providerexec.NewRegistry()
-			require.NoError(t, executor.Register(vonage.New(server.Client(), server.URL)))
+			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := setupVonageBroadcast(t, executor, remote, dropResponse)
 			ctx := t.Context()
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
@@ -176,7 +177,7 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 			executor := providerexec.NewRegistry()
-			require.NoError(t, executor.Register(vonage.New(server.Client(), server.URL)))
+			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(executor))
 			member := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
@@ -490,4 +491,22 @@ func executorCertificate(t *testing.T, usage x509.ExtKeyUsage) (certPEM, keyPEM 
 	require.NoError(t, err)
 	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
 		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+}
+
+// vonageClient is the client of an adapter that sends to server. Its connection check, made when an
+// account is saved, goes to Vonage's own host: it is answered here, so no test reaches the network.
+func vonageClient(server *httptest.Server) *http.Client {
+	return &http.Client{Transport: vonageCheckTransport{next: server.Client().Transport}}
+}
+
+type vonageCheckTransport struct{ next http.RoundTripper }
+
+func (t vonageCheckTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.URL.Path == "/account/get-balance" {
+		return &http.Response{
+			StatusCode: http.StatusOK, Header: make(http.Header), Request: r,
+			Body: io.NopCloser(strings.NewReader(`{"value":10}`)),
+		}, nil
+	}
+	return t.next.RoundTrip(r)
 }

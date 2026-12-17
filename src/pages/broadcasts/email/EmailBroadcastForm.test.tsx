@@ -317,13 +317,11 @@ test('recovers a connection after authorization denial and a lost reply, then ca
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Newsletter relay')
   const host = dialog.getByRole('textbox', { name: 'Server host' })
   await host.fill('denied.example.com')
-  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect.element(screen.getByText('The server denied access.')).toBeVisible()
   expect(bodies).toEqual([])
 
   await host.fill('relay.example.com')
-  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect.element(dialog.getByText('Save unconfirmed')).toBeVisible()
   await dialog.getByRole('button', { name: 'Newsletter relay' }).click()

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/ses"
 	"github.com/getsphericon/integrations/smtp"
 	"github.com/getsphericon/integrations/twilio"
@@ -17,11 +18,26 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
+
+// offlineChecks is the embedded registry of a test that gives none of its own. The Providers whose
+// connection check would reach the Provider's network (and be answered, for the fixture credentials
+// a test saves, by a real refusal) answer that they offer no check, as an unsupported one does.
+// Telegram and Twilio are checked against their fakes.
+type offlineChecks struct{ *providerexec.Registry }
+
+func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	switch req.GetProviderId() {
+	case vonage.ID, sharedses.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:
+		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
+	}
+	return o.Registry.CheckConnection(ctx, req)
+}
 
 // RemoteProviderExecution runs the provider registry behind an in-memory gRPC connection.
 func RemoteProviderExecution() Option {
@@ -34,6 +50,10 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 		do.OverrideValue(injector, remoteProviderFixture(t, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, certs))
 	} else if s.providerExecutor != nil {
 		do.OverrideValue(injector, s.providerExecutor)
+	} else {
+		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
+			return offlineChecks{r}
+		}))
 	}
 	do.Override(injector, fakeSES.providerCatalog)
 	do.MustInvoke[*messaging.Catalog](injector)

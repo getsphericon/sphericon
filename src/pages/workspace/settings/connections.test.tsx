@@ -145,7 +145,7 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(key).toHaveAttribute('type', 'password')
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
-  await dialog.getByRole('button', { name: 'Review' }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect.element(dialog.getByText('Check this setting')).toBeInTheDocument()
   expect(requested).toEqual([])
 
@@ -153,11 +153,6 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(dialog.getByText('The region of the account.')).toBeVisible()
   await region.click()
   await screen.getByRole('option', { name: 'eu' }).click()
-  await dialog.getByRole('button', { name: 'Review' }).click()
-  await expect.element(dialog.getByText('Hidden').first()).toBeVisible()
-  await expect.element(dialog.getByText(authorization.apiSecret)).not.toBeInTheDocument()
-  expect(requested).toEqual([])
-
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect
     .poll(() => requested)
@@ -175,7 +170,6 @@ test('validates and reviews manifest fields before adding an account without a s
     .element(edit.getByText(/To use a different account, create a new connection/))
     .toBeVisible()
   await edit.getByLabelText(/^Name/).fill('Renamed account')
-  await edit.getByRole('button', { name: 'Review' }).click()
   await edit.getByRole('button', { name: 'Save changes' }).click()
   await expect.poll(() => updated).toEqual([{ name: 'Renamed account', authorization: {} }])
   await expect.element(screen.getByText('Renamed account')).toBeVisible()
@@ -264,8 +258,6 @@ test('offers known values by name, takes another one and links to the setup guid
   await expect.element(region).toHaveValue('eu-central-1')
   await expectAccessible()
   await region.fill('custom-region-9')
-  await dialog.getByRole('button', { name: 'Review' }).click()
-  await expect.element(dialog.getByText('587 (STARTTLS)')).toBeVisible()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect
     .poll(() => requested)

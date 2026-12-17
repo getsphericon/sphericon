@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -29,10 +30,13 @@ import (
 const vonageProviderID = "vonage"
 
 var (
-	ErrNotFound                = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
-	errSettingsChanged         = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
-	errDifferentAccount        = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
-	errReplacementRejected     = validation.Unprocessable("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
+	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
+	errSettingsChanged     = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
+	errReplacementRejected = validation.Unprocessable("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
+	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
+	// were to be saved (ADR 0299).
+	errAuthorizationRejected   = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
 	errVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	errManagedAction           = validation.Denied("connections: managed action restricted", i18n.ErrorsConnectionManagedAction)
 	errInUse                   = validation.Conflict("connections: connection in use", i18n.ErrorsConnectionInUse)
@@ -69,10 +73,26 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 	if err != nil {
 		return nil, err
 	}
+	// Outside any transaction: the Provider is asked before anything is written.
+	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
+		return nil, err
+	}
 	return s.Connection().Create().
 		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetName(name).SetProviderID(provider).
 		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
 		SetSettingsVersion(narrow.Int32(int64(setup.Version))).SetAuthorizationEncrypted(sealed).Save(ctx)
+}
+
+// refuseRejected asks the Provider about candidate settings that are not stored yet and refuses only
+// credentials it rejects. A check that is unsupported, unknown or unreachable, and a permission or a
+// feature that still needs setup, let the save through: the account's page shows them.
+func (m *Module) refuseRejected(ctx context.Context, setup providercatalog.Setup, authorization map[string]string) error {
+	account := SMSAccount{Setup: setup, Authorization: authorization}
+	report := m.catalog.CheckSMS(ctx, setup, account.SendCredentials())
+	if report.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS {
+		return errAuthorizationRejected
+	}
+	return nil
 }
 
 func (m *Module) sealSettings(provider string, setup providercatalog.Setup, authorization map[string]string) (string, error) {
@@ -224,18 +244,11 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	account := SMSAccount{Provider: current.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}
-	report := m.catalog.CheckSMS(ctx, setup, account.SendCredentials())
-	if report.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE {
-		if err := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", report.GetIssue()); err != nil {
+	if err := m.refuseRejected(ctx, setup, authorization); err != nil {
+		if err := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS); err != nil {
 			return nil, err
 		}
-		switch report.GetIssue() {
-		case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-			return nil, errReplacementRejected
-		default:
-			return nil, errVerificationUnavailable
-		}
+		return nil, err
 	}
 
 	return &PreparedUpdate{id: id, name: name, previous: current.AuthorizationEncrypted, sealed: sealed}, nil

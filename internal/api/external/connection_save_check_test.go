@@ -1,0 +1,50 @@
+package external_test
+
+import (
+	"context"
+	"net/http"
+	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/vonage"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// rejectingExecutor is a Provider registry whose connection check refuses the secret "wrong-secret".
+type rejectingExecutor struct{ providerexec.Executor }
+
+func (e rejectingExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
+		return &integrationv1.CheckConnectionResponse{
+			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
+		}, nil
+	}
+	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+}
+
+func TestExternalConnectionRefusesCredentialsTheProviderRejects(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(rejectingExecutor{registry}))
+	c := env.ExternalWithToken(t, env.ScopedBearer(t, apitokens.Scopes...))
+	before, err := c.ConnectionsList(t.Context(), externalapi.ConnectionsListParams{})
+	require.NoError(t, err)
+
+	_, err = c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
+		Name:          "Refused account",
+		ProviderId:    externalapi.NewOptString("vonage"),
+		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
+	}, externalapi.ConnectionsCreateParams{})
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
+	after, err := c.ConnectionsList(t.Context(), externalapi.ConnectionsListParams{})
+	require.NoError(t, err)
+	assert.Equal(t, before, after)
+}

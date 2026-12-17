@@ -71,7 +71,8 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: acme, ID: sender.ID})
 	require.NoError(t, err)
 	assert.True(t, reread.Enabled)
-	assert.EqualValues(t, 1, checks.Load())
+	// One check when the account was saved, and the one just asked for.
+	assert.EqualValues(t, 2, checks.Load())
 	encoded, err := json.Marshal(report)
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), "fixture-key")
@@ -219,7 +220,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 		Name:          "Rejected update",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": rejected}),
 	}, update)
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.NotContains(t, problem.Detail.Value, rejected)
 
 	after, err := owner.SiteConnectionsCheck(ctx, check)

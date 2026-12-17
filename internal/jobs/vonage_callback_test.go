@@ -49,7 +49,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			}))
 			t.Cleanup(server.Close)
 			executor := providerexec.NewRegistry()
-			require.NoError(t, executor.Register(vonage.New(server.Client(), server.URL)))
+			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := setupVonageBroadcast(t, executor, mode == "grpc", false)
 			ctx := t.Context()
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)

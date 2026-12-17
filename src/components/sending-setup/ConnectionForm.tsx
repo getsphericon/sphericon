@@ -1,6 +1,5 @@
-import { Alert, Box, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AutocompleteField, PasswordField, SelectField, TextField } from '../../forms/fields.tsx'
@@ -45,7 +44,6 @@ export function ConnectionForm({
   onDone: (connection: ConnectionResource) => void
 }) {
   const { i18n, t } = useTranslation()
-  const [reviewing, setReviewing] = useState(false)
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
@@ -68,17 +66,8 @@ export function ConnectionForm({
           }
         }
       }),
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        if (!reviewing) {
-          setReviewing(true)
-          return undefined
-        }
-        const refusal = await refusedBy(formApi, save(value))
-        if (refusal) {
-          setReviewing(false)
-        }
-        return refusal
-      },
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
     },
   })
   const create = useResourceMutation({
@@ -120,61 +109,49 @@ export function ConnectionForm({
       <SaveForm form={form} pending={pending}>
         <Stack>
           <ProviderHeader workspaceId={workspaceId} providerId={providerId ?? record?.providerId} />
-          {reviewing && (
-            <form.Subscribe selector={(state) => state.values}>
-              {(values) => <ConnectionReview values={values} fields={fields} language={language} />}
-            </form.Subscribe>
-          )}
-          <Box hidden={reviewing}>
-            <Stack>
-              <ConnectionIntro schema={schema} language={language} />
-              <form.AppField name="name">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.connections.name)}
-                    required
-                    data-autofocus
-                  />
-                )}
-              </form.AppField>
-              {record && fields.length > 0 && (
-                <Text size="sm" c="dimmed">
-                  {t(($) => $.settings.connections.rotationHelp)}
-                </Text>
+          <Stack>
+            <ConnectionIntro schema={schema} language={language} />
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.connections.name)}
+                  required
+                  data-autofocus
+                />
               )}
-              {fields.map(([name, definition]) => {
-                const text = setupText(definition, language)
-                const props = {
-                  label: text.title ?? name,
-                  description:
-                    record && definition.writeOnly
-                      ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
-                          .filter(Boolean)
-                          .join(' ')
-                      : text.description,
-                  withAsterisk: !record && (schema?.required.includes(name) ?? false),
-                }
-                return (
-                  <form.AppField key={name} name={`authorization.${name}`}>
-                    {() => <AccountFieldInput definition={definition} {...props} />}
-                  </form.AppField>
-                )
-              })}
-            </Stack>
-          </Box>
+            </form.AppField>
+            {record && fields.length > 0 && (
+              <Text size="sm" c="dimmed">
+                {t(($) => $.settings.connections.rotationHelp)}
+              </Text>
+            )}
+            {fields.map(([name, definition]) => {
+              const text = setupText(definition, language)
+              const props = {
+                label: text.title ?? name,
+                description:
+                  record && definition.writeOnly
+                    ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
+                        .filter(Boolean)
+                        .join(' ')
+                    : text.description,
+                withAsterisk: !record && (schema?.required.includes(name) ?? false),
+              }
+              return (
+                <form.AppField key={name} name={`authorization.${name}`}>
+                  {() => <AccountFieldInput definition={definition} {...props} />}
+                </form.AppField>
+              )
+            })}
+          </Stack>
           <Group justify="end">
-            {(reviewing || onBack) && (
-              <Button
-                type="button"
-                variant="default"
-                disabled={pending}
-                onClick={reviewing ? () => setReviewing(false) : onBack}
-              >
+            {onBack && (
+              <Button type="button" variant="default" disabled={pending} onClick={onBack}>
                 {t(($) => $.settings.connections.back)}
               </Button>
             )}
             <Button type="submit" loading={pending}>
-              {reviewing ? saveLabel : t(($) => $.settings.connections.review)}
+              {saveLabel}
             </Button>
           </Group>
         </Stack>
@@ -254,38 +231,5 @@ function ConnectionIntro({
         </Text>
       )}
     </>
-  )
-}
-
-function ConnectionReview({
-  values,
-  fields,
-  language,
-}: {
-  values: CreateConnectionInput
-  fields: [string, SetupField][]
-  language: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <Stack gap="xs">
-      <Text fw={500}>{values.name}</Text>
-      {fields.map(([name, field]) => {
-        const value = values.authorization[name]
-        if (!value) {
-          return null
-        }
-        return (
-          <Group key={name} justify="space-between">
-            <Text>{setupText(field, language).title ?? name}</Text>
-            <Text>
-              {field.writeOnly
-                ? t(($) => $.settings.connections.hiddenSetting)
-                : setupChoice(field, value)}
-            </Text>
-          </Group>
-        )
-      })}
-    </Stack>
   )
 }

@@ -427,7 +427,14 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
     },
   }
   const authorizationAnswers = new Map([
-    ['wrong.example.com', () => problem(403, { detail: 'The server denied access.' })],
+    [
+      'wrong.example.com',
+      () =>
+        problem(400, {
+          detail: 'The provider refused these credentials.',
+          errors: { authorization: 'The provider refused these credentials.' },
+        }),
+    ],
     [
       'relay.example.com',
       () => {
@@ -464,11 +471,13 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(account.name)
   const host = dialog.getByRole('textbox', { name: 'Server host' })
   await host.fill('wrong.example.com')
-  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
-  await expect.element(screen.getByText('The server denied access.')).toBeVisible()
+  await expect.element(screen.getByText('The provider refused these credentials.')).toBeVisible()
+  await expect.element(host).toHaveValue('wrong.example.com')
+  await expect
+    .element(dialog.getByRole('textbox', { name: 'Name', exact: true }))
+    .toHaveValue(account.name)
   await host.fill('relay.example.com')
-  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await expect.element(dialog.getByRole('textbox', { name: 'From address' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
@@ -588,7 +597,6 @@ test('resumes a saved account and sender after both save responses are lost', as
   await dialog.getByRole('button', { name: 'SMTP' }).click()
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(account.name)
   await dialog.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
-  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
   await dialog.getByRole('button', { name: 'Add connection' }).click()
   await dialog.getByRole('button', { name: account.name }).click()
   await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')

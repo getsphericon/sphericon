@@ -146,8 +146,9 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 
 	calls := env.Telegram.Requests()
 	methods := lo.Map(calls, func(r telegramtest.Request, _ int) string { return r.Method })
-	require.Equal(t, []string{telegramtest.GetMe, telegramtest.SetWebhook}, methods)
-	hook := calls[1]
+	// The first getMe is the check made when the account was saved.
+	require.Equal(t, []string{telegramtest.GetMe, telegramtest.GetMe, telegramtest.SetWebhook}, methods)
+	hook := calls[2]
 	assert.Equal(t, telegramtest.SetWebhook, hook.Method)
 	assert.Equal(t, token, hook.Token)
 	assert.Equal(t, row.HookUrl, hook.String("url"))
@@ -196,10 +197,11 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 	}
 
 	t.Run("a token Telegram does not accept", func(t *testing.T) {
-		err := create(t, env.Telegram.UnknownToken(acmeBotID))
+		// Refused when the account is saved, so no Connection is left to connect a sender to.
+		_, err := telegramAccount(t, c, workspace, env.Telegram.UnknownToken(acmeBotID))
 
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "/config/connectionId")
+		assert.Contains(t, errs, "/authorization")
 	})
 
 	t.Run("a token that is not shaped like one", func(t *testing.T) {

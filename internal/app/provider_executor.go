@@ -65,7 +65,7 @@ type providerExecutionConfig struct {
 	Experimental []string                         `json:"experimental"`
 }
 
-func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck) (providerexec.Executor, error) {
+func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders) (providerexec.Executor, error) {
 	embedded := providerexec.NewRegistry()
 	if err := embedded.Register(twilio.New(httptelemetry.New(), cfg.TwilioAPIURL)); err != nil {
 		return nil, err
@@ -127,7 +127,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		}
 		remote[name] = executor
 	}
-	router, err := providerexecutor.New(embedded, remote, providerexecutor.Policy{
+	router, err := providerexecutor.New(embeddedProviders(embedded), remote, providerexecutor.Policy{
 		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check,
 	})
 	if err != nil {
