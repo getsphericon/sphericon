@@ -80,7 +80,7 @@ test('explains the Test inbox and turns it on without making it the default', as
 
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
-  expect(bodies).toEqual([{ config: { kind: 'inbox' } }])
+  await expect.poll(() => bodies).toEqual([{ config: { kind: 'inbox' } }])
   const link = screen.getByRole('link', { name: 'Captured messages' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element()).path).toBe(`/workspaces/${workspace.id}/captured-messages`)

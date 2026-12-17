@@ -330,7 +330,7 @@ test('choosing the Test inbox in the picker opens its page', async () => {
   })
   const dialog = await openProviders(screen, 'Email')
 
-  await dialog.getByRole('button', { name: 'Test inbox' }).click()
+  await dialog.getByRole('button', { name: /^Test inbox/ }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
