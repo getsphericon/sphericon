@@ -1131,8 +1131,6 @@ export default interface Resources {
       "channelsNeedProvider": "These channels have no provider yet:",
       "checklist": {
         "from": "From",
-        "fromDefault": "The workspace's default From",
-        "fromIntegration": "The default From of {{integration}}",
         "modeAt": "At a time",
         "modeNow": "Now",
         "name": "Name",
@@ -1165,18 +1163,20 @@ export default interface Resources {
       },
       "editTitle": "Edit broadcast",
       "fromDomainLabel": "Sending domain",
+      "fromDomainUnverified": "Verify {{domain}} to send from this address.",
       "fromEmailLabel": "From address",
       "fromNameLabel": "From name",
       "fromNoDomain": "A sending domain must be verified to send a broadcast. Verify one to choose a From address.",
       "fromNoDomainLink": "Domains",
       "fromNotVerified": "{{domain}} (not verified)",
+      "fromOverride": "Advanced From override",
       "hold": {
         "badge": "On hold",
         "description": "Sending is paused. Nothing is lost: the remaining recipients are sent automatically once the hold lifts.",
         "title": "Sending is on hold"
       },
       "integrationDefault": "Workspace default",
-      "integrationLabel": "Send through",
+      "integrationLabel": "Sender",
       "kinds": {
         "email": "Email broadcast",
         "sms": "SMS broadcast",
@@ -1229,12 +1229,15 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+      "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
       "sendNowReview": "Send now…",
+      "senderDefault": "Workspace default · {{sender}}",
+      "senderUnavailable": "{{sender}} (unavailable)",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
