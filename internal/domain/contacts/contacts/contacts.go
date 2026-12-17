@@ -479,6 +479,9 @@ func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	twoContacts := false
 	if mode.rankKeys {
 		var err error
+		if in, err = withReadablePhone(ctx, s, in); err != nil {
+			return Result{}, err
+		}
 		if in, twoContacts, err = rankedKeys(ctx, s, in); err != nil {
 			return Result{}, err
 		}
@@ -930,6 +933,23 @@ func ranked(rows []*ent.Contact, a Attributes) *ent.Contact {
 		}
 	}
 	return lo.MinBy(rows, func(x, y *ent.Contact) bool { return rank(x) < rank(y) })
+}
+
+// withReadablePhone is in with its phone in E.164, so that rankedKeys knows the number another
+// Contact holds however the row writes it. A phone that cannot be read (upsertedPhone) is left out
+// of a row that another alias key names, as a CSV import leaves out such a cell; it stays, to be
+// refused, where it is the only key.
+func withReadablePhone(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+	p, err := upsertedPhone(ctx, s, in)
+	switch {
+	case err == nil:
+		in.Phone = p
+	case !validation.IsRefusal(err):
+		return in, err
+	case in.SubjectID != nil || in.Email != nil:
+		in.Phone = nil
+	}
+	return in, nil
 }
 
 // rankedKeys is in without the alias keys that name another Contact than the one the keys' rank

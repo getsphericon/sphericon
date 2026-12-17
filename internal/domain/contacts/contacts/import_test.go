@@ -162,3 +162,55 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, verdicts.Items[2].Value)
 	assert.Nil(t, unwritten)
 }
+
+// The rows of a store's customer import name no country of their own (usecase/customerimport), so a
+// number without its country code is read with the country of the Contact the row's email names.
+func TestAnImportRowWithATakenPhoneEndsTheSameInEveryForm(t *testing.T) {
+	for _, tc := range []struct{ name, phone string }{
+		{"E.164", fixtures.ContactTexterPhone},
+		{"local form", "(415) 555-0810"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			ctx := t.Context()
+			acme := env.DB.Scoped(fixtures.AcmeID)
+			intake := testhelper.Module[*contacts.Module](env)
+			made, err := intake.Import(ctx, acme, contacts.ImportInput{Cause: events.Backfill(), Rows: []contacts.IntakeInput{{
+				Email: new(fixtures.ContactAliceEmail), Country: patch.Set("US"),
+			}}})
+			require.NoError(t, err)
+			require.NoError(t, made.Items[0].Err)
+
+			out, err := intake.Import(ctx, acme, contacts.ImportInput{Cause: events.Backfill(), Rows: []contacts.IntakeInput{{
+				SubjectID: new("shopify:acme:42"), Email: new(fixtures.ContactAliceEmail), Phone: new(tc.phone), City: patch.Set("Lisbon"),
+			}}})
+			require.NoError(t, err)
+
+			require.NoError(t, out.Items[0].Err)
+			assert.Contains(t, out.Items[0].Value.Warnings, contacts.WarningKeysNameTwoContacts)
+			assert.EqualValues(t, fixtures.ContactAliceID, out.Items[0].Value.Contact.ID)
+			assert.Nil(t, out.Items[0].Value.Contact.Phone)
+		})
+	}
+}
+
+// A number without a country code, where no country is known, is left out of a row that has another
+// key; a row with no other key is refused.
+func TestAnImportLeavesOutANumberOfNoKnownCountry(t *testing.T) {
+	env := testhelper.Setup(t)
+	const local = "(415) 555-0199"
+
+	out, err := testhelper.Module[*contacts.Module](env).Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+		Cause: events.Backfill(),
+		Rows: []contacts.IntakeInput{
+			{SubjectID: new("shopify:acme:43"), Email: new("new-customer@example.com"), Phone: new(local)},
+			{Phone: new(local)},
+		},
+	})
+	require.NoError(t, err)
+
+	require.NoError(t, out.Items[0].Err)
+	assert.True(t, out.Items[0].Value.Created)
+	assert.Nil(t, out.Items[0].Value.Contact.Phone)
+	require.ErrorIs(t, out.Items[1].Err, contacts.ErrPhoneCountryRequired)
+}

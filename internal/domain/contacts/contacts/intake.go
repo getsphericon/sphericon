@@ -133,7 +133,9 @@ type ImportInput struct {
 // UpsertBatch, written through the scope s, which acts as the Member who ran the import, under the
 // job's cause, with no Audit entry of its own: the job records one contact.import for the whole
 // import. A Contact it creates has the source `import`. A row whose keys name two Contacts is
-// written to the one their rank picks, with WarningKeysNameTwoContacts.
+// written to the one their rank picks, with WarningKeysNameTwoContacts. A phone that cannot be read,
+// such as one without a country code where no country is known, is left out of a row that has
+// another key.
 func (m *Module) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (batch.Result[Result], error) {
 	return m.rows(events.WithCause(ctx, in.Cause), s, contact.SourceImport, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true})
 }
