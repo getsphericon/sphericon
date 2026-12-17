@@ -39,6 +39,7 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
   loadErrorTitle: string
   // The title of the page or embedded collection.
   collection: string
+  showToolbarTitle?: boolean
   // What the table shows when the list has no rows: a heading naming the state, a description only
   // when it says why or what to do, and one action, which invites the create action. Zero results
   // from the grid's search offer to clear it, which the table does itself (docs/standards/ui.md,
@@ -136,6 +137,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   collection,
   pageHeader,
   searchField,
+  showToolbarTitle = true,
   switches,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
@@ -222,7 +224,8 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         toolbarFilter={
           <>
             {pageHeader ? pageHeader.search : searchField}
-            {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+            {pageHeader?.toolbar}
+            {!pageHeader && showToolbarTitle ? <Text fw={600}>{collection}</Text> : null}
             <DataGrid.ClearFilters />
           </>
         }

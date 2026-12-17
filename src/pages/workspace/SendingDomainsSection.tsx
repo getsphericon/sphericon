@@ -71,6 +71,7 @@ function SendingDomainsTable({
         searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDomain)} />}
         loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
         collection={t(($) => $.settings.sendingDomains.title)}
+        showToolbarTitle={false}
         empty={{ title: t(($) => $.settings.sendingDomains.empty) }}
         rowClick={{ open: (record) => onShowRecords(record) }}
         columns={[
