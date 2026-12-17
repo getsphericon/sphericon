@@ -7,11 +7,13 @@ import {
   handleSiteAuthForgotPassword,
   handleSiteAuthSigninProviders,
 } from '../../generated/site/msw.gen.ts'
+import { Route as forgotRoute } from '../../routes/forgot-password.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ForgotPasswordPage } from './forgot-password.tsx'
 
@@ -68,6 +70,18 @@ test('a password reset request opens a confirmation page that can be reopened', 
   expect(requests).toEqual([{ email: 'user@example.com' }])
   await reopened.screen.getByRole('link', { name: 'Enter another email address' }).click()
   await expect.element(reopened.screen.getByLabelText(/^Email/)).toHaveValue('')
+})
+
+test('shows a refusal of the reset address under Email', async () => {
+  worker.use(
+    handleSiteAuthForgotPassword(() => problem(400, { errors: { email: 'Address refused' } })),
+  )
+  const { screen } = await renderWithRouter(<ForgotPasswordPage />, routeMount(forgotRoute))
+  const email = screen.getByLabelText(/^Email/)
+  await email.fill('user@example.com')
+  await screen.getByRole('button', { name: 'Send reset link' }).click()
+  await expect.element(email).toHaveAccessibleDescription('Address refused')
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
 })
 
 test('tells how many minutes to wait when the 429 carries a retry time', async () => {

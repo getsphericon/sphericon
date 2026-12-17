@@ -2499,6 +2499,7 @@ export default interface Resources {
       "description": "Enter your email and we'll send you a reset link",
       "emailLabel": "Email",
       "enterAnotherAddress": "Enter another email address",
+      "errorTitle": "Could not send the reset link",
       "submitButton": "Send reset link",
       "successBody": "Check your inbox for a password reset link if you have an account at the address you entered",
       "successTitle": "Check your email",

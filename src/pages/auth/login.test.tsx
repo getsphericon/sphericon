@@ -125,6 +125,28 @@ test('a blank sign-in shows Required under each field and sends nothing', async 
   expect(bodies).toEqual([])
 })
 
+test('sign-in shows each refusal beside the cleared password or code', async () => {
+  worker.use(handleSiteAuthLogin(() => problem(400, { errors: { password: 'Password refused' } })))
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+  await signInWithPassword(screen)
+  const password = screen.getByLabelText(/^Password/)
+  await expect.element(password).toHaveAccessibleDescription('Password refused')
+  await expect.element(password).toHaveValue('')
+
+  worker.use(
+    handleSiteAuthLogin({ body: { outcome: 'challenge', challenge: 'signed-challenge' } }),
+    handleSiteAuthSecondFactor(() => problem(400, { errors: { code: 'Code refused' } })),
+  )
+  await password.fill('fresh')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  const code = screen.getByLabelText(/^Authentication code/)
+  await code.fill('123456')
+  await screen.getByRole('button', { name: 'Verify' }).click()
+  await expect.element(screen.getByText('Code refused')).toBeVisible()
+  await expect.element(code).toHaveValue('')
+  await expect.element(screen.getByText('Sign in failed')).not.toBeInTheDocument()
+})
+
 test('shows an error notification when login fails', async () => {
   worker.use(handleSiteAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
   const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)

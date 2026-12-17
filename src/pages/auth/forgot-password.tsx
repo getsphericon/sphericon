@@ -1,11 +1,14 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -34,14 +37,11 @@ export function ForgotPasswordPage() {
   })
   const form = useAppForm({
     defaultValues: { email: '' },
-    validators: { onDynamic: zSiteForgotPasswordInput.pick({ email: true }) },
-    onSubmit: ({ value }) =>
-      mutation.mutate({
-        body: {
-          ...value,
-          ...botCheck.body,
-        },
-      }),
+    validators: {
+      onDynamic: zSiteForgotPasswordInput.pick({ email: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, mutation.mutateAsync({ body: { ...value, ...botCheck.body } })),
+    },
   })
 
   return (
@@ -53,13 +53,15 @@ export function ForgotPasswordPage() {
 
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          {mutation.isError && (
-            <Alert color="red">
-              {apiErrorMessage(
+          {mutation.isError && placeRefusals(form, mutation.error).unplaced && (
+            <ApiErrorAlert
+              title={t(($) => $.forgotPassword.errorTitle)}
+              error={mutation.error}
+              message={apiErrorMessage(
                 mutation.error,
                 t(($) => $.notifications.errorMessage),
               )}
-            </Alert>
+            />
           )}
           <form.AppField name="email">
             {(field) => (

@@ -15,6 +15,8 @@ import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthLoginMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -81,8 +83,11 @@ export function LoginPage() {
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
     defaultValues: { email: signinEmail ?? '', password: '' },
-    validators: { onDynamic: zSiteLoginInput },
-    onSubmit: ({ value }) => signIn(value),
+    validators: {
+      onDynamic: zSiteLoginInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, signIn(value)),
+    },
   })
 
   const showError = (error: unknown) =>
@@ -133,7 +138,7 @@ export function LoginPage() {
         return
       }
       // Drop the rejected password so the user retypes a fresh one.
-      form.setFieldValue('password', '')
+      form.setFieldValue('password', '', { dontValidate: true })
       if (isEmailVerificationRequiredError(error)) {
         await navigate({
           to: checkEmailRoute.to,
@@ -141,7 +146,9 @@ export function LoginPage() {
         })
         return
       }
-      showError(error)
+      if (placeRefusals(form, error).unplaced) {
+        showError(error)
+      }
     },
   })
 
@@ -180,8 +187,8 @@ export function LoginPage() {
     passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
 
   // The form's submit and the login each name the other: a function declaration is hoisted.
-  function signIn(value: SiteLoginInput) {
-    loginMutation.mutate({ body: value })
+  async function signIn(value: SiteLoginInput) {
+    await loginMutation.mutateAsync({ body: value })
   }
 
   return (

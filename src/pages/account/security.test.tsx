@@ -16,6 +16,7 @@ import type {
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { fieldProblems, problem } from '../../test/problem.ts'
@@ -207,12 +208,15 @@ test('shows the recovery codes when the setup is closed while the confirmation i
   await expect.element(screen.getByText(codes[0])).toBeInTheDocument()
 })
 
-test('a setup started again while the earlier confirmation is pending can be confirmed', async () => {
-  const stale = Promise.withResolvers<undefined>()
+test('overlapping confirmations show the current refusal under the code and the earlier one in a toast', async () => {
+  const stale = Promise.withResolvers<Response>()
   serveSecurity([], off, {
-    // The server answers the earlier enrollment once a later Start has replaced it.
-    overrides: { confirm: () => problem(409, { detail: 'the enrollment was replaced' }) },
-    hold: { confirm: stale.promise },
+    overrides: {
+      confirm: inTurn<Response | Promise<Response>>(
+        async () => stale.promise,
+        () => problem(400, { errors: { code: 'New code refused' } }),
+      ),
+    },
   })
   const { screen } = await renderPage()
   await enterEnrollment(screen)
@@ -223,12 +227,34 @@ test('a setup started again while the earlier confirmation is pending can be con
   await enterEnrollment(screen)
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeEnabled()
 
-  stale.resolve(undefined)
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+  await expect.element(screen.getByText('New code refused')).toBeVisible()
+  stale.resolve(problem(409, { detail: 'The enrollment was replaced' }))
+  await expect.element(screen.getByText('The enrollment was replaced')).toBeVisible()
+  await expect.element(screen.getByText('New code refused')).toBeVisible()
+})
+
+test('a confirmation refused after setup closes still reports the failure', async () => {
+  const confirmed = Promise.withResolvers<undefined>()
+  serveSecurity([], off, {
+    hold: { confirm: confirmed.promise },
+    overrides: { confirm: () => problem(400, { errors: { code: 'Code refused' } }) },
+  })
+  const { screen } = await renderPage()
+  await enterEnrollment(screen)
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeDisabled()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  confirmed.resolve(undefined)
+  await expect
+    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .toBeVisible()
 })
 
 test('reports a wrong confirmation code and keeps the setup open', async () => {
   serveSecurity([], off, {
-    overrides: { confirm: () => problem(400, { detail: 'the code is not valid' }) },
+    overrides: { confirm: () => problem(400, { errors: { code: 'the code is not valid' } }) },
   })
   const { screen } = await renderPage()
 
@@ -236,8 +262,12 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
   await expect
-    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .element(screen.getByRole('dialog').getByText('the code is not valid'))
     .toBeInTheDocument()
+  await expect.element(screen.getByLabelText(/^Code from the app/)).toHaveValue('')
+  await expect
+    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
   const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
   expect(saveYourRecoveryCodesMessage).toEqual([])

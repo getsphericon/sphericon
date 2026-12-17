@@ -20,6 +20,8 @@ import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { placeRefusals, refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
@@ -46,30 +48,27 @@ interface CodeStep {
 
 export function ConsoleLoginPage() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
-    validators: { onDynamic: zStaffLoginInput },
-    onSubmit: ({ value }) => logIn(value),
+    validators: {
+      onDynamic: zStaffLoginInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, logIn(value)),
+    },
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
-  const codeForm = useAppForm({
-    defaultValues: { code: '' },
-    validators: { onDynamic: zStaffSecondFactorInput.pick({ code: true }) },
-    onSubmit: ({ value }) => verify(value.code),
-  })
-
   const loginMutation = useResourceMutation({
     mutation: staffAuthLoginMutation(),
+    form,
     errorTitle: t(($) => $.console.login.errorTitle),
     handleError: () => {
-      form.setFieldValue('password', '')
+      form.setFieldValue('password', '', { dontValidate: true })
       return false
     },
     onDone: (result: StaffLoginResult) => {
-      form.setFieldValue('password', '')
+      form.setFieldValue('password', '', { dontValidate: true })
       setExpired(false)
       setStep({
         challenge: result.challenge,
@@ -79,125 +78,21 @@ export function ConsoleLoginPage() {
     },
   })
 
-  const secondStepMutation = useMutation({
-    ...staffAuthSecondFactorMutation(),
-    onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
-    onError: () => {
-      codeForm.setFieldValue('code', '')
-    },
-  })
-
-  useEffect(() => {
-    if (!step || secondStepMutation.isPending) {
-      return undefined
-    }
-    const timer = setTimeout(
-      () => {
-        setStep(null)
-        setExpired(true)
-        codeForm.reset()
-      },
-      Math.max(0, step.expiresAt - performance.now()),
-    )
-    return () => clearTimeout(timer)
-  }, [step, codeForm, secondStepMutation.isPending])
-
-  // Each form's submit and its mutation name each other: a function declaration is hoisted.
-  function logIn(body: StaffLoginInput) {
-    secondStepMutation.reset()
-    loginMutation.mutate({ body })
-  }
-  function verify(code: string) {
-    if (step && !secondStepMutation.isPending && /^\d{6}$/.test(code)) {
-      secondStepMutation.mutate({ body: { challenge: step.challenge, code } })
-    }
-  }
-
-  const startOver = () => {
-    setStep(null)
-    codeForm.reset()
+  // The form's submit and its mutation name each other: a function declaration is hoisted.
+  async function logIn(body: StaffLoginInput) {
+    await loginMutation.mutateAsync({ body })
   }
 
   if (step) {
-    const { enrolment } = step
-    // Reset PinInput after a refusal so a second whole-code paste fires onComplete again.
-    const codeInputKey = secondStepMutation.isError ? secondStepMutation.submittedAt : 0
     return (
-      <CenteredLayout maw={460}>
-        <Paper withBorder radius="md" shadow="xs" px={{ base: 'xs', xs: 'xl' }} py="xl">
-          <Stack gap="lg">
-            <Stack align="center" gap="sm">
-              <ThemeIcon variant="light" size="xl" radius="md" aria-hidden>
-                <IconShieldLock size={24} />
-              </ThemeIcon>
-              <Title order={1} ta="center">
-                {enrolment
-                  ? t(($) => $.console.login.enrolmentTitle)
-                  : t(($) => $.console.login.secondStepTitle)}
-              </Title>
-              {enrolment && (
-                <Text size="sm" ta="center">
-                  {t(($) => $.console.login.enrolmentDescription)}
-                </Text>
-              )}
-            </Stack>
-
-            {enrolment && (
-              <Stack gap="md">
-                <AuthenticatorSetup uri={enrolment.uri} secret={enrolment.secret} />
-                <Divider />
-              </Stack>
-            )}
-
-            <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
-              <Stack gap="md">
-                <Stack align="center" gap="xs">
-                  <Text size="sm" ta="center">
-                    {t(($) => $.console.login.secondStepDescription)}
-                  </Text>
-                  <codeForm.AppField name="code">
-                    {(field) => (
-                      <field.OneTimeCodeField
-                        key={codeInputKey}
-                        label={t(($) => $.console.login.codeLabel)}
-                        hideLabel
-                        gap="xs"
-                        onComplete={() => void submitForm(codeForm)}
-                        focusOnMount
-                      />
-                    )}
-                  </codeForm.AppField>
-                </Stack>
-                {secondStepMutation.isError && (
-                  <ApiErrorAlert
-                    error={secondStepMutation.error}
-                    title={t(($) => $.console.login.errorTitle)}
-                    fallback={t(($) => $.console.login.errorMessage)}
-                  />
-                )}
-                <Group justify="space-between">
-                  <Button
-                    type="button"
-                    variant="subtle"
-                    leftSection={<IconArrowLeft size={16} aria-hidden />}
-                    onClick={startOver}
-                  >
-                    {t(($) => $.console.login.startOver)}
-                  </Button>
-                  <Group component="output" gap="xs">
-                    {secondStepMutation.isPending && (
-                      <>
-                        <Loader size="xs" aria-hidden />
-                        <Text size="sm">{t(($) => $.console.login.verifying)}</Text>
-                      </>
-                    )}
-                  </Group>
-                </Group>
-              </Stack>
-            </SaveForm>
-          </Stack>
-        </Paper>
-      </CenteredLayout>
+      <StaffCodeStep
+        step={step}
+        startOver={() => setStep(null)}
+        onExpire={() => {
+          setStep(null)
+          setExpired(true)
+        }}
+      />
     )
   }
 
@@ -238,6 +133,133 @@ export function ConsoleLoginPage() {
           </Group>
         </Stack>
       </SaveForm>
+    </CenteredLayout>
+  )
+}
+
+// Each attempt owns its form and mutation observer. Back to sign in unmounts both,
+// so even an identical challenge starts with a fresh field and no pending refusal.
+function StaffCodeStep({
+  step,
+  startOver,
+  onExpire,
+}: {
+  step: CodeStep
+  startOver: () => void
+  onExpire: () => void
+}) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const codeForm = useAppForm({
+    defaultValues: { code: '' },
+    validators: {
+      onDynamic: zStaffSecondFactorInput.pick({ code: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, verify(value.code)),
+    },
+  })
+
+  const secondStepMutation = useMutation({
+    ...staffAuthSecondFactorMutation(),
+    onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
+    onError: () => {
+      codeForm.setFieldValue('code', '', { dontValidate: true })
+    },
+  })
+
+  useEffect(() => {
+    if (secondStepMutation.isPending) {
+      return undefined
+    }
+    const timer = setTimeout(onExpire, Math.max(0, step.expiresAt - performance.now()))
+    return () => clearTimeout(timer)
+  }, [step, onExpire, secondStepMutation.isPending])
+
+  async function verify(code: string) {
+    if (!secondStepMutation.isPending && /^\d{6}$/.test(code)) {
+      await secondStepMutation.mutateAsync({ body: { challenge: step.challenge, code } })
+    }
+  }
+
+  const { enrolment } = step
+  // Reset PinInput after a refusal so a second whole-code paste fires onComplete again.
+  const codeInputKey = secondStepMutation.isError ? secondStepMutation.submittedAt : 0
+  return (
+    <CenteredLayout maw={460}>
+      <Paper withBorder radius="md" shadow="xs" px={{ base: 'xs', xs: 'xl' }} py="xl">
+        <Stack gap="lg">
+          <Stack align="center" gap="sm">
+            <ThemeIcon variant="light" size="xl" radius="md" aria-hidden>
+              <IconShieldLock size={24} />
+            </ThemeIcon>
+            <Title order={1} ta="center">
+              {enrolment
+                ? t(($) => $.console.login.enrolmentTitle)
+                : t(($) => $.console.login.secondStepTitle)}
+            </Title>
+            {enrolment && (
+              <Text size="sm" ta="center">
+                {t(($) => $.console.login.enrolmentDescription)}
+              </Text>
+            )}
+          </Stack>
+
+          {enrolment && (
+            <Stack gap="md">
+              <AuthenticatorSetup uri={enrolment.uri} secret={enrolment.secret} />
+              <Divider />
+            </Stack>
+          )}
+
+          <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
+            <Stack gap="md">
+              <Stack align="center" gap="xs">
+                <Text size="sm" ta="center">
+                  {t(($) => $.console.login.secondStepDescription)}
+                </Text>
+                <codeForm.AppField name="code">
+                  {(field) => (
+                    <field.OneTimeCodeField
+                      key={codeInputKey}
+                      label={t(($) => $.console.login.codeLabel)}
+                      hideLabel
+                      gap="xs"
+                      onComplete={() => void submitForm(codeForm)}
+                      focusOnMount
+                    />
+                  )}
+                </codeForm.AppField>
+              </Stack>
+              {secondStepMutation.isError &&
+                placeRefusals(codeForm, secondStepMutation.error).unplaced && (
+                  <ApiErrorAlert
+                    error={secondStepMutation.error}
+                    title={t(($) => $.console.login.errorTitle)}
+                    fallback={t(($) => $.console.login.errorMessage)}
+                  />
+                )}
+            </Stack>
+          </SaveForm>
+          <Group justify="space-between">
+            <Button
+              type="button"
+              variant="subtle"
+              leftSection={<IconArrowLeft size={16} aria-hidden />}
+              onClick={startOver}
+            >
+              {t(($) => $.console.login.startOver)}
+            </Button>
+            <Group component="output" gap="xs">
+              {secondStepMutation.isPending && (
+                <>
+                  <Loader size="xs" aria-hidden />
+                  <Text size="sm">{t(($) => $.console.login.verifying)}</Text>
+                </>
+              )}
+            </Group>
+          </Group>
+        </Stack>
+      </Paper>
     </CenteredLayout>
   )
 }

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthSecondFactorMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -28,8 +30,11 @@ export function SecondFactorPage() {
   const challenge = providerChallenge ?? secondFactorChallenge
   const codeForm = useAppForm({
     defaultValues: { code: '' },
-    validators: { onDynamic: zSiteLoginSecondFactorInput.pick({ code: true }) },
-    onSubmit: ({ value }) => submitCode(value.code),
+    validators: {
+      onDynamic: zSiteLoginSecondFactorInput.pick({ code: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, submitCode(value.code)),
+    },
   })
   const signedIn = async () =>
     redirect ? router.history.replace(redirect) : navigate({ to: indexRoute.to, replace: true })
@@ -50,17 +55,19 @@ export function SecondFactorPage() {
     ...siteAuthSecondFactorMutation(),
     onSuccess: signedIn,
   })
-  function submitCode(code: string) {
+  async function submitCode(code: string) {
     if (!challenge) {
       return
     }
 
-    secondStepMutation.mutate(
+    await secondStepMutation.mutateAsync(
       { body: { challenge, code } },
       {
         onError: (error) => {
-          codeForm.setFieldValue('code', '')
-          showError(error)
+          codeForm.setFieldValue('code', '', { dontValidate: true })
+          if (placeRefusals(codeForm, error).unplaced) {
+            showError(error)
+          }
         },
       },
     )
