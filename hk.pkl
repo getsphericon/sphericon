@@ -1,4 +1,4 @@
-amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
 
 // Local git hooks. A hook runs only what is fast on the staged files. Whole-project checks (tsc,
 // golangci-lint, knip, go.mod tidiness, go test) are not run by a hook: they are heavy and several
@@ -7,7 +7,7 @@ amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.
 local linters = new Mapping {
     // Scan staged content only. The full history is checked by `mise run check:security`.
     ["betterleaks"] {
-        check = "betterleaks git --staged --redact --no-banner"
+        check = "bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner'"
         exclusive = true
     }
     // Project runs oxlint/oxfmt through pnpm (not on PATH).

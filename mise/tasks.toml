@@ -578,11 +578,11 @@ description = "Update npm and Go dependencies"
 depends = ["update:npm", "update:go"]
 
 ["update:npm"]
+# BlockNote upgrades separately (ADR 0218). The editor and the Go renderer share its document format.
 # openapi-ts stays on its pinned next channel: stable still needs the TypeScript package, which breaks under TS7.
-# playwright stays on 1.65.0: 1.65.1's Chromium crashes the browser tests partway through a run
-# (VITEST_BROWSER_CONNECTION_CLOSED), locally and in CI. CI's image moves with it (check:playwright-image).
+# Upgrade Playwright together with both pinned CI images (check:playwright-image).
 # --workspaces --root takes the packages/* and demo/* manifests along with the root one.
-run = "pnpm exec ncu -u --workspaces --root --reject @hey-api/openapi-ts,playwright && pnpm update -r"
+run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,@hey-api/openapi-ts,playwright' && pnpm update -r"
 
 ["update:go"]
 # Both modules: the root and tools/analyzers, which has a go.mod of its own. Only the modules go.mod
@@ -1201,9 +1201,9 @@ description = "Secrets and workflow linters"
 # The secret scan reads the history of HEAD, not every ref: CI fetches every branch, and another
 # branch's commit, checked against this branch's allowlist, would fail this one. CI narrows it to the
 # commits its run adds (SPHERICON_SECRET_SCAN_RANGE, a git range): each older commit was scanned by
-# the run that added it. Its allowlist is named by BETTERLEAKS_CONFIG (.mise.toml).
+# the run that added it. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
 run = [
-  'betterleaks git --no-banner --redact --log-opts="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
+  'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
   "jactionlint",
   "zizmor --no-progress .github",
 ]

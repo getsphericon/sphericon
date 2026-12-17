@@ -31,6 +31,6 @@
     "@types/js-cookie": "^3.0.6",
     "typedoc": "^0.28.20",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.4"
   }
 }
