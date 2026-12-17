@@ -27,7 +27,7 @@ import {
 } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Activity, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -125,22 +125,29 @@ export function ConnectionsPage() {
             title={connecting?.displayName ?? t(($) => $.settings.providerCatalog.title)}
           >
             {opened && connecting?.setup === 'oauth' && (
-              <OAuthConnectionForm workspaceId={workspaceId} providerId={connecting.providerId} />
+              <OAuthConnectionForm
+                onBack={openCatalog}
+                workspaceId={workspaceId}
+                providerId={connecting.providerId}
+              />
             )}
             {opened && connecting && usesConnectionSettings(connecting.setup) && (
               <ConnectionForm
                 workspaceId={workspaceId}
+                onBack={openCatalog}
                 accountSchema={connecting.accountSchema}
                 providerId={connecting.providerId}
                 onDone={close}
               />
             )}
-            {opened && !connecting && (
-              <ProviderCatalog
-                workspaceId={workspaceId}
-                canManage={can(workspace, 'integrations:manage')}
-                onConnect={setConnecting}
-              />
+            {opened && (
+              <Activity mode={connecting ? 'hidden' : 'visible'}>
+                <ProviderCatalog
+                  workspaceId={workspaceId}
+                  canManage={can(workspace, 'integrations:manage')}
+                  onConnect={setConnecting}
+                />
+              </Activity>
             )}
           </Modal>
           <Modal
@@ -675,8 +682,10 @@ function ConnectionForm({
   accountSchema,
   providerId,
   record,
+  onBack,
   onDone,
 }: {
+  onBack?: () => void
   workspaceId: string
   accountSchema: string | undefined
   providerId?: string
@@ -811,8 +820,13 @@ function ConnectionForm({
             </Stack>
           </Box>
           <Group justify="end">
-            {reviewing && (
-              <Button type="button" variant="default" onClick={() => setReviewing(false)}>
+            {(reviewing || onBack) && (
+              <Button
+                type="button"
+                variant="default"
+                disabled={pending}
+                onClick={reviewing ? () => setReviewing(false) : onBack}
+              >
                 {t(($) => $.settings.connections.back)}
               </Button>
             )}
@@ -877,9 +891,11 @@ function ConnectionReview({
 }
 
 function OAuthConnectionForm({
+  onBack,
   workspaceId,
   providerId,
 }: {
+  onBack: () => void
   workspaceId: string
   providerId: string
 }) {
@@ -924,9 +940,14 @@ function OAuthConnectionForm({
               />
             )}
           </form.AppField>
-          <Button type="submit" loading={start.isPending}>
-            {t(($) => $.settings.connectionOAuth.authorize)}
-          </Button>
+          <Group justify="end">
+            <Button type="button" variant="default" disabled={start.isPending} onClick={onBack}>
+              {t(($) => $.settings.connections.back)}
+            </Button>
+            <Button type="submit" loading={start.isPending}>
+              {t(($) => $.settings.connectionOAuth.authorize)}
+            </Button>
+          </Group>
         </Stack>
       </SaveForm>
       <LeaveDialog dirty={changed && !start.isPending} message={t(($) => $.leave.message)} />

@@ -103,7 +103,13 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(screen.getByText('No connections')).toBeVisible()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Browse catalog' }).click()
-  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  const search = screen.getByRole('textbox', { name: 'Search catalog' })
+  await search.fill('vonage')
+  const connect = screen.getByRole('button', { name: 'Connect', exact: true })
+  await connect.click()
+  await screen.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect.element(search).toHaveValue('vonage')
+  await connect.click()
   const dialog = screen.getByRole('dialog', { name: 'Vonage' })
   await expect.element(dialog).toBeVisible()
   await expectAccessible()
@@ -113,7 +119,7 @@ test('validates and reviews manifest fields before adding an account without a s
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
   await dialog.getByRole('button', { name: 'Review' }).click()
-  await expect.element(dialog.getByText('Check this setting.')).toBeInTheDocument()
+  await expect.element(dialog.getByText('Check this setting')).toBeInTheDocument()
   expect(requested).toEqual([])
 
   const region = dialog.getByLabelText(/^Account region/)
@@ -251,6 +257,18 @@ test('discovers and filters a remote provider alongside other integration flows'
     handleSiteConnectionsCatalog({
       body: [
         {
+          providerId: 'shopify',
+          displayName: 'Shopify',
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: [],
+          capabilities: [],
+          setup: 'oauthNotConfigured',
+          accountSchema: '',
+          smsSendSchema: '',
+        },
+        {
           providerId: 'fixture-sms',
           displayName: 'Fixture SMS',
           description: 'Deliver text messages.',
@@ -285,6 +303,12 @@ test('discovers and filters a remote provider alongside other integration flows'
   const dialog = screen.getByRole('dialog', { name: 'Browse catalog' })
   await expect.element(dialog.getByRole('heading', { name: 'Segment' })).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Webhooks' })).toBeVisible()
+
+  await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('shopify')
+  await expect.element(dialog.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled()
+  const reason = 'Ask the Instance operator to configure the Shopify app.'
+  await dialog.getByRole('button', { name: reason }).hover()
+  await expect.element(screen.getByRole('tooltip')).toHaveTextContent(reason)
 
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('fixture')
   await expect.element(dialog.getByRole('heading', { name: 'Fixture SMS' })).toBeVisible()

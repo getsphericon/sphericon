@@ -3453,7 +3453,7 @@ export default interface Resources {
         "edit": "Edit connection",
         "empty": "No connections",
         "hiddenSetting": "Hidden",
-        "invalidSetting": "Check this setting.",
+        "invalidSetting": "Check this setting",
         "lastOrderConflict": "An incoming order conflicted with a saved purchase",
         "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",

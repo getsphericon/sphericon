@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Anchor,
   Badge,
   Button,
@@ -6,12 +7,15 @@ import {
   EmptyState,
   Group,
   MultiSelect,
+  Pill,
   SimpleGrid,
   Stack,
   Text,
   TextInput,
   Title,
+  Tooltip,
 } from '@mantine/core'
+import { IconInfoCircle } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -95,7 +99,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
   }
   const setupStatus: Record<string, string | undefined> = {
-    oauthNotConfigured: t(($) => $.settings.connectionOAuth.unconfigured),
+    oauthNotConfigured: canManage ? undefined : t(($) => $.settings.connectionOAuth.unconfigured),
     upgradeRequired: t(($) => $.settings.providerCatalog.upgradeRequired),
     authorizationRequired: t(($) => $.settings.providerCatalog.authorizationRequired),
     unsupportedProvider: t(($) => $.settings.providerCatalog.unsupportedProvider),
@@ -226,12 +230,12 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                 )}
               </Group>
               {entry.description && <Text size="sm">{entry.description}</Text>}
-              <Group gap="xs">
+              <Group gap="xs" mb="xs">
                 {entry.capabilities.map((capability) =>
                   capabilities[capability] ? (
-                    <Badge key={capability} variant="outline">
+                    <Pill key={capability} size="sm">
                       {capabilities[capability]}
-                    </Badge>
+                    </Pill>
                   ) : null,
                 )}
               </Group>
@@ -255,6 +259,27 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                   >
                     {t(($) => $.settings.providerCatalog.configure)}
                   </ButtonLink>
+                )}
+                {canManage && entry.setup === 'oauthNotConfigured' && (
+                  <Group gap="xs">
+                    <Button disabled size="compact-sm">
+                      {t(($) => $.settings.providerCatalog.connect)}
+                    </Button>
+                    <Tooltip
+                      label={t(($) => $.settings.connectionOAuth.unconfigured)}
+                      events={{ hover: true, focus: true, touch: true }}
+                      multiline
+                      w={240}
+                    >
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label={t(($) => $.settings.connectionOAuth.unconfigured)}
+                      >
+                        <IconInfoCircle size={16} aria-hidden />
+                      </ActionIcon>
+                    </Tooltip>
+                  </Group>
                 )}
                 {canManage && (usesConnectionSettings(entry.setup) || entry.setup === 'oauth') && (
                   <Button onClick={() => onConnect(entry)} size="compact-sm">
