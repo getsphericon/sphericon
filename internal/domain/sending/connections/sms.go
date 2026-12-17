@@ -2,12 +2,11 @@ package connections
 
 import (
 	"context"
-	"encoding/json"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
 // SMSAccount provides the selected executor and settings for a Connection-backed sender.
@@ -19,14 +18,7 @@ type SMSAccount struct {
 }
 
 func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
-	query := s.Connection().Query().Where(connection.ID(id))
-	if forSend {
-		query.Where(connection.Paused(false))
-	}
-	row, err := query.Select(connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldAuthorizationEncrypted).Only(ctx)
-	if ent.IsNotFound(err) {
-		return SMSAccount{}, ErrNotFound
-	}
+	row, err := readAccount(ctx, s, id, forSend)
 	if err != nil {
 		return SMSAccount{}, err
 	}
@@ -37,15 +29,11 @@ func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forS
 	if row.SettingsVersion <= 0 || narrow.Uint32(int64(row.SettingsVersion)) != setup.Version {
 		return SMSAccount{}, ErrNotFound
 	}
-	raw, err := m.cipher.Decrypt(row.AuthorizationEncrypted)
+	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	account := SMSAccount{Provider: row.ProviderID, Version: setup.Version, Setup: setup}
-	if err := json.Unmarshal(raw, &account.Authorization); err != nil {
-		return SMSAccount{}, err
-	}
-	return account, nil
+	return SMSAccount{Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}, nil
 }
 
 func (account SMSAccount) SendCredentials() map[string]string {

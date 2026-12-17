@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -63,13 +64,7 @@ func holdsWebhook(enabled bool, archivedAt *time.Time) bool { return enabled && 
 
 // telegramConfigOf opens a Telegram Integration's stored config.
 func (m *Module) telegramConfigOf(row *ent.Integration) (telegram.Config, error) {
-	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return telegram.Config{}, err
-	}
-	var c telegram.Config
-	err = json.Unmarshal(plaintext, &c)
-	return c, err
+	return secrets.OpenJSON[telegram.Config](m.cipher, row.ConfigEncrypted)
 }
 
 // bot builds the bot of token through the catalog.
@@ -314,11 +309,7 @@ func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integ
 	}
 	// A config sealed anew is what lifts the hold (applyEdit), so a re-checked one is stored again.
 	if next != stored || recheck {
-		raw, err := json.Marshal(next)
-		if err != nil {
-			return configEdit{}, err
-		}
-		enc, err := m.cipher.Encrypt(raw)
+		enc, err := secrets.SealJSON(m.cipher, next)
 		if err != nil {
 			return configEdit{}, err
 		}

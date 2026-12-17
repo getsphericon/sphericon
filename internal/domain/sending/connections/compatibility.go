@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"maps"
 	"math"
@@ -109,7 +108,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if !providercatalog.UsesAccountSettings(check.kind) {
 		return providerexecutor.SettingsIncompatible
 	}
-	values, err := openSettings[map[string]string](c.cipher, row.AuthorizationEncrypted)
+	values, err := secrets.OpenJSON[map[string]string](c.cipher, row.AuthorizationEncrypted)
 	if err != nil {
 		return providerexecutor.AuthorizationRequired
 	}
@@ -147,7 +146,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	if from == check.setup.Version {
 		return ""
 	}
-	sealed, err := sealSettings(c.cipher, account)
+	sealed, err := secrets.SealJSON(c.cipher, account)
 	if err != nil {
 		return providerexecutor.Unavailable
 	}
@@ -183,7 +182,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if check.setup.SMS == nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	config, err := openSettings[vonagesms.Config](c.cipher, row.ConfigEncrypted)
+	config, err := secrets.OpenJSON[vonagesms.Config](c.cipher, row.ConfigEncrypted)
 	if err != nil {
 		return providerexecutor.SettingsIncompatible
 	}
@@ -206,7 +205,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	config.From = selected["from"]
 	config.Dependencies = maps.Clone(selected)
 	delete(config.Dependencies, "from")
-	sealed, err := sealSettings(c.cipher, config)
+	sealed, err := secrets.SealJSON(c.cipher, config)
 	if err != nil {
 		return providerexecutor.Unavailable
 	}
@@ -239,22 +238,4 @@ func (c candidateSettings) translate(ctx context.Context, from uint32, capabilit
 	default:
 		return result.GetSettings(), ""
 	}
-}
-
-func openSettings[T any](cipher *secrets.Cipher, sealed string) (T, error) {
-	var settings T
-	raw, err := cipher.Decrypt(sealed)
-	if err != nil {
-		return settings, err
-	}
-	err = json.Unmarshal(raw, &settings)
-	return settings, err
-}
-
-func sealSettings(cipher *secrets.Cipher, settings any) (string, error) {
-	raw, err := json.Marshal(settings)
-	if err != nil {
-		return "", err
-	}
-	return cipher.Encrypt(raw)
 }

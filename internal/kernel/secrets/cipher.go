@@ -9,6 +9,7 @@ package secrets
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -185,6 +186,29 @@ func (c *Cipher) Decrypt(value string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
 	}
 	return pt, nil
+}
+
+// SealJSON encrypts value as JSON, for OpenJSON to read back.
+func SealJSON(c *Cipher, value any) (string, error) {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return "", err
+	}
+	return c.Encrypt(raw)
+}
+
+// OpenJSON decrypts a stored JSON value into a T. A value that does not decrypt is ErrCiphertext, and
+// nothing of what was decrypted comes back beside an error.
+func OpenJSON[T any](c *Cipher, sealed string) (T, error) {
+	var value, none T
+	raw, err := c.Decrypt(sealed)
+	if err != nil {
+		return none, err
+	}
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return none, err
+	}
+	return value, nil
 }
 
 // SealToken seals plaintext as an unpadded URL-safe token bound to purpose.

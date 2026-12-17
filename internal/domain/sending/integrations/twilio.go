@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -38,13 +39,7 @@ type RedactedTwilio struct {
 
 // twilioConfigOf opens a Twilio Integration's stored config.
 func (m *Module) twilioConfigOf(row *ent.Integration) (twilio.Config, error) {
-	plaintext, err := m.cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return twilio.Config{}, err
-	}
-	var c twilio.Config
-	err = json.Unmarshal(plaintext, &c)
-	return c, err
+	return secrets.OpenJSON[twilio.Config](m.cipher, row.ConfigEncrypted)
 }
 
 func (m *Module) configureTwilioCallback(ctx context.Context, version uint32, credentials, settings map[string]string, key string) (bool, error) {
@@ -108,11 +103,7 @@ func (m *Module) repointTwilio(ctx context.Context, _ *ent.Scoped, row *ent.Inte
 	if err != nil {
 		return nil, twilioRefusal(err, stored.From)
 	}
-	plaintext, err := json.Marshal(stored)
-	if err != nil {
-		return nil, err
-	}
-	enc, err := m.cipher.Encrypt(plaintext)
+	enc, err := secrets.SealJSON(m.cipher, stored)
 	if err != nil {
 		return nil, err
 	}

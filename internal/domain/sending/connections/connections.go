@@ -3,7 +3,6 @@ package connections
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"maps"
 	"strconv"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -82,7 +82,7 @@ func (m *Module) sealSettings(provider string, setup providercatalog.Setup, auth
 	if provider == sharedses.ID && !sharedses.ValidEndpoint(authorization["endpoint"]) {
 		return "", validation.Unprocessable("invalid provider endpoint", i18n.ErrorsProviderSettingsInvalid)
 	}
-	return sealSettings(m.cipher, authorization)
+	return secrets.SealJSON(m.cipher, authorization)
 }
 
 // All reads the Connections of the Workspace in name order.
@@ -119,6 +119,38 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connect
 	return row, err
 }
 
+// readAccount reads a Connection that matches where with its sealed settings. With active set, a
+// paused one is ErrNotFound.
+func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, where ...predicate.Connection) (*ent.Connection, error) {
+	query := s.Connection().Query().Where(connection.ID(id)).Where(where...)
+	if active {
+		query.Where(connection.Paused(false))
+	}
+	row, err := query.Select(connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldAuthorizationEncrypted,
+		connection.FieldCanChangeAuthorization).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrNotFound
+	}
+	return row, err
+}
+
+// accountSettingsVersion is the one settings version openAccount reads. AuthorizeSMS reads the version
+// of the catalog.
+const accountSettingsVersion = 1
+
+// openAccount opens the settings of a Connection to one of the providers and says which one it is.
+func (m *Module) openAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, providers ...string) (provider string, settings map[string]string, err error) {
+	row, err := readAccount(ctx, s, id, active, connection.ProviderIDIn(providers...))
+	if err != nil {
+		return "", nil, err
+	}
+	if row.SettingsVersion != accountSettingsVersion {
+		return "", nil, errSettingsChanged
+	}
+	settings, err = secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
+	return row.ProviderID, settings, err
+}
+
 type UpdateInput struct {
 	Name          string
 	Authorization map[string]string
@@ -138,11 +170,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 		}
 		return row, err
 	}
-	current, err := s.Connection().Query().Where(connection.ID(id)).
-		Select(connection.FieldAuthorizationEncrypted, connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldCanChangeAuthorization).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
+	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
 		return nil, err
 	}
@@ -156,13 +184,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
 		return nil, errSettingsChanged
 	}
-	raw, err := m.cipher.Decrypt(current.AuthorizationEncrypted)
+	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
 	if err != nil {
-		return nil, fmt.Errorf("decrypt Connection %d: %w", id, err)
-	}
-	var authorization map[string]string
-	if err := json.Unmarshal(raw, &authorization); err != nil {
-		return nil, fmt.Errorf("decode Connection %d: %w", id, err)
+		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
 	identity := setup.Account.Identity
 	if len(identity) == 0 && current.ProviderID == vonageProviderID {
