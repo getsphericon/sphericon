@@ -3,9 +3,7 @@ package twilio
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
-	"regexp"
 
 	providerexec "github.com/getsphericon/integrations"
 	shared "github.com/getsphericon/integrations/twilio"
@@ -38,30 +36,6 @@ type Config struct {
 	CallbacksSet bool `json:"callbacks_set,omitempty"`
 }
 
-var (
-	accountSIDFormat = regexp.MustCompile(`^AC[0-9a-fA-F]{32}$`)
-	apiKeySIDFormat  = regexp.MustCompile(`^SK[0-9a-fA-F]{32}$`)
-	// secretFormat is what twilio-go sends as a password: letters and digits only.
-	secretFormat = regexp.MustCompile(`^[A-Za-z0-9]+$`)
-)
-
-// Field errors of a config, each naming the field it is about.
-var (
-	ErrAccountSID = errors.New("this is not a Twilio Account SID: it starts with AC and has 34 characters")
-	ErrAPIKeySID  = errors.New("this is not a Twilio API key SID: it starts with SK and has 34 characters")
-	ErrSecret     = errors.New("the secret is letters and digits, as Twilio shows it")
-	ErrFrom       = errors.New("send from a phone number in international format (+15017250604), an alphanumeric sender ID of up to 11 characters or a Messaging Service SID (MG…)")
-)
-
-// FieldError is a config refusal on one of its fields: accountSid, apiKeySid, secret or from.
-type FieldError struct {
-	Field string
-	Err   error
-}
-
-func (e *FieldError) Error() string { return e.Err.Error() }
-func (e *FieldError) Unwrap() error { return e.Err }
-
 // FromKind is what from names, ok false when it names nothing Twilio sends from.
 func FromKind(from string) (messaging.SMSFromKind, bool) {
 	kind := shared.SenderKind(from)
@@ -71,36 +45,11 @@ func FromKind(from string) (messaging.SMSFromKind, bool) {
 	return messaging.SMSFromKind(kind), kind != ""
 }
 
-// Validate checks the shape of a config: the SIDs, the secret and the sender. A blank secret is
-// refused: the caller carries a stored one forward before validating.
-func Validate(c Config) error {
-	if !accountSIDFormat.MatchString(c.AccountSID) {
-		return &FieldError{Field: "accountSid", Err: ErrAccountSID}
-	}
-	if c.APIKeySID != "" && !apiKeySIDFormat.MatchString(c.APIKeySID) {
-		return &FieldError{Field: "apiKeySid", Err: ErrAPIKeySID}
-	}
-	if !secretFormat.MatchString(c.Secret) {
-		return &FieldError{Field: "secret", Err: ErrSecret}
-	}
-	if _, ok := FromKind(c.From); !ok {
-		return &FieldError{Field: "from", Err: ErrFrom}
-	}
-	return nil
-}
-
 // Descriptor registers the Twilio provider with the messaging catalog; apiURL is the REST API base
-// URL every account of the Instance is reached at.
+// URL every account of the Instance is reached at. It has no Validate: no write takes a Twilio config.
 func Descriptor(executor providerexec.Executor) messaging.ProviderDescriptor {
 	return messaging.ProviderDescriptor{
 		Provider: providers.Twilio,
-		Validate: func(config []byte) error {
-			c, err := parse(config)
-			if err != nil {
-				return err
-			}
-			return Validate(c)
-		},
 		Build: func(config []byte, deps messaging.Deps) (any, error) {
 			c, err := parse(config)
 			if err != nil {

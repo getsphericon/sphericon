@@ -2909,7 +2909,7 @@
   trigger_action: jb_sms_hello
   version: 1
   publication_state: live
-  steps: '{"id":"3607345d-e632-4b8a-a262-433a5e80d0e5","steps":[{"id":"940f9672-d806-4239-9da0-a78e3c46de21","integrationId":928022,"text":"Hello","type":"sms"}]}'
+  steps: '{"id":"3607345d-e632-4b8a-a262-433a5e80d0e5","steps":[{"id":"940f9672-d806-4239-9da0-a78e3c46de21","integrationId":928022,"text":"Hello. Stop: {{`{{ unsubscribe_url }}`}}","type":"sms"}]}'
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'

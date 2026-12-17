@@ -38,10 +38,8 @@ const telegramPerSecond = 30
 // telegramTimeout bounds the Bot API calls of one write.
 const telegramTimeout = 30 * time.Second
 
-// TelegramConfig is the write side of a Telegram Integration: the bot token. Blank on an update
-// keeps the stored token.
+// TelegramConfig is the write side of a Telegram Integration: the Connection that holds the bot token.
 type TelegramConfig struct {
-	Token        string
 	ConnectionID int64
 }
 
@@ -228,16 +226,12 @@ func (m *Module) releaseToken(ctx context.Context, integrationID int64, token, k
 // store, with the bot's id and @username, and, for a bot it registered, the release of the
 // webhook if the save then fails.
 func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
-	defer func() { err = telegramSenderError(err, c.connectionID != nil) }()
-	var stored telegram.Config
-	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
-		return nil, nil, err
-	}
-	token, err := m.telegramToken(ctx, s, c.connectionID, stored.Token)
+	defer func() { err = telegramSenderError(err, true) }()
+	token, err := m.accounts.AuthorizeTelegram(ctx, s, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
-	if token == "" || !telegram.ValidToken(token) {
+	if !telegram.ValidToken(token) {
 		return nil, nil, tokenFormatError()
 	}
 	info, err := m.identify(ctx, token)
@@ -256,8 +250,7 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 			return nil, nil, err
 		}
 	}
-	stored.BotID, stored.Username = info.ID, info.Username
-	plaintext, err = json.Marshal(stored)
+	plaintext, err = json.Marshal(telegram.Config{BotID: info.ID, Username: info.Username})
 	if err != nil || !c.enabled {
 		return plaintext, nil, err
 	}
@@ -265,10 +258,10 @@ func (m *Module) connectTelegram(ctx context.Context, s *ent.Scoped, c connectio
 }
 
 // editTelegram validates an Update of a Telegram Integration and connects its bot as the edit asks,
-// before the save commits: a new token must be of the same bot (getMe), and an Integration that
+// before the save commits: the Connection it names must be of the same bot (getMe), and an Integration that
 // holds the webhook after the edit registers it again when the token changed or it was just
-// enabled, keeping the pending updates. The same token saved again changes nothing, unless Telegram
-// refused it at a send: the Owner saves it once the bot works again, and it is checked anew and the
+// enabled, keeping the pending updates. The same Connection saved again changes nothing, unless Telegram
+// refused its token at a send: the Owner saves it once the bot works again, and it is checked anew and the
 // hold goes. An Integration that lets the webhook go removes it once the save commits.
 func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error) {
 	stored, err := m.telegramConfigOf(row)
@@ -282,34 +275,37 @@ func (m *Module) editTelegram(ctx context.Context, s *ent.Scoped, row *ent.Integ
 	next, token := stored, currentToken
 	cfg, configGiven := in.Config.Get()
 	if configGiven {
-		token, err = m.editedTelegramToken(ctx, s, row, cfg.Telegram, &next, currentToken)
+		if cfg.Telegram == nil {
+			return configEdit{}, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
+		}
+		token, err = m.accounts.AuthorizeTelegram(ctx, s, cfg.Telegram.ConnectionID, false)
 		if err != nil {
 			return configEdit{}, err
 		}
+		next.Token = ""
 	}
-	connected := configGiven && cfg.Telegram.ConnectionID != 0
 	tokenChanged := token != currentToken
 	was := holdsWebhook(row.Enabled, row.DiscardedAt)
 	will := holdsWebhook(*in.Enabled.Over(&row.Enabled), row.DiscardedAt)
 	connect := will && (tokenChanged || !was)
 	recheck := configGiven && providerlimit.Refused(row) != nil
 
-	if tokenChanged || connect || recheck || connected {
+	if configGiven || connect {
 		info, err := m.identify(ctx, token)
 		if err != nil {
-			return configEdit{}, telegramSenderError(err, connected)
+			return configEdit{}, telegramSenderError(err, configGiven)
 		}
 		if info.ID != stored.BotID {
-			return configEdit{}, telegramSenderError(refuse(fieldToken, i18n.ErrorsIntegrationTelegramOtherBot, nil), connected)
+			return configEdit{}, telegramSenderError(refuse(fieldToken, i18n.ErrorsIntegrationTelegramOtherBot, nil), configGiven)
 		}
 		next.Username = info.Username
 	}
 	if connect {
 		if err := m.claimTelegram(ctx, s, row.ID, token); err != nil {
-			return configEdit{}, telegramSenderError(err, connected)
+			return configEdit{}, telegramSenderError(err, configGiven)
 		}
 		if err := m.reconnect(ctx, row, token, row.IngestKey); err != nil {
-			return configEdit{}, telegramSenderError(err, connected)
+			return configEdit{}, telegramSenderError(err, configGiven)
 		}
 	}
 	out := configEdit{connected: connect}
@@ -443,32 +439,4 @@ var fieldToken = validation.Nested(fieldname.Config, fieldname.Token)
 
 func tokenFormatError() error {
 	return refuse(fieldToken, i18n.ErrorsIntegrationTelegramTokenFormat, nil)
-}
-
-// tokenOf is the token a Telegram config input names, trimmed.
-func tokenOf(c *TelegramConfig) string { return strings.TrimSpace(c.Token) }
-
-func (m *Module) editedTelegramToken(ctx context.Context, s *ent.Scoped, row *ent.Integration, input *TelegramConfig, next *telegram.Config, token string) (string, error) {
-	if input == nil {
-		return "", refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	}
-	var err error
-	switch {
-	case input.ConnectionID != 0:
-		token, err = m.accounts.AuthorizeTelegram(ctx, s, input.ConnectionID, false)
-		if err != nil {
-			return "", err
-		}
-		next.Token = ""
-	case row.ConnectionID != nil:
-		return "", refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	default:
-		if replacement := tokenOf(input); replacement != "" {
-			if !telegram.ValidToken(replacement) {
-				return "", tokenFormatError()
-			}
-			next.Token, token = replacement, replacement
-		}
-	}
-	return token, nil
 }

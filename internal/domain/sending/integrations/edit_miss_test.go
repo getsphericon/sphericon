@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -49,13 +50,13 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	require.True(t, missed)
 	bus := events.New(entclient.Core.New(env.SQLDB), time.Now, env.Bus.Registry())
 	bus.UseJobs(failingQueue{err: notFound})
-	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil)
+	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, testhelper.Module[*connections.Module](env), time.Now, nil, nil)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{
 		Revision: new(row.Revision),
 		Config: patch.Set(integrations.ConfigInput{SES: &integrations.SESConfig{
-			Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "secret", From: "noreply@acme.test",
+			ConnectionID: fixtures.ConnectionAcmeSesID, From: "noreply@acme.test",
 		}}),
 	})
 

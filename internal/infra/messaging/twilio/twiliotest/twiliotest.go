@@ -318,6 +318,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 	switch {
+	case r.Method == http.MethodGet && r.URL.Path == "/2010-04-01/Accounts/"+account+".json":
+		answer(w, map[string]any{"sid": account, "status": "active"})
 	case len(parts) == 4 && parts[0] == "2010-04-01" && parts[1] == "Accounts" && parts[3] == "IncomingPhoneNumbers.json" && r.Method == http.MethodGet:
 		if parts[2] != account {
 			fail(w, http.StatusUnauthorized, 20003, "Authenticate")

@@ -14,11 +14,9 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -34,24 +32,31 @@ import (
 // Integration: the Enrollment waits at its step, the attention list names the Integration, and
 // saving the Integration with working credentials lets the step send.
 func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.T) {
-	cases := map[string]func(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount){
-		"credentials refused": func(_ *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount) {
-			env.Twilio.RevokeAPIKey(account.Key)
+	type step func(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount)
+	cases := map[string]struct{ refuse, repair step }{
+		"credentials refused": {
+			refuse: func(_ *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount) {
+				env.Twilio.RevokeAPIKey(account.Key)
+			},
+			repair: replaceJcSmsKey,
 		},
-		"account not active": func(_ *testing.T, env *testhelper.TestEnv, _ testhelper.TwilioAccount) {
-			env.Twilio.RefuseSends(twiliotest.AccountNotActive)
+		"account not active": {
+			refuse: func(_ *testing.T, env *testhelper.TestEnv, _ testhelper.TwilioAccount) {
+				env.Twilio.RefuseSends(twiliotest.AccountNotActive)
+			},
+			repair: func(_ *testing.T, env *testhelper.TestEnv, _ testhelper.TwilioAccount) { env.Twilio.AcceptSends() },
 		},
 	}
-	for name, refuse := range cases {
+	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			// IntegrationJcSmsKey calls Twilio with an API key, which a refusal of credentials revokes.
+			// IntegrationJcSmsKey calls Twilio with its Connection's API key, which a refusal of credentials revokes.
 			account := env.JcSmsKeyTwilio(t)
 			automationID := int64(fixtures.AutomationJbSmsHelloID)
 			runID := standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 			mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
-			refuse(t, env, account)
+			c.refuse(t, env, account)
 
 			stepped := env.RunNextStep(t, mod)
 			require.True(t, stepped)
@@ -70,10 +75,10 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.
 			sentWhileHeld := env.QueuedMatching(t, systemevent.SmsSent, nil)
 			assert.Empty(t, sentWhileHeld)
 
-			env.Twilio.AcceptSends()
-			// test writes: the owner saving the Integration with a working key is the change under test: it lifts the hold, and the
-			// held step sends.
-			saveTwilioKey(t, env, fixtures.JcSmsID, account, env.Twilio.AddAPIKey(account.Account))
+			c.repair(t, env, account)
+			// test writes: the owner saving the Integration once its account works again is the change under test: it lifts the
+			// hold, and the held step sends.
+			saveJcSmsKeySender(t, env)
 			env.RunQueuedSteps(t, mod)
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -84,12 +89,11 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.
 	}
 }
 
-// While the Integration is held, its steps do not ask Twilio even once Twilio would accept again:
-// only saving the Integration lifts the hold, with the same credentials once the account works again.
-func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
+// While an Integration is held, its steps do not ask Twilio even once Twilio would accept again.
+func TestAHeldTwilioIntegrationSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
+	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	queueStep(t, env, runID)
 	mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
@@ -105,25 +109,33 @@ func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
 	assert.Empty(t, inbox, "while held, the step does not ask Twilio")
 	held := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.ProgressStateActive, held.ProgressState)
-
-	// test writes: the owner saving the Integration again with the same credentials is the change under test: it is the only thing that
-	// lifts the hold, though Twilio accepts the account again.
-	saveTwilioKey(t, env, fixtures.AcmeID, account, account.Key)
-	env.RunQueuedSteps(t, mod)
-
-	delivered := env.Twilio.Messages()
-	assert.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, recipientsOf(delivered))
 }
 
-// saveTwilioKey saves the Integration of the Workspace ws with key, as its owner fixing its credentials does.
-func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, ws int64, account testhelper.TwilioAccount, key twiliotest.APIKey) {
+// replaceJcSmsKey gives the Connection of IntegrationJcSmsKey a new API key of the account.
+func replaceJcSmsKey(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount) {
 	t.Helper()
-	module := testhelper.Module[*integrations.Module](env)
-	// test writes: updating the legacy fixture lifts the provider hold, as the callers verify by sending the held step.
-	_, err := module.Update(t.Context(), env.DB.Scoped(ws), testhelper.Key(account.Integration.ID), integrations.UpdateInput{
-		Config: patch.Set(integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-			AccountSID: account.Account.SID, APIKeySID: key.SID, Secret: key.Secret, From: testhelper.TwilioNumber,
-		}}),
+	key := env.Twilio.AddAPIKey(account.Account)
+	// test writes: the owner replacing the refused key is part of the recovery the caller verifies by sending the held step.
+	_, err := env.SiteActor(t, fixtures.JcSmsOwnerEmail).SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+		Name:          fixtures.ConnectionJcSmsTwilioKeyName,
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKeySid": key.SID, "apiKeySecret": key.Secret}),
+	}, siteapi.SiteConnectionsUpdateParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ID: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID),
+	})
+	require.NoError(t, err)
+}
+
+// saveJcSmsKeySender saves IntegrationJcSmsKey as it is, as its owner does once its account works again.
+func saveJcSmsKeySender(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	// test writes: the save lifts the provider hold, as the caller verifies by sending the held step.
+	_, err := env.SiteActor(t, fixtures.JcSmsOwnerEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteIntegrationConfigInputSum(siteapi.ConnectedSmsConfigInput{
+			ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID), From: testhelper.JcSmsKeyNumber,
+			Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"senderKind": "number"}),
+		})},
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationJcSmsKeyID),
 	})
 	require.NoError(t, err)
 }

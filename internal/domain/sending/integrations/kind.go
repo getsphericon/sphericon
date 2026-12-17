@@ -12,9 +12,9 @@ import (
 )
 
 // providerKind is what the life of an Integration does differently per provider: the Inbound
-// adapters it reads its callbacks with, the provider's own send rate, how an edited config keeps its secret and
-// how a stored one is shown, what an SES config is checked for, and how a provider that posts to
-// the Integration's hook is pointed at it and let go of. Create, Update, RegenerateKey, the
+// adapters it reads its callbacks with, the provider's own send rate, how a stored config is
+// shown, what an SES config is checked for, and how a provider that posts to the Integration's hook is
+// pointed at it and let go of. Create, Update, RegenerateKey, the
 // deletion and the reads take it from kindOf, never from a branch of their own on the provider.
 type providerKind struct {
 	// adapters are the Inbound adapters an Integration of the provider takes (ADR 0254).
@@ -23,9 +23,6 @@ type providerKind struct {
 	// 0023) when the Integration is created and whenever its hook connects it again; nil: the
 	// provider reports none this way.
 	perSecond *int
-	// merge carries the stored secret over to an edited config that leaves it blank (mergeSMTP);
-	// nil: the config has no secret to carry. A provider with a hook edits through it instead.
-	merge func(next, prev []byte) ([]byte, error)
 	// redact is the read side of a stored config.
 	redact func(plaintext []byte) (RedactedConfig, error)
 	// limitRequired reports whether a config leaves its Provider limit to the caller, the provider
@@ -46,7 +43,8 @@ type providerKind struct {
 // commits: a provider's refusal refuses the save.
 type hookLink struct {
 	// connect points the provider of a new Integration at the hook, and returns the config to
-	// store and what undoes the connection when the save then fails (nil: nothing).
+	// store and what undoes the connection when the save then fails (nil: nothing). It is nil for
+	// Twilio: a new Twilio sender is a Connection's, stored as a Vonage Integration is.
 	connect func(m *Module, ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error)
 	// edit validates an Update's config and connects the provider as the edit asks.
 	edit func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error)
@@ -93,13 +91,13 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			adapters: adapterRule{takes: []inboundadapter.Adapter{
 				inboundadapter.SES, inboundadapter.Postmark, inboundadapter.Mailgun,
 			}},
-			merge: mergeSMTP, redact: redactSMTP,
+			redact: redactSMTP,
 		}, nil
 	case providers.SES:
 		return providerKind{
 			// An SES Integration reads no callbacks until the member chooses an adapter (ADR 0232).
-			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.SES}},
-			merge:    mergeSES, redact: redactSES,
+			adapters:      adapterRule{takes: []inboundadapter.Adapter{inboundadapter.SES}},
+			redact:        redactSES,
 			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
 		}, nil
 	case providers.Inbox:
@@ -128,7 +126,7 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.Twilio}, fixed: inboundadapter.Twilio},
 			redact:   redactTwilio,
 			hook: &hookLink{
-				connect: (*Module).connectNewTwilio, edit: (*Module).editTwilio, repoint: (*Module).repointTwilio,
+				edit: (*Module).editTwilio, repoint: (*Module).repointTwilio,
 			},
 		}, nil
 	}

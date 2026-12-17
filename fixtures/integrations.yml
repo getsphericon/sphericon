@@ -1679,24 +1679,6 @@
   workspace_id: 950043
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Compat (workspace 950044): an SES-compatible service at https://email.example.com, with the limits it requires.
-- id: 950046 # fixture: IntegrationCompatSes
-  revision: 1
-  ingest_key: omik_test_integrationcompatses
-  name: SES-compatible service
-  channel: email
-  provider: ses
-  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"stored\",\"endpoint\":\"https://email.example.com\",\"from\":\"a@acme.test\"}" }}'
-  inbound_adapter: ses
-  inbound_form: sns
-  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:compat-ses-events\"}" }}'
-  enabled: true
-  is_default: true
-  max_per_second: 1
-  max_per_day: 200
-  workspace_id: 950044
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # Unplugged (workspace 950045): a disabled Telegram bot.
 - id: 950047 # fixture: IntegrationUnpluggedTelegram
   revision: 1
@@ -2471,10 +2453,11 @@
   ingest_key: omik_test_integrationjcsmskey
   name: Jc sms Twilio key
   channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928022\",\"secret\":\"fixturejcsmskeysecret928022\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  inbound_adapter: twilio
-  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
+  # A sender of the Connection ConnectionJcSmsTwilioKey: the row's provider is the one every
+  # Connection-backed SMS sender is stored with.
+  provider: vonage
+  connection_id: 928022
+  config_encrypted: '{{ encrypt "{\"from\":\"+12025550192\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
