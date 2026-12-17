@@ -12,7 +12,6 @@ import {
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { EventActionName } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -37,6 +36,7 @@ import { automationsListQuery } from '../../utils/listQueries.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
+import { TriggerCell } from './TriggerCell.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
@@ -255,11 +255,7 @@ export function AutomationsListPage() {
               if (trigger === undefined) {
                 return '-'
               }
-              return trigger.kind === 'event' ? (
-                <EventActionName action={trigger.action} />
-              ) : (
-                t(($) => $.automations.triggerOnDate)
-              )
+              return <TriggerCell trigger={trigger} workspaceId={workspaceId} />
             },
           },
           {
