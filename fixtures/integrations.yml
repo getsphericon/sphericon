@@ -3807,3 +3807,16 @@
   workspace_id: 928001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcTopic's default Integration.
+- id: 971000 # fixture: IntegrationBcTopicDefault
+  revision: 1
+  ingest_key: omik_test_integrationbctopicdefault
+  name: BcTopic SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -5466,3 +5466,20 @@
   marketing_email_armed_at: '2026-03-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcTopic: the Topic scenarios of the Broadcasts, the Automations and the Topics page (internal/domain/orchestration/broadcasts topic_test, internal/jobs automation_topic_test, internal/api/site topics_test, topicarchiving):
+# drafts of a Topic, of another and of none, of an archived one, a scheduled and two sending Broadcasts, and Contacts that left the Topic, Broadcasts, everything and an Automation.
+# Kept off Acme so its audiences, lists and opt-outs stay.
+- id: 971000 # fixture: BcTopic
+  revision: 1
+  name: BcTopic
+  collect_key: omck_test_bctopic_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

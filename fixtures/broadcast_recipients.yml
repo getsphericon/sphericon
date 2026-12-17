@@ -3305,3 +3305,22 @@
   workspace_id: 1315000
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# BcTopic: the recipients of its sending Broadcasts. Alice left the Topic after the plan placed her.
+- id: 971001 # fixture: BroadcastRecipientBcTopicSendingInTopicAlice
+  broadcast_id: 971006
+  contact_id: 971001
+  workspace_id: 971000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971002 # fixture: BroadcastRecipientBcTopicSendingInTopicLiam
+  broadcast_id: 971006
+  contact_id: 971004
+  workspace_id: 971000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971003 # fixture: BroadcastRecipientBcTopicSendingNoTopicLiam
+  broadcast_id: 971007
+  contact_id: 971004
+  workspace_id: 971000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -1691,3 +1691,11 @@
   second_factor_reminded_at: '2026-03-07 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcTopic: its owner.
+- id: 971000 # fixture: BcTopicOwnerMembership
+  source: creator
+  user_id: 971000
+  workspace_id: 971000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

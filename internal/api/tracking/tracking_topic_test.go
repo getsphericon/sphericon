@@ -13,10 +13,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -222,4 +224,37 @@ func TestAWorkspaceWithNoTopicShowsThePageAsBefore(t *testing.T) {
 	assert.Equal(t, []siteapi.SendingSource{
 		{Kind: siteapi.SendingSourceKindBroadcasts}, {Kind: siteapi.SendingSourceKindEverything},
 	}, lo.Map(page.Sources, func(c siteapi.SitePreferenceSource, _ int) siteapi.SendingSource { return c.Source }))
+}
+
+// The one-click of a Broadcast's message sent under a Topic (ADR 0276) leaves the Topic and not
+// Broadcasts, and the Broadcast's report counts the unsubscribe, through the endpoint.
+func TestAOneClickOfABroadcastMessageUnderATopicIsCountedByTheBroadcastReport(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	broadcastID := int64(fixtures.BroadcastSentUntrackedID)
+	before := figures(t, env, broadcastID)
+	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Topic(fixtures.TopicPromotionsID), Destination: alice.Email.String(),
+		WorkspaceID: fixtures.AcmeID, ContactID: alice.ID, BroadcastID: broadcastID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
+	})
+
+	resp := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil))
+	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
+
+	assert.Equal(t, http.StatusNoContent, resp.Code)
+	left, err := env.Unscoped.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(alice.Email.String()),
+		unsubscribes.FromSource(sendingsource.Topic(fixtures.TopicPromotionsID)),
+	).Exist(ctx)
+	require.NoError(t, err)
+	assert.True(t, left, "the Topic is left")
+	stayed, err := env.Unscoped.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(alice.Email.String()),
+		unsubscribes.FromSource(sendingsource.Broadcasts()),
+	).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, stayed, "Broadcasts are not left by it")
+	after := figures(t, env, broadcastID)
+	assert.Equal(t, before.Unsubscribed+1, after.Unsubscribed, "the Broadcast's report counts it")
 }

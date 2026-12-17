@@ -6059,3 +6059,131 @@
   updated_at: '2026-01-03 00:00:00'
   link_preview: true
   link_tracking: true
+# BcTopic's Broadcasts, all to every Contact of the Workspace: drafts of the Topic, of another Topic, of none and of the archived one, a scheduled one of the Topic, and two sending ones with their recipients placed.
+- id: 971001 # fixture: BroadcastBcTopicDraftInTopic
+  channel: email
+  revision: 1
+  name: BcTopic draft in the Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 971000
+  segment_id: 971000
+  topic_id: 971001
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971002 # fixture: BroadcastBcTopicDraftOtherTopic
+  channel: email
+  revision: 1
+  name: BcTopic draft in another Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 971000
+  segment_id: 971000
+  topic_id: 971002
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971003 # fixture: BroadcastBcTopicDraftNoTopic
+  channel: email
+  revision: 1
+  name: BcTopic draft in no Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 971000
+  segment_id: 971000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971004 # fixture: BroadcastBcTopicDraftArchivedTopic
+  channel: email
+  revision: 1
+  name: BcTopic draft in an archived Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 971000
+  segment_id: 971000
+  topic_id: 971003
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971005 # fixture: BroadcastBcTopicScheduledInTopic
+  channel: email
+  revision: 1
+  name: BcTopic scheduled in the Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  workspace_id: 971000
+  segment_id: 971000
+  topic_id: 971001
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971006 # fixture: BroadcastBcTopicSendingInTopic
+  channel: email
+  revision: 1
+  name: BcTopic sending in the Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 971000
+  segment_id: 971000
+  topic_id: 971001
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 971007 # fixture: BroadcastBcTopicSendingNoTopic
+  channel: email
+  revision: 1
+  name: BcTopic sending in no Topic
+  subject: Hello from BcTopic
+  from_name: BcTopic
+  from_email: hello@codebasics.dev
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 971000
+  segment_id: 971000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true

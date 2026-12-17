@@ -1473,3 +1473,9 @@
   workspace_id: 928001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcTopic.
+- id: 971000
+  integration_id: 971000
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

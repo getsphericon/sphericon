@@ -821,3 +821,38 @@
   workspace_id: 2786000
   created_at: '2026-01-05 00:00:00'
   updated_at: '2026-01-05 00:00:00'
+# BcTopic: the opt-outs, each of one Contact.
+- id: 971001 # fixture: UnsubscribeBcTopicAliceTopic
+  channel: email
+  destination: alice@bctopic.example.com
+  sending_source: topic
+  topic_id: 971001
+  contact_id: 971001
+  workspace_id: 971000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 971002 # fixture: UnsubscribeBcTopicBobBroadcasts
+  channel: email
+  destination: bob@bctopic.example.com
+  sending_source: broadcasts
+  contact_id: 971002
+  workspace_id: 971000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 971003 # fixture: UnsubscribeBcTopicCarolEverything
+  channel: email
+  destination: carol@bctopic.example.com
+  sending_source: everything
+  contact_id: 971003
+  workspace_id: 971000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 971004 # fixture: UnsubscribeBcTopicDanAutomation
+  channel: email
+  destination: dan@bctopic.example.com
+  sending_source: automation
+  automation_id: 971000
+  contact_id: 971005
+  workspace_id: 971000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
