@@ -183,7 +183,7 @@ agent-browser open "$SPHERICON_APP_URL/login" && agent-browser wait --load netwo
 agent-browser find label Email fill maya@brightpath.example
 agent-browser find label Password fill password
 agent-browser find role button click --name "Sign in" --exact
-agent-browser open "$SPHERICON_APP_URL/workspaces/23/settings/email" && agent-browser wait --load networkidle
+agent-browser open "$SPHERICON_APP_URL/workspaces/23/settings/sending-providers" && agent-browser wait --load networkidle
 agent-browser screenshot
 ```
 

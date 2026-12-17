@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteConnectionsCatalog,
@@ -7,23 +7,47 @@ import {
   handleSiteConnectionsCreate,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
-  handleSiteConnectionsLogo,
+  handleSiteConnectionsGet,
   handleSiteConnectionsPreviewCustomerImport,
   handleSiteConnectionsRunCustomerImport,
   handleSiteConnectionsSetCustomerImport,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsUpdate,
+  handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/connections.tsx'
+import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
-import { ConnectionsPage } from './connections.tsx'
+import { SendingProvidersPage } from './sending-providers.tsx'
+import { StoreSourcePage } from './store-source.tsx'
+
+const vonage = {
+  providerId: 'vonage',
+  displayName: 'Vonage',
+  description: '',
+  documentationUrl: '',
+  maturity: 'stable',
+  categories: ['sms'],
+  capabilities: ['smsSend'],
+  setup: 'vonage',
+  smsSendSchema: '',
+  accountSchema: '',
+  logoHash: '',
+}
+
+beforeEach(() => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [vonage] }),
+    handleSiteIntegrationsList({ body: [] }),
+  )
+})
 
 test('validates and reviews manifest fields before adding an account without a sender', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
@@ -100,20 +124,13 @@ test('validates and reviews manifest fields before adding an account without a s
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
-  await expect.element(screen.getByText('No connections')).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('button', { name: 'Browse catalog' }).click()
-  const search = screen.getByRole('textbox', { name: 'Search catalog' })
-  await search.fill('vonage')
-  const connect = screen.getByRole('button', { name: 'Connect', exact: true })
-  await connect.click()
-  await screen.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect.element(search).toHaveValue('vonage')
-  await connect.click()
-  const dialog = screen.getByRole('dialog', { name: 'Vonage' })
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  await screen.getByRole('button', { name: 'Vonage' }).click()
+  const dialog = screen.getByRole('dialog')
   await expect.element(dialog).toBeVisible()
   await expectAccessible()
   await dialog.getByLabelText(/^Name/).fill('Test account')
@@ -138,6 +155,7 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect
     .poll(() => requested)
     .toEqual([{ name: 'Test account', providerId: 'vonage', authorization }])
+  await dialog.getByRole('button', { name: 'Close' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
   await expect.element(screen.getByText('Test account')).toBeVisible()
   await expect.element(screen.getByText('Vonage', { exact: true })).toBeVisible()
@@ -220,12 +238,12 @@ test('offers known values by name, takes another one and links to the setup guid
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
-  await screen.getByRole('button', { name: 'Browse catalog' }).click()
-  await screen.getByRole('button', { name: 'Connect', exact: true }).first().click()
-  const dialog = screen.getByRole('dialog', { name: 'Amazon SES' })
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  await screen.getByRole('button', { name: 'Amazon SES' }).click()
+  const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByRole('link', { name: 'How to connect Amazon SES' }))
     .toHaveAttribute('href', docsLink('integration-ses'))
@@ -280,7 +298,7 @@ test('pauses an account and shows senders that block deletion', async () => {
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
   const actions = screen.getByRole('button', { name: 'More actions' })
@@ -338,7 +356,7 @@ test('shows account access separately from a feature that needs setup', async ()
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
   await screen.getByRole('button', { name: 'More actions' }).click()
@@ -350,131 +368,6 @@ test('shows account access separately from a feature that needs setup', async ()
   await expect
     .element(dialog.getByText('Finish setting up signed delivery callbacks.'))
     .toBeVisible()
-})
-
-test('discovers and filters a remote provider alongside other integration flows', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const logos: string[] = []
-  worker.use(
-    handleSiteConnectionsLogo(({ params }) => {
-      logos.push(params.hash)
-      return new HttpResponse(null, { status: 404 })
-    }),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          providerId: 'shopify',
-          displayName: 'Shopify',
-          description: '',
-          documentationUrl: '',
-          maturity: 'stable',
-          categories: [],
-          capabilities: [],
-          setup: 'oauthNotConfigured',
-          logoHash: 'a'.repeat(64),
-          accountSchema: '',
-          smsSendSchema: '',
-        },
-        {
-          providerId: 'fixture-sms',
-          displayName: 'Fixture SMS',
-          description: 'Deliver text messages.',
-          documentationUrl: 'https://example.com/sms',
-          maturity: 'beta',
-          categories: ['messaging', 'sms'],
-          capabilities: ['smsSend'],
-          setup: 'upgradeRequired',
-          logoHash: '',
-          accountSchema: '',
-          smsSendSchema: '',
-        },
-        {
-          providerId: 'example-cdp',
-          displayName: 'Example CDP',
-          description: '',
-          documentationUrl: '',
-          iconUrl: 'https://example.com/cdp.svg',
-          logoHash: '',
-          maturity: 'stable',
-          categories: ['eventSources'],
-          capabilities: ['eventSource'],
-          setup: 'eventSource',
-          accountSchema: '',
-          smsSendSchema: '',
-        },
-        {
-          providerId: 'smtp',
-          displayName: 'SMTP',
-          description: 'SMTP alone reports no delivery, bounce or complaint feedback.',
-          documentationUrl: '',
-          maturity: 'stable',
-          categories: ['messaging', 'email', 'eventSources'],
-          capabilities: ['emailSend', 'eventSource'],
-          eventSourceAvailable: true,
-          setup: 'smtp',
-          logoHash: '',
-          accountSchema: '',
-          smsSendSchema: '',
-        },
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  await screen.getByRole('button', { name: 'Browse catalog' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Browse catalog' })
-  await expect.element(dialog.getByRole('heading', { name: 'Example CDP' })).toBeVisible()
-  await expect.element(dialog.getByRole('heading', { name: 'Webhooks' })).toBeVisible()
-
-  await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('shopify')
-  await expect
-    .element(dialog.getByRole('link', { name: 'Documentation' }))
-    .toHaveAttribute('href', docsLink('integration-shopify'))
-  await expect.element(dialog.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled()
-  await expect.poll(() => logos).toContain('a'.repeat(64))
-  const reason = 'Ask the Instance operator to configure the Shopify app.'
-  await dialog.getByRole('button', { name: reason }).hover()
-  await expect.element(screen.getByRole('tooltip')).toHaveTextContent(reason)
-
-  await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('fixture')
-  await expect.element(dialog.getByRole('heading', { name: 'Fixture SMS' })).toBeVisible()
-  await expect.element(dialog.getByText('Beta', { exact: true })).toBeVisible()
-  await expect.element(dialog.getByText('Send SMS', { exact: true })).toBeVisible()
-  await expect
-    .element(dialog.getByRole('link', { name: 'Documentation' }))
-    .toHaveAttribute('href', 'https://example.com/sms')
-  await expect
-    .element(dialog.getByText('This provider requires a newer version of Sphericon.'))
-    .toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Connect', exact: true }))
-    .not.toBeInTheDocument()
-
-  await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('smtp')
-  await expect
-    .element(dialog.getByRole('link', { name: 'Documentation' }))
-    .toHaveAttribute('href', docsLink('integration-smtp'))
-  await expect
-    .element(dialog.getByText('SMTP alone reports no delivery, bounce or complaint feedback.'))
-    .toBeVisible()
-  await expect
-    .element(dialog.getByRole('link', { name: 'Configure' }))
-    .toHaveAttribute('href', `/workspaces/${workspace.id}/settings/email`)
-  await expect
-    .element(dialog.getByRole('link', { name: 'Customer data platforms' }))
-    .toHaveAttribute('href', `/workspaces/${workspace.id}/settings/tracking/sources`)
-
-  await expect.element(dialog.getByText('Stable', { exact: true })).not.toBeInTheDocument()
-  await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('')
-  await dialog.getByLabelText('Categories').click()
-  await screen.getByRole('option', { name: 'Messaging', exact: true }).click()
-  await screen.getByRole('option', { name: 'SMS', exact: true }).click()
-  await expect.element(dialog.getByRole('heading', { name: 'Fixture SMS' })).toBeVisible()
-  await expect.element(dialog.getByRole('heading', { name: 'Example CDP' })).not.toBeInTheDocument()
 })
 
 test('opens credential replacement when account access has been revoked', async () => {
@@ -494,7 +387,7 @@ test('opens credential replacement when account access has been revoked', async 
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [connection] }),
-    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [vonage] }),
     handleSiteConnectionsCheck({
       body: {
         access: 'unavailable',
@@ -505,7 +398,7 @@ test('opens credential replacement when account access has been revoked', async 
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
   await screen.getByRole('button', { name: 'More actions' }).click()
@@ -534,11 +427,11 @@ test('shows operator management and only permits the controls granted to the wor
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [connection] }),
-    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [vonage] }),
     handleSiteConnectionsDependencies({ body: { orderSubscription: false, senders: [] } }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
+    <SendingProvidersPage />,
     routeMount(Route, { workspaceId: workspace.id }),
   )
 
@@ -561,21 +454,19 @@ test('previews a store field selection before activating and running the custome
   const saved: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({
-      body: [
-        {
-          id: testId(12),
-          name: 'Customer store',
-          providerId: 'shopify',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          orderSubscriptionState: 'inactive' as const,
-          canSetPause: true,
-          canDelete: true,
-        },
-      ],
+    handleSiteConnectionsGet({
+      body: {
+        id: testId(12),
+        name: 'Customer store',
+        providerId: 'shopify',
+        settingsVersion: 1,
+        paused: false,
+        managed: false,
+        canChangeAuthorization: true,
+        orderSubscriptionState: 'inactive' as const,
+        canSetPause: true,
+        canDelete: true,
+      },
     }),
     handleSiteConnectionsPreviewCustomerImport({
       body: {
@@ -596,11 +487,10 @@ test('previews a store field selection before activating and running the custome
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectionsPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <StoreSourcePage />,
+    routeMount(storeRoute, { workspaceId: workspace.id, connectionId: testId(12) }),
   )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Customer import' }).click()
+  await screen.getByRole('button', { name: 'Customer import' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Customer import' })
   await dialog.getByRole('button', { name: 'Preview store fields' }).click()
   await expect.element(dialog.getByText('gold', { exact: true })).toBeVisible()

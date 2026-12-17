@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { Route as connectionsRoute } from '../../routes/workspaces/$workspaceId/settings/connections.tsx'
+import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AnchorLink } from '../RouterLink.tsx'
 
 export function SenderConnections({
@@ -34,14 +35,18 @@ export function SenderConnections({
     })
     .map((connection) => ({ value: connection.id, label: connection.name }))
 
+  let setup: IntegrationChannel = 'sms'
   let connectLabel: string = t(($) => $.settings.connections.addVonage)
   if (providers) {
+    setup = 'email'
     connectLabel = t(($) => $.settings.connections.addSmtp)
   }
   if (provider === 'telegram') {
+    setup = 'telegram'
     connectLabel = t(($) => $.settings.connections.addTelegram)
   }
   if (provider === 'ses') {
+    setup = 'email'
     connectLabel = t(($) => $.settings.connections.addSes)
   }
 
@@ -49,7 +54,7 @@ export function SenderConnections({
     children(options)
   ) : (
     <Text>
-      <AnchorLink to={connectionsRoute.to} params={{ workspaceId }}>
+      <AnchorLink to={sendingProvidersRoute.to} params={{ workspaceId }} search={{ setup }}>
         {connectLabel}
       </AnchorLink>
     </Text>

@@ -18,13 +18,13 @@ import type {
   TrackingDomainResource,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/index.tsx'
+import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { TrackingPage } from './tracking.tsx'
+import { WebsiteSourcePage } from './website-source.tsx'
 
 const TRACKING_ROUTE = routeMount(trackingRoute, { workspaceId: '101' })
 
@@ -90,7 +90,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
 test('shows the tracking snippet and the test command with the collect key', async () => {
   serveWorkspace()
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   // Shiki splits a highlighted block into lines once it has loaded, so each check reads one line.
   await expect.element(screen.getByText(/<script>/)).toBeInTheDocument()
@@ -110,7 +110,7 @@ test('shows the tracking snippet and the test command with the collect key', asy
 test('explains the impact of requiring Tracker consent and links to the banner guide', async () => {
   serveWorkspace({ ...workspace, permissions: ['workspace:update'] })
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect
     .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
@@ -125,7 +125,7 @@ test('explains the impact of requiring Tracker consent and links to the banner g
 test('shows the consent policy as text to a member who cannot change it', async () => {
   serveWorkspace({ ...workspace, permissions: [], requireTrackerConsent: true })
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()
   await expect
@@ -136,7 +136,7 @@ test('shows the consent policy as text to a member who cannot change it', async 
 test('loads the snippet from the Form host and sends events to the Instance tracker origin', async () => {
   serveWorkspace()
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect
     .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
@@ -186,7 +186,7 @@ test.each([
     }),
   )
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
   const line = screen.getByText(/_omq\.push\(\['init'/)
   await expect.element(line).toBeInTheDocument()
   const snippet = line.element().closest('pre')?.textContent
@@ -269,7 +269,7 @@ test('submits a form from the installed snippet while the Tracking origin is blo
     }),
   )
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
   const line = screen.getByText(/_omq\.push\(\['init'/)
   await expect.element(line).toBeInTheDocument()
   const snippet = line.element().closest('pre')?.textContent
@@ -298,7 +298,7 @@ test('submits a form from the installed snippet while the Tracking origin is blo
 test('links to Domains for the Tracking domain only when the Instance offers one', async () => {
   serveWorkspace()
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
@@ -307,7 +307,7 @@ test('links to Domains for the Tracking domain only when the Instance offers one
 test('the Tracking domain is set up on Domains, which the page links to', async () => {
   serveTrackingDomains([trackingDomain()])
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect
     .element(screen.getByText('The tracking domain is set up on', { exact: false }))
@@ -325,7 +325,7 @@ test('loads the snippet from the Form host when a Tracking domain serves', async
     trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
   ])
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect
     .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
@@ -339,7 +339,7 @@ test('loads the snippet from the Form host when a Tracking domain serves', async
 test('uses the Instance tracker origin while the current Tracking domain does not serve', async () => {
   serveTrackingDomains([trackingDomain({ servingState: 'dns_verified' })])
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect
     .element(screen.getByText(/baseUrl: "https:\/\/t\.sphericon\.test"/))
@@ -369,7 +369,7 @@ test('shows the latest accepted website event and links to Website activity', as
     }),
   )
 
-  const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
 
   await expect.element(screen.getByText('Website events observed')).toBeVisible()
   await expect.element(screen.getByRole('time')).toHaveAttribute('datetime', receivedAt)

@@ -3,17 +3,8 @@ import type { FileRoutesByTo } from '../routeTree.gen.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
-  '/workspaces/$workspaceId/settings/connections': i18n.t(($) => $.settings.connections.title),
   '/workspaces/$workspaceId/settings/sending-providers': i18n.t(
     ($) => $.settings.sendingProviders.title,
-  ),
-  '/workspaces/$workspaceId/settings/email': i18n.t(($) => $.settings.integrations.channels.email),
-  '/workspaces/$workspaceId/settings/sms': i18n.t(($) => $.settings.integrations.channels.sms),
-  '/workspaces/$workspaceId/settings/telegram': i18n.t(
-    ($) => $.settings.integrations.channels.telegram,
-  ),
-  '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': i18n.t(
-    ($) => $.settings.integrations.credentials.open,
   ),
   '/workspaces/$workspaceId/contacts/$contactId/events': i18n.t(($) => $.contacts.eventsTitle),
   '/workspaces/$workspaceId/contacts/$contactId/channels': i18n.t(($) => $.contacts.channelsTitle),
@@ -157,13 +148,6 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/security': i18n.t(($) => $.settings.nav.security),
   '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),
-  '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.trackingInstall),
-  '/workspaces/$workspaceId/settings/tracking/identity': i18n.t(
-    ($) => $.settings.nav.trackingIdentity,
-  ),
-  '/workspaces/$workspaceId/settings/tracking/sources': i18n.t(
-    ($) => $.settings.nav.trackingSources,
-  ),
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': i18n.t(
     ($) => $.settings.webhooks.recentDeliveries,
   ),

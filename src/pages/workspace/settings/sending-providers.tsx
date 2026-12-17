@@ -1,9 +1,10 @@
-import { Button, Modal, Tabs } from '@mantine/core'
+import { Alert, Button, Modal, Tabs } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
@@ -20,6 +21,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { CredentialsModal } from '../CredentialsModal.tsx'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
@@ -30,8 +32,16 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function SendingProvidersPage() {
   const { workspaceId } = Route.useParams()
+  const { setup } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure()
+  function closeSetup() {
+    close()
+    if (setup) {
+      void navigate({ search: (previous) => ({ ...previous, setup: undefined }), replace: true })
+    }
+  }
   const [tab, setTab] = useState<string | null>('accounts')
   return (
     <SettingsFrame
@@ -58,8 +68,12 @@ export function SendingProvidersPage() {
               errorTitle={t(($) => $.settings.integrations.loadError)}
             >
               <SendingAccounts workspace={workspace} />
-              {opened && can(workspace, 'integrations:manage') && (
-                <SenderSetupModal workspaceId={workspace.id} includeInbox onClose={close} />
+              {(opened || setup) && can(workspace, 'integrations:manage') && (
+                <SenderSetupModal
+                  workspaceId={workspace.id}
+                  {...(setup ? { channel: setup } : { includeInbox: true })}
+                  onClose={closeSetup}
+                />
               )}
             </QueryBoundary>
           </Tabs.Panel>
@@ -122,19 +136,28 @@ function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
             void navigate({ search: (previous) => ({ ...previous, inbound: id }), replace: true }),
         }}
       />
-      {canManage && credentials && (
-        <SendingCredentials
-          workspaceId={workspace.id}
-          senderId={credentials}
-          connections={connections}
-          onClose={() =>
-            void navigate({
-              search: (previous) => ({ ...previous, credentials: undefined }),
-              replace: true,
-            })
-          }
-        />
-      )}
+      {credentials &&
+        (canManage ? (
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.integrations.loadError)}
+            renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
+          >
+            <SendingCredentials
+              workspaceId={workspace.id}
+              senderId={credentials}
+              connections={connections}
+              onClose={() =>
+                void navigate({
+                  search: (previous) => ({ ...previous, credentials: undefined }),
+                  replace: true,
+                })
+              }
+            />
+          </QueryBoundary>
+        ) : (
+          <Alert>{t(($) => $.settings.integrations.credentials.forbidden)}</Alert>
+        ))}
     </>
   )
 }

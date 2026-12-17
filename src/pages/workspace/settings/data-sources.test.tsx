@@ -121,6 +121,25 @@ test('groups the available ways to add a data source', async () => {
   await expectAccessible()
 })
 
+test('a Member without permission can find HTTP API and Website without platform setup actions', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [segment] }),
+  )
+  const { screen } = await renderWithRouter(
+    <DataSourcesPage />,
+    routeMount(dataSourcesRoute, { workspaceId: '101' }),
+  )
+
+  await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Add source' }).click()
+  const catalog = screen.getByRole('dialog', { name: 'Add source' })
+  await expect.element(catalog.getByRole('link', { name: 'HTTP API' })).toBeVisible()
+  await expect.element(catalog.getByRole('link', { name: 'Segment' })).not.toBeInTheDocument()
+})
+
 test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
   let listed: SiteEventSourceResource = {
     id: testId(7),

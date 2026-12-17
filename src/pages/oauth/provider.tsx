@@ -7,7 +7,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { siteConnectionsCompleteOAuthMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as connectionsRoute } from '../../routes/workspaces/$workspaceId/settings/connections.tsx'
 import { Route as connectStoreRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as storeRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
@@ -54,13 +53,6 @@ export function ProviderOAuthPage() {
           variant="default"
         >
           {t(($) => $.settings.store.continue)}
-        </ButtonLink>
-      )
-    }
-    if (finish.data) {
-      return (
-        <ButtonLink to={connectionsRoute.to} params={params} variant="default">
-          {t(($) => $.settings.connectionOAuth.return)}
         </ButtonLink>
       )
     }

@@ -36,7 +36,6 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
@@ -66,11 +65,12 @@ import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
+import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
@@ -131,7 +131,6 @@ interface SendingAccount {
 function IntegrationsList({
   workspaceId,
   canManage,
-  channelFilter,
   sendingAccounts,
   senderId,
   onMakeDefault,
@@ -141,7 +140,6 @@ function IntegrationsList({
   onDelete,
 }: {
   workspaceId: string
-  channelFilter?: IntegrationChannel | undefined
   canManage: boolean
   sendingAccounts?: SendingAccount[] | undefined
   senderId?: string | undefined
@@ -154,17 +152,19 @@ function IntegrationsList({
   const { t } = useTranslation()
   const listOptions = integrationsOptions(workspaceId)
   const { data } = useSuspenseQuery(listOptions)
-  const records = data.filter(
-    (record) =>
-      (!channelFilter || record.channel === channelFilter) && (!senderId || record.id === senderId),
-  )
+  const records = senderId ? data.filter((record) => record.id === senderId) : data
+  const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
     canManage && HAS_CREDENTIALS[record.config.kind]
-      ? linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: record.id } })
+      ? linkOptions({
+          to: sendingProvidersRoute.to,
+          params: { workspaceId },
+          search: { credentials: record.id },
+        })
       : null
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -176,17 +176,24 @@ function IntegrationsList({
   const present = CHANNELS.filter((channel) => records.some((r) => r.channel === channel))
   const groups = sendingAccounts
     ? accountGroups(sendingAccounts, records).filter(({ rows }) => !senderId || rows.length > 0)
-    : (present.length === 0 ? ([channelFilter ?? 'email'] as const) : present).map((channel) => ({
+    : (present.length === 0 ? (['email'] as const) : present).map((channel) => ({
         key: channel,
         account: undefined,
         title:
-          !channelFilter && (present.length > 1 || CHANNEL_GROUPS[channel].titleWhenAlone)
+          present.length > 1 || CHANNEL_GROUPS[channel].titleWhenAlone
             ? channelLabels[channel]
             : undefined,
         rows: records.filter((r) => r.channel === channel),
       }))
   return (
     <>
+      {editingSender && canManage && (
+        <CredentialsModal
+          workspaceId={workspaceId}
+          integration={editingSender}
+          onClose={() => setEditingSender(undefined)}
+        />
+      )}
       {groups.map(({ key, account, title, rows }) => (
         <Stack
           key={key}
@@ -365,13 +372,12 @@ function IntegrationsList({
                           {canManage ? (
                             <>
                               {HAS_CREDENTIALS[record.config.kind] ? (
-                                <MenuItemLink
+                                <Menu.Item
                                   leftSection={<IconKey size={16} />}
-                                  to={credentialsRoute.to}
-                                  params={{ workspaceId, integrationId: record.id }}
+                                  onClick={() => setEditingSender(record)}
                                 >
                                   {t(($) => $.settings.integrations.credentials.editSender)}
-                                </MenuItemLink>
+                                </Menu.Item>
                               ) : null}
                               <Menu.Item
                                 leftSection={<IconAdjustments size={16} />}
@@ -493,13 +499,8 @@ function accountGroups(accounts: SendingAccount[], records: SiteIntegrationResou
 
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
-  channelFilter?: IntegrationChannel | undefined
   sendingAccounts?: SendingAccount[] | undefined
   senderId?: string | undefined
-  // On a page that opens with this list (a Channel's page), the page's own header holds Add and
-  // opens the create modal through `create`; the section then draws no header of its own, so a
-  // second title does not sit under the page's (docs/standards/ui.md, "Page header").
-  create?: { opened: boolean; close: () => void }
   // The Integration whose inbound settings are open, when the page holds that choice in its URL so
   // that a link opens them (the Needs attention page does); otherwise the section holds it.
   inbound?: { id: string | undefined; onChange: (id: string | undefined) => void }
@@ -507,19 +508,13 @@ interface IntegrationsSectionProps {
 
 export function IntegrationsSection({
   workspace,
-  channelFilter,
-  create,
   sendingAccounts,
   senderId,
   inbound: inboundLink,
 }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
-  const { opened: createOpened, close: closeCreate } = create ?? {
-    opened: ownOpened,
-    close: closeOwn,
-  }
+  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure()
   const [tile, setTile] = useState<Tile | null>(null)
   const canManageIntegrations = can(workspace, 'integrations:manage')
 
@@ -592,14 +587,14 @@ export function IntegrationsSection({
 
   return (
     <Box>
-      {create || sendingAccounts ? null : (
+      {sendingAccounts ? null : (
         <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
           {canManageIntegrations ? (
             <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
           ) : null}
         </PageHeader>
       )}
-      {!channelFilter && !sendingAccounts && (
+      {!sendingAccounts && (
         <Text variant="description" c="dimmed" size="sm" mb="xs">
           {t(($) => $.settings.integrations.description)}
         </Text>
@@ -611,7 +606,6 @@ export function IntegrationsSection({
       >
         <IntegrationsList
           workspaceId={workspaceId}
-          channelFilter={channelFilter}
           sendingAccounts={sendingAccounts}
           senderId={senderId}
           canManage={canManageIntegrations}
@@ -658,25 +652,23 @@ export function IntegrationsSection({
           ) : null}
           {tile === null ? (
             <Stack>
-              {TILES.filter((kind) => !channelFilter || channelOf(kind) === channelFilter).map(
-                (kind) => (
-                  <UnstyledButton key={kind} onClick={() => setTile(kind)}>
-                    <Paper withBorder p="md">
-                      <Group wrap="nowrap">
-                        <ThemeIcon variant="light" size="xl" radius="md">
-                          {providerLabels[kind].icon}
-                        </ThemeIcon>
-                        <Stack gap={2}>
-                          <Text fw={600}>{providerLabels[kind].title}</Text>
-                          <Text variant="description" size="sm" c="dimmed">
-                            {providerLabels[kind].hint}
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Paper>
-                  </UnstyledButton>
-                ),
-              )}
+              {TILES.map((kind) => (
+                <UnstyledButton key={kind} onClick={() => setTile(kind)}>
+                  <Paper withBorder p="md">
+                    <Group wrap="nowrap">
+                      <ThemeIcon variant="light" size="xl" radius="md">
+                        {providerLabels[kind].icon}
+                      </ThemeIcon>
+                      <Stack gap={2}>
+                        <Text fw={600}>{providerLabels[kind].title}</Text>
+                        <Text variant="description" size="sm" c="dimmed">
+                          {providerLabels[kind].hint}
+                        </Text>
+                      </Stack>
+                    </Group>
+                  </Paper>
+                </UnstyledButton>
+              ))}
             </Stack>
           ) : null}
         </Modal>

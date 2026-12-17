@@ -137,9 +137,13 @@ func (w *Workspace) Ready() *Workspace {
 	w.t.Helper()
 	w.CreateMailpitIntegration()
 	w.AddVerifiedSendingDomain()
-	w.SetPostalAddress(siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("1 E2E Street"), Locality: siteapi.NewOptString("Testville"), PostalCode: siteapi.NewOptString("12345")})
+	w.SetPostalAddress(testPostalAddress())
 	w.StateConsent()
 	return w
+}
+
+func testPostalAddress() siteapi.PostalAddressInput {
+	return siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("1 E2E Street"), Locality: siteapi.NewOptString("Testville"), PostalCode: siteapi.NewOptString("12345")}
 }
 
 // StateConsent states, as the owner does in the settings, that the people on the Workspace's list

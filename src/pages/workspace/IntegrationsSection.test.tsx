@@ -26,8 +26,7 @@ import type {
   SiteTwilioApiKeyConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -39,7 +38,6 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { docsLink } from '../../utils/docs.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
-import { IntegrationCredentialsPage } from './settings/credentials.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
@@ -58,8 +56,7 @@ const manager = workspaceWith(['integrations:manage'])
 async function render(workspace = manager) {
   worker.use(handleSiteWorkspacesList({ body: [workspace] }))
   const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspace} />, {
-    ...routeMount(emailRoute, { workspaceId: workspace.id }),
-    destinations: [{ route: credentialsRoute, ui: <IntegrationCredentialsPage /> }],
+    ...routeMount(sendingProvidersRoute, { workspaceId: workspace.id }),
   })
   return screen
 }

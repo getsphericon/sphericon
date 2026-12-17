@@ -21,14 +21,14 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 ## Page URLs
 
 Give each distinct settings screen a static route and its own page component, named for its
-sidebar entry (ADR 0220): `settings/email`, `settings/domains`, `settings/sms`, `settings/telegram`
-and `settings/ai-agents`.
+sidebar entry (ADR 0297), such as `settings/sending-providers`, `settings/domains`,
+`settings/data-sources` and `settings/ai-agents`.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
 Use search parameters for filters and pagination within a page. A search parameter at its default
 stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
 default drops it, and a parameter in the URL is always something the person picked. When reviewing
 a new destination, check that opening its URL directly renders the intended screen. Cover each
-channel settings URL with a router test that starts at that path.
+Settings repair URL with a router test that starts at that path.
 
 ## Accessibility
 

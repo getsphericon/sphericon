@@ -1,12 +1,10 @@
-import { NavLink, Stack } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import {
+  IconApps,
   IconArrowLeft,
-  IconCode,
-  IconFingerprint,
   IconHistory,
   IconKey,
   IconLock,
-  IconMessages,
   IconPlugConnected,
   IconRadar,
   IconRobot,
@@ -16,27 +14,22 @@ import {
   IconWorldWww,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
-import { useMatches } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { zIntegrationChannel } from '../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as appsRoute } from '../routes/workspaces/$workspaceId/settings/apps.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
-import { Route as connectionsRoute } from '../routes/workspaces/$workspaceId/settings/connections.tsx'
+import { Route as dataSourcesRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
-import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settings/security.tsx'
+import { Route as sendingProvidersRoute } from '../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
-import { Route as trackingIdentityRoute } from '../routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
-import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking/index.tsx'
-import { Route as trackingSourcesRoute } from '../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
-import { channelIcons } from '../utils/channelIcons.ts'
-import { channelRoutes } from '../utils/channelRoutes.ts'
+import { hasDocumentedApps } from '../utils/appsCatalog.ts'
 import { can } from '../utils/permissions.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
@@ -47,12 +40,7 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
 
-  const currentPage = useMatches({ select: (matches) => matches.at(-1)?.routeId })
-  const viewingChannel =
-    currentPage === credentialsRoute.id ||
-    zIntegrationChannel.options.some((channel) => channelRoutes[channel] === currentPage)
-
-  const pages: WorkspaceNavPage[] = [
+  const pages: (WorkspaceNavPage & { visible?: boolean })[] = [
     {
       route: overviewRoute,
       label: t(($) => $.settings.backToWorkspace),
@@ -66,35 +54,27 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       exact: true,
     },
     { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
-  ]
-  const domainsPage = {
-    route: domainsRoute,
-    label: t(($) => $.settings.nav.domains),
-    icon: <IconWorldWww size={18} />,
-  }
-  // The site tracker's index is exact, so it is not current on the pages under it.
-  const trackingPages: WorkspaceNavPage[] = [
     {
-      route: trackingRoute,
-      label: t(($) => $.settings.nav.trackingInstall),
-      icon: <IconCode size={18} />,
-      exact: true,
-    },
-    {
-      route: trackingIdentityRoute,
-      label: t(($) => $.settings.nav.trackingIdentity),
-      icon: <IconFingerprint size={18} />,
-    },
-    {
-      route: trackingSourcesRoute,
-      label: t(($) => $.settings.nav.trackingSources),
+      route: sendingProvidersRoute,
+      label: t(($) => $.settings.sendingProviders.title),
       icon: <IconPlugConnected size={18} />,
     },
-  ]
-  const viewingTracking = [trackingRoute, trackingIdentityRoute, trackingSourcesRoute].some(
-    (route) => route.id === currentPage,
-  )
-  const settingsPages = [
+    {
+      route: domainsRoute,
+      label: t(($) => $.settings.nav.domains),
+      icon: <IconWorldWww size={18} />,
+    },
+    {
+      route: dataSourcesRoute,
+      label: t(($) => $.settings.dataSources.title),
+      icon: <IconRadar size={18} />,
+    },
+    {
+      route: appsRoute,
+      label: t(($) => $.settings.nav.apps),
+      icon: <IconApps size={18} />,
+      visible: hasDocumentedApps(),
+    },
     {
       route: aiAgentsRoute,
       label: t(($) => $.settings.nav.aiAgents),
@@ -124,56 +104,15 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       icon: <IconLock size={18} />,
       visible: can(workspace, 'contacts:erase'),
     },
-  ].filter(({ visible = true }) => visible)
+  ]
 
   return (
     <Stack gap={0}>
-      {pages.map((page) => (
-        <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
-      ))}
-      <NavLink
-        key={currentPage}
-        label={t(($) => $.settings.nav.channels)}
-        leftSection={<IconMessages size={18} />}
-        defaultOpened={viewingChannel}
-      >
-        {zIntegrationChannel.options.map((channel) => {
-          const Icon = channelIcons[channel]
-          return (
-            <WorkspaceNavLink
-              key={channel}
-              workspaceId={workspaceId}
-              page={{
-                route: { to: channelRoutes[channel] },
-                label: t(($) => $.settings.integrations.channels[channel]),
-                icon: <Icon size={18} />,
-              }}
-            />
-          )
-        })}
-      </NavLink>
-      <WorkspaceNavLink
-        workspaceId={workspaceId}
-        page={{
-          route: connectionsRoute,
-          label: t(($) => $.settings.connections.title),
-          icon: <IconPlugConnected size={18} />,
-        }}
-      />
-      <WorkspaceNavLink workspaceId={workspaceId} page={domainsPage} />
-      <NavLink
-        key={`tracking-${currentPage}`}
-        label={t(($) => $.settings.nav.tracking)}
-        leftSection={<IconRadar size={18} />}
-        defaultOpened={viewingTracking}
-      >
-        {trackingPages.map((page) => (
+      {pages
+        .filter(({ visible = true }) => visible)
+        .map((page) => (
           <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
         ))}
-      </NavLink>
-      {settingsPages.map((page) => (
-        <WorkspaceNavLink key={page.route.to} workspaceId={workspaceId} page={page} />
-      ))}
     </Stack>
   )
 }

@@ -1,7 +1,8 @@
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteAuditList,
+  handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -9,8 +10,7 @@ import {
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
-import { Route as credentialsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -23,36 +23,18 @@ import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { IntegrationCredentialsPage } from './credentials.tsx'
-import { EmailSettingsPage } from './email.tsx'
+import { SendingProvidersPage } from './sending-providers.tsx'
+
+beforeEach(() => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsList({ body: [] }),
+  )
+})
 
 const workspace = workspacePayload({
   postalAddress: null,
-})
-
-test('shows the providers and links to the sending domains on Domains', async () => {
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteSendingDomainsList({
-      body: page([]),
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <EmailSettingsPage />,
-    routeMount(emailRoute, { workspaceId: '101' }),
-  )
-
-  await expect.element(screen.getByRole('heading', { name: 'Email', level: 1 })).toBeInTheDocument()
-  await expectAccessible()
-  // The providers open the page under its own title: no second title above them.
-  await expect.element(screen.getByRole('heading', { name: 'Providers' })).not.toBeInTheDocument()
-  // The Sending domains are on Domains (ADR 0220), an entry of the sidebar of its own: nothing of them here.
-  await expect
-    .element(screen.getByRole('heading', { name: 'Sending domains' }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
 })
 
 const telegramBot: SiteIntegrationResource = {
@@ -91,18 +73,18 @@ test('a link to an Integration offers to connect a Telegram bot when none is ava
     }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = routeMount(credentialsRoute, { workspaceId: '101', integrationId: testId(8) })
+  const mount = withSearch(routeMount(Route, { workspaceId: '101' }), { credentials: testId(8) })
 
-  const { screen, router } = await renderWithRouter(<IntegrationCredentialsPage />, mount)
+  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, mount)
 
   const dialog = screen.getByRole('dialog', { name: 'Sender settings for News bot' })
   await expect
     .element(dialog.getByRole('link', { name: 'Connect a Telegram bot' }))
-    .toBeInTheDocument()
+    .toHaveAttribute('href', '/workspaces/101/settings/sending-providers?setup=telegram')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/settings/telegram')
+  await expect.poll(() => router.state.location.search).toEqual({})
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
 })
@@ -110,8 +92,8 @@ test('a link to an Integration offers to connect a Telegram bot when none is ava
 test('credentials require permission to manage integrations', async () => {
   worker.use(handleSiteWorkspacesList({ body: [{ ...workspace, permissions: [] }] }))
   const { screen } = await renderWithRouter(
-    <IntegrationCredentialsPage />,
-    routeMount(credentialsRoute, { workspaceId: workspace.id, integrationId: testId(8) }),
+    <SendingProvidersPage />,
+    withSearch(routeMount(Route, { workspaceId: workspace.id }), { credentials: testId(8) }),
   )
   await expect.element(screen.getByText(/You need permission to manage integrations/)).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
@@ -123,10 +105,26 @@ test('a direct link to a deleted integration shows the missing page', async () =
     handleSiteIntegrationsGet(() => problem(404)),
   )
   const { screen } = await renderWithRouter(
-    <IntegrationCredentialsPage />,
-    routeMount(credentialsRoute, { workspaceId: workspace.id, integrationId: testId(8) }),
+    <SendingProvidersPage />,
+    withSearch(routeMount(Route, { workspaceId: workspace.id }), { credentials: testId(8) }),
   )
   await expect.element(screen.getByText('404', { exact: true })).toBeVisible()
+})
+
+test('a repair link focuses the sender that needs attention', async () => {
+  const sender = emailIntegration(testId(1), 'Custom SES')
+  const other = emailIntegration(testId(2), 'Other relay')
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteIntegrationsList({ body: [sender, other] }),
+    handleSiteAuditList(() => problem(402)),
+  )
+  const mount = withSearch(routeMount(Route, { workspaceId: '101' }), { sender: sender.id })
+
+  const { screen } = await renderWithRouter(<SendingProvidersPage />, mount)
+
+  await expect.element(screen.getByRole('row', { name: /Custom SES/ })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: /Other relay/ })).not.toBeInTheDocument()
 })
 
 test('a link to an Integration opens its inbound settings, where its inbound adapter is set', async () => {
@@ -141,11 +139,11 @@ test('a link to an Integration opens its inbound settings, where its inbound ada
     handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
   )
-  const mount = withSearch(routeMount(emailRoute, { workspaceId: '101' }), {
+  const mount = withSearch(routeMount(Route, { workspaceId: '101' }), {
     inbound: customSes.id,
   })
 
-  const { screen, router } = await renderWithRouter(<EmailSettingsPage />, mount)
+  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, mount)
 
   const dialog = screen.getByRole('dialog', { name: 'Inbound callbacks: Custom SES' })
   await expect.element(dialog.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
