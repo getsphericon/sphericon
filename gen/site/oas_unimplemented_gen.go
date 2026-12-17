@@ -2448,9 +2448,18 @@ func (UnimplementedHandler) SiteSendingDomainsVerify(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
+//
+// Dismiss the checklist for the calling Member.
+//
+// POST /workspaces/{workspaceId}/setup-checklist/dismiss
+func (UnimplementedHandler) SiteSetupChecklistDismiss(ctx context.Context, params SiteSetupChecklistDismissParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteSetupChecklistGet implements SiteSetupChecklist_get operation.
 //
-// The Workspace's Setup checklist.
+// The Workspace's Setup checklist for the calling Member.
 //
 // GET /workspaces/{workspaceId}/setup-checklist
 func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (r *SiteSetupProgress, _ error) {

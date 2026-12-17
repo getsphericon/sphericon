@@ -133,6 +133,7 @@ function IntegrationsList({
   canManage,
   channelFilter,
   sendingAccounts,
+  senderId,
   onMakeDefault,
   onToggleSender,
   onEditLimits,
@@ -143,6 +144,7 @@ function IntegrationsList({
   channelFilter?: IntegrationChannel | undefined
   canManage: boolean
   sendingAccounts?: SendingAccount[] | undefined
+  senderId?: string | undefined
   onMakeDefault: (record: SiteIntegrationResource) => void
   onToggleSender: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
@@ -152,7 +154,10 @@ function IntegrationsList({
   const { t } = useTranslation()
   const listOptions = integrationsOptions(workspaceId)
   const { data } = useSuspenseQuery(listOptions)
-  const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
+  const records = data.filter(
+    (record) =>
+      (!channelFilter || record.channel === channelFilter) && (!senderId || record.id === senderId),
+  )
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
@@ -170,7 +175,7 @@ function IntegrationsList({
   // One list per Channel that has a provider, each with its own default; none yet is one empty list.
   const present = CHANNELS.filter((channel) => records.some((r) => r.channel === channel))
   const groups = sendingAccounts
-    ? accountGroups(sendingAccounts, records)
+    ? accountGroups(sendingAccounts, records).filter(({ rows }) => !senderId || rows.length > 0)
     : (present.length === 0 ? ([channelFilter ?? 'email'] as const) : present).map((channel) => ({
         key: channel,
         account: undefined,
@@ -490,6 +495,7 @@ interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
   channelFilter?: IntegrationChannel | undefined
   sendingAccounts?: SendingAccount[] | undefined
+  senderId?: string | undefined
   // On a page that opens with this list (a Channel's page), the page's own header holds Add and
   // opens the create modal through `create`; the section then draws no header of its own, so a
   // second title does not sit under the page's (docs/standards/ui.md, "Page header").
@@ -504,6 +510,7 @@ export function IntegrationsSection({
   channelFilter,
   create,
   sendingAccounts,
+  senderId,
   inbound: inboundLink,
 }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
@@ -606,6 +613,7 @@ export function IntegrationsSection({
           workspaceId={workspaceId}
           channelFilter={channelFilter}
           sendingAccounts={sendingAccounts}
+          senderId={senderId}
           canManage={canManageIntegrations}
           onMakeDefault={(record) =>
             defaultMutation.mutate({

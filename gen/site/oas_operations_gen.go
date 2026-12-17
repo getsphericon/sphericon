@@ -241,6 +241,7 @@ const (
 	SiteSendingDomainsListOperation                     OperationName = "SiteSendingDomainsList"
 	SiteSendingDomainsUpdateOperation                   OperationName = "SiteSendingDomainsUpdate"
 	SiteSendingDomainsVerifyOperation                   OperationName = "SiteSendingDomainsVerify"
+	SiteSetupChecklistDismissOperation                  OperationName = "SiteSetupChecklistDismiss"
 	SiteSetupChecklistGetOperation                      OperationName = "SiteSetupChecklistGet"
 	SiteSignupSurveySubmitOperation                     OperationName = "SiteSignupSurveySubmit"
 	SiteSkippedEntriesListOperation                     OperationName = "SiteSkippedEntriesList"

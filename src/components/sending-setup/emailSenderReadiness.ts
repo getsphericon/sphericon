@@ -13,7 +13,6 @@ function authorized(sender: SiteIntegrationResource, connection: ConnectionResou
   return (
     (!('connectionId' in config) ||
       (connection?.id === config.connectionId && !connection.paused)) &&
-    !('compatible' in config && !config.compatible) &&
     !('configurationSetMissing' in config && config.configurationSetMissing) &&
     !sender.authorizationRefused &&
     !sender.providerLimit.warnings.includes('providerStopped')

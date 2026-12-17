@@ -4065,6 +4065,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.Membership().Create()
 				b.SetUserID(src.UserID)
+				if src.SetupDismissedAt != nil {
+					b.SetSetupDismissedAt(*src.SetupDismissedAt)
+				}
 				b.SetRole(src.Role)
 				b.SetSource(src.Source)
 				if src.SecondFactorRemindedAt != nil {

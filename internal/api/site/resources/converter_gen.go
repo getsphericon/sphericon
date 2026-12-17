@@ -5744,21 +5744,29 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 }
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress
-	siteapiSiteSetupProgress.Steps = c.setupchecklistStepsToSiteapiSiteSetupSteps(source.Steps)
+	siteapiSiteSetupProgress.Senders = make([]site.SiteSetupSender, len(source.Senders))
+	for i := 0; i < len(source.Senders); i++ {
+		siteapiSiteSetupProgress.Senders[i] = c.outboundmessagesSetupSenderToSiteapiSiteSetupSender(source.Senders[i])
+	}
+	siteapiSiteSetupProgress.Dismissed = source.Dismissed
 	siteapiSiteSetupProgress.CompletedAt = nilTimestamp(source.CompletedAt)
 	return siteapiSiteSetupProgress
 }
-func (c *ConverterImpl) SetupStepStatusToResource(source setupchecklist.Status) site.SiteSetupStepStatus {
-	var siteapiSiteSetupStepStatus site.SiteSetupStepStatus
+func (c *ConverterImpl) SetupSenderStatusToResource(source outboundmessages.SetupStatus) site.SiteSetupSenderStatus {
+	var siteapiSiteSetupSenderStatus site.SiteSetupSenderStatus
 	switch source {
-	case setupchecklist.Done:
-		siteapiSiteSetupStepStatus = site.SiteSetupStepStatusDone
-	case setupchecklist.Todo:
-		siteapiSiteSetupStepStatus = site.SiteSetupStepStatusTodo
+	case outboundmessages.SetupMissingBusinessDetails:
+		siteapiSiteSetupSenderStatus = site.SiteSetupSenderStatusMissingBusinessDetails
+	case outboundmessages.SetupPendingDNS:
+		siteapiSiteSetupSenderStatus = site.SiteSetupSenderStatusPendingDns
+	case outboundmessages.SetupReady:
+		siteapiSiteSetupSenderStatus = site.SiteSetupSenderStatusReady
+	case outboundmessages.SetupUnavailable:
+		siteapiSiteSetupSenderStatus = site.SiteSetupSenderStatusUnavailable
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiSiteSetupStepStatus
+	return siteapiSiteSetupSenderStatus
 }
 func (c *ConverterImpl) SigninProvidersListToResource(source SigninProviders) site.SiteSigninProviders {
 	var siteapiSiteSigninProviders site.SiteSigninProviders
@@ -7723,6 +7731,15 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
 }
+func (c *ConverterImpl) outboundmessagesSetupSenderToSiteapiSiteSetupSender(source outboundmessages.SetupSender) site.SiteSetupSender {
+	var siteapiSiteSetupSender site.SiteSetupSender
+	siteapiSiteSetupSender.ID = EntityID(source.ID)
+	siteapiSiteSetupSender.Name = source.Name
+	siteapiSiteSetupSender.Channel = c.IntegrationChannelToResource(source.Channel)
+	siteapiSiteSetupSender.Status = c.SetupSenderStatusToResource(source.Status)
+	siteapiSiteSetupSender.TransactionalReady = source.TransactionalReady
+	return siteapiSiteSetupSender
+}
 func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.Automation) site.SiteTopicAutomation {
 	var siteapiSiteTopicAutomation site.SiteTopicAutomation
 	if source != nil {
@@ -7793,12 +7810,6 @@ func (c *ConverterImpl) rulesPlannedActionToSiteapiRuleDryRunAction(source rules
 	siteapiRuleDryRunAction.Type = string(source.Type)
 	siteapiRuleDryRunAction.Summary = source.Summary
 	return siteapiRuleDryRunAction
-}
-func (c *ConverterImpl) setupchecklistStepsToSiteapiSiteSetupSteps(source setupchecklist.Steps) site.SiteSetupSteps {
-	var siteapiSiteSetupSteps site.SiteSetupSteps
-	siteapiSiteSetupSteps.Integration = c.SetupStepStatusToResource(source.Integration)
-	siteapiSiteSetupSteps.Contact = c.SetupStepStatusToResource(source.Contact)
-	return siteapiSiteSetupSteps
 }
 func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source signinprovider.Info) site.SiteSigninProvider {
 	var siteapiSiteSigninProvider site.SiteSigninProvider

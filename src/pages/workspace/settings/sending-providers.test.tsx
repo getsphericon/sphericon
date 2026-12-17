@@ -588,3 +588,35 @@ test('asks for business details for marketing from the sender account and skips 
     .element(dialog.getByRole('heading', { name: 'Consent statement' }))
     .not.toBeInTheDocument()
 })
+
+test('offers a route test for an Amazon SES sender without a custom endpoint', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const connection = { ...account, name: 'Amazon SES account', providerId: 'ses' }
+  const configured = emailIntegration(testId(1), 'Amazon SES sender', {
+    provider: 'ses',
+    config: {
+      kind: 'connectedSes',
+      connectionId: connection.id,
+      from: 'news@example.com',
+      fromName: '',
+      configurationSet: '',
+      configurationSetMissing: false,
+      compatible: false,
+    },
+  })
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [connection] }),
+    handleSiteIntegrationsList({ body: [configured] }),
+    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+
+  const row = screen.getByRole('row', { name: /Amazon SES sender/ })
+  await expect.element(row.getByRole('button', { name: 'Test sender' })).toBeVisible()
+})

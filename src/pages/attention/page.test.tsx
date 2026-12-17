@@ -161,7 +161,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open domains' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+    .toHaveAttribute('href', '/workspaces/101/settings/domains?search=lost.acme.com')
   await expect
     .element(screen.getByRole('button', { name: '2 runs of Welcome series failed this week' }))
     .toBeVisible()
@@ -192,9 +192,12 @@ test('a refused integration links to the form that saves its credentials', async
   await expect
     .element(screen.getByText(/Twilio \(\+15017250604\)'s credentials or account were refused/))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Save its credentials' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
+  const link = screen.getByRole('link', { name: 'Save its credentials' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/settings/sending-providers',
+    search: { credentials: testId(8), sender: testId(8) },
+  })
 })
 
 test('refused integrations in one row each link to their own credentials', async () => {
@@ -222,12 +225,18 @@ test('refused integrations in one row each link to their own credentials', async
   await expect
     .element(screen.getByText(/The credentials of 2 integrations were refused/))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'News bot' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(9)}/credentials`)
-  await expect
-    .element(screen.getByRole('link', { name: 'Twilio' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
+  const news = screen.getByRole('link', { name: 'News bot' })
+  const twilio = screen.getByRole('link', { name: 'Twilio' })
+  await expect.element(news).toBeVisible()
+  await expect.element(twilio).toBeVisible()
+  expect(linkTarget(news.element())).toEqual({
+    path: '/workspaces/101/settings/sending-providers',
+    search: { sender: testId(9), credentials: testId(9) },
+  })
+  expect(linkTarget(twilio.element())).toEqual({
+    path: '/workspaces/101/settings/sending-providers',
+    search: { sender: testId(8), credentials: testId(8) },
+  })
 })
 
 test('a silent hook describes both causes and links to the inbound settings', async () => {
@@ -255,7 +264,7 @@ test('a silent hook describes both causes and links to the inbound settings', as
   const link = screen.getByRole('link', { name: 'Check its inbound settings' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/email',
+    path: '/workspaces/101/settings/sending-providers',
     search: { inbound: testId(1) },
   })
   await expectAccessible()
@@ -272,7 +281,7 @@ test('an integration without an inbound adapter links to its inbound settings', 
   const link = screen.getByRole('link', { name: 'Set its inbound adapter' })
   await expect.element(link).toBeInTheDocument()
   expect(linkTarget(link.element())).toEqual({
-    path: '/workspaces/101/settings/email',
+    path: '/workspaces/101/settings/sending-providers',
     search: { inbound: testId(1) },
   })
   await expectAccessible()
@@ -571,7 +580,7 @@ test('grouped items held for an unverified domain name each object and link once
 })
 
 // An Integration's item opens the settings of the Channel it sends on, where its provider is.
-test("an Integration's item opens its Channel's settings", async () => {
+test('a stopped Integration opens its sender in Sending providers', async () => {
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -591,9 +600,12 @@ test("an Integration's item opens its Channel's settings", async () => {
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  await expect
-    .element(screen.getByRole('link', { name: 'Open channel settings' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/sms')
+  const link = screen.getByRole('link', { name: 'Open sending provider' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/settings/sending-providers',
+    search: { sender: testId(1) },
+  })
 })
 
 // rejection is an item about a Sending domain that a Mailbox provider rejects the mail of.
@@ -647,7 +659,7 @@ test('a provider rejecting a Sending domain says the provider, the domain, the c
     .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open domains' }).first())
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
+    .toHaveAttribute('href', '/workspaces/101/settings/domains?search=mail.acme.com')
 })
 
 test('each Quiet Event source is a row of its own that opens the affected platform', async () => {

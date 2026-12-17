@@ -1267,7 +1267,7 @@ var orchestrationPackage = do.Package(
 // insightsPackage provides the insights context: the reports and the Audit log.
 var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*setupchecklist.Module, error) {
-		return setupchecklist.New(do.MustInvoke[*workspaces.Module](i)), nil
+		return setupchecklist.New(do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	// The Audit log the surfaces read (ADR 0022), over the Enterprise Edition's reader: refused as
 	// unlicensed when the License lacks it.

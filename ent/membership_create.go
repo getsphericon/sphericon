@@ -68,6 +68,20 @@ func (_c *MembershipCreate) SetUserID(v int64) *MembershipCreate {
 	return _c
 }
 
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (_c *MembershipCreate) SetSetupDismissedAt(v time.Time) *MembershipCreate {
+	_c.mutation.SetSetupDismissedAt(v)
+	return _c
+}
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (_c *MembershipCreate) SetNillableSetupDismissedAt(v *time.Time) *MembershipCreate {
+	if v != nil {
+		_c.SetSetupDismissedAt(*v)
+	}
+	return _c
+}
+
 // SetRole sets the "role" field.
 func (_c *MembershipCreate) SetRole(v membership.Role) *MembershipCreate {
 	_c.mutation.SetRole(v)
@@ -292,6 +306,10 @@ func (_c *MembershipCreate) createSpec() (*Membership, *sqlgraph.CreateSpec) {
 		_spec.SetField(membership.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.SetupDismissedAt(); ok {
+		_spec.SetField(membership.FieldSetupDismissedAt, field.TypeTime, value)
+		_node.SetupDismissedAt = &value
+	}
 	if value, ok := _c.mutation.Role(); ok {
 		_spec.SetField(membership.FieldRole, field.TypeEnum, value)
 		_node.Role = value
@@ -478,6 +496,24 @@ func (u *MembershipUpsert) UpdateUserID() *MembershipUpsert {
 	return u
 }
 
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (u *MembershipUpsert) SetSetupDismissedAt(v time.Time) *MembershipUpsert {
+	u.Set(membership.FieldSetupDismissedAt, v)
+	return u
+}
+
+// UpdateSetupDismissedAt sets the "setup_dismissed_at" field to the value that was provided on create.
+func (u *MembershipUpsert) UpdateSetupDismissedAt() *MembershipUpsert {
+	u.SetExcluded(membership.FieldSetupDismissedAt)
+	return u
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (u *MembershipUpsert) ClearSetupDismissedAt() *MembershipUpsert {
+	u.SetNull(membership.FieldSetupDismissedAt)
+	return u
+}
+
 // SetRole sets the "role" field.
 func (u *MembershipUpsert) SetRole(v membership.Role) *MembershipUpsert {
 	u.Set(membership.FieldRole, v)
@@ -599,6 +635,27 @@ func (u *MembershipUpsertOne) SetUserID(v int64) *MembershipUpsertOne {
 func (u *MembershipUpsertOne) UpdateUserID() *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateUserID()
+	})
+}
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (u *MembershipUpsertOne) SetSetupDismissedAt(v time.Time) *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetSetupDismissedAt(v)
+	})
+}
+
+// UpdateSetupDismissedAt sets the "setup_dismissed_at" field to the value that was provided on create.
+func (u *MembershipUpsertOne) UpdateSetupDismissedAt() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateSetupDismissedAt()
+	})
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (u *MembershipUpsertOne) ClearSetupDismissedAt() *MembershipUpsertOne {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearSetupDismissedAt()
 	})
 }
 
@@ -896,6 +953,27 @@ func (u *MembershipUpsertBulk) SetUserID(v int64) *MembershipUpsertBulk {
 func (u *MembershipUpsertBulk) UpdateUserID() *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateUserID()
+	})
+}
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (u *MembershipUpsertBulk) SetSetupDismissedAt(v time.Time) *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.SetSetupDismissedAt(v)
+	})
+}
+
+// UpdateSetupDismissedAt sets the "setup_dismissed_at" field to the value that was provided on create.
+func (u *MembershipUpsertBulk) UpdateSetupDismissedAt() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.UpdateSetupDismissedAt()
+	})
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (u *MembershipUpsertBulk) ClearSetupDismissedAt() *MembershipUpsertBulk {
+	return u.Update(func(s *MembershipUpsert) {
+		s.ClearSetupDismissedAt()
 	})
 }
 

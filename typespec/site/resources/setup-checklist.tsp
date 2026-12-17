@@ -3,38 +3,47 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Where one Setup checklist step stands, read off the Workspace's own data */
-enum SiteSetupStepStatus {
-  /** Nothing yet */
-  todo,
-
-  /** Done */
-  done,
+/** Readiness of the sender's marketing route with its configured From */
+enum SiteSetupSenderStatus {
+  ready,
+  pendingDns,
+  missingBusinessDetails,
+  unavailable,
 }
 
-/** The Setup checklist steps, in the order the checklist shows them; none blocks another */
-model SiteSetupSteps {
-  /** At least one non-archived Integration other than a Test inbox exists, on any Channel */
-  integration: SiteSetupStepStatus;
+model SiteSetupSender {
+  id: EntityId;
+  name: string;
+  channel: IntegrationChannel;
+  status: SiteSetupSenderStatus;
 
-  /** At least one Contact exists, from any source */
-  contact: SiteSetupStepStatus;
+  /** Whether the sender is the default Email Integration and can send Transactional email */
+  transactionalReady: boolean;
 }
 
-/** The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read
- * that first finds every step done stamps the Workspace, which keeps it complete for good */
+/** Current sending readiness, the caller's dismissal, and the Workspace's permanent completion */
 model SiteSetupProgress {
-  steps: SiteSetupSteps;
+  /** Configured senders that deliver outside the Workspace */
+  senders: SiteSetupSender[];
 
-  /** When every step was first found done; null until then. A step that regresses later does not undo it */
+  /** Whether the calling Member dismissed the checklist */
+  dismissed: boolean;
+
+  /** When a Provider first accepted a real message; null until then */
   completedAt: Timestamp | null;
 }
 
 @route("/workspaces/{workspaceId}/setup-checklist")
 @tag("Site Setup Checklist")
 namespace SiteSetupChecklist {
-  /** The Workspace's Setup checklist */
+  /** The Workspace's Setup checklist for the calling Member */
   @get
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId): SiteSetupProgress | Problem;
+
+  /** Dismiss the checklist for the calling Member */
+  @post
+  @route("dismiss")
+  @requiresPermissions(#[])
+  op dismiss(@path workspaceId: EntityId): NoContentResponse | Problem;
 }

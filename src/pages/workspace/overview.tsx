@@ -21,8 +21,12 @@ const RANGES = zSiteAnalyticsRange.options
 
 // UnfinishedChecklist is the Setup checklist until it is finished, and nothing after.
 function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
-  const checklist = useSuspenseQuery(siteSetupChecklistGetOptions({ path: { workspaceId } })).data
-  return checklist.completedAt ? null : (
+  const checklist = useSuspenseQuery({
+    ...siteSetupChecklistGetOptions({ path: { workspaceId } }),
+    // Acceptance can arrive from a job or API send while the Member is away.
+    staleTime: 0,
+  }).data
+  return checklist.completedAt || checklist.dismissed ? null : (
     <SetupChecklist workspaceId={workspaceId} checklist={checklist} />
   )
 }

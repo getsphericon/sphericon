@@ -7,7 +7,13 @@ import {
   handleSiteAnalyticsRevenue,
   handleSiteAttentionGet,
   handleSiteBroadcastsList,
+  handleSiteConnectionsCatalog,
+  handleSiteConnectionsList,
+  handleSiteIntegrationsList,
+  handleSiteSendingDomainsList,
+  handleSiteSetupChecklistDismiss,
   handleSiteSetupChecklistGet,
+  handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import type {
@@ -26,9 +32,11 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   attentionItem,
   broadcastSummary,
+  emailIntegration,
   page,
   SUMMARY_FIGURES,
   testId,
+  workspace,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -38,12 +46,10 @@ import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
 import { OverviewPage } from './overview.tsx'
 
 const finished = {
-  steps: {
-    integration: 'done',
-    contact: 'done',
-  },
+  senders: [],
+  dismissed: false,
   completedAt: '2026-10-01T10:00:00Z',
-} as const
+}
 
 const revenuePeriod: SiteAnalyticsRevenuePeriod = {
   from: '2026-10-02',
@@ -174,23 +180,89 @@ test("what needs attention is the navigation's to say, not the overview's", asyn
   await expectAccessible()
 })
 
-test('an unfinished checklist shows the progress and the completed channel', async () => {
+const pendingSender = {
+  id: testId(1),
+  name: 'Newsletter',
+  channel: 'email',
+  status: 'pendingDns',
+  transactionalReady: false,
+} as const
+
+const pending = { completedAt: null, dismissed: false, senders: [pendingSender] }
+
+test('a pending sender can be resumed on Overview while draft actions stay available', async () => {
   worker.use(
-    handleSiteSetupChecklistGet({
-      body: { completedAt: null, steps: { integration: 'done', contact: 'todo' } },
+    handleSiteSetupChecklistGet({ body: pending }),
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
+    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsList({ body: [emailIntegration(pendingSender.id, pendingSender.name)] }),
+    handleSiteSendingDomainsList({ body: page([]) }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible()
+  await expect.element(screen.getByText('Set up sending')).toBeVisible()
+  await expect.element(screen.getByText('Send your first message')).toBeVisible()
+  await expect.element(screen.getByText('Waiting for DNS verification.')).toBeVisible()
+  await expect
+    .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
+    .toHaveAttribute('aria-valuetext', '0 of 2 complete')
+  await screen.getByRole('button', { name: 'Continue setup' }).click()
+  const modal = screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(modal.getByRole('button', { name: 'Finish later' })).toBeVisible()
+  await modal.getByRole('button', { name: 'Finish later' }).click()
+  await screen.getByRole('button', { name: 'Choose a message type' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
+    .toHaveAttribute('href', '/workspaces/101/broadcasts')
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+})
+
+test('a Transactional route counts as ready while its marketing details are missing', async () => {
+  worker.use(
+    handleSiteSetupChecklistGet({
+      body: {
+        ...pending,
+        senders: [{ ...pendingSender, status: 'missingBusinessDetails', transactionalReady: true }],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  await expect.element(screen.getByText(/Ready for Transactional email/)).toBeVisible()
+  await expect
+    .element(screen.getByText(/Business details needed for marketing email/))
+    .toBeVisible()
   await expect
     .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
     .toHaveAttribute('aria-valuetext', '1 of 2 complete')
-  await expect.element(screen.getByText('Connect a channel')).toBeVisible()
-  await expect.element(screen.getByText('A contact added from any source counts.')).toBeVisible()
   await expect
-    .element(screen.getByRole('button', { name: 'Connect', exact: true }))
+    .element(screen.getByRole('button', { name: 'Continue setup' }))
+    .not.toBeInTheDocument()
+})
+
+test('a Member dismisses their unfinished checklist', async () => {
+  let dismissed = false
+  worker.use(
+    handleSiteSetupChecklistGet(() => HttpResponse.json({ ...pending, dismissed })),
+    handleSiteSetupChecklistDismiss(() => {
+      dismissed = true
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  await expect.element(screen.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Dismiss setup checklist' }).click()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Set up your workspace' }))
     .not.toBeInTheDocument()
 })
 
@@ -393,25 +465,36 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()
 })
 
-test('the channel step offers Email, SMS and Telegram after a Contact has been added', async () => {
+test('setup from an empty Workspace opens the shared sending provider picker', async () => {
   worker.use(
-    handleSiteSetupChecklistGet({
-      body: { completedAt: null, steps: { integration: 'todo', contact: 'done' } },
+    handleSiteSetupChecklistGet({ body: { ...pending, senders: [] } }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'smtp',
+          displayName: 'SMTP',
+          description: '',
+          documentationUrl: '',
+          maturity: '',
+          categories: ['email'],
+          capabilities: ['emailSend'],
+          setup: 'smtp',
+          accountSchema: '',
+          smsSendSchema: '',
+          logoHash: '',
+        },
+      ],
     }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsList({ body: [] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Email' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/email')
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'SMS' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/sms')
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Telegram' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/telegram')
+  await screen.getByRole('button', { name: 'Start setup' }).click()
+  const modal = screen.getByRole('dialog')
+  await expect.element(modal.getByRole('heading', { name: 'Email' })).toBeVisible()
+  await expect.element(modal.getByRole('button', { name: 'SMTP' })).toBeVisible()
 })
 
 // Emailed and texted: a row each, linked to its report, with the totals of the counts.
@@ -813,17 +896,7 @@ test('orders in another currency are named with the way to change the currency',
 })
 
 test('revenue is shown beside an unfinished checklist too', async () => {
-  worker.use(
-    handleSiteSetupChecklistGet({
-      body: {
-        completedAt: null,
-        steps: {
-          integration: 'done',
-          contact: 'todo',
-        },
-      },
-    }),
-  )
+  worker.use(handleSiteSetupChecklistGet({ body: pending }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 

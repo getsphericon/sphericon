@@ -1,4 +1,4 @@
-import { Button, Tabs } from '@mantine/core'
+import { Button, Modal, Tabs } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -6,12 +6,14 @@ import { useTranslation } from 'react-i18next'
 
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
 import { SenderSetupModal } from '../../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
+  siteIntegrationsGetOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ConnectionResource,
@@ -19,9 +21,11 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { CredentialsModal } from '../CredentialsModal.tsx'
 import { IntegrationsSection } from '../IntegrationsSection.tsx'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
+import { EditConnectionForm } from './ConnectionForms.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function SendingProvidersPage() {
@@ -69,6 +73,9 @@ export function SendingProvidersPage() {
 }
 
 function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  const navigate = Route.useNavigate()
+  const { inbound, sender, credentials } = Route.useSearch()
   const path = { workspaceId: workspace.id }
   const [{ data: connections }, { data: catalog }] = useSuspenseQueries({
     queries: [siteConnectionsListOptions({ path }), siteConnectionsCatalogOptions({ path })],
@@ -98,7 +105,66 @@ function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
         ) ?? false,
     }
   })
-  return <IntegrationsSection workspace={workspace} sendingAccounts={sendingAccounts} />
+  return (
+    <>
+      {sender && (
+        <AnchorLink to={Route.to} params={path} size="sm">
+          {t(($) => $.settings.sendingProviders.accounts)}
+        </AnchorLink>
+      )}
+      <IntegrationsSection
+        workspace={workspace}
+        sendingAccounts={sendingAccounts}
+        senderId={sender}
+        inbound={{
+          id: inbound,
+          onChange: (id) =>
+            void navigate({ search: (previous) => ({ ...previous, inbound: id }), replace: true }),
+        }}
+      />
+      {canManage && credentials && (
+        <SendingCredentials
+          workspaceId={workspace.id}
+          senderId={credentials}
+          connections={connections}
+          onClose={() =>
+            void navigate({
+              search: (previous) => ({ ...previous, credentials: undefined }),
+              replace: true,
+            })
+          }
+        />
+      )}
+    </>
+  )
+}
+
+function SendingCredentials({
+  workspaceId,
+  senderId,
+  connections,
+  onClose,
+}: {
+  workspaceId: string
+  senderId: string
+  connections: ConnectionResource[]
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const [{ data: sender }] = useSuspenseQueries({
+    queries: [siteIntegrationsGetOptions({ path: { workspaceId, id: senderId } })],
+  })
+  const { config } = sender
+  const account =
+    'connectionId' in config ? connections.find(({ id }) => id === config.connectionId) : undefined
+  if (account?.canChangeAuthorization) {
+    return (
+      <Modal opened onClose={onClose} title={t(($) => $.settings.connections.edit)}>
+        <EditConnectionForm workspaceId={workspaceId} record={account} onDone={onClose} />
+      </Modal>
+    )
+  }
+  return <CredentialsModal workspaceId={workspaceId} integration={sender} onClose={onClose} />
 }
 
 function AddAccountSender({

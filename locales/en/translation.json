@@ -254,7 +254,7 @@
     "actions": {
       "automation": "Open the automation",
       "broadcast": "Open the broadcast",
-      "channel": "Open channel settings",
+      "channel": "Open sending provider",
       "checkInbound": "Check its inbound settings",
       "consentStatement": "State that the list agreed",
       "credentials": "Save its credentials",
@@ -4483,23 +4483,34 @@
     }
   },
   "setupChecklist": {
-    "connect": "Connect",
+    "chooseMessage": "Choose a message type",
+    "dismiss": "Dismiss setup checklist",
+    "dismissError": "Failed to dismiss the setup checklist",
     "done": "Done",
     "loadError": "Failed to load the setup checklist",
+    "manageSender": "Manage sender",
     "progress": "{{completed}} of {{total}} complete",
     "progressLabel": "Workspace setup progress",
+    "senderStatus": {
+      "missingBusinessDetails": "Business details needed for marketing email.",
+      "pendingDns": "Waiting for DNS verification.",
+      "ready": "Ready to send.",
+      "unavailable": "Sending is unavailable."
+    },
+    "start": "Start setup",
     "steps": {
-      "contact": {
-        "description": "A contact added from any source counts.",
-        "title": "Add your first contact"
+      "firstMessage": {
+        "description": "Draft a Broadcast or Automation while you set up a sender, or send a Transactional email through the API.",
+        "title": "Send your first message"
       },
-      "integration": {
-        "description": "Email, SMS, or Telegram",
-        "title": "Connect a channel"
+      "sending": {
+        "description": "Set up a sender for Email, SMS, or Telegram.",
+        "title": "Set up sending"
       }
     },
     "title": "Set up your workspace",
-    "todo": "To do"
+    "transactionalEmail": "Transactional email API access",
+    "transactionalReady": "Ready for Transactional email."
   },
   "signin": {
     "continueWith": "Continue with {{provider}}",

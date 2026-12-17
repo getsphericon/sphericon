@@ -23,6 +23,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldUserID holds the string denoting the user_id field in the database.
 	FieldUserID = "user_id"
+	// FieldSetupDismissedAt holds the string denoting the setup_dismissed_at field in the database.
+	FieldSetupDismissedAt = "setup_dismissed_at"
 	// FieldRole holds the string denoting the role field in the database.
 	FieldRole = "role"
 	// FieldSource holds the string denoting the source field in the database.
@@ -94,6 +96,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldUserID,
+	FieldSetupDismissedAt,
 	FieldRole,
 	FieldSource,
 	FieldSecondFactorRemindedAt,
@@ -192,6 +195,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByUserID orders the results by the user_id field.
 func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUserID, opts...).ToFunc()
+}
+
+// BySetupDismissedAt orders the results by the setup_dismissed_at field.
+func BySetupDismissedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSetupDismissedAt, opts...).ToFunc()
 }
 
 // ByRole orders the results by the role field.

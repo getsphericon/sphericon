@@ -1738,9 +1738,15 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
+	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
+	//
+	// Dismiss the checklist for the calling Member.
+	//
+	// POST /workspaces/{workspaceId}/setup-checklist/dismiss
+	SiteSetupChecklistDismiss(ctx context.Context, params SiteSetupChecklistDismissParams) error
 	// SiteSetupChecklistGet implements SiteSetupChecklist_get operation.
 	//
-	// The Workspace's Setup checklist.
+	// The Workspace's Setup checklist for the calling Member.
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (*SiteSetupProgress, error)

@@ -595,7 +595,9 @@ namespace SiteIntegrations {
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op testSend(...ResourceParameters<SiteIntegrationResource>): TestSendEmailBroadcastResult | Problem;
+  op testSend(...ResourceParameters<SiteIntegrationResource>):
+    | TestSendEmailBroadcastResult
+    | Problem;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")

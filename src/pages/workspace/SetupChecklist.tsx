@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Badge,
   Button,
   Group,
@@ -7,61 +8,50 @@ import {
   Progress,
   Stack,
   Text,
-  ThemeIcon,
   Title,
 } from '@mantine/core'
-import {
-  IconCheck,
-  IconChevronDown,
-  IconCircle,
-  IconMail,
-  IconMessage,
-  IconPlug,
-  IconSend,
-} from '@tabler/icons-react'
+import { IconChevronDown, IconX } from '@tabler/icons-react'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
+import { siteSetupChecklistDismissMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSetupProgress } from '../../generated/site/types.gen.ts'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
-import { Route as smsRoute } from '../../routes/workspaces/$workspaceId/settings/sms.tsx'
-import { Route as telegramRoute } from '../../routes/workspaces/$workspaceId/settings/telegram.tsx'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 
-function ConnectChannelMenu({ workspaceId }: { workspaceId: string }) {
+function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const choices = [
-    { to: emailRoute.to, label: t(($) => $.settings.integrations.channels.email), Icon: IconMail },
-    { to: smsRoute.to, label: t(($) => $.settings.integrations.channels.sms), Icon: IconMessage },
-    {
-      to: telegramRoute.to,
-      label: t(($) => $.settings.integrations.channels.telegram),
-      Icon: IconSend,
-    },
-  ]
-
+  const params = { workspaceId }
   return (
     <Menu position="bottom-end">
       <Menu.Target>
         <Button
           {...headerControl}
-          leftSection={<IconPlug size={14} aria-hidden />}
+          variant="default"
           rightSection={<IconChevronDown size={14} aria-hidden />}
         >
-          {t(($) => $.setupChecklist.connect)}
+          {t(($) => $.setupChecklist.chooseMessage)}
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        {choices.map(({ to, label, Icon }) => (
-          <MenuItemLink
-            key={to}
-            to={to}
-            params={{ workspaceId }}
-            leftSection={<Icon size={14} aria-hidden />}
-          >
-            {label}
-          </MenuItemLink>
-        ))}
+        <MenuItemLink to={broadcastsRoute.to} params={params}>
+          {t(($) => $.broadcasts.addBroadcast)}
+        </MenuItemLink>
+        <MenuItemLink to={automationsRoute.to} params={params}>
+          {t(($) => $.automations.addAutomation)}
+        </MenuItemLink>
+        <MenuItemLink to={apiAccessRoute.to} params={params}>
+          {t(($) => $.setupChecklist.transactionalEmail)}
+        </MenuItemLink>
       </Menu.Dropdown>
     </Menu>
   )
@@ -75,78 +65,135 @@ export function SetupChecklist({
   checklist: SiteSetupProgress
 }) {
   const { t } = useTranslation()
-  const steps = [
-    {
-      title: t(($) => $.setupChecklist.steps.integration.title),
-      description: t(($) => $.setupChecklist.steps.integration.description),
-      done: checklist.steps.integration === 'done',
-      action: <ConnectChannelMenu workspaceId={workspaceId} />,
-    },
-    {
-      title: t(($) => $.setupChecklist.steps.contact.title),
-      description: t(($) => $.setupChecklist.steps.contact.description),
-      done: checklist.steps.contact === 'done',
-    },
-  ]
-  const completed = steps.filter((step) => step.done).length
-  const progress = t(($) => $.setupChecklist.progress, { completed, total: steps.length })
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const canManage = can(workspace, 'integrations:manage')
+  const [setup, setSetup] = useState<{ senderId?: string; testOnly?: boolean }>()
+  const dismiss = useResourceMutation({
+    mutation: siteSetupChecklistDismissMutation(),
+    errorTitle: t(($) => $.setupChecklist.dismissError),
+  })
+  const ready = checklist.senders.some(
+    ({ status, transactionalReady }) => status === 'ready' || transactionalReady,
+  )
+  const progress = t(($) => $.setupChecklist.progress, { completed: Number(ready), total: 2 })
+  const dismissLabel = t(($) => $.setupChecklist.dismiss)
+  const params = { workspaceId }
 
   return (
     <Paper component="section" withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
       <Stack gap="lg">
         <Stack gap="xs">
-          <Group justify="space-between" align="baseline" gap="xs">
+          <Group justify="space-between" gap="xs" wrap="nowrap">
             <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
-            <Text size="sm" c="dimmed" aria-hidden>
-              {progress}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              <Text size="sm" c="dimmed" aria-hidden>
+                {progress}
+              </Text>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={dismissLabel}
+                title={dismissLabel}
+                loading={dismiss.isPending}
+                onClick={() => dismiss.mutate({ path: params })}
+              >
+                <IconX size={16} aria-hidden />
+              </ActionIcon>
+            </Group>
           </Group>
           <Progress
             aria-label={t(($) => $.setupChecklist.progressLabel)}
             aria-valuetext={progress}
-            value={(completed / steps.length) * 100}
+            value={ready ? 50 : 0}
             color="teal"
             size="sm"
           />
         </Stack>
-        <Stack component="ul" gap="sm" m={0} p={0}>
-          {steps.map(({ title, description, done, action }) => (
-            <Group
-              component="li"
-              key={title}
-              justify="space-between"
-              wrap="nowrap"
-              gap="xs"
-              mih={42}
-            >
-              <Group gap="sm" wrap="nowrap" align="flex-start">
-                <ThemeIcon variant="light" color={done ? 'teal' : 'gray'} size="sm" radius="xl">
-                  {done ? (
-                    <IconCheck size={13} aria-hidden />
-                  ) : (
-                    <IconCircle size={13} aria-hidden />
-                  )}
-                </ThemeIcon>
-                <Stack gap={2}>
-                  <Text size="sm" fw={500}>
-                    {title}
-                  </Text>
-                  <Text size="sm" c="dimmed">
-                    {description}
-                  </Text>
-                </Stack>
+        <Stack gap="xs">
+          <Group justify="space-between" align="start">
+            <Stack gap={2}>
+              <Group gap="xs">
+                <Text size="sm" fw={500}>
+                  {t(($) => $.setupChecklist.steps.sending.title)}
+                </Text>
+                {ready && (
+                  <Badge variant="light" color="teal">
+                    {t(($) => $.setupChecklist.done)}
+                  </Badge>
+                )}
               </Group>
-              {!done && action ? (
-                action
-              ) : (
-                <Badge variant="light" color={done ? 'teal' : 'gray'}>
-                  {done ? t(($) => $.setupChecklist.done) : t(($) => $.setupChecklist.todo)}
-                </Badge>
+              {checklist.senders.length === 0 && (
+                <Text size="sm" c="dimmed">
+                  {t(($) => $.setupChecklist.steps.sending.description)}
+                </Text>
               )}
+            </Stack>
+            {canManage && (
+              <Button {...headerControl} onClick={() => setSetup({})}>
+                {checklist.senders.length > 0
+                  ? t(($) => $.settings.sendingProviders.addSender)
+                  : t(($) => $.setupChecklist.start)}
+              </Button>
+            )}
+          </Group>
+          {checklist.senders.map(({ id, name, channel, status, transactionalReady }) => (
+            <Group key={id} justify="space-between">
+              <Stack gap={2}>
+                <Text size="sm">
+                  {name}
+                  {' · '}
+                  {t(($) => $.settings.integrations.channels[channel])}
+                </Text>
+                <Text size="sm" c="dimmed">
+                  {t(($) => $.setupChecklist.senderStatus[status])}{' '}
+                  {transactionalReady && t(($) => $.setupChecklist.transactionalReady)}
+                </Text>
+              </Stack>
+              {canManage &&
+                (status === 'unavailable' ? (
+                  <AnchorLink
+                    to={sendingProvidersRoute.to}
+                    params={params}
+                    search={{ sender: id }}
+                    size="sm"
+                  >
+                    {t(($) => $.setupChecklist.manageSender)}
+                  </AnchorLink>
+                ) : (
+                  (status !== 'ready' || channel === 'email') && (
+                    <Button
+                      {...headerControl}
+                      variant="default"
+                      onClick={() => setSetup({ senderId: id, testOnly: status === 'ready' })}
+                    >
+                      {status === 'ready'
+                        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+                        : t(($) => $.settings.sendingProviders.continueSetup)}
+                    </Button>
+                  )
+                ))}
             </Group>
           ))}
         </Stack>
+        <Group justify="space-between" align="start">
+          <Stack gap={2}>
+            <Text size="sm" fw={500}>
+              {t(($) => $.setupChecklist.steps.firstMessage.title)}
+            </Text>
+            <Text size="sm" c="dimmed">
+              {t(($) => $.setupChecklist.steps.firstMessage.description)}
+            </Text>
+          </Stack>
+          <FirstMessageMenu workspaceId={workspaceId} />
+        </Group>
       </Stack>
+      {setup && canManage && (
+        <SenderSetupModal
+          workspaceId={workspaceId}
+          {...setup}
+          onClose={() => setSetup(undefined)}
+        />
+      )}
     </Paper>
   )
 }

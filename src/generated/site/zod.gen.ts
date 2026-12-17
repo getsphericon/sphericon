@@ -5831,16 +5831,21 @@ export const zSiteSetTrackerConsentInput = z.strictObject({
 });
 
 /**
- * Where one Setup checklist step stands, read off the Workspace's own data
+ * Readiness of the sender's marketing route with its configured From
  */
-export const zSiteSetupStepStatus = z.enum(['todo', 'done']);
+export const zSiteSetupSenderStatus = z.enum([
+  'ready',
+  'pendingDns',
+  'missingBusinessDetails',
+  'unavailable'
+]);
 
-/**
- * The Setup checklist steps, in the order the checklist shows them; none blocks another
- */
-export const zSiteSetupSteps = z.object({
-  integration: zSiteSetupStepStatus,
-  contact: zSiteSetupStepStatus
+export const zSiteSetupSender = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zIntegrationChannel,
+  status: zSiteSetupSenderStatus,
+  transactionalReady: z.boolean()
 });
 
 /**
@@ -9400,11 +9405,11 @@ export const zSiteSendingDomainDetail = z.object({
 });
 
 /**
- * The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read
- * that first finds every step done stamps the Workspace, which keeps it complete for good
+ * Current sending readiness, the caller's dismissal, and the Workspace's permanent completion
  */
 export const zSiteSetupProgress = z.object({
-  steps: zSiteSetupSteps,
+  senders: z.array(zSiteSetupSender),
+  dismissed: z.boolean(),
   completedAt: zTimestamp.nullable()
 });
 
@@ -15559,6 +15564,15 @@ export const zSiteSetupChecklistGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSetupChecklistGetResponse = zSiteSetupProgress;
+
+export const zSiteSetupChecklistDismissPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteSetupChecklistDismissResponse = z.void();
 
 export const zSiteSmsPreviewRenderBody = zSitePreviewSmsInput;
 

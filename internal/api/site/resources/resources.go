@@ -1459,6 +1459,7 @@ type Converter interface {
 	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 
+	// goverter:useEmptyOnNil:slice
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
 	// The Permissions a Role holds, and the one each requested OAuth scope needs.
@@ -1549,7 +1550,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	RuleActivityStateToResource(source rule.ActivityState) siteapi.RuleActivityState
 	// goverter:enum:transform value
-	SetupStepStatusToResource(source setupchecklist.Status) siteapi.SiteSetupStepStatus
+	SetupSenderStatusToResource(source outboundmessages.SetupStatus) siteapi.SiteSetupSenderStatus
 	// goverter:enum:transform value
 	SignupItemKindToResource(source signupitem.Kind) siteapi.SignupItemKind
 	// goverter:enum:transform value

@@ -3444,6 +3444,12 @@ func encodeSiteSendingDomainsVerifyResponse(response *SendingDomainResource, w h
 	return nil
 }
 
+func encodeSiteSetupChecklistDismissResponse(response *SiteSetupChecklistDismissNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteSetupChecklistGetResponse(response *SiteSetupProgress, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)

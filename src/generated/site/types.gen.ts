@@ -18106,40 +18106,48 @@ export type SiteSetTrackerConsentInput = {
 };
 
 /**
- * The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read
- * that first finds every step done stamps the Workspace, which keeps it complete for good
+ * Current sending readiness, the caller's dismissal, and the Workspace's permanent completion
  */
 export type SiteSetupProgress = {
-  steps: SiteSetupSteps;
   /**
-   * When every step was first found done; null until then. A step that regresses later does not undo it
+   * Configured senders that deliver outside the Workspace
+   */
+  senders: Array<SiteSetupSender>;
+  /**
+   * Whether the calling Member dismissed the checklist
+   */
+  dismissed: boolean;
+  /**
+   * When a Provider first accepted a real message; null until then
    */
   completedAt: Timestamp | null;
 };
 
-/**
- * Where one Setup checklist step stands, read off the Workspace's own data
- */
-export const SiteSetupStepStatus = { TODO: 'todo', DONE: 'done' } as const;
-
-/**
- * Where one Setup checklist step stands, read off the Workspace's own data
- */
-export type SiteSetupStepStatus = typeof SiteSetupStepStatus[keyof typeof SiteSetupStepStatus];
-
-/**
- * The Setup checklist steps, in the order the checklist shows them; none blocks another
- */
-export type SiteSetupSteps = {
+export type SiteSetupSender = {
+  id: EntityId;
+  name: string;
+  channel: IntegrationChannel;
+  status: SiteSetupSenderStatus;
   /**
-   * At least one non-archived Integration other than a Test inbox exists, on any Channel
+   * Whether the sender is the default Email Integration and can send Transactional email
    */
-  integration: SiteSetupStepStatus;
-  /**
-   * At least one Contact exists, from any source
-   */
-  contact: SiteSetupStepStatus;
+  transactionalReady: boolean;
 };
+
+/**
+ * Readiness of the sender's marketing route with its configured From
+ */
+export const SiteSetupSenderStatus = {
+  READY: 'ready',
+  PENDING_DNS: 'pendingDns',
+  MISSING_BUSINESS_DETAILS: 'missingBusinessDetails',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+/**
+ * Readiness of the sender's marketing route with its configured From
+ */
+export type SiteSetupSenderStatus = typeof SiteSetupSenderStatus[keyof typeof SiteSetupSenderStatus];
 
 /**
  * Sign up with a name, an email and a password. The User stays Unverified until the
@@ -33988,6 +33996,38 @@ export type SiteSetupChecklistGetResponses = {
 };
 
 export type SiteSetupChecklistGetResponse = SiteSetupChecklistGetResponses[keyof SiteSetupChecklistGetResponses];
+
+export type SiteSetupChecklistDismissData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/setup-checklist/dismiss';
+};
+
+export type SiteSetupChecklistDismissErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSetupChecklistDismissError = SiteSetupChecklistDismissErrors[keyof SiteSetupChecklistDismissErrors];
+
+export type SiteSetupChecklistDismissResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteSetupChecklistDismissResponse = SiteSetupChecklistDismissResponses[keyof SiteSetupChecklistDismissResponses];
 
 export type SiteSmsPreviewRenderData = {
   body: SitePreviewSmsInput;

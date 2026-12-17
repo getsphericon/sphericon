@@ -34,6 +34,7 @@ const (
 	AuthToken                                     = "authToken"
 	AuthoritativeOrderFeeds                       = "authoritativeOrderFeeds"
 	Authorization                                 = "authorization"
+	AuthorizationRefused                          = "authorizationRefused"
 	Authors                                       = "authors"
 	AutomationID                                  = "automationId"
 	Automations                                   = "automations"

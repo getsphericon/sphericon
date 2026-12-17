@@ -75,6 +75,11 @@ func UserID(v int64) predicate.Membership {
 	return predicate.Membership(sql.FieldEQ(FieldUserID, v))
 }
 
+// SetupDismissedAt applies equality check predicate on the "setup_dismissed_at" field. It's identical to SetupDismissedAtEQ.
+func SetupDismissedAt(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldSetupDismissedAt, v))
+}
+
 // SecondFactorRemindedAt applies equality check predicate on the "second_factor_reminded_at" field. It's identical to SecondFactorRemindedAtEQ.
 func SecondFactorRemindedAt(v time.Time) predicate.Membership {
 	return predicate.Membership(sql.FieldEQ(FieldSecondFactorRemindedAt, v))
@@ -198,6 +203,56 @@ func UserIDIn(vs ...int64) predicate.Membership {
 // UserIDNotIn applies the NotIn predicate on the "user_id" field.
 func UserIDNotIn(vs ...int64) predicate.Membership {
 	return predicate.Membership(sql.FieldNotIn(FieldUserID, vs...))
+}
+
+// SetupDismissedAtEQ applies the EQ predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtEQ(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldEQ(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtNEQ applies the NEQ predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtNEQ(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldNEQ(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtIn applies the In predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtIn(vs ...time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldIn(FieldSetupDismissedAt, vs...))
+}
+
+// SetupDismissedAtNotIn applies the NotIn predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtNotIn(vs ...time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldNotIn(FieldSetupDismissedAt, vs...))
+}
+
+// SetupDismissedAtGT applies the GT predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtGT(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldGT(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtGTE applies the GTE predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtGTE(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldGTE(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtLT applies the LT predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtLT(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldLT(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtLTE applies the LTE predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtLTE(v time.Time) predicate.Membership {
+	return predicate.Membership(sql.FieldLTE(FieldSetupDismissedAt, v))
+}
+
+// SetupDismissedAtIsNil applies the IsNil predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtIsNil() predicate.Membership {
+	return predicate.Membership(sql.FieldIsNull(FieldSetupDismissedAt))
+}
+
+// SetupDismissedAtNotNil applies the NotNil predicate on the "setup_dismissed_at" field.
+func SetupDismissedAtNotNil() predicate.Membership {
+	return predicate.Membership(sql.FieldNotNull(FieldSetupDismissedAt))
 }
 
 // RoleEQ applies the EQ predicate on the "role" field.

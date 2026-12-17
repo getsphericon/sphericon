@@ -1373,6 +1373,7 @@ const (
 	RoleOf_WorkspaceScopedUpdateOne_Exec  = RoleStep
 	RoleOf_Scoped_EditWorkspaceAt         = RoleStart
 	RoleOf_Scoped_UpdateWorkspace         = RoleStart
+	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
 )
 
 // EditWorkspaceAt is the edit of the scope's Workspace made on revision (ADR 0119): it writes only

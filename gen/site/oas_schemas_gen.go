@@ -73667,18 +73667,28 @@ func (s *SiteSetTrackerConsentInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read that
-// first finds every step done stamps the Workspace, which keeps it complete for good.
+// SiteSetupChecklistDismissNoContent is response for SiteSetupChecklistDismiss operation.
+type SiteSetupChecklistDismissNoContent struct{}
+
+// Current sending readiness, the caller's dismissal, and the Workspace's permanent completion.
 // Ref: #/components/schemas/SiteSetupProgress
 type SiteSetupProgress struct {
-	Steps SiteSetupSteps `json:"steps"`
-	// When every step was first found done; null until then. A step that regresses later does not undo it.
+	// Configured senders that deliver outside the Workspace.
+	Senders []SiteSetupSender `json:"senders"`
+	// Whether the calling Member dismissed the checklist.
+	Dismissed bool `json:"dismissed"`
+	// When a Provider first accepted a real message; null until then.
 	CompletedAt NilTimestamp `json:"completedAt"`
 }
 
-// GetSteps returns the value of Steps.
-func (s *SiteSetupProgress) GetSteps() SiteSetupSteps {
-	return s.Steps
+// GetSenders returns the value of Senders.
+func (s *SiteSetupProgress) GetSenders() []SiteSetupSender {
+	return s.Senders
+}
+
+// GetDismissed returns the value of Dismissed.
+func (s *SiteSetupProgress) GetDismissed() bool {
+	return s.Dismissed
 }
 
 // GetCompletedAt returns the value of CompletedAt.
@@ -73686,9 +73696,14 @@ func (s *SiteSetupProgress) GetCompletedAt() NilTimestamp {
 	return s.CompletedAt
 }
 
-// SetSteps sets the value of Steps.
-func (s *SiteSetupProgress) SetSteps(val SiteSetupSteps) {
-	s.Steps = val
+// SetSenders sets the value of Senders.
+func (s *SiteSetupProgress) SetSenders(val []SiteSetupSender) {
+	s.Senders = val
+}
+
+// SetDismissed sets the value of Dismissed.
+func (s *SiteSetupProgress) SetDismissed(val bool) {
+	s.Dismissed = val
 }
 
 // SetCompletedAt sets the value of CompletedAt.
@@ -73696,29 +73711,97 @@ func (s *SiteSetupProgress) SetCompletedAt(val NilTimestamp) {
 	s.CompletedAt = val
 }
 
-// Where one Setup checklist step stands, read off the Workspace's own data.
-// Ref: #/components/schemas/SiteSetupStepStatus
-type SiteSetupStepStatus string
+// Ref: #/components/schemas/SiteSetupSender
+type SiteSetupSender struct {
+	ID      EntityId              `json:"id"`
+	Name    string                `json:"name"`
+	Channel IntegrationChannel    `json:"channel"`
+	Status  SiteSetupSenderStatus `json:"status"`
+	// Whether the sender is the default Email Integration and can send Transactional email.
+	TransactionalReady bool `json:"transactionalReady"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteSetupSender) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSetupSender) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSetupSender) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteSetupSender) GetStatus() SiteSetupSenderStatus {
+	return s.Status
+}
+
+// GetTransactionalReady returns the value of TransactionalReady.
+func (s *SiteSetupSender) GetTransactionalReady() bool {
+	return s.TransactionalReady
+}
+
+// SetID sets the value of ID.
+func (s *SiteSetupSender) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSetupSender) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSetupSender) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteSetupSender) SetStatus(val SiteSetupSenderStatus) {
+	s.Status = val
+}
+
+// SetTransactionalReady sets the value of TransactionalReady.
+func (s *SiteSetupSender) SetTransactionalReady(val bool) {
+	s.TransactionalReady = val
+}
+
+// Readiness of the sender's marketing route with its configured From.
+// Ref: #/components/schemas/SiteSetupSenderStatus
+type SiteSetupSenderStatus string
 
 const (
-	SiteSetupStepStatusTodo SiteSetupStepStatus = "todo"
-	SiteSetupStepStatusDone SiteSetupStepStatus = "done"
+	SiteSetupSenderStatusReady                  SiteSetupSenderStatus = "ready"
+	SiteSetupSenderStatusPendingDns             SiteSetupSenderStatus = "pendingDns"
+	SiteSetupSenderStatusMissingBusinessDetails SiteSetupSenderStatus = "missingBusinessDetails"
+	SiteSetupSenderStatusUnavailable            SiteSetupSenderStatus = "unavailable"
 )
 
-// AllValues returns all SiteSetupStepStatus values.
-func (SiteSetupStepStatus) AllValues() []SiteSetupStepStatus {
-	return []SiteSetupStepStatus{
-		SiteSetupStepStatusTodo,
-		SiteSetupStepStatusDone,
+// AllValues returns all SiteSetupSenderStatus values.
+func (SiteSetupSenderStatus) AllValues() []SiteSetupSenderStatus {
+	return []SiteSetupSenderStatus{
+		SiteSetupSenderStatusReady,
+		SiteSetupSenderStatusPendingDns,
+		SiteSetupSenderStatusMissingBusinessDetails,
+		SiteSetupSenderStatusUnavailable,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SiteSetupStepStatus) MarshalText() ([]byte, error) {
+func (s SiteSetupSenderStatus) MarshalText() ([]byte, error) {
 	switch s {
-	case SiteSetupStepStatusTodo:
+	case SiteSetupSenderStatusReady:
 		return []byte(s), nil
-	case SiteSetupStepStatusDone:
+	case SiteSetupSenderStatusPendingDns:
+		return []byte(s), nil
+	case SiteSetupSenderStatusMissingBusinessDetails:
+		return []byte(s), nil
+	case SiteSetupSenderStatusUnavailable:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -73726,46 +73809,23 @@ func (s SiteSetupStepStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSetupStepStatus) UnmarshalText(data []byte) error {
-	switch SiteSetupStepStatus(data) {
-	case SiteSetupStepStatusTodo:
-		*s = SiteSetupStepStatusTodo
+func (s *SiteSetupSenderStatus) UnmarshalText(data []byte) error {
+	switch SiteSetupSenderStatus(data) {
+	case SiteSetupSenderStatusReady:
+		*s = SiteSetupSenderStatusReady
 		return nil
-	case SiteSetupStepStatusDone:
-		*s = SiteSetupStepStatusDone
+	case SiteSetupSenderStatusPendingDns:
+		*s = SiteSetupSenderStatusPendingDns
+		return nil
+	case SiteSetupSenderStatusMissingBusinessDetails:
+		*s = SiteSetupSenderStatusMissingBusinessDetails
+		return nil
+	case SiteSetupSenderStatusUnavailable:
+		*s = SiteSetupSenderStatusUnavailable
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// The Setup checklist steps, in the order the checklist shows them; none blocks another.
-// Ref: #/components/schemas/SiteSetupSteps
-type SiteSetupSteps struct {
-	// At least one non-archived Integration other than a Test inbox exists, on any Channel.
-	Integration SiteSetupStepStatus `json:"integration"`
-	// At least one Contact exists, from any source.
-	Contact SiteSetupStepStatus `json:"contact"`
-}
-
-// GetIntegration returns the value of Integration.
-func (s *SiteSetupSteps) GetIntegration() SiteSetupStepStatus {
-	return s.Integration
-}
-
-// GetContact returns the value of Contact.
-func (s *SiteSetupSteps) GetContact() SiteSetupStepStatus {
-	return s.Contact
-}
-
-// SetIntegration sets the value of Integration.
-func (s *SiteSetupSteps) SetIntegration(val SiteSetupStepStatus) {
-	s.Integration = val
-}
-
-// SetContact sets the value of Contact.
-func (s *SiteSetupSteps) SetContact(val SiteSetupStepStatus) {
-	s.Contact = val
 }
 
 // Sign up with a name, an email and a password. The User stays Unverified until the address is proven
