@@ -4316,6 +4316,7 @@ export default interface Resources {
         "errorHttpStatus": "HTTP {{status}}",
         "errorNetwork": "Network error",
         "errorTimeout": "Timed out",
+        "eventsCount": "{{count, number}} event" | "{{count, number}} events",
         "eventsHint": "Leave empty to receive all events",
         "eventsLabel": "Events",
         "failing": "Failing",

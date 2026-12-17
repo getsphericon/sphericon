@@ -4400,6 +4400,8 @@
       "errorHttpStatus": "HTTP {{status}}",
       "errorNetwork": "Network error",
       "errorTimeout": "Timed out",
+      "eventsCount_one": "{{count, number}} event",
+      "eventsCount_other": "{{count, number}} events",
       "eventsHint": "Leave empty to receive all events",
       "eventsLabel": "Events",
       "failing": "Failing",

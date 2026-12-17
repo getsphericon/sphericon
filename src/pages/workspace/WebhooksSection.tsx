@@ -1,15 +1,24 @@
-import { Alert, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Badge,
+  Button,
+  HoverCard,
+  Menu,
+  Modal,
+  ScrollArea,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
+import { IconInfoCircle, IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
-import { EventActionNames, EventActionOption } from '../../components/EventActionName.tsx'
+import { EventActionName, EventActionOption } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
@@ -235,6 +244,44 @@ function TestEventModal({
   )
 }
 
+export function WebhookEvents({ eventTypes }: { eventTypes: readonly string[] }) {
+  const { t } = useTranslation()
+  if (eventTypes.length === 0) {
+    return <Text size="sm">{t(($) => $.settings.webhooks.allEvents)}</Text>
+  }
+  // Keep the scroll area next in the tab order. Fixed positioning lets it escape the grid cell.
+  return (
+    <HoverCard
+      withinPortal={false}
+      floatingStrategy="fixed"
+      width="min(20rem, calc(100vw - 2rem))"
+      events={{ touch: true }}
+      interactive
+    >
+      <HoverCard.Target>
+        <Badge
+          component="button"
+          type="button"
+          variant="light"
+          color="gray"
+          rightSection={<IconInfoCircle size={12} aria-hidden />}
+        >
+          {t(($) => $.settings.webhooks.eventsCount, { count: eventTypes.length })}
+        </Badge>
+      </HoverCard.Target>
+      <HoverCard.Dropdown>
+        <ScrollArea.Autosize mah="50dvh" viewportProps={{ tabIndex: 0 }}>
+          <Stack gap={4} fz="sm">
+            {eventTypes.map((action) => (
+              <EventActionName key={action} action={action} />
+            ))}
+          </Stack>
+        </ScrollArea.Autosize>
+      </HoverCard.Dropdown>
+    </HoverCard>
+  )
+}
+
 // WebhooksTable lists the endpoints: the route's search holds the page and the search text, and
 // its loader loads the list.
 function WebhooksTable({ workspaceId }: { workspaceId: string }) {
@@ -269,28 +316,12 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
         {
           accessorKey: 'eventTypes',
           header: t(($) => $.settings.webhooks.eventsLabel),
-          cell: ({ row: { original: record } }) =>
-            record.eventTypes.length === 0 ? (
-              t(($) => $.settings.webhooks.allEvents)
-            ) : (
-              <EventActionNames actions={record.eventTypes} />
-            ),
+          cell: ({ row: { original: record } }) => <WebhookEvents eventTypes={record.eventTypes} />,
         },
         {
           accessorKey: 'enabled',
           header: t(($) => $.settings.webhooks.statusColumn),
           cell: ({ row: { original: record } }) => <WebhookStatus record={record} />,
-        },
-        {
-          accessorKey: 'secret',
-          header: t(($) => $.settings.webhooks.secret),
-          cell: ({ row: { original: record } }) => (
-            <CopyTextButton
-              value={record.secret}
-              size="compact-xs"
-              label={t(($) => $.settings.webhooks.copySecret)}
-            />
-          ),
         },
         {
           id: 'actions',

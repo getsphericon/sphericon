@@ -52,14 +52,14 @@ beforeEach(() => {
   )
 })
 
-test('lists endpoints, showing all events and the enabled state', async () => {
+test('distinguishes all events from the selected events of a disabled endpoint', async () => {
   worker.use(
     list([
       endpoint(),
       endpoint({
         id: testId(2),
         url: 'https://example.com/b',
-        eventTypes: ['email.opened'],
+        eventTypes: ['email.opened', 'email.clicked'],
         enabled: false,
       }),
     ]),
@@ -69,10 +69,10 @@ test('lists endpoints, showing all events and the enabled state', async () => {
   await expect.element(screen.getByText('https://example.com/hook')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('All events', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('cell', { name: 'Opened an email', exact: true }))
-    .toBeInTheDocument()
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeInTheDocument()
+  await screen.getByRole('button', { name: '2 events' }).hover()
+  await expect.element(screen.getByText('Opened an email')).toBeVisible()
+  await expect.element(screen.getByText('Clicked a link in an email')).toBeVisible()
 })
 
 test('pages and searches the endpoints through the route', async () => {

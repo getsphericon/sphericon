@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuditList,
@@ -53,7 +53,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
 
 // The page's menu holds the endpoint's row actions, the destructive ones last
 // (docs/standards/ui.md, "Page header"); a deleted endpoint's page leaves for the list.
-test('the webhook actions menu offers the row actions and Delete leaves for the list', async () => {
+test('copies the selected endpoint’s secret and returns to the list after deletion', async () => {
   const id = testId(1)
   const deleted: string[] = []
   worker.use(
@@ -62,7 +62,7 @@ test('the webhook actions menu offers the row actions and Delete leaves for the 
       body: {
         id,
         url: 'https://example.com/hook',
-        secret: 'test',
+        secret: 'whsec_selected',
         eventTypes: [],
         enabled: true,
         revision: 1,
@@ -79,6 +79,14 @@ test('the webhook actions menu offers the row actions and Delete leaves for the 
     <WebhookDetailPage />,
     routeMount(Route, { workspaceId: '101', webhookId: id }),
   )
+
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+  try {
+    await screen.getByRole('button', { name: 'Copy secret' }).click()
+    expect(copy).toHaveBeenCalledWith('whsec_selected')
+  } finally {
+    copy.mockRestore()
+  }
 
   await screen.getByRole('button', { name: 'Webhook actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Send test event' })).toBeVisible()

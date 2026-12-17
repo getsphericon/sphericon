@@ -1,15 +1,15 @@
-import { Badge, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, DataList, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { EventActionName, EventActionNames } from '../../../components/EventActionName.tsx'
+import { EventActionName } from '../../../components/EventActionName.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusLine, StatusLineValue } from '../../../components/StatusLine.tsx'
+import { StatusLine } from '../../../components/StatusLine.tsx'
 import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
@@ -17,7 +17,7 @@ import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
-import { WebhookActionsMenu, WebhookStatus } from '../WebhooksSection.tsx'
+import { WebhookActionsMenu, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   const { t } = useTranslation()
@@ -55,7 +55,6 @@ function WebhookDetail() {
   const listOptions = siteWebhooksGetOptions({ path: { workspaceId, id: webhookId } })
   const { data } = useSuspenseQuery(listOptions)
 
-  const kind = useResourceKind('webhook')
   const navigate = Route.useNavigate()
   const historyOffered = useAuditLogOffered(workspaceId)
   const groups = Map.groupBy(data.recentAttempts ?? [], (row) => row.deliveryId)
@@ -65,7 +64,7 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={data.url} kind={kind}>
+      <PageHeader title={t(($) => $.kinds.webhook)}>
         {/* The page's menu holds the actions of the endpoint's row (docs/standards/ui.md, "Page
             header"); a deleted endpoint leaves for the list. */}
         <WebhookActionsMenu
@@ -79,17 +78,20 @@ function WebhookDetail() {
         />
       </PageHeader>
       <StatusLine status={<WebhookStatus record={data} />} updatedAt={data.updatedAt}>
-        <Text size="sm">
-          {t(($) => $.settings.webhooks.eventsLabel)}{' '}
-          <StatusLineValue>
-            {data.eventTypes.length > 0 ? (
-              <EventActionNames actions={data.eventTypes} />
-            ) : (
-              t(($) => $.settings.webhooks.allEvents)
-            )}
-          </StatusLineValue>
-        </Text>
+        <WebhookEvents eventTypes={data.eventTypes} />
       </StatusLine>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.settings.webhooks.urlLabel)}</DataList.ItemLabel>
+          <DataList.ItemValue>{data.url}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.settings.webhooks.secret)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <CopyTextButton value={data.secret} label={t(($) => $.settings.webhooks.copySecret)} />
+          </DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
       <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
 
       <DataTable
