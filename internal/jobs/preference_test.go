@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -76,6 +77,23 @@ func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *te
 	assert.NotContains(t, mail[0].HTML, "/e/o/")
 	assert.NotContains(t, mail[0].HTML, "/e/c/")
 	assert.NotContains(t, mail[0].HTML, "100 Market Street", "no postal footer")
+}
+
+// A Preference page link the provider defers comes back by the one retry policy, as a confirmation
+// email does.
+func TestADeferredPreferenceLinkWaitsByTheRetryPolicy(t *testing.T) {
+	env := testhelper.Setup(t)
+	sender := &refusingSender{err: messaging.ErrQuotaExceeded}
+	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
+
+	// test writes: delivering the link over the provider's spent quota is the operation under test: the job must wait by the retry policy
+	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), preferencerequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, Request: "first",
+		Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
+	}, jobrun.Attempt{Number: 1, Limit: 10})
+
+	require.NoError(t, out.Err)
+	assertDeferredWithJitter(t, out.Wait, outboundmessages.QuotaBackoff)
 }
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
