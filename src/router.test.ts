@@ -25,6 +25,7 @@ import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analyt
 import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
+import { Route as sendingProvidersRoute } from './routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
 import {
   emailIntegration,
@@ -291,12 +292,25 @@ test('a user who does not owe the Sign-up survey is never sent to it', async () 
   expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
-test.each(zIntegrationChannel.options)('the %s channel has a settings page', (channel) => {
-  const matches = newRouter().matchRoutes(`/workspaces/1/settings/${channel}`)
-  expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/${channel}`)
+test.each(zIntegrationChannel.options)('Sending providers accepts %s setup links', (channel) => {
+  const matches = newRouter().matchRoutes('/workspaces/1/settings/sending-providers', {
+    setup: channel,
+  })
+  expect(matches.at(-1)).toMatchObject({
+    fullPath: sendingProvidersRoute.fullPath,
+    search: { setup: channel },
+  })
 })
 
-test.each(['channels', 'channels/email'])('the Channels index page %s is gone', (gone) => {
+test.each([
+  ...zIntegrationChannel.options,
+  'channels',
+  'channels/email',
+  'tracking',
+  'tracking/identity',
+  'tracking/sources',
+  'connections',
+])('the retired Settings route %s is gone', (gone) => {
   const matches = newRouter().matchRoutes(`/workspaces/1/settings/${gone}`)
   expect(matches.some(({ _notFound: missing }) => missing)).toBe(true)
 })
