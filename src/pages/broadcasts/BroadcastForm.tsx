@@ -8,11 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { InlineHint } from '../../components/InlineHint.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import {
-  siteIntegrationsListOptions,
-  siteSegmentsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import { siteSegmentsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -47,14 +43,14 @@ const blankBasics: BroadcastBasics = {
 interface ShellProps extends ChecklistProps {
   note: string
   notice?: ReactNode
-  from: Pick<ChecklistRow, 'summary' | 'warn' | 'fields' | 'panel'>
+  from: Pick<ChecklistRow, 'summary' | 'done' | 'warn' | 'fields' | 'panel'>
   rows?: ChecklistRow[]
   children: ReactNode
 }
 const shellProps: ShellProps = {
   ...checklistProps,
   note: '',
-  from: { summary: null, fields: [], panel: null },
+  from: { summary: null, done: false, fields: [], panel: null },
   children: null,
 }
 
@@ -152,7 +148,6 @@ export const BroadcastShell = withFieldGroup({
       {
         value: 'from',
         label: t(($) => $.broadcasts.checklist.from),
-        done: true,
         form: group.form,
         ...from,
       },
@@ -189,59 +184,6 @@ export const BroadcastShell = withFieldGroup({
   },
 })
 
-// The Integrations of the Channel a Broadcast may send and pace through: none chosen is the
-// Channel's default.
-export function useIntegrations(channel: BroadcastChannel) {
-  const { workspaceId } = workspaceRoute.useParams()
-  return (useQuery(siteIntegrationsListOptions({ path: { workspaceId } })).data ?? []).filter(
-    (integration) => integration.channel === channel,
-  )
-}
-
-// The name of the Integration chosen among those given, undefined for the Channel's default.
-export function chosenIntegration(
-  integrations: { id: string; name: string }[],
-  integrationId: string | null,
-) {
-  return integrations.find((i) => i.id === integrationId)?.name
-}
-
-// The Integration a Broadcast sends through among those given: the one chosen, else the Channel's
-// default.
-export function sendingIntegration<T extends { id: string; isDefault: boolean }>(
-  integrations: T[],
-  integrationId: string | null,
-) {
-  return integrations.find((i) => (integrationId ? i.id === integrationId : i.isDefault))
-}
-
-// The Integration a Broadcast sends through, among those of its Channel the editor hands it; a
-// form renders it with `fields={{ integrationId: 'integrationId' }}`.
-const noIntegration: Pick<BroadcastBasics, 'integrationId'> = { integrationId: null }
-const integrationProps: { integrations: { id: string; name: string }[] } = { integrations: [] }
-export const IntegrationSelect = withFieldGroup({
-  defaultValues: noIntegration,
-  props: integrationProps,
-  render: function Render({ group, integrations }) {
-    const { t } = useTranslation()
-    return (
-      <group.AppField name="integrationId">
-        {(field) => (
-          <field.SelectField
-            label={t(($) => $.broadcasts.integrationLabel)}
-            placeholder={t(($) => $.broadcasts.integrationDefault)}
-            data={integrations.map((integration) => ({
-              value: integration.id,
-              label: integration.name,
-            }))}
-            clearable
-          />
-        )}
-      </group.AppField>
-    )
-  },
-})
-
 // The fields of the shell and of the Integration, as a form at the top level of its values maps them.
 export const BASICS = {
   name: 'name',
@@ -249,4 +191,3 @@ export const BASICS = {
   topicId: 'topicId',
   integrationId: 'integrationId',
 } as const
-export const INTEGRATION = { integrationId: 'integrationId' } as const

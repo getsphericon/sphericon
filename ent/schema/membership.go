@@ -30,6 +30,11 @@ func (Membership) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.Int64("user_id"),
+		// The Member may dismiss the Setup checklist independently of the Workspace (ADR 0298).
+		field.Time("setup_dismissed_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
 		// The User's permission level in this Workspace. owner + admin manage
 		// members and invites; member cannot. Only owner may transfer ownership.
 		field.Enum("role").

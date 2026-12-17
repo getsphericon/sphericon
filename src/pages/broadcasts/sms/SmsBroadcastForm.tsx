@@ -7,15 +7,9 @@ import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
-import {
-  BASICS,
-  BroadcastShell,
-  checklistProps,
-  chosenIntegration,
-  INTEGRATION,
-  IntegrationSelect,
-  useIntegrations,
-} from '../BroadcastForm.tsx'
+import { BASICS, BroadcastShell, checklistProps } from '../BroadcastForm.tsx'
+import { SenderSelect } from '../SenderSelect.tsx'
+import { useBroadcastSender } from '../useBroadcastSender.ts'
 
 // The SMS edit form holds the Broadcast as SMS's endpoint reads it (ADR 0203, ADR 0210): its name,
 // its text, its Segment and its Integration. SMS's update schema checks them; a Save sends them as
@@ -41,7 +35,7 @@ export const SmsBroadcastForm = withForm({
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const integrations = useIntegrations('sms')
+    const sender = useBroadcastSender('sms', integrationId)
     return (
       <BroadcastShell
         form={form}
@@ -49,11 +43,17 @@ export const SmsBroadcastForm = withForm({
         {...checklist}
         note={t(($) => $.broadcasts.segmentNoteSms)}
         from={{
-          summary:
-            chosenIntegration(integrations, integrationId) ??
-            t(($) => $.broadcasts.integrationDefault),
+          summary: sender.summary,
+          done: sender.done,
+          warn: sender.warn,
           fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />,
+          panel: (
+            <form.AppField name="integrationId">
+              {() => (
+                <SenderSelect channel="sms" options={sender.options} selected={sender.selected} />
+              )}
+            </form.AppField>
+          ),
         }}
       >
         <SmsContentEditor

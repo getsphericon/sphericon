@@ -66,6 +66,8 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	assert.ElementsMatch(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")
 	sentEventsAfter := env.Unscoped.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
 	assert.ElementsMatch(t, sentEventsBefore, sentEventsAfter, "and no email.sent Event")
+	checklist := readSetupChecklist(t, c, idStr(fixtures.GlobexID))
+	assert.True(t, checklist.CompletedAt.Null)
 }
 
 func TestSiteTestSendWithoutVerifiedDomainRefusesAnyOtherRecipient(t *testing.T) {
@@ -192,6 +194,8 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration, to an address the author names")
 	assert.Empty(t, env.SystemMail.Messages())
+	checklist := readSetupChecklist(t, c, acme())
+	assert.True(t, checklist.CompletedAt.Null)
 }
 
 func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *testing.T) {

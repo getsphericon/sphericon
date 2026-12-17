@@ -19701,6 +19701,23 @@ func (m *MembershipMutation) OldUserID(ctx context.Context) (v int64, err error)
 	return oldValue.UserID, nil
 }
 
+// OldSetupDismissedAt returns the old "setup_dismissed_at" field's value of the Membership entity.
+// If the Membership object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MembershipMutation) OldSetupDismissedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSetupDismissedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSetupDismissedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSetupDismissedAt: %w", err)
+	}
+	return oldValue.SetupDismissedAt, nil
+}
+
 // OldRole returns the old "role" field's value of the Membership entity.
 // If the Membership object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -19765,6 +19782,8 @@ func (m *MembershipMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldWorkspaceID(ctx)
 	case membership.FieldUserID:
 		return m.OldUserID(ctx)
+	case membership.FieldSetupDismissedAt:
+		return m.OldSetupDismissedAt(ctx)
 	case membership.FieldRole:
 		return m.OldRole(ctx)
 	case membership.FieldSource:

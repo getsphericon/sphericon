@@ -1,4 +1,4 @@
-import { Button, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -73,10 +73,16 @@ function OrderImportProgress({ workspaceId, connectionId, paused }: OrderImportP
           {t(($) => $.settings.orderImport.processed, { count: status.processed })}
         </Text>
       )}
-      {status.complete ? (
-        <Text size="sm">{t(($) => $.settings.orderImport.complete)}</Text>
-      ) : (
-        <Button disabled={paused} loading={run.isPending} onClick={() => run.mutate()}>
+      {status.complete && <Text size="sm">{t(($) => $.settings.orderImport.complete)}</Text>}
+      {!status.complete && run.isPending && (
+        <Group>
+          <Button variant="default" onClick={() => request.current?.abort()}>
+            {t(($) => $.settings.orderImport.pause)}
+          </Button>
+        </Group>
+      )}
+      {!status.complete && !run.isPending && (
+        <Button disabled={paused} onClick={() => run.mutate()}>
           {status.started
             ? t(($) => $.settings.orderImport.resume)
             : t(($) => $.settings.orderImport.start)}

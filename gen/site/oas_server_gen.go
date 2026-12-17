@@ -1123,6 +1123,13 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
+	// SiteIntegrationsTestSend implements SiteIntegrations_testSend operation.
+	//
+	// Send a test email to the signed-in User through this Integration. The result identifies any System
+	// sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
+	//
+	// POST /workspaces/{workspaceId}/integrations/{id}/test-send
+	SiteIntegrationsTestSend(ctx context.Context, params SiteIntegrationsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
@@ -1731,9 +1738,15 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/sending-domains/{id}/verify
 	SiteSendingDomainsVerify(ctx context.Context, params SiteSendingDomainsVerifyParams) (*SendingDomainResource, error)
+	// SiteSetupChecklistDismiss implements SiteSetupChecklist_dismiss operation.
+	//
+	// Dismiss the checklist for the calling Member.
+	//
+	// POST /workspaces/{workspaceId}/setup-checklist/dismiss
+	SiteSetupChecklistDismiss(ctx context.Context, params SiteSetupChecklistDismissParams) error
 	// SiteSetupChecklistGet implements SiteSetupChecklist_get operation.
 	//
-	// The Workspace's Setup checklist.
+	// The Workspace's Setup checklist for the calling Member.
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (*SiteSetupProgress, error)

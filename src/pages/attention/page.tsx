@@ -16,17 +16,15 @@ import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as platformRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
-import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
 import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { channelRoutes } from '../../utils/channelRoutes.ts'
 
 interface Subject {
   workspaceId: string
@@ -45,7 +43,7 @@ const inboundSettings = {
   link: ({ workspaceId, subject }: Subject) =>
     subject?.type === 'integration'
       ? linkOptions({
-          to: emailRoute.to,
+          to: sendingProvidersRoute.to,
           params: { workspaceId },
           search: { inbound: subject.id },
         })
@@ -56,24 +54,38 @@ const inboundSettings = {
 // a page of the Workspace: in a group, each name links to its object and the row has no link of
 // its own.
 const ACTIONS = {
-  domains: workspacePage(domainsRoute.to),
-  // channel opens the settings of the Channel the Integration an item is about sends on; an item of
-  // an Integration kind is always about an Integration, so any other subject has no link.
-  channel: {
+  domains: {
     object: false,
     link: ({ workspaceId, subject }: Subject) =>
+      linkOptions({
+        to: domainsRoute.to,
+        params: { workspaceId },
+        search: { search: subject?.type === 'sendingDomain' ? subject.name : undefined },
+      }),
+  },
+  // Open the affected sender in Sending providers.
+  channel: {
+    object: true,
+    link: ({ workspaceId, subject }: Subject) =>
       subject?.type === 'integration'
-        ? linkOptions({ to: channelRoutes[subject.channel], params: { workspaceId } })
+        ? linkOptions({
+            to: sendingProvidersRoute.to,
+            params: { workspaceId },
+            search: { sender: subject.id },
+          })
         : undefined,
   },
   // credentials opens the form that saves an Integration's credentials again.
   credentials: {
     object: true,
     link: ({ workspaceId, subject }: Subject) =>
-      linkOptions({
-        to: credentialsRoute.to,
-        params: { workspaceId, integrationId: subject?.id ?? '' },
-      }),
+      subject?.type === 'integration'
+        ? linkOptions({
+            to: sendingProvidersRoute.to,
+            params: { workspaceId },
+            search: { sender: subject.id, credentials: subject.id },
+          })
+        : undefined,
   },
   inbound: inboundSettings,
   checkInbound: inboundSettings,
@@ -101,7 +113,13 @@ const ACTIONS = {
   consentStatement: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
-  eventSources: workspacePage(sourcesRoute.to),
+  eventSources: {
+    object: false,
+    link: ({ workspaceId, subject }: Subject) =>
+      subject?.type === 'eventSource'
+        ? linkOptions({ to: platformRoute.to, params: { workspaceId, platform: subject.platform } })
+        : undefined,
+  },
 } as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's

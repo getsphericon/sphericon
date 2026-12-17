@@ -3,23 +3,30 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
+  handleSiteConnectionsCatalog,
+  handleSiteConnectionsCreate,
+  handleSiteConnectionsList,
   handleSiteEmailBroadcastsGet,
   handleSiteEmailBroadcastsUpdate,
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
   handleSiteSendingDomainsList,
+  handleSiteSetupChecklistGet,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
   handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
+  ConnectionResource,
   MessageStyle,
   SegmentCondition,
   SiteEmailTemplateResource,
+  SendingDomainResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { EVERYONE, openRow } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -29,9 +36,12 @@ import {
   hex,
   page,
   paragraphBlocks,
+  SMTP_SETUP_PROVIDER,
   testId,
+  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -257,4 +267,146 @@ test('the topic chosen for the audience is saved with the broadcast', async () =
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: testId(31) })])
+})
+
+test('recovers a connection after authorization denial and a lost reply, then cancels back to the Broadcast', async () => {
+  const bodies = serve()
+  const accounts: ConnectionResource[] = []
+  const account: ConnectionResource = {
+    id: testId(19),
+    name: 'Newsletter relay',
+    providerId: 'smtp',
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    canSetPause: true,
+    canDelete: true,
+    orderSubscriptionState: 'inactive',
+  }
+  const authorizationAnswers = new Map([
+    ['denied.example.com', () => problem(403, { detail: 'The server denied access.' })],
+    [
+      'relay.example.com',
+      () => {
+        accounts.push(account)
+        return HttpResponse.error()
+      },
+    ],
+  ])
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
+    handleSiteIntegrationsList({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
+    handleSiteConnectionsList(() => HttpResponse.json(accounts)),
+    handleSiteConnectionsCreate(async ({ params, request }) => {
+      expect(params.workspaceId).toBe('101')
+      const { authorization, name } = await request.json()
+      expect(name).toBe(account.name)
+      return answerOf(authorizationAnswers, authorization.host ?? '')()
+    }),
+  )
+  const screen = await openEditor()
+  await openRow(screen, 'Subject')
+  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
+
+  await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Set up sender' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Connect provider' })
+  await dialog.getByRole('button', { name: 'SMTP' }).click()
+  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Newsletter relay')
+  const host = dialog.getByRole('textbox', { name: 'Server host' })
+  await host.fill('denied.example.com')
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(screen.getByText('The server denied access.')).toBeVisible()
+  expect(bodies).toEqual([])
+
+  await host.fill('relay.example.com')
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(dialog.getByText('Save unconfirmed')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Newsletter relay' }).click()
+  await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+
+  await openRow(screen, 'Subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toHaveValue('Still drafting')
+  expect(bodies).toEqual([])
+  expect(accounts).toEqual([account])
+})
+
+test('resumes business setup for the sender on the same unsaved Broadcast draft', async () => {
+  const bodies = serve()
+  const sender = emailIntegration(testId(30), 'Newsletter', {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(19),
+      from: 'news@example.com',
+      fromName: 'Newsletter',
+    },
+    inboundAdapters: [],
+  })
+  const verified: SendingDomainResource = {
+    ...TIMESTAMPS,
+    id: testId(40),
+    domain: 'example.com',
+    dkimSelector: 'dk1',
+    dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
+    dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
+    defaultReplyTo: null,
+    verified: true,
+    verifiedAt: TIMESTAMPS.updatedAt,
+    verificationLostAt: null,
+    lastCheckedAt: null,
+    dmarcCheckedAt: null,
+    dmarcFoundAt: null,
+    discardedAt: null,
+    envelopes: [],
+  }
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...DRAFT, integrationId: sender.id })),
+    handleSiteIntegrationsList({ body: [sender] }),
+    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteSendingDomainsList({ body: page([verified]) }),
+    handleSiteSetupChecklistGet({
+      body: {
+        completedAt: null,
+        dismissed: false,
+        senders: [
+          {
+            id: sender.id,
+            name: sender.name,
+            channel: 'email',
+            status: 'missingBusinessDetails',
+            transactionalReady: false,
+            routeReady: true,
+            routeHold: null,
+            needsPostalAddress: true,
+            needsConsent: false,
+          },
+        ],
+      },
+    }),
+  )
+  const screen = await openEditor()
+  await openRow(screen, 'Subject')
+  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
+  await openRow(screen, 'From')
+  const resume = screen.getByRole('button', { name: 'Continue setup' })
+  await resume.click()
+  const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(dialog.getByRole('heading', { name: 'Postal address' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await expect.element(resume).toBeVisible()
+  await openRow(screen, 'Subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toHaveValue('Still drafting')
+  expect(bodies).toEqual([])
 })

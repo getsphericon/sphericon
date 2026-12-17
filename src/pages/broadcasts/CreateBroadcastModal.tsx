@@ -1,12 +1,10 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -25,7 +23,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
-import { channelRoutes } from '../../utils/channelRoutes.ts'
 
 // The create's form: the name every Channel's create takes, and the Channel whose create it calls.
 const createSchema = zSiteCreateBroadcastFields
@@ -71,7 +68,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
-  const unavailable = zBroadcastChannel.options.filter((channel) => !sendable(channel))
 
   const blank: CreateBroadcastValues = {
     name: '',
@@ -159,7 +155,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                   const Icon = channelIcons[c]
                   return {
                     value: c,
-                    disabled: !sendable(c),
                     label: (
                       <Group gap={6} justify="center" wrap="nowrap">
                         <Icon size={16} aria-hidden />
@@ -170,20 +165,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                 })}
               />
               <ChannelDescription channel={field.state.value} />
-              {unavailable.length > 0 ? (
-                // Each Channel without a provider links to its own settings page (ADR 0220).
-                <Text size="xs" c="dimmed">
-                  {t(($) => $.broadcasts.channelsNeedProvider)}{' '}
-                  {unavailable.map((c, index) => (
-                    <Fragment key={c}>
-                      {index > 0 ? ', ' : null}
-                      <AnchorLink size="xs" to={channelRoutes[c]} params={{ workspaceId }}>
-                        {channelName(c)}
-                      </AnchorLink>
-                    </Fragment>
-                  ))}
-                </Text>
-              ) : null}
             </Stack>
           )}
         </form.AppField>

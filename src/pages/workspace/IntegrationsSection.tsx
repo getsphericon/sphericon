@@ -1,8 +1,8 @@
 import {
   Badge,
   Box,
-  EmptyState,
   Button,
+  EmptyState,
   Group,
   Menu,
   Modal,
@@ -30,22 +30,35 @@ import {
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
+import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
+import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
+import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
+import { senderDomain } from '../../components/sending-setup/senderDomain.ts'
+import {
+  missingSenderFeedback,
+  senderSetupOptions,
+} from '../../components/sending-setup/senderSetup.ts'
+import {
+  SenderSetupModal,
+  TestInboxForm,
+} from '../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
   siteIntegrationsListOptions,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ConnectionResource,
   IntegrationChannel,
   SiteIntegrationConfig,
   SiteIntegrationResource,
@@ -55,13 +68,11 @@ import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
-import type { ConnectTile } from './CreateIntegrationForm.tsx'
-import { InboundModal } from './InboundModal.tsx'
+import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
@@ -76,16 +87,8 @@ const TILES: Tile[] = [
   'connectedSms',
 ]
 
-const CHANNEL_OF: Record<Tile, IntegrationChannel> = {
-  connectedSes: 'email',
-  connectedSmtp: 'email',
-  inbox: 'email',
-  connectedTelegram: 'telegram',
-  connectedSms: 'sms',
-}
-
 function channelOf(tile: Tile | null): IntegrationChannel {
-  return tile === null ? 'email' : CHANNEL_OF[tile]
+  return tile === null || tile === 'inbox' ? 'email' : CONNECTED_SENDER_CHANNEL[tile]
 }
 
 // The order of the list's Channel groups and whether a lone group has a heading.
@@ -118,12 +121,20 @@ const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
 const integrationsOptions = (workspaceId: string) =>
   siteIntegrationsListOptions({ path: { workspaceId } })
 
+interface SendingAccount {
+  connection: ConnectionResource
+  providerName: string
+  supportsSending: boolean
+  actions?: ReactNode
+}
+
 // IntegrationsList shows the providers with the warnings about their send limits; the section's
 // boundary shows the load and its failure.
 function IntegrationsList({
   workspaceId,
   canManage,
-  channelFilter,
+  sendingAccounts,
+  senderId,
   onMakeDefault,
   onToggleSender,
   onEditLimits,
@@ -131,8 +142,9 @@ function IntegrationsList({
   onDelete,
 }: {
   workspaceId: string
-  channelFilter?: IntegrationChannel | undefined
   canManage: boolean
+  sendingAccounts?: SendingAccount[] | undefined
+  senderId?: string | undefined
   onMakeDefault: (record: SiteIntegrationResource) => void
   onToggleSender: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
@@ -142,13 +154,19 @@ function IntegrationsList({
   const { t } = useTranslation()
   const listOptions = integrationsOptions(workspaceId)
   const { data } = useSuspenseQuery(listOptions)
-  const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
+  const records = senderId ? data.filter((record) => record.id === senderId) : data
+  const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
+  const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
     canManage && HAS_CREDENTIALS[record.config.kind]
-      ? linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: record.id } })
+      ? linkOptions({
+          to: sendingProvidersRoute.to,
+          params: { workspaceId },
+          search: { credentials: record.id },
+        })
       : null
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
@@ -158,153 +176,251 @@ function IntegrationsList({
   }
   // One list per Channel that has a provider, each with its own default; none yet is one empty list.
   const present = CHANNELS.filter((channel) => records.some((r) => r.channel === channel))
-  const groups = (present.length === 0 ? ([channelFilter ?? 'email'] as const) : present).map(
-    (channel) => ({
-      channel,
-      rows: records.filter((r) => r.channel === channel),
-    }),
-  )
+  const groups = sendingAccounts
+    ? accountGroups(sendingAccounts, records).filter(({ rows }) => !senderId || rows.length > 0)
+    : (present.length === 0 ? (['email'] as const) : present).map((channel) => ({
+        key: channel,
+        account: undefined,
+        title:
+          present.length > 1 || CHANNEL_GROUPS[channel].titleWhenAlone
+            ? channelLabels[channel]
+            : undefined,
+        rows: records.filter((r) => r.channel === channel),
+      }))
   return (
     <>
-      {groups.map(({ channel, rows }) => (
-        <Stack key={channel} gap="xs" mb="md">
-          {!channelFilter && (groups.length > 1 || CHANNEL_GROUPS[channel].titleWhenAlone) ? (
-            <Title order={5}>{channelLabels[channel]}</Title>
-          ) : null}
-          <DataTable
-            refreshQueryKey={listOptions.queryKey}
-            data={rows}
-            getRowId={(record) => record.id}
-            rowClick={{ link: credentials }}
-            columns={[
-              {
-                accessorKey: 'name',
-                header: t(($) => $.settings.integrations.nameLabel),
-                cell: ({ row: { original: record } }) => (
-                  <Stack gap={4} align="flex-start">
-                    <RowLink link={credentials(record)}>
-                      <span>{record.name}</span>
-                    </RowLink>
-                    {record.config.kind === 'connectedSms' && (
-                      <Badge variant="light" color={record.enabled ? 'green' : 'gray'} size="xs">
-                        {record.enabled
-                          ? t(($) => $.settings.integrations.senderStatus.enabled)
-                          : t(($) => $.settings.integrations.senderStatus.disabled)}
-                      </Badge>
-                    )}
-                    <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
-                  </Stack>
-                ),
-              },
-              {
-                id: 'provider',
-                header: t(($) => $.settings.integrations.providerLabel),
-                accessorFn: (record) => {
-                  switch (record.config.kind) {
-                    case 'telegram':
-                    case 'connectedTelegram':
-                      return `@${record.config.username}`
-                    case 'twilioApiKey':
-                    case 'twilioAuthToken':
-                      return record.config.from
-                    case 'connectedSms':
-                      return record.config.from
-                    case 'smtp':
-                    case 'connectedSmtp':
-                    case 'ses':
-                    case 'sesCompatible':
-                    case 'connectedSes':
-                    case 'inbox':
-                      break
-                  }
-                  return record.provider
-                },
-              },
-              {
-                accessorKey: 'isDefault',
-                header: t(($) => $.settings.integrations.default),
-                cell: ({ row: { original: record } }) =>
-                  record.isDefault ? t(($) => $.settings.integrations.default) : '',
-              },
-              {
-                accessorKey: 'providerLimit',
-                header: t(($) => $.settings.integrations.providerLimit.title),
-                cell: ({ row: { original: record } }) => (
-                  <ProviderLimitStatus status={record.providerLimit} />
-                ),
-              },
-              {
-                id: 'actions',
-                header: '',
-                meta: { type: 'actions' },
-                cell: ({ row: { original: record } }) =>
-                  canManage || historyOffered ? (
-                    <RowActionsMenu>
-                      {historyOffered ? (
-                        <HistoryMenuItem
-                          workspaceId={workspaceId}
-                          targetType={AUDIT_TARGET_INTEGRATION}
-                          targetId={record.id}
-                        />
-                      ) : null}
-                      {canManage && !record.isDefault ? (
-                        <Menu.Item
-                          leftSection={<IconStar size={16} />}
-                          onClick={() => onMakeDefault(record)}
-                        >
-                          {t(($) => $.settings.integrations.makeDefault)}
-                        </Menu.Item>
-                      ) : null}
-                      {canManage ? (
-                        <>
-                          {HAS_CREDENTIALS[record.config.kind] ? (
-                            <MenuItemLink
-                              leftSection={<IconKey size={16} />}
-                              to={credentialsRoute.to}
-                              params={{ workspaceId, integrationId: record.id }}
-                            >
-                              {t(($) => $.settings.integrations.credentials.editSender)}
-                            </MenuItemLink>
-                          ) : null}
-                          <Menu.Item
-                            leftSection={<IconAdjustments size={16} />}
-                            onClick={() => onEditLimits(record)}
-                          >
-                            {t(($) => $.settings.integrations.providerLimit.edit)}
-                          </Menu.Item>
-                          {record.config.kind === 'connectedSms' ? (
-                            <Menu.Item
-                              leftSection={<IconPower size={16} />}
-                              onClick={() => onToggleSender(record)}
+      {editingSender && canManage && (
+        <CredentialsModal
+          workspaceId={workspaceId}
+          integration={editingSender}
+          onClose={() => setEditingSender(undefined)}
+        />
+      )}
+      {groups.map(({ key, account, title, rows }) => (
+        <Stack
+          key={key}
+          component={account ? 'section' : 'div'}
+          aria-label={account?.connection.name}
+          gap="xs"
+          mb="md"
+        >
+          {title && <Title order={sendingAccounts ? 2 : 5}>{title}</Title>}
+          {account && (
+            <>
+              <Group gap="sm">
+                <Text size="sm">{account.providerName}</Text>
+                <Text size="sm">{t(($) => $.settings.sendingProviders.authorization)}</Text>
+                <AccountAuthorizationStatus
+                  refused={rows.some((record) => record.authorizationRefused)}
+                  paused={account.connection.paused}
+                />
+                {account.connection.managed && (
+                  <Badge variant="light" color="gray">
+                    {t(($) => $.settings.connections.managed)}
+                  </Badge>
+                )}
+                {account.actions}
+              </Group>
+              {rows.length === 0 && (
+                <Text size="sm" c="dimmed">
+                  {t(($) => $.settings.connections.unused)}
+                </Text>
+              )}
+            </>
+          )}
+          {(!account || rows.length > 0) && (
+            <DataTable
+              refreshQueryKey={listOptions.queryKey}
+              data={rows}
+              getRowId={(record) => record.id}
+              rowClick={{ link: credentials }}
+              columns={[
+                {
+                  accessorKey: 'name',
+                  header: t(($) => $.settings.integrations.nameLabel),
+                  cell: ({ row: { original: record } }) => (
+                    <Stack gap={4} align="flex-start">
+                      <RowLink link={credentials(record)}>
+                        <span>{record.name}</span>
+                      </RowLink>
+                      <ProviderIssueBadge
+                        record={record}
+                        onOpen={() => setIssuesId(record.id)}
+                        fallback={
+                          (sendingAccounts !== undefined ||
+                            record.config.kind === 'connectedSms') && (
+                            <Badge
+                              variant="light"
+                              color={record.enabled ? 'green' : 'gray'}
+                              size="xs"
                             >
                               {record.enabled
-                                ? t(($) => $.settings.integrations.senderStatus.disable)
-                                : t(($) => $.settings.integrations.senderStatus.enable)}
-                            </Menu.Item>
-                          ) : (
-                            <Menu.Item
-                              leftSection={<IconInbox size={16} />}
-                              onClick={() => onInbound(record)}
-                            >
-                              {t(($) => $.settings.integrations.inbound.open)}
-                            </Menu.Item>
-                          )}
-                          <Menu.Item
-                            leftSection={<IconTrash size={16} />}
-                            onClick={() => onDelete(record)}
+                                ? t(($) => $.settings.integrations.senderStatus.enabled)
+                                : t(($) => $.settings.integrations.senderStatus.disabled)}
+                            </Badge>
+                          )
+                        }
+                      />
+                      {sendingAccounts !== undefined &&
+                        canManage &&
+                        ((record.provider === 'twilio' &&
+                          record.config.kind === 'connectedSms' &&
+                          !record.config.callbacksSet) ||
+                          (record.enabled &&
+                            missingSenderFeedback(record) &&
+                            record.inboundAdapters.length > 0)) && (
+                          <Button
+                            size="compact-xs"
+                            variant="subtle"
+                            onClick={() => onInbound(record)}
                           >
-                            {t(($) => $.actions.delete)}
-                          </Menu.Item>
-                        </>
-                      ) : null}
-                    </RowActionsMenu>
-                  ) : null,
-              },
-            ]}
-            emptyState={<EmptyState title={t(($) => $.settings.integrations.empty)} />}
-          />
+                            {t(($) => $.settings.integrations.feedback.repair)}
+                          </Button>
+                        )}
+                    </Stack>
+                  ),
+                },
+                ...(sendingAccounts
+                  ? [
+                      {
+                        id: 'channel',
+                        header: t(($) => $.settings.sendingProviders.channel),
+                        accessorFn: (record: SiteIntegrationResource) =>
+                          channelLabels[record.channel],
+                      },
+                    ]
+                  : []),
+                {
+                  id: 'provider',
+                  header: sendingAccounts
+                    ? t(($) => $.settings.sendingProviders.sender)
+                    : t(($) => $.settings.integrations.providerLabel),
+                  accessorFn: (record) => {
+                    if (sendingAccounts && 'from' in record.config) {
+                      return record.config.from
+                    }
+                    switch (record.config.kind) {
+                      case 'telegram':
+                      case 'connectedTelegram':
+                        return `@${record.config.username}`
+                      case 'twilioApiKey':
+                      case 'twilioAuthToken':
+                        return record.config.from
+                      case 'connectedSms':
+                        return record.config.from
+                      case 'smtp':
+                      case 'connectedSmtp':
+                      case 'ses':
+                      case 'sesCompatible':
+                      case 'connectedSes':
+                      case 'inbox':
+                        break
+                    }
+                    return record.provider
+                  },
+                },
+                {
+                  accessorKey: 'isDefault',
+                  header: t(($) => $.settings.integrations.default),
+                  cell: ({ row: { original: record } }) =>
+                    record.isDefault ? t(($) => $.settings.integrations.default) : '',
+                },
+                {
+                  accessorKey: 'providerLimit',
+                  header: t(($) => $.settings.integrations.providerLimit.title),
+                  cell: ({ row: { original: record } }) => (
+                    <ProviderLimitStatus status={record.providerLimit} />
+                  ),
+                },
+                {
+                  id: 'actions',
+                  header: '',
+                  meta: { type: 'actions' },
+                  cell: ({ row: { original: record } }) =>
+                    canManage || historyOffered ? (
+                      <Group gap="xs" wrap="nowrap">
+                        {canManage && account && !account.connection.paused && (
+                          <ContinueSenderSetupButton
+                            workspaceId={workspaceId}
+                            sender={record}
+                            onClick={(testOnly) => setSetup({ senderId: record.id, testOnly })}
+                          />
+                        )}
+                        <RowActionsMenu>
+                          {historyOffered ? (
+                            <HistoryMenuItem
+                              workspaceId={workspaceId}
+                              targetType={AUDIT_TARGET_INTEGRATION}
+                              targetId={record.id}
+                            />
+                          ) : null}
+                          {canManage && !record.isDefault ? (
+                            <Menu.Item
+                              leftSection={<IconStar size={16} />}
+                              onClick={() => onMakeDefault(record)}
+                            >
+                              {t(($) => $.settings.integrations.makeDefault)}
+                            </Menu.Item>
+                          ) : null}
+                          {canManage ? (
+                            <>
+                              {HAS_CREDENTIALS[record.config.kind] ? (
+                                <Menu.Item
+                                  leftSection={<IconKey size={16} />}
+                                  onClick={() => setEditingSender(record)}
+                                >
+                                  {t(($) => $.settings.integrations.credentials.editSender)}
+                                </Menu.Item>
+                              ) : null}
+                              <Menu.Item
+                                leftSection={<IconAdjustments size={16} />}
+                                onClick={() => onEditLimits(record)}
+                              >
+                                {t(($) => $.settings.integrations.providerLimit.edit)}
+                              </Menu.Item>
+                              {record.config.kind === 'connectedSms' ? (
+                                <Menu.Item
+                                  leftSection={<IconPower size={16} />}
+                                  onClick={() => onToggleSender(record)}
+                                >
+                                  {record.enabled
+                                    ? t(($) => $.settings.integrations.senderStatus.disable)
+                                    : t(($) => $.settings.integrations.senderStatus.enable)}
+                                </Menu.Item>
+                              ) : (
+                                <Menu.Item
+                                  leftSection={<IconInbox size={16} />}
+                                  onClick={() => onInbound(record)}
+                                >
+                                  {t(($) => $.settings.integrations.inbound.open)}
+                                </Menu.Item>
+                              )}
+                              <Menu.Item
+                                leftSection={<IconTrash size={16} />}
+                                onClick={() => onDelete(record)}
+                              >
+                                {t(($) => $.actions.delete)}
+                              </Menu.Item>
+                            </>
+                          ) : null}
+                        </RowActionsMenu>
+                      </Group>
+                    ) : null,
+                },
+              ]}
+              emptyState={<EmptyState title={t(($) => $.settings.integrations.empty)} />}
+            />
+          )}
         </Stack>
       ))}
+      {setup && (
+        <SenderSetupModal
+          workspaceId={workspaceId}
+          senderId={setup.senderId}
+          testOnly={setup.testOnly}
+          onClose={() => setSetup(undefined)}
+        />
+      )}
       {selected ? (
         <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
       ) : null}
@@ -312,13 +428,74 @@ function IntegrationsList({
   )
 }
 
+function AccountAuthorizationStatus({ refused, paused }: { refused: boolean; paused: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Badge variant="light" color={refused ? 'red' : 'gray'}>
+        {refused
+          ? t(($) => $.settings.sendingProviders.authorizationRefused)
+          : t(($) => $.settings.sendingProviders.authorizationConfigured)}
+      </Badge>
+      {paused && (
+        <Badge variant="light" color="yellow">
+          {t(($) => $.settings.connections.paused)}
+        </Badge>
+      )}
+    </>
+  )
+}
+
+function ContinueSenderSetupButton({
+  workspaceId,
+  sender,
+  onClick,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource
+  onClick: (testOnly: boolean) => void
+}) {
+  const { t } = useTranslation()
+  const domain = senderDomain(sender)
+  const { data } = useQuery({
+    ...senderSetupOptions(workspaceId),
+    enabled: domain !== '',
+  })
+  const readiness = data?.senders.find(({ id }) => id === sender.id)
+  if (!readiness || readiness.status === 'unavailable') {
+    return null
+  }
+  const ready = readiness.status === 'ready'
+  return (
+    <Button size="compact-sm" variant="default" onClick={() => onClick(ready)}>
+      {ready
+        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+        : t(($) => $.settings.sendingProviders.continueSetup)}
+    </Button>
+  )
+}
+
+function accountGroups(accounts: SendingAccount[], records: SiteIntegrationResource[]) {
+  const groups = accounts.flatMap((account) => {
+    const rows = records.filter(
+      ({ config }) => 'connectionId' in config && config.connectionId === account.connection.id,
+    )
+    return account.supportsSending || rows.length > 0
+      ? [{ key: account.connection.id, account, title: account.connection.name, rows }]
+      : []
+  })
+  const attached = new Set(groups.flatMap(({ rows }) => rows.map(({ id }) => id)))
+  const other = records.filter(({ id }) => !attached.has(id))
+  if (other.length > 0 || groups.length === 0) {
+    return [...groups, { key: 'other', account: undefined, title: undefined, rows: other }]
+  }
+  return groups
+}
+
 interface IntegrationsSectionProps {
   workspace: SiteWorkspaceResource
-  channelFilter?: IntegrationChannel | undefined
-  // On a page that opens with this list (a Channel's page), the page's own header holds Add and
-  // opens the create modal through `create`; the section then draws no header of its own, so a
-  // second title does not sit under the page's (docs/standards/ui.md, "Page header").
-  create?: { opened: boolean; close: () => void }
+  sendingAccounts?: SendingAccount[] | undefined
+  senderId?: string | undefined
   // The Integration whose inbound settings are open, when the page holds that choice in its URL so
   // that a link opens them (the Needs attention page does); otherwise the section holds it.
   inbound?: { id: string | undefined; onChange: (id: string | undefined) => void }
@@ -326,17 +503,13 @@ interface IntegrationsSectionProps {
 
 export function IntegrationsSection({
   workspace,
-  channelFilter,
-  create,
+  sendingAccounts,
+  senderId,
   inbound: inboundLink,
 }: IntegrationsSectionProps) {
   const workspaceId = workspace.id
   const { t } = useTranslation()
-  const [ownOpened, { open: openCreate, close: closeOwn }] = useDisclosure(false)
-  const { opened: createOpened, close: closeCreate } = create ?? {
-    opened: ownOpened,
-    close: closeOwn,
-  }
+  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure()
   const [tile, setTile] = useState<Tile | null>(null)
   const canManageIntegrations = can(workspace, 'integrations:manage')
 
@@ -354,13 +527,6 @@ export function IntegrationsSection({
     setTile(null)
     closeCreate()
   }
-
-  const createMutation = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    onDone: dismissCreate,
-  })
 
   // A deleted provider is never restored: the person types its name to confirm.
   const deleteIntegration = useDeleteResource({
@@ -416,14 +582,14 @@ export function IntegrationsSection({
 
   return (
     <Box>
-      {create ? null : (
+      {sendingAccounts ? null : (
         <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
           {canManageIntegrations ? (
             <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
           ) : null}
         </PageHeader>
       )}
-      {!channelFilter && (
+      {!sendingAccounts && (
         <Text variant="description" c="dimmed" size="sm" mb="xs">
           {t(($) => $.settings.integrations.description)}
         </Text>
@@ -435,7 +601,8 @@ export function IntegrationsSection({
       >
         <IntegrationsList
           workspaceId={workspaceId}
-          channelFilter={channelFilter}
+          sendingAccounts={sendingAccounts}
+          senderId={senderId}
           canManage={canManageIntegrations}
           onMakeDefault={(record) =>
             defaultMutation.mutate({
@@ -454,7 +621,7 @@ export function IntegrationsSection({
           onDelete={(record) => deleteIntegration(record.id, record.name)}
         />
       </QueryBoundary>
-      {canManageIntegrations ? (
+      {canManageIntegrations && !sendingAccounts ? (
         <Modal
           opened={createOpened}
           onClose={dismissCreate}
@@ -462,27 +629,11 @@ export function IntegrationsSection({
           title={t(($) => $.settings.integrations.create)}
         >
           {tile === 'inbox' ? (
-            <Stack>
-              <Text variant="description" size="sm">
-                {t(($) => $.settings.integrations.inboxExplanation)}
-              </Text>
-              <Group justify="space-between">
-                <Button variant="default" onClick={() => setTile(null)}>
-                  {t(($) => $.settings.integrations.back)}
-                </Button>
-                <Button
-                  loading={createMutation.isPending}
-                  onClick={() =>
-                    createMutation.mutate({
-                      path: { workspaceId },
-                      body: { config: { kind: 'inbox' } },
-                    })
-                  }
-                >
-                  {t(($) => $.settings.integrations.create)}
-                </Button>
-              </Group>
-            </Stack>
+            <TestInboxForm
+              workspaceId={workspaceId}
+              onBack={() => setTile(null)}
+              onDone={dismissCreate}
+            />
           ) : null}
           {tile !== null && tile !== 'inbox' ? (
             <CreateIntegrationForm
@@ -496,25 +647,23 @@ export function IntegrationsSection({
           ) : null}
           {tile === null ? (
             <Stack>
-              {TILES.filter((kind) => !channelFilter || channelOf(kind) === channelFilter).map(
-                (kind) => (
-                  <UnstyledButton key={kind} onClick={() => setTile(kind)}>
-                    <Paper withBorder p="md">
-                      <Group wrap="nowrap">
-                        <ThemeIcon variant="light" size="xl" radius="md">
-                          {providerLabels[kind].icon}
-                        </ThemeIcon>
-                        <Stack gap={2}>
-                          <Text fw={600}>{providerLabels[kind].title}</Text>
-                          <Text variant="description" size="sm" c="dimmed">
-                            {providerLabels[kind].hint}
-                          </Text>
-                        </Stack>
-                      </Group>
-                    </Paper>
-                  </UnstyledButton>
-                ),
-              )}
+              {TILES.map((kind) => (
+                <UnstyledButton key={kind} onClick={() => setTile(kind)}>
+                  <Paper withBorder p="md">
+                    <Group wrap="nowrap">
+                      <ThemeIcon variant="light" size="xl" radius="md">
+                        {providerLabels[kind].icon}
+                      </ThemeIcon>
+                      <Stack gap={2}>
+                        <Text fw={600}>{providerLabels[kind].title}</Text>
+                        <Text variant="description" size="sm" c="dimmed">
+                          {providerLabels[kind].hint}
+                        </Text>
+                      </Stack>
+                    </Group>
+                  </Paper>
+                </UnstyledButton>
+              ))}
             </Stack>
           ) : null}
         </Modal>
@@ -526,7 +675,7 @@ export function IntegrationsSection({
       />
       <InboundModal
         workspaceId={workspaceId}
-        integration={inbound}
+        integration={canManageIntegrations ? inbound : null}
         onClose={() => setInboundId(undefined)}
       />
     </Box>

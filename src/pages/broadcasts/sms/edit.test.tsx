@@ -76,8 +76,8 @@ test('an SMS broadcast is written as a plain text and saved through its own endp
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'Acme Twilio' }).click()
+  await screen.getByRole('combobox', { name: 'Sender' }).click()
+  await screen.getByRole('option', { name: '+15017250604 · Acme Twilio' }).click()
   await screen.getByRole('textbox', { name: /^Message/ }).fill('Hi {{ first_name }}, 20% off')
   // A brace is a GSM-7 extension character, counted twice.
   await expect.element(screen.getByText('32 characters · GSM-7 · 1 segment')).toBeVisible()

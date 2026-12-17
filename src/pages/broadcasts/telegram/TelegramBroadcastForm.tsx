@@ -7,15 +7,9 @@ import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
-import {
-  BASICS,
-  BroadcastShell,
-  checklistProps,
-  chosenIntegration,
-  INTEGRATION,
-  IntegrationSelect,
-  useIntegrations,
-} from '../BroadcastForm.tsx'
+import { BASICS, BroadcastShell, checklistProps } from '../BroadcastForm.tsx'
+import { SenderSelect } from '../SenderSelect.tsx'
+import { useBroadcastSender } from '../useBroadcastSender.ts'
 
 // The Telegram edit form holds the Broadcast as Telegram's endpoint reads it (ADR 0203, ADR 0210):
 // its name, its message, its Segment and its Integration. Telegram's update schema checks them; a
@@ -48,7 +42,7 @@ export const TelegramBroadcastForm = withForm({
   render: function Render({ form, ...checklist }) {
     const { t } = useTranslation()
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const integrations = useIntegrations('telegram')
+    const sender = useBroadcastSender('telegram', integrationId)
     return (
       <BroadcastShell
         form={form}
@@ -56,11 +50,21 @@ export const TelegramBroadcastForm = withForm({
         {...checklist}
         note={t(($) => $.broadcasts.segmentNoteTelegram)}
         from={{
-          summary:
-            chosenIntegration(integrations, integrationId) ??
-            t(($) => $.broadcasts.integrationDefault),
+          summary: sender.summary,
+          done: sender.done,
+          warn: sender.warn,
           fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />,
+          panel: (
+            <form.AppField name="integrationId">
+              {() => (
+                <SenderSelect
+                  channel="telegram"
+                  options={sender.options}
+                  selected={sender.selected}
+                />
+              )}
+            </form.AppField>
+          ),
         }}
       >
         <TelegramContentEditor

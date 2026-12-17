@@ -254,7 +254,7 @@ export default interface Resources {
       "actions": {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
-        "channel": "Open channel settings",
+        "channel": "Open sending provider",
         "checkInbound": "Check its inbound settings",
         "consentStatement": "State that the list agreed",
         "credentials": "Save its credentials",
@@ -1128,11 +1128,8 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "channelsLoadError": "Could not load the channels",
-      "channelsNeedProvider": "These channels have no provider yet:",
       "checklist": {
         "from": "From",
-        "fromDefault": "The workspace's default From",
-        "fromIntegration": "The default From of {{integration}}",
         "modeAt": "At a time",
         "modeNow": "Now",
         "name": "Name",
@@ -1165,18 +1162,20 @@ export default interface Resources {
       },
       "editTitle": "Edit broadcast",
       "fromDomainLabel": "Sending domain",
+      "fromDomainUnverified": "Verify {{domain}} to send from this address.",
       "fromEmailLabel": "From address",
       "fromNameLabel": "From name",
       "fromNoDomain": "A sending domain must be verified to send a broadcast. Verify one to choose a From address.",
       "fromNoDomainLink": "Domains",
       "fromNotVerified": "{{domain}} (not verified)",
+      "fromOverride": "Advanced From override",
       "hold": {
         "badge": "On hold",
         "description": "Sending is paused. Nothing is lost: the remaining recipients are sent automatically once the hold lifts.",
         "title": "Sending is on hold"
       },
       "integrationDefault": "Workspace default",
-      "integrationLabel": "Send through",
+      "integrationLabel": "Sender",
       "kinds": {
         "email": "Email broadcast",
         "sms": "SMS broadcast",
@@ -1229,12 +1228,15 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+      "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
       "sendNowReview": "Send now…",
+      "senderDefault": "Workspace default · {{sender}}",
+      "senderUnavailable": "{{sender}} (unavailable)",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
@@ -2415,6 +2417,7 @@ export default interface Resources {
       "sms": "SMS",
       "telegram": "Telegram",
       "website": "Website",
+      "websiteType": "Browser tracker",
       "workspace": "Workspace"
     },
     "eventActions": {
@@ -3328,6 +3331,27 @@ export default interface Resources {
         "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
         "guideLink": "Other ways to connect"
       },
+      "apps": {
+        "action": "Supported action",
+        "catalog": {
+          "make": {
+            "action": "Record a customer event in Sphericon",
+            "credentials": "Select API key authentication and create a keychain. Place the key in the Authorization header. Enter the token value with the Bearer prefix and a space.",
+            "name": "Make",
+            "request": "Add the HTTP > Make a request action and select POST. Enter your instance’s public HTTPS API URL followed by /events. On a standard installation the full path is /api/events. Select application/json and JSON string for the body.",
+            "scenario": "In Make, start a scenario with Google Sheets > Watch New Rows and choose a sheet that has a Customer ID column.",
+            "setup": "Set up Make",
+            "test": "Paste the example body and run the scenario once with a new row. Once the test passes, map subjectId to the Customer ID column and use a stable, unique clientEventId for each row so retries do not duplicate events.",
+            "trigger": "Google Sheets · Watch New Rows",
+            "verify": "Look for status accepted in the first item in the HTTP response’s results array. Then open Activity to find the example event."
+          }
+        },
+        "copyExample": "Copy example body",
+        "createToken": "Create a Workspace API token with the events:write scope in API access.",
+        "empty": "No external apps are available.",
+        "exampleBody": "Example JSON body",
+        "trigger": "Supported trigger"
+      },
       "auditLog": {
         "action": "Action",
         "actor": "Actor",
@@ -3429,16 +3453,13 @@ export default interface Resources {
         "finish": "Save authorization",
         "fixedScopes": "The Shopify app requests a fixed set of permissions. If a required scope is missing, ask the Instance operator to review the app settings before reauthorizing.",
         "reauthorize": "Reauthorize",
-        "return": "Back to Connections",
         "revoke": "Revoke authorization",
         "revokeDescription": "This uninstalls the app from the store and stops its Shopify uses until you authorize it again.",
         "revoked": "Store authorization revoked.",
-        "saved": "Store connected. You can review its permissions in Connections.",
-        "title": "Store authorization",
-        "unconfigured": "Ask the Instance operator to configure the Shopify app."
+        "stopOrdersBeforeRevoke": "Stop live orders before revoking this authorization.",
+        "title": "Store authorization"
       },
       "connections": {
-        "active": "Active",
         "add": "Add connection",
         "addSes": "Connect an SES account",
         "addSmtp": "Connect an SMTP, Mailgun or Postmark account",
@@ -3451,14 +3472,12 @@ export default interface Resources {
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
-        "empty": "No connections",
         "hiddenSetting": "Hidden",
         "invalidSetting": "Check this setting",
         "lastOrderConflict": "An incoming order conflicted with a saved purchase",
         "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",
         "managed": "Operator-managed",
-        "management": "Management",
         "name": "Name",
         "optionEmpty": "No matching senders",
         "optionFailure": "Could not load available senders",
@@ -3466,11 +3485,11 @@ export default interface Resources {
         "optionMore": "Load more senders",
         "optionSearch": "Search senders",
         "pause": "Pause all uses",
+        "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
-        "provider": "Provider",
         "remove": "Delete connection",
-        "removeUsesFirst": "Move or remove these senders before deleting the connection.",
+        "removeUsesFirst": "Move or remove dependent senders and stop live orders before deleting the connection.",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
         "review": "Review",
@@ -3479,15 +3498,14 @@ export default interface Resources {
         "save": "Save changes",
         "setupGuide": "How to connect {{provider}}",
         "startLiveOrders": "Start live orders",
-        "status": "Status",
         "stopLiveOrders": "Stop live orders",
         "test": "Test connection",
         "testAgain": "Test again",
-        "title": "Connections",
         "unused": "No senders use this connection.",
         "updateError": "Failed to update the connection",
-        "usesError": "Failed to load connection uses",
-        "workspaceManaged": "Workspace-managed"
+        "useDataSync": "Order and customer imports",
+        "useLiveOrders": "Live order delivery",
+        "usesError": "Failed to load connection uses"
       },
       "consentStatement": {
         "confirm": "State",
@@ -3576,6 +3594,22 @@ export default interface Resources {
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
       },
+      "dataSources": {
+        "add": "Add source",
+        "consent": "Consent",
+        "custom": "Custom sources",
+        "customerDataPlatforms": "Customer data platforms",
+        "ecommerce": "Ecommerce",
+        "httpApi": "HTTP API",
+        "httpApiDescription": "Send events from your application with the HTTP API. Use API access to create a token with permission to write events.",
+        "httpApiGuide": "Read the API guide",
+        "installation": "Installation",
+        "lastActivity": "Last activity",
+        "title": "Data sources",
+        "website": "Website",
+        "websiteAndApps": "Websites and apps",
+        "websiteType": "Browser tracker"
+      },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
       "editTimezone": "Edit time zone",
@@ -3610,8 +3644,12 @@ export default interface Resources {
         "keyPrefix": "Key starting omes_{{prefix}}",
         "lastDelivered": "Last delivered",
         "loadError": "Failed to load the Event sources",
+        "manageRequired": "An Owner or Admin can manage Event sources.",
         "neverDelivered": "Nothing delivered yet",
         "notConnected": "Not connected",
+        "pageTitle": "Event source",
+        "platformNotFound": "This Event source is unavailable.",
+        "quiet": "Quiet",
         "regenerate": "Regenerate Key",
         "regenerateConfirmDescription": "The current Key stops working at once. Update the platform with the new one.",
         "regenerateConfirmTitle": "Regenerate the {{platform}} Key?",
@@ -3634,9 +3672,11 @@ export default interface Resources {
         "regenerateConfirmTitle": "Regenerate the identity secret?",
         "title": "Identity verification"
       },
-      "installStatusReceived": "Events are arriving",
+      "installStatusChecking": "Checking for website events…",
+      "installStatusReceived": "Website events observed",
       "installStatusTitle": "Installation status",
-      "installStatusWaiting": "Waiting for the first event…",
+      "installStatusUnavailable": "Website activity is unavailable",
+      "installStatusWaiting": "No accepted website events in the last 24 hours",
       "integrations": {
         "add": "Add integration",
         "advanced": "Advanced settings",
@@ -3656,7 +3696,6 @@ export default interface Resources {
           "cancel": "Cancel",
           "editSender": "Edit sender",
           "forbidden": "You need permission to manage integrations in this workspace to edit a sender",
-          "open": "settings.integrations.credentials.open",
           "save": "Save sender",
           "saveError": "Failed to save the sender",
           "saved": "Sender saved",
@@ -3670,6 +3709,17 @@ export default interface Resources {
         "deleted": "Provider deleted",
         "description": "Connect the providers this workspace sends through: an email provider for mail, a Telegram bot for Telegram, a Vonage or Twilio account for SMS. Each channel has its own default.",
         "empty": "No providers connected yet",
+        "feedback": {
+          "continue": "Continue",
+          "missing": "Bounces and complaints are not configured",
+          "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
+          "noAdapterBody": "This sender can send email. It has no way to report bounces or complaints to Sphericon.",
+          "registered": "Delivery callbacks registered with Twilio",
+          "repair": "Set up delivery notifications",
+          "save": "Save delivery notifications",
+          "skip": "Skip delivery notifications",
+          "title": "Delivery notifications"
+        },
         "fields": {
           "authToken": "Auth Token",
           "authTokenHint": "Twilio signs its callbacks with it, even when messages are sent with an API key.",
@@ -3718,11 +3768,13 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretKeep": "Stored. Leave blank to keep it.",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
+          "sesEventPublishingSetup": "Publish delivery, bounce and complaint events from the SES configuration set. Forward them to the hook URL using HTTP Basic authentication.",
           "sesForm": "How SES delivers its events",
           "sesFormEventPublishing": "Event publishing, basic auth",
           "sesFormSns": "SNS notifications",
           "sesSecret": "Basic auth password",
           "sesSecretHint": "The password the sender posts with. Stored encrypted, never shown again.",
+          "sesSnsSetup": "Publish SES delivery, bounce and complaint notifications to this SNS topic. Save the topic ARN here, then subscribe the hook URL to the topic over HTTPS.",
           "sesTopic": "SNS topic ARN",
           "sesTopicHint": "The one SNS topic your SES events are published to. A signed notification from any other topic is refused.",
           "sesUser": "Basic auth user name",
@@ -3862,17 +3914,14 @@ export default interface Resources {
       "nav": {
         "aiAgents": "AI agents",
         "apiKeys": "API access",
+        "apps": "Apps",
         "auditLog": "Audit log",
-        "channels": "Channels",
         "domains": "Domains",
         "general": "General",
         "privacy": "Privacy requests",
         "security": "Security",
         "team": "Team",
-        "tracking": "Tracking",
         "trackingIdentity": "Identity",
-        "trackingInstall": "Site tracker",
-        "trackingSources": "Event sources",
         "webhooks": "Webhooks"
       },
       "nodeSdkLink": "Node SDK (@sphericon/node)",
@@ -3898,6 +3947,7 @@ export default interface Resources {
         "complete": "Import complete",
         "description": "Import paid orders available to this connection without triggering Automations. Shopify limits access to the last 60 days unless the app has access to all orders.",
         "error": "Order import interrupted",
+        "pause": "Pause import",
         "processed": "{{count, number}} order processed" | "{{count, number}} orders processed",
         "resume": "Resume import",
         "retryStatus": "Retry loading import progress",
@@ -3973,40 +4023,11 @@ export default interface Resources {
         "unsubscribes": "Unsubscribes: {{n, number}}"
       },
       "providerCatalog": {
-        "api": "API",
-        "apiHint": "Create an API key for an external tool.",
-        "authorizationRequired": "A Connection needs new authorization before the selected executor can activate.",
-        "beta": "Beta",
-        "categories": "Categories",
-        "chat": "Chat",
-        "commerce": "Commerce",
-        "configure": "Configure",
-        "connect": "Connect",
         "deliveryCallbacks": "Delivery reports",
-        "deprecated": "Deprecated",
-        "documentation": "Documentation",
-        "email": "Email",
         "emailSend": "Send email",
-        "empty": "No matching integrations",
-        "eventSources": "Event sources",
-        "executorUnavailable": "The selected executor is unavailable. Showing the last known provider details.",
-        "executorUnconfigured": "An operator must select an executor for this provider.",
-        "experimental": "Experimental",
-        "externalTools": "External tools",
         "loadError": "Could not load installed providers",
-        "messaging": "Messaging",
-        "restricted": "The operator has restricted this provider.",
-        "retired": "This provider has been withdrawn.",
-        "search": "Search catalog",
-        "settingsIncompatible": "The selected executor does not support the stored settings for this provider.",
-        "sms": "SMS",
         "smsSend": "Send SMS",
-        "title": "Browse catalog",
-        "unavailable": "This provider is unavailable for new accounts.",
-        "unsupportedProvider": "Account setup is unavailable for this provider.",
-        "upgradeRequired": "This provider requires a newer version of Sphericon.",
-        "webhooks": "Webhooks",
-        "webhooksHint": "Send Workspace events to an external tool."
+        "upgradeRequired": "This provider requires a newer version of Sphericon."
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",
@@ -4103,6 +4124,48 @@ export default interface Resources {
         "verifyError": "Could not check the domain",
         "verifyNow": "Verify now"
       },
+      "sendingProviders": {
+        "accounts": "Accounts",
+        "addSender": "Add sender",
+        "addSenderTo": "Add sender to {{name}}",
+        "authorization": "Authorization",
+        "authorizationConfigured": "Configured",
+        "authorizationRefused": "Authorization refused",
+        "channel": "Channel",
+        "channelSettings": "Channel settings",
+        "checkSavedSetup": "Check again",
+        "chooseAccount": "Choose an existing account or connect another one.",
+        "connectAccount": "Connect a new account",
+        "continueSetup": "Continue setup",
+        "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
+        "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
+        "emailSetupDetails": {
+          "intendedUse": "What will you send?",
+          "marketing": "Marketing email",
+          "marketingReady": "Ready for marketing email",
+          "postalAddressPermission": "Ask an Owner or Admin to add the Workspace’s postal address.",
+          "routeUnavailable": "This sender cannot send right now. Check its Connection, sender settings and Workspace sending status.",
+          "sendTest": "Send me a test email",
+          "testError": "Could not send the test email",
+          "testSender": "Test sender",
+          "testSent": "Test email sent from {{from}}",
+          "testSentSystem": "Test email sent by the System sender from {{from}}. Verify your Sending domain to test the configured sender.",
+          "transactional": "Transactional email",
+          "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
+          "transactionalReady": "Ready for transactional email"
+        },
+        "finishLater": "Finish later",
+        "finishSetup": "Finish",
+        "noAvailableProviders": "No sending providers are available.",
+        "noSavedSetup": "No new setup is visible yet. Check again if the save may still be running.",
+        "recoverSave": "The server did not confirm the save. Continue from a saved item below if you recognize it.",
+        "saveUnconfirmed": "Save unconfirmed",
+        "sender": "Sender",
+        "senderUnavailable": "This sender is no longer available",
+        "setupSender": "Set up sender",
+        "startSetupOver": "Start a new attempt",
+        "title": "Sending providers"
+      },
       "sendingRules": {
         "addCap": "Add cap",
         "addWindow": "Add country window",
@@ -4148,7 +4211,24 @@ export default interface Resources {
         "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
         "windowsTitle": "Sending windows"
       },
-      "testEventDescription": "Send a test event from your terminal, then watch it appear in Live Events",
+      "store": {
+        "connect": "Connect a store",
+        "connectionPaused": "This connection is paused.",
+        "continue": "Continue store setup",
+        "dataSync": "Data sync",
+        "interrupted": "Authorization was interrupted. Start authorization again to finish connecting the store.",
+        "open": "Open store",
+        "ordersInactive": "Live orders are off",
+        "overview": "Store overview",
+        "receivingOrders": "Live orders are on",
+        "registrationPending": "Live order registration needs to be retried",
+        "releasePending": "Stopping live orders needs to be retried",
+        "return": "Back to Data sources",
+        "saved": "Store authorization saved.",
+        "settings": "Store settings",
+        "setupUnavailable": "Store authorization is unavailable."
+      },
+      "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
       "timezoneLabel": "Time zone",
@@ -4278,23 +4358,34 @@ export default interface Resources {
       }
     },
     "setupChecklist": {
-      "connect": "Connect",
+      "chooseMessage": "Choose a message type",
+      "dismiss": "Dismiss setup checklist",
+      "dismissError": "Failed to dismiss the setup checklist",
       "done": "Done",
       "loadError": "Failed to load the setup checklist",
+      "manageSender": "Manage sender",
       "progress": "{{completed}} of {{total}} complete",
       "progressLabel": "Workspace setup progress",
+      "senderStatus": {
+        "missingBusinessDetails": "Business details needed for marketing email.",
+        "pendingDns": "Waiting for DNS verification.",
+        "ready": "Ready to send.",
+        "unavailable": "Sending is unavailable."
+      },
+      "start": "Start setup",
       "steps": {
-        "contact": {
-          "description": "A contact added from any source counts.",
-          "title": "Add your first contact"
+        "firstMessage": {
+          "description": "Draft a Broadcast or Automation while you set up a sender, or send a Transactional email through the API.",
+          "title": "Send your first message"
         },
-        "integration": {
-          "description": "Email, SMS, or Telegram",
-          "title": "Connect a channel"
+        "sending": {
+          "description": "Set up a sender for Email, SMS, or Telegram.",
+          "title": "Set up sending"
         }
       },
       "title": "Set up your workspace",
-      "todo": "To do"
+      "transactionalEmail": "Transactional email API access",
+      "transactionalReady": "Ready for Transactional email."
     },
     "signUp": {
       "checkEmailBody": "Request accepted for {{email}}. When the email arrives, open the link in this browser.",

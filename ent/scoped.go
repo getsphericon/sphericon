@@ -57951,6 +57951,24 @@ func (x *MembershipScopedCreate) SetUserID(v int64) *MembershipScopedCreate {
 
 const RoleOf_MembershipScopedCreate_SetUserID = RoleStep
 
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (x *MembershipScopedCreate) SetSetupDismissedAt(v time.Time) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.SetSetupDismissedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetSetupDismissedAt = RoleStep
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (x *MembershipScopedCreate) SetNillableSetupDismissedAt(v *time.Time) *MembershipScopedCreate {
+	if v != nil {
+		x.SetSetupDismissedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_SetNillableSetupDismissedAt = RoleStep
+
 // SetRole sets the "role" field.
 func (x *MembershipScopedCreate) SetRole(v membership.Role) *MembershipScopedCreate {
 	x.set = append(x.set, func(b *MembershipCreate) { b.SetRole(v) })
@@ -58193,6 +58211,36 @@ func (u *MembershipScopedUpsert) UpdateUserID() *MembershipScopedUpsert {
 }
 
 const RoleOf_MembershipScopedUpsert_UpdateUserID = RoleStep
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (u *MembershipScopedUpsert) SetSetupDismissedAt(v time.Time) *MembershipScopedUpsert {
+	u.u.Set(membership.FieldSetupDismissedAt, v)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_SetSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpsert_SetSetupDismissedAt = "SetupDismissedAt"
+
+// UpdateSetupDismissedAt sets the "setup_dismissed_at" field to the value that was provided on create.
+func (u *MembershipScopedUpsert) UpdateSetupDismissedAt() *MembershipScopedUpsert {
+	u.u.SetExcluded(membership.FieldSetupDismissedAt)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_UpdateSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpsert_UpdateSetupDismissedAt = "SetupDismissedAt"
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (u *MembershipScopedUpsert) ClearSetupDismissedAt() *MembershipScopedUpsert {
+	u.u.SetNull(membership.FieldSetupDismissedAt)
+	return u
+}
+
+const RoleOf_MembershipScopedUpsert_ClearSetupDismissedAt = RoleStep
+
+const ClearsState_MembershipScopedUpsert_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
 func (u *MembershipScopedUpsert) SetRole(v membership.Role) *MembershipScopedUpsert {
@@ -58450,6 +58498,38 @@ func (x *MembershipScopedUpdateOne) SetNillableUserID(v *int64) *MembershipScope
 }
 
 const RoleOf_MembershipScopedUpdateOne_SetNillableUserID = RoleStep
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (x *MembershipScopedUpdateOne) SetSetupDismissedAt(v time.Time) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.SetSetupDismissedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpdateOne_SetSetupDismissedAt = "SetupDismissedAt"
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (x *MembershipScopedUpdateOne) SetNillableSetupDismissedAt(v *time.Time) *MembershipScopedUpdateOne {
+	if v != nil {
+		x.SetSetupDismissedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_SetNillableSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpdateOne_SetNillableSetupDismissedAt = "SetupDismissedAt"
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (x *MembershipScopedUpdateOne) ClearSetupDismissedAt() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearSetupDismissedAt() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearSetupDismissedAt = RoleStep
+
+const ClearsState_MembershipScopedUpdateOne_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
 func (x *MembershipScopedUpdateOne) SetRole(v membership.Role) *MembershipScopedUpdateOne {
@@ -58796,6 +58876,38 @@ func (x *MembershipScopedUpdate) SetNillableUserID(v *int64) *MembershipScopedUp
 }
 
 const RoleOf_MembershipScopedUpdate_SetNillableUserID = RoleStep
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (x *MembershipScopedUpdate) SetSetupDismissedAt(v time.Time) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.SetSetupDismissedAt(v) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpdate_SetSetupDismissedAt = "SetupDismissedAt"
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (x *MembershipScopedUpdate) SetNillableSetupDismissedAt(v *time.Time) *MembershipScopedUpdate {
+	if v != nil {
+		x.SetSetupDismissedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_SetNillableSetupDismissedAt = RoleStep
+
+const SetsState_MembershipScopedUpdate_SetNillableSetupDismissedAt = "SetupDismissedAt"
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (x *MembershipScopedUpdate) ClearSetupDismissedAt() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearSetupDismissedAt() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearSetupDismissedAt = RoleStep
+
+const ClearsState_MembershipScopedUpdate_ClearSetupDismissedAt = "SetupDismissedAt"
 
 // SetRole sets the "role" field.
 func (x *MembershipScopedUpdate) SetRole(v membership.Role) *MembershipScopedUpdate {

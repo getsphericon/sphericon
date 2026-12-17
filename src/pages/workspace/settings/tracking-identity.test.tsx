@@ -1,25 +1,30 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteIdentitySecretGet,
   handleSiteIdentitySecretRegenerate,
+  handleSiteLiveEventsList,
   handleSiteWorkspacesGet,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetLinkIdentity,
 } from '../../../generated/site/msw.gen.ts'
 import type { Permission, SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
+import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
 import { worker } from '../../../test/worker.ts'
-import { TrackingIdentityPage } from './tracking-identity.tsx'
+import { WebsiteSourcePage } from './website-source.tsx'
 
 const IDENTITY_ROUTE = routeMount(identityRoute, { workspaceId: '101' })
+
+beforeEach(() => {
+  worker.use(handleSiteLiveEventsList({ body: page([]) }))
+})
 
 const workspace: SiteWorkspaceResource = workspacePayload({
   postalAddress: null,
@@ -45,7 +50,7 @@ test('generates the identity secret for an owner and shows it', async () => {
     }),
   )
 
-  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
 
   await expect.element(screen.getByText(/No identity secret yet/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Generate secret' }))
@@ -59,7 +64,7 @@ test('generates the identity secret for an owner and shows it', async () => {
 test('shows no identity secret to a member without tokens:manage', async () => {
   serveWorkspace()
 
-  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
 
   await expect
     .element(screen.getByRole('heading', { name: 'Link identity tokens' }))
@@ -90,7 +95,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
     }),
   )
 
-  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
   const setting = settingOf(screen, 'Tokens on tracked links')
   await expect
     .element(setting.getByText('Off: tracked links carry no link identity token'))
@@ -119,7 +124,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
 test('a member sees the link identity tokens and cannot change them', async () => {
   serveWorkspace({ ...workspace, linkIdentityEnabled: true, linkIdentityHosts: ['acme.test'] })
 
-  const { screen } = await renderWithRouter(<TrackingIdentityPage />, IDENTITY_ROUTE)
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
 
   await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
   await expect

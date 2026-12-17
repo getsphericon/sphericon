@@ -844,6 +844,7 @@ type Converter interface {
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
+	// goverter:map AuthorizationRefused | optTrue
 	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
 	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
@@ -1458,6 +1459,7 @@ type Converter interface {
 	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 
+	// goverter:useEmptyOnNil:slice
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
 	// The Permissions a Role holds, and the one each requested OAuth scope needs.
@@ -1547,8 +1549,10 @@ type Converter interface {
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) siteapi.RuleDryRunOutcome
 	// goverter:enum:transform value
 	RuleActivityStateToResource(source rule.ActivityState) siteapi.RuleActivityState
+	// goverter:map RouteHold | nilHoldReason
+	SetupSenderToResource(source outboundmessages.SetupSender) siteapi.SiteSetupSender
 	// goverter:enum:transform value
-	SetupStepStatusToResource(source setupchecklist.Status) siteapi.SiteSetupStepStatus
+	SetupSenderStatusToResource(source outboundmessages.SetupStatus) siteapi.SiteSetupSenderStatus
 	// goverter:enum:transform value
 	SignupItemKindToResource(source signupitem.Kind) siteapi.SignupItemKind
 	// goverter:enum:transform value

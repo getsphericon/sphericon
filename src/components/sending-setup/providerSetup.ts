@@ -1,0 +1,174 @@
+import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
+
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteProviderCatalogEntry,
+} from '../../generated/site/types.gen.ts'
+import { docsLink } from '../../utils/docs.ts'
+
+const text = z.object({ title: z.string().optional(), description: z.string().optional() })
+const localized = text.extend({ 'x-i18n': z.record(z.string(), text).optional() })
+const property = localized.extend({
+  type: z.literal('string'),
+  writeOnly: z.boolean().optional(),
+  minLength: z.number().optional(),
+  maxLength: z.number().optional(),
+  pattern: z
+    .string()
+    .transform((pattern, ctx) => {
+      try {
+        return RegExp(pattern, 'u')
+      } catch {
+        ctx.addIssue({ code: 'custom', message: 'Invalid schema pattern' })
+        return z.NEVER
+      }
+    })
+    .optional(),
+  default: z.string().optional(),
+  enum: z.array(z.string()).optional(),
+  // Known values of a field that takes any other too.
+  examples: z.array(z.string()).optional(),
+  'x-labels': z.record(z.string(), z.string()).optional(),
+  'x-options': z
+    .object({ source: z.string(), dependsOn: z.array(z.string()).default([]) })
+    .optional(),
+})
+
+const objectSchema = localized.extend({
+  type: z.literal('object'),
+  properties: z.record(z.string(), property),
+  required: z.array(z.string()).default([]),
+})
+
+export type ConnectTile = 'connectedSes' | 'connectedSmtp' | 'connectedSms' | 'connectedTelegram'
+
+export const CONNECTED_SENDER_CHANNEL: Record<ConnectTile, IntegrationChannel> = {
+  connectedSes: 'email',
+  connectedSmtp: 'email',
+  connectedSms: 'sms',
+  connectedTelegram: 'telegram',
+}
+
+const senderSetups = new Map<string, { tile: ConnectTile; capability: string }>([
+  ['ses', { tile: 'connectedSes', capability: 'emailSend' }],
+  ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
+  ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
+  ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
+  ['vonage', { tile: 'connectedSms', capability: 'smsSend' }],
+])
+
+export function usesConnectionSettings(setup: string) {
+  return senderSetups.has(setup)
+}
+
+export function sendingProviderTile(provider: SiteProviderCatalogEntry) {
+  const setup = senderSetups.get(provider.setup)
+  return setup && provider.capabilities.includes(setup.capability) ? setup.tile : undefined
+}
+
+export type SetupField = z.output<typeof property>
+
+export function readSetup(raw: string | undefined) {
+  if (!raw) {
+    return undefined
+  }
+  try {
+    const decoded: unknown = JSON.parse(raw)
+    return objectSchema.safeParse(decoded).data
+  } catch {
+    return undefined
+  }
+}
+
+export function setupText(item: z.output<typeof localized>, language: string) {
+  const translations = item['x-i18n']
+  const full = translations?.[language]
+  const base = translations?.[language.split('-')[0] ?? language]
+  return {
+    title: full?.title ?? base?.title ?? translations?.en?.title ?? item.title,
+    description:
+      full?.description ?? base?.description ?? translations?.en?.description ?? item.description,
+  }
+}
+
+// setupChoice is the name a person reads for a value the manifest lists.
+export function setupChoice(field: SetupField, value: string) {
+  return field['x-labels']?.[value] ?? value
+}
+
+export function setupChoices(field: SetupField) {
+  return (field.enum ?? []).map((value) => ({ value, label: setupChoice(field, value) }))
+}
+
+const setupGuides = new Map([
+  ['mailgun', docsLink('integration-mailgun')],
+  ['plivo', docsLink('integration-plivo')],
+  ['postmark', docsLink('integration-postmark')],
+  ['ses', docsLink('integration-ses')],
+  ['shopify', docsLink('integration-shopify')],
+  ['smtp', docsLink('integration-smtp')],
+  ['telegram', docsLink('integration-telegram')],
+  ['twilio', docsLink('integration-twilio')],
+  ['vonage', docsLink('integration-vonage')],
+])
+
+// setupGuide is our page about a Provider, or the manifest's own for one we do not ship.
+export function setupGuide(entry: { providerId: string; documentationUrl: string }) {
+  return setupGuides.get(entry.providerId) ?? entry.documentationUrl
+}
+
+export function validSetupValue(field: SetupField, value: string, required: boolean) {
+  if (!value.trim() && required) {
+    return false
+  }
+  if (value.length === 0) {
+    return true
+  }
+  const length = value.match(/./gsu)?.length ?? 0
+  return (
+    length >= (field.minLength ?? 0) &&
+    length <= (field.maxLength ?? Number.POSITIVE_INFINITY) &&
+    (!field.enum || field.enum.includes(value)) &&
+    (!field.pattern || field.pattern.test(value))
+  )
+}
+
+export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
+  const { t } = useTranslation()
+  const query = useQuery({
+    ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
+    enabled,
+  })
+  const connections = useQuery({
+    ...siteConnectionsListOptions({ path: { workspaceId } }),
+    enabled,
+  })
+  function fieldsFor(connectionId: string) {
+    const connection = connections.data?.find((item) => item.id === connectionId)
+    const provider = query.data?.find((entry) => entry.providerId === connection?.providerId)
+    return readSetup(provider?.smsSendSchema)?.properties
+  }
+
+  return {
+    fieldsFor,
+    refine(config: { kind: string; from?: string; connectionId?: string }, ctx: z.RefinementCtx) {
+      if (config.kind !== 'connectedSms') {
+        return
+      }
+      const field = fieldsFor(config.connectionId ?? '')?.from
+      if (!field || !validSetupValue(field, config.from?.trim() ?? '', true)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['config', 'from'],
+          message: t(($) => $.settings.connections.invalidSetting),
+        })
+      }
+    },
+  }
+}

@@ -310,10 +310,20 @@ func (m *Module) row(ctx context.Context, s *ent.Scoped, id int64) (*ent.Sending
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
+// ListFilter narrows the list by search text or the exact domain of a sender.
+type ListFilter struct {
+	Search string
+	Domain string
+}
+
 // List returns one page of the Workspace's kept Sending domains, ascending by id, each with its
 // envelopes.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, search string) (pagination.Page[View], error) {
-	page, err := pagination.List(ctx, p, listQuery(s, search).Order(ent.Asc(sendingdomain.FieldID)))
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[View], error) {
+	query := listQuery(s, filter.Search)
+	if filter.Domain != "" {
+		query.Where(sendingdomain.DomainEqualFold(filter.Domain))
+	}
+	page, err := pagination.List(ctx, p, query.Order(ent.Asc(sendingdomain.FieldID)))
 	if err != nil {
 		return pagination.Page[View]{}, err
 	}

@@ -1,8 +1,11 @@
 package external_test
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"os"
 	"sort"
 	"strconv"
 	"testing"
@@ -14,6 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -158,6 +162,34 @@ func TestExternalEventsCreate(t *testing.T) {
 	erin := byID["user:erin@example.com"].event
 	require.NotNil(t, erin)
 	assert.Equal(t, "login", erin.Action)
+}
+
+// The Apps guide publishes a sample request body that Make can send unchanged.
+func TestExternalEventsMakeExample(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	body, err := os.ReadFile("../../../src/examples/make-event.json")
+	require.NoError(t, err)
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/events", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+env.ScopedBearer(t, apitokens.ScopeEventsWrite))
+
+	// test writes: the example records an Event that appears in the Workspace's Activity feed.
+	res := env.Serve(req)
+	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
+	var result externalapi.RecordEventsResult
+	require.NoError(t, result.UnmarshalJSON(res.Body.Bytes()))
+	statuses := lo.Map(result.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
+	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses, res.Body.String())
+
+	env.PerformEnqueuedJobs(t)
+	activity, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString("spreadsheet.row_added"),
+	})
+	require.NoError(t, err)
+	subjects := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) string { return item.SubjectId })
+	assert.Equal(t, []string{"customer-42"}, subjects)
 }
 
 // TestExternalEventsScopes verifies events:write/read scopes are enforced.

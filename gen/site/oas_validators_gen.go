@@ -33583,13 +33583,30 @@ func (s *SiteSetupProgress) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Steps.Validate(); err != nil {
-			return err
+		if s.Senders == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Senders {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "steps",
+			Name:  "senders",
 			Error: err,
 		})
 	}
@@ -33599,42 +33616,60 @@ func (s *SiteSetupProgress) Validate() error {
 	return nil
 }
 
-func (s SiteSetupStepStatus) Validate() error {
-	switch s {
-	case "todo":
-		return nil
-	case "done":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SiteSetupSteps) Validate() error {
+func (s *SiteSetupSender) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Integration.Validate(); err != nil {
+		if err := s.ID.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "integration",
+			Name:  "id",
 			Error: err,
 		})
 	}
 	if err := func() error {
-		if err := s.Contact.Validate(); err != nil {
+		if err := s.Channel.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "contact",
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Status.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.RouteHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "routeHold",
 			Error: err,
 		})
 	}
@@ -33642,6 +33677,21 @@ func (s *SiteSetupSteps) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteSetupSenderStatus) Validate() error {
+	switch s {
+	case "ready":
+		return nil
+	case "pendingDns":
+		return nil
+	case "missingBusinessDetails":
+		return nil
+	case "unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteSignUpInput) Validate() error {

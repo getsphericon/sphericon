@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -102,4 +103,13 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
 	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+}
+
+// SiteIntegrationsTestSend sends a test email through this sender to the signed-in User.
+func (h *Handlers) SiteIntegrationsTestSend(ctx context.Context, params siteapi.SiteIntegrationsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
+	res, err := h.Outbound.SendEmailSetupTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), auth.GetSiteAuth(ctx).User.Email.String())
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.EmailTestSendResultToResource(res)), nil
 }

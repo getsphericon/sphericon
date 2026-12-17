@@ -137,6 +137,8 @@ func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
+	checklist := readSetupChecklist(t, c, workspaceID)
+	assert.True(t, checklist.CompletedAt.Null)
 	_, err = c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "alex@example.com"},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)

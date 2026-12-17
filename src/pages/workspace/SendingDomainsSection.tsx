@@ -8,6 +8,11 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
+import {
+  ReadOnlyValue,
+  SendingDomainRecordsModal,
+} from '../../components/sending-domains/SendingDomainRecordsModal.tsx'
+import { SendingDomainStatus } from '../../components/sending-domains/SendingDomainStatus.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -32,8 +37,6 @@ import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { sendingDomainsListQuery } from '../../utils/listQueries.ts'
-import { ReadOnlyValue, SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
-import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
 // SendingDomainsTable lists the kept domains and opens the selected domain's detail.
 function SendingDomainsTable({

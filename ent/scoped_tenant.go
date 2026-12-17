@@ -99,9 +99,16 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
+
+// UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
+// it through the same client, including when the scope is bound to a transaction.
+func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
+	return s.c.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(s.ws))
+}
 
 // writeWorkspace runs a write of Workspace rows: run builds it on the client of the scope it is
 // given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
@@ -1366,6 +1373,7 @@ const (
 	RoleOf_WorkspaceScopedUpdateOne_Exec  = RoleStep
 	RoleOf_Scoped_EditWorkspaceAt         = RoleStart
 	RoleOf_Scoped_UpdateWorkspace         = RoleStart
+	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
 )
 
 // EditWorkspaceAt is the edit of the scope's Workspace made on revision (ADR 0119): it writes only

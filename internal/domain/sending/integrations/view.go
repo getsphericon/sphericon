@@ -23,6 +23,8 @@ import (
 type View struct {
 	Row        *ent.Integration
 	ProviderID string
+	// AuthorizationRefused says a previous send was refused for its credentials.
+	AuthorizationRefused bool
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
@@ -46,6 +48,17 @@ func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error
 		return View{}, err
 	}
 	return m.viewOf(ctx, s, row)
+}
+
+// externalIntegrations selects kept senders for real messages, excluding the Test inbox.
+func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
+	return s.Integration().Query().Where(integration.ProviderNEQ(providers.Inbox)).
+		Order(ent.Asc(integration.FieldID))
+}
+
+// ExternalSenders lists the Workspace's real senders for setup, including disabled ones.
+func (m *Module) ExternalSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	return externalIntegrations(s).All(ctx)
 }
 
 // All reads every kept Integration of the Workspace as a View, ascending by id.
@@ -133,13 +146,14 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			providerID = providerIDs[*row.ConnectionID]
 		}
 		out[i] = View{
-			ProviderID:      providerID,
-			Row:             row,
-			Inbound:         inb,
-			InboundAdapters: adapters,
-			Config:          cfg,
-			HookURL:         m.HookURL(row),
-			ProviderLimit:   limits[row.ID],
+			ProviderID:           providerID,
+			AuthorizationRefused: providerlimit.Refused(row) != nil,
+			Row:                  row,
+			Inbound:              inb,
+			InboundAdapters:      adapters,
+			Config:               cfg,
+			HookURL:              m.HookURL(row),
+			ProviderLimit:        limits[row.ID],
 		}
 		if state := row.Edges.ProviderState; state != nil {
 			out[i].LastDeliveryNoticeAt = state.LastDeliveryNoticeAt

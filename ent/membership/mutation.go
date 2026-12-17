@@ -18,6 +18,7 @@ type Mutation struct {
 	typ                       string
 	created_at                *time.Time
 	updated_at                *time.Time
+	setup_dismissed_at        *time.Time
 	role                      *Role
 	source                    *Source
 	second_factor_reminded_at *time.Time
@@ -129,6 +130,38 @@ func (m *Mutation) UserID() (r int64, exists bool) {
 // ResetUserID resets all changes to the "user_id" field.
 func (m *Mutation) ResetUserID() {
 	m.user = nil
+}
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (m *Mutation) SetSetupDismissedAt(t time.Time) {
+	m.setup_dismissed_at = &t
+}
+
+// SetupDismissedAt returns the value of the "setup_dismissed_at" field in the mutation.
+func (m *Mutation) SetupDismissedAt() (r time.Time, exists bool) {
+	v := m.setup_dismissed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (m *Mutation) ClearSetupDismissedAt() {
+	m.setup_dismissed_at = nil
+	m.clearedFields[FieldSetupDismissedAt] = struct{}{}
+}
+
+// SetupDismissedAtCleared returns if the "setup_dismissed_at" field was cleared in this mutation.
+func (m *Mutation) SetupDismissedAtCleared() bool {
+	_, ok := m.clearedFields[FieldSetupDismissedAt]
+	return ok
+}
+
+// ResetSetupDismissedAt resets all changes to the "setup_dismissed_at" field.
+func (m *Mutation) ResetSetupDismissedAt() {
+	m.setup_dismissed_at = nil
+	delete(m.clearedFields, FieldSetupDismissedAt)
 }
 
 // SetRole sets the "role" field.
@@ -505,7 +538,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -517,6 +550,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.user != nil {
 		fields = append(fields, FieldUserID)
+	}
+	if m.setup_dismissed_at != nil {
+		fields = append(fields, FieldSetupDismissedAt)
 	}
 	if m.role != nil {
 		fields = append(fields, FieldRole)
@@ -543,6 +579,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldUserID:
 		return m.UserID()
+	case FieldSetupDismissedAt:
+		return m.SetupDismissedAt()
 	case FieldRole:
 		return m.Role()
 	case FieldSource:
@@ -592,6 +630,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUserID(v)
+		return nil
+	case FieldSetupDismissedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSetupDismissedAt(v)
 		return nil
 	case FieldRole:
 		v, ok := value.(Role)
@@ -647,6 +692,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldSetupDismissedAt) {
+		fields = append(fields, FieldSetupDismissedAt)
+	}
 	if m.FieldCleared(FieldSecondFactorRemindedAt) {
 		fields = append(fields, FieldSecondFactorRemindedAt)
 	}
@@ -664,6 +712,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldSetupDismissedAt:
+		m.ClearSetupDismissedAt()
+		return nil
 	case FieldSecondFactorRemindedAt:
 		m.ClearSecondFactorRemindedAt()
 		return nil
@@ -686,6 +737,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldUserID:
 		m.ResetUserID()
+		return nil
+	case FieldSetupDismissedAt:
+		m.ResetSetupDismissedAt()
 		return nil
 	case FieldRole:
 		m.ResetRole()

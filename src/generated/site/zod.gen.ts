@@ -5831,16 +5831,25 @@ export const zSiteSetTrackerConsentInput = z.strictObject({
 });
 
 /**
- * Where one Setup checklist step stands, read off the Workspace's own data
+ * Readiness of the sender's marketing route with its configured From
  */
-export const zSiteSetupStepStatus = z.enum(['todo', 'done']);
+export const zSiteSetupSenderStatus = z.enum([
+  'ready',
+  'pendingDns',
+  'missingBusinessDetails',
+  'unavailable'
+]);
 
-/**
- * The Setup checklist steps, in the order the checklist shows them; none blocks another
- */
-export const zSiteSetupSteps = z.object({
-  integration: zSiteSetupStepStatus,
-  contact: zSiteSetupStepStatus
+export const zSiteSetupSender = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zIntegrationChannel,
+  status: zSiteSetupSenderStatus,
+  routeReady: z.boolean(),
+  routeHold: zHoldReason.nullable(),
+  needsPostalAddress: z.boolean(),
+  needsConsent: z.boolean(),
+  transactionalReady: z.boolean()
 });
 
 /**
@@ -6722,6 +6731,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   channel: z.unknown().exactOptional(),
   provider: z.unknown().exactOptional(),
   providerLimit: z.unknown().exactOptional(),
+  authorizationRefused: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
@@ -9399,11 +9409,11 @@ export const zSiteSendingDomainDetail = z.object({
 });
 
 /**
- * The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read
- * that first finds every step done stamps the Workspace, which keeps it complete for good
+ * Current sending readiness, the caller's dismissal, and the Workspace's permanent completion
  */
 export const zSiteSetupProgress = z.object({
-  steps: zSiteSetupSteps,
+  senders: z.array(zSiteSetupSender),
+  dismissed: z.boolean(),
   completedAt: zTimestamp.nullable()
 });
 
@@ -10129,6 +10139,7 @@ export const zSiteIntegrationResource = z.object({
   maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   providerLimit: zProviderLimitStatus,
+  authorizationRefused: z.boolean().exactOptional(),
   config: zSiteIntegrationConfig,
   inbound: zSiteInbound.nullable(),
   inboundAdapters: z.array(zInboundAdapterName),
@@ -15018,6 +15029,16 @@ export const zSiteIntegrationsRegenerateKeyPath = z.object({
  */
 export const zSiteIntegrationsRegenerateKeyResponse = zSiteIntegrationResource;
 
+export const zSiteIntegrationsTestSendPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteIntegrationsTestSendResponse = zTestSendEmailBroadcastResult;
+
 export const zSiteInvitationsListPath = z.object({
   workspaceId: zEntityId
 });
@@ -15452,7 +15473,8 @@ export const zSiteSendingDomainsListPath = z.object({
 export const zSiteSendingDomainsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
-  search: z.string().exactOptional()
+  search: z.string().exactOptional(),
+  domain: z.string().exactOptional()
 });
 
 /**
@@ -15547,6 +15569,15 @@ export const zSiteSetupChecklistGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSetupChecklistGetResponse = zSiteSetupProgress;
+
+export const zSiteSetupChecklistDismissPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteSetupChecklistDismissResponse = z.void();
 
 export const zSiteSmsPreviewRenderBody = zSitePreviewSmsInput;
 

@@ -6,6 +6,8 @@ import type * as z from 'zod'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { requiresProviderLimit } from '../../components/sending-setup/providerLimit.ts'
+import { ProviderLimitFields } from '../../components/sending-setup/ProviderLimitFields.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -17,10 +19,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
+import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useIntegrationGone } from './integrationGone.ts'
-import { requiresProviderLimit } from './providerLimit.ts'
-import { ProviderLimitFields } from './ProviderLimitFields.tsx'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206).
 type IntegrationValues = z.input<typeof zSiteUpdateIntegrationInput>

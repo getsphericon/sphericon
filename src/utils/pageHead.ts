@@ -3,14 +3,8 @@ import type { FileRoutesByTo } from '../routeTree.gen.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
-  '/workspaces/$workspaceId/settings/connections': i18n.t(($) => $.settings.connections.title),
-  '/workspaces/$workspaceId/settings/email': i18n.t(($) => $.settings.integrations.channels.email),
-  '/workspaces/$workspaceId/settings/sms': i18n.t(($) => $.settings.integrations.channels.sms),
-  '/workspaces/$workspaceId/settings/telegram': i18n.t(
-    ($) => $.settings.integrations.channels.telegram,
-  ),
-  '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': i18n.t(
-    ($) => $.settings.integrations.credentials.open,
+  '/workspaces/$workspaceId/settings/sending-providers': i18n.t(
+    ($) => $.settings.sendingProviders.title,
   ),
   '/workspaces/$workspaceId/contacts/$contactId/events': i18n.t(($) => $.contacts.eventsTitle),
   '/workspaces/$workspaceId/contacts/$contactId/channels': i18n.t(($) => $.contacts.channelsTitle),
@@ -132,18 +126,28 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings': i18n.t(($) => $.nav.settings),
   '/workspaces/$workspaceId/settings/ai-agents': i18n.t(($) => $.settings.nav.aiAgents),
   '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
+  '/workspaces/$workspaceId/settings/apps': i18n.t(($) => $.settings.nav.apps),
   '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
+  '/workspaces/$workspaceId/settings/data-sources': i18n.t(($) => $.settings.dataSources.title),
+  '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': i18n.t(
+    ($) => $.settings.store.connect,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': i18n.t(
+    ($) => $.settings.store.overview,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/http-api': i18n.t(
+    ($) => $.settings.dataSources.httpApi,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': i18n.t(
+    ($) => $.settings.eventSources.pageTitle,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/website': i18n.t(
+    ($) => $.settings.dataSources.website,
+  ),
   '/workspaces/$workspaceId/settings/domains': i18n.t(($) => $.settings.nav.domains),
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/security': i18n.t(($) => $.settings.nav.security),
   '/workspaces/$workspaceId/settings/team': i18n.t(($) => $.settings.nav.team),
-  '/workspaces/$workspaceId/settings/tracking': i18n.t(($) => $.settings.nav.trackingInstall),
-  '/workspaces/$workspaceId/settings/tracking/identity': i18n.t(
-    ($) => $.settings.nav.trackingIdentity,
-  ),
-  '/workspaces/$workspaceId/settings/tracking/sources': i18n.t(
-    ($) => $.settings.nav.trackingSources,
-  ),
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': i18n.t(
     ($) => $.settings.webhooks.recentDeliveries,
   ),

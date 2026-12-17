@@ -56,12 +56,10 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
     .toBe(routeMount(smsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
 })
 
-// Telegram has a create of its own too (ADR 0210), and its editor its own route. Here the
-// Workspace's bot is enabled.
-test('a Telegram broadcast is created through its own endpoint and opens on its own route', async () => {
+test('a Workspace without senders can create a Telegram draft and open its editor', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteIntegrationsList({ body: [...SENDERS, BOT] }),
+    handleSiteIntegrationsList({ body: [] }),
     handleSiteTelegramBroadcastsCreate(recording(bodies, { id: testId(42), name: 'News' }, 201)),
   )
   const { screen, router } = await renderWithRouter(
@@ -122,15 +120,4 @@ test('a refused name shows under its field', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: 'Name' }))
     .toHaveAttribute('aria-invalid', 'true')
-})
-
-test('a Channel with no enabled Integration cannot be picked and links to its settings', async () => {
-  worker.use(handleSiteIntegrationsList({ body: INTEGRATIONS }))
-  const { screen } = await renderWithRouter(<CreateBroadcastModal opened onClose={noop} />, LIST)
-
-  await expect.element(screen.getByRole('radio', { name: 'Telegram' })).toBeDisabled()
-  await expect.element(screen.getByText(/^These channels have no provider yet:/)).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Telegram' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/telegram')
 })

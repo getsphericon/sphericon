@@ -378,6 +378,7 @@ type Inputs interface {
 	// The list of Topics: the kept ones or the archived ones, and a search.
 	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
+	SendingDomainsListFilter(source siteapi.SiteSendingDomainsListParams) sendingdomains.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
 	// goverter:map Limit | limitIn

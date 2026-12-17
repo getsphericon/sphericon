@@ -17,7 +17,14 @@ import (
 
 	"{{ $.Config.Package }}/predicate"
 	"{{ $.Config.Package }}/{{ $P }}"
+	"{{ $.Config.Package }}/workspacestanding"
 )
+
+// UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
+// it through the same client, including when the scope is bound to a transaction.
+func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
+	return s.c.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(s.ws))
+}
 
 {{ template "helper/write" $n }}
 
@@ -45,6 +52,7 @@ const (
 	RoleOf_{{ $N }}ScopedUpdateOne_Exec = RoleStep
 	RoleOf_Scoped_Edit{{ $N }}At        = RoleStart
 	RoleOf_Scoped_Update{{ $N }}        = RoleStart
+	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
 )
 
 // Edit{{ $N }}At is the edit of the scope's {{ $N }} made on revision (ADR 0119): it writes only

@@ -499,6 +499,9 @@ model SiteIntegrationResource {
   /** The Provider limit as enforced (manual and provider-reported values) and 24-hour usage */
   providerLimit: ProviderLimitStatus;
 
+  /** True when the provider refused this sender's authorization and sending waits for the credentials to be saved again. */
+  authorizationRefused?: boolean;
+
   /** Provider config, its secrets blank */
   config: SiteIntegrationConfig;
 
@@ -586,6 +589,15 @@ namespace SiteIntegrations {
     ...ResourceParameters<SiteIntegrationResource>,
     @body body: SiteSaveIntegrationCredentialsInput,
   ): SiteIntegrationResource | Problem;
+
+  /** Send a test email to the signed-in User through this Integration. The result identifies any System sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup. */
+  @action("test-send")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op testSend(...ResourceParameters<SiteIntegrationResource>):
+    | TestSendEmailBroadcastResult
+    | Problem;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
   @action("regenerate-key")

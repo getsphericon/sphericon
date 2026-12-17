@@ -190,6 +190,19 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 
+	second, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
+			siteapi.ConnectedSmsConfigInput{ConnectionId: id, From: "Updates"},
+		)},
+		Enabled: siteapi.NewOptBool(false),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+
+	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	foreign := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	_, err = other.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: foreign, ID: id})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+
 	const replacement = "rotated-fixture-secret"
 	rotated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          account.Name,
@@ -215,6 +228,14 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: sender.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sender, reread)
+	rereadSecond, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: second.ID})
+	require.NoError(t, err)
+	assert.Equal(t, second, rereadSecond)
+	uses, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: sender.ID, Name: siteapi.Name(sender.Name)})
+	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: second.ID, Name: siteapi.Name(second.Name)})
+
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, events.ActionConnectionAuthorizationUpdate)
 	require.Equal(t, []string{string(id)}, auditTargetIDs(entries))
 	diff, err := json.Marshal(entries[0].Diff.Value)

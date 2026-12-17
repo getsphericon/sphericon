@@ -1,0 +1,115 @@
+import { Menu, Modal } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import {
+  IconEye,
+  IconPencil,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlug,
+  IconPlugOff,
+} from '@tabler/icons-react'
+import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
+import { siteConnectionsCheckMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
+import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
+import type { ConnectionUseAction } from './ConnectionUsesDialog.tsx'
+
+export function ConnectionActions({
+  workspaceId,
+  connection,
+  canManage,
+  onReauthorize,
+  onDelete,
+}: {
+  workspaceId: string
+  connection: ConnectionResource
+  canManage: boolean
+  onReauthorize?: () => void
+  onDelete?: () => void
+}) {
+  const { t } = useTranslation()
+  const [action, setAction] = useState<ConnectionUseAction>()
+  const [editing, edit] = useDisclosure()
+  const [checking, checkDialog] = useDisclosure()
+  const check = useMutation(siteConnectionsCheckMutation())
+  const runCheck = () => check.mutate({ path: { workspaceId, id: connection.id } })
+  function closeCheck() {
+    checkDialog.close()
+    check.reset()
+  }
+
+  return (
+    <>
+      <RowActionsMenu>
+        {canManage && (
+          <>
+            <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
+              {t(($) => $.settings.connections.edit)}
+            </Menu.Item>
+            <Menu.Item
+              leftSection={<IconPlug size={16} />}
+              onClick={() => {
+                checkDialog.open()
+                runCheck()
+              }}
+            >
+              {t(($) => $.settings.connections.test)}
+            </Menu.Item>
+          </>
+        )}
+        <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setAction('review')}>
+          {t(($) => $.settings.connections.reviewUses)}
+        </Menu.Item>
+        {canManage && connection.canSetPause && (
+          <Menu.Item
+            leftSection={
+              connection.paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />
+            }
+            onClick={() => setAction(connection.paused ? 'resume' : 'pause')}
+          >
+            {connection.paused
+              ? t(($) => $.settings.connections.resume)
+              : t(($) => $.settings.connections.pause)}
+          </Menu.Item>
+        )}
+        {canManage && connection.providerId === 'shopify' && connection.canChangeAuthorization && (
+          <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
+            {t(($) => $.settings.connectionOAuth.revoke)}
+          </Menu.Item>
+        )}
+      </RowActionsMenu>
+      {action && (
+        <ConnectionUsesDialog
+          workspaceId={workspaceId}
+          connection={connection}
+          canManage={canManage}
+          action={action}
+          onClose={() => setAction(undefined)}
+          onDelete={onDelete}
+        />
+      )}
+      {editing && canManage && (
+        <Modal opened onClose={edit.close} title={t(($) => $.settings.connections.edit)}>
+          <EditConnectionForm workspaceId={workspaceId} record={connection} onDone={edit.close} />
+        </Modal>
+      )}
+      {checking && canManage && (
+        <ConnectionCheckModal
+          record={connection}
+          pending={check.isPending}
+          failed={check.isError}
+          report={check.data}
+          onClose={closeCheck}
+          onRetry={runCheck}
+          onEdit={edit.open}
+          onReauthorize={onReauthorize}
+        />
+      )}
+    </>
+  )
+}

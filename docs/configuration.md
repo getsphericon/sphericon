@@ -73,7 +73,10 @@ by `/oauth/provider` as the redirect URL. Set `SPHERICON_SHOPIFY_CLIENT_ID` and
 `SPHERICON_SHOPIFY_CLIENT_SECRET` on every replica. Store the secret alongside other Instance
 credentials and keep it out of the executor configuration.
 
-The authorization requests `read_customers` and `read_orders` together. A Workspace member
+The Shopify adapter requests the fixed `read_customers` and `read_orders` scope set.
+Historical order import and live order delivery both use `read_orders`. A store can use
+the saved authorization for either without another consent request. Live order delivery
+starts only when a Workspace member enables it. A Workspace member
 completes authorization in the console for each store. An API token cannot complete a browser
 authorization started by a member. See [Shopify setup and coverage](https://getsphericon.com/docs/integrations/shopify)
 for import scope and recovery.

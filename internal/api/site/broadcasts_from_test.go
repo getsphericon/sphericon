@@ -112,7 +112,7 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 }
 
 // Send arms a Broadcast as Schedule does (ADR 0233): a Send route that cannot send is refused (it
-// was held after the send), and so is an SMS text with nothing to send. Neither starts.
+// was held after the send), as are an unverified From override and an SMS text with nothing to send.
 func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.AcmeTwilio(t)
@@ -126,9 +126,17 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 
 	disabled := send(fixtures.BroadcastDraftOnDisabledSesID)
 	blank := send(fixtures.BroadcastSmsBlankDraftID)
+	lost := send(fixtures.BroadcastDraftFromLostDomainID)
 
 	testhelper.SiteRefusal(t, disabled, http.StatusConflict, "the disabled Send route")
 	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
+	unverified := testhelper.SiteRefusal(t, lost, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(unverified.Errors), "/content/fromEmail")
+	draft, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{
+		WorkspaceId: idStr(fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftFromLostDomainID),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)
 	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftOnDisabledSesID)
 	smsRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
 	assert.Equal(t, broadcast.SendStateDraft, emailRow.SendState)

@@ -110,6 +110,22 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 	}
 }
 
+func TestSiteSendingDomainsExactMatch(t *testing.T) {
+	c := testhelper.Setup(t).SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsListParams{
+		WorkspaceId: acme(),
+		Domain:      siteapi.NewOptString("MAIL.ACME.COM"),
+	}
+	exact, err := c.SiteSendingDomainsList(t.Context(), params)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"mail.acme.com"}, lo.Map(exact.Items, func(d siteapi.SendingDomainResource, _ int) string { return d.Domain }))
+
+	params.Domain = siteapi.NewOptString("acme.com")
+	suffix, err := c.SiteSendingDomainsList(t.Context(), params)
+	require.NoError(t, err)
+	assert.Empty(t, suffix.Items)
+}
+
 func TestSiteSendingDomainsRequireMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

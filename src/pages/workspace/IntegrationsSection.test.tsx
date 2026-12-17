@@ -26,8 +26,7 @@ import type {
   SiteTwilioApiKeyConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
-import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -39,7 +38,6 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { docsLink } from '../../utils/docs.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
-import { IntegrationCredentialsPage } from './settings/credentials.tsx'
 
 const smtp = emailIntegration(testId(1), 'Primary SMTP', {
   isDefault: true,
@@ -58,8 +56,7 @@ const manager = workspaceWith(['integrations:manage'])
 async function render(workspace = manager) {
   worker.use(handleSiteWorkspacesList({ body: [workspace] }))
   const { screen } = await renderWithRouter(<IntegrationsSection workspace={workspace} />, {
-    ...routeMount(emailRoute, { workspaceId: workspace.id }),
-    destinations: [{ route: credentialsRoute, ui: <IntegrationCredentialsPage /> }],
+    ...routeMount(sendingProvidersRoute, { workspaceId: workspace.id }),
   })
   return screen
 }
@@ -387,7 +384,16 @@ const saveCredentials = (bodies: unknown[]) =>
   handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
 test('a provider warning opens details for its row, including for a read-only member', async () => {
-  worker.use(...list([smtp, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
+  const configured: SiteIntegrationResource = {
+    ...smtp,
+    inbound: {
+      adapter: 'mailgun',
+      signingKey: '',
+      secretsSet: ['signingKey'],
+      secretsRetiring: [],
+    },
+  }
+  worker.use(...list([configured, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
   const screen = await render(workspaceWith([]))
 
   const row = screen.getByRole('row', { name: /Primary SMTP/ })
@@ -1348,11 +1354,9 @@ test('disables one Vonage sender without changing the other sender on its connec
   await screen.getByRole('menuitem', { name: 'Disable sender' }).click()
   await expect.poll(() => bodies).toEqual([{ enabled: false }])
   await expect.element(spare.getByText('Disabled', { exact: true })).toBeVisible()
-  await expect
-    .element(
-      screen.getByRole('row', { name: /Primary sender/ }).getByText('Enabled', { exact: true }),
-    )
-    .toBeVisible()
+  const main = screen.getByRole('row', { name: /Primary sender/ })
+  await main.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
 })
 
 test('replaces the available sender choices when the region changes', async () => {

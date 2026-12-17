@@ -1,4 +1,4 @@
-import { Group, Stack } from '@mantine/core'
+import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -22,16 +22,9 @@ import { maxPageSize } from '../../../utils/bounds.ts'
 import { splitEmail } from '../../../utils/emailAddress.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../../utils/messageStyle.ts'
-import {
-  BASICS,
-  BroadcastShell,
-  checklistProps,
-  chosenIntegration,
-  INTEGRATION,
-  IntegrationSelect,
-  sendingIntegration,
-  useIntegrations,
-} from '../BroadcastForm.tsx'
+import { BASICS, BroadcastShell, checklistProps } from '../BroadcastForm.tsx'
+import { SenderSelect } from '../SenderSelect.tsx'
+import { useBroadcastSender } from '../useBroadcastSender.ts'
 import { FromAddressInputs } from './FromAddressInputs.tsx'
 
 // The email edit form holds the Broadcast as email's endpoint reads it (ADR 0203, ADR 0210): its
@@ -92,35 +85,20 @@ export const EmailBroadcastForm = withForm({
     const fromEmail = useSelector(form.store, (state) => state.values.content.fromEmail)
     const subject = useSelector(form.store, (state) => state.values.content.subject)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const integrations = useIntegrations('email')
-    const chosen = chosenIntegration(integrations, integrationId)
-    // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233): the
-    // Integration named, else the Channel's default.
-    const throughInbox = sendingIntegration(integrations, integrationId)?.provider === 'inbox'
+    const sender = useBroadcastSender('email', integrationId)
+    const config = sender.selected?.config
+    // The Test inbox takes any From and delivers nothing outside sphericon (ADR 0233).
+    const throughInbox = sender.selected?.provider === 'inbox'
+    const effectiveEmail = fromEmail || (config && 'from' in config ? config.from : '')
+    const effectiveName = fromName || (config && 'fromName' in config ? config.fromName : '')
 
-    const domainsQuery = useQuery(
-      siteSendingDomainsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteSendingDomainsListQuery) },
-      }),
+    const { verifiedDomains, noDomain, unverified, effectiveDomain } = useEmailSendingDomains(
+      workspaceId,
+      effectiveEmail,
+      throughInbox,
     )
-    const verifiedDomains = (domainsQuery.data?.items ?? [])
-      .filter((d) => d.verified)
-      .map((d) => d.domain)
-    const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0 && !throughInbox
-
-    const savedDomain = splitEmail(fromEmail).domain
-
-    // Who it is from, as an inbox shows it; without a From, whose default it takes.
-    const fromSummary = () => {
-      if (fromEmail) {
-        return fromName ? `${fromName} <${fromEmail}>` : fromEmail
-      }
-      if (chosen) {
-        return t(($) => $.broadcasts.checklist.fromIntegration, { integration: chosen })
-      }
-      return t(($) => $.broadcasts.checklist.fromDefault)
-    }
+    const override = fromEmail !== '' || fromName !== ''
+    const effectiveFrom = effectiveName ? `${effectiveName} <${effectiveEmail}>` : effectiveEmail
 
     return (
       <BroadcastShell
@@ -130,26 +108,49 @@ export const EmailBroadcastForm = withForm({
         note={t(($) => $.broadcasts.segmentNote)}
         notice={<MarketingEmailNotices workspaceId={workspaceId} />}
         from={{
-          summary: fromSummary(),
-          warn: (savedDomain !== '' && !verifiedDomains.includes(savedDomain)) || noDomain,
+          summary:
+            override && effectiveEmail && !sender.warn
+              ? `${effectiveFrom} · ${sender.summary}`
+              : sender.summary,
+          done: sender.done,
+          warn: sender.warn || unverified || noDomain,
           fields: ['content.fromName', 'content.fromEmail', 'integrationId'],
           panel: (
             <Stack gap="sm">
-              <Group grow align="flex-start">
-                <form.AppField name="content.fromName">
-                  {(field) => <field.TextField label={t(($) => $.broadcasts.fromNameLabel)} />}
-                </form.AppField>
-                <FromAddress form={form} verifiedDomains={verifiedDomains} />
-              </Group>
-              {noDomain ? (
+              <form.AppField name="integrationId">
+                {() => (
+                  <SenderSelect
+                    channel="email"
+                    options={sender.options}
+                    selected={sender.selected}
+                  />
+                )}
+              </form.AppField>
+              {noDomain || unverified ? (
                 <InlineHint>
-                  {t(($) => $.broadcasts.fromNoDomain)}{' '}
+                  {noDomain
+                    ? t(($) => $.broadcasts.fromNoDomain)
+                    : t(($) => $.broadcasts.fromDomainUnverified, { domain: effectiveDomain })}{' '}
                   <AnchorLink to={domainsRoute.to} params={{ workspaceId }}>
                     {t(($) => $.broadcasts.fromNoDomainLink)}
                   </AnchorLink>
                 </InlineHint>
               ) : null}
-              <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />
+              <Accordion variant="contained" keepMounted keepMountedMode="display-none">
+                <Accordion.Item value="override">
+                  <Accordion.Control>{t(($) => $.broadcasts.fromOverride)}</Accordion.Control>
+                  <Accordion.Panel>
+                    <Group grow align="flex-start">
+                      <form.AppField name="content.fromName">
+                        {(field) => (
+                          <field.TextField label={t(($) => $.broadcasts.fromNameLabel)} />
+                        )}
+                      </form.AppField>
+                      <FromAddress form={form} verifiedDomains={verifiedDomains} />
+                    </Group>
+                  </Accordion.Panel>
+                </Accordion.Item>
+              </Accordion>
             </Stack>
           ),
         }}
@@ -191,3 +192,28 @@ export const EmailBroadcastForm = withForm({
     )
   },
 })
+
+function useEmailSendingDomains(
+  workspaceId: string,
+  effectiveEmail: string,
+  throughInbox: boolean,
+) {
+  const domainsQuery = useQuery(
+    siteSendingDomainsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteSendingDomainsListQuery) },
+    }),
+  )
+  const verifiedDomains = (domainsQuery.data?.items ?? [])
+    .filter((d) => d.verified)
+    .map((d) => d.domain)
+  const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0 && !throughInbox
+
+  const effectiveDomain = splitEmail(effectiveEmail).domain
+  const unverified =
+    domainsQuery.isSuccess &&
+    !throughInbox &&
+    effectiveDomain !== '' &&
+    !verifiedDomains.includes(effectiveDomain)
+  return { verifiedDomains, noDomain, unverified, effectiveDomain }
+}

@@ -27,6 +27,8 @@ type Membership struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// UserID holds the value of the "user_id" field.
 	UserID int64 `json:"user_id,omitempty"`
+	// SetupDismissedAt holds the value of the "setup_dismissed_at" field.
+	SetupDismissedAt *time.Time `json:"setup_dismissed_at,omitempty"`
 	// Role holds the value of the "role" field.
 	Role membership.Role `json:"role,omitempty"`
 	// Source holds the value of the "source" field.
@@ -125,7 +127,7 @@ func (*Membership) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case membership.FieldRole, membership.FieldSource:
 			values[i] = new(sql.NullString)
-		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSecondFactorRemindedAt:
+		case membership.FieldCreatedAt, membership.FieldUpdatedAt, membership.FieldSetupDismissedAt, membership.FieldSecondFactorRemindedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -171,6 +173,13 @@ func (_m *Membership) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field user_id", values[i])
 			} else if value.Valid {
 				_m.UserID = value.Int64
+			}
+		case membership.FieldSetupDismissedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field setup_dismissed_at", values[i])
+			} else if value.Valid {
+				_m.SetupDismissedAt = new(time.Time)
+				*_m.SetupDismissedAt = value.Time
 			}
 		case membership.FieldRole:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -268,6 +277,11 @@ func (_m *Membership) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("user_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserID))
+	builder.WriteString(", ")
+	if v := _m.SetupDismissedAt; v != nil {
+		builder.WriteString("setup_dismissed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("role=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Role))

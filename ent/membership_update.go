@@ -54,6 +54,26 @@ func (_u *MembershipUpdate) SetNillableUserID(v *int64) *MembershipUpdate {
 	return _u
 }
 
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (_u *MembershipUpdate) SetSetupDismissedAt(v time.Time) *MembershipUpdate {
+	_u.mutation.SetSetupDismissedAt(v)
+	return _u
+}
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (_u *MembershipUpdate) SetNillableSetupDismissedAt(v *time.Time) *MembershipUpdate {
+	if v != nil {
+		_u.SetSetupDismissedAt(*v)
+	}
+	return _u
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (_u *MembershipUpdate) ClearSetupDismissedAt() *MembershipUpdate {
+	_u.mutation.ClearSetupDismissedAt()
+	return _u
+}
+
 // SetRole sets the "role" field.
 func (_u *MembershipUpdate) SetRole(v membership.Role) *MembershipUpdate {
 	_u.mutation.SetRole(v)
@@ -340,6 +360,12 @@ func (_u *MembershipUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(membership.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.SetupDismissedAt(); ok {
+		_spec.SetField(membership.FieldSetupDismissedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SetupDismissedAtCleared() {
+		_spec.ClearField(membership.FieldSetupDismissedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Role(); ok {
 		_spec.SetField(membership.FieldRole, field.TypeEnum, value)
 	}
@@ -600,6 +626,26 @@ func (_u *MembershipUpdateOne) SetNillableUserID(v *int64) *MembershipUpdateOne 
 	if v != nil {
 		_u.SetUserID(*v)
 	}
+	return _u
+}
+
+// SetSetupDismissedAt sets the "setup_dismissed_at" field.
+func (_u *MembershipUpdateOne) SetSetupDismissedAt(v time.Time) *MembershipUpdateOne {
+	_u.mutation.SetSetupDismissedAt(v)
+	return _u
+}
+
+// SetNillableSetupDismissedAt sets the "setup_dismissed_at" field if the given value is not nil.
+func (_u *MembershipUpdateOne) SetNillableSetupDismissedAt(v *time.Time) *MembershipUpdateOne {
+	if v != nil {
+		_u.SetSetupDismissedAt(*v)
+	}
+	return _u
+}
+
+// ClearSetupDismissedAt clears the value of the "setup_dismissed_at" field.
+func (_u *MembershipUpdateOne) ClearSetupDismissedAt() *MembershipUpdateOne {
+	_u.mutation.ClearSetupDismissedAt()
 	return _u
 }
 
@@ -918,6 +964,12 @@ func (_u *MembershipUpdateOne) sqlSave(ctx context.Context) (_node *Membership, 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(membership.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SetupDismissedAt(); ok {
+		_spec.SetField(membership.FieldSetupDismissedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SetupDismissedAtCleared() {
+		_spec.ClearField(membership.FieldSetupDismissedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Role(); ok {
 		_spec.SetField(membership.FieldRole, field.TypeEnum, value)
