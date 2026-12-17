@@ -1381,3 +1381,54 @@ test('an email Step inside a fork shows the missing postal address', async () =>
 
   await expect.element(screen.getByText(/This workspace has no postal address/)).toBeVisible()
 })
+
+// Someone saves after the page loaded: the dialog shows the Steps and warnings of the draft Publish
+// arms, not the ones the page cached.
+test('Publish shows the Content checks of the draft saved since the page loaded', async () => {
+  const missingAlt = {
+    code: 'missing_alt' as const,
+    message: 'Image has no alt text',
+    element: '<img src="https://cdn.example.com/hero.png">',
+  }
+  const saved: SiteAutomationResource = {
+    ...PENDING,
+    revision: 2,
+    draft: {
+      ...NESTED_LIVE,
+      steps: {
+        id: stepId(1),
+        steps: [
+          {
+            id: stepId(11),
+            type: 'email',
+            subject: 'Saved meanwhile',
+            previewText: '',
+            style: DEFAULT_STYLE,
+            body: '<img src="https://cdn.example.com/hero.png">',
+            integrationId: null,
+            doc: null,
+          },
+        ],
+      },
+    },
+    warnings: [{ stepId: stepId(11), warnings: [missingAlt] }],
+  }
+  let current = PENDING
+  worker.use(
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteTopicsList({ body: page([]) }),
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 2 } }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByText('Welcome series')).toBeVisible()
+  current = saved
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
+  await expect.element(dialog.getByText('Send email: Saved meanwhile')).toBeVisible()
+  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
+})
