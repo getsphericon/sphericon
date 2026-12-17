@@ -227,6 +227,12 @@ const (
 	AutomationAwaitedThanksName = "Thanks for the purchase"
 	// AutomationAwaitedThanksVersionID is from fixtures/automation_versions.
 	AutomationAwaitedThanksVersionID = 930001
+	// AutomationBcTopicID is from fixtures/automations.
+	AutomationBcTopicID = 971000
+	// AutomationBcTopicName is from fixtures/automations.
+	AutomationBcTopicName = "BcTopic welcome"
+	// AutomationBcTopicVersionID is from fixtures/automation_versions.
+	AutomationBcTopicVersionID = 971000
 	// AutomationBirthdayGreetingID is from fixtures/automations.
 	AutomationBirthdayGreetingID = 1713
 	// AutomationBirthdayGreetingName is from fixtures/automations.
@@ -2089,6 +2095,12 @@ const (
 	AutomationRunAwaitedTextID = 933501
 	// AutomationRunAwaitedThanksID is from fixtures/automation_runs.
 	AutomationRunAwaitedThanksID = 933500
+	// AutomationRunBcTopicAliceID is from fixtures/automation_runs.
+	AutomationRunBcTopicAliceID = 971002
+	// AutomationRunBcTopicDanID is from fixtures/automation_runs.
+	AutomationRunBcTopicDanID = 971003
+	// AutomationRunBcTopicLiamID is from fixtures/automation_runs.
+	AutomationRunBcTopicLiamID = 971001
 	// AutomationRunBirthdayGreetingAliceID is from fixtures/automation_runs.
 	AutomationRunBirthdayGreetingAliceID = 17130
 	// AutomationRunBystanderHTTPFailedID is from fixtures/automation_runs.
@@ -2789,6 +2801,22 @@ const (
 	BcThrottleID = 920200
 	// BcThrottleName is from fixtures/workspaces.
 	BcThrottleName = "BcThrottle"
+	// BcTopicCollectKey is from fixtures/workspaces.
+	BcTopicCollectKey = "omck_test_bctopic_collect_key"
+	// BcTopicID is from fixtures/workspaces.
+	BcTopicID = 971000
+	// BcTopicName is from fixtures/workspaces.
+	BcTopicName = "BcTopic"
+	// BcTopicOwnerEmail is from fixtures/users.
+	BcTopicOwnerEmail = "owner@bctopic.test"
+	// BcTopicOwnerID is from fixtures/users.
+	BcTopicOwnerID = 971000
+	// BcTopicOwnerMembershipID is from fixtures/memberships.
+	BcTopicOwnerMembershipID = 971000
+	// BcTopicOwnerName is from fixtures/users.
+	BcTopicOwnerName = "BcTopic owner"
+	// BcTopicOwnerPassword is from fixtures/users.
+	BcTopicOwnerPassword = "password"
 	// BcWindowBkkCollectKey is from fixtures/workspaces.
 	BcWindowBkkCollectKey = "omck_test_bcwindowbkk_collect_key"
 	// BcWindowBkkID is from fixtures/workspaces.
@@ -3467,6 +3495,48 @@ const (
 	BroadcastBcThrottleSpentName = "BcThrottle spent"
 	// BroadcastBcThrottleSpentSubject is from fixtures/broadcasts.
 	BroadcastBcThrottleSpentSubject = "Hello from BcThrottle"
+	// BroadcastBcTopicDraftArchivedTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicDraftArchivedTopicID = 971004
+	// BroadcastBcTopicDraftArchivedTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicDraftArchivedTopicName = "BcTopic draft in an archived Topic"
+	// BroadcastBcTopicDraftArchivedTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicDraftArchivedTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicDraftInTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicDraftInTopicID = 971001
+	// BroadcastBcTopicDraftInTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicDraftInTopicName = "BcTopic draft in the Topic"
+	// BroadcastBcTopicDraftInTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicDraftInTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicDraftNoTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicDraftNoTopicID = 971003
+	// BroadcastBcTopicDraftNoTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicDraftNoTopicName = "BcTopic draft in no Topic"
+	// BroadcastBcTopicDraftNoTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicDraftNoTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicDraftOtherTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicDraftOtherTopicID = 971002
+	// BroadcastBcTopicDraftOtherTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicDraftOtherTopicName = "BcTopic draft in another Topic"
+	// BroadcastBcTopicDraftOtherTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicDraftOtherTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicScheduledInTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicScheduledInTopicID = 971005
+	// BroadcastBcTopicScheduledInTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicScheduledInTopicName = "BcTopic scheduled in the Topic"
+	// BroadcastBcTopicScheduledInTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicScheduledInTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicSendingInTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicSendingInTopicID = 971006
+	// BroadcastBcTopicSendingInTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicSendingInTopicName = "BcTopic sending in the Topic"
+	// BroadcastBcTopicSendingInTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicSendingInTopicSubject = "Hello from BcTopic"
+	// BroadcastBcTopicSendingNoTopicID is from fixtures/broadcasts.
+	BroadcastBcTopicSendingNoTopicID = 971007
+	// BroadcastBcTopicSendingNoTopicName is from fixtures/broadcasts.
+	BroadcastBcTopicSendingNoTopicName = "BcTopic sending in no Topic"
+	// BroadcastBcTopicSendingNoTopicSubject is from fixtures/broadcasts.
+	BroadcastBcTopicSendingNoTopicSubject = "Hello from BcTopic"
 	// BroadcastBcZonedBacklogID is from fixtures/broadcasts.
 	BroadcastBcZonedBacklogID = 920704
 	// BroadcastBcZonedBacklogName is from fixtures/broadcasts.
@@ -4415,6 +4485,12 @@ const (
 	BroadcastRecentSendsSubject = "This week"
 	// BroadcastRecipientBcRelayUnsubscribedID is from fixtures/broadcast_recipients.
 	BroadcastRecipientBcRelayUnsubscribedID = 920900
+	// BroadcastRecipientBcTopicSendingInTopicAliceID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcTopicSendingInTopicAliceID = 971001
+	// BroadcastRecipientBcTopicSendingInTopicLiamID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcTopicSendingInTopicLiamID = 971002
+	// BroadcastRecipientBcTopicSendingNoTopicLiamID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcTopicSendingNoTopicLiamID = 971003
 	// BroadcastRecipientBcZonedBacklogBeaID is from fixtures/broadcast_recipients.
 	BroadcastRecipientBcZonedBacklogBeaID = 920711
 	// BroadcastRecipientBcZonedBacklogNiaID is from fixtures/broadcast_recipients.
@@ -5461,6 +5537,26 @@ const (
 	ContactBcThrottleSuppressedEmail = "dina@bcthrottle.example.com"
 	// ContactBcThrottleSuppressedID is from fixtures/contacts.
 	ContactBcThrottleSuppressedID = 1100000
+	// ContactBcTopicAliceEmail is from fixtures/contacts.
+	ContactBcTopicAliceEmail = "alice@bctopic.example.com"
+	// ContactBcTopicAliceID is from fixtures/contacts.
+	ContactBcTopicAliceID = 971001
+	// ContactBcTopicBobEmail is from fixtures/contacts.
+	ContactBcTopicBobEmail = "bob@bctopic.example.com"
+	// ContactBcTopicBobID is from fixtures/contacts.
+	ContactBcTopicBobID = 971002
+	// ContactBcTopicCarolEmail is from fixtures/contacts.
+	ContactBcTopicCarolEmail = "carol@bctopic.example.com"
+	// ContactBcTopicCarolID is from fixtures/contacts.
+	ContactBcTopicCarolID = 971003
+	// ContactBcTopicDanEmail is from fixtures/contacts.
+	ContactBcTopicDanEmail = "dan@bctopic.example.com"
+	// ContactBcTopicDanID is from fixtures/contacts.
+	ContactBcTopicDanID = 971005
+	// ContactBcTopicLiamEmail is from fixtures/contacts.
+	ContactBcTopicLiamEmail = "liam@bctopic.example.com"
+	// ContactBcTopicLiamID is from fixtures/contacts.
+	ContactBcTopicLiamID = 971004
 	// ContactBcWindowBkkAdaID is from fixtures/contacts.
 	ContactBcWindowBkkAdaID = 920621
 	// ContactBcWindowBkkAdaPhone is from fixtures/contacts.
@@ -10569,6 +10665,14 @@ const (
 	IntegrationBcThrottleSpentName = "BcThrottle spent SMTP"
 	// IntegrationBcThrottleSpentProvider is from fixtures/integrations.
 	IntegrationBcThrottleSpentProvider = "smtp"
+	// IntegrationBcTopicDefaultID is from fixtures/integrations.
+	IntegrationBcTopicDefaultID = 971000
+	// IntegrationBcTopicDefaultIngestKey is from fixtures/integrations.
+	IntegrationBcTopicDefaultIngestKey = "omik_test_integrationbctopicdefault"
+	// IntegrationBcTopicDefaultName is from fixtures/integrations.
+	IntegrationBcTopicDefaultName = "BcTopic SMTP"
+	// IntegrationBcTopicDefaultProvider is from fixtures/integrations.
+	IntegrationBcTopicDefaultProvider = "smtp"
 	// IntegrationBcZonedCapDefaultID is from fixtures/integrations.
 	IntegrationBcZonedCapDefaultID = 920730
 	// IntegrationBcZonedCapDefaultIngestKey is from fixtures/integrations.
@@ -15351,6 +15455,10 @@ const (
 	SegmentBcThrottleAllID = 920200
 	// SegmentBcThrottleAllName is from fixtures/segments.
 	SegmentBcThrottleAllName = "All contacts"
+	// SegmentBcTopicAllID is from fixtures/segments.
+	SegmentBcTopicAllID = 971000
+	// SegmentBcTopicAllName is from fixtures/segments.
+	SegmentBcTopicAllName = "All contacts"
 	// SegmentBcZonedAllID is from fixtures/segments.
 	SegmentBcZonedAllID = 920700
 	// SegmentBcZonedAllName is from fixtures/segments.
@@ -15797,6 +15905,10 @@ const (
 	SendingDomainBcThrottleDomain = "mail.bcthrottle.test"
 	// SendingDomainBcThrottleID is from fixtures/sending_domains.
 	SendingDomainBcThrottleID = 920200
+	// SendingDomainBcTopicDomain is from fixtures/sending_domains.
+	SendingDomainBcTopicDomain = "codebasics.dev"
+	// SendingDomainBcTopicID is from fixtures/sending_domains.
+	SendingDomainBcTopicID = 971000
 	// SendingDomainBcZonedCapDomain is from fixtures/sending_domains.
 	SendingDomainBcZonedCapDomain = "bczonedcap.example.com"
 	// SendingDomainBcZonedCapID is from fixtures/sending_domains.
@@ -17769,6 +17881,18 @@ const (
 	TopicArchivedID = 3
 	// TopicArchivedName is from fixtures/topics.
 	TopicArchivedName = "Old announcements"
+	// TopicBcTopicArchivedID is from fixtures/topics.
+	TopicBcTopicArchivedID = 971003
+	// TopicBcTopicArchivedName is from fixtures/topics.
+	TopicBcTopicArchivedName = "Old announcements"
+	// TopicBcTopicOtherID is from fixtures/topics.
+	TopicBcTopicOtherID = 971002
+	// TopicBcTopicOtherName is from fixtures/topics.
+	TopicBcTopicOtherName = "Product updates"
+	// TopicBcTopicPromotionsID is from fixtures/topics.
+	TopicBcTopicPromotionsID = 971001
+	// TopicBcTopicPromotionsName is from fixtures/topics.
+	TopicBcTopicPromotionsName = "Promotions"
 	// TopicDuffID is from fixtures/topics.
 	TopicDuffID = 940450
 	// TopicDuffName is from fixtures/topics.
@@ -18203,6 +18327,22 @@ const (
 	UnsubscribeAutomationLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationLeoID is from fixtures/unsubscribes.
 	UnsubscribeAutomationLeoID = 103
+	// UnsubscribeBcTopicAliceTopicDestination is from fixtures/unsubscribes.
+	UnsubscribeBcTopicAliceTopicDestination = "alice@bctopic.example.com"
+	// UnsubscribeBcTopicAliceTopicID is from fixtures/unsubscribes.
+	UnsubscribeBcTopicAliceTopicID = 971001
+	// UnsubscribeBcTopicBobBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeBcTopicBobBroadcastsDestination = "bob@bctopic.example.com"
+	// UnsubscribeBcTopicBobBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeBcTopicBobBroadcastsID = 971002
+	// UnsubscribeBcTopicCarolEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeBcTopicCarolEverythingDestination = "carol@bctopic.example.com"
+	// UnsubscribeBcTopicCarolEverythingID is from fixtures/unsubscribes.
+	UnsubscribeBcTopicCarolEverythingID = 971003
+	// UnsubscribeBcTopicDanAutomationDestination is from fixtures/unsubscribes.
+	UnsubscribeBcTopicDanAutomationDestination = "dan@bctopic.example.com"
+	// UnsubscribeBcTopicDanAutomationID is from fixtures/unsubscribes.
+	UnsubscribeBcTopicDanAutomationID = 971004
 	// UnsubscribeCarry1Destination is from fixtures/unsubscribes.
 	UnsubscribeCarry1Destination = "old.carry1@example.com"
 	// UnsubscribeCarry1ID is from fixtures/unsubscribes.

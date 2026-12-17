@@ -2253,3 +2253,25 @@
   due_at: '{{hoursAhead 1}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# AutomationBcTopic's Enrollments at their first email.
+- id: 971001
+  run_id: 971001
+  workspace_id: 971000
+  step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971002
+  run_id: 971002
+  workspace_id: 971000
+  step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971003
+  run_id: 971003
+  workspace_id: 971000
+  step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

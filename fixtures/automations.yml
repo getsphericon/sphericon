@@ -3266,3 +3266,13 @@
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 100}}'
   topic_id: 940101
+# BcTopic's Automation of the Topic: one email Step, then a wait and a later email, so an Enrollment standing at the first moves on when it is skipped.
+- id: 971000 # fixture: AutomationBcTopic
+  revision: 1
+  name: BcTopic welcome
+  public_name: Welcome messages
+  activity_state: active
+  workspace_id: 971000
+  topic_id: 971001
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 20}}'

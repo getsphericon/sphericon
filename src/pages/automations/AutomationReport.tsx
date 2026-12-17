@@ -32,6 +32,7 @@ import type {
 import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { effectSteps, skippedReasons } from './effectFigures.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { SplitComparisons } from './SplitComparisons.tsx'
 import { reportedStepLabel } from './stepLabel.ts'
@@ -191,6 +192,64 @@ function WaitUntilFigures({
                 <Table.Td>{formatNumber(figures.past)}</Table.Td>
                 <Table.Td>{formatNumber(figures.noDate)}</Table.Td>
                 <Table.Td>{formatNumber(figures.beyondBound)}</Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+    </Stack>
+  )
+}
+
+// What each Step that sends nothing did in the period and skipped, by reason: a Set field, a Notify,
+// an Enroll and a Record opt-out, named by its place in the live version. A skipped Step moves the
+// Enrollment on, so this is where one that missed people shows, with why. Renders nothing while
+// none of them ran.
+function EffectFigures({
+  report,
+  liveSteps,
+}: {
+  report: AutomationReport
+  liveSteps: AutomationStep[]
+}) {
+  const { t } = useTranslation()
+  const { formatNumber } = useFormat()
+  const steps = effectSteps(report)
+
+  if (steps.length === 0) {
+    return null
+  }
+
+  return (
+    <Stack gap="xs">
+      <Title order={5}>{t(($) => $.automations.effectFigures.title)}</Title>
+      <Text size="sm" c="dimmed">
+        {t(($) => $.automations.effectFigures.hint)}
+      </Text>
+      <Table.ScrollContainer minWidth={320}>
+        <Table withTableBorder>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t(($) => $.automations.effectFigures.step)}</Table.Th>
+              <Table.Th>{t(($) => $.automations.effectFigures.done)}</Table.Th>
+              <Table.Th>{t(($) => $.automations.effectFigures.skipped)}</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {steps.map((step) => (
+              <Table.Tr key={step.stepId}>
+                <Table.Td>{reportedStepLabel(t, liveSteps, { stepId: step.stepId })}</Table.Td>
+                <Table.Td>{formatNumber(step.done)}</Table.Td>
+                <Table.Td>
+                  {formatNumber(step.skippedTotal)}
+                  {skippedReasons(t, step)
+                    .filter(({ count }) => count > 0)
+                    .map(({ label, count }) => (
+                      <Text key={label} size="xs" c="dimmed">
+                        {label}: {formatNumber(count)}
+                      </Text>
+                    ))}
+                </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -489,7 +548,9 @@ function ReportView({
           />
         </Tabs.Panel>
         <Tabs.Panel value="steps" pt="md">
-          {report.steps.length === 0 && report.waitUntilSteps.length === 0 ? (
+          {report.steps.length === 0 &&
+          report.waitUntilSteps.length === 0 &&
+          effectSteps(report).length === 0 ? (
             <Text size="sm" c="dimmed">
               {t(($) => $.automations.report.noSends)}
             </Text>
@@ -497,6 +558,7 @@ function ReportView({
             <Stack gap="lg">
               <StepFigures report={report} liveSteps={liveSteps} />
               <WaitUntilFigures report={report} liveSteps={liveSteps} />
+              <EffectFigures report={report} liveSteps={liveSteps} />
             </Stack>
           )}
         </Tabs.Panel>

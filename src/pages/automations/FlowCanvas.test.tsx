@@ -20,6 +20,7 @@ import {
   NO_AUTOMATION_REPORT,
   NO_REVENUE_PER_RECIPIENT,
   stepId,
+  testId,
   DEFAULT_FOOTER,
   DEFAULT_STYLE,
   hex,
@@ -273,4 +274,52 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
   await expect.element(nodeButton(screen, 'Send SMS')).toMatchTextContent('1,204 sent · 12 skipped')
   await expect.element(nodeButton(screen, 'Send email')).toMatchTextContent('0 sent · 0 skipped')
   await expect.element(nodeButton(screen, 'Wait')).not.toMatchTextContent('sent')
+})
+
+test('a Set field, Notify, Enroll and Record opt-out node show what each did and skipped by its id', async () => {
+  const steps: AutomationStep[] = [
+    { id: stepId(30), type: 'set_field', field: 'plan', value: { kind: 'clear' } },
+    { id: stepId(32), type: 'notify', membershipIds: [], text: 'Hi' },
+    { id: stepId(31), type: 'enroll', automationId: testId(6) },
+    {
+      id: stepId(33),
+      type: 'record_opt_out',
+      channel: 'sms',
+      sendingSource: { kind: 'everything' },
+    },
+  ]
+  const { screen } = await editing(steps, {
+    ...NO_AUTOMATION_REPORT,
+    setFieldSteps: [
+      {
+        stepId: stepId(30),
+        done: 1204,
+        skippedTotal: 12,
+        skipped: { noProperty: 12, typeMismatch: 0, noField: 0 },
+      },
+    ],
+    notifySteps: [
+      {
+        stepId: stepId(32),
+        done: 5,
+        skippedTotal: 2,
+        skipped: { noMembers: 0, notifyCap: 2, noSystemSender: 0, renderFailed: 0 },
+      },
+    ],
+    optOutSteps: [{ stepId: stepId(33), done: 3, skippedTotal: 4, skipped: { noDestination: 4 } }],
+  })
+
+  await expect
+    .element(nodeButton(screen, 'Set a field'))
+    .toMatchTextContent('1,204 done · 12 skipped')
+  await expect
+    .element(nodeButton(screen, 'Notify the team'))
+    .toMatchTextContent('5 done · 2 skipped')
+  await expect
+    .element(nodeButton(screen, 'Record opt-out'))
+    .toMatchTextContent('3 done · 4 skipped')
+  // Nothing went through the Enroll: the report leaves it out, which is zero.
+  await expect
+    .element(nodeButton(screen, 'Enroll in an automation'))
+    .toMatchTextContent('0 done · 0 skipped')
 })

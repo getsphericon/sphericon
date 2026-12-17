@@ -25,72 +25,61 @@ import (
 // A Broadcast belongs to an optional Topic (ADR 0276): its audience, its count and its send take
 // the Topic by the one definition, and its message is sent under it.
 
-const topicDraft = fixtures.BroadcastDraftID
+// The scenario is BcTopic: Alice left the Topic, Bob Broadcasts and Carol everything, and Liam and
+// Dan left none of them. Its drafts are in the Topic, in another, in none and in an archived one,
+// and two sending Broadcasts have their recipients placed.
 
-// putInTopic gives the Acme draft Broadcast the Topic; 0 leaves it with none.
-func putInTopic(d *delivery, topicID int64) {
-	d.t.Helper()
-	// test writes: the Topic the Broadcast is planned and sent under
-	d.env.Unscoped.Broadcast.UpdateOneID(topicDraft).SetNillableTopicID(lo.EmptyableToPtr(topicID)).ExecX(d.t.Context())
-}
-
-// leave records Alice's opt-out of the source.
-func leave(d *delivery, source sendingsource.Source) {
-	d.t.Helper()
-	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
-	// test writes: the opt-out is the condition under test: a plan and a send read it
-	d.env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(alice.Email.String()).SetContactID(alice.ID).
-		SetSendingSource(source.Kind()).SetNillableAutomationID(source.AutomationRef()).SetNillableTopicID(source.TopicRef()).
-		SetChannel("email").ExecX(d.t.Context())
+func newTopicDelivery(t *testing.T, broadcastID int64) *delivery {
+	t.Helper()
+	return newDeliveryOf(t, time.Now, fixtures.BcTopicID, broadcastID)
 }
 
 // plannedContacts are the Contacts the draft is planned for.
 func plannedContacts(d *delivery) []int64 {
 	d.t.Helper()
 	// test writes: the plan under test: its recipient rows are what the callers read
-	_, err := d.del.Plan(d.t.Context(), d.s, topicDraft)
+	_, err := d.del.Plan(d.t.Context(), d.s, d.broadcastID)
 	require.NoError(d.t, err)
-	rows := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(topicDraft)).AllX(d.t.Context())
+	rows := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(d.broadcastID)).AllX(d.t.Context())
 	return lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 }
 
 func TestABroadcastOfATopicIsNotPlannedForAnAddressThatLeftItsTopicBroadcastsOrEverything(t *testing.T) {
-	for _, source := range []sendingsource.Source{
-		sendingsource.Topic(fixtures.TopicPromotionsID), sendingsource.Broadcasts(), sendingsource.Everything(),
+	for name, left := range map[string]int64{
+		"an address that left the topic": fixtures.ContactBcTopicAliceID, "an address that left broadcasts": fixtures.ContactBcTopicBobID, "an address that left everything": fixtures.ContactBcTopicCarolID,
 	} {
-		t.Run(string(source.Kind()), func(t *testing.T) {
-			d := newDelivery(t, time.Now)
-			putInTopic(d, fixtures.TopicPromotionsID)
-			leave(d, source)
+		t.Run(name, func(t *testing.T) {
+			d := newTopicDelivery(t, fixtures.BroadcastBcTopicDraftInTopicID)
 
-			assert.NotContains(t, plannedContacts(d), int64(fixtures.ContactAliceID))
+			planned := plannedContacts(d)
+
+			assert.NotContains(t, planned, left)
+			assert.Contains(t, planned, int64(fixtures.ContactBcTopicLiamID), "an address that left nothing is planned")
 		})
 	}
 }
 
 func TestABroadcastOfNoTopicOrOfAnotherTopicReachesAnAddressThatLeftTheFirstTopic(t *testing.T) {
-	for name, topicID := range map[string]int64{"no topic": 0, "another topic": fixtures.TopicProductUpdatesID} {
+	for name, draftID := range map[string]int64{
+		"no topic": fixtures.BroadcastBcTopicDraftNoTopicID, "another topic": fixtures.BroadcastBcTopicDraftOtherTopicID,
+	} {
 		t.Run(name, func(t *testing.T) {
-			d := newDelivery(t, time.Now)
-			putInTopic(d, topicID)
-			leave(d, sendingsource.Topic(fixtures.TopicPromotionsID))
+			d := newTopicDelivery(t, draftID)
 
-			assert.Contains(t, plannedContacts(d), int64(fixtures.ContactAliceID))
+			assert.Contains(t, plannedContacts(d), int64(fixtures.ContactBcTopicAliceID))
 		})
 	}
 }
 
 func TestTheCountBeforeScheduleIsTheCountScheduleAnswersAndTakesTheTopic(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newTopicDelivery(t, fixtures.BroadcastBcTopicDraftInTopicID)
 	ctx := d.t.Context()
-	baseline, err := d.broadcasts().Review(ctx, d.s, topicDraft)
+	baseline, err := d.broadcasts().Review(ctx, d.s, fixtures.BroadcastBcTopicDraftNoTopicID)
 	require.NoError(t, err)
-	putInTopic(d, fixtures.TopicPromotionsID)
-	leave(d, sendingsource.Topic(fixtures.TopicPromotionsID))
 
-	review, err := d.broadcasts().Review(ctx, d.s, topicDraft)
+	review, err := d.broadcasts().Review(ctx, d.s, d.broadcastID)
 	require.NoError(t, err)
-	scheduled, err := d.broadcasts().Schedule(ctx, d.s, topicDraft, broadcasts.ScheduleInput{Revision: review.Revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
+	scheduled, err := d.broadcasts().Schedule(ctx, d.s, d.broadcastID, broadcasts.ScheduleInput{Revision: review.Revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 	require.NoError(t, err)
 
 	require.NotNil(t, review.Recipients)
@@ -98,13 +87,11 @@ func TestTheCountBeforeScheduleIsTheCountScheduleAnswersAndTakesTheTopic(t *test
 	assert.Equal(t, *baseline.Recipients-1, *review.Recipients, "Alice left the Topic: one fewer than the audience of no Topic")
 }
 
-func TestAnAddressThatLeavesTheTopicAfterThePlanIsSkipped(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	putInTopic(d, fixtures.TopicPromotionsID)
-	require.Contains(t, plannedContacts(d), int64(fixtures.ContactAliceID))
-	leave(d, sendingsource.Topic(fixtures.TopicPromotionsID))
-	id := d.env.RecipientOf(d.t.Context(), topicDraft, fixtures.ContactAliceID)
+func TestAnAddressThatLeftTheTopicAfterThePlanIsSkipped(t *testing.T) {
+	d := newTopicDelivery(t, fixtures.BroadcastBcTopicSendingInTopicID)
+	id := d.env.RecipientOf(d.t.Context(), d.broadcastID, fixtures.ContactBcTopicAliceID)
 
+	// test writes: the send is the operation under test: it reads the opt-out Alice made after the plan placed her
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(d.t.Context())
@@ -113,33 +100,31 @@ func TestAnAddressThatLeavesTheTopicAfterThePlanIsSkipped(t *testing.T) {
 }
 
 func TestTheMessageOfABroadcastOfATopicIsSentUnderTheTopicAndStillNamesTheBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	putInTopic(d, fixtures.TopicPromotionsID)
-	require.Contains(t, plannedContacts(d), int64(fixtures.ContactAliceID))
-	id := d.env.RecipientOf(d.t.Context(), topicDraft, fixtures.ContactAliceID)
+	d := newTopicDelivery(t, fixtures.BroadcastBcTopicSendingInTopicID)
+	id := d.env.RecipientOf(d.t.Context(), d.broadcastID, fixtures.ContactBcTopicLiamID)
 
+	// test writes: the send is the operation under test
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(d.t.Context())
 	require.NotNil(t, msg.SendingSource)
 	assert.Equal(t, sendingsource.KindTopic, *msg.SendingSource)
-	assert.Equal(t, int64(fixtures.TopicPromotionsID), *msg.TopicID)
-	assert.Equal(t, int64(topicDraft), *msg.BroadcastID, "the message still names the Broadcast")
-	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
-	require.Equal(t, []string{alice.Email.String()}, d.box.recipients())
+	assert.Equal(t, int64(fixtures.TopicBcTopicPromotionsID), *msg.TopicID)
+	assert.Equal(t, d.broadcastID, *msg.BroadcastID, "the message still names the Broadcast")
+	require.Equal(t, []string{fixtures.ContactBcTopicLiamEmail}, d.box.recipients())
 	_, token, ok := strings.Cut(d.box.sent[0].ListUnsubscribeURL, "/e/u/")
 	require.True(t, ok)
 	link, err := messagetoken.New(d.env.Cipher, "test-secret", "http://local", time.Now).ReadUnsub(token)
 	require.NoError(t, err)
-	assert.Equal(t, sendingsource.Topic(fixtures.TopicPromotionsID), link.Target().Source, "the link leaves the Topic")
-	assert.Equal(t, int64(topicDraft), link.Target().BroadcastID, "and names the Broadcast")
+	assert.Equal(t, sendingsource.Topic(fixtures.TopicBcTopicPromotionsID), link.Target().Source, "the link leaves the Topic")
+	assert.Equal(t, d.broadcastID, link.Target().BroadcastID, "and names the Broadcast")
 }
 
 func TestABroadcastWithNoTopicIsSentUnderBroadcasts(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	require.Contains(t, plannedContacts(d), int64(fixtures.ContactAliceID))
-	id := d.env.RecipientOf(d.t.Context(), topicDraft, fixtures.ContactAliceID)
+	d := newTopicDelivery(t, fixtures.BroadcastBcTopicSendingNoTopicID)
+	id := d.env.RecipientOf(d.t.Context(), d.broadcastID, fixtures.ContactBcTopicLiamID)
 
+	// test writes: the send is the operation under test
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(d.t.Context())
@@ -148,7 +133,8 @@ func TestABroadcastWithNoTopicIsSentUnderBroadcasts(t *testing.T) {
 }
 
 func TestAnArchivedOrUnknownTopicIsNotAssignedToABroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	topicDraft := int64(fixtures.BroadcastBcTopicDraftNoTopicID)
+	d := newTopicDelivery(t, topicDraft)
 	ctx := d.t.Context()
 	assign := func(topicID int64) error {
 		// test writes: the Update under test: the Topic is the one field it changes
@@ -158,22 +144,19 @@ func TestAnArchivedOrUnknownTopicIsNotAssignedToABroadcast(t *testing.T) {
 		return err
 	}
 
-	require.ErrorIs(t, assign(fixtures.TopicArchivedID), broadcasts.ErrTopicArchived)
+	require.ErrorIs(t, assign(fixtures.TopicBcTopicArchivedID), broadcasts.ErrTopicArchived)
 	require.ErrorIs(t, assign(fixtures.TopicGlobexID), broadcasts.ErrTopicNotFound)
-	require.NoError(t, assign(fixtures.TopicPromotionsID))
-	assert.Equal(t, int64(fixtures.TopicPromotionsID), *d.env.Unscoped.Broadcast.GetX(ctx, topicDraft).TopicID)
+	require.NoError(t, assign(fixtures.TopicBcTopicPromotionsID))
+	assert.Equal(t, int64(fixtures.TopicBcTopicPromotionsID), *d.env.Unscoped.Broadcast.GetX(ctx, topicDraft).TopicID)
 }
 
 func TestADraftOfAnArchivedTopicCannotBeScheduledOrSent(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newTopicDelivery(t, fixtures.BroadcastBcTopicDraftArchivedTopicID)
 	ctx := d.t.Context()
-	putInTopic(d, fixtures.TopicPromotionsID)
-	// test writes: the Topic is archived behind the draft: a draft holds no Topic against it
-	d.env.Unscoped.Topic.UpdateOneID(fixtures.TopicPromotionsID).SetArchivedAt(time.Now()).ExecX(ctx)
-	revision := testhelper.BroadcastRevisionIn(ctx, t, d.s, topicDraft)
+	revision := testhelper.BroadcastRevisionIn(ctx, t, d.s, d.broadcastID)
 
-	_, scheduleErr := d.broadcasts().Schedule(ctx, d.s, topicDraft, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
-	_, sendErr := d.broadcasts().Send(ctx, d.s, topicDraft, revision)
+	_, scheduleErr := d.broadcasts().Schedule(ctx, d.s, d.broadcastID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
+	_, sendErr := d.broadcasts().Send(ctx, d.s, d.broadcastID, revision)
 
 	require.ErrorIs(t, scheduleErr, broadcasts.ErrTopicArchived)
 	require.ErrorIs(t, sendErr, broadcasts.ErrTopicArchived)

@@ -76,3 +76,24 @@
   workspace_id: 94
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 100}}'
+
+# BcTopic's Topics: the one its Broadcasts and its Automation belong to, another, and an archived one.
+- id: 971001 # fixture: TopicBcTopicPromotions
+  revision: 1
+  name: Promotions
+  workspace_id: 971000
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 971002 # fixture: TopicBcTopicOther
+  revision: 1
+  name: Product updates
+  workspace_id: 971000
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 971003 # fixture: TopicBcTopicArchived
+  revision: 1
+  name: Old announcements
+  workspace_id: 971000
+  archived_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 5}}'

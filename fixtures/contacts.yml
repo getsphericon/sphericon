@@ -6940,3 +6940,44 @@
   workspace_id: 2786000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcTopic: the Contacts. Alice left the Topic, Bob Broadcasts, Carol everything and Dan the Automation; Liam left nothing.
+- id: 971001 # fixture: ContactBcTopicAlice
+  source: manual
+  revision: 1
+  email: alice@bctopic.example.com
+  first_name: Alice
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 971002 # fixture: ContactBcTopicBob
+  source: manual
+  revision: 1
+  email: bob@bctopic.example.com
+  first_name: Bob
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 971003 # fixture: ContactBcTopicCarol
+  source: manual
+  revision: 1
+  email: carol@bctopic.example.com
+  first_name: Carol
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 971004 # fixture: ContactBcTopicLiam
+  source: manual
+  revision: 1
+  email: liam@bctopic.example.com
+  first_name: Liam
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 971005 # fixture: ContactBcTopicDan
+  source: manual
+  revision: 1
+  email: dan@bctopic.example.com
+  first_name: Dan
+  workspace_id: 971000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

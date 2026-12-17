@@ -4433,3 +4433,37 @@
     created_at: '{{daysAgo 2}}',
     updated_at: '{{daysAgo 1}}',
   }
+# AutomationBcTopic's Enrollments, each standing at the first email: Liam's left nothing, Alice's the Topic and Dan's the Automation.
+- id: 971001 # fixture: AutomationRunBcTopicLiam
+  automation_id: 971000
+  version_id: 971000
+  contact_id: 971004
+  ordinal: 1
+  workspace_id: 971000
+  progress_state: active
+  current_step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971002 # fixture: AutomationRunBcTopicAlice
+  automation_id: 971000
+  version_id: 971000
+  contact_id: 971001
+  ordinal: 1
+  workspace_id: 971000
+  progress_state: active
+  current_step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 971003 # fixture: AutomationRunBcTopicDan
+  automation_id: 971000
+  version_id: 971000
+  contact_id: 971005
+  ordinal: 1
+  workspace_id: 971000
+  progress_state: active
+  current_step_id: '356df38a-5e1f-56a1-9071-0de0aaddc7e8'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

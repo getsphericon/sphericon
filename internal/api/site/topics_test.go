@@ -3,6 +3,7 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -184,20 +185,46 @@ func TestSiteEachTopicWriteIsAudited(t *testing.T) {
 	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
 }
 
-// The Topic's page lists the Broadcasts that belong to it, with their state (ADR 0276).
+// The Topic's page lists the Broadcasts that belong to it, with their state (ADR 0276): BcTopic's
+// Promotions holds a draft, a scheduled and a sending one.
 func TestSiteATopicListsItsBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	// test writes: the Broadcast belongs to the Topic: its listing is the behaviour under test
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetTopicID(fixtures.TopicPromotionsID).ExecX(t.Context())
+	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
 
 	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcTopicID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 
-	promotions, found := lo.Find(list.Items, func(s siteapi.SiteTopicResource) bool { return s.Name == fixtures.TopicPromotionsName })
+	promotions, found := lo.Find(list.Items, func(s siteapi.SiteTopicResource) bool { return s.Name == fixtures.TopicBcTopicPromotionsName })
 	require.True(t, found)
 	listed := lo.Map(promotions.Broadcasts, func(b siteapi.SiteTopicBroadcast, _ int) string { return b.Name + ":" + string(b.SendState) })
-	assert.Equal(t, []string{env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID).Name + ":scheduled"}, listed)
+	assert.ElementsMatch(t, []string{
+		fixtures.BroadcastBcTopicDraftInTopicName + ":draft",
+		fixtures.BroadcastBcTopicScheduledInTopicName + ":scheduled",
+		fixtures.BroadcastBcTopicSendingInTopicName + ":sending",
+	}, listed)
+}
+
+// A draft whose Topic was archived since cannot be scheduled or sent now (ADR 0276): the refusal is
+// the Topic's, and the draft stays a draft.
+func TestSiteADraftOfAnArchivedTopicIsRefusedSchedulingAndSendingNow(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
+	ctx := t.Context()
+	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcTopicDraftArchivedTopicID)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.BcTopicID)
+	revision := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcTopicDraftArchivedTopicID))
+
+	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, ID: id})
+	scheduleProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, ID: id})
+	sendProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+
+	assert.Contains(t, testhelper.FieldDetails(scheduleProblem.Errors), "/topicId", "the refusal is placed on topicId")
+	assert.Contains(t, testhelper.FieldDetails(sendProblem.Errors), "/topicId", "the refusal is placed on topicId")
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, got.SendState)
 }
