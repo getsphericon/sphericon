@@ -3,10 +3,11 @@ import type {
   SendingDomainResource,
   SiteIntegrationResource,
   SiteWorkspaceResource,
+  TemplatePurpose,
 } from '../../generated/site/types.gen.ts'
 import { senderDomain } from './senderDomain.ts'
 
-export type EmailSendingUse = 'marketing' | 'transactional'
+export type EmailSendingUse = TemplatePurpose
 
 function authorized(sender: SiteIntegrationResource, connection: ConnectionResource | undefined) {
   const { config } = sender

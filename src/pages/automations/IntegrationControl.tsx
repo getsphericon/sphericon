@@ -1,7 +1,8 @@
-import { Select } from '@mantine/core'
+import { Select, Stack } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { EditorSenderSetup } from '../../components/sending-setup/EditorSenderSetup.tsx'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
@@ -21,21 +22,27 @@ export function IntegrationControl({ channel }: { channel: IntegrationChannel })
   const { field, error } = useBoundField<string | null>()
   const { workspaceId } = workspaceRoute.useParams()
   const integrations = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
+  const senders = (integrations.data ?? []).filter((integration) => integration.channel === channel)
+  const integrationId = field.state.value
+  const sender = senders.find((integration) =>
+    integrationId === null ? integration.isDefault : integration.id === integrationId,
+  )
 
   return (
-    <Select
-      label={t(($) => $.automations.integrationLabel)}
-      data={[
-        { value: DEFAULT_INTEGRATION, label: t(($) => $.automations.integrationDefault) },
-        ...(integrations.data ?? [])
-          .filter((integration) => integration.channel === channel)
-          .map((integration) => ({ value: integration.id, label: integration.name })),
-      ]}
-      allowDeselect={false}
-      name={field.name}
-      value={field.state.value ?? DEFAULT_INTEGRATION}
-      onChange={(picked) => field.handleChange(picked === DEFAULT_INTEGRATION ? null : picked)}
-      error={error}
-    />
+    <Stack gap="xs">
+      <Select
+        label={t(($) => $.automations.integrationLabel)}
+        data={[
+          { value: DEFAULT_INTEGRATION, label: t(($) => $.automations.integrationDefault) },
+          ...senders.map((integration) => ({ value: integration.id, label: integration.name })),
+        ]}
+        allowDeselect={false}
+        name={field.name}
+        value={field.state.value ?? DEFAULT_INTEGRATION}
+        onChange={(picked) => field.handleChange(picked === DEFAULT_INTEGRATION ? null : picked)}
+        error={error}
+      />
+      <EditorSenderSetup channel={channel} sender={sender} onSelect={field.handleChange} />
+    </Stack>
   )
 }
