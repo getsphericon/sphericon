@@ -1,12 +1,12 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
-  siteIntegrationsCreateMutation,
   siteIntegrationsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -16,12 +16,12 @@ import type {
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
-import { ProviderHeader, TestInboxHeader } from './ProviderHeader.tsx'
+import { ProviderHeader } from './ProviderHeader.tsx'
 import { ProviderPicker } from './ProviderPicker.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
@@ -29,7 +29,6 @@ import { senderDomain } from './senderDomain.ts'
 import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
 import type { EmailSendingUse } from './senderSetup.ts'
 import { SenderSetupProgress } from './SenderSetupProgress.tsx'
-import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 interface SenderSetupProps {
   workspaceId: string
@@ -96,7 +95,7 @@ function SenderSetup({
   const [providerId, setProviderId] = useState(connection?.providerId)
   const [accountId, setAccountId] = useState(connection?.id)
   const [newAccount, setNewAccount] = useState(false)
-  const [inbox, setInbox] = useState(false)
+  const navigate = useNavigate()
   // Held here, above the picker, so Back from a provider's form returns to its tab.
   const [channelTab, setChannelTab] = useState<string | null>(null)
   const [savedSenderId, setSavedSenderId] = useState(senderId)
@@ -152,12 +151,12 @@ function SenderSetup({
       if (knownSenders.has(id)) {
         return false
       }
-      return inbox
-        ? config.kind === 'inbox'
-        : account &&
-            'connectionId' in config &&
-            config.connectionId === account.id &&
-            senderChannel === selected?.channel
+      return (
+        account &&
+        'connectionId' in config &&
+        config.connectionId === account.id &&
+        senderChannel === selected?.channel
+      )
     })
     return (
       <RecoverSetupSave
@@ -192,17 +191,6 @@ function SenderSetup({
         intendedUse={intendedUse}
         testOnly={testOnly}
         onDone={onDone}
-      />
-    )
-  }
-
-  if (inbox) {
-    return (
-      <TestInboxForm
-        workspaceId={workspaceId}
-        onBack={() => setInbox(false)}
-        onDone={onDone}
-        onUnconfirmedSave={() => setUnconfirmed('sender')}
       />
     )
   }
@@ -267,7 +255,7 @@ function SenderSetup({
       tab={channelTab}
       onTabChange={setChannelTab}
       onSelect={setProviderId}
-      onSelectInbox={() => setInbox(true)}
+      onSelectInbox={() => void navigate({ to: testInboxRoute.to, params: { workspaceId } })}
     />
   )
 }
@@ -337,45 +325,6 @@ function AccountChoices({
           {t(($) => $.settings.integrations.back)}
         </Button>
         <Button onClick={onNew}>{t(($) => $.settings.sendingProviders.connectAccount)}</Button>
-      </Group>
-    </Stack>
-  )
-}
-
-function TestInboxForm({
-  workspaceId,
-  onBack,
-  onDone,
-  onUnconfirmedSave,
-}: {
-  workspaceId: string
-  onBack: () => void
-  onUnconfirmedSave: () => void
-  onDone: (sender: SiteIntegrationResource) => void
-}) {
-  const { t } = useTranslation()
-  const create = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    onDone,
-    handleError: unconfirmedSaveHandler(onUnconfirmedSave),
-  })
-  return (
-    <Stack>
-      <TestInboxHeader />
-      <Group justify="space-between">
-        <Button variant="default" disabled={create.isPending} onClick={onBack}>
-          {t(($) => $.settings.integrations.back)}
-        </Button>
-        <Button
-          loading={create.isPending}
-          onClick={() =>
-            create.mutate({ path: { workspaceId }, body: { config: { kind: 'inbox' } } })
-          }
-        >
-          {t(($) => $.settings.integrations.create)}
-        </Button>
       </Group>
     </Stack>
   )

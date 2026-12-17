@@ -29,6 +29,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -95,13 +96,6 @@ async function addSender(
   await fill?.(dialog)
   await dialog.getByRole('button', { name: 'Add sender' }).click()
   return dialog
-}
-
-async function connectTestInbox(screen: Screen, check?: (dialog: Locator) => Promise<void>) {
-  const dialog = await openProviders(screen, 'Email')
-  await dialog.getByRole('button', { name: /^Test inbox/ }).click()
-  await check?.(dialog)
-  await dialog.getByRole('button', { name: 'Connect provider' }).click()
 }
 
 // Opens the actions of the only provider listed; its account has a menu of its own.
@@ -328,36 +322,32 @@ test('checks an SES configuration set name at the submit', async () => {
     .toMatchObject([{ config: { kind: 'connectedSes', configurationSet: 'marketing' } }])
 })
 
-test('connects the Test inbox with no credentials form', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), create(bodies))
-  const screen = await render()
-
-  await connectTestInbox(screen, async (dialog) => {
-    await expect
-      .element(dialog.getByText(/keeps every message it is given and delivers none/))
-      .toBeInTheDocument()
-    await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
-    await expect.element(dialog.getByLabelText(/^From address/)).not.toBeInTheDocument()
+test('choosing the Test inbox in the picker opens its page', async () => {
+  worker.use(...list([smtp]), handleSiteWorkspacesList({ body: [manager] }))
+  const { screen, router } = await renderWithRouter(<SendingProvidersPage />, {
+    ...routeMount(sendingProvidersRoute, { workspaceId: manager.id }),
+    destinations: [{ route: testInboxRoute, ui: <div /> }],
   })
+  const dialog = await openProviders(screen, 'Email')
 
-  await expect.poll(() => bodies).toEqual([{ config: { kind: 'inbox' } }])
-})
-
-test('says why a second Test inbox is refused', async () => {
-  worker.use(
-    ...list([]),
-    handleSiteIntegrationsCreate(() =>
-      problem(409, { detail: 'The workspace already has a Test inbox' }),
-    ),
-  )
-  const screen = await render()
-
-  await connectTestInbox(screen)
+  await dialog.getByRole('button', { name: 'Test inbox' }).click()
 
   await expect
-    .element(screen.getByText('The workspace already has a Test inbox'))
-    .toBeInTheDocument()
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/${manager.id}/settings/sending-providers/test-inbox`)
+})
+
+test('the Test inbox in the list links to its page, to a Member as well', async () => {
+  const inbox: SiteIntegrationResource = { ...smtp, provider: 'inbox', config: { kind: 'inbox' } }
+  worker.use(...list([inbox]))
+  const screen = await render(workspaceWith([]))
+
+  const link = screen.getByRole('link', { name: 'Primary SMTP' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: `/workspaces/${manager.id}/settings/sending-providers/test-inbox`,
+    search: {},
+  })
 })
 
 // Deleting is for good, so the person types the provider's name before the button enables.

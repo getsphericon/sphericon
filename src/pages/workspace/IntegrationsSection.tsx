@@ -41,6 +41,7 @@ import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
@@ -105,15 +106,20 @@ function IntegrationsList({
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
-  // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
-  const credentials = (record: SiteIntegrationResource) =>
-    canManage && HAS_CREDENTIALS[record.config.kind]
+  // A row opens the form of its credentials, which a manager reaches; the Test inbox has none, so its
+  // row opens its page, which anyone reads.
+  const credentials = (record: SiteIntegrationResource) => {
+    if (record.config.kind === 'inbox') {
+      return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
+    }
+    return canManage && HAS_CREDENTIALS[record.config.kind]
       ? linkOptions({
           to: sendingProvidersRoute.to,
           params: { workspaceId },
           search: { credentials: record.id },
         })
       : null
+  }
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
   const channelLabels: Record<IntegrationChannel, string> = {
     email: t(($) => $.settings.integrations.channels.email),

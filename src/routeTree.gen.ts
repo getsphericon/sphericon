@@ -113,6 +113,7 @@ import { Route as WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport } fro
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesMakeRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRouteImport } from './routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
@@ -1040,6 +1041,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute =
+  WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRouteImport.update({
+    id: '/sending-providers_/test-inbox',
+    path: '/sending-providers/test-inbox',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute =
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport.update({
     id: '/webhooks_/$webhookId',
@@ -1261,6 +1272,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
+  '/workspaces/$workspaceId/settings/sending-providers/test-inbox': typeof WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
@@ -1370,6 +1382,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
+  '/workspaces/$workspaceId/settings/sending-providers/test-inbox': typeof WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/workspaces': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
@@ -1489,6 +1502,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
+  '/workspaces/$workspaceId/settings/sending-providers_/test-inbox': typeof WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute
   '/workspaces/$workspaceId/settings/webhooks_/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
   '/console/_authed/_enterprise/workspaces/': typeof ConsoleAuthedEnterpriseWorkspacesIndexRoute
@@ -1607,6 +1621,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
+    | '/workspaces/$workspaceId/settings/sending-providers/test-inbox'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/workspaces/'
@@ -1716,6 +1731,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
+    | '/workspaces/$workspaceId/settings/sending-providers/test-inbox'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/workspaces'
@@ -1834,6 +1850,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
+    | '/workspaces/$workspaceId/settings/sending-providers_/test-inbox'
     | '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
     | '/console/_authed/_enterprise/workspaces/'
@@ -2612,6 +2629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/sending-providers_/test-inbox': {
+      id: '/workspaces/$workspaceId/settings/sending-providers_/test-inbox'
+      path: '/sending-providers/test-inbox'
+      fullPath: '/workspaces/$workspaceId/settings/sending-providers/test-inbox'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/webhooks_/$webhookId': {
       id: '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
       path: '/webhooks/$webhookId'
@@ -2847,6 +2871,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
+  WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute: typeof WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute
@@ -2882,6 +2907,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute,
+    WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute:
+      WorkspacesWorkspaceIdSettingsSendingProvidersTestInboxRoute,
     WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute:
       WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute:

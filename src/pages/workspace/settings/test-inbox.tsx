@@ -1,0 +1,111 @@
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { TestInboxHeader } from '../../../components/sending-setup/ProviderHeader.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import {
+  siteIntegrationsCreateMutation,
+  siteIntegrationsListOptions,
+  siteIntegrationsUpdateMutation,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
+import { can } from '../../../utils/permissions.ts'
+import { SettingsFrame } from './SettingsFrame.tsx'
+
+// The Test inbox has no Connection and no form: the page says what it is, turns it on and, once it
+// is on, says where its messages are read. One address serves both states (ADR 0299).
+export function TestInboxPage() {
+  const { workspaceId } = Route.useParams()
+  const { t } = useTranslation()
+  return (
+    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.sendingProviders.title)}>
+      {(workspace) => (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.settings.integrations.loadError)}
+        >
+          <TestInbox workspaceId={workspaceId} canManage={can(workspace, 'integrations:manage')} />
+        </QueryBoundary>
+      )}
+    </SettingsFrame>
+  )
+}
+
+function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
+  const { t } = useTranslation()
+  const { data } = useSuspenseQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
+  const inbox = data.find((record) => record.config.kind === 'inbox')
+  const turnOn = useResourceMutation({
+    mutation: siteIntegrationsCreateMutation(),
+    successMessage: t(($) => $.settings.integrations.saved),
+    errorTitle: t(($) => $.settings.integrations.createError),
+  })
+  const makeDefault = useResourceMutation({
+    mutation: siteIntegrationsUpdateMutation(),
+    successMessage: t(($) => $.settings.integrations.defaultChanged),
+    errorTitle: t(($) => $.settings.integrations.defaultError),
+  })
+  return (
+    <Stack>
+      <TestInboxHeader />
+      <Text>{t(($) => $.settings.integrations.testInbox.purpose)}</Text>
+      <Text>{t(($) => $.settings.integrations.testInbox.routing)}</Text>
+      {inbox?.isDefault && (
+        <Alert
+          color="yellow"
+          title={t(($) => $.settings.integrations.testInbox.defaultWarningTitle)}
+        >
+          {t(($) => $.settings.integrations.testInbox.defaultWarningBody)}
+        </Alert>
+      )}
+      {inbox && (
+        <Stack align="start" gap="xs">
+          <Group gap="sm">
+            <ButtonLink to={capturedMessagesRoute.to} params={{ workspaceId }} variant="default">
+              {t(($) => $.nav.capturedMessages)}
+            </ButtonLink>
+            {canManage && !inbox.isDefault && (
+              <Button
+                variant="default"
+                loading={makeDefault.isPending}
+                onClick={() =>
+                  makeDefault.mutate({
+                    path: { workspaceId, id: inbox.id },
+                    body: { isDefault: true },
+                  })
+                }
+              >
+                {t(($) => $.settings.integrations.makeDefault)}
+              </Button>
+            )}
+          </Group>
+          {canManage && !inbox.isDefault && (
+            <Text size="sm" c="dimmed">
+              {t(($) => $.settings.integrations.testInbox.defaultHint)}
+            </Text>
+          )}
+        </Stack>
+      )}
+      {!inbox && canManage && (
+        <Group>
+          <Button
+            loading={turnOn.isPending}
+            onClick={() =>
+              turnOn.mutate({ path: { workspaceId }, body: { config: { kind: 'inbox' } } })
+            }
+          >
+            {t(($) => $.settings.integrations.testInbox.turnOn)}
+          </Button>
+        </Group>
+      )}
+      {!inbox && !canManage && (
+        <Text c="dimmed">{t(($) => $.settings.integrations.testInbox.off)}</Text>
+      )}
+    </Stack>
+  )
+}

@@ -3913,6 +3913,15 @@
         "body": "If the bot already sends its updates to another tool, that tool stops receiving them. Use a bot dedicated to sphericon.",
         "title": "Connecting replaces the bot's webhook"
       },
+      "testInbox": {
+        "defaultHint": "Make it the default to capture email that names no provider.",
+        "defaultWarningBody": "Email sent through the default is not delivered. It is captured in the Test inbox.",
+        "defaultWarningTitle": "The Test inbox is the default",
+        "off": "The Test inbox is off. Someone who can manage integrations can turn it on.",
+        "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
+        "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
+        "turnOn": "Turn on"
+      },
       "twilioCallbacks": {
         "body": "sphericon could not set where Twilio posts replies and delivery reports for this sender. In the Twilio Console, paste this address as the inbound message webhook and the status callback, method POST. An alphanumeric sender ID receives no replies.",
         "title": "Callbacks not configured"
