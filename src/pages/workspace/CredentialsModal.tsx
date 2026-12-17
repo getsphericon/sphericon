@@ -23,8 +23,8 @@ import {
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useIntegrationGone } from './integrationGone.ts'
 
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 

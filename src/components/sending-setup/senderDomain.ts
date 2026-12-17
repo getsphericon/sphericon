@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { siteSendingDomainsList } from '../../generated/site/sdk.gen.ts'
 import type {
+  IntegrationChannel,
   SendingDomainResource,
   SiteIntegrationResource,
 } from '../../generated/site/types.gen.ts'

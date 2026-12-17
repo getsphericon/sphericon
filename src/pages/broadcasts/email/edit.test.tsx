@@ -8,6 +8,7 @@ import {
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteBroadcastsSend,
+  handleSiteConnectionsList,
   handleSiteEmailBroadcastsGet,
   handleSiteEmailBroadcastsTestSend,
   handleSiteEmailBroadcastsUpdate,
@@ -166,9 +167,9 @@ test('editing a draft; a cleared sender name is sent empty and the rest as it wa
   await expect
     .element(screen.getByRole('textbox', { name: 'Name', exact: true }))
     .toHaveValue('Launch')
-  await expect.element(screen.getByLabelText('From name')).toHaveValue('Ada')
-
   await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
+  await expect.element(screen.getByLabelText('From name')).toHaveValue('Ada')
   await screen.getByLabelText('From name').fill('')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -305,6 +306,7 @@ test('the From is a local part on a verified Sending domain', async () => {
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
   await screen.getByLabelText('From address').fill('news')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -328,6 +330,7 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
     .element(screen.getByText(/A sending domain must be verified to send/))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Domains' })).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
   await expect.element(screen.getByLabelText('From address')).toBeDisabled()
 })
 
@@ -348,7 +351,7 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
 
-  await expect.element(screen.getByRole('combobox', { name: 'Send through' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Sender' })).toBeInTheDocument()
   await expect.element(screen.getByText(/sending domain must be verified/)).not.toBeInTheDocument()
 })
 
@@ -366,7 +369,7 @@ test('a Broadcast naming no Integration shows no hint when the Channel default i
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
 
-  await expect.element(screen.getByRole('combobox', { name: 'Send through' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('combobox', { name: 'Sender' })).toBeInTheDocument()
   await expect.element(screen.getByText(/sending domain must be verified/)).not.toBeInTheDocument()
 })
 
@@ -376,6 +379,7 @@ test('a saved From whose domain lost verification stays visible, marked, and sav
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'From')
+  await screen.getByRole('button', { name: 'Advanced From override' }).click()
   await expect.element(screen.getByLabelText('From address')).toHaveValue('ada')
   await expect
     .element(screen.getByRole('combobox', { name: 'Sending domain' }))
@@ -390,15 +394,78 @@ test('the Integration a broadcast sends through is chosen among the email ones a
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
-  const picker = screen.getByRole('combobox', { name: 'Send through' })
-  await expect.element(picker).toHaveValue('')
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
+  await expect.element(picker).toHaveValue('Workspace default · a@acme.com · Primary SMTP')
   await picker.click()
   const smsGatewayOption = screen.getByRole('option', { name: 'SMS gateway' }).elements()
   expect(smsGatewayOption).toEqual([])
-  await screen.getByRole('option', { name: 'Postmark' }).click()
+  await screen.getByRole('option', { name: 'a@acme.com · Postmark' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toMatchObject([{ integrationId: testId(21) }])
+})
+
+test('identical senders can be distinguished by account, including a paused account', async () => {
+  const { bodies } = serve('draft')
+  const account = {
+    id: testId(71),
+    name: 'Newsletters',
+    providerId: 'smtp',
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    canSetPause: true,
+    canDelete: true,
+    orderSubscriptionState: 'inactive' as const,
+  }
+  const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
+  const config = { kind: 'connectedSmtp' as const, from: 'a@acme.com', fromName: '' }
+  const newsletters = emailIntegration(testId(61), 'Acme', {
+    config: { ...config, connectionId: account.id },
+  })
+  const announcements = emailIntegration(testId(62), 'Acme', {
+    config: { ...config, connectionId: paused.id },
+  })
+  worker.use(
+    handleSiteConnectionsList({ body: [account, paused] }),
+    handleSiteIntegrationsList({ body: [...INTEGRATIONS, newsletters, announcements] }),
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({ ...broadcast('draft'), integrationId: announcements.id }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'From')
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
+  await expect.element(picker).toHaveValue('a@acme.com · Acme · Announcements (unavailable)')
+  await picker.click()
+  await screen.getByRole('option', { name: 'a@acme.com · Acme · Newsletters' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => bodies).toMatchObject([{ integrationId: newsletters.id }])
+})
+
+test('a removed explicit sender stays selected when reopening and editing the draft', async () => {
+  const { bodies } = serve('draft')
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({ ...broadcast('draft'), integrationId: testId(99) }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'From')
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Sender' }))
+    .toHaveValue('Selected sender is unavailable')
+  await openRow(screen, 'Name')
+  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Launch update')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([{ name: 'Launch update', integrationId: testId(99) }])
 })
 
 test('a saved Integration is shown, and switching back to the default clears it', async () => {
@@ -412,11 +479,13 @@ test('a saved Integration is shown, and switching back to the default clears it'
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
-  const picker = screen.getByRole('combobox', { name: 'Send through' })
-  await expect.element(picker).toHaveValue('Postmark')
+  const picker = screen.getByRole('combobox', { name: 'Sender' })
+  await expect.element(picker).toHaveValue('a@acme.com · Postmark')
   await picker.click()
-  await screen.getByRole('option', { name: 'Postmark' }).click()
-  await expect.element(picker).toHaveValue('')
+  await screen
+    .getByRole('option', { name: 'Workspace default · a@acme.com · Primary SMTP' })
+    .click()
+  await expect.element(picker).toHaveValue('Workspace default · a@acme.com · Primary SMTP')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toMatchObject([{ integrationId: null }])

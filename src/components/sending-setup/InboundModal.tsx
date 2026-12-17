@@ -4,11 +4,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { CodeBlock } from '../../components/CodeBlock.tsx'
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -27,8 +22,13 @@ import type {
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useIntegrationGone } from './integrationGone.ts'
+import { CodeBlock } from '../CodeBlock.tsx'
+import { CopyTextButton } from '../CopyTextButton.tsx'
+import { LeaveDialog } from '../LeaveDialog.tsx'
+import { QueryBoundary } from '../QueryBoundary.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
 // adapter's secrets are read blank, and a secret left blank keeps the stored one.
@@ -86,17 +86,20 @@ function useInboundTexts(telegram: boolean) {
 // and the Inbound adapter its provider callbacks are read with. A Telegram bot's and a Twilio
 // account's adapter are fixed; a Twilio Auth Token is a setting of its adapter to rotate here. A
 // Save the server accepts closes the modal.
-function InboundForm({
+export function InboundForm({
   workspaceId,
   id,
   onClose,
+  onSaved = onClose,
+  onSkip,
 }: {
   workspaceId: string
   id: string
   onClose: () => void
+  onSaved?: (sender: SiteIntegrationResource) => void
+  onSkip?: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
@@ -121,7 +124,7 @@ function InboundForm({
     // An Integration deleted while the modal was open closes it, and the list drops it.
     handleError: (error) => gone(error, saveError),
     form,
-    onDone: onClose,
+    onDone: onSaved,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: InboundValues) {
@@ -177,20 +180,26 @@ function InboundForm({
     switch (ses.form.form) {
       case 'sns':
         return (
-          <form.AppField name="inbound.form.topic">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.settings.integrations.inbound.sesTopic)}
-                description={t(($) => $.settings.integrations.inbound.sesTopicHint)}
-                placeholder="arn:aws:sns:eu-west-1:123456789012:ses-events"
-                required
-              />
-            )}
-          </form.AppField>
+          <>
+            <Text size="sm">{t(($) => $.settings.integrations.inbound.sesSnsSetup)}</Text>
+            <form.AppField name="inbound.form.topic">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.inbound.sesTopic)}
+                  description={t(($) => $.settings.integrations.inbound.sesTopicHint)}
+                  placeholder="arn:aws:sns:eu-west-1:123456789012:ses-events"
+                  required
+                />
+              )}
+            </form.AppField>
+          </>
         )
       case 'eventPublishing':
         return (
           <>
+            <Text size="sm">
+              {t(($) => $.settings.integrations.inbound.sesEventPublishingSetup)}
+            </Text>
             <form.AppField name="inbound.form.user">
               {(field) => (
                 <field.TextField
@@ -319,6 +328,11 @@ function InboundForm({
   return (
     <>
       <Stack>
+        {onSkip && !saved && (
+          <Alert color="yellow" title={t(($) => $.settings.integrations.feedback.missing)}>
+            {t(($) => $.settings.integrations.feedback.missingBody)}
+          </Alert>
+        )}
         <Text c="dimmed" size="sm">
           {texts.description}
         </Text>
@@ -341,13 +355,7 @@ function InboundForm({
           </Group>
         </Stack>
         {data.channel !== 'telegram' && (
-          <Text size="sm">
-            {data.lastDeliveryNoticeAt
-              ? t(($) => $.settings.integrations.inbound.lastDeliveryNotice, {
-                  at: formatDateTime(data.lastDeliveryNoticeAt),
-                })
-              : t(($) => $.settings.integrations.inbound.noDeliveryNotice)}
-          </Text>
+          <DeliveryNoticeStatus lastReceivedAt={data.lastDeliveryNoticeAt} />
         )}
         {retiring.length > 0 ? (
           <Alert
@@ -396,9 +404,20 @@ function InboundForm({
               )}
               {adapterFields()}
               <Group justify="flex-end">
-                <Button type="submit" loading={mutation.isPending}>
-                  {t(($) => $.settings.integrations.inbound.save)}
-                </Button>
+                {onSkip && (
+                  <Button variant="default" onClick={() => onSkip(data)}>
+                    {t(($) => $.settings.integrations.feedback.skip)}
+                  </Button>
+                )}
+                {(!onSkip || held) && (
+                  <Button type="submit" loading={mutation.isPending}>
+                    {t(($) =>
+                      onSkip
+                        ? $.settings.integrations.feedback.save
+                        : $.settings.integrations.inbound.save,
+                    )}
+                  </Button>
+                )}
               </Group>
             </Stack>
           </SaveForm>
@@ -407,6 +426,43 @@ function InboundForm({
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
+  )
+}
+
+export function TwilioFeedbackDetails({ sender }: { sender: SiteIntegrationResource }) {
+  const { t } = useTranslation()
+  return (
+    <Stack>
+      <Alert color="yellow" title={t(($) => $.settings.integrations.twilioCallbacks.title)}>
+        {t(($) => $.settings.integrations.twilioCallbacks.body)}
+      </Alert>
+      <Stack gap={4} align="flex-start">
+        <Text size="sm" fw={500}>
+          {t(($) => $.settings.integrations.inbound.hookUrl)}
+        </Text>
+        <CodeBlock maw="100%">{sender.hookUrl}</CodeBlock>
+        <CopyTextButton value={sender.hookUrl} size="compact-sm" />
+      </Stack>
+      <DeliveryNoticeStatus lastReceivedAt={sender.lastDeliveryNoticeAt} />
+    </Stack>
+  )
+}
+
+function DeliveryNoticeStatus({
+  lastReceivedAt,
+}: {
+  lastReceivedAt: SiteIntegrationResource['lastDeliveryNoticeAt']
+}) {
+  const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
+  return (
+    <Text size="sm">
+      {lastReceivedAt
+        ? t(($) => $.settings.integrations.inbound.lastDeliveryNotice, {
+            at: formatDateTime(lastReceivedAt),
+          })
+        : t(($) => $.settings.integrations.inbound.noDeliveryNotice)}
+    </Text>
   )
 }
 
@@ -431,7 +487,11 @@ export function InboundModal({ workspaceId, integration, onClose }: InboundModal
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.integrations.loadError)}
         >
-          <InboundForm workspaceId={workspaceId} id={integration.id} onClose={onClose} />
+          {integration.config.kind === 'connectedSms' ? (
+            <TwilioFeedbackDetails sender={integration} />
+          ) : (
+            <InboundForm workspaceId={workspaceId} id={integration.id} onClose={onClose} />
+          )}
         </QueryBoundary>
       ) : null}
     </Modal>

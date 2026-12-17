@@ -40,6 +40,7 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
+import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
 import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
 import { senderDomain, senderDomainOptions } from '../../components/sending-setup/senderDomain.ts'
@@ -68,7 +69,6 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
@@ -236,6 +236,39 @@ function IntegrationsList({
                         </Badge>
                       )}
                       <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
+                      {sendingAccounts !== undefined &&
+                        canManage &&
+                        record.provider === 'twilio' &&
+                        record.config.kind === 'connectedSms' &&
+                        !record.config.callbacksSet && (
+                          <Button
+                            size="compact-xs"
+                            variant="subtle"
+                            onClick={() => onInbound(record)}
+                          >
+                            {t(($) => $.settings.integrations.feedback.repair)}
+                          </Button>
+                        )}
+                      {sendingAccounts !== undefined &&
+                        record.enabled &&
+                        record.channel === 'email' &&
+                        record.provider !== 'inbox' &&
+                        record.inbound === null && (
+                          <>
+                            <Badge variant="light" color="yellow" size="xs">
+                              {t(($) => $.settings.integrations.feedback.missing)}
+                            </Badge>
+                            {canManage && (
+                              <Button
+                                size="compact-xs"
+                                variant="subtle"
+                                onClick={() => onInbound(record)}
+                              >
+                                {t(($) => $.settings.integrations.feedback.repair)}
+                              </Button>
+                            )}
+                          </>
+                        )}
                     </Stack>
                   ),
                 },
@@ -623,7 +656,7 @@ export function IntegrationsSection({
       />
       <InboundModal
         workspaceId={workspaceId}
-        integration={inbound}
+        integration={canManageIntegrations ? inbound : null}
         onClose={() => setInboundId(undefined)}
       />
     </Box>

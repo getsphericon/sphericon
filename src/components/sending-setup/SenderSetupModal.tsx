@@ -24,6 +24,7 @@ import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
+import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
 import { SenderSetupProgress } from './SenderSetupProgress.tsx'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
@@ -42,7 +43,7 @@ interface SenderSetupProps {
 export function SenderSetupModal(props: SenderSetupProps) {
   const { t } = useTranslation()
   const { connection } = props
-  let title = t(($) => $.settings.integrations.create)
+  let title: string = t(($) => $.settings.integrations.create)
   if (props.senderId) {
     title = t(($) => $.settings.sendingProviders.continueSetup)
   } else if (connection) {
@@ -102,7 +103,10 @@ function SenderSetup({
   }
 
   const finishSender = (sender: SiteIntegrationResource) => {
-    if (senderDomain(sender)) {
+    if (
+      senderDomain(sender) ||
+      (sender.config.kind === 'connectedSms' && sender.provider === 'twilio')
+    ) {
       setSavedSenderId(sender.id)
     } else {
       onDone(sender)
@@ -303,9 +307,7 @@ function SavedSenderSetup({
       />
     </QueryBoundary>
   ) : (
-    <Button onClick={() => onDone(sender)}>
-      {t(($) => $.settings.sendingProviders.finishSetup)}
-    </Button>
+    <SenderFeedbackStep workspaceId={workspaceId} sender={sender} onDone={onDone} />
   )
 }
 

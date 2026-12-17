@@ -1131,8 +1131,6 @@ export default interface Resources {
       "channelsNeedProvider": "These channels have no provider yet:",
       "checklist": {
         "from": "From",
-        "fromDefault": "The workspace's default From",
-        "fromIntegration": "The default From of {{integration}}",
         "modeAt": "At a time",
         "modeNow": "Now",
         "name": "Name",
@@ -1165,18 +1163,20 @@ export default interface Resources {
       },
       "editTitle": "Edit broadcast",
       "fromDomainLabel": "Sending domain",
+      "fromDomainUnverified": "Verify {{domain}} to send from this address.",
       "fromEmailLabel": "From address",
       "fromNameLabel": "From name",
       "fromNoDomain": "A sending domain must be verified to send a broadcast. Verify one to choose a From address.",
       "fromNoDomainLink": "Domains",
       "fromNotVerified": "{{domain}} (not verified)",
+      "fromOverride": "Advanced From override",
       "hold": {
         "badge": "On hold",
         "description": "Sending is paused. Nothing is lost: the remaining recipients are sent automatically once the hold lifts.",
         "title": "Sending is on hold"
       },
       "integrationDefault": "Workspace default",
-      "integrationLabel": "Send through",
+      "integrationLabel": "Sender",
       "kinds": {
         "email": "Email broadcast",
         "sms": "SMS broadcast",
@@ -1229,12 +1229,15 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+      "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
         "title": "Send this broadcast now?"
       },
       "sendNowReview": "Send now…",
+      "senderDefault": "Workspace default · {{sender}}",
+      "senderUnavailable": "{{sender}} (unavailable)",
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
@@ -3717,6 +3720,16 @@ export default interface Resources {
         "deleted": "Provider deleted",
         "description": "Connect the providers this workspace sends through: an email provider for mail, a Telegram bot for Telegram, a Vonage or Twilio account for SMS. Each channel has its own default.",
         "empty": "No providers connected yet",
+        "feedback": {
+          "continue": "Continue",
+          "missing": "Bounces and complaints are not configured",
+          "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
+          "registered": "Delivery callbacks registered with Twilio",
+          "repair": "Set up delivery notifications",
+          "save": "Save delivery notifications",
+          "skip": "Skip delivery notifications",
+          "title": "Delivery notifications"
+        },
         "fields": {
           "authToken": "Auth Token",
           "authTokenHint": "Twilio signs its callbacks with it, even when messages are sent with an API key.",
@@ -3765,11 +3778,13 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretKeep": "Stored. Leave blank to keep it.",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
+          "sesEventPublishingSetup": "Publish delivery, bounce and complaint events from the SES configuration set. Forward them to the hook URL using HTTP Basic authentication.",
           "sesForm": "How SES delivers its events",
           "sesFormEventPublishing": "Event publishing, basic auth",
           "sesFormSns": "SNS notifications",
           "sesSecret": "Basic auth password",
           "sesSecretHint": "The password the sender posts with. Stored encrypted, never shown again.",
+          "sesSnsSetup": "Publish SES delivery, bounce and complaint notifications to this SNS topic. Save the topic ARN here, then subscribe the hook URL to the topic over HTTPS.",
           "sesTopic": "SNS topic ARN",
           "sesTopicHint": "The one SNS topic your SES events are published to. A signed notification from any other topic is refused.",
           "sesUser": "Basic auth user name",
