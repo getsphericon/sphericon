@@ -8,8 +8,8 @@ are the words to use.
   (`DeliveryNotice`, `InboundMessage`, `ReachabilityChange`), their limits and `Normalize*`
   validation, the `Builder` an adapter returns its facts through, the `Settings` types, the
   `Adapter[S]` interface, the `Registry`, the four typed errors (`ErrUnauthentic` 403,
-  `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500) and the verification helpers
-  (`verify.go`, `sns.go`). An adapter verifies before it parses and reads no meaning into a fact.
+  `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500) and the test certificates of the
+  SNS verification (`sns.go`). An adapter verifies before it parses and reads no meaning into a fact.
 - **Settings are typed, one struct per adapter** (`SESSettings`, `PostmarkSettings`,
   `MailgunSettings`, `TwilioSettings`, `TelegramSettings`), with json tags that
   are the contract's names; `SESSettings` holds the settings of its form (`SESSNSForm` or

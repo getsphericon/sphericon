@@ -255,20 +255,18 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 // writeStartingRulesIn writes the sending rules a new Workspace starts with (startingCap,
 // startingWindow) through ts, the scope of the transaction that creates it.
 func writeStartingRulesIn(ctx context.Context, ts *ent.Scoped) error {
+	var caps []FrequencyCap
+	var windows []SendingWindow
 	for _, ch := range channels.All() {
 		if c := startingCap(ch); c != nil {
-			err := ts.FrequencyCap().Create().SetChannel(c.Channel).
-				SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
-			if err != nil {
-				return fmt.Errorf("write the starting frequency cap: %w", err)
-			}
+			caps = append(caps, *c)
 		}
 		if w := startingWindow(ch); w != nil {
-			err := withHours(ts.SendingWindow().Create().SetChannel(w.Channel), w.Hours).Exec(ctx)
-			if err != nil {
-				return fmt.Errorf("write the starting sending window: %w", err)
-			}
+			windows = append(windows, *w)
 		}
+	}
+	if err := writeRows(ctx, ts, caps, windows); err != nil {
+		return fmt.Errorf("write the starting sending rules: %w", err)
 	}
 	return nil
 }
@@ -358,6 +356,11 @@ func replaceRows(ctx context.Context, ts *ent.Scoped, caps []FrequencyCap, windo
 	if _, err := ts.SendingWindow().Delete().Exec(ctx); err != nil {
 		return fmt.Errorf("delete the sending windows: %w", err)
 	}
+	return writeRows(ctx, ts, caps, windows)
+}
+
+// writeRows writes caps and windows as rows of the scoped Workspace, on the transaction of ts.
+func writeRows(ctx context.Context, ts *ent.Scoped, caps []FrequencyCap, windows []SendingWindow) error {
 	for _, c := range caps {
 		err := ts.FrequencyCap().Create().SetChannel(c.Channel).SetNillableCountry(c.Country).
 			SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
@@ -597,28 +600,9 @@ func WindowHours(r *ent.SendingWindow) []OpenHours {
 	return hours
 }
 
-// windowCreate is a create of a Sending window row, through the raw client or the scope: what sets
-// the hours of each day.
-type windowCreate[T any] interface {
-	SetMondayOpens(minute int) T
-	SetMondayCloses(minute int) T
-	SetTuesdayOpens(minute int) T
-	SetTuesdayCloses(minute int) T
-	SetWednesdayOpens(minute int) T
-	SetWednesdayCloses(minute int) T
-	SetThursdayOpens(minute int) T
-	SetThursdayCloses(minute int) T
-	SetFridayOpens(minute int) T
-	SetFridayCloses(minute int) T
-	SetSaturdayOpens(minute int) T
-	SetSaturdayCloses(minute int) T
-	SetSundayOpens(minute int) T
-	SetSundayCloses(minute int) T
-}
-
 // withHours is the create c with the hours of each day the window is open on; a day hours do not
 // list stays closed (its columns null).
-func withHours[T windowCreate[T]](c T, hours []OpenHours) T {
+func withHours(c *ent.SendingWindowScopedCreate, hours []OpenHours) *ent.SendingWindowScopedCreate {
 	for _, h := range hours {
 		switch h.Day {
 		case localcalendar.Monday:

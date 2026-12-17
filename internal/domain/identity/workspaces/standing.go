@@ -160,15 +160,6 @@ func (m *Module) ClearAbuseWarning(ctx context.Context, c *ent.Client, id int64)
 	return wroteStanding(standingOf(c, id).ClearAbuseWarningNotifiedAt().Save(ctx))
 }
 
-// ClearAbuseWarnings ends the warning episode of every Workspace that is warned and matches which,
-// through c.
-func (m *Module) ClearAbuseWarnings(ctx context.Context, c *ent.Client, which ...predicate.Workspace) error {
-	return c.WorkspaceStanding.Update().
-		Where(workspacestanding.AbuseWarningNotifiedAtNotNil(), workspacestanding.HasWorkspaceWith(which...)).
-		ClearAbuseWarningNotifiedAt().
-		Exec(ctx)
-}
-
 // AbuseWatched matches the Workspaces the deliverability warning is about (ADR 0273): live, not
 // suspended (its owners are told of that) and not exempt.
 func AbuseWatched() predicate.Workspace {
