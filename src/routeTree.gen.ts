@@ -113,6 +113,8 @@ import { Route as WorkspacesWorkspaceIdRulesRuleIdIndexRouteImport } from './rou
 import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTrackingIndexRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/index.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTrackingIdentityRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTrackingSourcesRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
@@ -1041,6 +1043,26 @@ const WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport.update({
+    id: '/data-sources/',
+    path: '/data-sources/',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/index.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport.update({
+    id: '/data-sources/website',
+    path: '/data-sources/website',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/website.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsTrackingIndexRoute =
   WorkspacesWorkspaceIdSettingsTrackingIndexRouteImport.update({
     id: '/tracking/',
@@ -1273,6 +1295,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1283,6 +1306,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/contacts/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
+  '/workspaces/$workspaceId/settings/data-sources/': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/settings/tracking/': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
@@ -1383,6 +1407,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1393,6 +1418,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/contacts/$contactId': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
   '/workspaces/$workspaceId/rules/$ruleId': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
+  '/workspaces/$workspaceId/settings/data-sources': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/settings/tracking': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
@@ -1503,6 +1529,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
   '/workspaces/$workspaceId/settings/webhooks_/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
@@ -1513,6 +1540,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/contacts/$contactId/': typeof WorkspacesWorkspaceIdContactsContactIdIndexRoute
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
+  '/workspaces/$workspaceId/settings/data-sources/': typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   '/workspaces/$workspaceId/settings/tracking/': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
@@ -1622,6 +1650,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
@@ -1632,6 +1661,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/$contactId/'
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
+    | '/workspaces/$workspaceId/settings/data-sources/'
     | '/workspaces/$workspaceId/settings/tracking/'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
@@ -1732,6 +1762,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
@@ -1742,6 +1773,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/$contactId'
     | '/workspaces/$workspaceId/rules/$ruleId'
     | '/workspaces/$workspaceId/segments/$segmentId'
+    | '/workspaces/$workspaceId/settings/data-sources'
     | '/workspaces/$workspaceId/settings/tracking'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
@@ -1851,6 +1883,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
     | '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
@@ -1861,6 +1894,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/$contactId/'
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
+    | '/workspaces/$workspaceId/settings/data-sources/'
     | '/workspaces/$workspaceId/settings/tracking/'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
@@ -2629,6 +2663,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/settings/data-sources/': {
+      id: '/workspaces/$workspaceId/settings/data-sources/'
+      path: '/data-sources'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/data-sources/website': {
+      id: '/workspaces/$workspaceId/settings/data-sources/website'
+      path: '/data-sources/website'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/website'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/tracking/': {
       id: '/workspaces/$workspaceId/settings/tracking/'
       path: '/tracking'
@@ -2872,9 +2920,11 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsTelegramRoute: typeof WorkspacesWorkspaceIdSettingsTelegramRoute
   WorkspacesWorkspaceIdSettingsWebhooksRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   WorkspacesWorkspaceIdSettingsIndexRoute: typeof WorkspacesWorkspaceIdSettingsIndexRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   WorkspacesWorkspaceIdSettingsTrackingIdentityRoute: typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   WorkspacesWorkspaceIdSettingsTrackingSourcesRoute: typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   WorkspacesWorkspaceIdSettingsTrackingIndexRoute: typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
   WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute: typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -2909,12 +2959,16 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsWebhooksRoute,
     WorkspacesWorkspaceIdSettingsIndexRoute:
       WorkspacesWorkspaceIdSettingsIndexRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute,
     WorkspacesWorkspaceIdSettingsTrackingIdentityRoute:
       WorkspacesWorkspaceIdSettingsTrackingIdentityRoute,
     WorkspacesWorkspaceIdSettingsTrackingSourcesRoute:
       WorkspacesWorkspaceIdSettingsTrackingSourcesRoute,
     WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute:
       WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute,
     WorkspacesWorkspaceIdSettingsTrackingIndexRoute:
       WorkspacesWorkspaceIdSettingsTrackingIndexRoute,
     WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute:

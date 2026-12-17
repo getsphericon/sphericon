@@ -136,6 +136,10 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/ai-agents': i18n.t(($) => $.settings.nav.aiAgents),
   '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
   '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
+  '/workspaces/$workspaceId/settings/data-sources': i18n.t(($) => $.settings.dataSources.title),
+  '/workspaces/$workspaceId/settings/data-sources/website': i18n.t(
+    ($) => $.settings.dataSources.website,
+  ),
   '/workspaces/$workspaceId/settings/domains': i18n.t(($) => $.settings.nav.domains),
   '/workspaces/$workspaceId/settings/privacy': i18n.t(($) => $.settings.nav.privacy),
   '/workspaces/$workspaceId/settings/security': i18n.t(($) => $.settings.nav.security),

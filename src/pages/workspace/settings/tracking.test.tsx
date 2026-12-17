@@ -8,7 +8,7 @@ import formDisplay from '../../../../internal/server/assets/display.js?raw'
 import formSolver from '../../../../internal/server/assets/solver.js?raw'
 import browserSdk from '../../../../internal/server/assets/t.js?raw'
 import {
-  handleSiteEventsList,
+  handleSiteLiveEventsList,
   handleSiteTrackingDomainsList,
   handleSiteWorkspacesGet,
   handleSiteWorkspacesList,
@@ -22,7 +22,7 @@ import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { TrackingPage } from './tracking.tsx'
 
@@ -35,11 +35,17 @@ const workspace: SiteWorkspaceResource = workspacePayload({
 // The page lists the workspaces and polls the events feed for the install status. Without a
 // CNAME target the Instance offers no Tracking domains, so the page never asks for them: an
 // unexpected request would fail the test.
-function serveWorkspace(totalItems = 0, served: SiteWorkspaceResource = workspace) {
+function serveWorkspace(served: SiteWorkspaceResource = workspace) {
   worker.use(
     handleSiteWorkspacesList({ body: [served] }),
     handleSiteWorkspacesGet({ body: served }),
-    handleSiteEventsList({ body: { items: [], page: 1, pageSize: 1, totalItems, totalPages: 0 } }),
+    handleSiteLiveEventsList(({ request }) => {
+      const query = new URL(request.url).searchParams
+      expect(query.get('source')).toBe('browser')
+      expect(query.get('call')).toBe('event')
+      expect(query.get('outcome')).toBe('accepted')
+      return HttpResponse.json(page([]))
+    }),
   )
 }
 
@@ -53,7 +59,7 @@ function serveTrackingDomains(
     handleSiteWorkspacesList({
       body: [{ ...workspace, permissions, trackingTarget: 'edge.sphericon.test' }],
     }),
-    handleSiteEventsList({
+    handleSiteLiveEventsList({
       body: page([]),
     }),
     handleSiteTrackingDomainsList({ body: domains }),
@@ -96,11 +102,13 @@ test('shows the tracking snippet and the test command with the collect key', asy
   await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeInTheDocument()
   // No events yet → waiting state.
-  await expect.element(screen.getByText('Waiting for the first event…')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('No accepted website events in the last 24 hours'))
+    .toBeInTheDocument()
 })
 
 test('explains the impact of requiring Tracker consent and links to the banner guide', async () => {
-  serveWorkspace(0, { ...workspace, permissions: ['workspace:update'] })
+  serveWorkspace({ ...workspace, permissions: ['workspace:update'] })
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
@@ -115,7 +123,7 @@ test('explains the impact of requiring Tracker consent and links to the banner g
 })
 
 test('shows the consent policy as text to a member who cannot change it', async () => {
-  serveWorkspace(0, { ...workspace, permissions: [], requireTrackerConsent: true })
+  serveWorkspace({ ...workspace, permissions: [], requireTrackerConsent: true })
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
@@ -155,7 +163,7 @@ test.each([
     response: () => HttpResponse.error(),
   },
 ])('installs the browser SDK with $name', async ({ trackerUrl, collectKey, response }) => {
-  serveWorkspace(0, { ...workspace, trackerUrl, collectKey })
+  serveWorkspace({ ...workspace, trackerUrl, collectKey })
 
   const scripts: string[] = []
   const events: { url: string; key: string | null; body: unknown }[] = []
@@ -209,7 +217,7 @@ test('submits a form from the installed snippet while the Tracking origin is blo
   const formOrigin = 'https://forms.sphericon.test'
   const trackerUrl = 'https://tracking-blocked.example'
   const collectKey = 'omck_forms_only'
-  serveWorkspace(0, { ...workspace, trackerUrl, collectKey })
+  serveWorkspace({ ...workspace, trackerUrl, collectKey })
 
   const form = { id: '31', version: '42' }
   const submissions: unknown[] = []
@@ -338,10 +346,37 @@ test('uses the Instance tracker origin while the current Tracking domain does no
     .toBeInTheDocument()
 })
 
-test('shows the connected install status once events arrive', async () => {
-  serveWorkspace(7)
+test('shows the latest accepted website event and links to Website activity', async () => {
+  serveWorkspace()
+  const receivedAt = '2026-01-02T12:00:00Z'
+  worker.use(
+    handleSiteLiveEventsList({
+      body: page([
+        {
+          id: testId(1),
+          requestId: 'website-request',
+          receivedAt,
+          source: 'browser',
+          call: 'event',
+          action: 'page.view',
+          outcome: 'accepted',
+          reason: '',
+          payload: null,
+          identityTokenPresent: false,
+          identityVerification: '',
+        },
+      ]),
+    }),
+  )
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText(/Events are arriving/)).toBeInTheDocument()
+  await expect.element(screen.getByText('Website events observed')).toBeVisible()
+  await expect.element(screen.getByRole('time')).toHaveAttribute('datetime', receivedAt)
+  const link = screen.getByRole('link', { name: 'Open Live Events' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toMatchObject({
+    path: '/workspaces/101/live-events',
+    search: { source: 'browser' },
+  })
 })

@@ -2415,6 +2415,7 @@ export default interface Resources {
       "sms": "SMS",
       "telegram": "Telegram",
       "website": "Website",
+      "websiteType": "Browser tracker",
       "workspace": "Workspace"
     },
     "eventActions": {
@@ -3576,6 +3577,20 @@ export default interface Resources {
         "title": "Danger zone",
         "warning": "The workspace is frozen at once: nothing is sent, and its API tokens, collect key and tracking hosts stop working. Only an owner can restore it, within 30 days."
       },
+      "dataSources": {
+        "add": "Add source",
+        "consent": "Consent",
+        "custom": "Custom sources",
+        "customerDataPlatforms": "Customer data platforms",
+        "ecommerce": "Ecommerce",
+        "httpApi": "HTTP API",
+        "installation": "Installation",
+        "lastActivity": "Last activity",
+        "title": "Data sources",
+        "website": "Website",
+        "websiteAndApps": "Websites and apps",
+        "websiteType": "Browser tracker"
+      },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
       "editTimezone": "Edit time zone",
@@ -3634,9 +3649,11 @@ export default interface Resources {
         "regenerateConfirmTitle": "Regenerate the identity secret?",
         "title": "Identity verification"
       },
-      "installStatusReceived": "Events are arriving",
+      "installStatusChecking": "Checking for website events…",
+      "installStatusReceived": "Website events observed",
       "installStatusTitle": "Installation status",
-      "installStatusWaiting": "Waiting for the first event…",
+      "installStatusUnavailable": "Website activity is unavailable",
+      "installStatusWaiting": "No accepted website events in the last 24 hours",
       "integrations": {
         "add": "Add integration",
         "advanced": "Advanced settings",
@@ -4159,7 +4176,7 @@ export default interface Resources {
         "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
         "windowsTitle": "Sending windows"
       },
-      "testEventDescription": "Send a test event from your terminal, then watch it appear in Live Events",
+      "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
       "timezoneLabel": "Time zone",

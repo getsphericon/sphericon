@@ -1,0 +1,63 @@
+import { expect, test } from 'vitest'
+
+import {
+  handleSiteIdentitySecretGet,
+  handleSiteLiveEventsList,
+  handleSiteWorkspacesList,
+} from '../../../generated/site/msw.gen.ts'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { page, workspace } from '../../../test/payloads.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { worker } from '../../../test/worker.ts'
+import { WebsiteSourcePage } from './website-source.tsx'
+
+const WEBSITE_ROUTE = routeMount(websiteRoute, { workspaceId: '101' })
+
+test('shows installation, identity and consent on the Website page', async () => {
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['tokens:manage', 'workspace:update'] })],
+    }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteIdentitySecretGet({ body: {} }),
+  )
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
+
+  await expect.element(screen.getByRole('heading', { name: 'Website' })).toBeVisible()
+  await expect.element(screen.getByText(/<script>/)).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
+  await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Generate secret' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Edit link identity tokens' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
+    .toBeVisible()
+  await expectAccessible()
+})
+
+test('a restricted Member can check Website activity and read the consent policy', async () => {
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [workspace({ role: 'member', permissions: [], requireTrackerConsent: true })],
+    }),
+    handleSiteLiveEventsList({ body: page([]) }),
+  )
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
+  await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Link identity tokens' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Identity verification' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Edit link identity tokens' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
+    .not.toBeInTheDocument()
+})
