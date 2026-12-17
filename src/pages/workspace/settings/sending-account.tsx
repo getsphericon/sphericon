@@ -1,0 +1,153 @@
+import { Badge, Group, Stack } from '@mantine/core'
+import { useSuspenseQueries } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
+import {
+  ProviderAbout,
+  SendingProviderLogo,
+} from '../../../components/sending-setup/ProviderHeader.tsx'
+import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusLine } from '../../../components/StatusLine.tsx'
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsGetOptions,
+  siteIntegrationsListOptions,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
+import { hasErrorStatus } from '../../../utils/apiErrors.ts'
+import { can } from '../../../utils/permissions.ts'
+import { accountSenders } from './accountSenders.ts'
+import { ConnectionActions } from './ConnectionActions.tsx'
+import { SendingAccountAccess } from './SendingAccountAccess.tsx'
+import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
+import { SendingAccountSenders } from './SendingAccountSenders.tsx'
+import { SettingsFrame } from './SettingsFrame.tsx'
+import { useAccountAccess } from './useAccountAccess.ts'
+import type { AccountAccess } from './useAccountAccess.ts'
+
+function AccessStatus({ access, refused }: { access: AccountAccess; refused: boolean }) {
+  const { t } = useTranslation()
+  const { state, checking } = access
+  if (checking) {
+    return (
+      <Badge variant="light" color="gray">
+        {t(($) => $.settings.sendingProviders.account.checking)}
+      </Badge>
+    )
+  }
+  const statuses = {
+    working: { color: 'green', label: t(($) => $.settings.sendingProviders.account.accessWorks) },
+    refused: { color: 'red', label: t(($) => $.settings.sendingProviders.account.accessRefused) },
+    unconfirmed: {
+      color: 'yellow',
+      label: t(($) => $.settings.sendingProviders.account.accessUnconfirmed),
+    },
+    unchecked: refused
+      ? { color: 'red', label: t(($) => $.settings.sendingProviders.authorizationRefused) }
+      : { color: 'gray', label: t(($) => $.settings.sendingProviders.authorizationConfigured) },
+  }
+  return (
+    <Badge variant="light" color={statuses[state].color}>
+      {statuses[state].label}
+    </Badge>
+  )
+}
+
+function SendingAccount() {
+  const { workspaceId, connectionId } = Route.useParams()
+  const navigate = Route.useNavigate()
+  const { t } = useTranslation()
+  const kind = useResourceKind('sendingProvider')
+  const path = { workspaceId }
+  const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
+    queries: [
+      siteConnectionsGetOptions({ path: { ...path, id: connectionId } }),
+      siteConnectionsCatalogOptions({ path }),
+      siteIntegrationsListOptions({ path }),
+    ],
+  })
+  const provider = catalog.find((entry) => entry.providerId === connection.providerId)
+  return (
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={connection.name}
+      kind={kind}
+      logo={provider && <SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
+      renderAdd={(workspace) => (
+        <ConnectionActions
+          workspaceId={workspaceId}
+          connection={connection}
+          canManage={can(workspace, 'integrations:manage')}
+          menuLabel={t(($) => $.settings.sendingProviders.account.actions)}
+          onDelete={() => void navigate({ to: listRoute.to, params: path })}
+        />
+      )}
+    >
+      {(workspace) => (
+        <AccountSections
+          workspace={workspace}
+          connection={connection}
+          provider={provider}
+          refused={accountSenders(senders, connection.id).some(
+            (record) => record.authorizationRefused,
+          )}
+        />
+      )}
+    </SettingsFrame>
+  )
+}
+
+// The sections under the header, each a component over the account (SendingAccountSectionProps): a
+// new part of the setup adds one here.
+function AccountSections({
+  workspace,
+  connection,
+  provider,
+  refused,
+}: Omit<SendingAccountSectionProps, 'canManage'> & { refused: boolean }) {
+  const { t } = useTranslation()
+  const canManage = can(workspace, 'integrations:manage')
+  const access = useAccountAccess(workspace.id, connection.id, canManage)
+  const section = { workspace, connection, provider, canManage }
+  return (
+    <Stack gap="lg">
+      <StatusLine
+        status={
+          <Group gap="xs">
+            <AccessStatus access={access} refused={refused} />
+            {connection.managed && (
+              <Badge variant="light" color="gray">
+                {t(($) => $.settings.connections.managed)}
+              </Badge>
+            )}
+            {connection.paused && (
+              <Badge variant="light" color="yellow">
+                {t(($) => $.settings.connections.paused)}
+              </Badge>
+            )}
+          </Group>
+        }
+      />
+      {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
+      <SendingAccountAccess access={access} canManage={canManage} refused={refused} />
+      <SendingAccountSenders {...section} />
+    </Stack>
+  )
+}
+
+export function SendingAccountPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.integrations.loadError)}
+      renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
+    >
+      <SendingAccount />
+    </QueryBoundary>
+  )
+}

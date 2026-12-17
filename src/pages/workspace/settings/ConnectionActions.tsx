@@ -12,6 +12,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { siteConnectionsCheckMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
@@ -23,12 +24,15 @@ export function ConnectionActions({
   workspaceId,
   connection,
   canManage,
+  menuLabel,
   onReauthorize,
   onDelete,
 }: {
   workspaceId: string
   connection: ConnectionResource
   canManage: boolean
+  // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
+  menuLabel?: string
   onReauthorize?: () => void
   onDelete?: () => void
 }) {
@@ -43,46 +47,53 @@ export function ConnectionActions({
     check.reset()
   }
 
+  const items = (
+    <>
+      {canManage && (
+        <>
+          <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
+            {t(($) => $.settings.connections.edit)}
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<IconPlug size={16} />}
+            onClick={() => {
+              checkDialog.open()
+              runCheck()
+            }}
+          >
+            {t(($) => $.settings.connections.test)}
+          </Menu.Item>
+        </>
+      )}
+      <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setAction('review')}>
+        {t(($) => $.settings.connections.reviewUses)}
+      </Menu.Item>
+      {canManage && connection.canSetPause && (
+        <Menu.Item
+          leftSection={
+            connection.paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />
+          }
+          onClick={() => setAction(connection.paused ? 'resume' : 'pause')}
+        >
+          {connection.paused
+            ? t(($) => $.settings.connections.resume)
+            : t(($) => $.settings.connections.pause)}
+        </Menu.Item>
+      )}
+      {canManage && connection.providerId === 'shopify' && connection.canChangeAuthorization && (
+        <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
+          {t(($) => $.settings.connectionOAuth.revoke)}
+        </Menu.Item>
+      )}
+    </>
+  )
   return (
     <>
-      <RowActionsMenu>
-        {canManage && (
-          <>
-            <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
-              {t(($) => $.settings.connections.edit)}
-            </Menu.Item>
-            <Menu.Item
-              leftSection={<IconPlug size={16} />}
-              onClick={() => {
-                checkDialog.open()
-                runCheck()
-              }}
-            >
-              {t(($) => $.settings.connections.test)}
-            </Menu.Item>
-          </>
-        )}
-        <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setAction('review')}>
-          {t(($) => $.settings.connections.reviewUses)}
-        </Menu.Item>
-        {canManage && connection.canSetPause && (
-          <Menu.Item
-            leftSection={
-              connection.paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />
-            }
-            onClick={() => setAction(connection.paused ? 'resume' : 'pause')}
-          >
-            {connection.paused
-              ? t(($) => $.settings.connections.resume)
-              : t(($) => $.settings.connections.pause)}
-          </Menu.Item>
-        )}
-        {canManage && connection.providerId === 'shopify' && connection.canChangeAuthorization && (
-          <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
-            {t(($) => $.settings.connectionOAuth.revoke)}
-          </Menu.Item>
-        )}
-      </RowActionsMenu>
+      {menuLabel ? (
+        <ResourceActionsMenu label={menuLabel}>{items}</ResourceActionsMenu>
+      ) : (
+        <RowActionsMenu>{items}</RowActionsMenu>
+      )}
       {action && (
         <ConnectionUsesDialog
           workspaceId={workspaceId}

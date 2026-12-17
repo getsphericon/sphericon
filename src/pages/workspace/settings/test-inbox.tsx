@@ -1,11 +1,13 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Alert, Badge, Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { TestInboxLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
   siteIntegrationsCreateMutation,
   siteIntegrationsListOptions,
@@ -13,7 +15,6 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
-import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -23,10 +24,13 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 export function TestInboxPage() {
   const { workspaceId } = Route.useParams()
   const { t } = useTranslation()
+  const kind = useResourceKind('sendingProvider')
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.integrations.providers.inbox)}
+      kind={kind}
+      logo={<TestInboxLogo />}
     >
       {(workspace) => (
         <QueryBoundary
@@ -56,13 +60,18 @@ function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage:
   })
   return (
     <Stack>
-      <AnchorLink to={sendingProvidersRoute.to} params={{ workspaceId }}>
-        {t(($) => $.settings.sendingProviders.title)}
-      </AnchorLink>
-      <Group gap="sm" wrap="nowrap" align="start">
-        <TestInboxLogo />
-        <Text>{t(($) => $.settings.integrations.inboxExplanation)}</Text>
-      </Group>
+      <StatusLine
+        status={
+          <Badge variant="light" color={inbox ? 'green' : 'gray'}>
+            {inbox
+              ? t(($) => $.settings.integrations.testInbox.statusOn)
+              : t(($) => $.settings.integrations.testInbox.statusOff)}
+          </Badge>
+        }
+      >
+        {inbox?.isDefault && <Text size="sm">{t(($) => $.settings.integrations.default)}</Text>}
+      </StatusLine>
+      <Text>{t(($) => $.settings.integrations.inboxExplanation)}</Text>
       <Text>{t(($) => $.settings.integrations.testInbox.purpose)}</Text>
       <Text>{t(($) => $.settings.integrations.testInbox.routing)}</Text>
       {inbox?.isDefault && (

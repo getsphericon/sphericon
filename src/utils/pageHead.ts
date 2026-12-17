@@ -6,6 +6,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/sending-providers': i18n.t(
     ($) => $.settings.sendingProviders.title,
   ),
+  '/workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId': i18n.t(
+    ($) => $.settings.sendingProviders.account.title,
+  ),
   '/workspaces/$workspaceId/settings/sending-providers/test-inbox': i18n.t(
     ($) => $.settings.integrations.providers.inbox,
   ),

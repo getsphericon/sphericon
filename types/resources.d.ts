@@ -2565,6 +2565,7 @@ export default interface Resources {
       "dataSource": "Data source",
       "rule": "Rule",
       "segment": "Segment",
+      "sendingProvider": "Sending provider",
       "template": "Email template",
       "webhook": "Webhook",
       "workspace": "Workspace"
@@ -3842,6 +3843,8 @@ export default interface Resources {
           "off": "The Test inbox is off. Someone who can manage integrations can turn it on.",
           "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
           "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
+          "statusOff": "Off",
+          "statusOn": "On",
           "turnOn": "Turn on"
         },
         "twilioCallbacks": {
@@ -4121,6 +4124,22 @@ export default interface Resources {
         "verifyNow": "Verify now"
       },
       "sendingProviders": {
+        "account": {
+          "accessConfigured": "Credentials are saved. Ask someone who manages integrations to check access.",
+          "accessHeading": "Access",
+          "accessRefused": "Access refused",
+          "accessRefusedStored": "The Provider refused the saved credentials.",
+          "accessUnconfirmed": "Access could not be confirmed",
+          "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
+          "accessWorks": "Access works",
+          "actions": "Account actions",
+          "checkAgain": "Check again",
+          "checking": "Checking access",
+          "noSenders": "This account has no senders yet.",
+          "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
+          "sendersHeading": "Senders",
+          "title": "Sending account"
+        },
         "accounts": "Accounts",
         "addSender": "Add sender",
         "addSenderTo": "Add sender to {{name}}",

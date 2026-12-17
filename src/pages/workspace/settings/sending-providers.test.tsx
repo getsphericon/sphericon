@@ -36,7 +36,7 @@ import {
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingProvidersPage } from './sending-providers.tsx'
 
@@ -163,6 +163,11 @@ test('groups senders and shows an unused sending account', async () => {
   const backup = screen.getByRole('region', { name: 'Backup relay' })
   await expect.element(backup.getByText('No senders use this connection.')).toBeVisible()
   await expect.element(backup.getByText('Paused')).toBeVisible()
+  expect(
+    linkTarget(marketing.getByRole('link', { name: 'Marketing relay' }).element()),
+  ).toMatchObject({
+    path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
+  })
   await expectAccessible()
 })
 

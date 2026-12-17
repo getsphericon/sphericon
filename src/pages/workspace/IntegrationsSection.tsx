@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
@@ -41,6 +42,7 @@ import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
@@ -148,7 +150,15 @@ function IntegrationsList({
         >
           {account && (
             <>
-              <Title order={2}>{account.connection.name}</Title>
+              <Title order={2}>
+                <AnchorLink
+                  to={accountRoute.to}
+                  params={{ workspaceId, connectionId: account.connection.id }}
+                  inherit
+                >
+                  {account.connection.name}
+                </AnchorLink>
+              </Title>
               <Group gap="sm">
                 <Text size="sm">{account.providerName}</Text>
                 <Text size="sm">{t(($) => $.settings.sendingProviders.authorization)}</Text>

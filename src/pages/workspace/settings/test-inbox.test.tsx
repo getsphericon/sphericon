@@ -61,7 +61,11 @@ test('explains the Test inbox and turns it on without making it the default', as
   )
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Test inbox' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Sending providers' })).toBeVisible()
+  await expect.element(screen.getByText('Sending provider', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Off', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Sending providers' }))
+    .not.toBeInTheDocument()
   await expect
     .element(screen.getByText(/keeps every message it is given and delivers none/))
     .toBeVisible()

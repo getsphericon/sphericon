@@ -489,6 +489,11 @@ func WorkspacesWorkspaceIdSettingsSendingProviders(workspaceId string) applink.L
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionId is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/accounts/$connectionId.
+func WorkspacesWorkspaceIdSettingsSendingProvidersAccountsConnectionId(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/accounts/{connectionId}").Link(workspaceId, connectionId)
+}
+
 // WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox is the link of the app's page /workspaces/$workspaceId/settings/sending-providers/test-inbox.
 func WorkspacesWorkspaceIdSettingsSendingProvidersTestInbox(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/sending-providers/test-inbox").Link(workspaceId)
