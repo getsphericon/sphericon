@@ -351,7 +351,7 @@ func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testin
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 
 	// test writes: a person's change of the field, with no chain, starts the Automation
-	require.NoError(t, testhelper.Module[*contacts.Module](env).SetField(ctx, s, contactID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "basic"}))
+	require.NoError(t, testhelper.Module[*contacts.Module](env).WriteField(ctx, s, contactID, contacts.FieldWrite{Set: ruleaction.SetFieldMember{Field: fixtures.CustomFieldAcmePlanKey, Value: literal("basic")}}))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, automations.RunStepArgs{})
 
 	got9 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)

@@ -10,6 +10,8 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -22,40 +24,30 @@ import (
 // dropped from its row and reported, never guessed. A blank cell is no value: the caller leaves
 // it out before a reader sees it, so a blank cell changes nothing.
 
-// ReadText is a text attribute (a first or last name, a city): the cell trimmed, refused when it is
-// longer than the contract takes.
-func ReadText(cell string) (string, csvimport.Reason) {
-	v, ok := text(cell)
+// ReadTextAttribute sets the text core attribute of the contract's name on core to the value of a
+// cell. A cell it cannot read, and a name of no text attribute, leave core as it is.
+func ReadTextAttribute(core *Core, name, cell string) csvimport.Reason {
+	a, ok := textAttributes[name]
 	if !ok {
-		return "", csvimport.ReasonTooLong
+		return ""
 	}
-	return v, ""
-}
-
-// ReadTimeZone is an IANA time zone name.
-func ReadTimeZone(cell string) (string, csvimport.Reason) {
-	return readWith(cell, timeZoneName, csvimport.ReasonNotTimeZone)
+	v, reason := a.read(cell)
+	if reason != "" {
+		return reason
+	}
+	*a.field(core) = patch.Set(v)
+	return ""
 }
 
 // ReadCountry is an ISO 3166-1 alpha-2 country code, in upper case.
 func ReadCountry(cell string) (string, csvimport.Reason) {
-	return readWith(cell, countryCode, csvimport.ReasonNotCountry)
+	return textAttributes[fieldname.Country].read(cell)
 }
 
-// ReadLocale is a BCP 47 language tag, in its canonical form.
-func ReadLocale(cell string) (string, csvimport.Reason) {
-	return readWith(cell, localeTag, csvimport.ReasonNotLocale)
-}
-
-// ReadImageURL is an https address of an image (an avatar).
-func ReadImageURL(cell string) (string, csvimport.Reason) {
-	return readWith(cell, avatarURL, csvimport.ReasonNotImageURL)
-}
-
-func readWith(cell string, read func(string) (string, bool), reason csvimport.Reason) (string, csvimport.Reason) {
-	v, ok := read(cell)
+func (a textAttribute) read(cell string) (string, csvimport.Reason) {
+	v, ok := a.value(cell)
 	if !ok {
-		return "", reason
+		return "", a.reason
 	}
 	return v, ""
 }

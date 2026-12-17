@@ -2,7 +2,7 @@
 // (ADR 0016). A Tag is a presence-only, workspace-scoped label (GLOSSARY); it is
 // auto-created the first time it is applied (Module.EnsureIn), like a Custom field. Applying
 // and removing one writes the Contact, so it is the contacts module's (contacts.Module.ApplyTagIn,
-// RemoveTagIn, SetTagsIn, ADR 0102: only the owner writes a table), which returns this
+// RemoveTagIn, ADR 0102: only the owner writes a table), which returns this
 // package's refusals. Handlers on /site and /api stay thin adapters: scope check, call,
 // map. Tag-based targeting is not here — it is the has-Tag rule of the segments engine. Deleting a Tag from the
 // catalogue is the use case internal/usecase/tagdeletion (ADR 0102): the modules

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -27,21 +28,24 @@ var reservedKeys = map[string]bool{
 	fieldname.Locale: true, fieldname.Birthday: true, fieldname.City: true, fieldname.Avatar: true,
 }
 
-// textTrait reads one text core attribute from a trait: where it goes in a Core, and the value a
-// trait's string stands for (false when it is no valid value of the attribute).
-type textTrait struct {
-	field func(*Core) *patch.Field[string]
-	value func(string) (string, bool)
+// textAttribute reads one text core attribute from a trait or a CSV import's cell: where it goes in
+// a Core, the value a string stands for (false when it is no valid value of the attribute) and the
+// reason an import gives for a cell that is none.
+type textAttribute struct {
+	field  func(*Core) *patch.Field[string]
+	value  func(string) (string, bool)
+	reason csvimport.Reason
 }
 
-var textTraits = map[string]textTrait{
-	fieldname.FirstName: {func(c *Core) *patch.Field[string] { return &c.FirstName }, text},
-	fieldname.LastName:  {func(c *Core) *patch.Field[string] { return &c.LastName }, text},
-	fieldname.City:      {func(c *Core) *patch.Field[string] { return &c.City }, text},
-	fieldname.TimeZone:  {func(c *Core) *patch.Field[string] { return &c.TimeZone }, timeZoneName},
-	fieldname.Country:   {func(c *Core) *patch.Field[string] { return &c.Country }, countryCode},
-	fieldname.Locale:    {func(c *Core) *patch.Field[string] { return &c.Locale }, localeTag},
-	fieldname.Avatar:    {func(c *Core) *patch.Field[string] { return &c.Avatar }, avatarURL},
+// textAttributes are the text core attributes, by the contract's name of each.
+var textAttributes = map[string]textAttribute{
+	fieldname.FirstName: {func(c *Core) *patch.Field[string] { return &c.FirstName }, text, csvimport.ReasonTooLong},
+	fieldname.LastName:  {func(c *Core) *patch.Field[string] { return &c.LastName }, text, csvimport.ReasonTooLong},
+	fieldname.City:      {func(c *Core) *patch.Field[string] { return &c.City }, text, csvimport.ReasonTooLong},
+	fieldname.TimeZone:  {func(c *Core) *patch.Field[string] { return &c.TimeZone }, timeZoneName, csvimport.ReasonNotTimeZone},
+	fieldname.Country:   {func(c *Core) *patch.Field[string] { return &c.Country }, countryCode, csvimport.ReasonNotCountry},
+	fieldname.Locale:    {func(c *Core) *patch.Field[string] { return &c.Locale }, localeTag, csvimport.ReasonNotLocale},
+	fieldname.Avatar:    {func(c *Core) *patch.Field[string] { return &c.Avatar }, avatarURL, csvimport.ReasonNotImageURL},
 }
 
 // FromTraits splits the traits of an Identify into the core attributes they assert and the Custom
@@ -56,8 +60,8 @@ func FromTraits(traits map[string]any) (core Core, fields map[string]any) {
 		case key == fieldname.Birthday:
 			core.Birthday = traitOf(value, birthday)
 		default:
-			if t, ok := textTraits[key]; ok {
-				*t.field(&core) = traitOf(value, t.value)
+			if a, ok := textAttributes[key]; ok {
+				*a.field(&core) = traitOf(value, a.value)
 			}
 		}
 	}

@@ -18,6 +18,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
+// literalWrite is the Set field that gives the Custom field of the key a value, and clearWrite the
+// one that clears it.
+func literalWrite(key string, value any) contacts.FieldWrite {
+	return contacts.FieldWrite{Set: ruleaction.SetFieldMember{Field: key, Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: value}}}
+}
+
+func clearWrite(key string) contacts.FieldWrite {
+	return contacts.FieldWrite{Set: ruleaction.SetFieldMember{Field: key, Value: ruleaction.Value{Kind: ruleaction.Clear}}}
+}
+
 // The single-field writer (ADR 0125) writes one Custom field of the catalogue or clears it, moves
 // the Contact's revision on a change, and records contact.field_changed only when the value
 // changes.
@@ -29,8 +39,8 @@ func TestSettingOneFieldRecordsTheChangeOnceAndClearingRemovesIt(t *testing.T) {
 	before, err := m.Get(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}))
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite(fixtures.CustomFieldAcmePlanKey, "pro")))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite(fixtures.CustomFieldAcmePlanKey, "pro")))
 
 	got, err := m.Get(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
@@ -39,8 +49,8 @@ func TestSettingOneFieldRecordsTheChangeOnceAndClearingRemovesIt(t *testing.T) {
 	changes := env.FieldChanges(t)
 	assert.Equal(t, []map[string]any{{"key": "plan", "value": "pro"}}, changes, "the same value again records nothing")
 
-	require.NoError(t, m.ClearField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmePlanKey))
-	require.NoError(t, m.ClearField(ctx, acme, fixtures.ContactBobID, fixtures.CustomFieldAcmePlanKey))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, clearWrite(fixtures.CustomFieldAcmePlanKey)))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, clearWrite(fixtures.CustomFieldAcmePlanKey)))
 
 	cleared, err := m.Get(ctx, acme, fixtures.ContactBobID)
 	require.NoError(t, err)
@@ -55,11 +65,11 @@ func TestSettingAFieldRefusesWhatTheCatalogueOrTheTypeDoesNotTake(t *testing.T) 
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "no_such_field", Value: "x"}), contacts.ErrCustomFieldNotFound, "it never creates a field")
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "email", Value: "x@example.com"}), contacts.ErrCustomFieldNotFound, "it never writes a core field")
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "courses_completed", Value: "42"}), contacts.ErrCustomFieldType, `"42" is no number`)
-	require.ErrorIs(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: "plan", Value: map[string]any{"a": 1.0}}), contacts.ErrCustomFieldType)
-	require.ErrorIs(t, m.SetField(ctx, acme, 999999, contacts.FieldValue{Key: fixtures.CustomFieldAcmePlanKey, Value: "pro"}), contacts.ErrNotFound)
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite("no_such_field", "x")), contacts.ErrCustomFieldNotFound, "it never creates a field")
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite("email", "x@example.com")), contacts.ErrCustomFieldNotFound, "it never writes a core field")
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite("courses_completed", "42")), contacts.ErrCustomFieldType, `"42" is no number`)
+	require.ErrorIs(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite("plan", map[string]any{"a": 1.0})), contacts.ErrCustomFieldType)
+	require.ErrorIs(t, m.WriteField(ctx, acme, 999999, literalWrite(fixtures.CustomFieldAcmePlanKey, "pro")), contacts.ErrNotFound)
 
 	changes := env.FieldChanges(t)
 	assert.Empty(t, changes)
@@ -89,10 +99,10 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	}
 	require.True(t, locked())
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmeTrialEndsAtKey, Value: "2027-03-01"}))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite(fixtures.CustomFieldAcmeTrialEndsAtKey, "2027-03-01")))
 	assert.True(t, locked(), "the same date changes nothing")
 
-	require.NoError(t, m.SetField(ctx, acme, fixtures.ContactBobID, contacts.FieldValue{Key: fixtures.CustomFieldAcmeTrialEndsAtKey, Value: time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339)}))
+	require.NoError(t, m.WriteField(ctx, acme, fixtures.ContactBobID, literalWrite(fixtures.CustomFieldAcmeTrialEndsAtKey, time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC).Format(time.RFC3339))))
 	assert.False(t, locked(), "a write without the mark lifts it")
 }
 

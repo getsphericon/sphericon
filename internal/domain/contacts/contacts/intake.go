@@ -184,7 +184,7 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, 
 			in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
 			return m.recordTracking(ctx, ts, res, in)
 		}
-		if err := m.addTagsIn(ctx, ts, res.Contact.ID, in.Tags); err != nil {
+		if err := m.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
 			return err
 		}
 		row := in.withoutLeftOut(res.leftOut)

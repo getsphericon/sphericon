@@ -165,22 +165,8 @@ func readKey(r *rowState, col csvimport.Column, at int, cell string) {
 	}
 }
 
-// attributeReaders read a cell of a text attribute, by the contract's name of the attribute.
-var attributeReaders = map[string]struct {
-	read  func(string) (string, csvimport.Reason)
-	field func(*contacts.Core) *patch.Field[string]
-}{
-	fieldname.FirstName: {contacts.ReadText, func(c *contacts.Core) *patch.Field[string] { return &c.FirstName }},
-	fieldname.LastName:  {contacts.ReadText, func(c *contacts.Core) *patch.Field[string] { return &c.LastName }},
-	fieldname.City:      {contacts.ReadText, func(c *contacts.Core) *patch.Field[string] { return &c.City }},
-	fieldname.TimeZone:  {contacts.ReadTimeZone, func(c *contacts.Core) *patch.Field[string] { return &c.TimeZone }},
-	fieldname.Country:   {contacts.ReadCountry, func(c *contacts.Core) *patch.Field[string] { return &c.Country }},
-	fieldname.Locale:    {contacts.ReadLocale, func(c *contacts.Core) *patch.Field[string] { return &c.Locale }},
-	fieldname.Avatar:    {contacts.ReadImageURL, func(c *contacts.Core) *patch.Field[string] { return &c.Avatar }},
-}
-
-// readAttribute writes a core attribute: the birthday a date in the column's format, any other its
-// reader's value.
+// readAttribute writes a core attribute: the birthday a date in the column's format, any other as
+// contacts.ReadTextAttribute reads it.
 func readAttribute(r *rowState, col csvimport.Column, at int, cell string) {
 	if col.Attribute == fieldname.Birthday {
 		v, reason := contacts.ReadDate(cell, col.DateFormat, r.reading.zone)
@@ -191,16 +177,9 @@ func readAttribute(r *rowState, col csvimport.Column, at int, cell string) {
 		r.in.Birthday = patch.Set(v)
 		return
 	}
-	a, ok := attributeReaders[col.Attribute]
-	if !ok {
-		return
-	}
-	v, reason := a.read(cell)
-	if reason != "" {
+	if reason := contacts.ReadTextAttribute(&r.in.Core, col.Attribute, cell); reason != "" {
 		r.drop(at, reason)
-		return
 	}
-	*a.field(&r.in.Core) = patch.Set(v)
 }
 
 // readCustomField writes a Custom field the Workspace has, read by its type.

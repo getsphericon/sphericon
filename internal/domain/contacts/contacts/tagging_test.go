@@ -10,11 +10,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -108,9 +109,8 @@ func TestSetMakesTheNamedTagsTheContactsCompleteSet(t *testing.T) {
 	m := tags.New()
 	ctx := t.Context()
 	set := func(contactID int64, names []string) error {
-		return env.Bus.WithinScopedTx(ctx, acme, func(ts *ent.Scoped, _ events.Publisher) error {
-			return testhelper.Module[*contacts.Module](env).SetTagsIn(ctx, ts, contactID, names)
-		})
+		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, acme, contactID, contacts.UpdateInput{Origin: contact.SourceManual, Tags: patch.Set(names)})
+		return err
 	}
 
 	// Alice has vip and newsletter: keep vip, drop newsletter, create a new tag; blank and repeated names change nothing.
