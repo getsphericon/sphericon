@@ -1,5 +1,5 @@
 import { Button, Code, Group, Modal, SimpleGrid, Stack, Switch, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +8,7 @@ import { AuthenticatorSetup } from '../../components/AuthenticatorSetup.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
-import { refusedBy } from '../../forms/refusals.ts'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -27,6 +27,8 @@ import {
   zSiteSecondFactorConfirmInput,
   zSiteSecondFactorDisableInput,
 } from '../../generated/site/zod.gen.ts'
+import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
@@ -67,14 +69,19 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 function useRecoveryCodes() {
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
-  const confirm = useResourceMutation({
-    mutation: siteSecondFactorConfirmEnrollmentMutation(),
-    // The Workspaces carry the grace deadline of a Two-factor requirement, which
-    // a confirmed Second factor lifts.
-    successMessage: t(($) => $.security.enabledMessage),
-    errorTitle: t(($) => $.security.confirmErrorTitle),
-    handleError: (error) => getProblemFieldErrors(error)?.code !== undefined,
-    onDone: (data) => setCodes(data.codes),
+  const notify = useNotify()
+  // Success belongs to the section. Only the submitting modal knows which fields
+  // are still mounted when a refusal arrives.
+  const confirm = useMutation({
+    ...siteSecondFactorConfirmEnrollmentMutation(),
+    onSuccess: (data) => {
+      setCodes(data.codes)
+      notify({
+        outcome: 'success',
+        title: t(($) => $.notifications.successTitle),
+        message: t(($) => $.security.enabledMessage),
+      })
+    },
   })
   const regenerate = useResourceMutation({
     mutation: siteSecondFactorRegenerateRecoveryCodesMutation(),
@@ -105,24 +112,41 @@ function Enrollment({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
+  const notify = useNotify()
+  const apiErrorMessage = useApiErrorMessage()
   const form = useAppForm({
     defaultValues: { code: '' },
     validators: {
       onDynamic: zSiteSecondFactorConfirmInput.pick({ code: true }),
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        const refusal = await refusedBy(
-          formApi,
-          confirm.mutateAsync({
-            body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId },
-          }),
-        )
-        if (refusal) {
-          formApi.setFieldValue('code', '', { dontValidate: true })
-        }
-        return refusal
-      },
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, submitCode(value.code)),
     },
   })
+
+  async function submitCode(code: string) {
+    await confirm.mutateAsync(
+      { body: { ...proof, code, enrollmentId: enrollment.enrollmentId } },
+      {
+        onError: (error) => {
+          const { fields, unplaced } = placeRefusals(form, error)
+          if (fields.code) {
+            form.setFieldValue('code', '', { dontValidate: true })
+          }
+          if (unplaced) {
+            notify({
+              outcome: 'error',
+              title: t(($) => $.security.confirmErrorTitle),
+              message: apiErrorMessage(
+                error,
+                t(($) => $.notifications.errorMessage),
+              ),
+            })
+          }
+        },
+      },
+    )
+  }
+
   // The section's confirmation may still be pending for an earlier enrollment, which this one's
   // Start replaced: only a confirmation of this one makes the button wait.
   const confirming =

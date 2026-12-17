@@ -7,11 +7,13 @@ import {
   handleSiteAuthForgotPassword,
   handleSiteAuthSigninProviders,
 } from '../../generated/site/msw.gen.ts'
+import { Route as forgotRoute } from '../../routes/forgot-password.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ForgotPasswordPage } from './forgot-password.tsx'
 
@@ -74,7 +76,7 @@ test('shows a refusal of the reset address under Email', async () => {
   worker.use(
     handleSiteAuthForgotPassword(() => problem(400, { errors: { email: 'Address refused' } })),
   )
-  const { screen } = await renderWithRouter(<ForgotPasswordPage />)
+  const { screen } = await renderWithRouter(<ForgotPasswordPage />, routeMount(forgotRoute))
   const email = screen.getByLabelText(/^Email/)
   await email.fill('user@example.com')
   await screen.getByRole('button', { name: 'Send reset link' }).click()

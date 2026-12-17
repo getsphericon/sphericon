@@ -2,9 +2,11 @@ import { expect, test, vi } from 'vitest'
 
 import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
+import { Route as loginRoute } from '../routes/console/login.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -75,9 +77,39 @@ test('first login shows the enrolment secret and confirms it with the first code
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
 })
 
+test('Back to sign in abandons a pending Staff code even if the next challenge is identical', async () => {
+  const answer = Promise.withResolvers<Response>()
+  const asked = Promise.withResolvers<Request>()
+  worker.use(
+    handleStaffAuthLogin({
+      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    }),
+    handleStaffAuthSecondFactor(async ({ request }) => {
+      asked.resolve(request)
+      return answer.promise
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleLoginPage />, routeMount(loginRoute))
+  await screen.getByLabelText(/^Email/).fill('ops@example.com')
+  const password = screen.getByLabelText(/^Password/)
+  await password.fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  const code = screen.getByLabelText(/^Authentication code/)
+  await code.fill('123456')
+  await asked.promise
+  await screen.getByRole('button', { name: 'Back to sign in' }).click()
+  await password.fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  await code.fill('7')
+  answer.resolve(problem(400, { errors: { code: 'Old code refused' } }))
+  await idle()
+  await expect.element(code).toHaveValue('7')
+  await expect.element(screen.getByText('Old code refused')).not.toBeInTheDocument()
+})
+
 test('Staff sign-in shows each refusal on the cleared field', async () => {
   worker.use(handleStaffAuthLogin(() => problem(400, { errors: { password: 'Password refused' } })))
-  const { screen } = await renderWithRouter(<ConsoleLoginPage />)
+  const { screen } = await renderWithRouter(<ConsoleLoginPage />, routeMount(loginRoute))
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   const password = screen.getByLabelText(/^Password/)
   await password.fill('secret')

@@ -226,6 +226,24 @@ test('a setup started again while the earlier confirmation is pending can be con
   stale.resolve(undefined)
 })
 
+test('a confirmation refused after setup closes still reports the failure', async () => {
+  const confirmed = Promise.withResolvers<undefined>()
+  serveSecurity([], off, {
+    hold: { confirm: confirmed.promise },
+    overrides: { confirm: () => problem(400, { errors: { code: 'Code refused' } }) },
+  })
+  const { screen } = await renderPage()
+  await enterEnrollment(screen)
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeDisabled()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  confirmed.resolve(undefined)
+  await expect
+    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .toBeVisible()
+})
+
 test('reports a wrong confirmation code and keeps the setup open', async () => {
   serveSecurity([], off, {
     overrides: { confirm: () => problem(400, { errors: { code: 'the code is not valid' } }) },
