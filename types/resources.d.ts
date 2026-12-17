@@ -4180,6 +4180,7 @@ export default interface Resources {
         "connectAccount": "Connect a new account",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
+        "draftDomainPending": "Verify the Sending domain {{domain}} before sending. You can keep editing this draft in the meantime.",
         "emailSetupDetails": {
           "intendedUse": "What will you send?",
           "marketing": "Marketing email",
@@ -4202,6 +4203,7 @@ export default interface Resources {
         "saveUnconfirmed": "Save unconfirmed",
         "sender": "Sender",
         "senderUnavailable": "This sender is no longer available",
+        "setupSender": "Set up sender",
         "startSetupOver": "Start a new attempt",
         "title": "Sending providers"
       },

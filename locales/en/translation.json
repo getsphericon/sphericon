@@ -4261,6 +4261,7 @@
       "connectAccount": "Connect a new account",
       "continueSetup": "Continue setup",
       "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",
+      "draftDomainPending": "Sender setup is waiting for verification of {{domain}}. You can keep editing this draft.",
       "emailSetupDetails": {
         "intendedUse": "What will you send?",
         "marketing": "Marketing email",
@@ -4283,6 +4284,7 @@
       "saveUnconfirmed": "Save unconfirmed",
       "sender": "Sender",
       "senderUnavailable": "This sender is no longer available",
+      "setupSender": "Set up sender",
       "startSetupOver": "Start a new attempt",
       "title": "Sending providers"
     },

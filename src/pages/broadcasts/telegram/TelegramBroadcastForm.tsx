@@ -56,7 +56,13 @@ export const TelegramBroadcastForm = withForm({
           fields: ['integrationId'],
           panel: (
             <form.AppField name="integrationId">
-              {() => <SenderSelect options={sender.options} />}
+              {() => (
+                <SenderSelect
+                  channel="telegram"
+                  options={sender.options}
+                  selected={sender.selected}
+                />
+              )}
             </form.AppField>
           ),
         }}

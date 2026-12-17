@@ -49,7 +49,9 @@ export const SmsBroadcastForm = withForm({
           fields: ['integrationId'],
           panel: (
             <form.AppField name="integrationId">
-              {() => <SenderSelect options={sender.options} />}
+              {() => (
+                <SenderSelect channel="sms" options={sender.options} selected={sender.selected} />
+              )}
             </form.AppField>
           ),
         }}

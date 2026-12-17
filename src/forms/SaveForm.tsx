@@ -30,6 +30,10 @@ export function SaveForm({
       id={id}
       noValidate
       onSubmit={(event) => {
+        // A form in an editor's portal bubbles through React's tree.
+        if (event.target !== event.currentTarget) {
+          return
+        }
         event.preventDefault()
         void submitForm(form)
       }}

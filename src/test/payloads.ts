@@ -15,6 +15,7 @@ import type {
   EmailBlock,
   MessageStyle,
   SiteEmailTemplateResource,
+  SiteProviderCatalogEntry,
   CustomFieldConditionTests,
   MailboxProviderFigures,
   RevenuePerRecipient,
@@ -346,6 +347,24 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     sendCap: null,
     ...extra,
   }
+}
+
+export const SMTP_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+  providerId: 'smtp',
+  displayName: 'SMTP',
+  description: '',
+  documentationUrl: '',
+  maturity: '',
+  categories: ['email'],
+  capabilities: ['emailSend'],
+  setup: 'smtp',
+  accountSchema: JSON.stringify({
+    type: 'object',
+    required: ['host'],
+    properties: { host: { type: 'string', title: 'Server host' } },
+  }),
+  smsSendSchema: '',
+  logoHash: '',
 }
 
 // An enabled SMTP Integration of the email Channel, not the default, as the API returns it.

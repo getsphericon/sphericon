@@ -118,7 +118,13 @@ export const EmailBroadcastForm = withForm({
           panel: (
             <Stack gap="sm">
               <form.AppField name="integrationId">
-                {() => <SenderSelect options={sender.options} />}
+                {() => (
+                  <SenderSelect
+                    channel="email"
+                    options={sender.options}
+                    selected={sender.selected}
+                  />
+                )}
               </form.AppField>
               {noDomain || unverified ? (
                 <InlineHint>
