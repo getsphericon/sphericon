@@ -8,6 +8,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
@@ -50,7 +51,7 @@ export function CreateIntegrationForm({
   hasActive: boolean
   connectionId?: string
   onBack: () => void
-  onDone: () => void
+  onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
   const [advanced, { toggle: toggleAdvanced }] = useDisclosure(false)
@@ -111,6 +112,7 @@ export function CreateIntegrationForm({
           fixedConnection={Boolean(connectionId)}
           smsFieldsFor={senderSetup.fieldsFor}
         />
+        {connectionId && <FromNameField form={form} fields={{ config: 'config' }} />}
         {showLimits && limitFields}
 
         <Group>
@@ -129,7 +131,7 @@ export function CreateIntegrationForm({
                   />
                 )}
               </form.AppField>
-              <FromNameField form={form} fields={{ config: 'config' }} />
+              {!connectionId && <FromNameField form={form} fields={{ config: 'config' }} />}
             </Group>
             {showLimits ? null : limitFields}
             {hasActive ? (
@@ -143,7 +145,7 @@ export function CreateIntegrationForm({
         </Collapse>
 
         <Group justify="space-between">
-          <Button variant="default" onClick={onBack}>
+          <Button variant="default" disabled={mutation.isPending} onClick={onBack}>
             {connectionId ? t(($) => $.actions.cancel) : t(($) => $.settings.integrations.back)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>

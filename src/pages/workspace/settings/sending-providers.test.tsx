@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAuditList,
   handleSiteConnectionsCatalog,
+  handleSiteConnectionsCreate,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteIntegrationsCreate,
@@ -12,6 +13,7 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -51,7 +53,11 @@ const catalog = handleSiteConnectionsCatalog({
       categories: ['email'],
       capabilities: ['emailSend'],
       setup: 'smtp',
-      accountSchema: '',
+      accountSchema: JSON.stringify({
+        type: 'object',
+        required: ['host'],
+        properties: { host: { type: 'string', title: 'Server host' } },
+      }),
       smsSendSchema: '',
       logoHash: '',
     },
@@ -181,4 +187,130 @@ test('reviews dependencies before removing an account with senders', async () =>
   await expect
     .element(dialog.getByRole('button', { name: 'Delete connection' }))
     .not.toBeInTheDocument()
+})
+
+test('connects SMTP and resumes the saved account after cancelling sender setup', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const connections: ConnectionResource[] = []
+  const senders: ReturnType<typeof sender>[] = []
+  const added = {
+    ...sender(1, 'News', 'news@example.com'),
+    isDefault: true,
+    config: {
+      kind: 'connectedSmtp' as const,
+      connectionId: account.id,
+      from: 'news@example.com',
+      fromName: 'News',
+    },
+  }
+  const authorizationAnswers = new Map([
+    ['wrong.example.com', () => problem(403, { detail: 'The server denied access.' })],
+    [
+      'relay.example.com',
+      () => {
+        connections.push(account)
+        return HttpResponse.json(account, { status: 201 })
+      },
+    ],
+  ])
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList(() => HttpResponse.json(connections)),
+    handleSiteConnectionsCreate(async ({ request }) => {
+      const body = await request.json()
+      return answerOf(authorizationAnswers, body.authorization.host ?? '')()
+    }),
+    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteIntegrationsCreate(() => {
+      senders.push(added)
+      return HttpResponse.json(added, { status: 201 })
+    }),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'SMTP' }).click()
+  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(account.name)
+  const host = dialog.getByRole('textbox', { name: 'Server host' })
+  await host.fill('wrong.example.com')
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(screen.getByText('The server denied access.')).toBeVisible()
+  await host.fill('relay.example.com')
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(dialog.getByRole('textbox', { name: 'From address' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+
+  const saved = screen.getByRole('region', { name: account.name })
+  await saved.getByRole('button', { name: 'Add sender' }).click()
+  await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await dialog.getByRole('textbox', { name: 'From name' }).fill('News')
+  await dialog.getByRole('button', { name: 'Add sender' }).click()
+  await expect.element(saved.getByRole('row', { name: /News/ }).getByText('Default')).toBeVisible()
+})
+
+test('reuses an existing Telegram account for a sender from the provider picker', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const bot = { ...account, providerId: 'telegram', name: 'News bot account' }
+  const added = emailIntegration(testId(1), 'News bot', {
+    channel: 'telegram',
+    provider: 'telegram',
+    isDefault: true,
+    config: {
+      kind: 'connectedTelegram',
+      connectionId: bot.id,
+      botId: 7000000001,
+      username: 'news_bot',
+    },
+  })
+  const senders: ReturnType<typeof sender>[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [bot] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'telegram',
+          displayName: 'Telegram Bot',
+          description: '',
+          documentationUrl: '',
+          maturity: '',
+          categories: ['messaging'],
+          capabilities: ['telegramBot'],
+          setup: 'telegram',
+          accountSchema: '',
+          smsSendSchema: '',
+          logoHash: '',
+        },
+      ],
+    }),
+    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteIntegrationsCreate(async ({ request }) => {
+      const body = await request.json()
+      expect(body.config).toMatchObject({ kind: 'connectedTelegram', connectionId: bot.id })
+      senders.push(added)
+      return HttpResponse.json(added, { status: 201 })
+    }),
+    handleSiteAuditList(() => problem(402)),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Telegram Bot' }).click()
+  await dialog.getByRole('button', { name: bot.name }).click()
+  await dialog.getByRole('button', { name: 'Add sender' }).click()
+  const group = screen.getByRole('region', { name: bot.name })
+  const row = group.getByRole('row', { name: /News bot/ })
+  await expect.element(row.getByText('Telegram')).toBeVisible()
+  await expect.element(row.getByText('Default')).toBeVisible()
 })

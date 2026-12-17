@@ -4134,6 +4134,9 @@ export default interface Resources {
         "authorizationConfigured": "Configured",
         "channel": "Channel",
         "channelSettings": "Channel settings",
+        "chooseAccount": "Choose an existing account or connect another one.",
+        "connectAccount": "Connect a new account",
+        "noAvailableProviders": "No sending providers are available.",
         "sender": "Sender",
         "title": "Sending providers"
       },

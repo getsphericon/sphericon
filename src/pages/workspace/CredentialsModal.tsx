@@ -8,6 +8,8 @@ import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ConfigFields, FromNameField } from '../../components/sending-setup/integrationFields.tsx'
+import { useSmsSenderSetup } from '../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -22,9 +24,7 @@ import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { useIntegrationGone } from './integrationGone.ts'
-import { useSmsSenderSetup } from './providerSetup.ts'
 
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 

@@ -3,6 +3,8 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
+import { readSetup, setupText } from '../../../components/sending-setup/providerSetup.ts'
+import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -10,8 +12,6 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { siteConnectionsStartOAuthMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteStartConnectionOAuthInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { readSetup, setupText } from '../providerSetup.ts'
-import { SetupGuideLink } from '../SetupGuideLink.tsx'
 
 export function OAuthConnectionForm({
   onBack,

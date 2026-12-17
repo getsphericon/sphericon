@@ -3,9 +3,9 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as connectionsRoute } from '../../routes/workspaces/$workspaceId/settings/connections.tsx'
+import { AnchorLink } from '../RouterLink.tsx'
 
 export function SenderConnections({
   workspaceId,
