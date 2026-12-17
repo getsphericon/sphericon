@@ -9,7 +9,6 @@ import { headerControl } from '../../components/headerControl.ts'
 import {
   siteAutomationsListOptions,
   siteContactOptOutsCreateMutation,
-  siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelConsent,
@@ -17,9 +16,10 @@ import type {
   SendingSourceInput,
   StandingOptOut,
 } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery, zSiteTopicsListQuery } from '../../generated/site/zod.gen.ts'
+import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 
 interface Props {
@@ -111,15 +111,9 @@ function EmailScopes({
     enabled: opened,
   })
   // Every kept Topic of the Workspace: an archived one is no longer offered, though the API takes it.
-  const topics = useQuery({
-    ...siteTopicsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
-    }),
-    enabled: opened,
-  })
-  const offeredTopics = (topics.data?.items ?? []).filter(
-    (topic) => !stands(optOuts, { kind: 'topic', topicId: topic.id }),
+  const topics = useTopicOptions(workspaceId, opened)
+  const offeredTopics = topics.filter(
+    ({ value }) => !stands(optOuts, { kind: 'topic', topicId: value }),
   )
   const offered = (automations.data?.items ?? []).filter(
     (a) => !stands(optOuts, { kind: 'automation', automationId: a.id }),
@@ -166,17 +160,17 @@ function EmailScopes({
               <Menu.Label>{t(($) => $.contacts.optOutTopics)}</Menu.Label>
             </>
           ) : null}
-          {offeredTopics.map((topic) => (
+          {offeredTopics.map(({ value, label }) => (
             <Menu.Item
-              key={topic.id}
+              key={value}
               onClick={() =>
                 onPick(
-                  { kind: 'topic', topicId: topic.id },
-                  t(($) => $.contacts.optOutConfirmTopic, { name: topic.name }),
+                  { kind: 'topic', topicId: value },
+                  t(($) => $.contacts.optOutConfirmTopic, { name: label }),
                 )
               }
             >
-              {topic.name}
+              {label}
             </Menu.Item>
           ))}
           {offered.length > 0 ? (

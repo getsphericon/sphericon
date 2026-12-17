@@ -1,24 +1,21 @@
 import { ActionIcon, Box, Button, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteTopicsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ContactImportColumnInput,
   ContactImportRefusal,
   ContactImportRefusalChannel,
 } from '../../generated/site/types.gen.ts'
 import {
-  zSiteTopicsListQuery,
   zContactImportMappingInput,
   zContactImportRefusal,
   zContactImportRefusalChannel,
 } from '../../generated/site/zod.gen.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
+import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'
@@ -59,14 +56,10 @@ export const FactColumnFields = withForm({
     const { t } = useTranslation()
     // The Topics are read once a value of the column records an opt-out of one: the kept ones, as an
     // archived Topic is not offered (ADR 0276).
-    const topics = useQuery({
-      ...siteTopicsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
-      }),
-      enabled:
-        column.kind === 'refusal' && column.values.some((v) => v.refusal === 'unsubscribeTopic'),
-    })
+    const topics = useTopicOptions(
+      workspaceId,
+      column.kind === 'refusal' && column.values.some((v) => v.refusal === 'unsubscribeTopic'),
+    )
     const kinds = useSelector(form.store, (state) => state.values.columns.map((c) => c.kind))
     const columns = header.map((_, i) => ({
       value: String(i),
@@ -189,10 +182,7 @@ export const FactColumnFields = withForm({
                         at: i + 1,
                       })}
                       placeholder={t(($) => $.contactImports.facts.chooseTopic)}
-                      data={(topics.data?.items ?? []).map((topic) => ({
-                        value: topic.id,
-                        label: topic.name,
-                      }))}
+                      data={topics}
                       allowDeselect={false}
                     />
                   )}

@@ -755,10 +755,8 @@ export default interface Resources {
         "reviewSettings": "Review exit and goal events"
       },
       "recordOptOut": {
-        "channelLabel": "Channel",
         "everythingOnly": "SMS and Telegram take everything only",
-        "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment.",
-        "sourceLabel": "Leaves"
+        "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment."
       },
       "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
       "removeConfirm": "Remove",
