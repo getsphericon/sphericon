@@ -55,7 +55,7 @@ export function ForgotPasswordPage() {
         <Stack>
           {mutation.isError && placeRefusals(form, mutation.error).unplaced && (
             <ApiErrorAlert
-              title={null}
+              title={t(($) => $.forgotPassword.errorTitle)}
               error={mutation.error}
               message={apiErrorMessage(
                 mutation.error,

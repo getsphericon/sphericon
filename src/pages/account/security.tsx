@@ -124,27 +124,27 @@ function Enrollment({
   })
 
   async function submitCode(code: string) {
-    await confirm.mutateAsync(
-      { body: { ...proof, code, enrollmentId: enrollment.enrollmentId } },
-      {
-        onError: (error) => {
-          const { fields, unplaced } = placeRefusals(form, error)
-          if (fields.code) {
-            form.setFieldValue('code', '', { dontValidate: true })
-          }
-          if (unplaced) {
-            notify({
-              outcome: 'error',
-              title: t(($) => $.security.confirmErrorTitle),
-              message: apiErrorMessage(
-                error,
-                t(($) => $.notifications.errorMessage),
-              ),
-            })
-          }
-        },
-      },
-    )
+    // A newer enrollment can confirm before this one settles. TanStack drops
+    // per-call callbacks in that case, so handle this attempt's own promise.
+    try {
+      await confirm.mutateAsync({ body: { ...proof, code, enrollmentId: enrollment.enrollmentId } })
+    } catch (error) {
+      const { fields, unplaced } = placeRefusals(form, error)
+      if (fields.code) {
+        form.setFieldValue('code', '', { dontValidate: true })
+      }
+      if (unplaced) {
+        notify({
+          outcome: 'error',
+          title: t(($) => $.security.confirmErrorTitle),
+          message: apiErrorMessage(
+            error,
+            t(($) => $.notifications.errorMessage),
+          ),
+        })
+      }
+      throw error
+    }
   }
 
   // The section's confirmation may still be pending for an earlier enrollment, which this one's

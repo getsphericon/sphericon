@@ -16,6 +16,7 @@ import type {
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { fieldProblems, problem } from '../../test/problem.ts'
@@ -207,12 +208,15 @@ test('shows the recovery codes when the setup is closed while the confirmation i
   await expect.element(screen.getByText(codes[0])).toBeInTheDocument()
 })
 
-test('a setup started again while the earlier confirmation is pending can be confirmed', async () => {
-  const stale = Promise.withResolvers<undefined>()
+test('overlapping confirmations show the current refusal under the code and the earlier one in a toast', async () => {
+  const stale = Promise.withResolvers<Response>()
   serveSecurity([], off, {
-    // The server answers the earlier enrollment once a later Start has replaced it.
-    overrides: { confirm: () => problem(409, { detail: 'the enrollment was replaced' }) },
-    hold: { confirm: stale.promise },
+    overrides: {
+      confirm: inTurn<Response | Promise<Response>>(
+        async () => stale.promise,
+        () => problem(400, { errors: { code: 'New code refused' } }),
+      ),
+    },
   })
   const { screen } = await renderPage()
   await enterEnrollment(screen)
@@ -223,7 +227,11 @@ test('a setup started again while the earlier confirmation is pending can be con
   await enterEnrollment(screen)
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeEnabled()
 
-  stale.resolve(undefined)
+  await screen.getByRole('button', { name: 'Turn on' }).click()
+  await expect.element(screen.getByText('New code refused')).toBeVisible()
+  stale.resolve(problem(409, { detail: 'The enrollment was replaced' }))
+  await expect.element(screen.getByText('The enrollment was replaced')).toBeVisible()
+  await expect.element(screen.getByText('New code refused')).toBeVisible()
 })
 
 test('a confirmation refused after setup closes still reports the failure', async () => {
