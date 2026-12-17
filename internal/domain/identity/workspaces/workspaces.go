@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -214,9 +215,10 @@ func CheckZone(name string) error {
 // SetRevenueSettingsInput is the change of the Reporting currency and the Attribution window made
 // on Revision (ADR 0119): a nil field stays as it is.
 type SetRevenueSettingsInput struct {
-	Revision              *int64
-	ReportingCurrency     *string
-	AttributionWindowDays *int
+	Revision                *int64
+	ReportingCurrency       *string
+	AttributionWindowDays   *int
+	AuthoritativeOrderFeeds []orderorigin.Rule
 }
 
 // SetRevenueSettings changes the Reporting currency and the Attribution window (a nil field stays
@@ -243,7 +245,14 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 		canonical := unit.String()
 		code = &canonical
 	}
-	return edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays).Save(ctx)
+	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays)
+	if in.AuthoritativeOrderFeeds != nil {
+		if err := orderorigin.ValidateRules(in.AuthoritativeOrderFeeds); err != nil {
+			return nil, validation.RefuseField(fieldname.AuthoritativeOrderFeeds, "workspaces: invalid authoritative order feeds", i18n.ErrorsOrderEventInvalid).With(err.Error())
+		}
+		update.SetAuthoritativeOrderFeeds(in.AuthoritativeOrderFeeds)
+	}
+	return update.Save(ctx)
 }
 
 // AdoptReportingCurrency makes code the Reporting currency of the scoped Workspace when it has

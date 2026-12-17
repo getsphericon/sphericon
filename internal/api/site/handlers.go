@@ -108,7 +108,6 @@ type Deps struct {
 	// EventSources keeps the Workspace's Event sources and their Keys (ADR 0236).
 	EventSources *eventsources.Module
 	Tracker      *messagetoken.Tracker
-	AppURL       origin.Origin
 	// SetupChecklist reads the Setup checklist and stamps its first completion.
 	SetupChecklist *setupchecklist.Module
 	// SupportEmail is where a suspended Workspace's owner appeals (SPHERICON_SUPPORT_EMAIL).

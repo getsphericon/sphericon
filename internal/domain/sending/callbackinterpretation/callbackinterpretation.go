@@ -16,6 +16,8 @@ import (
 	"log/slog"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -106,17 +108,18 @@ type Module struct {
 	// out finds the Outbound message a notice or a press names and stamps its delivery result.
 	out *outboundmessages.Module
 	// chats binds, reads and unbinds the chats of a Telegram bot.
-	chats *bindings.Chats
-	now   func() time.Time
+	chats     *bindings.Chats
+	callbacks providerexec.CallbackExecutor
+	now       func() time.Time
 }
 
 // New builds the module on the raw client an ingest key is resolved with, the bus the facts'
 // System events are published through, the Integrations module, Outbound send, whose messages
-// the facts land on, the Telegram chats and the Instance clock.
-func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time) *Module {
+// the facts land on, Telegram chats, the Instance clock and the executor for delivery callbacks.
+func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time, callbacks providerexec.CallbackExecutor) *Module {
 	return &Module{
 		client: client, bus: bus, integ: integ, out: out,
-		chats: chats, now: now,
+		chats: chats, now: now, callbacks: callbacks,
 	}
 }
 

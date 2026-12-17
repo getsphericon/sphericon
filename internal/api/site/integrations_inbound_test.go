@@ -19,11 +19,11 @@ const acmeTopic = "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"
 
 // createWith is the inbound arm of a create, updateWith that of an update: the two unions differ in
 // the secrets, which a create requires and an update may leave blank to keep the saved one.
-func createWith(sum siteapi.SiteCreateInboundInputSum) siteapi.OptNilSiteCreateInboundInput { //nolint:gocritic // hugeParam: a generated union is passed whole, as the client takes it
+func createWith(sum siteapi.SiteCreateInboundInputSum) siteapi.OptNilSiteCreateInboundInput {
 	return siteapi.NewOptNilSiteCreateInboundInput(siteapi.SiteCreateInboundInput{OneOf: sum})
 }
 
-func updateWith(sum siteapi.SiteInboundInputSum) siteapi.OptNilSiteInboundInput { //nolint:gocritic // hugeParam: a generated union is passed whole, as the client takes it
+func updateWith(sum siteapi.SiteInboundInputSum) siteapi.OptNilSiteInboundInput {
 	return siteapi.NewOptNilSiteInboundInput(siteapi.SiteInboundInput{OneOf: sum})
 }
 
@@ -45,11 +45,11 @@ func snsInboundUpdate(topic string) siteapi.OptNilSiteInboundInput {
 	}))
 }
 
-func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInboundInput) (*siteapi.SiteIntegrationResource, error) { //nolint:gocritic // hugeParam: a generated union is passed whole, as the client takes it
+func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInboundInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
 	// test writes: the SES Integration create with an inbound adapter is the operation under test
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"), Inbound: in,
+		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""), Inbound: in,
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
@@ -233,6 +233,26 @@ func TestSiteChangingTheAdapterCarriesNoSecretOver(t *testing.T) {
 	assert.Contains(t, fields, "/inbound/form/secret", "the Postmark password does not stand in for the event publishing one")
 }
 
+func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteCreateInboundInput) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	provider := "smtp"
+	switch in.Value.OneOf.Type {
+	case siteapi.SiteCreatePostmarkInboundInputSiteCreateInboundInputSum:
+		provider = "postmark"
+	case siteapi.SiteCreateMailgunInboundInputSiteCreateInboundInputSum:
+		provider = "mailgun"
+	case siteapi.SiteCreateSesInboundInputSiteCreateInboundInputSum,
+		siteapi.SiteCreateTwilioInboundInputSiteCreateInboundInputSum,
+		siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
+		// The plain SMTP Connection is used to exercise unsupported adapters.
+	}
+	// test writes: the SMTP Integration create with an inbound adapter is the operation under test
+	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Relay"), Config: smtpInputAt(t, c, workspace, provider, "relay.example.com", "pw"), Inbound: in,
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+}
+
 func postmarkInbound(user, secret string) siteapi.OptNilSiteCreateInboundInput {
 	return createWith(siteapi.NewSiteCreatePostmarkInboundInputSiteCreateInboundInputSum(siteapi.SiteCreatePostmarkInboundInput{
 		Adapter: siteapi.SiteCreatePostmarkInboundInputAdapterPostmark, User: siteapi.BasicAuthUser(user), Secret: siteapi.NewSecret(secret),
@@ -346,11 +366,9 @@ func TestSiteAnIntegrationListsTheAdaptersItsProviderTakes(t *testing.T) {
 
 	ses, err := createSES(t, c, snsInbound(acmeTopic))
 	require.NoError(t, err)
-	smtp, err := createSMTPWith(t, c, postmarkInbound("pm-user", "pm-password"))
+	postmark, err := createSMTPWith(t, c, postmarkInbound("pm-user", "pm-password"))
 	require.NoError(t, err)
 
 	assert.Equal(t, []siteapi.InboundAdapterName{siteapi.InboundAdapterNameSes}, ses.InboundAdapters)
-	assert.Equal(t, []siteapi.InboundAdapterName{
-		siteapi.InboundAdapterNameSes, siteapi.InboundAdapterNamePostmark, siteapi.InboundAdapterNameMailgun, siteapi.InboundAdapterNameGeneric,
-	}, smtp.InboundAdapters)
+	assert.Equal(t, []siteapi.InboundAdapterName{siteapi.InboundAdapterNamePostmark}, postmark.InboundAdapters)
 }

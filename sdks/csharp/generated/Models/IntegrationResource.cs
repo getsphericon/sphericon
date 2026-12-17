@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+    /// A Sending integration. Provider authorization for a connected sender is managed on its Connection.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationResource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -191,11 +191,21 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>Concrete provider</summary>
-        public global::Sphericon.Generated.Models.IntegrationProvider? Provider
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Provider
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationProvider?>("provider"); }
+            get { return BackingStore?.Get<string?>("provider"); }
             set { BackingStore?.Set("provider", value); }
         }
+#nullable restore
+#else
+        public string Provider
+        {
+            get { return BackingStore?.Get<string>("provider"); }
+            set { BackingStore?.Set("provider", value); }
+        }
+#endif
         /// <summary>The Provider limit as enforced and 24-hour usage</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -263,7 +273,7 @@ namespace Sphericon.Generated.Models
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>(); } },
+                { "provider", n => { Provider = n.GetStringValue(); } },
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
@@ -289,7 +299,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>("provider", Provider);
+            writer.WriteStringValue("provider", Provider);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);
             writer.WriteIntValue("revision", Revision);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);

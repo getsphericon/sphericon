@@ -44,6 +44,10 @@ export const zAttentionContentRefusals = z.object({
  * own, or the create, update or delete of an audited object
  */
 export const zAuditAction = z.enum([
+  'connection.configure',
+  'connection.setup_failed',
+  'connection.order_event_retry',
+  'connection.authorization_update',
   'membership.update',
   'membership.delete',
   'membership.domain_join',

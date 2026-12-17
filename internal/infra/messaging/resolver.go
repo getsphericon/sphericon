@@ -5,8 +5,11 @@ import (
 	"errors"
 	"fmt"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // ErrNoProvider is returned when a workspace has no enabled default provider for
@@ -24,9 +27,13 @@ var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.
 type Resolver struct {
-	cipher    *secrets.Cipher
-	catalog   *Catalog
-	capturers func(s *ent.Scoped, integrationID int64) Capturer
+	cipher                *secrets.Cipher
+	catalog               *Catalog
+	capturers             func(s *ent.Scoped, integrationID int64) Capturer
+	providerExecutor      providerexec.Executor
+	telegramAuthorization func(context.Context, *ent.Scoped, *ent.Integration) (TelegramBot, error)
+	emailAuthorization    func(context.Context, *ent.Scoped, *ent.Integration, []byte) ([]byte, error)
+	smsAuthorization      func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)
 }
 
 // ResolverOption configures a Resolver.
@@ -36,6 +43,24 @@ type ResolverOption func(*Resolver)
 // handle and to the Integration the sender is built for.
 func WithCapturers(bind func(s *ent.Scoped, integrationID int64) Capturer) ResolverOption {
 	return func(r *Resolver) { r.capturers = bind }
+}
+
+// WithProviderExecutor binds the configured executor and Connection authorizations.
+func WithProviderExecutor(executor providerexec.Executor, authorize func(context.Context, *ent.Scoped, int64) (SMSAuthorization, error)) ResolverOption {
+	return func(r *Resolver) {
+		r.providerExecutor = executor
+		r.smsAuthorization = authorize
+	}
+}
+
+// WithEmailAuthorization resolves the current Connection credentials for an email route.
+func WithEmailAuthorization(authorize func(context.Context, *ent.Scoped, *ent.Integration, []byte) ([]byte, error)) ResolverOption {
+	return func(r *Resolver) { r.emailAuthorization = authorize }
+}
+
+// WithTelegramAuthorization resolves the current Connection token and builds its bot.
+func WithTelegramAuthorization(authorize func(context.Context, *ent.Scoped, *ent.Integration) (TelegramBot, error)) ResolverOption {
+	return func(r *Resolver) { r.telegramAuthorization = authorize }
 }
 
 // NewResolver wires the resolver.
@@ -50,7 +75,7 @@ func NewResolver(cipher *secrets.Cipher, catalog *Catalog, opts ...ResolverOptio
 // sender decrypts the config of row, the Integration supplied by the caller, and
 // builds a ready sender of row's Channel (Catalog.Build). Returns ErrNoProvider when row is nil,
 // and ErrUnusableConfig when its configuration does not decrypt or does not build.
-func (r *Resolver) sender(s *ent.Scoped, row *ent.Integration) (any, error) {
+func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (any, error) {
 	if row == nil {
 		return nil, ErrNoProvider
 	}
@@ -59,7 +84,40 @@ func (r *Resolver) sender(s *ent.Scoped, row *ent.Integration) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	var deps Deps
+	deps := Deps{ProviderExecutor: r.providerExecutor}
+	if row.InboundAdapter != nil {
+		deps.InboundAdapter = *row.InboundAdapter
+	}
+	switch row.Channel {
+	case channels.Email:
+		if row.ConnectionID == nil {
+			break
+		}
+		if r.emailAuthorization == nil {
+			return nil, ErrNoProvider
+		}
+		config, err = r.emailAuthorization(ctx, s, row, config)
+		if err != nil {
+			return nil, err
+		}
+	case channels.SMS:
+		if row.ConnectionID == nil || r.smsAuthorization == nil {
+			break
+		}
+		auth, err := r.smsAuthorization(ctx, s, *row.ConnectionID)
+		if err != nil {
+			return nil, err
+		}
+		deps.SMSAuthorization = auth
+	case channels.Telegram:
+		if row.ConnectionID == nil {
+			break
+		}
+		if r.telegramAuthorization == nil {
+			return nil, ErrNoProvider
+		}
+		return r.telegramAuthorization(ctx, s, row)
+	}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
 	}
@@ -72,8 +130,8 @@ func (r *Resolver) sender(s *ent.Scoped, row *ent.Integration) (any, error) {
 
 // EmailSender is the sender of an email Integration, typed: the sender of an Integration of
 // another Channel sends no email and is an error.
-func (r *Resolver) EmailSender(_ context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
-	built, err := r.sender(s, row)
+func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
+	built, err := r.sender(ctx, s, row)
 	if err != nil {
 		return nil, err
 	}
@@ -82,8 +140,8 @@ func (r *Resolver) EmailSender(_ context.Context, s *ent.Scoped, row *ent.Integr
 
 // TelegramBot is the sender of a Telegram Integration, typed: the sender of an Integration of
 // another Channel is no bot and is an error.
-func (r *Resolver) TelegramBot(_ context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
-	built, err := r.sender(s, row)
+func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
+	built, err := r.sender(ctx, s, row)
 	if err != nil {
 		return nil, err
 	}
@@ -92,8 +150,8 @@ func (r *Resolver) TelegramBot(_ context.Context, s *ent.Scoped, row *ent.Integr
 
 // SMSSender is the sender of an SMS Integration, typed: the sender of an Integration of another
 // Channel sends no text and is an error.
-func (r *Resolver) SMSSender(_ context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
-	built, err := r.sender(s, row)
+func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
+	built, err := r.sender(ctx, s, row)
 	if err != nil {
 		return nil, err
 	}

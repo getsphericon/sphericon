@@ -58,6 +58,9 @@ func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, erro
 	if settings == nil {
 		return inbound.Reporting{}, nil
 	}
+	if settings.Adapter() == inboundadapter.Twilio {
+		return inbound.Reporting{}, nil // Twilio reports SMS delivery only.
+	}
 	return m.adapters.Reporting(settings)
 }
 

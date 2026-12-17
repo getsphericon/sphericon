@@ -48,6 +48,10 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 	ctx := t.Context()
 
 	creates := map[string]func(t *testing.T) created{
+		"POST /connections": func(t *testing.T) created {
+			t.Helper()
+			return createLocatedConnection(t, c)
+		},
 		"POST /contacts": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("located@example.com")}, externalapi.ContactsCreateParams{})
@@ -91,9 +95,9 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		"POST /integrations": func(t *testing.T) created {
 			t.Helper()
 			token := env.Telegram.AddBot(7000000077, "located_bot")
-			res, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-				Name: "Located", Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateTelegramConfigInputCreateIntegrationConfigInputSum(
-					externalapi.CreateTelegramConfigInput{Kind: externalapi.CreateTelegramConfigInputKindTelegram, Token: externalapi.NewSecret(token)})},
+			id := externalTelegramAccount(t, c, token)
+			res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
+				Name: "Located", Config: externalTelegramConfig(id),
 			}, externalapi.IntegrationsCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -214,4 +218,16 @@ func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
 	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{ID: entityIDString(fixtures.AnchorTokenID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
+func createLocatedConnection(t *testing.T, c *externalapi.Client) created {
+	t.Helper()
+	// test writes: verify the Location returned by this create operation resolves to the created Connection.
+	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
+		Name:          "Located",
+		ProviderId:    externalapi.NewOptString("vonage"),
+		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, externalapi.ConnectionsCreateParams{})
+	require.NoError(t, err)
+	return created{res.Location, res.Response.ID}
 }

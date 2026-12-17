@@ -5,6 +5,10 @@ module Sphericon
     module Models
       # What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on itsown, or the create, update or delete of an audited object
       AuditAction = {
+        ConnectionConfigure: "connection.configure",
+        ConnectionSetup_failed: "connection.setup_failed",
+        ConnectionOrder_event_retry: "connection.order_event_retry",
+        ConnectionAuthorization_update: "connection.authorization_update",
         MembershipUpdate: "membership.update",
         MembershipDelete: "membership.delete",
         MembershipDomain_join: "membership.domain_join",

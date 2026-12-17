@@ -77,13 +77,24 @@ func recipientContacts(t *testing.T, env *testhelper.TestEnv, ids []int64) []int
 }
 
 func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *testing.T) {
-	env := testhelper.Setup(t)
+	t.Run("embedded", func(t *testing.T) { telegramBroadcastReachesBindings(t) })
+	t.Run("remote", func(t *testing.T) { telegramBroadcastReachesBindings(t, testhelper.RemoteProviderExecution()) })
+}
+
+func telegramBroadcastReachesBindings(t *testing.T, opts ...testhelper.Option) {
+	t.Helper()
+	env := testhelper.Setup(t, opts...)
 	ctx := t.Context()
-	env.LacunaTelegram(t)
+	bot := env.LacunaTelegram(t)
+	token := env.Telegram.Rotate(bot.ID)
+	owner := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	// test writes: rotating the credentials must preserve the original bot's Bindings and route
+	_, err := testhelper.LinkTelegramSender(t, owner, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, token)
+	require.NoError(t, err)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 
 	// test writes: the send is the operation under test: it must freeze only the bound Contacts and send once per Binding
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
+	err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).Order(broadcastrecipient.ByContactID()).AllX(ctx)
@@ -370,11 +381,7 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderRefused), shown.HoldReason, "the Broadcast shows why it waits")
 
 	// test writes: the Owner saving the bot again is the change under test: it lifts the Hold the provider refusal put on it.
-	_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(rotated),
-		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: bot.Integration.ID})
+	_, err = testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.LacunaID), bot.Integration.ID, rotated)
 	require.NoError(t, err)
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))

@@ -1,12 +1,4 @@
-// Package ses implements the Amazon SES email provider. It builds and signs the
-// message with the shared messaging.BuildSignedMessage (the same bytes the smtp
-// provider sends) and hands them to the SES v2 SendEmail (Content.Raw), so the
-// custom headers (List-Unsubscribe, DKIM-Signature) survive intact — the structured
-// Simple content would strip them.
-//
-// The client is built directly on aws-sdk-go-v2's sesv2 client with an optional
-// BaseEndpoint override so the same provider can target AWS SES or an
-// SES-compatible service such as a self-hosted gateway.
+// Package ses maps app email and setup operations to the shared SES adapter.
 package ses
 
 import (
@@ -16,25 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/url"
-	"slices"
-	"time"
+	"net/http"
 
-	"github.com/aws/smithy-go"
-	"github.com/aws/smithy-go/metrics/smithyotelmetrics"
-	smithyhttp "github.com/aws/smithy-go/transport/http"
-	"github.com/samber/lo"
-	"go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws"
-	"go.opentelemetry.io/otel"
-
-	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/aws/retry"
-	"github.com/aws/aws-sdk-go-v2/credentials"
-	"github.com/aws/aws-sdk-go-v2/service/sesv2"
-	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	shared "github.com/getsphericon/integrations/ses"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -59,24 +39,30 @@ type Config struct {
 	ConfigurationSetMissing bool `json:"configurationSetMissing,omitempty"`
 }
 
-// requestTimeout bounds one SES API call made through the SSRF-hardened client.
-const requestTimeout = 30 * time.Second
-
-// Descriptor registers the SES provider with the messaging catalog. Its requests go through
-// an SSRF-hardened client (the webhook one): the Endpoint is customer-supplied, so a
-// private, loopback or metadata address is refused when dialled, on the resolved IP.
+// Descriptor builds an embedded SES sender for system mail.
 func Descriptor() messaging.ProviderDescriptor {
-	return NewDescriptor(webhook.NewClient(requestTimeout))
+	return RoutedDescriptor(shared.New(nil))
 }
 
-// NewDescriptor is Descriptor with the HTTP client the SES API is reached through, so a
-// test can point the provider at a local fake. Production uses Descriptor.
-func NewDescriptor(client aws.HTTPClient) messaging.ProviderDescriptor {
+// NewDescriptor builds an embedded SES sender over a test transport.
+func NewDescriptor(client interface {
+	Do(req *http.Request) (*http.Response, error)
+}) messaging.ProviderDescriptor {
+	return RoutedDescriptor(shared.NewWithHTTPClient(client))
+}
+
+// RoutedDescriptor sends app-built MIME and reads provider settings using the selected executor.
+func RoutedDescriptor(executor providerexec.EmailExecutor) messaging.ProviderDescriptor {
+	checker, _ := executor.(providerexec.ConnectionChecker)
 	return messaging.ProviderDescriptor{
 		Provider: providers.SES,
 		Validate: validate,
 		Build: func(raw []byte, _ messaging.Deps) (any, error) {
-			return build(raw, client)
+			cfg, err := parse(raw)
+			if err != nil {
+				return nil, err
+			}
+			return &sender{cfg: cfg, executor: executor, checker: checker}, nil
 		},
 	}
 }
@@ -94,28 +80,10 @@ func validate(raw []byte) error {
 	case cfg.From == "":
 		return errors.New("ses: from is required")
 	}
-	return validEndpoint(cfg.Endpoint)
-}
-
-// validEndpoint accepts no endpoint (AWS) or an absolute https URL with a host. Which
-// addresses it may reach is decided when the request dials, not here.
-func validEndpoint(endpoint string) error {
-	if endpoint == "" {
-		return nil
-	}
-	u, err := url.Parse(endpoint)
-	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
+	if !shared.ValidEndpoint(cfg.Endpoint) {
 		return errors.New("ses: endpoint must be an https URL")
 	}
 	return nil
-}
-
-func build(raw []byte, client aws.HTTPClient) (any, error) {
-	cfg, err := parse(raw)
-	if err != nil {
-		return nil, err
-	}
-	return &sender{cfg: cfg, http: client}, nil
 }
 
 func parse(raw []byte) (Config, error) {
@@ -129,214 +97,154 @@ func parse(raw []byte) (Config, error) {
 }
 
 type sender struct {
-	cfg  Config
-	http aws.HTTPClient
+	cfg      Config
+	executor providerexec.EmailExecutor
+	checker  providerexec.ConnectionChecker
 }
 
-// DefaultFrom reports the integration's configured From (see messaging.DefaultFromer).
 func (s *sender) DefaultFrom() (address emailaddress.Address, name string) {
 	return s.cfg.From, s.cfg.FromName
 }
 
 var _ messaging.DefaultFromer = (*sender)(nil)
 
+func (s *sender) credentials() map[string]string {
+	return map[string]string{
+		"region": s.cfg.Region, "accessKeyId": s.cfg.AccessKeyID, "secretAccessKey": s.cfg.SecretAccessKey,
+		"endpoint": s.cfg.Endpoint,
+	}
+}
+
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)
-
 	wire, err := messaging.BuildSignedMessage(msg)
 	if err != nil {
 		return messaging.Receipt{}, err
 	}
 
-	client := s.client()
-	input := &sesv2.SendEmailInput{
-		// FromEmailAddress is the envelope sender; the MIME From header carries the
-		// display name. It must match a verified SES identity.
-		FromEmailAddress: aws.String(msg.From.String()),
-		Destination:      &types.Destination{ToAddresses: []string{msg.To}},
-		Content:          &types.EmailContent{Raw: &types.RawMessage{Data: wire.Bytes}},
-		// A nil name sends through the account's default pool.
-		ConfigurationSetName: lo.EmptyableToPtr(s.cfg.ConfigurationSet),
+	if s.executor == nil {
+		return messaging.Receipt{}, messaging.ErrNoProvider
 	}
+	settings := map[string]string{"configurationSet": s.cfg.ConfigurationSet}
 	if msg.Origin != nil && msg.Origin.Surface == messaging.SurfaceTest {
-		input.EmailTags = []types.MessageTag{{Name: new("sphericon-origin"), Value: new("test")}}
+		settings["testSend"] = "true"
 	}
-	out, err := client.SendEmail(ctx, input)
+	out, err := s.executor.SendEmail(ctx, &v1.SendEmailRequest{
+		ProviderId: shared.ID, SettingsVersion: 1, Credentials: s.credentials(), Settings: settings,
+		EnvelopeFrom: msg.From.String(), EnvelopeTo: []string{msg.To}, Mime: wire.Bytes,
+	})
 	if err != nil {
-		// Only the daily quota needs wording: SES uses the same code for it and
-		// the per-second rate. Other capacity replies are identified by code.
-		quota := messaging.ClassifyReply(err.Error())
-		if errors.Is(quota, messaging.ErrQuotaExceeded) {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", quota, err)
-		}
-		throttled := throttles.IsErrorThrottle(err)
-		if throttled == aws.TrueTernary {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrBusy, err)
-		}
-		if refusal := refusalOf(err); refusal != nil {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", refusal, err)
-		}
-		if invalidCredentials(err) {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w: %w", messaging.ErrSenderConfiguration, err)
-		}
-		if transportFailed(err) {
-			return messaging.Receipt{}, fmt.Errorf("ses: send: %w", messaging.Ambiguous(err))
-		}
-		return messaging.Receipt{}, fmt.Errorf("ses: send: %w", err)
+		return messaging.Receipt{}, messaging.ErrAmbiguous
 	}
-	return messaging.Receipt{MessageID: aws.ToString(out.MessageId)}, nil
+	switch out.GetOutcome() {
+	case v1.SendOutcome_SEND_OUTCOME_ACCEPTED:
+		if out.GetMessageId() != "" {
+			return messaging.Receipt{MessageID: out.GetMessageId()}, nil
+		}
+	case v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED, v1.SendOutcome_SEND_OUTCOME_UNSPECIFIED:
+		return messaging.Receipt{}, messaging.ErrAmbiguous
+	case v1.SendOutcome_SEND_OUTCOME_REFUSED:
+		return messaging.Receipt{}, refusal(out.GetCode())
+	}
+	return messaging.Receipt{}, messaging.ErrAmbiguous
 }
 
-// refusals are the error codes SES answers with when no retry changes the answer, by whom they
-// concern (ADR 0079). The account's (messaging.ErrRefused): the credentials may not send as the
-// identity (IAM's AccessDenied), the Mail-from domain is not verified, the identity does not exist.
-// The message's own (messaging.ErrMessageRefused): MessageRejected, "the message can't be sent
-// because it contains invalid content", which the sandbox also answers for a recipient it does not
-// allow. An account that is paused or suspended is not among them: a person lifts that, often within
-// the time a job queue keeps retrying.
-var refusals = map[string]error{
-	"AccessDeniedException":              messaging.ErrRefused,
-	"MailFromDomainNotVerifiedException": messaging.ErrRefused,
-	"NotFoundException":                  messaging.ErrRefused,
-	"MessageRejected":                    messaging.ErrMessageRefused,
+func refusal(code string) error {
+	switch code {
+	case "provider_unavailable", "unsupported_provider":
+		return messaging.ErrNoProvider
+	case "sender_refused":
+		return messaging.ErrRefused
+	case "message_rejected", "message_too_large":
+		return messaging.ErrMessageRefused
+	case "invalid_settings", "invalid_request", "invalid_certificate", "sender_configuration":
+		return messaging.ErrSenderConfiguration
+	case "quota_exceeded":
+		return messaging.ErrQuotaExceeded
+	case "executor_saturated":
+		return messaging.ErrExecutorBusy
+	case "throttled", "executor_unavailable":
+		return messaging.ErrBusy
+	default:
+		return errors.New("ses: provider request failed")
+	}
 }
 
-// refusalOf is the refusal err's code is among refusals, nil for any other error.
-func refusalOf(err error) error {
-	api, ok := errors.AsType[smithy.APIError](err)
-	if !ok {
+func (s *sender) check(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	if s.checker == nil {
+		return nil, messaging.ErrNoProvider
+	}
+	req.ProviderId, req.SettingsVersion, req.Credentials = shared.ID, 1, s.credentials()
+	out, err := s.checker.CheckConnection(ctx, req)
+	if err != nil || out.GetAccess() != v1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		return nil, errors.New("provider check unavailable")
+	}
+	return out, nil
+}
+
+func (s *sender) SendQuota(ctx context.Context) (messaging.Quota, error) {
+	out, err := s.check(ctx, &v1.CheckConnectionRequest{})
+	if err != nil || out.GetSendQuota() == nil {
+		return messaging.Quota{}, errors.New("ses: get send quota failed")
+	}
+	report := out.GetSendQuota()
+	return messaging.Quota{
+		PerSecond: limit(report.PerSecond), PerDay: limit(report.PerDay),
+		Enforcement: enforcement(report.GetEnforcement()), Sandbox: report.GetSandbox(),
+	}, nil
+}
+
+func limit(value *int64) *int {
+	if value == nil || *value <= 0 || int64(int(*value)) != *value {
 		return nil
 	}
-	return refusals[api.ErrorCode()]
+	return new(int(*value))
 }
 
-// transportFailed is whether err left SES's answer to the request unknown: a transport failure
-// (messaging.Ambiguous) with no HTTP answer behind it. Any answer, a server error too, says what SES
-// did with the request.
-func transportFailed(err error) bool {
-	if _, ok := errors.AsType[smithy.APIError](err); ok {
-		return false
-	}
-	if res, ok := errors.AsType[*smithyhttp.ResponseError](err); ok && res.HTTPStatusCode() > 0 {
-		return false
-	}
-	return errors.Is(messaging.Ambiguous(err), messaging.ErrAmbiguous)
-}
-
-// noRetryOnTransportFailure refuses a retry of a request SES may have taken: the SDK's own retry of a
-// timeout or a broken connection would send the message again, and the error reaches the Outbound
-// send, which ends the message Unconfirmed (ADR 0245). Any other error is left to the SDK.
-func noRetryOnTransportFailure(err error) aws.Ternary {
-	if transportFailed(err) {
-		return aws.FalseTernary
-	}
-	return aws.UnknownTernary
-}
-
-// invalidCredentials recognizes the API errors for invalid static credentials without changing
-// how the Workspace Integration classifies account standing.
-func invalidCredentials(err error) bool {
-	api, ok := errors.AsType[smithy.APIError](err)
-	if !ok {
-		return false
-	}
-	switch api.ErrorCode() {
-	case "UnrecognizedClientException", "InvalidClientTokenId", "InvalidAccessKeyId",
-		"InvalidSignatureException", "SignatureDoesNotMatch", "ExpiredTokenException":
-		return true
-	default:
-		return false
-	}
-}
-
-// SendQuota reads the account's send quota and standing (GetAccount): MaxSendRate messages
-// per second and Max24HourSend per rolling 24 hours, EnforcementStatus and production access.
-// The API reports whole numbers as floats; a rate below one rounds up to one message per
-// second, and a non-positive value (SES reports -1 for an unbounded account) is no ceiling.
-//
-// The sandbox is AWS's own: an SES-compatible service (an Endpoint of its own) is never in it,
-// as an answer that leaves ProductionAccessEnabled out reads as false.
-func (s *sender) SendQuota(ctx context.Context) (messaging.Quota, error) {
-	client := s.client()
-	out, err := client.GetAccount(ctx, &sesv2.GetAccountInput{})
-	if err != nil {
-		return messaging.Quota{}, fmt.Errorf("ses: get send quota: %w", err)
-	}
-	quota := messaging.Quota{
-		Enforcement: enforcement(aws.ToString(out.EnforcementStatus)),
-		Sandbox:     s.cfg.Endpoint == "" && !out.ProductionAccessEnabled,
-	}
-	if out.SendQuota != nil {
-		quota.PerSecond = quotaValue(out.SendQuota.MaxSendRate)
-		quota.PerDay = quotaValue(out.SendQuota.Max24HourSend)
-	}
-	return quota, nil
-}
-
-// ConfigurationSetMissing asks SES for the configuration set the Integration names
-// (GetConfigurationSet): only SES's NotFoundException is a missing set (see
-// messaging.ConfigurationSetChecker). An Integration that names none asks nothing.
 func (s *sender) ConfigurationSetMissing(ctx context.Context) (bool, error) {
 	if s.cfg.ConfigurationSet == "" {
 		return false, nil
 	}
-	_, err := s.client().GetConfigurationSet(ctx, &sesv2.GetConfigurationSetInput{
-		ConfigurationSetName: aws.String(s.cfg.ConfigurationSet),
+	out, err := s.check(ctx, &v1.CheckConnectionRequest{
+		EmailInspection: &v1.CheckConnectionRequest_ConfigurationSet{ConfigurationSet: s.cfg.ConfigurationSet},
 	})
-	if _, ok := errors.AsType[*types.NotFoundException](err); ok {
-		return true, nil
+	if err != nil || out.ConfigurationSetExists == nil {
+		return false, errors.New("ses: get configuration set failed")
 	}
-	if err != nil {
-		return false, fmt.Errorf("ses: get configuration set: %w", err)
-	}
-	return false, nil
+	return !out.GetConfigurationSetExists(), nil
 }
 
-// MailFromPermission is the permission an SES Integration's credentials need for MailFrom to read a
-// Sending domain's identity.
 const MailFromPermission = "ses:GetEmailIdentity"
 
-// MailFrom reads the custom MAIL FROM of the domain's identity at SES (GetEmailIdentity, permission
-// ses:GetEmailIdentity; see messaging.MailFromReader). An identity without one is the zero
-// MailFrom; an identity SES does not have, a denied read and a status or behaviour this build does
-// not know are errors, no answer.
 func (s *sender) MailFrom(ctx context.Context, domain string) (messaging.MailFrom, error) {
-	out, err := s.client().GetEmailIdentity(ctx, &sesv2.GetEmailIdentityInput{EmailIdentity: aws.String(domain)})
-	if err != nil {
-		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: %w", err)
+	out, err := s.check(ctx, &v1.CheckConnectionRequest{
+		EmailInspection: &v1.CheckConnectionRequest_EmailDomain{EmailDomain: domain},
+	})
+	report := out.GetMailFrom()
+	if err != nil || report == nil {
+		return messaging.MailFrom{}, errors.New("ses: get email identity failed")
 	}
-	attrs := out.MailFromAttributes
-	if attrs == nil || aws.ToString(attrs.MailFromDomain) == "" {
-		return messaging.MailFrom{Region: s.cfg.Region}, nil
+	if report.GetDomain() == "" {
+		return messaging.MailFrom{Region: report.GetRegion()}, nil
 	}
-	status, ok := mailFromStatuses[attrs.MailFromDomainStatus]
-	if !ok {
-		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: unknown MAIL FROM status %q", attrs.MailFromDomainStatus)
+	status, statusKnown := mailFromStatuses[report.GetStatus()]
+	behavior, behaviorKnown := mxFailureBehaviors[report.GetMxFailureBehavior()]
+	if !statusKnown || !behaviorKnown {
+		return messaging.MailFrom{}, errors.New("ses: get email identity returned unknown MAIL FROM settings")
 	}
-	behavior, ok := mxFailureBehaviors[attrs.BehaviorOnMxFailure]
-	if !ok {
-		return messaging.MailFrom{}, fmt.Errorf("ses: get email identity: unknown MX failure behaviour %q", attrs.BehaviorOnMxFailure)
-	}
-	return messaging.MailFrom{Region: s.cfg.Region, Domain: aws.ToString(attrs.MailFromDomain), Status: status, OnMXFailure: behavior}, nil
+	return messaging.MailFrom{Region: report.GetRegion(), Domain: report.GetDomain(), Status: status, OnMXFailure: behavior}, nil
 }
 
-// mailFromStatuses maps SES's MailFromDomainStatus.
-var mailFromStatuses = map[types.MailFromDomainStatus]providers.MailFromStatus{
-	types.MailFromDomainStatusPending:          providers.MailFromPending,
-	types.MailFromDomainStatusSuccess:          providers.MailFromSuccess,
-	types.MailFromDomainStatusFailed:           providers.MailFromFailed,
-	types.MailFromDomainStatusTemporaryFailure: providers.MailFromTemporaryFailure,
+var mailFromStatuses = map[string]providers.MailFromStatus{
+	"PENDING": providers.MailFromPending, "SUCCESS": providers.MailFromSuccess,
+	"FAILED": providers.MailFromFailed, "TEMPORARY_FAILURE": providers.MailFromTemporaryFailure,
 }
 
-// mxFailureBehaviors maps SES's BehaviorOnMxFailure.
-var mxFailureBehaviors = map[types.BehaviorOnMxFailure]providers.MXFailureBehavior{
-	types.BehaviorOnMxFailureUseDefaultValue: providers.MXFailureFallBack,
-	types.BehaviorOnMxFailureRejectMessage:   providers.MXFailureReject,
+var mxFailureBehaviors = map[string]providers.MXFailureBehavior{
+	"USE_DEFAULT_VALUE": providers.MXFailureFallBack, "REJECT_MESSAGE": providers.MXFailureReject,
 }
 
-// enforcement maps SES's EnforcementStatus; HEALTHY, a missing status and one SES may add
-// later are no enforcement, so an unknown answer never stops sending.
 func enforcement(status string) providers.Enforcement {
 	switch status {
 	case "PROBATION":
@@ -346,48 +254,4 @@ func enforcement(status string) providers.Enforcement {
 	default:
 		return providers.EnforcementNone
 	}
-}
-
-func quotaValue(v float64) *int {
-	if v <= 0 {
-		return nil
-	}
-	n := max(1, int(v))
-	return &n
-}
-
-// throttles is every error the SDK counts as throttling, its error codes and an unmodeled 429
-// alike: the one definition both of what is never retried and of what is Busy.
-var throttles = retry.IsErrorThrottles(retry.DefaultThrottles)
-
-// noRetryOnThrottle refuses a retry of any throttle, ahead of the SDK's own retryables, which
-// retry some of them each in its own way, and leaves every other error to them.
-func noRetryOnThrottle(err error) aws.Ternary {
-	throttled := throttles.IsErrorThrottle(err)
-	if throttled == aws.TrueTernary {
-		return aws.FalseTernary
-	}
-	return aws.UnknownTernary
-}
-
-func (s *sender) client() *sesv2.Client {
-	retryer := retry.NewStandard(func(o *retry.StandardOptions) {
-		// Transient transport and server failures stay with the SDK; capacity
-		// errors reach our Deferral path immediately (ADR 0023).
-		o.Retryables = slices.Insert(o.Retryables, 0,
-			retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnThrottle)),
-			retry.IsErrorRetryable(retry.IsErrorRetryableFunc(noRetryOnTransportFailure)))
-	})
-	opts := sesv2.Options{
-		Region:        s.cfg.Region,
-		Credentials:   credentials.NewStaticCredentialsProvider(s.cfg.AccessKeyID, s.cfg.SecretAccessKey, ""),
-		HTTPClient:    s.http,
-		Retryer:       retryer,
-		MeterProvider: smithyotelmetrics.Adapt(otel.GetMeterProvider()),
-	}
-	if s.cfg.Endpoint != "" {
-		opts.BaseEndpoint = aws.String(s.cfg.Endpoint)
-	}
-	otelaws.AppendMiddlewares(&opts.APIOptions)
-	return sesv2.New(opts)
 }

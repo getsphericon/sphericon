@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
+	sharedtwilio "github.com/getsphericon/integrations/twilio"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -17,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -117,7 +117,7 @@ func smsReportRefusal(provider providers.Provider, code string) messaging.SMSRef
 	if err != nil || provider != providers.Twilio {
 		return ""
 	}
-	return twilio.Classify(0, n, "")
+	return reportRefusal(sharedtwilio.Failure(0, n))
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.

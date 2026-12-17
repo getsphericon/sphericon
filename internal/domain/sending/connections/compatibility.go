@@ -1,0 +1,260 @@
+package connections
+
+import (
+	"context"
+	"encoding/json"
+	"log/slog"
+	"maps"
+	"math"
+	"slices"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	sharedses "github.com/getsphericon/integrations/ses"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+const migrationTimeout = 30 * time.Second
+
+type SaveSenderSettings func(ctx context.Context, scope *ent.Scoped, row *ent.Integration, sealed string) error
+
+// Compatibility checks the selected executor against every kept Connection and use across Workspaces.
+type Compatibility struct {
+	client     *ent.Unscoped
+	cipher     *secrets.Cipher
+	saveSender SaveSenderSettings
+}
+
+func NewCompatibility(client *ent.Unscoped, cipher *secrets.Cipher, save SaveSenderSettings) providerexecutor.CompatibilityCheck {
+	return (&Compatibility{client: client, cipher: cipher, saveSender: save}).activate
+}
+
+// activate enables a manifest only after all of its stored configurations can be used.
+// Changes to account settings and dependent sending settings commit together.
+func (c *Compatibility) activate(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) string {
+	ctx, cancel := context.WithTimeout(ctx, migrationTimeout)
+	defer cancel()
+	status := c.check(ctx, executor, previous, candidate)
+	if status != "" {
+		slog.WarnContext(ctx, "provider executor compatibility check blocked activation",
+			"provider", candidate.GetProviderId(), "settingsVersion", candidate.GetSettingsVersion(), "status", status)
+	}
+	return status
+}
+
+func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) string {
+	setup, setupKind := providercatalog.ManifestSetup(candidate)
+	if setupKind == providerexecutor.UpgradeRequired || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
+		return providerexecutor.UpgradeRequired
+	}
+	tx, err := c.client.Tx(ctx)
+	if err != nil {
+		return providerexecutor.Unavailable
+	}
+	defer func() { _ = tx.Rollback() }()
+	client := c.client.InTx(tx)
+	rows, err := client.Connection.Query().Where(connection.ProviderID(candidate.GetProviderId()), connection.DiscardedAtIsNil()).
+		Order(ent.Asc(connection.FieldID)).
+		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
+			connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderSubscriptionState).
+		WithIntegrations(func(q *ent.IntegrationQuery) {
+			q.Where(integration.DiscardedAtIsNil()).Select(integration.FieldID, integration.FieldConnectionID,
+				integration.FieldProvider, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
+		}).All(ctx)
+	if err != nil {
+		return providerexecutor.Unavailable
+	}
+	check := candidateSettings{executor: executor, manifest: candidate, previous: previous, setup: setup, kind: setupKind}
+	for _, row := range rows {
+		if status := c.checkConnection(ctx, client.Scoped(row.WorkspaceID), check, row); status != "" {
+			return status
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return providerexecutor.Unavailable
+	}
+	return ""
+}
+
+type candidateSettings struct {
+	executor providerexec.Executor
+	manifest *v1.ProviderManifest
+	previous *v1.ProviderManifest
+	setup    providercatalog.Setup
+	kind     string
+}
+
+func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) string {
+	if check.kind == "oauth" {
+		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version ||
+			(row.CustomerImportMode != connection.CustomerImportModeDisabled &&
+				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
+			(row.OrderSubscriptionState != connection.OrderSubscriptionStateInactive &&
+				!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_BUSINESS_EVENTS)) {
+			return providerexecutor.SettingsIncompatible
+		}
+		// Revoked Connections remain inspectable. OAuth execution separately requires an access token.
+		return ""
+	}
+	if !providercatalog.UsesAccountSettings(check.kind) {
+		return providerexecutor.SettingsIncompatible
+	}
+	values, err := openSettings[map[string]string](c.cipher, row.AuthorizationEncrypted)
+	if err != nil {
+		return providerexecutor.AuthorizationRequired
+	}
+	from := narrow.Uint32(int64(row.SettingsVersion))
+	account, status := check.translate(ctx, from, v1.Capability_CAPABILITY_UNSPECIFIED, values)
+	if status != "" {
+		return status
+	}
+	if check.setup.ValidateAccount(account) != nil || (check.kind == "ses" && !sharedses.ValidEndpoint(account["endpoint"])) {
+		return providerexecutor.AuthorizationRequired
+	}
+	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
+		return providerexecutor.SettingsIncompatible
+	}
+	for _, use := range row.Edges.Integrations {
+		switch use.Provider {
+		case providers.Vonage:
+			if status := c.checkSMSUse(ctx, scope, check, from, use); status != "" {
+				return status
+			}
+		case providers.SES, providers.SMTP:
+			// Email routes store their settings in fixed app-owned formats.
+			if string(use.Provider) != check.kind || from != check.setup.Version ||
+				(use.Provider == providers.SMTP && use.InboundAdapter != nil && !check.setup.DeliveryCallbacks) {
+				return providerexecutor.SettingsIncompatible
+			}
+		case providers.Telegram:
+			if string(use.Provider) != check.kind || from != check.setup.Version {
+				return providerexecutor.SettingsIncompatible
+			}
+		case providers.Inbox, providers.Twilio:
+			return providerexecutor.SettingsIncompatible
+		}
+	}
+	if from == check.setup.Version {
+		return ""
+	}
+	sealed, err := sealSettings(c.cipher, account)
+	if err != nil {
+		return providerexecutor.Unavailable
+	}
+	if err := scope.Connection().UpdateOneID(row.ID).
+		Where(connection.SettingsVersionEQ(row.SettingsVersion), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
+		SetSettingsVersion(narrow.Int32(int64(check.setup.Version))).SetAuthorizationEncrypted(sealed).Exec(ctx); err != nil {
+		return providerexecutor.Unavailable
+	}
+	return ""
+}
+
+func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
+	oldIdentity := target.Identity
+	if previous.GetSettingsVersion() == from {
+		source, _ := providercatalog.ManifestSetup(previous)
+		if source.Account == nil {
+			return false
+		}
+		oldIdentity = source.Account.Identity
+	}
+	if len(oldIdentity) != len(target.Identity) {
+		return false
+	}
+	for i, field := range oldIdentity {
+		if value, present := before[field]; present && value != after[target.Identity[i]] {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) string {
+	if check.setup.SMS == nil {
+		return providerexecutor.SettingsIncompatible
+	}
+	config, err := openSettings[vonagesms.Config](c.cipher, row.ConfigEncrypted)
+	if err != nil {
+		return providerexecutor.SettingsIncompatible
+	}
+	settings := make(map[string]string, len(config.Dependencies)+1)
+	maps.Copy(settings, config.Dependencies)
+	settings["from"] = config.From
+	selected, issue := check.translate(ctx, from, v1.Capability_CAPABILITY_SMS_SEND, settings)
+	if issue != "" {
+		return issue
+	}
+	options := check.setup.SMS.Properties["from"].Options
+	exclusive := options != nil && options.Exclusive
+	if check.setup.SMS.Validate(selected) != nil || (check.kind == "vonage" && !vonagesms.ValidFrom(selected["from"])) ||
+		exclusive != (config.ClaimProvider != "") || (exclusive && !maps.Equal(settings, selected)) {
+		return providerexecutor.SettingsIncompatible
+	}
+	if from == check.setup.Version {
+		return ""
+	}
+	config.From = selected["from"]
+	config.Dependencies = maps.Clone(selected)
+	delete(config.Dependencies, "from")
+	sealed, err := sealSettings(c.cipher, config)
+	if err != nil {
+		return providerexecutor.Unavailable
+	}
+	if err := c.saveSender(ctx, scope, row, sealed); err != nil {
+		return providerexecutor.Unavailable
+	}
+	return ""
+}
+
+func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (translated map[string]string, status string) {
+	if from == c.setup.Version {
+		return settings, ""
+	}
+	migrator, ok := c.executor.(providerexec.SettingsMigrator)
+	if !ok || !slices.Contains(c.manifest.GetSettingsMigrationFrom(), from) {
+		return nil, providerexecutor.SettingsIncompatible
+	}
+	result, err := migrator.MigrateSettings(ctx, &v1.MigrateSettingsRequest{
+		ProviderId: c.manifest.GetProviderId(), FromVersion: from, ToVersion: c.setup.Version, Capability: capability, Settings: settings,
+	})
+	switch {
+	case err != nil || result == nil || result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+		return nil, providerexecutor.Unavailable
+	case result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED ||
+		result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS ||
+		result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+		return nil, providerexecutor.AuthorizationRequired
+	case result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+		return nil, providerexecutor.SettingsIncompatible
+	default:
+		return result.GetSettings(), ""
+	}
+}
+
+func openSettings[T any](cipher *secrets.Cipher, sealed string) (T, error) {
+	var settings T
+	raw, err := cipher.Decrypt(sealed)
+	if err != nil {
+		return settings, err
+	}
+	err = json.Unmarshal(raw, &settings)
+	return settings, err
+}
+
+func sealSettings(cipher *secrets.Cipher, settings any) (string, error) {
+	raw, err := json.Marshal(settings)
+	if err != nil {
+		return "", err
+	}
+	return cipher.Encrypt(raw)
+}

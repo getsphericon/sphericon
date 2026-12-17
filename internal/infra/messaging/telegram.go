@@ -17,8 +17,8 @@ type TelegramBot interface {
 	GetMe(ctx context.Context) (TelegramBotInfo, error)
 	// SetWebhook points the bot's updates at a URL, replacing any webhook it had.
 	SetWebhook(ctx context.Context, hook TelegramWebhook) error
-	// DeleteWebhook stops the bot's updates from reaching the webhook. Pending updates are kept.
-	DeleteWebhook(ctx context.Context) error
+	// DeleteWebhook releases the webhook at expectedURL, preserving pending updates.
+	DeleteWebhook(ctx context.Context, expectedURL string) error
 	// SendMessage sends one message to a chat. A refusal of the Bot API is an error wrapping a
 	// *TelegramError; a network error or a 5xx is a plain error, which a retry may get past.
 	SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error)
@@ -68,7 +68,6 @@ type TelegramBotInfo struct {
 type TelegramWebhook struct {
 	URL                string
 	SecretToken        string
-	AllowedUpdates     []string
 	DropPendingUpdates bool
 }
 

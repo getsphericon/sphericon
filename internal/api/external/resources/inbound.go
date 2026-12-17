@@ -25,7 +25,7 @@ func secretNames[T ~string](names []inbound.SecretName) []T {
 
 // inboundResource is the adapter an Integration reads its callbacks with as the contract's oneOf,
 // null when it names none. A secret is never read.
-func inboundResource(c Converter, v *integrations.InboundView) externalapi.NilInboundResource {
+func inboundResource(_ Converter, v *integrations.InboundView) externalapi.NilInboundResource {
 	if v == nil {
 		return externalapi.NilInboundResource{Null: true}
 	}
@@ -53,12 +53,6 @@ func inboundResource(c Converter, v *integrations.InboundView) externalapi.NilIn
 			SecretsSet:      secretNames[externalapi.TwilioSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[externalapi.TwilioSecret](v.SecretsRetiring),
 		})
-	case inbound.GenericSettings:
-		sum = externalapi.NewGenericInboundResourceInboundResourceSum(externalapi.GenericInboundResource{
-			Adapter: externalapi.GenericInboundResourceAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports), ReceivesReplies: s.ReceivesReplies,
-			SecretsSet:      secretNames[externalapi.GenericSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[externalapi.GenericSecret](v.SecretsRetiring),
-		})
 	case inbound.TelegramSettings:
 		sum = externalapi.NewTelegramInboundResourceInboundResourceSum(externalapi.TelegramInboundResource{
 			Adapter: externalapi.TelegramInboundResourceAdapterTelegram,
@@ -84,7 +78,7 @@ func sesFormResource(form inbound.SESForm, v *integrations.InboundView) external
 }
 
 // inboundCreateIn is the settings a create names.
-func inboundCreateIn(c Inputs, in *externalapi.CreateInboundInput) inbound.Settings {
+func inboundCreateIn(_ Inputs, in *externalapi.CreateInboundInput) inbound.Settings {
 	var settings inbound.Settings
 	switch o := in.OneOf; o.Type {
 	case externalapi.CreateSesInboundInputCreateInboundInputSum:
@@ -96,9 +90,6 @@ func inboundCreateIn(c Inputs, in *externalapi.CreateInboundInput) inbound.Setti
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.CreateMailgunInboundInput.SigningKey))}
 	case externalapi.CreateTwilioInboundInputCreateInboundInputSum:
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.CreateTwilioInboundInput.AuthToken))}
-	case externalapi.CreateGenericInboundInputCreateInboundInputSum:
-		a := o.CreateGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case externalapi.TelegramInboundInputCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -119,7 +110,7 @@ func sesFormCreateIn(in externalapi.CreateSesFormInputSum) inbound.SESForm {
 
 // inboundUpdateIn is the settings an update names: a blank secret is carried over from the saved
 // settings when they are of the same adapter and form (inbound.Over).
-func inboundUpdateIn(c Inputs, in *externalapi.InboundInput) inbound.Settings {
+func inboundUpdateIn(_ Inputs, in *externalapi.InboundInput) inbound.Settings {
 	var settings inbound.Settings
 	switch o := in.OneOf; o.Type {
 	case externalapi.SesInboundInputInboundInputSum:
@@ -131,9 +122,6 @@ func inboundUpdateIn(c Inputs, in *externalapi.InboundInput) inbound.Settings {
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.MailgunInboundInput.SigningKey))}
 	case externalapi.TwilioInboundInputInboundInputSum:
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.TwilioInboundInput.AuthToken))}
-	case externalapi.GenericInboundInputInboundInputSum:
-		a := o.GenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case externalapi.TelegramInboundInputInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}

@@ -71,7 +71,12 @@ beforeEach(() => {
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteWorkspacesGetRevenueSettings({
-      body: { reportingCurrency: null, attributionWindowDays: 5, revision: 1 },
+      body: {
+        reportingCurrency: null,
+        attributionWindowDays: 5,
+        revision: 1,
+        authoritativeOrderFeeds: [],
+      },
     }),
   )
 })

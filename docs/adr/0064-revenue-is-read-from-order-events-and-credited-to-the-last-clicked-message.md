@@ -11,6 +11,10 @@ status: accepted
 
 # Revenue is read from order Events and credited to the last clicked Broadcast or Automation
 
+> **Amended by [[0294-direct-business-events-and-imports-share-a-connection]]:** an Order's
+> external ID is scoped to its originating system and stable store or account when supplied. A
+> Workspace can select the authoritative feed for new facts about that origin.
+
 > Amended by [[0249-a-repeated-order-fact-repeats-its-lines]]: a repeat of a financial identity must
 > also repeat its lines.
 

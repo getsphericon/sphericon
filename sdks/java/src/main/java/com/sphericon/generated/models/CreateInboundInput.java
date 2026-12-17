@@ -80,12 +80,10 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(CreateInboundInputAdapter::forValue)); });
         deserializerMap.put("authToken", (n) -> { this.setAuthToken(n.getStringValue()); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(CreateSesFormInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("receivesReplies", (n) -> { this.setReceivesReplies(n.getBooleanValue()); });
-        deserializerMap.put("reports", (n) -> { this.setReports(n.getCollectionOfEnumValues(GenericReport::forValue)); });
         deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
         deserializerMap.put("signingKey", (n) -> { this.setSigningKey(n.getStringValue()); });
         deserializerMap.put("user", (n) -> { this.setUser(n.getStringValue()); });
@@ -98,22 +96,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public CreateSesFormInput getForm() {
         return this.backingStore.get("form");
-    }
-    /**
-     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getReceivesReplies() {
-        return this.backingStore.get("receivesReplies");
-    }
-    /**
-     * Gets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @return a {@link java.util.List<GenericReport>}
-     */
-    @jakarta.annotation.Nullable
-    public java.util.List<GenericReport> getReports() {
-        return this.backingStore.get("reports");
     }
     /**
      * Gets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does
@@ -148,8 +130,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
         writer.writeEnumValue("adapter", this.getAdapter());
         writer.writeStringValue("authToken", this.getAuthToken());
         writer.writeObjectValue("form", this.getForm());
-        writer.writeBooleanValue("receivesReplies", this.getReceivesReplies());
-        writer.writeCollectionOfEnumValues("reports", this.getReports());
         writer.writeStringValue("secret", this.getSecret());
         writer.writeStringValue("signingKey", this.getSigningKey());
         writer.writeStringValue("user", this.getUser());
@@ -190,20 +170,6 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setForm(@jakarta.annotation.Nullable final CreateSesFormInput value) {
         this.backingStore.set("form", value);
-    }
-    /**
-     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @param value Value to set for the receivesReplies property.
-     */
-    public void setReceivesReplies(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("receivesReplies", value);
-    }
-    /**
-     * Sets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @param value Value to set for the reports property.
-     */
-    public void setReports(@jakarta.annotation.Nullable final java.util.List<GenericReport> value) {
-        this.backingStore.set("reports", value);
     }
     /**
      * Sets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does

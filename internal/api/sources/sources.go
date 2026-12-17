@@ -106,6 +106,8 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 		}
 	case result.Outcome == eventsourceintake.Ignored:
 		settled.Outcome, settled.Reason = outcomeIgnored, result.Reason
+	case observation.Items[0].IgnoredReason != "":
+		settled.Outcome, settled.Reason = outcomeIgnored, observation.Items[0].IgnoredReason
 	case observation.Items[0].Duplicate:
 		settled.Outcome = outcomeDuplicate
 	default:

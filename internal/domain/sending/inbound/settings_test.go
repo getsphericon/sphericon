@@ -3,7 +3,6 @@ package inbound_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -47,30 +46,17 @@ func TestSettingsSayWhatTheSchemaCannotSee(t *testing.T) {
 		inbound.SESSettings{Form: inbound.SESEventPublishingForm{User: "u"}}.Issues())
 	assert.Empty(t, inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:eu-west-1:1:t"}}.Issues())
 	assert.Empty(t, inbound.TelegramSettings{}.Issues())
-
-	assert.Equal(t, []inbound.Issue{{Field: "secret", Kind: inbound.IssueInvalid, Detail: "is not a whsec_ signing secret"}},
-		inbound.GenericSettings{Secret: inbound.NewSecret("not-a-whsec")}.Issues())
 }
 
 func TestRedactedSettingsHoldNoSecret(t *testing.T) {
-	s := inbound.GenericSettings{Secret: inbound.Secret{Current: "a", Retiring: "b"}, Reports: []inbound.Report{inbound.ReportDelivery}}
+	s := inbound.PostmarkSettings{Secret: inbound.Secret{Current: "a", Retiring: "b"}, User: "hook"}
 
-	redacted, ok := inbound.Redacted(s).(inbound.GenericSettings)
+	redacted, ok := inbound.Redacted(s).(inbound.PostmarkSettings)
 
 	require.True(t, ok)
-	assert.Equal(t, inbound.GenericSettings{Reports: []inbound.Report{inbound.ReportDelivery}}, redacted)
+	assert.Equal(t, inbound.PostmarkSettings{User: "hook"}, redacted)
 	assert.Equal(t, []inbound.NamedSecret{{Name: inbound.SecretNameSecret, Secret: s.Secret}}, inbound.SecretsOf(s), "the secrets stay readable from the settings as they were")
-	assert.Equal(t, inbound.GenericSettings{Secret: inbound.NewSecret("a"), Reports: s.Reports}, inbound.Retired(s))
-}
-
-func TestGenericReportsNameEachKindOnce(t *testing.T) {
-	secret := inbound.NewSecret("whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5")
-
-	assert.Empty(t, inbound.GenericSettings{Secret: secret, Reports: []inbound.Report{inbound.ReportComplaint, inbound.ReportDelivery}}.Issues())
-	assert.Empty(t, inbound.GenericSettings{Secret: secret}.Issues(), "none is a declaration too")
-	fields := lo.Map(inbound.GenericSettings{Secret: secret, Reports: []inbound.Report{inbound.ReportComplaint, inbound.ReportComplaint}}.Issues(),
-		func(is inbound.Issue, _ int) string { return is.Field })
-	assert.Equal(t, []string{"reports"}, fields)
+	assert.Equal(t, inbound.PostmarkSettings{Secret: inbound.NewSecret("a"), User: "hook"}, inbound.Retired(s))
 }
 
 func TestStoredSettingsAreDecodedStrictlyWithTheirForm(t *testing.T) {

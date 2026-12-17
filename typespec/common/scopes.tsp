@@ -93,6 +93,9 @@ enum SendScope {
  * apart from the send class: they are no send-class scope and bring no mcp:send. */
 @grantable
 enum SetupScope {
+  @grantedWith(Permission.contactsImport)
+  contactsImport: "contacts:import",
+
   @grantedWith(Permission.sendingDomainsManage)
   sendingDomainsWrite: "sending_domains:write",
 

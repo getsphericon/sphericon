@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, order_id).
+// Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, origin, order_id).
 // It holds who and in which currency, never an amount: revenue is the sum of its Movements.
 type Order struct {
 	ent.Schema
@@ -32,11 +32,12 @@ func (Order) Mixin() []ent.Mixin {
 func (Order) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		// The shop's own id, as the spec's `order_id` carries it. The spec has no provider, so
-		// two shops feeding one Workspace keep their ids apart.
+		// The shop's own id, as the spec's `order_id` carries it.
 		field.String("order_id").
 			NotEmpty().
 			Immutable(),
+		// The digest of the issuing system and stable store. Empty for the original single-store scope.
+		field.String("origin_key").Default("").Immutable(),
 		// The Contact the Event resolved to, null for an Order of nobody known. A nullable FK
 		// with ON DELETE SET NULL, like an Event's: Erasure removes the identity, and the
 		// amounts stay, so past revenue does not shrink.
@@ -143,8 +144,8 @@ func (Order) Edges() []ent.Edge {
 
 func (Order) Indexes() []ent.Index {
 	return []ent.Index{
-		// One Order per (Workspace, order_id): a repeat of an Order Completed changes nothing.
-		index.Fields("workspace_id", "order_id").
+		// An Order Completed repeats a purchase only inside its origin.
+		index.Fields("workspace_id", "origin_key", "order_id").
 			Unique(),
 		// The contact foreign key's index: deleting a Contact finds its Orders by it.
 		index.Fields("workspace_id", "contact_id"),
@@ -246,6 +247,8 @@ func (HeldOrderEvent) Fields() []ent.Field {
 		field.String("order_id").
 			NotEmpty().
 			Immutable(),
+		// The digest of the issuing system and stable store. Empty for the original single-store scope.
+		field.String("origin_key").Default("").Immutable(),
 		field.Enum("kind").
 			Values("updated", "refunded", "cancelled").
 			Immutable(),
@@ -269,6 +272,6 @@ func (HeldOrderEvent) Indexes() []ent.Index {
 		index.Fields("workspace_id", "event_id").
 			Unique(),
 		// The Order Completed finds what waits for it.
-		index.Fields("workspace_id", "order_id"),
+		index.Fields("workspace_id", "origin_key", "order_id"),
 	}
 }

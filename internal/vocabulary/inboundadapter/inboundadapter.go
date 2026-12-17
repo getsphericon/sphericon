@@ -19,11 +19,10 @@ const (
 	Mailgun  Adapter = "mailgun"
 	Telegram Adapter = "telegram"
 	Twilio   Adapter = "twilio"
-	Generic  Adapter = "generic"
 )
 
 var order = closedset.Order[Adapter]{
-	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3, Twilio: 4, Generic: 5,
+	SES: 0, Postmark: 1, Mailgun: 2, Telegram: 3, Twilio: 4,
 }
 
 // Values is every Adapter as a string, for the ent enum column typed with it.

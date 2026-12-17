@@ -75,7 +75,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -85,7 +85,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -120,7 +120,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -129,7 +129,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Create an integration
-     * @param body Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+     * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

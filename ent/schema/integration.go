@@ -52,6 +52,8 @@ func (Integration) Fields() []ent.Field {
 		field.String("config_encrypted").
 			Sensitive().
 			Annotations(Sensitive{}),
+		// The Provider account authorized for this send route.
+		field.Int64("connection_id").Optional().Nillable(),
 		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254); nil
 		// when it names none. The Integration's provider decides which adapters it takes.
 		field.Enum("inbound_adapter").
@@ -100,6 +102,7 @@ func (Integration) Fields() []ent.Field {
 
 func (Integration) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.From("connection", Connection.Type).Ref("integrations").Unique().Field("connection_id"),
 		edge.To("test_send_receipts", TestSendReceipt.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// Purging an Integration (Workspace erasure) deletes its Provider limit state with it.
 		edge.To("provider_limiter", ProviderLimiter.Type).
@@ -126,6 +129,7 @@ func (Integration) Edges() []ent.Edge {
 
 func (Integration) Indexes() []ent.Index {
 	return []ent.Index{
+		index.Fields("workspace_id", "connection_id"),
 		// Backs the external Integration list (ADR 0222): the keyset page newest first over (created_at, id) inside one Workspace, which costs the same on every page.
 		index.Fields("workspace_id", "created_at", "id"),
 		// At most one default provider per (workspace, channel). Partial index so

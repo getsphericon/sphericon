@@ -74,7 +74,7 @@ func TestATelegramIntegrationIsCreatedNamingNoAdapterOtherThanItsOwn(t *testing.
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:    "Bot",
 		Config:  integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: "7001:AAfixturetokenacmebot00000000000000"}},
-		Inbound: inbound.GenericSettings{Secret: inbound.NewSecret("whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LXgw")},
+		Inbound: inbound.PostmarkSettings{User: "hook", Secret: inbound.NewSecret("feedback-secret")},
 	})
 
 	field, text := refusal(t, err)

@@ -109,11 +109,12 @@ func (b *Bus) PurgingIn(in InTx) (PurgingPublisher, error) {
 // Only the bus builds the Unscoped of a transaction, so a module asks it here and builds none
 // itself; the client of a pool, of a plain ent.Tx or of another bus's transaction finds none
 // (ErrNotInBusTx), as PublishIn's does.
-func (b *Bus) UnscopedIn(tx *ent.Client) (*ent.Unscoped, error) {
-	if _, err := b.publisherOf(tx); err != nil {
+func (b *Bus) UnscopedIn(in InTx) (*ent.Unscoped, error) {
+	pub, err := b.publisherOf(in)
+	if err != nil {
 		return nil, err
 	}
-	return ent.NewUnscoped(tx), nil
+	return ent.NewUnscoped(pub.client), nil
 }
 
 // publisherOf recovers the publisher Bus.within bound to the transaction in runs in, under the bus

@@ -28,6 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -65,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -79,6 +82,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -96,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 // WorkspaceCreate is the builder for creating a Workspace entity.
@@ -414,6 +419,12 @@ func (_c *WorkspaceCreate) SetNillableTimezone(v *string) *WorkspaceCreate {
 // SetEngagementTrackingDefault sets the "engagement_tracking_default" field.
 func (_c *WorkspaceCreate) SetEngagementTrackingDefault(v workspace.EngagementTrackingDefault) *WorkspaceCreate {
 	_c.mutation.SetEngagementTrackingDefault(v)
+	return _c
+}
+
+// SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
+func (_c *WorkspaceCreate) SetAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceCreate {
+	_c.mutation.SetAuthoritativeOrderFeeds(v)
 	return _c
 }
 
@@ -992,6 +1003,51 @@ func (_c *WorkspaceCreate) AddIntegrations(v ...*Integration) *WorkspaceCreate {
 	return _c.AddIntegrationIDs(ids...)
 }
 
+// AddConnectionIDs adds the "connections" edge to the Connection entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionIDs(ids...)
+	return _c
+}
+
+// AddConnections adds the "connections" edges to the Connection entity.
+func (_c *WorkspaceCreate) AddConnections(v ...*Connection) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionIDs(ids...)
+}
+
+// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
+func (_c *WorkspaceCreate) AddStoreOrderEventIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddStoreOrderEventIDs(ids...)
+	return _c
+}
+
+// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
+func (_c *WorkspaceCreate) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddStoreOrderEventIDs(ids...)
+}
+
+// AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
+func (_c *WorkspaceCreate) AddProviderOauthAttemptIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddProviderOauthAttemptIDs(ids...)
+	return _c
+}
+
+// AddProviderOauthAttempts adds the "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
+func (_c *WorkspaceCreate) AddProviderOauthAttempts(v ...*ProviderOAuthAttempt) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddProviderOauthAttemptIDs(ids...)
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_c *WorkspaceCreate) AddTestSendReceiptIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddTestSendReceiptIDs(ids...)
@@ -1095,6 +1151,21 @@ func (_c *WorkspaceCreate) AddProviderLimiters(v ...*ProviderLimiter) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _c.AddProviderLimiterIDs(ids...)
+}
+
+// AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionLimiterIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionLimiterIDs(ids...)
+	return _c
+}
+
+// AddConnectionLimiters adds the "connection_limiters" edges to the ConnectionLimiter entity.
+func (_c *WorkspaceCreate) AddConnectionLimiters(v ...*ConnectionLimiter) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionLimiterIDs(ids...)
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
@@ -2221,6 +2292,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		_spec.SetField(workspace.FieldEngagementTrackingDefault, field.TypeEnum, value)
 		_node.EngagementTrackingDefault = value
 	}
+	if value, ok := _c.mutation.AuthoritativeOrderFeeds(); ok {
+		_spec.SetField(workspace.FieldAuthoritativeOrderFeeds, field.TypeJSON, value)
+		_node.AuthoritativeOrderFeeds = value
+	}
 	if value, ok := _c.mutation.ReportingCurrency(); ok {
 		_spec.SetField(workspace.FieldReportingCurrency, field.TypeString, value)
 		_node.ReportingCurrency = &value
@@ -2681,6 +2756,54 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.ConnectionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ProviderOauthAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2786,6 +2909,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

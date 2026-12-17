@@ -1089,6 +1089,10 @@
       "AuditAction": {
         "type": "string",
         "enum": [
+          "connection.configure",
+          "connection.setup_failed",
+          "connection.order_event_retry",
+          "connection.authorization_update",
           "membership.update",
           "membership.delete",
           "membership.domain_join",

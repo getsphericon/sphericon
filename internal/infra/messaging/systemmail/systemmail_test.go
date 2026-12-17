@@ -9,7 +9,12 @@ import (
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
+	sharedses "github.com/getsphericon/integrations/ses"
 	"github.com/samber/lo"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/registry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/systemmail"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -185,4 +191,33 @@ func TestSenderRefusesAnInvalidReplyToThroughSESAsAnInvalidSenderConfiguration(t
 	_, err := systemmail.Sender(sesConfig("Replies <replies@example.test>"), messaging.NewCatalog(ses.NewDescriptor(&sesAPI{})))
 
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
+}
+
+func TestSystemSESRemainsEmbeddedDuringWorkspaceExecutorOutage(t *testing.T) {
+	api := &sesAPI{}
+	embedded := providerexec.NewRegistry()
+	require.NoError(t, embedded.Register(sharedses.NewWithHTTPClient(api)))
+	remote, err := grpc.NewClient("passthrough:///outage", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	require.NoError(t, remote.Close())
+	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": providerexec.NewRemote(remote)},
+		providerexecutor.Policy{Routes: map[string]string{sharedses.ID: "remote"}})
+	require.NoError(t, err)
+	workspaceDescriptor := ses.RoutedDescriptor(router)
+	workspace, err := messaging.NewCatalog(workspaceDescriptor).BuildEmail(providers.SES,
+		[]byte(`{"region":"eu-west-1","accessKeyId":"fixture","secretAccessKey":"fixture","from":"workspace@example.test"}`),
+		messaging.Deps{})
+	require.NoError(t, err)
+
+	message := messaging.EmailMessage{Unsigned: true, To: "owner@example.test", Text: "hello"}
+	_, err = workspace.Send(t.Context(), message)
+	// Discovery failed before handover, so only this Workspace send can be retried.
+	require.ErrorIs(t, err, messaging.ErrBusy)
+	require.Empty(t, api.mime)
+
+	sender, err := systemmail.Sender(sesConfig(""), messaging.NewCatalog(ses.RoutedDescriptor(embedded)))
+	require.NoError(t, err)
+	receipt, err := sender.Send(t.Context(), message)
+	require.NoError(t, err)
+	assert.Equal(t, "ses-1", receipt.MessageID)
 }

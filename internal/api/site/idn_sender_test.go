@@ -85,15 +85,15 @@ func TestSiteAnSMTPIntegrationsFromOnAnInternationalizedDomainIsKeptInASCII(t *t
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	id := siteEmailAccount(t, c, params.WorkspaceId, "smtp",
+		siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"})
 	config := func(from string) siteapi.SiteCreateIntegrationConfigInput {
-		return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteSmtpConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteSmtpConfigInput{
-			Kind: siteapi.SiteSmtpConfigInputKindSMTP, Host: "smtp.example.com", Port: 587, Username: "mailer", Password: "s3cret-pass", From: siteapi.EmailAddress(from),
-		})}
+		return smtpSenderInput(id, siteapi.EmailAddress(from))
 	}
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config("Info@" + idnDomain)}, params)
 	require.NoError(t, err)
-	got, ok := created.Config.OneOf.GetSiteSmtpConfig()
+	got, ok := created.Config.OneOf.GetSiteConnectedSmtpConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.EmailAddress("info@"+idnDomainASCII), got.From)
 

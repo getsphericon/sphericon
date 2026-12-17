@@ -9,7 +9,6 @@ module Sphericon
         Postmark: "postmark",
         Mailgun: "mailgun",
         Twilio: "twilio",
-        Generic: "generic",
         Telegram: "telegram"
       }.freeze
     end

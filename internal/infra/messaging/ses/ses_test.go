@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -104,12 +105,22 @@ func buildWithClient(t *testing.T, endpoint string, client *http.Client) messagi
 
 func buildWithDeps(t *testing.T, endpoint string, client *http.Client, deps messaging.Deps) messaging.EmailSender {
 	t.Helper()
+	client, endpoint = fixtureEndpoint(client, endpoint)
 	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","fromName":"Acme","endpoint":%q}`, endpoint)
 	built, err := ses.NewDescriptor(client).Build([]byte(raw), deps)
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
 	require.True(t, ok)
 	return sender
+}
+
+func fixtureEndpoint(client *http.Client, endpoint string) (redirected *http.Client, target string) {
+	if endpoint == "" {
+		return client, endpoint
+	}
+	redirect := *client
+	redirect.Transport = toServer{target: endpoint}
+	return &redirect, "https://" + strings.TrimPrefix(endpoint, "http://")
 }
 
 func TestSendRawContent(t *testing.T) {
@@ -177,11 +188,11 @@ func TestSendErrors(t *testing.T) {
 		assert.Zero(t, api.hits)
 	})
 
-	t.Run("API rejection is wrapped", func(t *testing.T) {
+	t.Run("API rejection has a safe classification", func(t *testing.T) {
 		api := newSESAPIWithErrorType(t, http.StatusBadRequest, "MessageRejected", rejectedBody)
 		_, err := build(t, api.srv.URL).Send(ctx, msg)
-		require.ErrorContains(t, err, "ses: send")
-		assert.ErrorContains(t, err, "MessageRejected")
+		require.ErrorIs(t, err, messaging.ErrMessageRefused)
+		assert.NotContains(t, err.Error(), "identity not verified")
 	})
 
 	// SlowDownPlease is no code of SES's: the SDK counts its 429 as a throttle all the same.
@@ -521,8 +532,9 @@ func TestBuildRefusesAReplyToInTheConfigAsAnUnknownField(t *testing.T) {
 
 func TestSendInventsNoReplyToAndKeepsTheMessagesOwn(t *testing.T) {
 	api := newSESAPI(t, http.StatusOK, okBody)
-	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q}`, api.srv.URL)
-	built, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
+	client, endpoint := fixtureEndpoint(http.DefaultClient, api.srv.URL)
+	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q}`, endpoint)
+	built, err := ses.NewDescriptor(client).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 	sender := built.(messaging.EmailSender)
 
@@ -541,8 +553,9 @@ func TestSendInventsNoReplyToAndKeepsTheMessagesOwn(t *testing.T) {
 // none.
 func buildWithSet(t *testing.T, endpoint, set string) messaging.EmailSender {
 	t.Helper()
+	client, endpoint := fixtureEndpoint(http.DefaultClient, endpoint)
 	raw := fmt.Sprintf(`{"region":"eu-west-1","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q,"configurationSet":%q}`, endpoint, set)
-	built, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
+	built, err := ses.NewDescriptor(client).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 	return built.(messaging.EmailSender)
 }

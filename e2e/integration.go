@@ -3,27 +3,33 @@
 package e2e
 
 import (
+	"strconv"
+
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // CreateMailpitIntegration creates the default SMTP Integration pointing at the
 // suite's Mailpit, sending as FromName <FromEmail>.
 func (w *Workspace) CreateMailpitIntegration() {
 	w.t.Helper()
-	cfg := externalapi.SmtpConfigInput{
-		Kind:     externalapi.SmtpConfigInputKindSMTP,
-		Host:     w.env.mailpit.SMTPHost,
-		Port:     narrow.Int32(w.env.mailpit.SMTPPort),
-		From:     externalapi.EmailAddress(w.FromEmail),
-		FromName: externalapi.NewOptNilString(w.FromName),
+	ctx := w.t.Context()
+	account, err := w.api.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
+		Name: "Mailpit relay", ProviderId: externalapi.NewOptString("smtp"),
+		Authorization: externalapi.ConnectionSettings{
+			"host": w.env.mailpit.SMTPHost, "port": strconv.Itoa(w.env.mailpit.SMTPPort),
+		},
+	}, externalapi.ConnectionsCreateParams{})
+	connection := ok[externalapi.ConnectionResourceHeaders](w.t, "create Mailpit Connection", account, err)
+	cfg := externalapi.ConnectedSmtpConfigInput{
+		ConnectionId: connection.Response.ID,
+		From:         externalapi.EmailAddress(w.FromEmail), FromName: w.FromName,
 	}
-	res, err := w.api.IntegrationsCreate(w.t.Context(), &externalapi.CreateIntegrationInput{
+	res, err := w.api.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name:      "mailpit",
 		IsDefault: externalapi.NewOptBool(true),
-		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(cfg)},
+		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSmtpConfigInputCreateIntegrationConfigInputSum(cfg)},
 	}, externalapi.IntegrationsCreateParams{})
 	ok[externalapi.IntegrationResourceHeaders](w.t, "create integration", res, err)
 }

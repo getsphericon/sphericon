@@ -11,26 +11,24 @@ are the words to use.
   `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500) and the verification helpers
   (`verify.go`, `sns.go`). An adapter verifies before it parses and reads no meaning into a fact.
 - **Settings are typed, one struct per adapter** (`SESSettings`, `PostmarkSettings`,
-  `MailgunSettings`, `TwilioSettings`, `GenericSettings`, `TelegramSettings`), with json tags that
+  `MailgunSettings`, `TwilioSettings`, `TelegramSettings`), with json tags that
   are the contract's names; `SESSettings` holds the settings of its form (`SESSNSForm` or
   `SESEventPublishingForm`), a sealed type whose switches `gochecksumtype` holds to the full set.
   They are decoded strictly (`Decode`: an unknown field is an error, not dropped) and `Issues` says
-  only what the contract's schema cannot (a missing secret once the stored one is carried over, a
-  `whsec_` secret the library refuses): there is no descriptor of fields. A secret is one `Secret`
+  only what the contract's schema cannot (a missing secret once the stored one is carried over): there is no descriptor of fields. A secret is one `Secret`
   value, the current secret and the one retiring, named by a closed `SecretName`; a type names its
   secrets once (`mapSecrets`) and `Over`, `Retired`, `Redacted` and `SecretsOf` are written once over
   that. A rotation is `Over` the stored settings: blank keeps, the same value changes nothing, a new
   value retires the stored one. Settings of another adapter, or of another SES form, carry no secret
   over.
-- **An adapter is a package beside it**, `inbound/<provider>`, implementing `Adapter[S]` for its own
-  settings type (`Reporting(S)`, `Handle(ctx, Input, S)`); `Bind` erases the type for the
-  `Registry`, which decodes the stored JSON into the right type. The adapters are tested through
-  the Ingest hook (`internal/api/hooks`), and each package's own tests cover what it reads.
-  `inbound/builtin` is the one list of them.
-- **Verification is the ready-made kind**: the Standard Webhooks library for the generic adapter,
-  twilio-go's `RequestValidator` for Twilio (each rotating token is tried), our own verifier for an
-  SNS message, and `crypto/hmac` and constant-time comparison for Mailgun's signature, the basic
-  auth of Postmark and SES event publishing, and Telegram's secret token.
+- **Sphericon resolves the Workspace and Sending integration** from the secret hook key before
+  selecting the executor. For SMS, `callbackinterpretation/executor.go` forwards the original URL,
+  method, body and selected headers for verification. Browser cookies and unrelated credentials
+  stay local. The executor verifies the signature and returns facts. Sphericon validates the facts
+  and decides how they affect messages, recipients and Automations.
+- **Email and Telegram** use the typed bindings in `inbound/builtin`. They translate the settings
+  and results at the executor boundary. The SES binding also supports an injected certificate
+  source for SNS verification. Tests exercise the HTTP boundary through `internal/api/hooks`.
 - **Amazon SES is one adapter**, `ses`, reading two forms: `sns` (the SNS topic's notifications) and
   `eventPublishing` (the Amazon EventBridge event that carries it, under basic auth). They share what they read of an
   SES event but not their settings. The adapter's name is the provider of what it reads, which the
@@ -46,7 +44,7 @@ are the words to use.
   (`adapterRule.fixed`, Telegram's `telegram`): it is set when the Integration is created, with
   settings the app generates (the webhook's secret token, registered with `setWebhook`), a write may
   name it only as it read it, and it cannot be removed. Twilio's is fixed too, but its Auth Token is the caller's
-  (`generate` is nil): the write gives it, or an account that sends with its Auth Token signs with that.
+  (`generate` is nil): the write gives it, or the Connection supplies it when it uses Auth Token authentication.
 - **A Test send's origin** is echoed by the provider behind an SMTP relay in its own way (a header
   or a tag), so the outbound path picks it by the Integration's adapter (`testSendAdapter` in
   `internal/domain/sending/outboundmessages/testsend.go`, `BuildMIME`), and the adapter reads it
@@ -60,9 +58,18 @@ are the words to use.
   read arms and write arms that take the read (ADR 0203, 0206); the console edits the generated
   union as it is, converting nothing. The external API's arms are closed (no read-only members).
 
-To add a provider: a constant in `inboundadapter`, a settings struct in
-`inbound/settings.go`, an `inbound/<provider>` package implementing `Adapter[S]`, a `Bind` line in
-`inbound/builtin`, the providers that take it in `kind.go`, an arm in each of the unions of the
-contract (write, read, and the Site's own) with its case in
-`internal/api/{site,external}/resources/inbound.go`, and its fields in the console's inbound modal
-(`src/pages/workspace/InboundModal.tsx`).
+## Adding callback support
+
+Implement verification and parsing in the provider module and declare the supported events and
+required headers in its manifest. Exercise the same signed fixtures through embedded and gRPC
+execution. When a new adapter needs typed settings in Sphericon, extend `inboundadapter`,
+`inbound/settings.go`, the provider rules in `kind.go`, the Site and external API unions and
+their resource mappings. Include the settings in the console's inbound editor.
+
+## Upgrading an extension
+
+SMS over HTTP and the generic Ingest adapter were retired together ([ADR 0293](../adr/0293-one-provider-implementation-runs-embedded-or-over-grpc.md)). Before upgrading, pause Broadcasts and Automations using those routes and let in-flight deliveries finish. Replace an SMS over HTTP route with a Sending integration on a supported Connection. Set it as the Channel default if needed, and update any explicit Broadcast and Automation selections before resuming their sends. The upgrade disables and discards retired SMS routes while preserving references in send history.
+
+SMTP routes remain available. To restore feedback after upgrading, configure your provider-specific Ingest hook and verify that it reports the events you need. Plain SMTP can send without an Ingest hook and has no delivery, bounce or complaint reports in that setup.
+
+Custom providers implement the [published Go interfaces and v1 gRPC contract](https://github.com/getsphericon/integrations). Install the adapter with its Provider manifest and configure its execution mode on the Instance, then create a Connection, activate its Sending integration and register or configure its callback URL in Sphericon. Test a send through the new route and check the provider's declared feedback and reply coverage before resuming production sends.

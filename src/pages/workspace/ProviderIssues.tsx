@@ -34,7 +34,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.stoppedWarning),
   )
   const { config } = record
-  if (isSes(config) && config.configurationSetMissing) {
+  if ((isSes(config) || config.kind === 'connectedSes') && config.configurationSetMissing) {
     issues.push({
       title: t(($) => $.settings.integrations.configurationSetMissing.title),
       body: t(($) => $.settings.integrations.configurationSetMissing.body, {
@@ -43,11 +43,21 @@ function useProviderIssues(record: SiteIntegrationResource) {
       color: 'red',
     })
   }
-  if (isTwilio(config) && !config.callbacksSet) {
+  if (
+    (isTwilio(config) || (config.kind === 'connectedSms' && record.provider === 'twilio')) &&
+    !config.callbacksSet
+  ) {
     issues.push({
       title: t(($) => $.settings.integrations.twilioCallbacks.title),
       body: t(($) => $.settings.integrations.twilioCallbacks.body),
       hookUrl: record.hookUrl,
+      color: 'yellow',
+    })
+  }
+  if (isTwilio(config)) {
+    issues.push({
+      title: t(($) => $.settings.integrations.twilioUpgrade.title),
+      body: t(($) => $.settings.integrations.twilioUpgrade.body),
       color: 'yellow',
     })
   }

@@ -80,7 +80,7 @@ func TestSiteSetupChecklistCompletesBeforeTheFirstSendAndStaysComplete(t *testin
 	}
 
 	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Config: smtpInput("smtp.example.com", "test-password"),
+		Config: smtpInputAt(t, c, workspaceID, "smtp", "smtp.example.com", "test-password"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	before := read()

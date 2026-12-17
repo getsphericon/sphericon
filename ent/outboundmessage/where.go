@@ -250,6 +250,16 @@ func IntegrationID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldIntegrationID, v))
 }
 
+// AcceptedConnectionID applies equality check predicate on the "accepted_connection_id" field. It's identical to AcceptedConnectionIDEQ.
+func AcceptedConnectionID(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionManaged applies equality check predicate on the "accepted_connection_managed" field. It's identical to AcceptedConnectionManagedEQ.
+func AcceptedConnectionManaged(v bool) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAcceptedConnectionManaged, v))
+}
+
 // TemplateID applies equality check predicate on the "template_id" field. It's identical to TemplateIDEQ.
 func TemplateID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldTemplateID, v))
@@ -2213,6 +2223,66 @@ func IntegrationIDIsNil() predicate.OutboundMessage {
 // IntegrationIDNotNil applies the NotNil predicate on the "integration_id" field.
 func IntegrationIDNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldIntegrationID))
+}
+
+// AcceptedConnectionIDEQ applies the EQ predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDEQ(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDNEQ applies the NEQ predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDNEQ(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDIn applies the In predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDIn(vs ...int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldAcceptedConnectionID, vs...))
+}
+
+// AcceptedConnectionIDNotIn applies the NotIn predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDNotIn(vs ...int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldAcceptedConnectionID, vs...))
+}
+
+// AcceptedConnectionIDGT applies the GT predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDGT(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDGTE applies the GTE predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDGTE(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDLT applies the LT predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDLT(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDLTE applies the LTE predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDLTE(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldAcceptedConnectionID, v))
+}
+
+// AcceptedConnectionIDIsNil applies the IsNil predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldAcceptedConnectionID))
+}
+
+// AcceptedConnectionIDNotNil applies the NotNil predicate on the "accepted_connection_id" field.
+func AcceptedConnectionIDNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldAcceptedConnectionID))
+}
+
+// AcceptedConnectionManagedEQ applies the EQ predicate on the "accepted_connection_managed" field.
+func AcceptedConnectionManagedEQ(v bool) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAcceptedConnectionManaged, v))
+}
+
+// AcceptedConnectionManagedNEQ applies the NEQ predicate on the "accepted_connection_managed" field.
+func AcceptedConnectionManagedNEQ(v bool) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldAcceptedConnectionManaged, v))
 }
 
 // TemplateIDEQ applies the EQ predicate on the "template_id" field.

@@ -23,6 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -56,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -68,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -333,6 +337,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Usage, usage.IDIn),
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
 		stepOf((*ent.Scoped).ProviderLimiter, providerlimiter.IDIn),
+		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
 		stepOf((*ent.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
 		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),
 		stepOf((*ent.Scoped).SendingWindow, sendingwindow.IDIn),
@@ -365,6 +370,9 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).TrackingDomain, trackingdomain.IDIn),
 		keptStepOf((*ent.Scoped).SendingDomain, (*ent.SendingDomainScoped).QueryWithDiscarded, (*ent.SendingDomainScoped).Purge, sendingdomain.IDIn),
 		keptStepOf((*ent.Scoped).Integration, (*ent.IntegrationScoped).QueryWithDiscarded, (*ent.IntegrationScoped).Purge, integration.IDIn),
+		stepOf((*ent.Scoped).StoreOrderEvent, storeorderevent.IDIn),
+		stepOf((*ent.Scoped).ProviderOAuthAttempt, provideroauthattempt.IDIn),
+		keptStepOf((*ent.Scoped).Connection, (*ent.ConnectionScoped).QueryWithDiscarded, (*ent.ConnectionScoped).Purge, connection.IDIn),
 		stepOf((*ent.Scoped).JoinDomain, joindomain.IDIn),
 		// Owner Memberships last: the owner hook advances the feed as they go.
 		stepOf((*ent.Scoped).Membership, membership.IDIn),

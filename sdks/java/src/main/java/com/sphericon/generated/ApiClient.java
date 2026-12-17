@@ -22,6 +22,7 @@ import com.sphericon.generated.brandkit.BrandKitRequestBuilder;
 import com.sphericon.generated.broadcasts.BroadcastsRequestBuilder;
 import com.sphericon.generated.capturedmessages.CapturedMessagesRequestBuilder;
 import com.sphericon.generated.confirmations.ConfirmationsRequestBuilder;
+import com.sphericon.generated.connections.ConnectionsRequestBuilder;
 import com.sphericon.generated.contacts.ContactsRequestBuilder;
 import com.sphericon.generated.customfields.CustomFieldsRequestBuilder;
 import com.sphericon.generated.destinations.DestinationsRequestBuilder;
@@ -31,6 +32,7 @@ import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
+import com.sphericon.generated.providercatalog.ProviderCatalogRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
@@ -114,6 +116,14 @@ public class ApiClient extends BaseRequestBuilder {
         return new ConfirmationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
+     * The connections property
+     * @return a {@link ConnectionsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ConnectionsRequestBuilder connections() {
+        return new ConnectionsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
      * The contacts property
      * @return a {@link ContactsRequestBuilder}
      */
@@ -184,6 +194,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public PreferenceLinksRequestBuilder preferenceLinks() {
         return new PreferenceLinksRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The providerCatalog property
+     * @return a {@link ProviderCatalogRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ProviderCatalogRequestBuilder providerCatalog() {
+        return new ProviderCatalogRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The rules property

@@ -9,6 +9,9 @@ import (
 // (ADR 0023). An adapter wraps one of these around the provider's own error; the
 // Outbound send turns it into a Deferral instead of a retryable failure.
 var (
+	// ErrExecutorBusy means no local execution slot was available and no
+	// request reached the provider.
+	ErrExecutorBusy = errors.New("provider executor at capacity")
 	// ErrBusy: the provider says we are sending too fast (SES Throttling, an SMTP
 	// "too many messages" / "rate limit" 4xx reply). Back off briefly.
 	ErrBusy = errors.New("provider is busy: sending too fast")

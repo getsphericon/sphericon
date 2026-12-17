@@ -72,11 +72,9 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(InboundResourceAdapter::forValue)); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(SesFormResource::createFromDiscriminatorValue)); });
-        deserializerMap.put("receivesReplies", (n) -> { this.setReceivesReplies(n.getBooleanValue()); });
-        deserializerMap.put("reports", (n) -> { this.setReports(n.getCollectionOfEnumValues(GenericReport::forValue)); });
         deserializerMap.put("secretsRetiring", (n) -> { this.setSecretsRetiring(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
         deserializerMap.put("secretsSet", (n) -> { this.setSecretsSet(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
         deserializerMap.put("user", (n) -> { this.setUser(n.getStringValue()); });
@@ -89,22 +87,6 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public SesFormResource getForm() {
         return this.backingStore.get("form");
-    }
-    /**
-     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getReceivesReplies() {
-        return this.backingStore.get("receivesReplies");
-    }
-    /**
-     * Gets the reports property value. What the sender reports besides bounces, delays and drops
-     * @return a {@link java.util.List<GenericReport>}
-     */
-    @jakarta.annotation.Nullable
-    public java.util.List<GenericReport> getReports() {
-        return this.backingStore.get("reports");
     }
     /**
      * Gets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one
@@ -138,8 +120,6 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeEnumValue("adapter", this.getAdapter());
         writer.writeObjectValue("form", this.getForm());
-        writer.writeBooleanValue("receivesReplies", this.getReceivesReplies());
-        writer.writeCollectionOfEnumValues("reports", this.getReports());
         writer.writeCollectionOfEnumValues("secretsRetiring", this.getSecretsRetiring());
         writer.writeCollectionOfEnumValues("secretsSet", this.getSecretsSet());
         writer.writeStringValue("user", this.getUser());
@@ -173,20 +153,6 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setForm(@jakarta.annotation.Nullable final SesFormResource value) {
         this.backingStore.set("form", value);
-    }
-    /**
-     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages.
-     * @param value Value to set for the receivesReplies property.
-     */
-    public void setReceivesReplies(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("receivesReplies", value);
-    }
-    /**
-     * Sets the reports property value. What the sender reports besides bounces, delays and drops
-     * @param value Value to set for the reports property.
-     */
-    public void setReports(@jakarta.annotation.Nullable final java.util.List<GenericReport> value) {
-        this.backingStore.set("reports", value);
     }
     /**
      * Sets the secretsRetiring property value. The secret settings that are rotating: a retiring value is still accepted beside the current one

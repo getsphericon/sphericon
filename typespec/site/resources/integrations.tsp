@@ -5,11 +5,6 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-// The console reads an Integration's config in the shape it writes it (ADR 0206): a secret is
-// never read back, so the read gives it blank (`''`), which a write takes as keeping the stored
-// one; a text left unset reads `''`, which a write takes as none. What only a read shows (the end of
-// an SES access key, the bot Telegram named, the sender's kind) is taken back and ignored.
-
 /** An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none */
 @maxLength(64)
 @pattern("^[A-Za-z0-9_-]*$")
@@ -38,29 +33,31 @@ model SiteSmtpConfig {
   fromName: string;
 }
 
-/** An SMTP server's settings as the console writes them */
-@takesTheRead(SiteSmtpConfig)
-model SiteSmtpConfigInput {
-  kind: "smtp";
-
-  /** The server's host name */
-  @minLength(1)
-  host: string;
-
-  /** The server's port */
-  port: int32;
-
-  /** The user name it signs in with; blank for a server that takes none */
-  username: string;
-
-  /** The password; blank keeps the stored one while the host, the port and the user name stay */
-  password: string;
-
-  /** The From address */
+/** The sender settings of an SMTP, Mailgun or Postmark Connection. */
+model SiteConnectedSmtpConfig {
+  kind: "connectedSmtp";
+  connectionId: EntityId;
   from: EmailAddress;
-
-  /** The From name; blank for none */
   fromName: string;
+}
+
+@takesTheRead(SiteConnectedSmtpConfig)
+model SiteConnectedSmtpConfigInput is SiteConnectedSmtpConfig;
+
+/** The app-owned settings of a sender using an SES Connection. */
+@takesTheRead(SiteConnectedSesConfig)
+model SiteConnectedSesConfigInput {
+  kind: "connectedSes";
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+}
+
+model SiteConnectedSesConfig {
+  ...SiteConnectedSesConfigInput;
+  configurationSetMissing: boolean;
+  compatible: boolean;
 }
 
 /** An Amazon SES account's settings */
@@ -124,60 +121,6 @@ model SiteSesCompatibleConfig {
   configurationSetMissing: boolean;
 }
 
-/** An Amazon SES account's settings as the console writes them */
-@takesTheRead(SiteSesConfig)
-model SiteSesConfigInputOf<Secret extends string> {
-  kind: "ses";
-  ...SiteSesAccountInputOf<Secret>;
-}
-
-/** An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one */
-model SiteSesConfigInput is SiteSesConfigInputOf<KeptSecret>;
-
-/** An Amazon SES account's settings as a create writes them: its secrets are required */
-model SiteCreateSesConfigInput is SiteSesConfigInputOf<NewSecret>;
-
-/** An SES-compatible service's settings as the console writes them: the Amazon SES ones and its endpoint, required on every write */
-@takesTheRead(SiteSesCompatibleConfig)
-model SiteSesCompatibleConfigInputOf<Secret extends string> {
-  kind: "sesCompatible";
-
-  /** The service's API endpoint, an https URL */
-  endpoint: SesEndpoint;
-
-  ...SiteSesAccountInputOf<Secret>;
-}
-
-/** An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay */
-model SiteSesCompatibleConfigInput
-  is SiteSesCompatibleConfigInputOf<KeptSecret>;
-
-/** An SES-compatible service's settings as a create writes them: its secrets are required */
-model SiteCreateSesCompatibleConfigInput
-  is SiteSesCompatibleConfigInputOf<NewSecret>;
-
-/** What an Amazon SES account and an SES-compatible service share, as the console writes it */
-model SiteSesAccountInputOf<Secret extends string> {
-  /** The region it sends from */
-  @minLength(1)
-  region: string;
-
-  /** The access key ID; a save takes blank as keeping the stored one, a create requires it */
-  accessKeyId: Secret;
-
-  /** The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay */
-  secretAccessKey: Secret;
-
-  /** The From address */
-  from: EmailAddress;
-
-  /** The From name; blank for none */
-  fromName: string;
-
-  /** The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
-  configurationSet: SiteSesConfigurationSet;
-}
-
 /** A Telegram bot of the Workspace's own */
 model SiteTelegramConfig {
   kind: "telegram";
@@ -191,62 +134,6 @@ model SiteTelegramConfig {
   /** The bot's username, as Telegram names it, without its leading at sign */
   username: string;
 }
-
-/** A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon */
-@takesTheRead(SiteTelegramConfig)
-model SiteTelegramConfigInputOf<Secret extends string> {
-  kind: "telegram";
-
-  /** The bot token @BotFather gives (`123456789:AA…`). A save takes blank as keeping the stored one, a create requires it; a token of another bot is refused */
-  token: Secret;
-}
-
-/** A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one */
-model SiteTelegramConfigInput is SiteTelegramConfigInputOf<KeptSecret>;
-
-/** A Telegram bot as a create writes it: its token is required */
-model SiteCreateTelegramConfigInput is SiteTelegramConfigInputOf<NewSecret>;
-
-/** SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication. */
-model SiteSmsHttpConfig {
-  kind: "smsHttp";
-
-  /** HTTPS translator endpoint */
-  endpoint: string;
-
-  /** HTTP Basic account identifier */
-  accountId: SmsHttpAccountId;
-
-  /** Configured sender */
-  from: SmsHttpSender;
-
-  /** Never read back: always an empty string */
-  secret: string;
-}
-
-/** SMS over HTTP credentials */
-@takesTheRead(SiteSmsHttpConfig)
-model SiteSmsHttpConfigInputOf<Secret extends string> {
-  kind: "smsHttp";
-
-  /** HTTPS translator endpoint without user information or a fragment */
-  endpoint: string;
-
-  /** HTTP Basic account identifier, without a colon */
-  accountId: SmsHttpAccountId;
-
-  /** Configured sender */
-  from: SmsHttpSender;
-
-  /** Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint */
-  secret: Secret;
-}
-
-/** SMS over HTTP credentials as an update writes them */
-model SiteSmsHttpConfigInput is SiteSmsHttpConfigInputOf<KeptSecret>;
-
-/** SMS over HTTP credentials as a create writes them */
-model SiteCreateSmsHttpConfigInput is SiteSmsHttpConfigInputOf<NewSecret>;
 
 /** A Workspace's own Twilio account on the `sms` channel, sending with an API key */
 model SiteTwilioApiKeyConfig {
@@ -291,100 +178,44 @@ model SiteTwilioAuthTokenConfig {
   callbacksSet: boolean;
 }
 
-/** A Twilio account sending with an API key, as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook */
-@takesTheRead(SiteTwilioApiKeyConfig)
-model SiteTwilioApiKeyConfigInputOf<Secret extends string> {
-  kind: "twilioApiKey";
-
-  /** The Account SID (`AC…`) */
-  @minLength(1)
-  accountSid: string;
-
-  /** The API key's SID (`SK…`) to send with */
-  @minLength(1)
-  apiKeySid: string;
-
-  /** The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay */
-  secret: Secret;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  @minLength(1)
-  from: string;
-}
-
-/** A Twilio account sending with its Auth Token, as the console writes it. Saving it reads the sender with the credentials and points the sender's inbound messages at the integration's hook */
-@takesTheRead(SiteTwilioAuthTokenConfig)
-model SiteTwilioAuthTokenConfigInputOf<Secret extends string> {
-  kind: "twilioAuthToken";
-
-  /** The Account SID (`AC…`) */
-  @minLength(1)
-  accountSid: string;
-
-  /** The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting */
-  secret: Secret;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  @minLength(1)
-  from: string;
-}
-
-/** A Twilio account sending with an API key as a save of the credentials writes it: a blank secret keeps the stored one */
-model SiteTwilioApiKeyConfigInput is SiteTwilioApiKeyConfigInputOf<KeptSecret>;
-
-/** A Twilio account sending with an API key as a create writes it: its secret is required */
-model SiteCreateTwilioApiKeyConfigInput
-  is SiteTwilioApiKeyConfigInputOf<NewSecret>;
-
-/** A Twilio account sending with its Auth Token as a save of the credentials writes it: a blank secret keeps the stored one */
-model SiteTwilioAuthTokenConfigInput
-  is SiteTwilioAuthTokenConfigInputOf<KeptSecret>;
-
-/** A Twilio account sending with its Auth Token as a create writes it: its secret is required */
-model SiteCreateTwilioAuthTokenConfigInput
-  is SiteTwilioAuthTokenConfigInputOf<NewSecret>;
-
 /** An Integration's config as the console reads it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfig {
+  connectedSmtp: SiteConnectedSmtpConfig,
   smtp: SiteSmtpConfig,
   ses: SiteSesConfig,
   sesCompatible: SiteSesCompatibleConfig,
   inbox: InboxConfig,
   telegram: SiteTelegramConfig,
+  connectedTelegram: ConnectedTelegramConfig,
   twilioApiKey: SiteTwilioApiKeyConfig,
   twilioAuthToken: SiteTwilioAuthTokenConfig,
-  smsHttp: SiteSmsHttpConfig,
+  connectedSms: ConnectedSmsConfig,
+  connectedSes: SiteConnectedSesConfig,
 }
 
 /** An Integration's config as the console writes it, discriminated by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteIntegrationConfigInput {
-  smtp: SiteSmtpConfigInput,
-  ses: SiteSesConfigInput,
-  sesCompatible: SiteSesCompatibleConfigInput,
+  connectedSmtp: SiteConnectedSmtpConfigInput,
   inbox: InboxConfigInput,
-  telegram: SiteTelegramConfigInput,
-  twilioApiKey: SiteTwilioApiKeyConfigInput,
-  twilioAuthToken: SiteTwilioAuthTokenConfigInput,
-  smsHttp: SiteSmsHttpConfigInput,
+  connectedTelegram: ConnectedTelegramConfigInput,
+  connectedSms: ConnectedSmsConfigInput,
+  connectedSes: SiteConnectedSesConfigInput,
 }
 
-/** An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234) */
+/** The Connection and sender settings used to create an Integration */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteCreateIntegrationConfigInput {
-  smtp: SiteSmtpConfigInput,
-  ses: SiteCreateSesConfigInput,
-  sesCompatible: SiteCreateSesCompatibleConfigInput,
+  connectedSmtp: SiteConnectedSmtpConfigInput,
   inbox: InboxConfigInput,
-  telegram: SiteCreateTelegramConfigInput,
-  twilioApiKey: SiteCreateTwilioApiKeyConfigInput,
-  twilioAuthToken: SiteCreateTwilioAuthTokenConfigInput,
-  smsHttp: SiteCreateSmsHttpConfigInput,
+  connectedTelegram: ConnectedTelegramConfigInput,
+  connectedSms: ConnectedSmsConfigInput,
+  connectedSes: SiteConnectedSesConfigInput,
 }
 
 // The console reads an Integration's Inbound adapter in the shape it writes it, as it does its
-// config (ADR 0206): a secret is never read back, so the read gives it blank (`''`), which an update
+// previous inline config (ADR 0206): a secret is never read back, so the read gives it blank (`''`), which an update
 // takes as keeping the saved one. What only a read shows (which secrets are set or rotating) is
 // taken back and ignored.
 
@@ -471,26 +302,6 @@ model SiteTwilioInbound {
   secretsRetiring: TwilioSecret[];
 }
 
-/** The `generic` Inbound adapter as the console reads it */
-model SiteGenericInbound {
-  adapter: "generic";
-
-  /** Never read back: always `''` */
-  secret: string;
-
-  /** What the sender reports besides bounces, delays and drops */
-  reports: GenericReport[];
-
-  /** Whether the SMS over HTTP translator forwards Inbound messages */
-  receivesReplies: boolean;
-
-  /** The secret settings that have a stored value */
-  secretsSet: GenericSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: GenericSecret[];
-}
-
 /** Telegram's Inbound adapter as the console reads it: it has no setting */
 model SiteTelegramInbound {
   adapter: "telegram";
@@ -503,7 +314,6 @@ union SiteInbound {
   postmark: SitePostmarkInbound,
   mailgun: SiteMailgunInbound,
   twilio: SiteTwilioInbound,
-  generic: SiteGenericInbound,
   telegram: SiteTelegramInbound,
 }
 
@@ -590,18 +400,6 @@ model SiteTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
 /** Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too */
 model SiteCreateTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
 
-/** The `generic` Inbound adapter as the console writes it */
-@takesTheRead(SiteGenericInbound)
-model SiteGenericInboundInputOf<Secret extends string> {
-  ...GenericInboundInputOf<Secret>;
-}
-
-/** The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one */
-model SiteGenericInboundInput is SiteGenericInboundInputOf<KeptSecret>;
-
-/** The `generic` Inbound adapter as a create writes it: its secret is required */
-model SiteCreateGenericInboundInput is SiteGenericInboundInputOf<NewSecret>;
-
 /** Telegram's Inbound adapter as the console writes it */
 @takesTheRead(SiteTelegramInbound)
 model SiteTelegramInboundInput {
@@ -615,7 +413,6 @@ union SiteInboundInput {
   postmark: SitePostmarkInboundInput,
   mailgun: SiteMailgunInboundInput,
   twilio: SiteTwilioInboundInput,
-  generic: SiteGenericInboundInput,
   telegram: SiteTelegramInboundInput,
 }
 
@@ -626,11 +423,10 @@ union SiteCreateInboundInput {
   postmark: SiteCreatePostmarkInboundInput,
   mailgun: SiteCreateMailgunInboundInput,
   twilio: SiteCreateTwilioInboundInput,
-  generic: SiteCreateGenericInboundInput,
   telegram: SiteTelegramInboundInput,
 }
 
-/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
+/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
   name?: Name;
@@ -653,7 +449,7 @@ model SiteCreateIntegrationInput {
   inbound?: SiteCreateInboundInput | null;
 }
 
-/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the credentials are saved with (`saveCredentials`), and with its own `inbound` */
+/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound` */
 @takesTheRead(SiteIntegrationResource)
 model SiteUpdateIntegrationInput {
   ...OmitProperties<UpdateIntegrationInput, "revision" | "config" | "inbound">;
@@ -662,8 +458,7 @@ model SiteUpdateIntegrationInput {
   inbound?: SiteInboundInput | null;
 }
 
-/** Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew */
-@takesTheRead(SiteIntegrationResource)
+/** Save the Connection and settings of an existing sender */
 model SiteSaveIntegrationCredentialsInput {
   /** The config, of the Integration's own kind */
   config: SiteIntegrationConfigInput;
@@ -687,7 +482,7 @@ model SiteIntegrationResource {
   channel: IntegrationChannel;
 
   /** Concrete provider */
-  provider: IntegrationProvider;
+  provider: string;
 
   /** Whether this integration may be used for sending */
   enabled: boolean;
@@ -782,7 +577,7 @@ namespace SiteIntegrations {
     @body body: SiteUpdateIntegrationInput,
   ): SiteIntegrationResource | Problem;
 
-  /** Save the integration's credentials: new ones, or the stored ones again, which the provider checks anew; a provider that refused them at a send holds the integration until it accepts them here. A config of another kind is refused; a deleted integration answers 404. Owners and admins only. */
+  /** Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only. */
   @action("credentials")
   @put
   @autoRoute

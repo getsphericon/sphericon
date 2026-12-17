@@ -30,6 +30,7 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   })
 
 const unset: SiteRevenueSettingsResource = {
+  authoritativeOrderFeeds: [],
   reportingCurrency: null,
   attributionWindowDays: 5,
   revision: 1,
@@ -107,7 +108,12 @@ test('without revenue:configure both values show as text', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace([])] }),
     handleSiteWorkspacesGetRevenueSettings({
-      body: { reportingCurrency: 'USD', attributionWindowDays: 9, revision: 1 },
+      body: {
+        reportingCurrency: 'USD',
+        attributionWindowDays: 9,
+        revision: 1,
+        authoritativeOrderFeeds: [],
+      },
     }),
   )
   const { screen } = await renderWithRouter(<RevenueSettingsSection workspace={workspace([])} />)

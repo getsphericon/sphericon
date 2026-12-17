@@ -52,6 +52,10 @@ type Tx struct {
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
 	Confirmation *ConfirmationClient
+	// Connection is the client for interacting with the Connection builders.
+	Connection *ConnectionClient
+	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
+	ConnectionLimiter *ConnectionLimiterClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -156,6 +160,8 @@ type Tx struct {
 	PrivateRelayRange *PrivateRelayRangeClient
 	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
 	ProviderLimiter *ProviderLimiterClient
+	// ProviderOAuthAttempt is the client for interacting with the ProviderOAuthAttempt builders.
+	ProviderOAuthAttempt *ProviderOAuthAttemptClient
 	// RecipientDomain is the client for interacting with the RecipientDomain builders.
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
@@ -204,6 +210,8 @@ type Tx struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
+	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
+	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -404,6 +412,8 @@ func (tx *Tx) init() {
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
 	tx.Confirmation = NewConfirmationClient(tx.config)
+	tx.Connection = NewConnectionClient(tx.config)
+	tx.ConnectionLimiter = NewConnectionLimiterClient(tx.config)
 	tx.ConsentRecord = NewConsentRecordClient(tx.config)
 	tx.ConsentStamp = NewConsentStampClient(tx.config)
 	tx.Contact = NewContactClient(tx.config)
@@ -456,6 +466,7 @@ func (tx *Tx) init() {
 	tx.PendingSignup = NewPendingSignupClient(tx.config)
 	tx.PrivateRelayRange = NewPrivateRelayRangeClient(tx.config)
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
+	tx.ProviderOAuthAttempt = NewProviderOAuthAttemptClient(tx.config)
 	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
@@ -480,6 +491,7 @@ func (tx *Tx) init() {
 	tx.StaffInvitation = NewStaffInvitationClient(tx.config)
 	tx.StaffMember = NewStaffMemberClient(tx.config)
 	tx.StartToken = NewStartTokenClient(tx.config)
+	tx.StoreOrderEvent = NewStoreOrderEventClient(tx.config)
 	tx.Suppression = NewSuppressionClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
 	tx.TestSendReceipt = NewTestSendReceiptClient(tx.config)

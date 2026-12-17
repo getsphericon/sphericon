@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -28,14 +29,21 @@ func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor eve
 	if err != nil {
 		return fmt.Errorf("read the Visitor's completed orders: %w", err)
 	}
-	ids := lo.FilterMap(completions, func(c *ent.Event, _ int) (string, bool) {
+	matches := lo.FilterMap(completions, func(c *ent.Event, _ int) (predicate.Order, bool) {
 		id, ok := c.Properties[OrderIDProperty].(string)
-		return id, ok
+		if !ok {
+			return nil, false
+		}
+		origin, err := originOf(c.Properties)
+		if err != nil {
+			return nil, false
+		}
+		return order.And(order.OriginKey(originKey(s.WorkspaceID(), origin)), order.OrderID(id)), true
 	})
-	if len(ids) == 0 {
+	if len(matches) == 0 {
 		return nil
 	}
-	if err := s.Order().Update().Where(order.OrderIDIn(ids...), order.ContactIDIsNil()).SetContactID(contactID).Exec(ctx); err != nil {
+	if err := s.Order().Update().Where(order.Or(matches...), order.ContactIDIsNil()).SetContactID(contactID).Exec(ctx); err != nil {
 		return fmt.Errorf("attach the Visitor's orders to the Contact: %w", err)
 	}
 	return nil

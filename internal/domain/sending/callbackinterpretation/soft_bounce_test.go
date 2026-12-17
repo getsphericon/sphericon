@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
@@ -106,7 +105,6 @@ func TestOnlyRecipientBouncesFromASourceReportingDeliveryCount(t *testing.T) {
 		{"blocked", "4.7.1", inboundadapter.Postmark, fixtures.IntegrationAcmePostmarkID},
 		{"message too large", "4.3.4", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
 		{"no code", "", inboundadapter.SES, fixtures.IntegrationAcmeSesID},
-		{"no delivery reports", "4.2.2", inboundadapter.Generic, fixtures.IntegrationAcmeGenericAID},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newBounceRun(t, "filtered-run@example.com")
@@ -216,28 +214,4 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.NoError(t, results["bounce"])
 	after := r.entry(t)
 	require.Nil(t, after)
-}
-
-// newDeclaredRun is a run of the Complaint rate's kind in Declared, over its generic-adapter Integration id,
-// whose source declares the report kinds the row holds.
-func newDeclaredRun(t *testing.T, address string, id int64) *bounceRun {
-	t.Helper()
-	r := newRateRun(t, address)
-	r.workspaceID = fixtures.DeclaredID
-	r.domain = fixtures.SendingDomainDeclaredDomain
-	r.scope = r.env.DB.Scoped(fixtures.DeclaredID)
-	r.source = inboundadapter.Generic
-	row, err := r.scope.Integration().Get(t.Context(), id)
-	require.NoError(t, err)
-	r.integration = row
-	return r
-}
-
-// suppressed is whether the run's address is suppressed in its Workspace.
-func (r *bounceRun) suppressed(t *testing.T) bool {
-	t.Helper()
-	exists, err := r.env.Unscoped.Suppression.Query().
-		Where(entsuppression.WorkspaceID(r.workspaceID), entsuppression.Destination(r.address)).Exist(t.Context())
-	require.NoError(t, err)
-	return exists
 }

@@ -263,7 +263,7 @@ type Environment struct {
 	// The base URL, without a trailing slash, of the Telegram Bot API every Workspace's Telegram bot
 	// is reached at: Telegram's own server by default, or a local `telegram-bot-api` server
 	// (https://github.com/tdlib/telegram-bot-api) that runs the Bot API on your own infrastructure,
-	// such as `http://telegram-bot-api:8081`. Calls go to `<url>/bot<token>/<method>`.
+	// such as `http://telegram-bot-api:8081`. For a remote executor, set its `-telegram-api` flag instead.
 	TelegramBotAPIURL string `env:"SPHERICON_TELEGRAM_BOT_API_URL" envDefault:"https://api.telegram.org"`
 	// The base URL, without a trailing slash, of Twilio's REST API every Workspace's SMS Integration
 	// is reached at: Twilio's own API by default, or a regional edge such as
@@ -271,6 +271,24 @@ type Environment struct {
 	// with its first label `messaging` instead of `api`; a base whose host does not start with
 	// `api.` (a proxy, a test's fake) takes both APIs' calls.
 	TwilioAPIURL string `env:"SPHERICON_TWILIO_API_URL" envDefault:"https://api.twilio.com"`
+	// The optional mutually authenticated remote executor for Vonage SMS.
+	VonageExecutor VonageExecutor
+	// JSON object for Provider execution. The "services" map gives each named remote its
+	// "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
+	// or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
+	// Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
+	ProviderExecution string `env:"SPHERICON_PROVIDER_EXECUTION"`
+
+	// Client ID of the standalone Shopify app configured for this Instance.
+	// Register <SPHERICON_APP_URL>/oauth/provider as its redirect URL.
+	ShopifyClientID string `env:"SPHERICON_SHOPIFY_CLIENT_ID"`
+
+	// Client secret for verifying signed Shopify callbacks and authenticating token exchanges.
+	ShopifyClientSecret string `env:"SPHERICON_SHOPIFY_CLIENT_SECRET"`
+
+	// Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
+	// when configuring remote services. Give each app replica its own file.
+	ProviderCatalogCache string `env:"SPHERICON_PROVIDER_CATALOG_CACHE"`
 
 	// The edge host a Workspace's Tracking domain (e.g. `t.example.com`) is a CNAME to, such as
 	// `edge.example.com`, in lowercase and without a trailing dot (ADR 0038, ADR 0071). Empty turns
@@ -309,6 +327,19 @@ type Environment struct {
 	SESAccessKeyID string `env:"SPHERICON_SES_ACCESS_KEY_ID"`
 	// The secret access key of the SES-compatible service of the `ses` provider.
 	SESSecretAccessKey string `env:"SPHERICON_SES_SECRET_ACCESS_KEY"`
+}
+
+// VonageExecutor configures the app's private gRPC connection to an integrations daemon.
+type VonageExecutor struct {
+	// Private gRPC endpoint as `host:port` for Vonage SMS, such as `executor.example.com:8443`.
+	// The server certificate must match the host. Route Telegram through SPHERICON_PROVIDER_EXECUTION.
+	Address string `env:"SPHERICON_VONAGE_EXECUTOR_ADDRESS" json:"address"`
+	// Path to the PEM trust bundle for the executor's server certificate. Required with the address.
+	CAFile string `env:"SPHERICON_VONAGE_EXECUTOR_CA_FILE" json:"caFile"`
+	// Path to the app's PEM client certificate chain. Required with the address.
+	CertFile string `env:"SPHERICON_VONAGE_EXECUTOR_CERT_FILE" json:"certFile"`
+	// Path to the PEM private key for the app's client certificate. Required with the address.
+	KeyFile string `env:"SPHERICON_VONAGE_EXECUTOR_KEY_FILE" json:"keyFile"`
 }
 
 // Listener is the public listener's variable, which the container health check reads on its own

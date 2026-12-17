@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from .broadcasts.broadcasts_request_builder import BroadcastsRequestBuilder
     from .captured_messages.captured_messages_request_builder import CapturedMessagesRequestBuilder
     from .confirmations.confirmations_request_builder import ConfirmationsRequestBuilder
+    from .connections.connections_request_builder import ConnectionsRequestBuilder
     from .contacts.contacts_request_builder import ContactsRequestBuilder
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
     from .destinations.destinations_request_builder import DestinationsRequestBuilder
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
+    from .provider_catalog.provider_catalog_request_builder import ProviderCatalogRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
@@ -144,6 +146,15 @@ class ApiClient(BaseRequestBuilder):
         return ConfirmationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def connections(self) -> ConnectionsRequestBuilder:
+        """
+        The connections property
+        """
+        from .connections.connections_request_builder import ConnectionsRequestBuilder
+
+        return ConnectionsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def contacts(self) -> ContactsRequestBuilder:
         """
         The contacts property
@@ -223,6 +234,15 @@ class ApiClient(BaseRequestBuilder):
         from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
 
         return PreferenceLinksRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def provider_catalog(self) -> ProviderCatalogRequestBuilder:
+        """
+        The providerCatalog property
+        """
+        from .provider_catalog.provider_catalog_request_builder import ProviderCatalogRequestBuilder
+
+        return ProviderCatalogRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def rules(self) -> RulesRequestBuilder:

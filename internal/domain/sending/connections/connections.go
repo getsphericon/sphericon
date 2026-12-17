@@ -1,0 +1,313 @@
+// Package connections owns Workspace authorizations for Provider accounts.
+package connections
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"strconv"
+	"strings"
+	"time"
+
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	sharedses "github.com/getsphericon/integrations/ses"
+	"github.com/getsphericon/integrations/telegram"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+const vonageProviderID = "vonage"
+
+var (
+	ErrNotFound                = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
+	errSettingsChanged         = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	errDifferentAccount        = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
+	errReplacementRejected     = validation.Unprocessable("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
+	errVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
+	errManagedAction           = validation.Denied("connections: managed action restricted", i18n.ErrorsConnectionManagedAction)
+	errInUse                   = validation.Conflict("connections: connection in use", i18n.ErrorsConnectionInUse)
+)
+
+type Module struct {
+	cipher  *secrets.Cipher
+	catalog *providercatalog.Module
+	bus     *events.Bus
+	now     func() time.Time
+}
+
+func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time) *Module {
+	return &Module{cipher: cipher, catalog: catalog, bus: bus, now: now}
+}
+
+type CreateInput struct {
+	Name          string
+	ProviderID    string
+	Authorization map[string]string
+}
+
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (*ent.Connection, error) {
+	provider, authorization := input.ProviderID, input.Authorization
+	name, err := validation.Name(input.Name)
+	if err != nil {
+		return nil, err
+	}
+	setup, err := m.catalog.AccountSetup(ctx, provider)
+	if err != nil {
+		return nil, err
+	}
+	sealed, err := m.sealSettings(provider, setup, authorization)
+	if err != nil {
+		return nil, err
+	}
+	return s.Connection().Create().
+		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).SetName(name).SetProviderID(provider).
+		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
+		SetSettingsVersion(narrow.Int32(int64(setup.Version))).SetAuthorizationEncrypted(sealed).Save(ctx)
+}
+
+func (m *Module) sealSettings(provider string, setup providercatalog.Setup, authorization map[string]string) (string, error) {
+	if err := setup.ValidateAccount(authorization); err != nil {
+		return "", err
+	}
+	if provider == sharedses.ID && !sharedses.ValidEndpoint(authorization["endpoint"]) {
+		return "", validation.Unprocessable("invalid provider endpoint", i18n.ErrorsProviderSettingsInvalid)
+	}
+	return sealSettings(m.cipher, authorization)
+}
+
+// All reads the Connections of the Workspace in name order.
+func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
+	return s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
+		Select(metadataFields...).All(ctx)
+}
+
+// Page reads a page of Connection metadata, newest first.
+func (m *Module) Page(ctx context.Context, s *ent.Scoped, params pagination.NewestParams) (pagination.NewestPage[*ent.Connection], error) {
+	cursor, limit, err := params.Window()
+	if err != nil {
+		return pagination.NewestPage[*ent.Connection]{}, err
+	}
+	rows, err := s.Connection().Query().
+		Where(cursor.Before()).
+		Order(pagination.NewestFirst).
+		Limit(limit + 1).
+		Select(metadataFields...).
+		All(ctx)
+	if err != nil {
+		return pagination.NewestPage[*ent.Connection]{}, err
+	}
+	return pagination.NewestPageOf(rows, limit, func(row *ent.Connection) pagination.Newest {
+		return pagination.NewestOf(row.CreatedAt, row.ID)
+	}), nil
+}
+
+func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+	row, err := s.Connection().Query().Where(connection.ID(id)).Select(metadataFields...).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrNotFound
+	}
+	return row, err
+}
+
+type UpdateInput struct {
+	Name          string
+	Authorization map[string]string
+}
+
+func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input UpdateInput) (*ent.Connection, error) {
+	name, err := validation.Name(input.Name)
+	if err != nil {
+		return nil, err
+	}
+	changes := maps.Clone(input.Authorization)
+	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
+	if len(changes) == 0 {
+		row, err := s.Connection().UpdateOneID(id).Where(connection.DiscardedAtIsNil()).SetName(name).Save(ctx)
+		if ent.IsNotFound(err) {
+			return nil, ErrNotFound
+		}
+		return row, err
+	}
+	current, err := s.Connection().Query().Where(connection.ID(id)).
+		Select(connection.FieldAuthorizationEncrypted, connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldCanChangeAuthorization).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !current.CanChangeAuthorization {
+		return nil, errManagedAction
+	}
+	raw, err := m.cipher.Decrypt(current.AuthorizationEncrypted)
+	if err != nil {
+		return nil, fmt.Errorf("decrypt Connection %d: %w", id, err)
+	}
+	var authorization map[string]string
+	if err := json.Unmarshal(raw, &authorization); err != nil {
+		return nil, fmt.Errorf("decode Connection %d: %w", id, err)
+	}
+	setup, err := m.catalog.AccountSetup(ctx, current.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
+		return nil, errSettingsChanged
+	}
+	identity := setup.Account.Identity
+	if len(identity) == 0 && current.ProviderID == vonageProviderID {
+		identity = []string{"apiKey"}
+	}
+	if current.ProviderID == telegram.ID {
+		if token, changed := changes["token"]; changed {
+			savedBot, _, _ := strings.Cut(authorization["token"], ":")
+			nextBot, _, _ := strings.Cut(token, ":")
+			if savedBot != nextBot {
+				return nil, errDifferentAccount
+			}
+		}
+	} else if len(identity) == 0 {
+		return nil, errVerificationUnavailable
+	}
+	for _, field := range identity {
+		if candidate, supplied := changes[field]; supplied && candidate != authorization[field] {
+			return nil, errDifferentAccount
+		}
+	}
+	maps.Copy(authorization, changes)
+	sealed, err := m.sealSettings(current.ProviderID, setup, authorization)
+	if err != nil {
+		return nil, err
+	}
+	account := SMSAccount{Provider: current.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization}
+	report := m.catalog.CheckSMS(ctx, setup, account.SendCredentials())
+	if report.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE {
+		if err := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", report.GetIssue()); err != nil {
+			return nil, err
+		}
+		switch report.GetIssue() {
+		case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+			return nil, errReplacementRejected
+		default:
+			return nil, errVerificationUnavailable
+		}
+	}
+
+	var row *ent.Connection
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		row, err = ts.Connection().UpdateOneID(id).
+			Where(connection.DiscardedAtIsNil(), connection.AuthorizationEncryptedEQ(current.AuthorizationEncrypted)).
+			SetName(name).SetAuthorizationEncrypted(sealed).Save(ctx)
+		if ent.IsNotFound(err) {
+			return errSettingsChanged
+		}
+		if err != nil {
+			return err
+		}
+		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(),
+			Action:     events.ActionConnectionAuthorizationUpdate,
+			TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
+			Diff: map[string]any{"authorization": "changed"},
+		})
+	})
+	return row, err
+}
+
+var metadataFields = []string{
+	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
+	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
+	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldOrderSubscriptionState,
+	connection.FieldLastOrderConflictAt, connection.FieldCreatedAt,
+}
+
+func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
+	var row *ent.Connection
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		current, err := m.Get(ctx, l.Scope(), id)
+		if err != nil {
+			return err
+		}
+		if !current.CanSetPause {
+			return errManagedAction
+		}
+		if current.Paused == paused {
+			row = current
+			return nil
+		}
+		row, err = l.Scope().Connection().UpdateOneID(id).Where(connection.DiscardedAtIsNil()).SetPaused(paused).Save(ctx)
+		if err != nil {
+			return err
+		}
+		return recordConnectionActivity(ctx, l.Scope(), pub, id, events.ActionConnectionConfigure,
+			map[string]any{connection.FieldPaused: events.Change(current.Paused, paused)})
+	})
+	if ent.IsNotFound(err) {
+		return nil, ErrNotFound
+	}
+	return row, err
+}
+
+type Dependencies struct {
+	Senders           []*ent.Integration
+	OrderSubscription bool
+}
+
+func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dependencies, error) {
+	current, err := m.Get(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
+	rows, err := senders(s, id).Order(ent.Asc(integration.FieldName), ent.Asc(integration.FieldID)).
+		Select(integration.FieldID, integration.FieldName).All(ctx)
+	return Dependencies{Senders: rows, OrderSubscription: current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive}, err
+}
+
+func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		scope := l.Scope()
+		if err := m.lockOAuthAccount(ctx, scope, id); err != nil {
+			return err
+		}
+		current, err := scope.Connection().Get(ctx, id)
+		if ent.IsNotFound(err) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if !current.CanDelete {
+			return errManagedAction
+		}
+		if current.OrderSubscriptionState != connection.OrderSubscriptionStateInactive {
+			return errInUse
+		}
+		used, err := senders(scope, id).Exist(ctx)
+		if err != nil {
+			return err
+		}
+		if used {
+			return errInUse
+		}
+		// Archived senders retain their account reference for delivery history. Remove
+		// the credentials and discard the Connection in the same transaction.
+		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
+			return err
+		}
+		return scope.Connection().Discard(ctx, id, m.now())
+	})
+}
+
+func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {
+	return s.Integration().Query().Where(integration.ConnectionIDEQ(id))
+}

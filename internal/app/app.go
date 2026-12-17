@@ -11,10 +11,12 @@ import (
 	"sync"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -24,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
@@ -58,7 +62,8 @@ type App struct {
 
 	// deferred closes when startOnceMigrated ends; nil unless Start began on a database that had
 	// not run its migrations.
-	deferred chan struct{}
+	deferred         chan struct{}
+	providerPollDone chan struct{}
 }
 
 // Option customises how New builds the App.
@@ -137,6 +142,9 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 	// (internal/kernel/i18n). Instance-global, read-only after this point.
 	i18n.Configure(cfg.Locale)
 
+	if _, err := do.Invoke[providerexec.Executor](injector); err != nil {
+		return nil, err
+	}
 	handler, err := do.Invoke[Handler](injector)
 	if err != nil {
 		return nil, err
@@ -246,6 +254,11 @@ func (a *App) start(ctx context.Context) error {
 			return err
 		}
 	}
+	// Discovery runs before workers can send. An executor outage leaves the app
+	// available with any previously discovered metadata.
+	executor := do.MustInvoke[providerexec.Executor](a.injector)
+	_, catalogErr := executor.ListProviders(ctx)
+	cleanup.Report("discover providers at startup", catalogErr)
 	// Every listener is bound before anything is served: a bind failure (port in use) fails the
 	// boot, so the Instance never runs unmonitored, without the internal listener a self-hoster
 	// asked for, or without its public port.
@@ -267,6 +280,14 @@ func (a *App) start(ctx context.Context) error {
 		go a.startOnceMigrated(ctx)
 	} else if err := a.startJobs(ctx); err != nil {
 		return err
+	}
+
+	if poller, ok := executor.(interface{ Poll(ctx context.Context) }); ok {
+		a.providerPollDone = make(chan struct{})
+		go func() {
+			defer close(a.providerPollDone)
+			poller.Poll(ctx)
+		}()
 	}
 
 	go func() { a.done <- a.Server.Serve() }()
@@ -392,6 +413,9 @@ func (a *App) close(ctx context.Context) error {
 	if settled && a.jobsStarted && !closedBefore(ctx, a.jobs.Stopped()) {
 		errs = append(errs, fmt.Errorf("job workers did not stop: %w", ctx.Err()))
 	}
+	if a.providerPollDone != nil && !closedBefore(ctx, a.providerPollDone) {
+		errs = append(errs, fmt.Errorf("provider catalog polling did not stop: %w", ctx.Err()))
+	}
 	errs = append(errs, a.stop(ctx))
 	if report := a.Shutdown(ctx); !report.Succeed {
 		errs = append(errs, fmt.Errorf("shutdown incomplete: %w", *report))
@@ -425,6 +449,36 @@ func (a *App) stop(ctx context.Context) error {
 // The modules and use cases the staff member commands call (cmd/sphericon, a driver, ADR 0111), each
 // built by the container only when a command asks for it, so a command constructs only what it
 // uses.
+
+// ConnectionWithdrawal reports the Connections affected by an operator's Provider change.
+func (a *App) ConnectionWithdrawal() (*connections.Withdrawal, error) {
+	return do.Invoke[*connections.Withdrawal](a.injector)
+}
+
+// ProvisionManagedVonage is the operator entry point for creating a managed account and sender.
+func (a *App) ProvisionManagedVonage(ctx context.Context, workspaceID int64, in integrations.ManagedVonageInput) (integrations.View, error) {
+	client, err := do.Invoke[*ent.Unscoped](a.injector)
+	if err != nil {
+		return integrations.View{}, err
+	}
+	bus, err := a.Bus()
+	if err != nil {
+		return integrations.View{}, err
+	}
+	scope := bus.Act(client.Scoped(workspaceID), events.Actor{Kind: events.ActorSystem})
+	w, err := scope.Workspace(ctx)
+	if err != nil {
+		return integrations.View{}, err
+	}
+	if w.DiscardedAt != nil {
+		return integrations.View{}, workspaces.ErrNotFound
+	}
+	module, err := do.Invoke[*integrations.Module](a.injector)
+	if err != nil {
+		return integrations.View{}, err
+	}
+	return module.ProvisionManagedVonage(ctx, scope, in)
+}
 
 // Suspender is the Workspace suspension from the DI container.
 func (a *App) Suspender() (*suspension.Suspender, error) {

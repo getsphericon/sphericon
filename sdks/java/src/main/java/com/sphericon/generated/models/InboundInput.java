@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable {
@@ -80,12 +80,10 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(InboundInputAdapter::forValue)); });
         deserializerMap.put("authToken", (n) -> { this.setAuthToken(n.getStringValue()); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(SesFormInput::createFromDiscriminatorValue)); });
-        deserializerMap.put("receivesReplies", (n) -> { this.setReceivesReplies(n.getBooleanValue()); });
-        deserializerMap.put("reports", (n) -> { this.setReports(n.getCollectionOfEnumValues(GenericReport::forValue)); });
         deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
         deserializerMap.put("signingKey", (n) -> { this.setSigningKey(n.getStringValue()); });
         deserializerMap.put("user", (n) -> { this.setUser(n.getStringValue()); });
@@ -98,22 +96,6 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     @jakarta.annotation.Nullable
     public SesFormInput getForm() {
         return this.backingStore.get("form");
-    }
-    /**
-     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getReceivesReplies() {
-        return this.backingStore.get("receivesReplies");
-    }
-    /**
-     * Gets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @return a {@link java.util.List<GenericReport>}
-     */
-    @jakarta.annotation.Nullable
-    public java.util.List<GenericReport> getReports() {
-        return this.backingStore.get("reports");
     }
     /**
      * Gets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does
@@ -148,8 +130,6 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
         writer.writeEnumValue("adapter", this.getAdapter());
         writer.writeStringValue("authToken", this.getAuthToken());
         writer.writeObjectValue("form", this.getForm());
-        writer.writeBooleanValue("receivesReplies", this.getReceivesReplies());
-        writer.writeCollectionOfEnumValues("reports", this.getReports());
         writer.writeStringValue("secret", this.getSecret());
         writer.writeStringValue("signingKey", this.getSigningKey());
         writer.writeStringValue("user", this.getUser());
@@ -190,20 +170,6 @@ public class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void setForm(@jakarta.annotation.Nullable final SesFormInput value) {
         this.backingStore.set("form", value);
-    }
-    /**
-     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @param value Value to set for the receivesReplies property.
-     */
-    public void setReceivesReplies(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("receivesReplies", value);
-    }
-    /**
-     * Sets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @param value Value to set for the reports property.
-     */
-    public void setReports(@jakarta.annotation.Nullable final java.util.List<GenericReport> value) {
-        this.backingStore.set("reports", value);
     }
     /**
      * Sets the secret property value. The basic auth password set in the webhook URL. Rotates as `secret` of SES&apos;s event-publishing form does

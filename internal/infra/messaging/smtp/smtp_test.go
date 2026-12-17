@@ -21,6 +21,7 @@ import (
 	"github.com/foxcpp/go-mockdns"
 
 	gosmtp "github.com/emersion/go-smtp"
+	sharedsmtp "github.com/getsphericon/integrations/smtp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -384,7 +385,7 @@ func TestSendDeliversTheMessageDKIMSigned(t *testing.T) {
 
 	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
 		DKIMKey: keys.Key(),
-		To:      "rcpt@example.com", Subject: "Hello", HTML: "<p>hi</p>", Text: "hi",
+		To:      "rcpt@example.com", Subject: "Hello", HTML: `<p><a href="https://acme.com/e/c/click-token">hi</a></p>`, Text: "hi",
 		ListUnsubscribeURL: "https://acme.com/e/u/tok",
 	})
 	require.NoError(t, err)
@@ -393,6 +394,7 @@ func TestSendDeliversTheMessageDKIMSigned(t *testing.T) {
 	require.Equal(t, []string{"rcpt@example.com"}, recipients(got))
 	assert.Contains(t, got[0].from, "news@acme.com")
 	assert.Contains(t, got[0].data, receipt.MessageID)
+	assert.Contains(t, got[0].data, "https://acme.com/e/c/click-token")
 	signed := keys.Verify(t, []byte(got[0].data))
 	assert.Subset(t, signed, []string{"From", "Subject", "List-Unsubscribe", "List-Unsubscribe-Post"})
 }
@@ -497,7 +499,7 @@ func TestSendErrors(t *testing.T) {
 	})
 
 	t.Run("invalid client options", func(t *testing.T) {
-		// A port outside 1..65535 is rejected by go-mail when building the client.
+		// A port outside 1..65535 is rejected before dialing the relay.
 		sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 70000, From: "noreply@acme.com"})
 		_, err := sender.Send(ctx, msg)
 		assert.ErrorContains(t, err, "smtp: client")
@@ -646,7 +648,9 @@ func TestDescriptorRefusesNonMailPortsUnlessPrivateAllowed(t *testing.T) {
 func TestSendRefusesAPrivateHostUnlessAllowed(t *testing.T) {
 	srv := newTestServer(t.Context(), t, false)
 	raw := fmt.Sprintf(`{"host":"127.0.0.1","port":%d,"username":"u","password":"p","from":"a@b.com"}`, srv.port)
-	built, err := smtp.Descriptor().Build([]byte(raw), messaging.Deps{})
+	// Keep the address guard enabled on the fixture's ephemeral port.
+	conn := smtp.Connection{Public: ssrf.New(ssrf.WithAnyPort())}
+	built, err := smtp.NewDescriptorWith(false, conn).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 
 	_, err = built.(messaging.EmailSender).Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "r@example.com", Subject: "s", Text: "t"})
@@ -829,7 +833,7 @@ func TestTheDecisionIsMadeForTheAddressConnectedTo(t *testing.T) {
 
 			err = client.DialWithContext(t.Context())
 
-			testhelper.ErrorContainsOrNone(t, smtp.ExplainDialError(err), tt.wantErr)
+			testhelper.ErrorContainsOrNone(t, sharedsmtp.ExplainDialError(err), tt.wantErr)
 		})
 	}
 }

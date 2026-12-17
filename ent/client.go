@@ -34,6 +34,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -86,6 +88,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -110,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -176,6 +180,10 @@ type Client struct {
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
 	Confirmation *ConfirmationClient
+	// Connection is the client for interacting with the Connection builders.
+	Connection *ConnectionClient
+	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
+	ConnectionLimiter *ConnectionLimiterClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -280,6 +288,8 @@ type Client struct {
 	PrivateRelayRange *PrivateRelayRangeClient
 	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
 	ProviderLimiter *ProviderLimiterClient
+	// ProviderOAuthAttempt is the client for interacting with the ProviderOAuthAttempt builders.
+	ProviderOAuthAttempt *ProviderOAuthAttemptClient
 	// RecipientDomain is the client for interacting with the RecipientDomain builders.
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
@@ -328,6 +338,8 @@ type Client struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
+	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
+	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -396,6 +408,8 @@ func (c *Client) init() {
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
+	c.Connection = NewConnectionClient(c.config)
+	c.ConnectionLimiter = NewConnectionLimiterClient(c.config)
 	c.ConsentRecord = NewConsentRecordClient(c.config)
 	c.ConsentStamp = NewConsentStampClient(c.config)
 	c.Contact = NewContactClient(c.config)
@@ -448,6 +462,7 @@ func (c *Client) init() {
 	c.PendingSignup = NewPendingSignupClient(c.config)
 	c.PrivateRelayRange = NewPrivateRelayRangeClient(c.config)
 	c.ProviderLimiter = NewProviderLimiterClient(c.config)
+	c.ProviderOAuthAttempt = NewProviderOAuthAttemptClient(c.config)
 	c.RecipientDomain = NewRecipientDomainClient(c.config)
 	c.RecoveryCode = NewRecoveryCodeClient(c.config)
 	c.Rule = NewRuleClient(c.config)
@@ -472,6 +487,7 @@ func (c *Client) init() {
 	c.StaffInvitation = NewStaffInvitationClient(c.config)
 	c.StaffMember = NewStaffMemberClient(c.config)
 	c.StartToken = NewStartTokenClient(c.config)
+	c.StoreOrderEvent = NewStoreOrderEventClient(c.config)
 	c.Suppression = NewSuppressionClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
@@ -602,6 +618,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
+		Connection:                    NewConnectionClient(cfg),
+		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
 		Contact:                       NewContactClient(cfg),
@@ -654,6 +672,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PendingSignup:                 NewPendingSignupClient(cfg),
 		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		ProviderOAuthAttempt:          NewProviderOAuthAttemptClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
 		Rule:                          NewRuleClient(cfg),
@@ -678,6 +697,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
+		StoreOrderEvent:               NewStoreOrderEventClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
@@ -735,6 +755,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
+		Connection:                    NewConnectionClient(cfg),
+		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
 		Contact:                       NewContactClient(cfg),
@@ -787,6 +809,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PendingSignup:                 NewPendingSignupClient(cfg),
 		PrivateRelayRange:             NewPrivateRelayRangeClient(cfg),
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
+		ProviderOAuthAttempt:          NewProviderOAuthAttemptClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
 		Rule:                          NewRuleClient(cfg),
@@ -811,6 +834,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
+		StoreOrderEvent:               NewStoreOrderEventClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
@@ -863,9 +887,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
-		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionLimiter, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
+		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
@@ -877,16 +901,17 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
-		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
-		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
+		c.StartToken, c.StoreOrderEvent, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -900,9 +925,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
-		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionLimiter, c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate,
+		c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
@@ -914,16 +939,17 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact,
 		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
-		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
-		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
-		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt, c.Topic,
-		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
-		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
-		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
+		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
+		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
+		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
+		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
+		c.StartToken, c.StoreOrderEvent, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
+		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -970,6 +996,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.CapturedMessage.mutate(ctx, m)
 	case *ConfirmationMutation:
 		return c.Confirmation.mutate(ctx, m)
+	case *ConnectionMutation:
+		return c.Connection.mutate(ctx, m)
+	case *ConnectionLimiterMutation:
+		return c.ConnectionLimiter.mutate(ctx, m)
 	case *ConsentRecordMutation:
 		return c.ConsentRecord.mutate(ctx, m)
 	case *ConsentStampMutation:
@@ -1074,6 +1104,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PrivateRelayRange.mutate(ctx, m)
 	case *ProviderLimiterMutation:
 		return c.ProviderLimiter.mutate(ctx, m)
+	case *ProviderOAuthAttemptMutation:
+		return c.ProviderOAuthAttempt.mutate(ctx, m)
 	case *RecipientDomainMutation:
 		return c.RecipientDomain.mutate(ctx, m)
 	case *RecoveryCodeMutation:
@@ -1122,6 +1154,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.StaffMember.mutate(ctx, m)
 	case *StartTokenMutation:
 		return c.StartToken.mutate(ctx, m)
+	case *StoreOrderEventMutation:
+		return c.StoreOrderEvent.mutate(ctx, m)
 	case *SuppressionMutation:
 		return c.Suppression.mutate(ctx, m)
 	case *TagMutation:
@@ -4633,6 +4667,368 @@ func (c *ConfirmationClient) mutate(ctx context.Context, m *ConfirmationMutation
 		return (&ConfirmationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Confirmation mutation op: %q", m.Op())
+	}
+}
+
+// ConnectionClient is a client for the Connection schema.
+type ConnectionClient struct {
+	config
+}
+
+// NewConnectionClient returns a client for the Connection from the given config.
+func NewConnectionClient(c config) *ConnectionClient {
+	return &ConnectionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connection.Hooks(f(g(h())))`.
+func (c *ConnectionClient) Use(hooks ...Hook) {
+	c.hooks.Connection = append(c.hooks.Connection, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connection.Intercept(f(g(h())))`.
+func (c *ConnectionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Connection = append(c.inters.Connection, interceptors...)
+}
+
+// Create returns a builder for creating a Connection entity.
+func (c *ConnectionClient) Create() *ConnectionCreate {
+	mutation := newConnectionMutation(c.config, OpCreate)
+	return &ConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Connection entities.
+func (c *ConnectionClient) CreateBulk(builders ...*ConnectionCreate) *ConnectionCreateBulk {
+	return &ConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionClient) MapCreateBulk(slice any, setFunc func(*ConnectionCreate, int)) *ConnectionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionCreateBulk{err: fmt.Errorf("calling to ConnectionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Connection.
+func (c *ConnectionClient) Update() *ConnectionUpdate {
+	mutation := newConnectionMutation(c.config, OpUpdate)
+	return &ConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionClient) UpdateOne(_m *Connection) *ConnectionUpdateOne {
+	mutation := newConnectionMutation(c.config, OpUpdateOne, withConnection(_m))
+	return &ConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionClient) UpdateOneID(id int64) *ConnectionUpdateOne {
+	mutation := newConnectionMutation(c.config, OpUpdateOne, withConnectionID(id))
+	return &ConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Connection.
+func (c *ConnectionClient) Delete() *ConnectionDelete {
+	mutation := newConnectionMutation(c.config, OpDelete)
+	return &ConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionClient) DeleteOne(_m *Connection) *ConnectionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionClient) DeleteOneID(id int64) *ConnectionDeleteOne {
+	builder := c.Delete().Where(connection.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionDeleteOne{builder}
+}
+
+// Query returns a query builder for Connection.
+func (c *ConnectionClient) Query() *ConnectionQuery {
+	return &ConnectionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnection},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Connection entity by its id.
+func (c *ConnectionClient) Get(ctx context.Context, id int64) (*Connection, error) {
+	return c.Query().Where(connection.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionClient) GetX(ctx context.Context, id int64) *Connection {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a Connection.
+func (c *ConnectionClient) QueryWorkspace(_m *Connection) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connection.WorkspaceTable, connection.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStoreOrderEvents queries the store_order_events edge of a Connection.
+func (c *ConnectionClient) QueryStoreOrderEvents(_m *Connection) *StoreOrderEventQuery {
+	query := (&StoreOrderEventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.StoreOrderEventsTable, connection.StoreOrderEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegrations queries the integrations edge of a Connection.
+func (c *ConnectionClient) QueryIntegrations(_m *Connection) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.IntegrationsTable, connection.IntegrationsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLimiter queries the limiter edge of a Connection.
+func (c *ConnectionClient) QueryLimiter(_m *Connection) *ConnectionLimiterQuery {
+	query := (&ConnectionLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(connectionlimiter.Table, connectionlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.LimiterTable, connection.LimiterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionClient) Hooks() []Hook {
+	return c.hooks.Connection
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionClient) Interceptors() []Interceptor {
+	return c.inters.Connection
+}
+
+func (c *ConnectionClient) mutate(ctx context.Context, m *ConnectionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Connection mutation op: %q", m.Op())
+	}
+}
+
+// ConnectionLimiterClient is a client for the ConnectionLimiter schema.
+type ConnectionLimiterClient struct {
+	config
+}
+
+// NewConnectionLimiterClient returns a client for the ConnectionLimiter from the given config.
+func NewConnectionLimiterClient(c config) *ConnectionLimiterClient {
+	return &ConnectionLimiterClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectionlimiter.Hooks(f(g(h())))`.
+func (c *ConnectionLimiterClient) Use(hooks ...Hook) {
+	c.hooks.ConnectionLimiter = append(c.hooks.ConnectionLimiter, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectionlimiter.Intercept(f(g(h())))`.
+func (c *ConnectionLimiterClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectionLimiter = append(c.inters.ConnectionLimiter, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectionLimiter entity.
+func (c *ConnectionLimiterClient) Create() *ConnectionLimiterCreate {
+	mutation := newConnectionLimiterMutation(c.config, OpCreate)
+	return &ConnectionLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectionLimiter entities.
+func (c *ConnectionLimiterClient) CreateBulk(builders ...*ConnectionLimiterCreate) *ConnectionLimiterCreateBulk {
+	return &ConnectionLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionLimiterClient) MapCreateBulk(slice any, setFunc func(*ConnectionLimiterCreate, int)) *ConnectionLimiterCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionLimiterCreateBulk{err: fmt.Errorf("calling to ConnectionLimiterClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionLimiterCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionLimiterCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectionLimiter.
+func (c *ConnectionLimiterClient) Update() *ConnectionLimiterUpdate {
+	mutation := newConnectionLimiterMutation(c.config, OpUpdate)
+	return &ConnectionLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionLimiterClient) UpdateOne(_m *ConnectionLimiter) *ConnectionLimiterUpdateOne {
+	mutation := newConnectionLimiterMutation(c.config, OpUpdateOne, withConnectionLimiter(_m))
+	return &ConnectionLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionLimiterClient) UpdateOneID(id int64) *ConnectionLimiterUpdateOne {
+	mutation := newConnectionLimiterMutation(c.config, OpUpdateOne, withConnectionLimiterID(id))
+	return &ConnectionLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectionLimiter.
+func (c *ConnectionLimiterClient) Delete() *ConnectionLimiterDelete {
+	mutation := newConnectionLimiterMutation(c.config, OpDelete)
+	return &ConnectionLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionLimiterClient) DeleteOne(_m *ConnectionLimiter) *ConnectionLimiterDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionLimiterClient) DeleteOneID(id int64) *ConnectionLimiterDeleteOne {
+	builder := c.Delete().Where(connectionlimiter.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionLimiterDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectionLimiter.
+func (c *ConnectionLimiterClient) Query() *ConnectionLimiterQuery {
+	return &ConnectionLimiterQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectionLimiter},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectionLimiter entity by its id.
+func (c *ConnectionLimiterClient) Get(ctx context.Context, id int64) (*ConnectionLimiter, error) {
+	return c.Query().Where(connectionlimiter.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionLimiterClient) GetX(ctx context.Context, id int64) *ConnectionLimiter {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ConnectionLimiter.
+func (c *ConnectionLimiterClient) QueryWorkspace(_m *ConnectionLimiter) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionlimiter.Table, connectionlimiter.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectionlimiter.WorkspaceTable, connectionlimiter.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a ConnectionLimiter.
+func (c *ConnectionLimiterClient) QueryConnection(_m *ConnectionLimiter) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionlimiter.Table, connectionlimiter.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, connectionlimiter.ConnectionTable, connectionlimiter.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionLimiterClient) Hooks() []Hook {
+	return c.hooks.ConnectionLimiter
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionLimiterClient) Interceptors() []Interceptor {
+	return c.inters.ConnectionLimiter
+}
+
+func (c *ConnectionLimiterClient) mutate(ctx context.Context, m *ConnectionLimiterMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionLimiterCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionLimiterUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionLimiterUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectionLimiter mutation op: %q", m.Op())
 	}
 }
 
@@ -9700,6 +10096,22 @@ func (c *IntegrationClient) QueryWorkspace(_m *Integration) *WorkspaceQuery {
 	return query
 }
 
+// QueryConnection queries the connection edge of a Integration.
+func (c *IntegrationClient) QueryConnection(_m *Integration) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, integration.ConnectionTable, integration.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTestSendReceipts queries the test_send_receipts edge of a Integration.
 func (c *IntegrationClient) QueryTestSendReceipts(_m *Integration) *TestSendReceiptQuery {
 	query := (&TestSendReceiptClient{config: c.config}).Query()
@@ -13475,6 +13887,155 @@ func (c *ProviderLimiterClient) mutate(ctx context.Context, m *ProviderLimiterMu
 		return (&ProviderLimiterDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ProviderLimiter mutation op: %q", m.Op())
+	}
+}
+
+// ProviderOAuthAttemptClient is a client for the ProviderOAuthAttempt schema.
+type ProviderOAuthAttemptClient struct {
+	config
+}
+
+// NewProviderOAuthAttemptClient returns a client for the ProviderOAuthAttempt from the given config.
+func NewProviderOAuthAttemptClient(c config) *ProviderOAuthAttemptClient {
+	return &ProviderOAuthAttemptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `provideroauthattempt.Hooks(f(g(h())))`.
+func (c *ProviderOAuthAttemptClient) Use(hooks ...Hook) {
+	c.hooks.ProviderOAuthAttempt = append(c.hooks.ProviderOAuthAttempt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `provideroauthattempt.Intercept(f(g(h())))`.
+func (c *ProviderOAuthAttemptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ProviderOAuthAttempt = append(c.inters.ProviderOAuthAttempt, interceptors...)
+}
+
+// Create returns a builder for creating a ProviderOAuthAttempt entity.
+func (c *ProviderOAuthAttemptClient) Create() *ProviderOAuthAttemptCreate {
+	mutation := newProviderOAuthAttemptMutation(c.config, OpCreate)
+	return &ProviderOAuthAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ProviderOAuthAttempt entities.
+func (c *ProviderOAuthAttemptClient) CreateBulk(builders ...*ProviderOAuthAttemptCreate) *ProviderOAuthAttemptCreateBulk {
+	return &ProviderOAuthAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ProviderOAuthAttemptClient) MapCreateBulk(slice any, setFunc func(*ProviderOAuthAttemptCreate, int)) *ProviderOAuthAttemptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ProviderOAuthAttemptCreateBulk{err: fmt.Errorf("calling to ProviderOAuthAttemptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ProviderOAuthAttemptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ProviderOAuthAttemptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ProviderOAuthAttempt.
+func (c *ProviderOAuthAttemptClient) Update() *ProviderOAuthAttemptUpdate {
+	mutation := newProviderOAuthAttemptMutation(c.config, OpUpdate)
+	return &ProviderOAuthAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ProviderOAuthAttemptClient) UpdateOne(_m *ProviderOAuthAttempt) *ProviderOAuthAttemptUpdateOne {
+	mutation := newProviderOAuthAttemptMutation(c.config, OpUpdateOne, withProviderOAuthAttempt(_m))
+	return &ProviderOAuthAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ProviderOAuthAttemptClient) UpdateOneID(id int64) *ProviderOAuthAttemptUpdateOne {
+	mutation := newProviderOAuthAttemptMutation(c.config, OpUpdateOne, withProviderOAuthAttemptID(id))
+	return &ProviderOAuthAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ProviderOAuthAttempt.
+func (c *ProviderOAuthAttemptClient) Delete() *ProviderOAuthAttemptDelete {
+	mutation := newProviderOAuthAttemptMutation(c.config, OpDelete)
+	return &ProviderOAuthAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ProviderOAuthAttemptClient) DeleteOne(_m *ProviderOAuthAttempt) *ProviderOAuthAttemptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ProviderOAuthAttemptClient) DeleteOneID(id int64) *ProviderOAuthAttemptDeleteOne {
+	builder := c.Delete().Where(provideroauthattempt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ProviderOAuthAttemptDeleteOne{builder}
+}
+
+// Query returns a query builder for ProviderOAuthAttempt.
+func (c *ProviderOAuthAttemptClient) Query() *ProviderOAuthAttemptQuery {
+	return &ProviderOAuthAttemptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeProviderOAuthAttempt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ProviderOAuthAttempt entity by its id.
+func (c *ProviderOAuthAttemptClient) Get(ctx context.Context, id int64) (*ProviderOAuthAttempt, error) {
+	return c.Query().Where(provideroauthattempt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ProviderOAuthAttemptClient) GetX(ctx context.Context, id int64) *ProviderOAuthAttempt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ProviderOAuthAttempt.
+func (c *ProviderOAuthAttemptClient) QueryWorkspace(_m *ProviderOAuthAttempt) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(provideroauthattempt.Table, provideroauthattempt.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, provideroauthattempt.WorkspaceTable, provideroauthattempt.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ProviderOAuthAttemptClient) Hooks() []Hook {
+	return c.hooks.ProviderOAuthAttempt
+}
+
+// Interceptors returns the client interceptors.
+func (c *ProviderOAuthAttemptClient) Interceptors() []Interceptor {
+	return c.inters.ProviderOAuthAttempt
+}
+
+func (c *ProviderOAuthAttemptClient) mutate(ctx context.Context, m *ProviderOAuthAttemptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ProviderOAuthAttemptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ProviderOAuthAttemptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ProviderOAuthAttemptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ProviderOAuthAttemptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ProviderOAuthAttempt mutation op: %q", m.Op())
 	}
 }
 
@@ -17358,6 +17919,171 @@ func (c *StartTokenClient) mutate(ctx context.Context, m *StartTokenMutation) (V
 	}
 }
 
+// StoreOrderEventClient is a client for the StoreOrderEvent schema.
+type StoreOrderEventClient struct {
+	config
+}
+
+// NewStoreOrderEventClient returns a client for the StoreOrderEvent from the given config.
+func NewStoreOrderEventClient(c config) *StoreOrderEventClient {
+	return &StoreOrderEventClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `storeorderevent.Hooks(f(g(h())))`.
+func (c *StoreOrderEventClient) Use(hooks ...Hook) {
+	c.hooks.StoreOrderEvent = append(c.hooks.StoreOrderEvent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `storeorderevent.Intercept(f(g(h())))`.
+func (c *StoreOrderEventClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StoreOrderEvent = append(c.inters.StoreOrderEvent, interceptors...)
+}
+
+// Create returns a builder for creating a StoreOrderEvent entity.
+func (c *StoreOrderEventClient) Create() *StoreOrderEventCreate {
+	mutation := newStoreOrderEventMutation(c.config, OpCreate)
+	return &StoreOrderEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StoreOrderEvent entities.
+func (c *StoreOrderEventClient) CreateBulk(builders ...*StoreOrderEventCreate) *StoreOrderEventCreateBulk {
+	return &StoreOrderEventCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StoreOrderEventClient) MapCreateBulk(slice any, setFunc func(*StoreOrderEventCreate, int)) *StoreOrderEventCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StoreOrderEventCreateBulk{err: fmt.Errorf("calling to StoreOrderEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StoreOrderEventCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StoreOrderEventCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StoreOrderEvent.
+func (c *StoreOrderEventClient) Update() *StoreOrderEventUpdate {
+	mutation := newStoreOrderEventMutation(c.config, OpUpdate)
+	return &StoreOrderEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StoreOrderEventClient) UpdateOne(_m *StoreOrderEvent) *StoreOrderEventUpdateOne {
+	mutation := newStoreOrderEventMutation(c.config, OpUpdateOne, withStoreOrderEvent(_m))
+	return &StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StoreOrderEventClient) UpdateOneID(id int64) *StoreOrderEventUpdateOne {
+	mutation := newStoreOrderEventMutation(c.config, OpUpdateOne, withStoreOrderEventID(id))
+	return &StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StoreOrderEvent.
+func (c *StoreOrderEventClient) Delete() *StoreOrderEventDelete {
+	mutation := newStoreOrderEventMutation(c.config, OpDelete)
+	return &StoreOrderEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StoreOrderEventClient) DeleteOne(_m *StoreOrderEvent) *StoreOrderEventDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StoreOrderEventClient) DeleteOneID(id int64) *StoreOrderEventDeleteOne {
+	builder := c.Delete().Where(storeorderevent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &StoreOrderEventDeleteOne{builder}
+}
+
+// Query returns a query builder for StoreOrderEvent.
+func (c *StoreOrderEventClient) Query() *StoreOrderEventQuery {
+	return &StoreOrderEventQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStoreOrderEvent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StoreOrderEvent entity by its id.
+func (c *StoreOrderEventClient) Get(ctx context.Context, id int64) (*StoreOrderEvent, error) {
+	return c.Query().Where(storeorderevent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StoreOrderEventClient) GetX(ctx context.Context, id int64) *StoreOrderEvent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a StoreOrderEvent.
+func (c *StoreOrderEventClient) QueryWorkspace(_m *StoreOrderEvent) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, storeorderevent.WorkspaceTable, storeorderevent.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a StoreOrderEvent.
+func (c *StoreOrderEventClient) QueryConnection(_m *StoreOrderEvent) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, storeorderevent.ConnectionTable, storeorderevent.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StoreOrderEventClient) Hooks() []Hook {
+	return c.hooks.StoreOrderEvent
+}
+
+// Interceptors returns the client interceptors.
+func (c *StoreOrderEventClient) Interceptors() []Interceptor {
+	return c.inters.StoreOrderEvent
+}
+
+func (c *StoreOrderEventClient) mutate(ctx context.Context, m *StoreOrderEventMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StoreOrderEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StoreOrderEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StoreOrderEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StoreOrderEvent mutation op: %q", m.Op())
+	}
+}
+
 // SuppressionClient is a client for the Suppression schema.
 type SuppressionClient struct {
 	config
@@ -20815,6 +21541,54 @@ func (c *WorkspaceClient) QueryIntegrations(_m *Workspace) *IntegrationQuery {
 	return query
 }
 
+// QueryConnections queries the connections edge of a Workspace.
+func (c *WorkspaceClient) QueryConnections(_m *Workspace) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionsTable, workspace.ConnectionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStoreOrderEvents queries the store_order_events edge of a Workspace.
+func (c *WorkspaceClient) QueryStoreOrderEvents(_m *Workspace) *StoreOrderEventQuery {
+	query := (&StoreOrderEventClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.StoreOrderEventsTable, workspace.StoreOrderEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProviderOauthAttempts queries the provider_oauth_attempts edge of a Workspace.
+func (c *WorkspaceClient) QueryProviderOauthAttempts(_m *Workspace) *ProviderOAuthAttemptQuery {
+	query := (&ProviderOAuthAttemptClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(provideroauthattempt.Table, provideroauthattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ProviderOauthAttemptsTable, workspace.ProviderOauthAttemptsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTestSendReceipts queries the test_send_receipts edge of a Workspace.
 func (c *WorkspaceClient) QueryTestSendReceipts(_m *Workspace) *TestSendReceiptQuery {
 	query := (&TestSendReceiptClient{config: c.config}).Query()
@@ -20920,6 +21694,22 @@ func (c *WorkspaceClient) QueryProviderLimiters(_m *Workspace) *ProviderLimiterQ
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(providerlimiter.Table, providerlimiter.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ProviderLimitersTable, workspace.ProviderLimitersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnectionLimiters queries the connection_limiters edge of a Workspace.
+func (c *WorkspaceClient) QueryConnectionLimiters(_m *Workspace) *ConnectionLimiterQuery {
+	query := (&ConnectionLimiterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connectionlimiter.Table, connectionlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionLimitersTable, workspace.ConnectionLimitersColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -21940,9 +22730,10 @@ type (
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
-		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		Confirmation, Connection, ConnectionLimiter, ConsentRecord, ConsentStamp,
+		Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
@@ -21951,24 +22742,26 @@ type (
 		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
 		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Hook
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
-		Confirmation, ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		Confirmation, Connection, ConnectionLimiter, ConsentRecord, ConsentStamp,
+		Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
@@ -21977,15 +22770,16 @@ type (
 		Membership, Notify, OAuthClient, OAuthCode, OAuthRefreshToken, Order,
 		OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
-		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
-		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
-		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
-		Workspace, WorkspaceStanding []ent.Interceptor
+		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
+		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
+		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
+		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
+		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
+		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
+		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
+		WorkspaceStanding []ent.Interceptor
 	}
 )
 

@@ -24,7 +24,7 @@ const twilioAuthToken = testhelper.AcmeTwilioAuthToken
 
 // twilioStatusBody is a status callback of a message Twilio could not deliver.
 const twilioStatusBody = "ErrorCode=30003&MessageSid=SM1342fe1b2c904d1ab04f0fc7a58abca9&MessageStatus=undelivered" +
-	"&To=%2B14155552671&From=%2B15017250604&AccountSid=ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX&ApiVersion=2010-04-01"
+	"&To=%2B14155552671&From=%2B15017250604&AccountSid=" + testhelper.AcmeTwilioAccountSID + "&ApiVersion=2010-04-01"
 
 // twilioSignature signs a form body for a URL as Twilio does ("Webhooks security").
 func twilioSignature(t *testing.T, signedURL, body string) string {

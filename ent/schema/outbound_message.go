@@ -244,6 +244,11 @@ func (OutboundMessage) Fields() []ent.Field {
 		// The Integration the message went out through (ADR 0023), its sent count over 24 hours is the
 		// Integration's usage. Nil when the sender had no Integration row.
 		field.Int64("integration_id").Optional().Nillable(),
+		// Account attribution at provider acceptance survives default changes and sender edits.
+		field.Int64("accepted_connection_id").Optional().Nillable().
+			Annotations(NoKey{Reason: "records which account accepted a message even after its deletion"}),
+		field.Bool("accepted_connection_managed").Default(false).
+			Annotations(Attribute("management mode of the account that accepted the message")),
 		// The Template a transactional send referenced (ADR 0005).
 		field.Int64("template_id").Optional().Nillable(),
 		// The subject the recipient received, merge tags filled, written when an email is sent

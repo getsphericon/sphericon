@@ -6,39 +6,30 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .connected_ses_config_input import ConnectedSesConfigInput
+    from .connected_sms_config_input import ConnectedSmsConfigInput
+    from .connected_smtp_config_input import ConnectedSmtpConfigInput
+    from .connected_telegram_config_input import ConnectedTelegramConfigInput
     from .inbox_config_input import InboxConfigInput
-    from .ses_compatible_config_input import SesCompatibleConfigInput
-    from .ses_config_input import SesConfigInput
-    from .sms_http_config_input import SmsHttpConfigInput
-    from .smtp_config_input import SmtpConfigInput
-    from .telegram_config_input import TelegramConfigInput
-    from .twilio_api_key_config_input import TwilioApiKeyConfigInput
-    from .twilio_auth_token_config_input import TwilioAuthTokenConfigInput
 
 @dataclass
 class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmsHttpConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioApiKeyConfigInput, TwilioAuthTokenConfigInput
+    Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, InboxConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Composed type representation for type ConnectedSesConfigInput
+    connected_ses_config_input: Optional[ConnectedSesConfigInput] = None
+    # Composed type representation for type ConnectedSmsConfigInput
+    connected_sms_config_input: Optional[ConnectedSmsConfigInput] = None
+    # Composed type representation for type ConnectedSmtpConfigInput
+    connected_smtp_config_input: Optional[ConnectedSmtpConfigInput] = None
+    # Composed type representation for type ConnectedTelegramConfigInput
+    connected_telegram_config_input: Optional[ConnectedTelegramConfigInput] = None
     # Composed type representation for type InboxConfigInput
     inbox_config_input: Optional[InboxConfigInput] = None
-    # Composed type representation for type SesCompatibleConfigInput
-    ses_compatible_config_input: Optional[SesCompatibleConfigInput] = None
-    # Composed type representation for type SesConfigInput
-    ses_config_input: Optional[SesConfigInput] = None
-    # Composed type representation for type SmsHttpConfigInput
-    sms_http_config_input: Optional[SmsHttpConfigInput] = None
-    # Composed type representation for type SmtpConfigInput
-    smtp_config_input: Optional[SmtpConfigInput] = None
-    # Composed type representation for type TelegramConfigInput
-    telegram_config_input: Optional[TelegramConfigInput] = None
-    # Composed type representation for type TwilioApiKeyConfigInput
-    twilio_api_key_config_input: Optional[TwilioApiKeyConfigInput] = None
-    # Composed type representation for type TwilioAuthTokenConfigInput
-    twilio_auth_token_config_input: Optional[TwilioAuthTokenConfigInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> IntegrationConfigInput:
@@ -55,38 +46,26 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = IntegrationConfigInput()
-        if mapping_value and mapping_value.casefold() == "inbox".casefold():
+        if mapping_value and mapping_value.casefold() == "connectedSes".casefold():
+            from .connected_ses_config_input import ConnectedSesConfigInput
+
+            result.connected_ses_config_input = ConnectedSesConfigInput()
+        elif mapping_value and mapping_value.casefold() == "connectedSms".casefold():
+            from .connected_sms_config_input import ConnectedSmsConfigInput
+
+            result.connected_sms_config_input = ConnectedSmsConfigInput()
+        elif mapping_value and mapping_value.casefold() == "connectedSmtp".casefold():
+            from .connected_smtp_config_input import ConnectedSmtpConfigInput
+
+            result.connected_smtp_config_input = ConnectedSmtpConfigInput()
+        elif mapping_value and mapping_value.casefold() == "connectedTelegram".casefold():
+            from .connected_telegram_config_input import ConnectedTelegramConfigInput
+
+            result.connected_telegram_config_input = ConnectedTelegramConfigInput()
+        elif mapping_value and mapping_value.casefold() == "inbox".casefold():
             from .inbox_config_input import InboxConfigInput
 
             result.inbox_config_input = InboxConfigInput()
-        elif mapping_value and mapping_value.casefold() == "sesCompatible".casefold():
-            from .ses_compatible_config_input import SesCompatibleConfigInput
-
-            result.ses_compatible_config_input = SesCompatibleConfigInput()
-        elif mapping_value and mapping_value.casefold() == "ses".casefold():
-            from .ses_config_input import SesConfigInput
-
-            result.ses_config_input = SesConfigInput()
-        elif mapping_value and mapping_value.casefold() == "smsHttp".casefold():
-            from .sms_http_config_input import SmsHttpConfigInput
-
-            result.sms_http_config_input = SmsHttpConfigInput()
-        elif mapping_value and mapping_value.casefold() == "smtp".casefold():
-            from .smtp_config_input import SmtpConfigInput
-
-            result.smtp_config_input = SmtpConfigInput()
-        elif mapping_value and mapping_value.casefold() == "telegram".casefold():
-            from .telegram_config_input import TelegramConfigInput
-
-            result.telegram_config_input = TelegramConfigInput()
-        elif mapping_value and mapping_value.casefold() == "twilioApiKey".casefold():
-            from .twilio_api_key_config_input import TwilioApiKeyConfigInput
-
-            result.twilio_api_key_config_input = TwilioApiKeyConfigInput()
-        elif mapping_value and mapping_value.casefold() == "twilioAuthToken".casefold():
-            from .twilio_auth_token_config_input import TwilioAuthTokenConfigInput
-
-            result.twilio_auth_token_config_input = TwilioAuthTokenConfigInput()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -94,31 +73,22 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .connected_ses_config_input import ConnectedSesConfigInput
+        from .connected_sms_config_input import ConnectedSmsConfigInput
+        from .connected_smtp_config_input import ConnectedSmtpConfigInput
+        from .connected_telegram_config_input import ConnectedTelegramConfigInput
         from .inbox_config_input import InboxConfigInput
-        from .ses_compatible_config_input import SesCompatibleConfigInput
-        from .ses_config_input import SesConfigInput
-        from .sms_http_config_input import SmsHttpConfigInput
-        from .smtp_config_input import SmtpConfigInput
-        from .telegram_config_input import TelegramConfigInput
-        from .twilio_api_key_config_input import TwilioApiKeyConfigInput
-        from .twilio_auth_token_config_input import TwilioAuthTokenConfigInput
 
+        if self.connected_ses_config_input:
+            return self.connected_ses_config_input.get_field_deserializers()
+        if self.connected_sms_config_input:
+            return self.connected_sms_config_input.get_field_deserializers()
+        if self.connected_smtp_config_input:
+            return self.connected_smtp_config_input.get_field_deserializers()
+        if self.connected_telegram_config_input:
+            return self.connected_telegram_config_input.get_field_deserializers()
         if self.inbox_config_input:
             return self.inbox_config_input.get_field_deserializers()
-        if self.ses_compatible_config_input:
-            return self.ses_compatible_config_input.get_field_deserializers()
-        if self.ses_config_input:
-            return self.ses_config_input.get_field_deserializers()
-        if self.sms_http_config_input:
-            return self.sms_http_config_input.get_field_deserializers()
-        if self.smtp_config_input:
-            return self.smtp_config_input.get_field_deserializers()
-        if self.telegram_config_input:
-            return self.telegram_config_input.get_field_deserializers()
-        if self.twilio_api_key_config_input:
-            return self.twilio_api_key_config_input.get_field_deserializers()
-        if self.twilio_auth_token_config_input:
-            return self.twilio_auth_token_config_input.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -129,21 +99,15 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.inbox_config_input is not None:
+        if self.connected_ses_config_input is not None:
+            writer.write_object_value(None, self.connected_ses_config_input)
+        elif self.connected_sms_config_input is not None:
+            writer.write_object_value(None, self.connected_sms_config_input)
+        elif self.connected_smtp_config_input is not None:
+            writer.write_object_value(None, self.connected_smtp_config_input)
+        elif self.connected_telegram_config_input is not None:
+            writer.write_object_value(None, self.connected_telegram_config_input)
+        elif self.inbox_config_input is not None:
             writer.write_object_value(None, self.inbox_config_input)
-        elif self.ses_compatible_config_input is not None:
-            writer.write_object_value(None, self.ses_compatible_config_input)
-        elif self.ses_config_input is not None:
-            writer.write_object_value(None, self.ses_config_input)
-        elif self.sms_http_config_input is not None:
-            writer.write_object_value(None, self.sms_http_config_input)
-        elif self.smtp_config_input is not None:
-            writer.write_object_value(None, self.smtp_config_input)
-        elif self.telegram_config_input is not None:
-            writer.write_object_value(None, self.telegram_config_input)
-        elif self.twilio_api_key_config_input is not None:
-            writer.write_object_value(None, self.twilio_api_key_config_input)
-        elif self.twilio_auth_token_config_input is not None:
-            writer.write_object_value(None, self.twilio_auth_token_config_input)
     
 

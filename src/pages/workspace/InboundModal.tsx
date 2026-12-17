@@ -18,10 +18,8 @@ import {
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { GenericReport } from '../../generated/site/types.gen.ts'
 import type {
   InboundAdapterName,
-  IntegrationProvider,
   SiteInbound,
   SiteInboundInput,
   SiteIntegrationResource,
@@ -53,7 +51,6 @@ const BLANK = {
   postmark: () => ({ adapter: 'postmark', user: '', secret: '' }),
   mailgun: () => ({ adapter: 'mailgun', signingKey: '' }),
   twilio: () => ({ adapter: 'twilio', authToken: '' }),
-  generic: () => ({ adapter: 'generic', secret: '', reports: [], receivesReplies: false }),
   telegram: () => ({ adapter: 'telegram' }),
 } satisfies Record<Adapter, () => SiteInboundInput>
 
@@ -65,23 +62,12 @@ function retiringOf(saved: SiteInbound | null): readonly string[] {
     case 'postmark':
     case 'mailgun':
     case 'twilio':
-    case 'generic':
       return saved.secretsRetiring
     case 'telegram':
     case undefined:
       break
   }
   return []
-}
-
-// The words of the modal that a Telegram bot's differ in.
-const INBOUND_IS_MANAGED: Record<IntegrationProvider, boolean> = {
-  inbox: false,
-  ses: false,
-  smsHttp: false,
-  smtp: false,
-  telegram: true,
-  twilio: false,
 }
 
 function useInboundTexts(telegram: boolean) {
@@ -114,7 +100,7 @@ function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const telegram = INBOUND_IS_MANAGED[data.provider]
+  const telegram = data.provider === 'telegram'
   // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
   // are taken and ignored by a write.
   const values: InboundValues = data
@@ -179,17 +165,12 @@ function InboundForm({
     postmark: t(($) => $.settings.integrations.inbound.adapterPostmark),
     mailgun: t(($) => $.settings.integrations.inbound.adapterMailgun),
     twilio: t(($) => $.settings.integrations.inbound.adapterTwilio),
-    generic: t(($) => $.settings.integrations.inbound.adapterGeneric),
     telegram: t(($) => $.settings.integrations.inbound.adapterTelegram),
   } satisfies Record<InboundAdapterName, string>
   const sesFormLabels = {
     sns: t(($) => $.settings.integrations.inbound.sesFormSns),
     eventPublishing: t(($) => $.settings.integrations.inbound.sesFormEventPublishing),
   } satisfies Record<SesForm, string>
-  const reportLabels = {
-    complaint: t(($) => $.settings.integrations.inbound.genericReportComplaint),
-    delivery: t(($) => $.settings.integrations.inbound.genericReportDelivery),
-  } satisfies Record<GenericReport, string>
 
   // The fields of SES's form the form holds.
   const sesFields = (ses: Extract<SiteInboundInput, { adapter: 'ses' }>) => {
@@ -266,6 +247,7 @@ function InboundForm({
       case 'postmark':
         return (
           <>
+            <Text size="sm">{t(($) => $.settings.integrations.inbound.postmarkSetup)}</Text>
             <form.AppField name="inbound.user">
               {(field) => (
                 <field.TextField
@@ -289,17 +271,20 @@ function InboundForm({
         )
       case 'mailgun':
         return (
-          <form.AppField name="inbound.signingKey">
-            {(field) => (
-              <field.PasswordField
-                label={t(($) => $.settings.integrations.inbound.mailgunSigningKey)}
-                description={t(($) => $.settings.integrations.inbound.mailgunSigningKeyHint)}
-                {...secretProps(
-                  saved?.adapter === 'mailgun' && saved.secretsSet.includes('signingKey'),
-                )}
-              />
-            )}
-          </form.AppField>
+          <>
+            <Text size="sm">{t(($) => $.settings.integrations.inbound.mailgunSetup)}</Text>
+            <form.AppField name="inbound.signingKey">
+              {(field) => (
+                <field.PasswordField
+                  label={t(($) => $.settings.integrations.inbound.mailgunSigningKey)}
+                  description={t(($) => $.settings.integrations.inbound.mailgunSigningKeyHint)}
+                  {...secretProps(
+                    saved?.adapter === 'mailgun' && saved.secretsSet.includes('signingKey'),
+                  )}
+                />
+              )}
+            </form.AppField>
+          </>
         )
       case 'twilio':
         return (
@@ -314,45 +299,6 @@ function InboundForm({
               />
             )}
           </form.AppField>
-        )
-      case 'generic':
-        return (
-          <>
-            {data.provider === 'smsHttp' && (
-              <form.AppField name="inbound.receivesReplies">
-                {(field) => (
-                  <field.SwitchField
-                    label={t(($) => $.settings.integrations.inbound.receivesReplies)}
-                    description={t(($) => $.settings.integrations.inbound.receivesRepliesHint)}
-                  />
-                )}
-              </form.AppField>
-            )}
-            <form.AppField name="inbound.secret">
-              {(field) => (
-                <field.PasswordField
-                  label={t(($) => $.settings.integrations.inbound.genericSecret)}
-                  description={t(($) => $.settings.integrations.inbound.genericSecretHint)}
-                  placeholder="whsec_…"
-                  {...secretProps(
-                    saved?.adapter === 'generic' && saved.secretsSet.includes('secret'),
-                  )}
-                />
-              )}
-            </form.AppField>
-            <form.AppField name="inbound.reports">
-              {(field) => (
-                <field.MultiSelectField
-                  label={t(($) => $.settings.integrations.inbound.genericReports)}
-                  description={t(($) => $.settings.integrations.inbound.genericReportsHint)}
-                  data={Object.values(GenericReport).map((kind) => ({
-                    value: kind,
-                    label: reportLabels[kind],
-                  }))}
-                />
-              )}
-            </form.AppField>
-          </>
         )
       case 'telegram':
       case undefined:

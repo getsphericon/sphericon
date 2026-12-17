@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
@@ -41,6 +42,8 @@ type Integration struct {
 	Provider providers.Provider `json:"provider,omitempty"`
 	// ConfigEncrypted holds the value of the "config_encrypted" field.
 	ConfigEncrypted string `json:"-"`
+	// ConnectionID holds the value of the "connection_id" field.
+	ConnectionID *int64 `json:"connection_id,omitempty"`
 	// InboundAdapter holds the value of the "inbound_adapter" field.
 	InboundAdapter *inboundadapter.Adapter `json:"inbound_adapter,omitempty"`
 	// InboundForm holds the value of the "inbound_form" field.
@@ -67,6 +70,8 @@ type Integration struct {
 type IntegrationEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Connection holds the value of the connection edge.
+	Connection *Connection `json:"connection,omitempty"`
 	// TestSendReceipts holds the value of the test_send_receipts edge.
 	TestSendReceipts []*TestSendReceipt `json:"test_send_receipts,omitempty"`
 	// ProviderLimiter holds the value of the provider_limiter edge.
@@ -83,7 +88,7 @@ type IntegrationEdges struct {
 	Envelopes []*SendingDomainEnvelope `json:"envelopes,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [8]bool
+	loadedTypes [9]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -97,10 +102,21 @@ func (e IntegrationEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// ConnectionOrErr returns the Connection value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e IntegrationEdges) ConnectionOrErr() (*Connection, error) {
+	if e.Connection != nil {
+		return e.Connection, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: connection.Label}
+	}
+	return nil, &NotLoadedError{edge: "connection"}
+}
+
 // TestSendReceiptsOrErr returns the TestSendReceipts value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) TestSendReceiptsOrErr() ([]*TestSendReceipt, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[2] {
 		return e.TestSendReceipts, nil
 	}
 	return nil, &NotLoadedError{edge: "test_send_receipts"}
@@ -111,7 +127,7 @@ func (e IntegrationEdges) TestSendReceiptsOrErr() ([]*TestSendReceipt, error) {
 func (e IntegrationEdges) ProviderLimiterOrErr() (*ProviderLimiter, error) {
 	if e.ProviderLimiter != nil {
 		return e.ProviderLimiter, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: providerlimiter.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_limiter"}
@@ -122,7 +138,7 @@ func (e IntegrationEdges) ProviderLimiterOrErr() (*ProviderLimiter, error) {
 func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: integrationproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -131,7 +147,7 @@ func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -140,7 +156,7 @@ func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // BindingsOrErr returns the Bindings value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Bindings, nil
 	}
 	return nil, &NotLoadedError{edge: "bindings"}
@@ -149,7 +165,7 @@ func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
 // StartTokensOrErr returns the StartTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.StartTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "start_tokens"}
@@ -158,7 +174,7 @@ func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
 // EnvelopesOrErr returns the Envelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) EnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.Envelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "envelopes"}
@@ -171,7 +187,7 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case integration.FieldEnabled, integration.FieldIsDefault:
 			values[i] = new(sql.NullBool)
-		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
+		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
 		case integration.FieldName, integration.FieldChannel, integration.FieldProvider, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundForm, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
 			values[i] = new(sql.NullString)
@@ -253,6 +269,13 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ConfigEncrypted = value.String
 			}
+		case integration.FieldConnectionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field connection_id", values[i])
+			} else if value.Valid {
+				_m.ConnectionID = new(int64)
+				*_m.ConnectionID = value.Int64
+			}
 		case integration.FieldInboundAdapter:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field inbound_adapter", values[i])
@@ -321,6 +344,11 @@ func (_m *Integration) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the Integration entity.
 func (_m *Integration) QueryWorkspace() *WorkspaceQuery {
 	return NewIntegrationClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryConnection queries the "connection" edge of the Integration entity.
+func (_m *Integration) QueryConnection() *ConnectionQuery {
+	return NewIntegrationClient(_m.config).QueryConnection(_m)
 }
 
 // QueryTestSendReceipts queries the "test_send_receipts" edge of the Integration entity.
@@ -408,6 +436,11 @@ func (_m *Integration) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Provider))
 	builder.WriteString(", ")
 	builder.WriteString("config_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.ConnectionID; v != nil {
+		builder.WriteString("connection_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.InboundAdapter; v != nil {
 		builder.WriteString("inbound_adapter=")

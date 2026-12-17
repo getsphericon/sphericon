@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -109,6 +110,26 @@ func (_u *IntegrationUpdate) SetNillableConfigEncrypted(v *string) *IntegrationU
 	if v != nil {
 		_u.SetConfigEncrypted(*v)
 	}
+	return _u
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (_u *IntegrationUpdate) SetConnectionID(v int64) *IntegrationUpdate {
+	_u.mutation.SetConnectionID(v)
+	return _u
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableConnectionID(v *int64) *IntegrationUpdate {
+	if v != nil {
+		_u.SetConnectionID(*v)
+	}
+	return _u
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (_u *IntegrationUpdate) ClearConnectionID() *IntegrationUpdate {
+	_u.mutation.ClearConnectionID()
 	return _u
 }
 
@@ -268,6 +289,11 @@ func (_u *IntegrationUpdate) ClearMaxPerDay() *IntegrationUpdate {
 	return _u
 }
 
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_u *IntegrationUpdate) SetConnection(v *Connection) *IntegrationUpdate {
+	return _u.SetConnectionID(v.ID)
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *IntegrationUpdate) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdate {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -384,6 +410,12 @@ func (_u *IntegrationUpdate) AddEnvelopes(v ...*SendingDomainEnvelope) *Integrat
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdate) Mutation() *IntegrationMutation {
 	return _u.mutation
+}
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (_u *IntegrationUpdate) ClearConnection() *IntegrationUpdate {
+	_u.mutation.ClearConnection()
+	return _u
 }
 
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
@@ -665,6 +697,35 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
+	}
+	if _u.mutation.ConnectionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   integration.ConnectionTable,
+			Columns: []string{integration.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   integration.ConnectionTable,
+			Columns: []string{integration.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1046,6 +1107,26 @@ func (_u *IntegrationUpdateOne) SetNillableConfigEncrypted(v *string) *Integrati
 	return _u
 }
 
+// SetConnectionID sets the "connection_id" field.
+func (_u *IntegrationUpdateOne) SetConnectionID(v int64) *IntegrationUpdateOne {
+	_u.mutation.SetConnectionID(v)
+	return _u
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableConnectionID(v *int64) *IntegrationUpdateOne {
+	if v != nil {
+		_u.SetConnectionID(*v)
+	}
+	return _u
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (_u *IntegrationUpdateOne) ClearConnectionID() *IntegrationUpdateOne {
+	_u.mutation.ClearConnectionID()
+	return _u
+}
+
 // SetInboundAdapter sets the "inbound_adapter" field.
 func (_u *IntegrationUpdateOne) SetInboundAdapter(v inboundadapter.Adapter) *IntegrationUpdateOne {
 	_u.mutation.SetInboundAdapter(v)
@@ -1202,6 +1283,11 @@ func (_u *IntegrationUpdateOne) ClearMaxPerDay() *IntegrationUpdateOne {
 	return _u
 }
 
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_u *IntegrationUpdateOne) SetConnection(v *Connection) *IntegrationUpdateOne {
+	return _u.SetConnectionID(v.ID)
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *IntegrationUpdateOne) AddTestSendReceiptIDs(ids ...int64) *IntegrationUpdateOne {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -1318,6 +1404,12 @@ func (_u *IntegrationUpdateOne) AddEnvelopes(v ...*SendingDomainEnvelope) *Integ
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdateOne) Mutation() *IntegrationMutation {
 	return _u.mutation
+}
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (_u *IntegrationUpdateOne) ClearConnection() *IntegrationUpdateOne {
+	_u.mutation.ClearConnection()
+	return _u
 }
 
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
@@ -1629,6 +1721,35 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if _u.mutation.MaxPerDayCleared() {
 		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
+	}
+	if _u.mutation.ConnectionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   integration.ConnectionTable,
+			Columns: []string{integration.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   integration.ConnectionTable,
+			Columns: []string{integration.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{

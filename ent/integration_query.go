@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -33,6 +34,7 @@ type IntegrationQuery struct {
 	inters               []Interceptor
 	predicates           []predicate.Integration
 	withWorkspace        *WorkspaceQuery
+	withConnection       *ConnectionQuery
 	withTestSendReceipts *TestSendReceiptQuery
 	withProviderLimiter  *ProviderLimiterQuery
 	withProviderState    *IntegrationProviderStateQuery
@@ -92,6 +94,28 @@ func (_q *IntegrationQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(integration.Table, integration.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, integration.WorkspaceTable, integration.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryConnection chains the current query on the "connection" edge.
+func (_q *IntegrationQuery) QueryConnection() *ConnectionQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, selector),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, integration.ConnectionTable, integration.ConnectionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -446,6 +470,7 @@ func (_q *IntegrationQuery) Clone() *IntegrationQuery {
 		inters:               append([]Interceptor{}, _q.inters...),
 		predicates:           append([]predicate.Integration{}, _q.predicates...),
 		withWorkspace:        _q.withWorkspace.Clone(),
+		withConnection:       _q.withConnection.Clone(),
 		withTestSendReceipts: _q.withTestSendReceipts.Clone(),
 		withProviderLimiter:  _q.withProviderLimiter.Clone(),
 		withProviderState:    _q.withProviderState.Clone(),
@@ -468,6 +493,17 @@ func (_q *IntegrationQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Integr
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithConnection tells the query-builder to eager-load the nodes that are connected to
+// the "connection" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *IntegrationQuery) WithConnection(opts ...func(*ConnectionQuery)) *IntegrationQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnection = query
 	return _q
 }
 
@@ -626,8 +662,9 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*Integration{}
 		_spec       = _q.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			_q.withWorkspace != nil,
+			_q.withConnection != nil,
 			_q.withTestSendReceipts != nil,
 			_q.withProviderLimiter != nil,
 			_q.withProviderState != nil,
@@ -661,6 +698,12 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *Integration, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnection; query != nil {
+		if err := _q.loadConnection(ctx, query, nodes, nil,
+			func(n *Integration, e *Connection) { n.Edges.Connection = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -740,6 +783,38 @@ func (_q *IntegrationQuery) loadWorkspace(ctx context.Context, query *WorkspaceQ
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "workspace_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *IntegrationQuery) loadConnection(ctx context.Context, query *ConnectionQuery, nodes []*Integration, init func(*Integration), assign func(*Integration, *Connection)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Integration)
+	for i := range nodes {
+		if nodes[i].ConnectionID == nil {
+			continue
+		}
+		fk := *nodes[i].ConnectionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(connection.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "connection_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -982,6 +1057,9 @@ func (_q *IntegrationQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(integration.FieldWorkspaceID)
+		}
+		if _q.withConnection != nil {
+			_spec.Node.AddColumnOnce(integration.FieldConnectionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

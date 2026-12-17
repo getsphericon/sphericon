@@ -2502,6 +2502,17 @@
   updated_at: '{{daysAgo 10}}'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 910202
+  automation_id: 910202
+  trigger_action: Order Completed
+  version: 1
+  publication_state: live
+  steps: '{"id":"7c2b1f4e-9102-4d1a-9a1e-910202a00001","steps":[]}'
+  workspace_id: 910200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  entry_policy: again
+  cooldown_seconds: 3600
 # DomBrokenOptOut and DomBrokenStamp: the Automation versions.
 - id: 950013
   automation_id: 950013

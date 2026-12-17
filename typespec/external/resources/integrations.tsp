@@ -11,7 +11,7 @@ namespace Sphericon;
 
 // --- Resource + request bodies ---
 
-/** A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted. */
+/** A Sending integration. Provider authorization for a connected sender is managed on its Connection. */
 @resource("integrations")
 @segment("integrations")
 @example(integrationExample)
@@ -28,7 +28,7 @@ model IntegrationResource {
   channel: IntegrationChannel;
 
   /** Concrete provider */
-  provider: IntegrationProvider;
+  provider: string;
 
   /** Whether this integration may be used for sending */
   enabled: boolean;
@@ -113,12 +113,12 @@ interface Integrations
   "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A Telegram integration's webhook is removed, best effort."
 );
 
-/** An Integration as the API shows it: an SMTP account with its password left out */
+/** A Sending integration using a shared SMTP Connection. */
 const integrationExample: IntegrationResource = #{
   id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
   name: "Primary SMTP",
   channel: IntegrationChannel.email,
-  provider: IntegrationProvider.smtp,
+  provider: "smtp",
   enabled: true,
   isDefault: true,
   maxPerSecond: 10,
@@ -130,10 +130,8 @@ const integrationExample: IntegrationResource = #{
     warnings: #[],
   },
   config: #{
-    kind: "smtp",
-    host: "smtp.example.com",
-    port: 587,
-    username: "mailer",
+    kind: "connectedSmtp",
+    connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
     from: "hello@example.com",
     fromName: "Example",
   },
@@ -141,8 +139,7 @@ const integrationExample: IntegrationResource = #{
   inboundAdapters: #[
     InboundAdapterName.ses,
     InboundAdapterName.postmark,
-    InboundAdapterName.mailgun,
-    InboundAdapterName.generic
+    InboundAdapterName.mailgun
   ],
   hookUrl: "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
   discardedAt: null,

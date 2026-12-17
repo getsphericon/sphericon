@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -270,7 +271,8 @@ func TestPostmarkDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmePostmarkIngestKey
 
-	delivered := postmarkPost(t, env, key, postmarkUser, postmarkToken, postmarkDelivery(fixtures.ContactAliceEmail, "pm-msg-alice-1"))
+	body := `{"RecordType":"Delivery","MessageID":"opaque-postmark-id","Recipient":"` + fixtures.ContactAliceEmail + `","Metadata":{"sphericon-message-id":"pm-msg-alice-1"}}`
+	delivered := postmarkPost(t, env, key, postmarkUser, postmarkToken, body)
 	require.Equal(t, http.StatusOK, delivered.Code)
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
@@ -406,4 +408,53 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	gotActions := deliveryActions(got)
 	require.Equal(t, []string{systemevent.EmailBounced}, gotActions)
 	assert.Equal(t, "test", got[0].Surface)
+}
+
+func TestSMTPFeedbackRejectsInvalidReportsAndDeduplicatesInBothModes(t *testing.T) {
+	for _, mode := range []struct {
+		name string
+		opts []testhelper.Option
+	}{
+		{name: "embedded"},
+		{name: "remote", opts: []testhelper.Option{testhelper.RemoteProviderExecution()}},
+	} {
+		t.Run(mode.name, func(t *testing.T) {
+			email := fixtures.ContactAliceEmail
+			for _, provider := range []struct {
+				name, secret string
+				post         func(*testing.T, *testhelper.TestEnv, string) int
+			}{
+				{name: "postmark", secret: postmarkToken, post: func(t *testing.T, env *testhelper.TestEnv, secret string) int {
+					t.Helper()
+					body := postmarkBody("Bounce", "901", "HardBounce", email)
+					return postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, secret, body).Code
+				}},
+				{name: "mailgun", secret: mailgunKey, post: func(t *testing.T, env *testhelper.TestEnv, secret string) int {
+					t.Helper()
+					body := mailgunEvent("failed", "feedback-901", "permanent", email)
+					return mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, secret, body).Code
+				}},
+			} {
+				t.Run(provider.name, func(t *testing.T) {
+					options := append([]testhelper.Option{testhelper.WithClock(func() time.Time { return hookClock })}, mode.opts...)
+					env := testhelper.Setup(t, options...)
+					invalid := provider.post(t, env, wrongCredValue)
+					assert.Equal(t, http.StatusForbidden, invalid)
+					invalidReports := failuresFor(t, env, email)
+					assert.Empty(t, invalidReports)
+					suppressedBefore := suppressed(t, env, email)
+					assert.False(t, suppressedBefore)
+
+					verified := provider.post(t, env, provider.secret)
+					require.Equal(t, http.StatusOK, verified)
+					duplicate := provider.post(t, env, provider.secret)
+					require.Equal(t, http.StatusOK, duplicate)
+					actions := deliveryActions(failuresFor(t, env, email))
+					assert.Equal(t, []string{systemevent.EmailBounced}, actions)
+					suppressedAfter := suppressed(t, env, email)
+					assert.True(t, suppressedAfter)
+				})
+			}
+		})
+	}
 }

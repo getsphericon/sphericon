@@ -55,8 +55,9 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"old-relay.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUMwMTIzNDU2Nzg5\"}}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-C0123456789\"}}" }}'
   enabled: true
   is_default: false
   discarded_at: '{{daysAgo 10}}'
@@ -153,17 +154,18 @@
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 5}}'
 
-# Two Integrations of Acme read their callbacks with the generic adapter, each with a secret of its
+# Two Integrations of Acme read their callbacks from SES event publishing, each with a password of its
 # own: a callback signed for one must never be accepted by the other.
 - id: 3 # fixture: IntegrationAcmeGenericA
   revision: 1
   ingest_key: omik_test_integrationacmegenerica
-  name: Relay A (generic adapter)
+  name: Relay A (SES feedback)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-a.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-A0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -172,12 +174,13 @@
 - id: 4 # fixture: IntegrationAcmeGenericB
   revision: 1
   ingest_key: omik_test_integrationacmegenericb
-  name: Relay B (generic adapter)
+  name: Relay B (SES feedback)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-b.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUIwMTIzNDU2Nzg5\"}}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-B0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -887,12 +890,13 @@
 - id: 902101 # fixture: IntegrationDoomedGeneric
   revision: 1
   ingest_key: omik_test_integrationdoomedgeneric
-  name: Doomed relay (generic adapter)
+  name: Doomed relay (SES feedback)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-doomed.example.com\",\"port\":587,\"from\":\"hello@mail.doomed.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-A0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 902100
@@ -1046,7 +1050,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.retired.test\"}" }}'
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   enabled: true
   is_default: true
   workspace_id: 980030
@@ -1086,7 +1091,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.refused.test\"}" }}'
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   enabled: true
   is_default: true
   workspace_id: 980040
@@ -1113,7 +1119,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.strained.test\"}" }}'
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   enabled: true
   is_default: true
   max_per_day: 1
@@ -1830,7 +1837,8 @@
   name: Limited relay S2
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1844,7 +1852,8 @@
   name: Limited relay S1
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1858,7 +1867,8 @@
   name: Limited relay D2
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1872,7 +1882,8 @@
   name: Limited relay S1D2
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1887,7 +1898,8 @@
   name: Limited relay S10
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1901,7 +1913,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domroute.test\"}" }}'
   enabled: true
   is_default: true
@@ -1930,7 +1943,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindow820.test\"}" }}'
   enabled: true
   is_default: true
@@ -1957,7 +1971,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindowlate.test\"}" }}'
   enabled: true
   is_default: true
@@ -1984,7 +1999,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domtelegram.test\"}" }}'
   enabled: true
   is_default: true
@@ -2280,7 +2296,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@dmsuspended.test\"}" }}'
   enabled: true
   is_default: true
@@ -2770,7 +2787,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: false
   is_default: true
@@ -2814,7 +2832,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: true
   is_default: true
@@ -3046,7 +3065,8 @@
   name: Relay
   channel: email
   provider: smtp
-  inbound_adapter: generic
+  inbound_adapter: ses
+  inbound_form: eventPublishing
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: true
   is_default: true
@@ -3376,8 +3396,6 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-sendrace.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1040002
@@ -3462,7 +3480,7 @@
   workspace_id: 1060032
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Declared: generic-adapter Integrations declaring no report kind, complaints, deliveries, and both in either order.
+# Declared: SMTP routes with and without feedback for Ingest hook health.
 - id: 1070005 # fixture: IntegrationDeclaredNone
   revision: 1
   ingest_key: omik_test_integrationdeclarednone
@@ -3470,8 +3488,6 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3484,8 +3500,9 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"complaint\"]}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-A0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3498,8 +3515,9 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"secret-A0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3512,8 +3530,6 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\",\"complaint\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3526,8 +3542,6 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"complaint\",\"delivery\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3540,8 +3554,6 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
   enabled: false
   is_default: false
   workspace_id: 1070010
@@ -3723,36 +3735,6 @@
   workspace_id: 903800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-
-# The Translator Workspace sends over HTTPS. The tests substitute the HTTP transport only.
-- id: 1315000 # fixture: IntegrationTranslatorSMS
-  revision: 1
-  ingest_key: omik_test_integrationtranslatorsms
-  name: SMS translator
-  channel: sms
-  provider: smsHttp
-  config_encrypted: '{{ encrypt "{\"endpoint\":\"https://sms.example.com/send\",\"account_id\":\"test-account\",\"secret\":\"test-secret\",\"from\":\"Sphericon\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3QtZ2VuZXJpYy0wMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"],\"receives_replies\":true}" }}'
-  enabled: true
-  is_default: true
-  workspace_id: 1315000
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-- id: 1315001 # fixture: IntegrationTranslatorOther
-  revision: 1
-  ingest_key: omik_test_integrationtranslatorother
-  name: Other SMS translator
-  channel: sms
-  provider: smsHttp
-  config_encrypted: '{{ encrypt "{\"endpoint\":\"https://sms.example.com/other\",\"account_id\":\"test-account\",\"secret\":\"test-secret\",\"from\":\"Sphericon\"}" }}'
-  inbound_adapter: generic
-  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3QtZ2VuZXJpYy0wMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
-  enabled: true
-  is_default: false
-  workspace_id: 1315000
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 
 - id: 1310000 # fixture: IntegrationSmsContentHold
   revision: 1

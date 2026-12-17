@@ -9,5 +9,5 @@ export const PER_DAY = boundsOf(zMaxPerDay)
 // Whether an Integration must carry both values (ADR 0067): an SES-compatible service cannot report
 // its limits. The server refuses it otherwise.
 export function requiresProviderLimit(config: SiteIntegrationConfig): boolean {
-  return config.kind === 'sesCompatible'
+  return config.kind === 'sesCompatible' || (config.kind === 'connectedSes' && config.compatible)
 }

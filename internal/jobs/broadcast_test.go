@@ -383,13 +383,20 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// The Owner fixes the account at the provider and saves the Integration's settings again, no new
 	// credentials among them.
 	sender.err = nil
-	// test writes: the Owner saving the Integration again is the change under test: it lifts the Hold the provider refusal put on it.
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteSmtpConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSmtpConfigInput{
-			Kind: siteapi.SiteSmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
-			FromName: "CodeBasics",
-		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: authorize the relay that the next write uses to recover the held sender.
+	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		Name: "SMTP relay", ProviderId: siteapi.NewOptString("smtp"),
+		Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: attaching the Connection lifts the Hold on the existing sender.
+	_, err = owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum(
+			siteapi.SiteConnectedSmtpConfigInput{ConnectionId: connection.ID, From: "hello@codebasics.dev", FromName: "CodeBasics"},
+		)},
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

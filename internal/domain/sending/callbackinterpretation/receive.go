@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -23,15 +24,25 @@ var ErrNoHook = errors.New("callbackinterpretation: no hook at this key")
 // The provider asks again.
 var ErrUnconfirmed = errors.New("callbackinterpretation: subscription confirmation failed")
 
+// ErrMethod means a legacy hook received a request other than POST.
+var ErrMethod = errors.New("callbackinterpretation: the hook requires POST")
+
 // Callback is one request to the Ingest hook `POST /hooks/{key}` (ADR 0037).
 type Callback struct {
 	// Key is the ingest key of the hook URL: it belongs to one Integration and so names its
 	// Workspace.
 	Key string
-	// Query is the raw query the request came with.
-	Query  string
+	// URL carries the public origin and the original escaped path and query.
+	URL    string
+	Method string
 	Header http.Header
 	Body   []byte
+}
+
+// Answer carries an optional HTTP challenge response.
+type Answer struct {
+	Body        []byte
+	ContentType string
 }
 
 // Receive reads one callback. The Integration's Inbound adapter verifies the request and turns
@@ -41,29 +52,44 @@ type Callback struct {
 // The refusals come back as the Inbound adapters' own (inbound.ErrUnauthentic, ErrUnavailable,
 // ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
-func (m *Module) Receive(ctx context.Context, in Callback) error {
+func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	receivedAt := m.now()
 	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
-		return ErrNoHook
+		return Answer{}, ErrNoHook
 	}
 	if err != nil {
-		return fmt.Errorf("integration lookup: %w", err)
+		return Answer{}, fmt.Errorf("integration lookup: %w", err)
 	}
 	// An Integration with no adapter reads no callbacks.
+	if in.Method == "" {
+		in.Method = http.MethodPost
+	}
+	if in.URL == "" {
+		in.URL = m.integ.HookURL(row)
+	}
+	if row.Provider == providers.Vonage {
+		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
+	}
+	if in.Method != http.MethodPost {
+		return Answer{}, ErrMethod
+	}
 	if row.InboundAdapter == nil {
-		return ErrNoHook
+		return Answer{}, ErrNoHook
+	}
+	if row.Provider == providers.Twilio {
+		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)
 	if err != nil {
-		return err
+		return Answer{}, err
 	}
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.
 	if res.Action != nil && res.Action.Kind == inbound.ActionConfirm {
 		if err := m.integ.ConfirmSubscription(ctx, res.Action.URL); err != nil {
 			slog.ErrorContext(ctx, "ingest hook: confirm subscription failed", "integration_id", row.ID, "err", err)
-			return fmt.Errorf("%w: %w", ErrUnconfirmed, err)
+			return Answer{}, fmt.Errorf("%w: %w", ErrUnconfirmed, err)
 		}
 	}
 
@@ -72,9 +98,9 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	if err := m.interpret(ctx, s, row, adapter, res, receivedAt, 0); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
-		return err
+		return Answer{}, err
 	}
-	return nil
+	return Answer{}, nil
 }
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
@@ -87,7 +113,7 @@ func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Cal
 		return adapter, inbound.Result{}, fmt.Errorf("open the inbound settings of integration %d: %w", row.ID, err)
 	}
 	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
-		Request: inbound.Request{URL: m.requestURL(row, in.Query), Method: http.MethodPost, Header: in.Header, Body: in.Body},
+		Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body},
 		Now:     receivedAt,
 	}, settings)
 	return adapter, res, m.refused(ctx, row, adapter, err)
@@ -112,16 +138,4 @@ func (m *Module) refused(ctx context.Context, row *ent.Integration, adapter inbo
 		slog.ErrorContext(ctx, "ingest hook: reading the request failed", "integration_id", row.ID, "adapter", adapter, "err", err)
 	}
 	return err
-}
-
-// requestURL is the full URL the provider posted to: the Integration's hook URL on the public
-// address (what sphericon shows, and gives a provider to call), with the query the request came
-// with. It is built from the configured address rather than the request's scheme and host, which
-// a proxy in front of the server rewrites (behind Caddy the request arrives over plain HTTP).
-func (m *Module) requestURL(row *ent.Integration, query string) string {
-	u := m.integ.HookURL(row)
-	if query != "" {
-		u += "?" + query
-	}
-	return u
 }

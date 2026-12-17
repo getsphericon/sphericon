@@ -1691,6 +1691,16 @@ func EngagementTrackingDefaultNotIn(vs ...EngagementTrackingDefault) predicate.W
 	return predicate.Workspace(sql.FieldNotIn(FieldEngagementTrackingDefault, vs...))
 }
 
+// AuthoritativeOrderFeedsIsNil applies the IsNil predicate on the "authoritative_order_feeds" field.
+func AuthoritativeOrderFeedsIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldAuthoritativeOrderFeeds))
+}
+
+// AuthoritativeOrderFeedsNotNil applies the NotNil predicate on the "authoritative_order_feeds" field.
+func AuthoritativeOrderFeedsNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldAuthoritativeOrderFeeds))
+}
+
 // ReportingCurrencyEQ applies the EQ predicate on the "reporting_currency" field.
 func ReportingCurrencyEQ(v string) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldReportingCurrency, v))
@@ -2914,6 +2924,75 @@ func HasIntegrationsWith(preds ...predicate.Integration) predicate.Workspace {
 	})
 }
 
+// HasConnections applies the HasEdge predicate on the "connections" edge.
+func HasConnections() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionsWith applies the HasEdge predicate on the "connections" edge with a given conditions (other predicates).
+func HasConnectionsWith(preds ...predicate.Connection) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConnectionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasStoreOrderEvents applies the HasEdge predicate on the "store_order_events" edge.
+func HasStoreOrderEvents() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, StoreOrderEventsTable, StoreOrderEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStoreOrderEventsWith applies the HasEdge predicate on the "store_order_events" edge with a given conditions (other predicates).
+func HasStoreOrderEventsWith(preds ...predicate.StoreOrderEvent) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newStoreOrderEventsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasProviderOauthAttempts applies the HasEdge predicate on the "provider_oauth_attempts" edge.
+func HasProviderOauthAttempts() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ProviderOauthAttemptsTable, ProviderOauthAttemptsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasProviderOauthAttemptsWith applies the HasEdge predicate on the "provider_oauth_attempts" edge with a given conditions (other predicates).
+func HasProviderOauthAttemptsWith(preds ...predicate.ProviderOAuthAttempt) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newProviderOauthAttemptsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasTestSendReceipts applies the HasEdge predicate on the "test_send_receipts" edge.
 func HasTestSendReceipts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -3067,6 +3146,29 @@ func HasProviderLimiters() predicate.Workspace {
 func HasProviderLimitersWith(preds ...predicate.ProviderLimiter) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newProviderLimitersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConnectionLimiters applies the HasEdge predicate on the "connection_limiters" edge.
+func HasConnectionLimiters() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ConnectionLimitersTable, ConnectionLimitersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionLimitersWith applies the HasEdge predicate on the "connection_limiters" edge with a given conditions (other predicates).
+func HasConnectionLimitersWith(preds ...predicate.ConnectionLimiter) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConnectionLimitersStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

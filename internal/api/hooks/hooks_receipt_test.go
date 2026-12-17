@@ -27,20 +27,17 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 	}
 	assert.True(t, receipt(fixtures.IntegrationAcmeGenericAID).Null)
 
-	body := `{"kind":"delivery","id":"received","destination":"receipt@example.com"}`
-	bad := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, "wrong-signature", body)
+	body := sesEvent("Delivery", "received", `,"delivery":{"recipients":["receipt@example.com"]}`)
+	bad := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, body)
 	assert.Equal(t, http.StatusForbidden, bad.Code)
-	ignored := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "ignored", `[]`)
+	ignored := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", ""))
 	assert.Equal(t, http.StatusOK, ignored.Code)
-	wrongChannel := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "sms-receipt",
-		`{"kind":"delivery","id":"sms-delivered","channel":"sms","destination":"+14155552671","message_id":"sms-message"}`)
-	assert.Equal(t, http.StatusOK, wrongChannel.Code)
-	invalidDestination := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "invalid-address",
-		`{"kind":"delivery","id":"invalid-address","destination":"no-at-sign"}`)
+	invalidDestination := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA,
+		sesEvent("Delivery", "invalid-address", `,"delivery":{"recipients":["no-at-sign"]}`))
 	assert.Equal(t, http.StatusInternalServerError, invalidDestination.Code)
 	assert.True(t, receipt(fixtures.IntegrationAcmeGenericAID).Null)
 
-	accepted := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "receipt", body)
+	accepted := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 	require.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
 	at := receipt(fixtures.IntegrationAcmeGenericAID)
 	require.False(t, at.Null)
@@ -48,14 +45,14 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 	assert.True(t, receipt(fixtures.IntegrationAcmeGenericBID).Null)
 
 	clock.Advance(time.Hour)
-	bounce := signedPostAt(t, env, clock.Now(), fixtures.IntegrationAcmeGenericAIngestKey, secretA, "next-receipt",
+	bounce := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA,
 		failureBody("soft-bounce", "receipt@example.com", false))
 	require.Equal(t, http.StatusOK, bounce.Code, bounce.Body.String())
 	assert.WithinDuration(t, clock.Now(), time.Time(receipt(fixtures.IntegrationAcmeGenericAID).Value), 0)
 
 	clock.Advance(time.Hour)
-	malformed := signedPostAt(t, env, clock.Now(), fixtures.IntegrationAcmeGenericAIngestKey, secretA, "invalid-receipt",
-		`{"kind":"delivery","id":"invalid","destination":""}`)
+	malformed := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA,
+		sesEvent("Delivery", "invalid", `,"delivery":{"recipients":["still-invalid"]}`))
 	require.Equal(t, http.StatusInternalServerError, malformed.Code)
 	assert.WithinDuration(t, hookClock.Add(time.Hour), time.Time(receipt(fixtures.IntegrationAcmeGenericAID).Value), 0)
 }

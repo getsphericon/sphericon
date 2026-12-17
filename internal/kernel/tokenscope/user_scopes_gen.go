@@ -94,6 +94,7 @@ type SetupScope string
 
 // The values of the contract's SetupScope enum, in its order.
 const (
+	SetupScopeContactsImport       SetupScope = "contacts:import"
 	SetupScopeSendingDomainsWrite  SetupScope = "sending_domains:write"
 	SetupScopeTrackingDomainsWrite SetupScope = "tracking_domains:write"
 	SetupScopeIntegrationsWrite    SetupScope = "integrations:write"
@@ -102,6 +103,7 @@ const (
 
 // SetupScopes is every SetupScope, in the contract's order.
 var SetupScopes = []SetupScope{
+	SetupScopeContactsImport,
 	SetupScopeSendingDomainsWrite,
 	SetupScopeTrackingDomainsWrite,
 	SetupScopeIntegrationsWrite,
@@ -146,6 +148,7 @@ const (
 	PersonalScopeAutomationsPublish   PersonalScope = "automations:publish"
 	PersonalScopeConfirmationsSend    PersonalScope = "confirmations:send"
 	PersonalScopeMcpSend              PersonalScope = "mcp:send"
+	PersonalScopeContactsImport       PersonalScope = "contacts:import"
 	PersonalScopeSendingDomainsWrite  PersonalScope = "sending_domains:write"
 	PersonalScopeTrackingDomainsWrite PersonalScope = "tracking_domains:write"
 	PersonalScopeIntegrationsWrite    PersonalScope = "integrations:write"
@@ -186,6 +189,7 @@ var PersonalScopes = []PersonalScope{
 	PersonalScopeAutomationsPublish,
 	PersonalScopeConfirmationsSend,
 	PersonalScopeMcpSend,
+	PersonalScopeContactsImport,
 	PersonalScopeSendingDomainsWrite,
 	PersonalScopeTrackingDomainsWrite,
 	PersonalScopeIntegrationsWrite,

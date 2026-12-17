@@ -42,7 +42,7 @@ func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
 	require.Error(t, err)
 	require.NotContains(t, err.Error(), token, err.Error())
 
-	require.NotContains(t, b.DeleteWebhook(t.Context()).Error(), token)
+	require.NotContains(t, b.DeleteWebhook(t.Context(), "https://example.com/hooks/bot").Error(), token)
 }
 
 func TestGetMeTracesTheBotRequestWithoutItsToken(t *testing.T) {

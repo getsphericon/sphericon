@@ -4,9 +4,10 @@ package trackingintake
 import "context"
 
 type Item struct {
-	ContactID int64
-	Duplicate bool
-	Committed bool
+	ContactID     int64
+	Duplicate     bool
+	IgnoredReason string
+	Committed     bool
 	// Note is what Live Events says of the item beyond its outcome: it was stored with a warning.
 	Note string
 }
@@ -43,6 +44,11 @@ func item(ctx context.Context) *Item {
 func Duplicate(ctx context.Context) {
 	if it := item(ctx); it != nil {
 		it.Duplicate = true
+	}
+}
+func Ignore(ctx context.Context, reason string) {
+	if it := item(ctx); it != nil {
+		it.IgnoredReason = reason
 	}
 }
 func Committed(ctx context.Context) {

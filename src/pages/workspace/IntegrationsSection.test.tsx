@@ -1,5 +1,4 @@
 import { defaultParseSearch } from '@tanstack/react-router'
-import { escapeRegExp } from 'es-toolkit'
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -7,6 +6,9 @@ import type { Locator } from 'vitest/browser'
 
 import {
   handleSiteAuditList,
+  handleSiteConnectionsCatalog,
+  handleSiteConnectionsList,
+  handleSiteConnectionsSenderOptions,
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsRegenerateKey,
@@ -17,15 +19,16 @@ import {
   handleSiteIntegrationsUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type {
+  ConnectionResource,
   Permission,
   SiteIntegrationResource,
   SiteTelegramConfig,
   SiteTwilioApiKeyConfig,
-  SiteTwilioAuthTokenConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -65,16 +68,39 @@ async function render(workspace = manager) {
 async function connect(screen: Screen, kind: string, fill?: (dialog: Locator) => Promise<void>) {
   await screen.getByRole('button', { name: 'Add integration' }).click()
   const dialog = screen.getByRole('dialog')
-  // A tile is named by its title and the hint under it.
-  await dialog.getByRole('button', { name: new RegExp(`^${escapeRegExp(kind)} `) }).click()
+  await dialog.getByText(kind, { exact: true }).click()
   await fill?.(dialog)
   await dialog.getByRole('button', { name: 'Connect provider' }).click()
   return dialog
 }
 
-// The two fields an SMTP server needs.
-async function smtpServer(dialog: Locator) {
-  await dialog.getByLabelText(/^SMTP host/).fill('smtp.acme.com')
+const relayConnection = senderConnection(testId(44), 'smtp', 'Relay account')
+const sesConnection = senderConnection(testId(45), 'ses', 'Email account')
+const botConnection = senderConnection(testId(46), 'telegram', 'News bot account')
+const twilioConnection = senderConnection(testId(47), 'twilio', 'SMS account')
+
+function senderConnection(id: string, providerId: string, name: string): ConnectionResource {
+  return {
+    id,
+    providerId,
+    name,
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    canSetPause: true,
+    canDelete: true,
+    orderSubscriptionState: 'inactive',
+  }
+}
+
+async function chooseConnection(screen: Screen, dialog: Locator, name: string) {
+  await dialog.getByLabelText(/^Connection/).click()
+  await screen.getByRole('option', { name }).click()
+}
+
+async function smtpServer(screen: Screen, dialog: Locator) {
+  await chooseConnection(screen, dialog, relayConnection.name)
   await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
 }
 
@@ -91,7 +117,12 @@ const create = (bodies: unknown[]) => handleSiteIntegrationsCreate(recording(bod
 
 // Without a license the history row action probes the Audit log and is not offered.
 beforeEach(() => {
-  worker.use(handleSiteAuditList(() => problem(402)))
+  worker.use(
+    handleSiteAuditList(() => problem(402)),
+    handleSiteConnectionsList({
+      body: [relayConnection, sesConnection, botConnection, twilioConnection],
+    }),
+  )
 })
 
 test('refreshing reads the updated connected providers', async () => {
@@ -130,7 +161,7 @@ test('connects an SMTP provider as typed', async () => {
   worker.use(...list([]), create(bodies))
   const screen = await render()
 
-  await connect(screen, 'SMTP', smtpServer)
+  await connect(screen, 'SMTP Connection', async (dialog) => smtpServer(screen, dialog))
 
   await expect
     .poll(() => bodies)
@@ -141,11 +172,8 @@ test('connects an SMTP provider as typed', async () => {
         maxPerSecond: null,
         maxPerDay: null,
         config: {
-          kind: 'smtp',
-          host: 'smtp.acme.com',
-          port: 587,
-          username: '',
-          password: '',
+          kind: 'connectedSmtp',
+          connectionId: relayConnection.id,
           from: 'hi@acme.com',
           fromName: '',
         },
@@ -153,50 +181,22 @@ test('connects an SMTP provider as typed', async () => {
     ])
 })
 
-// An empty Submit marks every field the person must fill (ADR 0234) and sends nothing; a field's
-// error clears once it is filled and left.
-const keepDefaults = async (dialog: Locator) => {
-  await expect.element(dialog).toBeVisible()
-}
-const chooseAuthToken = async (dialog: Locator) => {
-  await dialog.getByText('The Auth Token').click()
-}
-const requiredOnCreate: [tile: string, labels: RegExp[], choose: typeof chooseAuthToken][] = [
-  ['SMTP', [/^SMTP host/, /^From address/], keepDefaults],
-  [
-    'Amazon SES',
-    [/^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
-    keepDefaults,
-  ],
-  [
-    'SES-compatible service',
-    [/^Custom endpoint/, /^AWS region/, /^Access key ID/, /^Secret access key/, /^From address/],
-    keepDefaults,
-  ],
-  ['Telegram', [/^Bot token/], keepDefaults],
-  ['Twilio', [/^Account SID/, /^API key SID/, /^API key secret/, /^Send from/], keepDefaults],
-  ['Twilio', [/^Account SID/, /^Auth Token/, /^Send from/], chooseAuthToken],
-]
-
-test.each(requiredOnCreate)(
-  'an empty Submit of the %s tile marks every required field and sends nothing',
-  async (tile, labels, choose) => {
+test.each(['SMTP Connection', 'SES Connection'])(
+  'an empty Submit of the %s tile marks the sender fields and sends nothing',
+  async (tile) => {
     const bodies: unknown[] = []
     worker.use(...list([]), create(bodies))
     const screen = await render()
 
-    const dialog = await connect(screen, tile, choose)
-
-    await Promise.all(
-      labels.map(async (label) => expect.element(dialog.getByLabelText(label)).toBeInvalid()),
-    )
+    const dialog = await connect(screen, tile)
+    await expect.element(dialog.getByLabelText(/^Connection/)).toBeInvalid()
+    const address = dialog.getByLabelText(/^From address/)
+    await expect.element(address).toBeInvalid()
     expect(bodies).toEqual([])
 
-    const first = dialog.getByLabelText(labels.at(0) ?? '')
-    // Any text is valid for the first field of a tile, an endpoint's being an https URL.
-    await first.fill('https://x.example.com')
+    await address.fill('hi@acme.com')
     await userEvent.tab()
-    await expect.element(first).toBeValid()
+    await expect.element(address).toBeValid()
   },
 )
 
@@ -205,8 +205,8 @@ test('a second provider is the default only when asked, and may be named', async
   worker.use(...list([smtp]), create(bodies))
   const screen = await render()
 
-  await connect(screen, 'SMTP', async (dialog) => {
-    await smtpServer(dialog)
+  await connect(screen, 'SMTP Connection', async (dialog) => {
+    await smtpServer(screen, dialog)
     await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText(/^Name/).fill(' Mailer ')
     await dialog.getByLabelText('Set as default').click()
@@ -216,39 +216,23 @@ test('a second provider is the default only when asked, and may be named', async
   await expect.poll(() => bodies).toMatchObject([{ name: ' Mailer ', isDefault: true }])
 })
 
-test('connects an Amazon SES provider, which asks for no endpoint', async () => {
+test('creates a sender from an SES Connection without accepting credentials', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
   const screen = await render()
 
-  await connect(screen, 'Amazon SES', async (dialog) => {
+  await connect(screen, 'SES Connection', async (dialog) => {
+    await chooseConnection(screen, dialog, sesConnection.name)
     await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
-    await dialog.getByLabelText(/^AWS region/).fill('eu-west-1')
-    await dialog.getByLabelText(/^Access key ID/).fill('AKIA')
-    await dialog.getByLabelText(/^Secret access key/).fill('shh')
+    await expect.element(dialog.getByLabelText(/^Secret access key/)).not.toBeInTheDocument()
     await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
     await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText(/^From name/).fill('Acme')
   })
-
   await expect
     .poll(() => bodies)
-    .toEqual([
-      {
-        name: '',
-        isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
-        config: {
-          kind: 'ses',
-          region: 'eu-west-1',
-          accessKeyId: 'AKIA',
-          secretAccessKey: 'shh',
-          configurationSet: '',
-          from: 'hi@acme.com',
-          fromName: 'Acme',
-        },
-      },
+    .toMatchObject([
+      { config: { kind: 'connectedSes', connectionId: sesConnection.id, fromName: 'Acme' } },
     ])
 })
 
@@ -259,10 +243,8 @@ test('checks an SES configuration set name at the submit', async () => {
   worker.use(...list([]), create(bodies))
   const screen = await render()
 
-  const dialog = await connect(screen, 'Amazon SES', async (form) => {
-    await form.getByLabelText(/^AWS region/).fill('eu-west-1')
-    await form.getByLabelText(/^Access key ID/).fill('AKIA')
-    await form.getByLabelText(/^Secret access key/).fill('shh')
+  const dialog = await connect(screen, 'SES Connection', async (form) => {
+    await chooseConnection(screen, form, sesConnection.name)
     await form.getByLabelText(/^From address/).fill('hi@acme.com')
     await form.getByLabelText(/^Configuration set/).fill('my set')
     await form.getByLabelText(/^From address/).click()
@@ -277,37 +259,7 @@ test('checks an SES configuration set name at the submit', async () => {
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ config: { kind: 'ses', configurationSet: 'marketing' } }])
-})
-
-test('connects an SES-compatible service at its own endpoint, with its Provider limit', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([]), create(bodies))
-  const screen = await render()
-
-  await connect(screen, 'SES-compatible service', async (dialog) => {
-    await dialog.getByLabelText(/^Custom endpoint/).fill('https://email.example.com')
-    await dialog.getByLabelText(/^AWS region/).fill('ru-central1')
-    await dialog.getByLabelText(/^Access key ID/).fill('YC')
-    await dialog.getByLabelText(/^Secret access key/).fill('shh')
-    await dialog.getByLabelText(/^From address/).fill('hi@acme.com')
-    await dialog.getByLabelText(/^Max per second/).fill('1')
-    await dialog.getByLabelText(/^Max per 24 hours/).fill('200')
-  })
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        maxPerSecond: 1,
-        maxPerDay: 200,
-        config: {
-          kind: 'sesCompatible',
-          endpoint: 'https://email.example.com',
-          region: 'ru-central1',
-        },
-      },
-    ])
+    .toMatchObject([{ config: { kind: 'connectedSes', configurationSet: 'marketing' } }])
 })
 
 test('connects the Test inbox with no credentials form', async () => {
@@ -390,7 +342,7 @@ test('reports a create failure', async () => {
   )
   const screen = await render()
 
-  await connect(screen, 'SMTP', smtpServer)
+  await connect(screen, 'SMTP Connection', async (dialog) => smtpServer(screen, dialog))
 
   await expect.element(screen.getByText('Failed to save provider')).toBeInTheDocument()
 })
@@ -433,8 +385,8 @@ test('connects a provider with a Provider limit', async () => {
   worker.use(...list([]), create(bodies))
   const screen = await render()
 
-  await connect(screen, 'SMTP', async (dialog) => {
-    await smtpServer(dialog)
+  await connect(screen, 'SMTP Connection', async (dialog) => {
+    await smtpServer(screen, dialog)
     await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText('Max per second').fill('5')
     await dialog.getByLabelText('Max per 24 hours').fill('1000')
@@ -532,13 +484,13 @@ test('an SES-compatible service keeps both values: the refusal of a blank shows 
   await expect.element(dialog).toBeInTheDocument()
 })
 
-test('saves an SMTP server again as read back, its password kept when left blank', async () => {
+test('moves an existing SMTP sender to a Connection and preserves its From settings', async () => {
   const bodies: unknown[] = []
-  const withLogin: SiteIntegrationResource = {
+  const sender: SiteIntegrationResource = {
     ...smtp,
     config: {
       kind: 'smtp',
-      host: 'smtp.test',
+      host: 'smtp.example.com',
       port: 587,
       username: 'mailer',
       password: '',
@@ -546,74 +498,27 @@ test('saves an SMTP server again as read back, its password kept when left blank
       fromName: 'Acme',
     },
   }
-  worker.use(...list([withLogin]), saveCredentials(bodies))
+  worker.use(...list([sender]), saveCredentials(bodies))
   const screen = await render()
-
   const dialog = await openCredentials(screen)
-  await expect.element(dialog.getByLabelText(/^SMTP host/)).toHaveValue('smtp.test')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect.poll(() => bodies).toEqual([withLogin])
-})
+  await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
+  await expect.element(dialog.getByLabelText(/^SMTP host/)).not.toBeInTheDocument()
+  await chooseConnection(screen, dialog, relayConnection.name)
+  await dialog.getByRole('button', { name: 'Save sender' }).click()
 
-test('an SES account is saved again with its access key ID left blank, which keeps it', async () => {
-  const bodies: unknown[] = []
-  const ses: SiteIntegrationResource = {
-    ...smtp,
-    provider: 'ses',
-    config: { ...amazonConfig, configurationSet: 'marketing' },
-  }
-  worker.use(...list([ses]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  const keyId = dialog.getByLabelText(/^Access key ID/)
-  await expect.element(keyId).toHaveValue('')
-  await expect.element(keyId).not.toBeRequired()
-  await expect.element(keyId).toHaveAccessibleDescription(/ends in WXYZ/)
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect.poll(() => bodies).toEqual([ses])
-  await expect.element(dialog).not.toBeInTheDocument()
-})
-
-// The kind of an SES service is fixed at creation (ADR 0234): the credentials page of an
-// SES-compatible service shows its endpoint, required, and an Amazon SES one shows none.
-test('the credentials of an SES-compatible service show its endpoint, required', async () => {
-  const bodies: unknown[] = []
-  const compatible: SiteIntegrationResource = {
-    ...smtp,
-    provider: 'ses',
-    config: compatibleConfig,
-  }
-  worker.use(...list([compatible]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  const endpoint = dialog.getByLabelText(/^Custom endpoint/)
-  await expect.element(endpoint).toHaveValue('https://email.example.com')
-  await endpoint.clear()
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-  await expect.element(endpoint).toBeInvalid()
-  expect(bodies).toEqual([])
-
-  await endpoint.fill('https://other.example.com')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
   await expect
     .poll(() => bodies)
     .toEqual([
-      { ...compatible, config: { ...compatibleConfig, endpoint: 'https://other.example.com' } },
+      {
+        config: {
+          kind: 'connectedSmtp',
+          connectionId: relayConnection.id,
+          from: 'a@acme.com',
+          fromName: 'Acme',
+        },
+      },
     ])
-})
-
-test('the credentials of an Amazon SES account show no endpoint', async () => {
-  const ses: SiteIntegrationResource = { ...smtp, provider: 'ses', config: amazonConfig }
-  worker.use(...list([ses]))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await expect.element(dialog.getByLabelText(/^AWS region/)).toBeVisible()
-  await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
 })
 
 test('the Test inbox has no credentials to save', async () => {
@@ -624,7 +529,7 @@ test('the Test inbox has no credentials to save', async () => {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit credentials' }))
+    .element(screen.getByRole('menuitem', { name: 'Edit sender' }))
     .not.toBeInTheDocument()
 })
 
@@ -734,14 +639,13 @@ test('a member who reads the Audit log but cannot manage providers gets only the
   expect(deleteMenuitem).toEqual([])
 })
 
-// An SMTP provider that reads its callbacks with the generic adapter, its secret rotating.
-const withGeneric: SiteIntegrationResource = {
+// An SMTP provider that reads its callbacks with Postmark, its secret rotating.
+const withPostmark: SiteIntegrationResource = {
   ...smtp,
   inbound: {
-    adapter: 'generic',
+    adapter: 'postmark',
+    user: 'hook',
     secret: '',
-    reports: [],
-    receivesReplies: false,
     secretsSet: ['secret'],
     secretsRetiring: ['secret'],
   },
@@ -759,7 +663,7 @@ test.each([
 ])(
   'shows the delivery notice receipt in Inbound settings when $receivedAt',
   async ({ receivedAt, text }) => {
-    worker.use(...list([{ ...withGeneric, lastDeliveryNoticeAt: receivedAt }]))
+    worker.use(...list([{ ...withPostmark, lastDeliveryNoticeAt: receivedAt }]))
     const screen = await render()
 
     await openInbound(screen)
@@ -780,84 +684,8 @@ async function openInboundRefusing(refusal: Record<string, unknown>) {
   return screen
 }
 
-const updates = (bodies: unknown[], answer = withGeneric) =>
+const updates = (bodies: unknown[], answer = withPostmark) =>
   handleSiteIntegrationsUpdate(recording(bodies, answer))
-
-test('shows the hook URL and chooses the generic adapter, its secret and what it reports', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), updates(bodies))
-  const screen = await render()
-
-  await openInbound(screen)
-  await expect.element(screen.getByText('https://app.test/hooks/omik_one')).toBeInTheDocument()
-  await chooseAdapter(screen, 'Generic (signed Delivery notices)')
-  await screen.getByLabelText(/^Signing secret/).fill('whsec_abc')
-  // Neither kind is declared by default; one is picked from the list like any other choice.
-  await screen.getByText('Also sends').click()
-  await screen.getByRole('option', { name: 'Complaints' }).click()
-  await screen.getByText('Hook URL').click() // closes the list
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...smtp,
-        inbound: {
-          adapter: 'generic',
-          secret: 'whsec_abc',
-          reports: ['complaint'],
-          receivesReplies: false,
-        },
-      },
-    ])
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-})
-
-test('saves the SMS reply capability independently of delivery reporting', async () => {
-  const translator: SiteIntegrationResource = {
-    ...smtp,
-    name: 'Translator',
-    channel: 'sms',
-    provider: 'smsHttp',
-    config: {
-      kind: 'smsHttp',
-      endpoint: 'https://sms.example.com/send',
-      accountId: 'account',
-      from: 'Sphericon',
-      secret: '',
-    },
-    inboundAdapters: ['generic'],
-    inbound: {
-      adapter: 'generic',
-      secret: '',
-      reports: ['delivery'],
-      receivesReplies: false,
-      secretsSet: ['secret'],
-      secretsRetiring: [],
-    },
-  }
-  const bodies: unknown[] = []
-  worker.use(...list([translator]), updates(bodies, translator))
-  const screen = await render()
-
-  await openInbound(screen)
-  const dialog = screen.getByRole('dialog')
-  const replies = dialog.getByRole('switch', { name: /^Receives SMS replies/ })
-  await expect.element(replies).not.toBeChecked()
-  await expectAccessible()
-  await replies.click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...translator,
-        inbound: { ...translator.inbound, receivesReplies: true },
-      },
-    ])
-})
 
 async function chooseAdapter(screen: Screen, name: string) {
   await screen.getByRole('combobox', { name: 'Inbound adapter' }).click()
@@ -1056,16 +884,17 @@ test('changing the adapter starts the new one blank, with nothing carried over',
 
 test('the server refuses a secret on its field', async () => {
   const screen = await openInboundRefusing({
-    errors: { 'inbound.secret': ['is not a whsec_ secret'] },
+    errors: { 'inbound.secret': ['is required'] },
   })
 
-  await chooseAdapter(screen, 'Generic (signed Delivery notices)')
-  await screen.getByLabelText(/^Signing secret/).fill('nope')
+  await chooseAdapter(screen, 'Postmark')
+  await screen.getByLabelText(/^Basic auth user name/).fill('hook')
+  await screen.getByLabelText(/^Basic auth password/).fill('nope')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
-    .element(screen.getByLabelText(/^Signing secret/))
-    .toHaveAccessibleDescription(/is not a whsec_ secret/)
+    .element(screen.getByLabelText(/^Basic auth password/))
+    .toHaveAccessibleDescription(/is required/)
 })
 
 test('chooses the Postmark inbound adapter and sends it with its basic auth', async () => {
@@ -1141,10 +970,9 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   const stored: SiteIntegrationResource = {
     ...smtp,
     inbound: {
-      adapter: 'generic',
+      adapter: 'postmark',
+      user: 'hook',
       secret: '',
-      reports: [],
-      receivesReplies: false,
       secretsSet: ['secret'],
       secretsRetiring: [],
     },
@@ -1154,32 +982,31 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   const screen = await render()
   await openInbound(screen)
 
-  const secret = screen.getByLabelText(/^Signing secret/)
+  const secret = screen.getByLabelText(/^Basic auth password/)
   await expect.element(secret).toHaveValue('')
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toEqual([stored])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 
   await openInbound(screen)
-  await screen.getByLabelText(/^Signing secret/).fill('whsec_new')
+  await screen.getByLabelText(/^Basic auth password/).fill('new-password')
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect
     .poll(() => bodies)
-    .toEqual([stored, { ...stored, inbound: { ...stored.inbound, secret: 'whsec_new' } }])
+    .toEqual([stored, { ...stored, inbound: { ...stored.inbound, secret: 'new-password' } }])
 })
 
 test('retires the old secrets of a rotating adapter', async () => {
   const bodies: unknown[] = []
   worker.use(
-    ...list([withGeneric]),
+    ...list([withPostmark]),
     handleSiteIntegrationsUpdate(
       recording(bodies, {
-        ...withGeneric,
+        ...withPostmark,
         inbound: {
-          adapter: 'generic',
+          adapter: 'postmark',
+          user: 'hook',
           secret: '',
-          reports: [],
-          receivesReplies: false,
           secretsSet: ['secret'],
           secretsRetiring: [],
         },
@@ -1225,14 +1052,14 @@ test('regenerates the hook URL after a confirmation', async () => {
 // Retiring a rotation's old secrets and a new hook key act on the stored provider: they wait while
 // the form holds a change, which a Save sends first.
 test('the operations on the hook wait while the form holds a change', async () => {
-  worker.use(...list([withGeneric]))
+  worker.use(...list([withPostmark]))
   const screen = await render()
   await openInbound(screen)
   const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
 
   await expectAccessible()
   await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeEnabled()
-  await dialog.getByLabelText(/^Signing secret/).fill('whsec_new')
+  await dialog.getByLabelText(/^Basic auth password/).fill('new-password')
 
   await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeDisabled()
   await expect.element(dialog.getByRole('button', { name: 'Regenerate URL' })).toBeDisabled()
@@ -1277,11 +1104,11 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
   )
   const screen = await render()
 
-  await connect(screen, 'Telegram bot', async (dialog) => {
+  await connect(screen, 'Telegram Connection', async (dialog) => {
     await expect
       .element(dialog.getByText("Connecting replaces the bot's webhook"))
       .toBeInTheDocument()
-    await dialog.getByLabelText(/^Bot token/).fill(' 7000000001:AAtoken ')
+    await chooseConnection(screen, dialog, botConnection.name)
   })
 
   await expect
@@ -1292,7 +1119,7 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
         isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,
-        config: { kind: 'telegram', token: ' 7000000001:AAtoken ' },
+        config: { kind: 'connectedTelegram', connectionId: botConnection.id },
       },
     ])
   await expect.element(screen.getByText('@acme_news_bot')).toBeInTheDocument()
@@ -1313,60 +1140,23 @@ test("a Telegram bot's inbound settings offer no adapter to choose", async () =>
 
 async function openCredentials(screen: Screen) {
   await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Edit credentials' }).click()
+  await screen.getByRole('menuitem', { name: 'Edit sender' }).click()
   return screen.getByRole('dialog')
 }
 
-test("saves a Telegram bot's stored token again when the token is left blank", async () => {
+test('moves a Telegram sender to its bot Connection', async () => {
   const bodies: unknown[] = []
   worker.use(...list([telegramBot]), saveCredentials(bodies))
   const screen = await render()
-
   const dialog = await openCredentials(screen)
-  const token = dialog.getByLabelText(/^Bot token/)
-  await expect.element(token).toHaveValue('')
-  await expect.element(token).not.toBeRequired()
-  await expect.element(token).toHaveAccessibleDescription(/Leave blank to keep the stored one/)
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect.poll(() => bodies).toEqual([telegramBot])
-  await expect.element(dialog).not.toBeInTheDocument()
-})
-
-test("a provider's refusal of the credentials shows on its field, and the form stays open", async () => {
-  worker.use(
-    ...list([telegramBot]),
-    handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, {
-        title: 'Unprocessable Entity',
-        detail: 'Telegram refused the bot token.',
-        errors: { 'config.token': ['Telegram refused the bot token.'] },
-      }),
-    ),
-  )
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  const token = dialog.getByLabelText(/^Bot token/)
-  await expect.element(token).toBeInvalid()
-  await expect.element(token).toHaveAccessibleDescription(/Telegram refused the bot token/)
-  await expect.element(dialog).toBeInTheDocument()
-})
-
-test("saves a Telegram bot's new token", async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([telegramBot]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await dialog.getByLabelText(/^Bot token/).fill('7000000001:AAnew')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+  await expect.element(dialog.getByLabelText(/^Bot token/)).not.toBeInTheDocument()
+  await chooseConnection(screen, dialog, botConnection.name)
+  await dialog.getByRole('button', { name: 'Save sender' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ ...telegramBot, config: { ...telegramConfig, token: '7000000001:AAnew' } }])
+    .toEqual([{ config: { kind: 'connectedTelegram', connectionId: botConnection.id } }])
 })
 
 const twilioConfig: SiteTwilioApiKeyConfig = {
@@ -1378,9 +1168,6 @@ const twilioConfig: SiteTwilioApiKeyConfig = {
   fromKind: 'number',
   callbacksSet: true,
 }
-
-const { apiKeySid: _apiKeySid, kind: _kind, ...tokenFields } = twilioConfig
-const tokenConfig: SiteTwilioAuthTokenConfig = { ...tokenFields, kind: 'twilioAuthToken' }
 
 const twilioAccount: SiteIntegrationResource = {
   ...smtp,
@@ -1418,208 +1205,43 @@ test("a Twilio account's Auth Token is rotated in the inbound settings, its adap
     ])
 })
 
-test('connects a Twilio account with an API key, its Auth Token kept apart, and shows its sender', async () => {
+test('creates a Twilio sender using the Connection and no account credentials', async () => {
   const bodies: unknown[] = []
-  let saved: SiteIntegrationResource[] = [smtp]
   worker.use(
-    handleSiteIntegrationsList(() => HttpResponse.json(saved)),
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      saved = [smtp, twilioAccount]
-      return HttpResponse.json(twilioAccount, { status: 201 })
+    ...list([smtp]),
+    create(bodies),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'twilio',
+          displayName: 'Twilio',
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: ['sms'],
+          capabilities: ['smsSend'],
+          setup: 'sms',
+          accountSchema: '',
+          smsSendSchema: JSON.stringify({
+            type: 'object',
+            properties: { from: { type: 'string' } },
+            required: ['from'],
+          }),
+        },
+      ],
     }),
   )
   const screen = await render()
 
-  await expect.element(screen.getByText(/10DLC/)).not.toBeInTheDocument()
-  await connect(screen, 'Twilio', async (dialog) => {
-    await expect.element(dialog.getByText(/10DLC/)).toBeVisible()
-    await dialog.getByLabelText(/^Account SID/).fill(' AC-test-account ')
-    await dialog.getByLabelText(/^API key SID/).fill('SK-test-key')
-    await dialog.getByLabelText(/^API key secret/).fill('keysecret')
-    await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
+  await connect(screen, 'SMS Connection', async (dialog) => {
+    await chooseConnection(screen, dialog, twilioConnection.name)
+    await expect.element(dialog.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
     await dialog.getByLabelText(/^Send from/).fill('+15017250604')
   })
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        name: '',
-        isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
-        config: {
-          kind: 'twilioApiKey',
-          accountSid: ' AC-test-account ',
-          apiKeySid: 'SK-test-key',
-          secret: 'keysecret',
-          from: '+15017250604',
-        },
-        inbound: { adapter: 'twilio', authToken: 'authtoken' },
-      },
-    ])
-  await expect.element(screen.getByRole('heading', { name: 'SMS' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: '+15017250604' })).toBeInTheDocument()
-})
-
-// The server signs the callbacks of an account that sends with its Auth Token with that token.
-test('a Twilio account sending with its Auth Token asks for the one token', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([smtp]), create(bodies))
-  const screen = await render()
-
-  await connect(screen, 'Twilio', async (dialog) => {
-    await dialog.getByText('The Auth Token').click()
-    await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
-    await dialog.getByLabelText(/^Account SID/).fill('AC-test-account')
-    await dialog.getByLabelText(/^Auth Token/).fill('authtoken')
-    await dialog.getByLabelText(/^Send from/).fill('Acme Shop')
-  })
-
   await expect
     .poll(() => bodies)
     .toMatchObject([
-      {
-        config: {
-          kind: 'twilioAuthToken',
-          accountSid: 'AC-test-account',
-          secret: 'authtoken',
-          from: 'Acme Shop',
-        },
-        inbound: { adapter: 'twilio', authToken: '' },
-      },
-    ])
-  await expect.element(screen.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
-})
-
-// An API key's secret is not the Auth Token: switching the credential clears the typed secret.
-test('switching the Twilio credential does not carry the typed secret to the other kind', async () => {
-  worker.use(...list([smtp]))
-  const screen = await render()
-  await connect(screen, 'Twilio', async (dialog) => {
-    await dialog.getByLabelText(/^API key secret/).fill('keysecret')
-
-    await dialog.getByText('The Auth Token').click()
-
-    await expect.element(dialog.getByLabelText(/^Auth Token/)).toHaveValue('')
-  })
-})
-
-test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await expect.element(dialog.getByLabelText(/^Account SID/)).toHaveValue('AC-test-account')
-  await expect.element(dialog.getByLabelText(/^API key SID/)).toHaveValue('SK-test-key')
-  await expect.element(dialog.getByLabelText(/^API key secret/)).not.toBeRequired()
-  // The Auth Token that signs its callbacks rotates in the inbound settings, not here.
-  await expect.element(dialog.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect.poll(() => bodies).toEqual([twilioAccount])
-})
-
-test('a Twilio account saved again needs its Account SID', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  const accountSid = dialog.getByLabelText(/^Account SID/)
-  await accountSid.clear()
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect.element(accountSid).toBeInvalid()
-  await expect.element(accountSid).toHaveAccessibleDescription(/This field is required/)
-  expect(bodies).toEqual([])
-})
-
-test("a Twilio account's credentials are switched by the kind and saved as that kind", async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await dialog.getByText('The Auth Token').click()
-  await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...twilioAccount,
-        config: {
-          kind: 'twilioAuthToken',
-          accountSid: 'AC-test-account',
-          secret: '',
-          from: '+15017250604',
-        },
-      },
-    ])
-})
-
-test('switching a Twilio account back to an API key asks for its SID again', async () => {
-  const bodies: unknown[] = []
-  const tokenOnly: SiteIntegrationResource = { ...twilioAccount, config: tokenConfig }
-  worker.use(...list([tokenOnly]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await dialog.getByText('An API key').click()
-  await expect.element(dialog.getByLabelText(/^API key SID/)).toHaveValue('')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect.element(dialog.getByLabelText(/^API key SID/)).toBeInvalid()
-  expect(bodies).toEqual([])
-})
-
-test("the server's refusal of a Twilio account's signing Auth Token beside an API key is shown under its field", async () => {
-  worker.use(
-    ...list([smtp]),
-    handleSiteIntegrationsCreate(() =>
-      problem(400, {
-        errors: { 'inbound.authToken': ['the Auth Token does not match the account'] },
-      }),
-    ),
-  )
-  const screen = await render()
-
-  const dialog = await connect(screen, 'Twilio', async (form) => {
-    await form.getByLabelText(/^Account SID/).fill('AC-test-account')
-    await form.getByLabelText(/^API key SID/).fill('SK-test-key')
-    await form.getByLabelText(/^API key secret/).fill('keysecret')
-    await form.getByLabelText(/^Auth Token/).fill('wrong')
-    await form.getByLabelText(/^Send from/).fill('+15017250604')
-  })
-
-  await expect.element(dialog.getByText('the Auth Token does not match the account')).toBeVisible()
-})
-
-// The server rotates the Auth Token the callbacks are signed with to the new one.
-test('a Twilio account that sends with its Auth Token saves a new one', async () => {
-  const bodies: unknown[] = []
-  const tokenOnly: SiteIntegrationResource = {
-    ...twilioAccount,
-    config: tokenConfig,
-  }
-  worker.use(...list([tokenOnly]), saveCredentials(bodies))
-  const screen = await render()
-
-  const dialog = await openCredentials(screen)
-  await expect.element(dialog.getByLabelText(/^API key SID/)).not.toBeInTheDocument()
-  await dialog.getByLabelText(/^Auth Token/).fill('newtoken')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...tokenOnly,
-        config: { ...tokenConfig, secret: 'newtoken' },
-      },
+      { config: { kind: 'connectedSms', connectionId: twilioConnection.id, from: '+15017250604' } },
     ])
 })
 
@@ -1631,9 +1253,9 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
     isDefault: false,
     hookUrl: 'https://app.test/hooks/omik_alpha',
     config: {
-      ...tokenConfig,
+      kind: 'connectedSms',
+      connectionId: twilioConnection.id,
       from: 'Acme',
-      fromKind: 'alphanumeric',
       callbacksSet: false,
     },
   }
@@ -1661,61 +1283,146 @@ test("a Twilio account's inbound settings rotate its Auth Token with no adapter 
   await expect.element(screen.getByLabelText(/^Auth Token/)).toBeInTheDocument()
 })
 
-test('connects and edits SMS over HTTP with a write-only key', async () => {
-  const created: unknown[] = []
-  const updated: unknown[] = []
-  const config = {
-    kind: 'smsHttp',
-    endpoint: 'https://sms.example.com/send',
-    accountId: 'example-account',
-    secret: '',
-    from: 'Example',
-  } as const
-  const integration: SiteIntegrationResource = {
+test('disables one Vonage sender without changing the other sender on its connection', async () => {
+  const primary: SiteIntegrationResource = {
     ...smtp,
-    name: 'SMS over HTTP',
-    provider: 'smsHttp',
+    name: 'Primary sender',
+    provider: 'vonage',
     channel: 'sms',
-    config,
+    config: { kind: 'connectedSms', callbacksSet: false, connectionId: testId(31), from: 'Shop' },
   }
-  let saved: SiteIntegrationResource[] = []
+  const secondary: SiteIntegrationResource = {
+    ...primary,
+    ...limited,
+    id: testId(32),
+    name: 'Secondary sender',
+    provider: 'vonage',
+    channel: 'sms',
+    isDefault: false,
+    config: {
+      kind: 'connectedSms',
+      callbacksSet: false,
+      connectionId: testId(31),
+      from: 'ShopSupport',
+    },
+  }
+  const bodies: unknown[] = []
+  const disabled = { ...secondary, enabled: false }
   worker.use(
-    handleSiteIntegrationsList(() => HttpResponse.json(saved)),
-    handleSiteIntegrationsGet({ body: integration }),
-    handleSiteIntegrationsCreate(async ({ request }) => {
-      created.push(await request.json())
-      saved = [integration]
-      return HttpResponse.json(integration, { status: 201 })
+    ...list([primary, secondary]),
+    handleSiteIntegrationsUpdate(async (request) => {
+      bodies.push(await request.request.json())
+      worker.use(...list([primary, disabled]))
+      return HttpResponse.json(disabled)
     }),
-    handleSiteIntegrationsSaveCredentials(recording(updated, integration)),
   )
   const screen = await render()
-  await connect(screen, 'SMS over HTTP', async (dialog) => {
-    await dialog.getByLabelText(/^Custom endpoint/).fill(config.endpoint)
-    await dialog.getByLabelText(/^Account ID/).fill(config.accountId)
-    await dialog.getByLabelText(/^Secret key/).fill('private-key')
-    await dialog.getByLabelText(/^Send from/).fill(config.from)
-    await expectAccessible()
-  })
+  const spare = screen.getByRole('row', { name: /Secondary sender/ })
+  await expect.element(spare.getByText('ShopSupport')).toBeVisible()
+  await expect.element(spare.getByText('Per second: 14')).toBeVisible()
+  await spare.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Disable sender' }).click()
+  await expect.poll(() => bodies).toEqual([{ enabled: false }])
+  await expect.element(spare.getByText('Disabled', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('row', { name: /Primary sender/ }).getByText('Enabled', { exact: true }),
+    )
+    .toBeVisible()
+})
 
-  await expect
-    .poll(() => created)
-    .toEqual([
-      {
-        name: '',
-        isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
-        config: { ...config, secret: 'private-key' },
+test('replaces the available sender choices when the region changes', async () => {
+  const id = testId(31)
+  const requests: unknown[] = []
+  const smsSendSchema = JSON.stringify({
+    type: 'object',
+    properties: {
+      region: { type: 'string', title: 'Region', enum: ['East', 'West'] },
+      from: {
+        type: 'string',
+        title: 'Approved sender',
+        'x-options': { source: 'senders', dependsOn: ['region'] },
       },
-    ])
-  await expect.element(screen.getByRole('cell', { name: 'Example' })).toBeInTheDocument()
-  const credentials = await openCredentials(screen)
-  await expect.element(credentials.getByLabelText(/^Secret key/)).toHaveValue('')
-  await expectAccessible()
-  await credentials.getByLabelText(/^Send from/).fill('New sender')
-  await credentials.getByRole('button', { name: 'Save credentials' }).click()
+    },
+    required: ['region', 'from'],
+  })
+  worker.use(
+    ...list([]),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'vonage',
+          displayName: 'Vonage',
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: ['sms'],
+          capabilities: ['smsSend'],
+          setup: 'vonage',
+          accountSchema: '',
+          smsSendSchema,
+        },
+      ],
+    }),
+    handleSiteConnectionsList({
+      body: [
+        {
+          id,
+          name: 'Example account',
+          providerId: 'vonage',
+          settingsVersion: 1,
+          paused: false,
+          managed: false,
+          canChangeAuthorization: true,
+          orderSubscriptionState: 'inactive' as const,
+          canSetPause: true,
+          canDelete: true,
+        },
+      ],
+    }),
+    handleSiteConnectionsSenderOptions(async ({ params, request }) => {
+      const { dependencies, search, pageToken } = await request.json()
+      const region = dependencies?.region ?? ''
+      const scope = [region, search ?? '', pageToken ?? ''].join('/')
+      requests.push({ id: params.id, scope })
+      const [sender, nextPageToken] = answerOf(
+        new Map([
+          ['East//', ['EastShop', '']],
+          ['East/shop/', ['EastShop', 'more']],
+          ['East/shop/more', ['EastOutlet', '']],
+          ['West//', ['WestShop', '']],
+        ]),
+        scope,
+      )
+      return HttpResponse.json({ options: [{ value: sender, label: sender }], nextPageToken })
+    }),
+  )
+  const screen = await render()
+  await screen.getByRole('button', { name: 'Add integration' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('button', { name: /^SMS Connection / }).click()
+  await dialog.getByLabelText(/^Connection/).click()
+  await screen.getByRole('option', { name: 'Example account' }).click()
+  const region = dialog.getByLabelText(/^Region/)
+  await region.click()
+  await screen.getByRole('option', { name: 'East' }).click()
+  await dialog.getByRole('textbox', { name: 'Search senders' }).fill('shop')
+  await dialog.getByRole('button', { name: 'Load more senders' }).click()
+  const sender = dialog.getByLabelText(/^Approved sender/)
+  await sender.click()
+  await screen.getByRole('option', { name: 'EastOutlet' }).click()
+  await expect.element(sender).toHaveValue('EastOutlet')
+  await region.click()
+  await screen.getByRole('option', { name: 'West' }).click()
+  await expect.element(sender).toHaveValue('')
+  await sender.click()
+  await expect.element(screen.getByRole('option', { name: 'WestShop' })).toBeVisible()
   await expect
-    .poll(() => updated)
-    .toEqual([{ ...integration, config: { ...config, from: 'New sender' } }])
+    .poll(() => requests)
+    .toEqual(
+      expect.arrayContaining([
+        { id, scope: 'East/shop/more' },
+        { id, scope: 'West//' },
+      ]),
+    )
 })

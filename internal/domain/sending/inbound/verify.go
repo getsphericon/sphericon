@@ -3,13 +3,7 @@ package inbound
 import (
 	"crypto/subtle"
 	"errors"
-	"fmt"
 	"net/http"
-	"strconv"
-	"strings"
-	"time"
-
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 )
 
 // The verification the adapters share: plain Go functions an adapter calls for the scheme its
@@ -53,43 +47,4 @@ func VerifyBasicAuth(req Request, user string, passwords []string) error {
 		return errors.New("basic auth does not match")
 	}
 	return nil
-}
-
-// WithinTolerance checks a unix-seconds timestamp against the clock, both ways.
-func WithinTolerance(raw string, tolerance time.Duration, now time.Time) error {
-	secs, err := strconv.ParseInt(strings.TrimSpace(raw), 10, 64)
-	if err != nil {
-		return fmt.Errorf("timestamp is not a unix time: %w", err)
-	}
-	if now.Sub(time.Unix(secs, 0)).Abs() > tolerance {
-		return errors.New("timestamp is outside the tolerance")
-	}
-	return nil
-}
-
-// StandardWebhooksTolerance is the specification's.
-const StandardWebhooksTolerance = 5 * time.Minute
-
-// VerifyStandardWebhooks checks a Standard Webhooks signature over the raw body with any of the
-// secrets. The library reads the wall clock, so it verifies the signature only and the timestamp is
-// checked here against now.
-func VerifyStandardWebhooks(req Request, secrets []string, now time.Time) error {
-	if len(secrets) == 0 {
-		return ErrNoSecret
-	}
-	if err := WithinTolerance(req.Header.Get(standardwebhooks.HeaderWebhookTimestamp), StandardWebhooksTolerance, now); err != nil {
-		return err
-	}
-	var last error
-	for _, secret := range secrets {
-		wh, err := standardwebhooks.NewWebhook(secret)
-		if err != nil {
-			last = err
-			continue
-		}
-		if last = wh.VerifyIgnoringTimestamp(req.Body, req.Header); last == nil {
-			return nil
-		}
-	}
-	return last
 }

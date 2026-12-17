@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+ * A Sending integration. Provider authorization for a connected sender is managed on its Connection.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -121,7 +121,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(IntegrationResourceMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(IntegrationResourceMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("provider", (n) -> { this.setProvider(n.getEnumValue(IntegrationProvider::forValue)); });
+        deserializerMap.put("provider", (n) -> { this.setProvider(n.getStringValue()); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
@@ -193,10 +193,10 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
     }
     /**
      * Gets the provider property value. Concrete provider
-     * @return a {@link IntegrationProvider}
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public IntegrationProvider getProvider() {
+    public String getProvider() {
         return this.backingStore.get("provider");
     }
     /**
@@ -242,7 +242,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
         writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
         writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
-        writer.writeEnumValue("provider", this.getProvider());
+        writer.writeStringValue("provider", this.getProvider());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
@@ -358,7 +358,7 @@ public class IntegrationResource implements AdditionalDataHolder, BackedModel, P
      * Sets the provider property value. Concrete provider
      * @param value Value to set for the provider property.
      */
-    public void setProvider(@jakarta.annotation.Nullable final IntegrationProvider value) {
+    public void setProvider(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("provider", value);
     }
     /**

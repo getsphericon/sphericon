@@ -7,6 +7,22 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AuditAction
     {
+        [EnumMember(Value = "connection.configure")]
+        #pragma warning disable CS1591
+        ConnectionConfigure,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.setup_failed")]
+        #pragma warning disable CS1591
+        ConnectionSetup_failed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.order_event_retry")]
+        #pragma warning disable CS1591
+        ConnectionOrder_event_retry,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.authorization_update")]
+        #pragma warning disable CS1591
+        ConnectionAuthorization_update,
+        #pragma warning restore CS1591
         [EnumMember(Value = "membership.update")]
         #pragma warning disable CS1591
         MembershipUpdate,

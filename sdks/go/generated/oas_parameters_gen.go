@@ -326,6 +326,134 @@ type ConfirmationsListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
+// ConnectionsCheckParams is parameters of Connections_check operation.
+type ConnectionsCheckParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsCreateParams is parameters of Connections_create operation.
+type ConnectionsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// ConnectionsDeleteParams is parameters of Connections_delete operation.
+type ConnectionsDeleteParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsDependenciesParams is parameters of Connections_dependencies operation.
+type ConnectionsDependenciesParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsGetParams is parameters of Connections_get operation.
+type ConnectionsGetParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
+type ConnectionsGetOrderImportParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsListParams is parameters of Connections_list operation.
+type ConnectionsListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+}
+
+// ConnectionsListStoreOrderEventsParams is parameters of Connections_listStoreOrderEvents operation.
+type ConnectionsListStoreOrderEventsParams struct {
+	// The Connection ID.
+	ID EntityId
+	// The cursor from the previous page, omitted for the first page.
+	Before OptEntityId `json:",omitempty,omitzero"`
+}
+
+// ConnectionsPreviewCustomerImportParams is parameters of Connections_previewCustomerImport operation.
+type ConnectionsPreviewCustomerImportParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsRetryStoreOrderEventParams is parameters of Connections_retryStoreOrderEvent operation.
+type ConnectionsRetryStoreOrderEventParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+	// The failed order delivery ID.
+	EventId EntityId
+}
+
+// ConnectionsRevokeOAuthParams is parameters of Connections_revokeOAuth operation.
+type ConnectionsRevokeOAuthParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsRunCustomerImportParams is parameters of Connections_runCustomerImport operation.
+type ConnectionsRunCustomerImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsRunOrderImportParams is parameters of Connections_runOrderImport operation.
+type ConnectionsRunOrderImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
+type ConnectionsSenderOptionsParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsSetCustomerImportParams is parameters of Connections_setCustomerImport operation.
+type ConnectionsSetCustomerImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsSetOrderSubscriptionParams is parameters of Connections_setOrderSubscription operation.
+type ConnectionsSetOrderSubscriptionParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsSetPauseParams is parameters of Connections_setPause operation.
+type ConnectionsSetPauseParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ID EntityId
+}
+
+// ConnectionsUpdateParams is parameters of Connections_update operation.
+type ConnectionsUpdateParams struct {
+	// The Connection ID.
+	ID EntityId
+}
+
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
 type ContactConsentsGetParams struct {
 	// The id of the contact whose consent is read.

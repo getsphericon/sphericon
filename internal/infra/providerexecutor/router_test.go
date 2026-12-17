@@ -1,0 +1,241 @@
+package providerexecutor_test
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"go.uber.org/goleak"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+)
+
+func TestMain(m *testing.M) { goleak.VerifyTestMain(m) }
+
+func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testing.T) {
+	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
+	remote := &fixtureExecutor{manifest: manifest("Remote", 1, integrationv1.Maturity_MATURITY_STABLE)}
+	policy := providerexecutor.Policy{
+		Routes:    map[string]string{"vonage": "fixture"},
+		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
+	}
+	newRouter := func() *providerexecutor.Router {
+		router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, policy)
+		require.NoError(t, err)
+		return router
+	}
+	router := newRouter()
+	catalog, err := router.ListProviders(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"vonage:Remote"}, catalogNames(catalog))
+
+	request := &integrationv1.SendSMSRequest{ProviderId: "vonage"}
+	response, err := router.SendSMS(t.Context(), request)
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, response.GetOutcome())
+	callback, err := router.VerifyCallback(t.Context(), &integrationv1.VerifyCallbackRequest{ProviderId: "vonage"})
+	require.NoError(t, err)
+	assert.Equal(t, "Remote", response.GetMessageId())
+	assert.Equal(t, "Remote", callback.GetConfirmationUrl())
+
+	remote.manifest = manifest("Remote updated", 2, integrationv1.Maturity_MATURITY_STABLE)
+	catalog, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
+	assert.EqualValues(t, 2, catalog[0].GetSettingsVersion())
+
+	remote.offline = true
+	router = newRouter()
+	catalog, err = router.ListProviders(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
+	assert.Equal(t, "executorUnavailable", router.Availability("vonage"))
+	response, err = router.SendSMS(t.Context(), request)
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	assert.Equal(t, "executor_unavailable", response.GetCode())
+	assert.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, response.GetFailureKind())
+
+	remote.offline = false
+	remote.manifest = nil
+	catalog, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"vonage:Remote updated"}, catalogNames(catalog))
+	assert.Equal(t, "retired", router.Availability("vonage"))
+}
+
+func catalogNames(entries []*integrationv1.ProviderManifest) []string {
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		names = append(names, entry.GetProviderId()+":"+entry.GetDisplayName())
+	}
+	return names
+}
+
+func manifest(name string, version uint32, maturity integrationv1.Maturity) *integrationv1.ProviderManifest {
+	return &integrationv1.ProviderManifest{
+		ProviderId: "vonage", DisplayName: name, SettingsVersion: version, Maturity: maturity,
+		Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND},
+	}
+}
+
+type fixtureExecutor struct {
+	manifest *integrationv1.ProviderManifest
+	offline  bool
+}
+
+func (e *fixtureExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+	if e.offline {
+		return nil, errors.New("executor offline")
+	}
+	if e.manifest == nil {
+		return nil, nil
+	}
+	return []*integrationv1.ProviderManifest{e.manifest}, nil
+}
+
+func (e *fixtureExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: e.manifest.GetDisplayName()}, nil
+}
+
+func (e *fixtureExecutor) VerifyCallback(context.Context, *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	return &integrationv1.VerifyCallbackResponse{ConfirmationUrl: e.manifest.GetDisplayName()}, nil
+}
+
+func TestRouterRequiresBothProviderAndExperimentalApproval(t *testing.T) {
+	embedded := &fixtureExecutor{manifest: manifest("Experimental", 1, integrationv1.Maturity_MATURITY_EXPERIMENTAL)}
+	testCases := []struct {
+		name         string
+		allowed      []string
+		experimental []string
+		want         integrationv1.SendOutcome
+	}{
+		{name: "experiment requires approval", want: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED},
+		{name: "empty allowlist permits none", allowed: []string{}, experimental: []string{"vonage"}, want: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED},
+		{name: "both approvals", allowed: []string{"vonage"}, experimental: []string{"vonage"}, want: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			router, err := providerexecutor.New(embedded, nil, providerexecutor.Policy{Allowed: tc.allowed, Experimental: tc.experimental})
+			require.NoError(t, err)
+			response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, response.GetOutcome())
+		})
+	}
+}
+
+func TestRouterRemovingRemoteRouteDoesNotSelectEmbedded(t *testing.T) {
+	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
+	remote := &fixtureExecutor{manifest: manifest("Remote", 1, integrationv1.Maturity_MATURITY_STABLE)}
+	path := filepath.Join(t.TempDir(), "catalog.json")
+	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
+		Routes: map[string]string{"vonage": "fixture"}, CachePath: path,
+	})
+	require.NoError(t, err)
+	_, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+
+	router, err = providerexecutor.New(embedded, nil, providerexecutor.Policy{CachePath: path})
+	require.NoError(t, err)
+	catalog, err := router.ListProviders(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"vonage:Remote"}, catalogNames(catalog))
+	response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+}
+
+func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
+	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
+	remote := &fixtureExecutor{manifest: manifest("Remote", 2, integrationv1.Maturity_MATURITY_STABLE)}
+	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
+		Routes: map[string]string{"vonage": "fixture"},
+		CheckCompatibility: func(_ context.Context, _ providerexec.Executor, _ *integrationv1.ProviderManifest, _ *integrationv1.ProviderManifest) string {
+			return providerexecutor.UpgradeRequired
+		},
+	})
+	require.NoError(t, err)
+	response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	require.NoError(t, err)
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, response.GetOutcome())
+	assert.Equal(t, providerexecutor.UpgradeRequired, router.Availability("vonage"))
+}
+
+func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
+	executor := &isolatedExecutor{
+		started: make(chan struct{}, 4),
+		release: make(chan struct{}),
+	}
+	executor.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
+	router, err := providerexecutor.New(executor, nil, providerexecutor.Policy{})
+	require.NoError(t, err)
+	_, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	done := make(chan error, 2)
+	for range 2 {
+		go func() {
+			_, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "slow"})
+			done <- err
+		}()
+		require.NoError(t, awaitProviderCall(ctx, executor.started))
+	}
+
+	// A busy account is refused before hand-over. The call cannot have delivered a message.
+	for range 3 {
+		callCtx, stop := context.WithTimeout(ctx, time.Second)
+		res, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "slow"})
+		stop()
+		require.NoError(t, err)
+		require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, res.GetOutcome())
+		require.Equal(t, integrationv1.FailureKind_FAILURE_KIND_THROTTLED, res.GetFailureKind())
+	}
+	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", ApiKey: "healthy"})
+	require.NoError(t, err)
+	require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, res.GetOutcome())
+	close(executor.release)
+	for range 2 {
+		require.NoError(t, <-done)
+	}
+}
+
+func awaitProviderCall(ctx context.Context, started <-chan struct{}) error {
+	select {
+	case <-started:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+type isolatedExecutor struct {
+	fixtureExecutor
+
+	started chan struct{}
+	release chan struct{}
+}
+
+func (e *isolatedExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	if _, ok := ctx.Deadline(); !ok {
+		return nil, errors.New("operation has no deadline")
+	}
+	if r.GetApiKey() == "slow" {
+		e.started <- struct{}{}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-e.release:
+		}
+	}
+	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, nil
+}

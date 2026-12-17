@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from .inbound_resource import InboundResource
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
-    from .integration_provider import IntegrationProvider
     from .integration_resource_max_per_day import IntegrationResource_maxPerDay
     from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
     from .provider_limit_status import ProviderLimitStatus
@@ -20,7 +19,7 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+    A Sending integration. Provider authorization for a connected sender is managed on its Connection.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -54,7 +53,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     # Human-readable label
     name: Optional[str] = None
     # Concrete provider
-    provider: Optional[IntegrationProvider] = None
+    provider: Optional[str] = None
     # The Provider limit as enforced and 24-hour usage
     provider_limit: Optional[ProviderLimitStatus] = None
     # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
@@ -82,7 +81,6 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
-        from .integration_provider import IntegrationProvider
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
@@ -92,7 +90,6 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
-        from .integration_provider import IntegrationProvider
         from .integration_resource_max_per_day import IntegrationResource_maxPerDay
         from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
         from .provider_limit_status import ProviderLimitStatus
@@ -112,7 +109,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(IntegrationResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(IntegrationResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "provider": lambda n : setattr(self, 'provider', n.get_enum_value(IntegrationProvider)),
+            "provider": lambda n : setattr(self, 'provider', n.get_str_value()),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
@@ -140,7 +137,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
-        writer.write_enum_value("provider", self.provider)
+        writer.write_str_value("provider", self.provider)
         writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)

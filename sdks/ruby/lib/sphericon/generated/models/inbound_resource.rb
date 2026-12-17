@@ -41,24 +41,6 @@ module Sphericon
           @backing_store.set("form", value)
         end
 
-        # Whether the SMS over HTTP translator forwards Inbound messages.
-        def receives_replies
-          @backing_store.get("receivesReplies")
-        end
-
-        def receives_replies=(value)
-          @backing_store.set("receivesReplies", value)
-        end
-
-        # What the sender reports besides bounces, delays and drops
-        def reports
-          @backing_store.get("reports")
-        end
-
-        def reports=(value)
-          @backing_store.set("reports", value)
-        end
-
         # The secret settings that are rotating: a retiring value is still accepted beside the current one
         def secrets_retiring
           @backing_store.get("secretsRetiring")
@@ -108,8 +90,6 @@ module Sphericon
           {
             "adapter" => ->(n) { @backing_store.set("adapter", n.get_enum_value(Sphericon::Generated::Models::InboundResourceAdapter)) },
             "form" => ->(n) { @backing_store.set("form", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesFormResource.create_from_discriminator_value(pn) })) },
-            "receivesReplies" => ->(n) { @backing_store.set("receivesReplies", n.get_boolean_value) },
-            "reports" => ->(n) { @backing_store.set("reports", n.get_collection_of_enum_values(Sphericon::Generated::Models::GenericReport)) },
             "secretsRetiring" => ->(n) { @backing_store.set("secretsRetiring", n.get_collection_of_enum_values(Sphericon::Generated::Models::PostmarkSecret)) },
             "secretsSet" => ->(n) { @backing_store.set("secretsSet", n.get_collection_of_enum_values(Sphericon::Generated::Models::PostmarkSecret)) },
             "user" => ->(n) { @backing_store.set("user", n.get_string_value) }
@@ -124,8 +104,6 @@ module Sphericon
 
           writer.write_enum_value("adapter", @backing_store.get("adapter"))
           writer.write_object_value("form", @backing_store.get("form"))
-          writer.write_boolean_value("receivesReplies", @backing_store.get("receivesReplies"))
-          writer.write_collection_of_enum_values("reports", @backing_store.get("reports"))
           writer.write_collection_of_enum_values("secretsRetiring", @backing_store.get("secretsRetiring"))
           writer.write_collection_of_enum_values("secretsSet", @backing_store.get("secretsSet"))
           writer.write_string_value("user", @backing_store.get("user"))

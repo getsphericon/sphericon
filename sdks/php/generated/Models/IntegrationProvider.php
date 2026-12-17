@@ -10,5 +10,5 @@ class IntegrationProvider extends Enum {
     public const INBOX = "inbox";
     public const TELEGRAM = "telegram";
     public const TWILIO = "twilio";
-    public const SMS_HTTP = "smsHttp";
+    public const VONAGE = "vonage";
 }

@@ -77,6 +77,11 @@ func OrderID(v string) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldOrderID, v))
 }
 
+// OriginKey applies equality check predicate on the "origin_key" field. It's identical to OriginKeyEQ.
+func OriginKey(v string) predicate.Order {
+	return predicate.Order(sql.FieldEQ(FieldOriginKey, v))
+}
+
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
 func ContactID(v int64) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldContactID, v))
@@ -285,6 +290,71 @@ func OrderIDEqualFold(v string) predicate.Order {
 // OrderIDContainsFold applies the ContainsFold predicate on the "order_id" field.
 func OrderIDContainsFold(v string) predicate.Order {
 	return predicate.Order(sql.FieldContainsFold(FieldOrderID, v))
+}
+
+// OriginKeyEQ applies the EQ predicate on the "origin_key" field.
+func OriginKeyEQ(v string) predicate.Order {
+	return predicate.Order(sql.FieldEQ(FieldOriginKey, v))
+}
+
+// OriginKeyNEQ applies the NEQ predicate on the "origin_key" field.
+func OriginKeyNEQ(v string) predicate.Order {
+	return predicate.Order(sql.FieldNEQ(FieldOriginKey, v))
+}
+
+// OriginKeyIn applies the In predicate on the "origin_key" field.
+func OriginKeyIn(vs ...string) predicate.Order {
+	return predicate.Order(sql.FieldIn(FieldOriginKey, vs...))
+}
+
+// OriginKeyNotIn applies the NotIn predicate on the "origin_key" field.
+func OriginKeyNotIn(vs ...string) predicate.Order {
+	return predicate.Order(sql.FieldNotIn(FieldOriginKey, vs...))
+}
+
+// OriginKeyGT applies the GT predicate on the "origin_key" field.
+func OriginKeyGT(v string) predicate.Order {
+	return predicate.Order(sql.FieldGT(FieldOriginKey, v))
+}
+
+// OriginKeyGTE applies the GTE predicate on the "origin_key" field.
+func OriginKeyGTE(v string) predicate.Order {
+	return predicate.Order(sql.FieldGTE(FieldOriginKey, v))
+}
+
+// OriginKeyLT applies the LT predicate on the "origin_key" field.
+func OriginKeyLT(v string) predicate.Order {
+	return predicate.Order(sql.FieldLT(FieldOriginKey, v))
+}
+
+// OriginKeyLTE applies the LTE predicate on the "origin_key" field.
+func OriginKeyLTE(v string) predicate.Order {
+	return predicate.Order(sql.FieldLTE(FieldOriginKey, v))
+}
+
+// OriginKeyContains applies the Contains predicate on the "origin_key" field.
+func OriginKeyContains(v string) predicate.Order {
+	return predicate.Order(sql.FieldContains(FieldOriginKey, v))
+}
+
+// OriginKeyHasPrefix applies the HasPrefix predicate on the "origin_key" field.
+func OriginKeyHasPrefix(v string) predicate.Order {
+	return predicate.Order(sql.FieldHasPrefix(FieldOriginKey, v))
+}
+
+// OriginKeyHasSuffix applies the HasSuffix predicate on the "origin_key" field.
+func OriginKeyHasSuffix(v string) predicate.Order {
+	return predicate.Order(sql.FieldHasSuffix(FieldOriginKey, v))
+}
+
+// OriginKeyEqualFold applies the EqualFold predicate on the "origin_key" field.
+func OriginKeyEqualFold(v string) predicate.Order {
+	return predicate.Order(sql.FieldEqualFold(FieldOriginKey, v))
+}
+
+// OriginKeyContainsFold applies the ContainsFold predicate on the "origin_key" field.
+func OriginKeyContainsFold(v string) predicate.Order {
+	return predicate.Order(sql.FieldContainsFold(FieldOriginKey, v))
 }
 
 // ContactIDEQ applies the EQ predicate on the "contact_id" field.

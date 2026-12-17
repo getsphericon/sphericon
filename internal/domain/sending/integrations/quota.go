@@ -67,7 +67,7 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, l
 // An error is returned only when the stored config cannot be read or the row cannot
 // be written.
 func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
-	reader, ok, err := m.quotaReader(integ)
+	reader, ok, err := m.quotaReader(ctx, s, integ)
 	if err != nil || !ok {
 		return err
 	}
@@ -88,12 +88,21 @@ func (m *Module) RefreshQuota(ctx context.Context, s *ent.Scoped, integ *ent.Int
 // quotaReader is the sender of the Integration's provider when it can say what it allows (a
 // messaging.QuotaReader); ok is false for a provider that cannot. An error is a stored config that
 // cannot be read or built from.
-func (m *Module) quotaReader(integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
+func (m *Module) quotaReader(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (reader messaging.QuotaReader, ok bool, err error) {
 	switch integ.Channel {
 	case channels.Email:
 		config, err := m.cipher.Decrypt(integ.ConfigEncrypted)
 		if err != nil {
 			return nil, false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
+		}
+		if s != nil {
+			config, err = m.AuthorizeEmail(ctx, s, integ, config)
+			if errors.Is(err, messaging.ErrNoProvider) {
+				return nil, false, nil
+			}
+			if err != nil {
+				return nil, false, err
+			}
 		}
 		built, err := m.catalog.BuildEmail(integ.Provider, config, messaging.Deps{})
 		if err != nil {

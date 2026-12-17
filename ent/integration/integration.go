@@ -36,6 +36,8 @@ const (
 	FieldProvider = "provider"
 	// FieldConfigEncrypted holds the string denoting the config_encrypted field in the database.
 	FieldConfigEncrypted = "config_encrypted"
+	// FieldConnectionID holds the string denoting the connection_id field in the database.
+	FieldConnectionID = "connection_id"
 	// FieldInboundAdapter holds the string denoting the inbound_adapter field in the database.
 	FieldInboundAdapter = "inbound_adapter"
 	// FieldInboundForm holds the string denoting the inbound_form field in the database.
@@ -54,6 +56,8 @@ const (
 	FieldMaxPerDay = "max_per_day"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeConnection holds the string denoting the connection edge name in mutations.
+	EdgeConnection = "connection"
 	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
 	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeProviderLimiter holds the string denoting the provider_limiter edge name in mutations.
@@ -77,6 +81,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// ConnectionTable is the table that holds the connection relation/edge.
+	ConnectionTable = "integrations"
+	// ConnectionInverseTable is the table name for the Connection entity.
+	// It exists in this package in order to avoid circular dependency with the "connection" package.
+	ConnectionInverseTable = "connections"
+	// ConnectionColumn is the table column denoting the connection relation/edge.
+	ConnectionColumn = "connection_id"
 	// TestSendReceiptsTable is the table that holds the test_send_receipts relation/edge.
 	TestSendReceiptsTable = "test_send_receipts"
 	// TestSendReceiptsInverseTable is the table name for the TestSendReceipt entity.
@@ -140,6 +151,7 @@ var Columns = []string{
 	FieldChannel,
 	FieldProvider,
 	FieldConfigEncrypted,
+	FieldConnectionID,
 	FieldInboundAdapter,
 	FieldInboundForm,
 	FieldInboundSettingsEncrypted,
@@ -196,7 +208,7 @@ func ChannelValidator(c channels.Channel) error {
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr providers.Provider) error {
 	switch pr {
-	case "smtp", "ses", "inbox", "telegram", "twilio", "smsHttp":
+	case "smtp", "ses", "inbox", "telegram", "twilio", "vonage":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)
@@ -206,7 +218,7 @@ func ProviderValidator(pr providers.Provider) error {
 // InboundAdapterValidator is a validator for the "inbound_adapter" field enum values. It is called by the builders before save.
 func InboundAdapterValidator(ia inboundadapter.Adapter) error {
 	switch ia {
-	case "ses", "postmark", "mailgun", "telegram", "twilio", "generic":
+	case "ses", "postmark", "mailgun", "telegram", "twilio":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for inbound_adapter field: %q", ia)
@@ -276,6 +288,11 @@ func ByConfigEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConfigEncrypted, opts...).ToFunc()
 }
 
+// ByConnectionID orders the results by the connection_id field.
+func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConnectionID, opts...).ToFunc()
+}
+
 // ByInboundAdapter orders the results by the inbound_adapter field.
 func ByInboundAdapter(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInboundAdapter, opts...).ToFunc()
@@ -320,6 +337,13 @@ func ByMaxPerDay(opts ...sql.OrderTermOption) OrderOption {
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByConnectionField orders the results by connection field.
+func ByConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -413,6 +437,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newConnectionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
+	)
+}
 func newTestSendReceiptsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -469,6 +500,9 @@ const (
 	ReadsOf_HasWorkspace            = ""
 	ReadsOf_HasWorkspaceWith        = "Workspace"
 	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasConnection           = ""
+	ReadsOf_HasConnectionWith       = "Connection"
+	ReadsOf_ByConnectionField       = "Connection"
 	ReadsOf_HasTestSendReceipts     = "TestSendReceipt"
 	ReadsOf_HasTestSendReceiptsWith = "TestSendReceipt"
 	ReadsOf_ByTestSendReceiptsCount = "TestSendReceipt"

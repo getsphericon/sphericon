@@ -18,8 +18,13 @@ type Endpoint struct {
 // NewEndpoint is the Endpoint of pattern, a path without a method; a parameter is a whole segment.
 func NewEndpoint(pattern string) Endpoint { return Endpoint{pattern: pattern} }
 
-// Pattern is the ServeMux pattern of the Endpoint for method.
-func (e Endpoint) Pattern(method string) string { return method + " " + e.pattern }
+// Pattern is the ServeMux pattern of the Endpoint. An empty method matches any method.
+func (e Endpoint) Pattern(method string) string {
+	if method == "" {
+		return e.pattern
+	}
+	return method + " " + e.pattern
+}
 
 // Link is the Endpoint with its parameters filled in order. A count of params other than the
 // pattern's parameters is a programming error, and it panics.

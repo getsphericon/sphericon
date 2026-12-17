@@ -4,6 +4,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { CodeBlock } from '../../components/CodeBlock.tsx'
+import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -13,21 +15,44 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsGetOptions,
+  siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsSaveCredentialsMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { isSes } from './configKinds.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { useIntegrationGone } from './integrationGone.ts'
+import { useSmsSenderSetup } from './providerSetup.ts'
 
-// The credentials as the form holds them: the save's input, which the read Integration is (ADR
-// 0206). A secret reads blank, and a blank one keeps the stored secret.
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 
-// The credentials of the Integration as read. A Save sends them, new ones or the stored ones, and
-// the provider checks them anew; one the server accepts closes the modal.
+function senderSettings(config: SiteIntegrationResource['config']): CredentialsValues['config'] {
+  if (config.kind === 'smtp') {
+    const { from, fromName } = config
+    return { kind: 'connectedSmtp', connectionId: '', from, fromName }
+  }
+  if (config.kind === 'ses' || config.kind === 'sesCompatible') {
+    const { from, fromName, configurationSet } = config
+    return { kind: 'connectedSes', connectionId: '', from, fromName, configurationSet }
+  }
+  switch (config.kind) {
+    case 'telegram':
+      return { kind: 'connectedTelegram', connectionId: '' }
+    case 'twilioApiKey':
+    case 'twilioAuthToken':
+      return { kind: 'inbox' }
+    case 'connectedSmtp':
+    case 'connectedSms':
+    case 'connectedSes':
+    case 'connectedTelegram':
+    case 'inbox':
+      return config
+  }
+  return config
+}
+
 function CredentialsForm({
   workspaceId,
   id,
@@ -40,11 +65,14 @@ function CredentialsForm({
   const { t } = useTranslation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const values: CredentialsValues = data
+  const values: CredentialsValues = { config: senderSettings(data.config) }
+  const senderSetup = useSmsSenderSetup(workspaceId, data.config.kind === 'connectedSms')
   const form = useAppForm({
     defaultValues: values,
     validators: {
-      onDynamic: zSiteSaveIntegrationCredentialsInput,
+      onDynamic: zSiteSaveIntegrationCredentialsInput.superRefine((value, ctx) =>
+        senderSetup.refine(value.config, ctx),
+      ),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -67,21 +95,30 @@ function CredentialsForm({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const { config } = data
+  const confirm = useConfirmation()
+  const regenerate = useResourceMutation({
+    mutation: siteIntegrationsRegenerateKeyMutation(),
+    successMessage: t(($) => $.settings.integrations.inbound.regenerated),
+    errorTitle: t(($) => $.settings.integrations.inbound.regenerateError),
+  })
+  function rotateHook() {
+    confirm({
+      title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
+      description: t(($) => $.settings.integrations.inbound.regenerateConfirm),
+      confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
+      onConfirm: () => regenerate.mutate({ path }),
+    })
+  }
 
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <Text variant="description" c="dimmed" size="sm">
-            {t(($) => $.settings.integrations.credentials.description)}
-          </Text>
           <ConfigFields
             form={form}
             fields={{ config: 'config' }}
-            stored
-            accessKeyIdLast4={isSes(config) ? config.accessKeyIdLast4 : ''}
-            // A Twilio account's Auth Token beside its API key is rotated in its inbound settings.
-            authToken={null}
+            workspaceId={workspaceId}
+            smsFieldsFor={senderSetup.fieldsFor}
           />
           <FromNameField form={form} fields={{ config: 'config' }} />
           <Group justify="flex-end">
@@ -94,6 +131,26 @@ function CredentialsForm({
           </Group>
         </Stack>
       </SaveForm>
+      {config.kind === 'connectedSms' && (
+        <Stack gap={4} mt="md">
+          <Text size="sm" fw={500}>
+            {t(($) => $.settings.integrations.inbound.hookUrl)}
+          </Text>
+          <CodeBlock>{data.hookUrl}</CodeBlock>
+          <Group>
+            <CopyTextButton value={data.hookUrl} size="compact-sm" />
+            <Button
+              size="compact-sm"
+              variant="light"
+              disabled={changed || mutation.isPending}
+              loading={regenerate.isPending}
+              onClick={rotateHook}
+            >
+              {t(($) => $.settings.integrations.inbound.regenerate)}
+            </Button>
+          </Group>
+        </Stack>
+      )}
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
@@ -106,16 +163,18 @@ interface CredentialsModalProps {
   onClose: () => void
 }
 
-// Saves an Integration's credentials again: new ones, or the stored ones (a blank secret), which
-// the provider checks anew. A provider that refused them at a send holds the Integration until it
-// accepts them here. Only the config is saved, so the name, the limits and the default stay.
+// Saves the Integration's selected Connection and sender settings.
 export function CredentialsModal({ workspaceId, integration, onClose }: CredentialsModalProps) {
   const { t } = useTranslation()
+  const { kind } = integration.config
+  if (kind === 'inbox' || kind === 'twilioApiKey' || kind === 'twilioAuthToken') {
+    return null
+  }
   return (
     <Modal
       opened
       onClose={onClose}
-      title={t(($) => $.settings.integrations.credentials.title, { name: integration.name })}
+      title={t(($) => $.settings.integrations.credentials.senderTitle, { name: integration.name })}
     >
       <QueryBoundary
         fallback={<BlockSkeleton />}

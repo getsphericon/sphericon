@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender&apos;s callbacks set before the save; a refusal is a 400
+ * Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateIntegrationInput implements BackedModel, Parsable {
@@ -44,7 +44,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+     * Gets the config property value. Sender settings submitted on creation, discriminated by `kind`.
      * @return a {@link CreateIntegrationConfigInput}
      */
     @jakarta.annotation.Nullable
@@ -138,7 +138,7 @@ public class CreateIntegrationInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the config property value. Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+     * Sets the config property value. Sender settings submitted on creation, discriminated by `kind`.
      * @param value Value to set for the config property.
      */
     public void setConfig(@jakarta.annotation.Nullable final CreateIntegrationConfigInput value) {

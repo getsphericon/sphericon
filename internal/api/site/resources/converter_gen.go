@@ -14,6 +14,7 @@ import (
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	confirmation "github.com/getsphericon/sphericon/ent/confirmation"
+	connection "github.com/getsphericon/sphericon/ent/connection"
 	consentrecord "github.com/getsphericon/sphericon/ent/consentrecord"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
@@ -26,6 +27,7 @@ import (
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
+	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -63,12 +65,13 @@ import (
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	providercatalog "github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -85,8 +88,10 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	orderimport "github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -106,6 +111,7 @@ import (
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1716,6 +1722,96 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 	}
 	return siteapiContactExportConfirmation
 }
+func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) site.SiteConnectedSesConfig {
+	var siteapiSiteConnectedSesConfig site.SiteConnectedSesConfig
+	siteapiSiteConnectedSesConfig.Kind = connectedSesConfigKind(source)
+	siteapiSiteConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
+	siteapiSiteConnectedSesConfig.From = site.EmailAddress(source.From)
+	siteapiSiteConnectedSesConfig.FromName = source.FromName
+	siteapiSiteConnectedSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
+	siteapiSiteConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	siteapiSiteConnectedSesConfig.Compatible = isCompatibleSES(source)
+	return siteapiSiteConnectedSesConfig
+}
+func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) site.SiteConnectedSmtpConfig {
+	var siteapiSiteConnectedSmtpConfig site.SiteConnectedSmtpConfig
+	siteapiSiteConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
+	siteapiSiteConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
+	siteapiSiteConnectedSmtpConfig.From = site.EmailAddress(source.From)
+	siteapiSiteConnectedSmtpConfig.FromName = source.FromName
+	return siteapiSiteConnectedSmtpConfig
+}
+func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) site.ConnectedTelegramConfig {
+	var siteapiConnectedTelegramConfig site.ConnectedTelegramConfig
+	siteapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
+	siteapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
+	siteapiConnectedTelegramConfig.BotId = source.BotID
+	siteapiConnectedTelegramConfig.Username = source.Username
+	return siteapiConnectedTelegramConfig
+}
+func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *site.ConnectionCheck {
+	var siteapiConnectionCheck site.ConnectionCheck
+	siteapiConnectionCheck.Access = source.Access
+	siteapiConnectionCheck.Issue = source.Issue
+	if source.Permissions != nil {
+		siteapiConnectionCheck.Permissions = make([]site.ConnectionPermissionCheck, len(source.Permissions))
+		for i := 0; i < len(source.Permissions); i++ {
+			siteapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source.Permissions[i])
+		}
+	}
+	if source.Features != nil {
+		siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
+		for j := 0; j < len(source.Features); j++ {
+			siteapiConnectionCheck.Features[j] = c.connectionsFeatureCheckToSiteapiConnectionFeatureCheck(source.Features[j])
+		}
+	}
+	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
+	return &siteapiConnectionCheck
+}
+func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Dependencies) *site.ConnectionDependencies {
+	var siteapiConnectionDependencies site.ConnectionDependencies
+	siteapiConnectionDependencies.Senders = make([]site.ConnectionSender, len(source.Senders))
+	for i := 0; i < len(source.Senders); i++ {
+		siteapiConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
+	}
+	siteapiConnectionDependencies.OrderSubscription = source.OrderSubscription
+	return &siteapiConnectionDependencies
+}
+func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) site.ConnectionSender {
+	var siteapiConnectionSender site.ConnectionSender
+	if source != nil {
+		siteapiConnectionSender.ID = EntityID((*source).ID)
+		siteapiConnectionSender.Name = site.Name((*source).Name)
+	}
+	return siteapiConnectionSender
+}
+func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) site.ConnectionResource {
+	var siteapiConnectionResource site.ConnectionResource
+	if source != nil {
+		siteapiConnectionResource.ID = EntityID((*source).ID)
+		siteapiConnectionResource.Name = site.Name((*source).Name)
+		siteapiConnectionResource.ProviderId = (*source).ProviderID
+		siteapiConnectionResource.SettingsVersion = (*source).SettingsVersion
+		siteapiConnectionResource.Paused = (*source).Paused
+		siteapiConnectionResource.Managed = (*source).Managed
+		siteapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
+		siteapiConnectionResource.CanSetPause = (*source).CanSetPause
+		siteapiConnectionResource.CanDelete = (*source).CanDelete
+		siteapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
+		siteapiConnectionResource.LastOrderConflictAt = optTimestamp((*source).LastOrderConflictAt)
+	}
+	return siteapiConnectionResource
+}
+func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []site.ConnectionResource {
+	var siteapiConnectionResourceList []site.ConnectionResource
+	if source != nil {
+		siteapiConnectionResourceList = make([]site.ConnectionResource, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
+		}
+	}
+	return siteapiConnectionResourceList
+}
 func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) site.ConsentAutomation {
 	var siteapiConsentAutomation site.ConsentAutomation
 	if source != nil {
@@ -2422,6 +2518,49 @@ func (c *ConverterImpl) CustomFieldsToResources(source []*ent.CustomField) []sit
 		siteapiSiteCustomFieldResourceList[i] = c.CustomFieldToResource(source[i])
 	}
 	return siteapiSiteCustomFieldResourceList
+}
+func (c *ConverterImpl) CustomerImportModeToResource(source connection.CustomerImportMode) site.CustomerImportMode {
+	var siteapiCustomerImportMode site.CustomerImportMode
+	switch source {
+	case connection.CustomerImportModeAll:
+		siteapiCustomerImportMode = site.CustomerImportModeAll
+	case connection.CustomerImportModeDisabled:
+		siteapiCustomerImportMode = site.CustomerImportModeDisabled
+	case connection.CustomerImportModeManual:
+		siteapiCustomerImportMode = site.CustomerImportModeManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiCustomerImportMode
+}
+func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page) site.CustomerImportPage {
+	var siteapiCustomerImportPage site.CustomerImportPage
+	siteapiCustomerImportPage.Created = source.Created
+	siteapiCustomerImportPage.Updated = source.Updated
+	siteapiCustomerImportPage.Skipped = source.Skipped
+	siteapiCustomerImportPage.NextPageToken = source.NextPageToken
+	return siteapiCustomerImportPage
+}
+func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
+	var siteapiCustomerImportPreview site.CustomerImportPreview
+	siteapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
+	if source.Fields != nil {
+		siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
+		}
+	}
+	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
+	return siteapiCustomerImportPreview
+}
+func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) site.CustomerImportSettings {
+	var siteapiCustomerImportSettings site.CustomerImportSettings
+	siteapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
+	siteapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		siteapiCustomerImportSettings.Fields[i] = source.Fields[i]
+	}
+	return siteapiCustomerImportSettings
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) site.DateRecurrence {
 	var siteapiDateRecurrence site.DateRecurrence
@@ -3218,26 +3357,6 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) s
 	siteapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return siteapiFrequencyCap
 }
-func (c *ConverterImpl) GenericReportToResource(source inbound.Report) site.GenericReport {
-	var siteapiGenericReport site.GenericReport
-	switch source {
-	case inbound.ReportComplaint:
-		siteapiGenericReport = site.GenericReportComplaint
-	case inbound.ReportDelivery:
-		siteapiGenericReport = site.GenericReportDelivery
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiGenericReport
-}
-func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []site.GenericReport {
-	var siteapiGenericReportList []site.GenericReport
-	siteapiGenericReportList = make([]site.GenericReport, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiGenericReportList[i] = c.GenericReportToResource(source[i])
-	}
-	return siteapiGenericReportList
-}
 func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteHeldOptOut {
 	var siteapiSiteHeldOptOut site.SiteHeldOptOut
 	if source != nil {
@@ -3442,8 +3561,6 @@ func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site
 func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) site.InboundAdapterName {
 	var siteapiInboundAdapterName site.InboundAdapterName
 	switch source {
-	case inboundadapter.Generic:
-		siteapiInboundAdapterName = site.InboundAdapterNameGeneric
 	case inboundadapter.Mailgun:
 		siteapiInboundAdapterName = site.InboundAdapterNameMailgun
 	case inboundadapter.Postmark:
@@ -3485,14 +3602,14 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderInbox
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
-	case providers.SMSHTTP:
-		siteapiIntegrationProvider = site.IntegrationProviderSmsHttp
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
 	case providers.Telegram:
 		siteapiIntegrationProvider = site.IntegrationProviderTelegram
 	case providers.Twilio:
 		siteapiIntegrationProvider = site.IntegrationProviderTwilio
+	case providers.Vonage:
+		siteapiIntegrationProvider = site.IntegrationProviderVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3521,13 +3638,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 	if pChannelsChannel != nil {
 		siteapiSiteIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
 	}
-	var pProvidersProvider *providers.Provider
-	if source.Row != nil {
-		pProvidersProvider = &source.Row.Provider
-	}
-	if pProvidersProvider != nil {
-		siteapiSiteIntegrationResource.Provider = c.IntegrationProviderToResource(*pProvidersProvider)
-	}
+	siteapiSiteIntegrationResource.Provider = source.ProviderID
 	var pBool *bool
 	if source.Row != nil {
 		pBool = &source.Row.Enabled
@@ -4069,6 +4180,23 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutV
 	}
 	return siteapiOptOutVia
 }
+func (c *ConverterImpl) OptionPageToResource(source providercatalog.OptionsPage) site.ConnectionOptionsPage {
+	var siteapiConnectionOptionsPage site.ConnectionOptionsPage
+	if source.Options != nil {
+		siteapiConnectionOptionsPage.Options = make([]site.ConnectionOption, len(source.Options))
+		for i := 0; i < len(source.Options); i++ {
+			siteapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
+		}
+	}
+	siteapiConnectionOptionsPage.NextPageToken = source.NextPageToken
+	return siteapiConnectionOptionsPage
+}
+func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) site.ConnectionOption {
+	var siteapiConnectionOption site.ConnectionOption
+	siteapiConnectionOption.Value = source.Value
+	siteapiConnectionOption.Label = source.Label
+	return siteapiConnectionOption
+}
 func (c *ConverterImpl) OptionalConsentDecisionToResource(source consentrecord.Decision) site.SiteOptionalConsentDecision {
 	var siteapiSiteOptionalConsentDecision site.SiteOptionalConsentDecision
 	switch source {
@@ -4103,6 +4231,41 @@ func (c *ConverterImpl) OptionalConsentsToSite(source []consentrecords.OptionalC
 		}
 	}
 	return siteapiSiteOptionalConsentList
+}
+func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderFeed {
+	var siteapiOrderFeed site.OrderFeed
+	switch source {
+	case orderorigin.Direct:
+		siteapiOrderFeed = site.OrderFeedDirect
+	case orderorigin.Forwarded:
+		siteapiOrderFeed = site.OrderFeedForwarded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiOrderFeed
+}
+func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progress) site.OrderImportProgress {
+	var siteapiOrderImportProgress site.OrderImportProgress
+	siteapiOrderImportProgress.Started = source.Started
+	siteapiOrderImportProgress.Complete = source.Complete
+	siteapiOrderImportProgress.Processed = source.Processed
+	return siteapiOrderImportProgress
+}
+func (c *ConverterImpl) OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) site.OrderSubscriptionState {
+	var siteapiOrderSubscriptionState site.OrderSubscriptionState
+	switch source {
+	case connection.OrderSubscriptionStateActive:
+		siteapiOrderSubscriptionState = site.OrderSubscriptionStateActive
+	case connection.OrderSubscriptionStateInactive:
+		siteapiOrderSubscriptionState = site.OrderSubscriptionStateInactive
+	case connection.OrderSubscriptionStateRegistering:
+		siteapiOrderSubscriptionState = site.OrderSubscriptionStateRegistering
+	case connection.OrderSubscriptionStateReleasing:
+		siteapiOrderSubscriptionState = site.OrderSubscriptionStateReleasing
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiOrderSubscriptionState
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
@@ -4364,6 +4527,8 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeConfirmationsSend
 	case tokenscope.PersonalScopeContactsExport:
 		siteapiPersonalScope = site.PersonalScopeContactsExport
+	case tokenscope.PersonalScopeContactsImport:
+		siteapiPersonalScope = site.PersonalScopeContactsImport
 	case tokenscope.PersonalScopeContactsRead:
 		siteapiPersonalScope = site.PersonalScopeContactsRead
 	case tokenscope.PersonalScopeContactsWrite:
@@ -4661,6 +4826,16 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return siteapiPreviewSendVerdict
 }
+func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.ProviderCatalogEntry {
+	var siteapiProviderCatalogEntryList []site.ProviderCatalogEntry
+	if source != nil {
+		siteapiProviderCatalogEntryList = make([]site.ProviderCatalogEntry, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiProviderCatalogEntryList[i] = c.providercatalogEntryToSiteapiProviderCatalogEntry(source[i])
+		}
+	}
+	return siteapiProviderCatalogEntryList
+}
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
 	switch source {
@@ -4778,6 +4953,12 @@ func (c *ConverterImpl) RevenueSettingsToResource(source *ent.Workspace) site.Si
 	if source != nil {
 		siteapiSiteRevenueSettingsResource.ReportingCurrency = nilCurrencyCode((*source).ReportingCurrency)
 		siteapiSiteRevenueSettingsResource.AttributionWindowDays = attributionWindowDays((*source).AttributionWindowDays)
+		if (*source).AuthoritativeOrderFeeds != nil {
+			siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds = make([]site.SiteOrderFeedRule, len((*source).AuthoritativeOrderFeeds))
+			for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {
+				siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds[i] = c.orderoriginRuleToSiteapiSiteOrderFeedRule((*source).AuthoritativeOrderFeeds[i])
+			}
+		}
 		siteapiSiteRevenueSettingsResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteRevenueSettingsResource
@@ -5839,15 +6020,6 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) site
 	}
 	return siteapiSmsFromKind
 }
-func (c *ConverterImpl) SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) site.SiteSmsHttpConfig {
-	var siteapiSiteSmsHttpConfig site.SiteSmsHttpConfig
-	siteapiSiteSmsHttpConfig.Kind = smsHttpConfigKind(source)
-	siteapiSiteSmsHttpConfig.Endpoint = source.Endpoint
-	siteapiSiteSmsHttpConfig.AccountId = site.SmsHttpAccountId(source.AccountID)
-	siteapiSiteSmsHttpConfig.From = site.SmsHttpSender(source.From)
-	siteapiSiteSmsHttpConfig.Secret = blank()
-	return siteapiSiteSmsHttpConfig
-}
 func (c *ConverterImpl) SmsLengthLimitToResource(source smsrender.Limit) site.SiteSmsLengthLimit {
 	var siteapiSiteSmsLengthLimit site.SiteSmsLengthLimit
 	siteapiSiteSmsLengthLimit.Gsm7 = count(source.GSM7)
@@ -5990,6 +6162,44 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) site.
 	siteapiTelegramStartLinkResource.URL = source.URL
 	siteapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return siteapiTelegramStartLinkResource
+}
+func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) site.StoreOrderEventOutcome {
+	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
+	switch source {
+	case storeorderevent.ProcessingStateApplied:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeApplied
+	case storeorderevent.ProcessingStateConflict:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeConflict
+	case storeorderevent.ProcessingStateFailed:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeFailed
+	case storeorderevent.ProcessingStateInvalid:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeInvalid
+	case storeorderevent.ProcessingStatePending:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomePending
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiStoreOrderEventOutcome
+}
+func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) site.StoreOrderEvent {
+	var siteapiStoreOrderEvent site.StoreOrderEvent
+	if source != nil {
+		siteapiStoreOrderEvent.ID = EntityID((*source).ID)
+		siteapiStoreOrderEvent.Kind = storeOrderEventKind(source)
+		siteapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
+		siteapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiStoreOrderEvent
+}
+func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []site.StoreOrderEvent {
+	var siteapiStoreOrderEventList []site.StoreOrderEvent
+	if source != nil {
+		siteapiStoreOrderEventList = make([]site.StoreOrderEvent, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
+		}
+	}
+	return siteapiStoreOrderEventList
 }
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) site.SuppressionChannel {
 	var siteapiSuppressionChannel site.SuppressionChannel
@@ -6729,6 +6939,15 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportV
 	}
 	return siteapiContactExportVisitor
 }
+func (c *ConverterImpl) VonageConfigToResource(source integrations.VonageConfig) site.ConnectedSmsConfig {
+	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
+	siteapiConnectedSmsConfig.Kind = vonageConfigKind(source)
+	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
+	siteapiConnectedSmsConfig.From = site.SmsSender(source.From)
+	siteapiConnectedSmsConfig.Dependencies = vonageDependencies(source.Dependencies)
+	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	return siteapiConnectedSmsConfig
+}
 func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEventView) (site.WaitForEventStep, error) {
 	var siteapiWaitForEventStep site.WaitForEventStep
 	siteapiWaitForEventStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -7391,6 +7610,26 @@ func (c *ConverterImpl) capturedheaderHeaderToSiteapiSiteCapturedMessageHeader(s
 	siteapiSiteCapturedMessageHeader.Value = source.Value
 	return siteapiSiteCapturedMessageHeader
 }
+func (c *ConverterImpl) connectionsFeatureCheckToSiteapiConnectionFeatureCheck(source connections.FeatureCheck) site.ConnectionFeatureCheck {
+	var siteapiConnectionFeatureCheck site.ConnectionFeatureCheck
+	siteapiConnectionFeatureCheck.Capability = source.Capability
+	siteapiConnectionFeatureCheck.Availability = source.Availability
+	siteapiConnectionFeatureCheck.Issue = source.Issue
+	siteapiConnectionFeatureCheck.HookState = source.HookState
+	return siteapiConnectionFeatureCheck
+}
+func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source connections.PermissionCheck) site.ConnectionPermissionCheck {
+	var siteapiConnectionPermissionCheck site.ConnectionPermissionCheck
+	siteapiConnectionPermissionCheck.Permission = source.Permission
+	siteapiConnectionPermissionCheck.Availability = source.Availability
+	return siteapiConnectionPermissionCheck
+}
+func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source customerimport.Field) site.CustomerImportField {
+	var siteapiCustomerImportField site.CustomerImportField
+	siteapiCustomerImportField.Key = source.Key
+	siteapiCustomerImportField.Example = source.Example
+	return siteapiCustomerImportField
+}
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
@@ -7413,6 +7652,13 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
+}
+func (c *ConverterImpl) orderoriginRuleToSiteapiSiteOrderFeedRule(source orderorigin.Rule) site.SiteOrderFeedRule {
+	var siteapiSiteOrderFeedRule site.SiteOrderFeedRule
+	siteapiSiteOrderFeedRule.System = source.System
+	siteapiSiteOrderFeedRule.Store = source.Store
+	siteapiSiteOrderFeedRule.Feed = c.OrderFeedToResource(source.Feed)
+	return siteapiSiteOrderFeedRule
 }
 func (c *ConverterImpl) ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source orders.ChannelCredit) site.SiteAnalyticsChannelCredit {
 	var siteapiSiteAnalyticsChannelCredit site.SiteAnalyticsChannelCredit
@@ -7492,6 +7738,30 @@ func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source p
 	siteapiPostalAddressRegion.Code = source.Code
 	siteapiPostalAddressRegion.Name = source.Name
 	return siteapiPostalAddressRegion
+}
+func (c *ConverterImpl) providercatalogEntryToSiteapiProviderCatalogEntry(source providercatalog.Entry) site.ProviderCatalogEntry {
+	var siteapiProviderCatalogEntry site.ProviderCatalogEntry
+	siteapiProviderCatalogEntry.ProviderId = source.ProviderID
+	siteapiProviderCatalogEntry.DisplayName = source.DisplayName
+	siteapiProviderCatalogEntry.Description = source.Description
+	siteapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	siteapiProviderCatalogEntry.Maturity = source.Maturity
+	if source.Categories != nil {
+		siteapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		for i := 0; i < len(source.Categories); i++ {
+			siteapiProviderCatalogEntry.Categories[i] = source.Categories[i]
+		}
+	}
+	if source.Capabilities != nil {
+		siteapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		for j := 0; j < len(source.Capabilities); j++ {
+			siteapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+		}
+	}
+	siteapiProviderCatalogEntry.Setup = source.Setup
+	siteapiProviderCatalogEntry.AccountSchema = source.AccountSchema
+	siteapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	return siteapiProviderCatalogEntry
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue

@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -254,8 +255,13 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 	if in.ClientEventID != "" {
 		dedupID = events.DedupKey(source, ts.WorkspaceID(), in.ClientEventID)
 	}
+	feed := orderorigin.Direct
+	if source != events.SourceAPI {
+		feed = orderorigin.Forwarded
+	}
 	collected := &events.CollectedEvent{
 		WorkspaceID: ts.WorkspaceID(),
+		OrderFeed:   feed,
 
 		SubjectID:  in.SubjectID,
 		Action:     in.Action,

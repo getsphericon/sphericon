@@ -635,6 +635,34 @@ func (_c *OutboundMessageCreate) SetNillableIntegrationID(v *int64) *OutboundMes
 	return _c
 }
 
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (_c *OutboundMessageCreate) SetAcceptedConnectionID(v int64) *OutboundMessageCreate {
+	_c.mutation.SetAcceptedConnectionID(v)
+	return _c
+}
+
+// SetNillableAcceptedConnectionID sets the "accepted_connection_id" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableAcceptedConnectionID(v *int64) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetAcceptedConnectionID(*v)
+	}
+	return _c
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (_c *OutboundMessageCreate) SetAcceptedConnectionManaged(v bool) *OutboundMessageCreate {
+	_c.mutation.SetAcceptedConnectionManaged(v)
+	return _c
+}
+
+// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetAcceptedConnectionManaged(*v)
+	}
+	return _c
+}
+
 // SetTemplateID sets the "template_id" field.
 func (_c *OutboundMessageCreate) SetTemplateID(v int64) *OutboundMessageCreate {
 	_c.mutation.SetTemplateID(v)
@@ -826,6 +854,10 @@ func (_c *OutboundMessageCreate) defaults() {
 		v := outboundmessage.DefaultTracked
 		_c.mutation.SetTracked(v)
 	}
+	if _, ok := _c.mutation.AcceptedConnectionManaged(); !ok {
+		v := outboundmessage.DefaultAcceptedConnectionManaged
+		_c.mutation.SetAcceptedConnectionManaged(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -910,6 +942,9 @@ func (_c *OutboundMessageCreate) check() error {
 	}
 	if _, ok := _c.mutation.Tracked(); !ok {
 		return &ValidationError{Name: "tracked", err: errors.New(`ent: missing required field "OutboundMessage.tracked"`)}
+	}
+	if _, ok := _c.mutation.AcceptedConnectionManaged(); !ok {
+		return &ValidationError{Name: "accepted_connection_managed", err: errors.New(`ent: missing required field "OutboundMessage.accepted_connection_managed"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "OutboundMessage.workspace"`)}
@@ -1094,6 +1129,14 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.AutomationStepID(); ok {
 		_spec.SetField(outboundmessage.FieldAutomationStepID, field.TypeUUID, value)
 		_node.AutomationStepID = &value
+	}
+	if value, ok := _c.mutation.AcceptedConnectionID(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64, value)
+		_node.AcceptedConnectionID = &value
+	}
+	if value, ok := _c.mutation.AcceptedConnectionManaged(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionManaged, field.TypeBool, value)
+		_node.AcceptedConnectionManaged = value
 	}
 	if value, ok := _c.mutation.Subject(); ok {
 		_spec.SetField(outboundmessage.FieldSubject, field.TypeString, value)
@@ -1987,6 +2030,42 @@ func (u *OutboundMessageUpsert) ClearIntegrationID() *OutboundMessageUpsert {
 	return u
 }
 
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (u *OutboundMessageUpsert) SetAcceptedConnectionID(v int64) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldAcceptedConnectionID, v)
+	return u
+}
+
+// UpdateAcceptedConnectionID sets the "accepted_connection_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateAcceptedConnectionID() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldAcceptedConnectionID)
+	return u
+}
+
+// AddAcceptedConnectionID adds v to the "accepted_connection_id" field.
+func (u *OutboundMessageUpsert) AddAcceptedConnectionID(v int64) *OutboundMessageUpsert {
+	u.Add(outboundmessage.FieldAcceptedConnectionID, v)
+	return u
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (u *OutboundMessageUpsert) ClearAcceptedConnectionID() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldAcceptedConnectionID)
+	return u
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (u *OutboundMessageUpsert) SetAcceptedConnectionManaged(v bool) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldAcceptedConnectionManaged, v)
+	return u
+}
+
+// UpdateAcceptedConnectionManaged sets the "accepted_connection_managed" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateAcceptedConnectionManaged() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldAcceptedConnectionManaged)
+	return u
+}
+
 // SetTemplateID sets the "template_id" field.
 func (u *OutboundMessageUpsert) SetTemplateID(v int64) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldTemplateID, v)
@@ -2833,6 +2912,48 @@ func (u *OutboundMessageUpsertOne) UpdateIntegrationID() *OutboundMessageUpsertO
 func (u *OutboundMessageUpsertOne) ClearIntegrationID() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearIntegrationID()
+	})
+}
+
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertOne) SetAcceptedConnectionID(v int64) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetAcceptedConnectionID(v)
+	})
+}
+
+// AddAcceptedConnectionID adds v to the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertOne) AddAcceptedConnectionID(v int64) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.AddAcceptedConnectionID(v)
+	})
+}
+
+// UpdateAcceptedConnectionID sets the "accepted_connection_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateAcceptedConnectionID() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAcceptedConnectionID()
+	})
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertOne) ClearAcceptedConnectionID() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearAcceptedConnectionID()
+	})
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (u *OutboundMessageUpsertOne) SetAcceptedConnectionManaged(v bool) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetAcceptedConnectionManaged(v)
+	})
+}
+
+// UpdateAcceptedConnectionManaged sets the "accepted_connection_managed" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateAcceptedConnectionManaged() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAcceptedConnectionManaged()
 	})
 }
 
@@ -3854,6 +3975,48 @@ func (u *OutboundMessageUpsertBulk) UpdateIntegrationID() *OutboundMessageUpsert
 func (u *OutboundMessageUpsertBulk) ClearIntegrationID() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearIntegrationID()
+	})
+}
+
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertBulk) SetAcceptedConnectionID(v int64) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetAcceptedConnectionID(v)
+	})
+}
+
+// AddAcceptedConnectionID adds v to the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertBulk) AddAcceptedConnectionID(v int64) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.AddAcceptedConnectionID(v)
+	})
+}
+
+// UpdateAcceptedConnectionID sets the "accepted_connection_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateAcceptedConnectionID() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAcceptedConnectionID()
+	})
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (u *OutboundMessageUpsertBulk) ClearAcceptedConnectionID() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearAcceptedConnectionID()
+	})
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (u *OutboundMessageUpsertBulk) SetAcceptedConnectionManaged(v bool) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetAcceptedConnectionManaged(v)
+	})
+}
+
+// UpdateAcceptedConnectionManaged sets the "accepted_connection_managed" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateAcceptedConnectionManaged() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAcceptedConnectionManaged()
 	})
 }
 

@@ -7,6 +7,7 @@ package memberships
 // any member's to grant.
 var GrantPermissions = map[string]Permission{
 	"contacts:export":        PermContactsExport,
+	"contacts:import":        PermContactsImport,
 	"custom_fields:write":    PermCustomFieldsManage,
 	"integrations:write":     PermIntegrationsManage,
 	"sending_domains:write":  PermSendingDomainsManage,

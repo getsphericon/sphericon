@@ -60,6 +60,7 @@ test('a direct channel link expands Channels and keeps other settings at the top
     ['Email', '/workspaces/1/settings/email'],
     ['SMS', '/workspaces/1/settings/sms'],
     ['Telegram', '/workspaces/1/settings/telegram'],
+    ['Connections', '/workspaces/1/settings/connections'],
     ['Domains', '/workspaces/1/settings/domains'],
     ['AI agents', '/workspaces/1/settings/ai-agents'],
     ['API access', '/workspaces/1/settings/api-keys'],

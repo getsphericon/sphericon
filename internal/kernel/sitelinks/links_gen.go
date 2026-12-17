@@ -172,6 +172,36 @@ func CapturedMessagesList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/captured-messages").Link(workspaceId)
 }
 
+// ConnectionsCatalog is the link of GET /site/workspaces/{workspaceId}/provider-catalog (SiteConnections_catalog).
+func ConnectionsCatalog(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/provider-catalog").Link(workspaceId)
+}
+
+// ConnectionsDependencies is the link of GET /site/workspaces/{workspaceId}/connections/{id}/dependencies (SiteConnections_dependencies).
+func ConnectionsDependencies(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/dependencies").Link(workspaceId, id)
+}
+
+// ConnectionsGet is the link of GET /site/workspaces/{workspaceId}/connections/{id} (SiteConnections_get).
+func ConnectionsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}").Link(workspaceId, id)
+}
+
+// ConnectionsGetOrderImport is the link of GET /site/workspaces/{workspaceId}/connections/{id}/order-import (SiteConnections_getOrderImport).
+func ConnectionsGetOrderImport(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/order-import").Link(workspaceId, id)
+}
+
+// ConnectionsList is the link of GET /site/workspaces/{workspaceId}/connections (SiteConnections_list).
+func ConnectionsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/connections").Link(workspaceId)
+}
+
+// ConnectionsListStoreOrderEvents is the link of GET /site/workspaces/{workspaceId}/connections/{id}/order-events (SiteConnections_listStoreOrderEvents).
+func ConnectionsListStoreOrderEvents(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{id}/order-events").Link(workspaceId, id)
+}
+
 // ContactConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/consent (SiteContactConsents_get).
 func ContactConsentsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/consent").Link(workspaceId, contactId)

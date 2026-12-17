@@ -23,6 +23,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldOrderID holds the string denoting the order_id field in the database.
 	FieldOrderID = "order_id"
+	// FieldOriginKey holds the string denoting the origin_key field in the database.
+	FieldOriginKey = "origin_key"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
 	// FieldProperties holds the string denoting the properties field in the database.
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldOrderID,
+	FieldOriginKey,
 	FieldKind,
 	FieldProperties,
 	FieldEventID,
@@ -79,6 +82,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	OrderIDValidator func(string) error
+	// DefaultOriginKey holds the default value on creation for the "origin_key" field.
+	DefaultOriginKey string
 	// EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
 	EventIDValidator func(string) error
 	// DefaultSubmicroNanos holds the default value on creation for the "submicro_nanos" field.
@@ -135,6 +140,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByOrderID orders the results by the order_id field.
 func ByOrderID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrderID, opts...).ToFunc()
+}
+
+// ByOriginKey orders the results by the origin_key field.
+func ByOriginKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOriginKey, opts...).ToFunc()
 }
 
 // ByKind orders the results by the kind field.

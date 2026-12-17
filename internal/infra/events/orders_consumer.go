@@ -17,6 +17,7 @@ type OrderEvent struct {
 	ContactID  int64
 	OccurredAt time.Time
 	EventID    string
+	OriginKey  string
 	// Anonymous is a completion sent with no Contact, whose Order takes no credit.
 	Anonymous bool
 }

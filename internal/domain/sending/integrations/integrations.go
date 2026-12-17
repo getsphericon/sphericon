@@ -19,22 +19,25 @@ import (
 	"strings"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -58,7 +61,10 @@ const detailKey = "Detail"
 // Query keeps (a deleted one is discarded, ADR 0049). It is the one definition of a live
 // Integration, which Needs attention and the analytics read.
 func Live() predicate.Integration {
-	return integration.Enabled(true)
+	return integration.And(integration.Enabled(true), integration.Or(
+		integration.ConnectionIDIsNil(),
+		integration.HasConnectionWith(entconnection.Paused(false), entconnection.DiscardedAtIsNil()),
+	))
 }
 
 // ErrDefaultConflict means another default Integration already exists for the channel.
@@ -111,9 +117,11 @@ func (ReleaseWebhookArgs) Kind() string { return "integration_webhook_release" }
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	bus     *events.Bus
-	cipher  *secrets.Cipher
-	catalog *messaging.Catalog
+	bus          *events.Bus
+	cipher       *secrets.Cipher
+	catalog      *messaging.Catalog
+	accounts     *connections.Module
+	smsCallbacks providerexec.SMSCallbackConfigurer
 	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
 	adapters *inbound.Registry
 	appURL   origin.Origin
@@ -127,10 +135,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, now: now,
+		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks,
 	}
 }
 
@@ -163,14 +171,17 @@ type (
 	InboxConfig struct{}
 
 	SMTPConfig struct {
-		Host     string
-		Port     int
-		Username string
-		Password string
-		From     string
-		FromName string
+		ConnectionID     int64
+		ExecutorProvider string
+		Host             string
+		Port             int
+		Username         string
+		Password         string
+		From             string
+		FromName         string
 	}
 	SESConfig struct {
+		ConnectionID    int64
 		Region          string
 		AccessKeyID     string
 		SecretAccessKey string
@@ -189,7 +200,7 @@ type ConfigInput struct {
 	Inbox    *InboxConfig
 	Telegram *TelegramConfig
 	Twilio   *TwilioConfig
-	SMSHTTP  *smshttp.Config
+	Vonage   *VonageConfig
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
@@ -227,9 +238,18 @@ type UpdateInput struct {
 
 // Create validates and stores an Integration, sealing its credentials, and answers its View.
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (View, error) {
+	return m.create(ctx, s, in, nil)
+}
+
+func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, managed *connections.PreparedManagedVonage) (View, error) {
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
+	config, err := m.withEmailAccount(ctx, s, in.Config)
+	if err != nil {
+		return View{}, err
+	}
+	in.Config = config
 	if err := missingCredential(in.Config); err != nil {
 		return View{}, err
 	}
@@ -245,18 +265,16 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	if err != nil {
 		return View{}, err
 	}
-	in.Inbound = kind.adapters.defaulted(in.Inbound, in.Config)
-	isDefault, err := becomesDefault(ctx, s, provider, channel, in.IsDefault)
-	if err != nil {
+	if err := m.validateNewSender(ctx, s, in.Config, managed); err != nil {
 		return View{}, err
 	}
+	in.Inbound = kind.adapters.defaulted(in.Inbound, in.Config)
 	if err := kind.requireLimit(plaintext, in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
-	if kind.checkConfig != nil {
-		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
-			return View{}, err
-		}
+	plaintext, err = m.senderConfig(ctx, kind, in.Config, plaintext)
+	if err != nil {
+		return View{}, err
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
 	adapter, settings := kind.adapters.created(in.Inbound)
@@ -268,21 +286,22 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	}
 	key := credentials.GenerateIngestKey()
 	var undo func()
-	if kind.hook != nil {
-		// The provider is pointed at the hook before the save: it refuses a wrong credential or a
-		// hook it cannot reach, and the save is refused with it.
-		c := connection{plaintext: plaintext, key: key, settings: settings, enabled: enabled}
-		if plaintext, undo, err = kind.hook.connect(m, ctx, c); err != nil {
-			return View{}, err
-		}
-	}
-	sealed, err := m.cipher.Encrypt(plaintext)
-	if err != nil {
-		return View{}, err
-	}
 
 	var row *ent.Integration
 	insert := func(ts *ent.Scoped, q events.Enqueuer, isDefault bool) error {
+		if err := m.authorizeEmailSender(ctx, ts, in.Config, inb); err != nil {
+			return err
+		}
+		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: key, settings: settings, enabled: enabled}
+		var err error
+		plaintext, undo, err = m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
+		if err != nil {
+			return err
+		}
+		sealed, err := m.cipher.Encrypt(plaintext)
+		if err != nil {
+			return err
+		}
 		create := ts.Integration().Create().
 			SetName(name).
 			SetChannel(channel).
@@ -295,36 +314,32 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 			SetIsDefault(isDefault).
 			SetNillableMaxPerSecond(in.MaxPerSecond).
 			SetNillableMaxPerDay(in.MaxPerDay)
+		create.SetNillableConnectionID(senderConnection(&in.Config))
 		if inb.sealed != nil {
 			create.SetInboundSettingsEncrypted(*inb.sealed)
 		}
-		if err := constraints.Write(ctx, ts, func() (err error) {
-			row, err = create.Save(ctx)
-			return err
-		}); err != nil {
-			return err
-		}
-		// What the provider says about it lives beside it (ADR 0168).
-		state, err := ts.IntegrationProviderState().Create().
-			SetIntegrationID(row.ID).
-			SetNillableProviderMaxPerSecond(kind.perSecond).
-			Save(ctx)
+		row, err = saveNewSender(ctx, ts, create, kind)
 		if err != nil {
 			return err
 		}
-		row.Edges.ProviderState = state
 		return m.discoverQuota(ctx, q, row)
 	}
-	if isDefault {
-		// A new default moves every send of its Channel that names no Integration onto it, which
-		// the Removal check of a deletion reads under the Workspace's lock, so it takes the lock (ADR
-		// 0108) and clears the channel's current default first, in the same transaction, so the
-		// partial unique index never trips on our own writes.
+	if in.IsDefault || provider != providers.Inbox {
+		// Choose the first Integration under the same Workspace lock that serializes new defaults
+		// with promotions and deletions (ADR 0108).
 		err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-			if err := clearDefault(ctx, wl, channel, 0); err != nil {
+			isDefault, err := prepareDefault(ctx, wl, provider, channel, in.IsDefault)
+			if err != nil {
 				return err
 			}
-			return insert(wl.Scope(), q, true)
+			if managed != nil {
+				account, err := m.accounts.InsertManagedVonage(ctx, wl, managed)
+				if err != nil {
+					return err
+				}
+				in.Config.Vonage.ConnectionID = account.ID
+			}
+			return insert(wl.Scope(), q, isDefault)
 		})
 	} else {
 		err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
@@ -346,12 +361,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 // ErrRevisionChanged (ADR 0119): refused before a provider is asked anything about new
 // credentials, and again by the write, which is conditional on it.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (View, error) {
-	row, err := m.editable(ctx, s, id)
+	row, err := m.editableRevision(ctx, s, id, in.Revision)
 	if err != nil {
 		return View{}, err
-	}
-	if in.Revision != nil && row.Revision != *in.Revision {
-		return View{}, ErrRevisionChanged
 	}
 	kind, err := kindOf(row.Provider)
 	if err != nil {
@@ -380,26 +392,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return View{}, err
 	}
 	var edit configEdit
-	if kind.hook != nil {
-		// The provider is connected, as the edit asks, before the save commits.
-		edit, err = kind.hook.edit(m, ctx, row, in)
-	} else {
-		edit.sealed, err = m.sealEditedConfig(ctx, kind, row, in.Config.Ptr())
-	}
-	if err != nil {
-		return View{}, err
-	}
-	sealed := edit.sealed
-	if err := m.keepsProviderLimit(kind, row, sealed, in); err != nil {
-		return View{}, err
-	}
-
-	inb, err := m.sealInbound(row, inboundChange{
-		adapter: in.Inbound, retireSecrets: in.RetireSecrets, adapterRule: kind.adapters,
-	})
-	if err != nil {
-		return View{}, err
-	}
 
 	// The save holds the Workspace's lock (ADR 0108): a promotion to default and a new config, which
 	// may change the From its sends go out with, move Live use, which the Removal check of a deletion
@@ -407,9 +399,34 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	var updated *ent.Integration
 	promote, _ := in.IsDefault.Get()
 	err = m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+		// Reload under the Workspace lock so key and webhook state describe the same revision.
 		var err error
+		row, err = m.editableRevision(ctx, wl.Scope(), id, in.Revision)
+		if err != nil {
+			return err
+		}
+		edit, err = m.prepareConfigEdit(ctx, wl.Scope(), kind, row, in)
+		if err != nil {
+			return err
+		}
+		sealed := edit.sealed
+		if err := m.keepsProviderLimit(kind, row, sealed, in); err != nil {
+			return err
+		}
+		inb, err := m.sealInbound(row, inboundChange{
+			adapter: in.Inbound, retireSecrets: in.RetireSecrets, adapterRule: kind.adapters,
+		})
+		if err != nil {
+			return err
+		}
+		connectionID, err := m.editSender(ctx, wl.Scope(), row, in.Config.Ptr(), inb, &edit)
+		if err != nil {
+			return err
+		}
+		sealed = edit.sealed
 		updated, err = saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)
+			upd.SetNillableConnectionID(connectionID)
 		})
 		if err != nil {
 			return err
@@ -434,9 +451,28 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return View{}, err
 	}
 	if edit.afterCommit != nil {
-		edit.afterCommit(ctx, updated)
+		edit.afterCommit(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
+}
+
+func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {
+	row, err := m.editable(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
+	if revision != nil && row.Revision != *revision {
+		return nil, ErrRevisionChanged
+	}
+	return row, nil
+}
+
+func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (configEdit, error) {
+	if kind.hook != nil {
+		return kind.hook.edit(m, ctx, s, row, in)
+	}
+	sealed, err := m.sealEditedConfig(ctx, s, kind, row, in.Config.Ptr())
+	return configEdit{sealed: sealed}, err
 }
 
 // saveEdit writes an Update to the Integration row: apply sets what it changes and promote makes it
@@ -515,11 +551,21 @@ func refuseDiscarded(row *ent.Integration) error {
 // none. Secrets are redacted on read, so a partial edit re-sends blank secret fields: the stored
 // secrets are carried forward instead of being overwritten with nothing (kind.merge). What the
 // provider says of the config is asked anew (kind.checkConfig: an SES config's configuration set).
-func (m *Module) sealEditedConfig(ctx context.Context, kind providerKind, row *ent.Integration, cfg *ConfigInput) (*string, error) {
+func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind providerKind, row *ent.Integration, cfg *ConfigInput) (*string, error) {
 	if cfg == nil {
 		return nil, nil
 	}
-	provider, _, plaintext, err := m.marshal(*cfg)
+	smtpConnected := cfg.SMTP != nil && cfg.SMTP.ConnectionID != 0
+	sesConnected := cfg.SES != nil && cfg.SES.ConnectionID != 0
+	if row.ConnectionID != nil && ((row.Provider == providers.SMTP && cfg.SMTP != nil && !smtpConnected) ||
+		(row.Provider == providers.SES && cfg.SES != nil && !sesConnected)) {
+		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
+	}
+	config, err := m.withEmailAccount(ctx, scope, *cfg)
+	if err != nil {
+		return nil, err
+	}
+	provider, _, plaintext, err := m.marshal(config)
 	if err != nil {
 		return nil, err
 	}
@@ -531,7 +577,7 @@ func (m *Module) sealEditedConfig(ctx context.Context, kind providerKind, row *e
 		return nil, err
 	}
 	// The stored secrets are carried over before the config is checked: a blank one is kept.
-	if kind.merge != nil {
+	if kind.merge != nil && !sesConnected && !smtpConnected {
 		if plaintext, err = kind.merge(plaintext, prev); err != nil {
 			return nil, err
 		}
@@ -539,10 +585,25 @@ func (m *Module) sealEditedConfig(ctx context.Context, kind providerKind, row *e
 	if err := m.validate(provider, plaintext); err != nil {
 		return nil, err
 	}
+	if vonage := cfg.Vonage; vonage != nil {
+		options := connections.VonageSenderOptions{From: vonage.From, Dependencies: vonage.Dependencies}
+		if err := m.accounts.ValidateVonageSender(ctx, scope, vonage.ConnectionID, options); err != nil {
+			return nil, err
+		}
+	}
 	if kind.checkConfig != nil {
 		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
 			return nil, err
 		}
+	}
+	switch {
+	case sesConnected:
+		plaintext, err = withoutSESCredentials(plaintext)
+	case smtpConnected:
+		plaintext, err = withoutSMTPCredentials(plaintext)
+	}
+	if err != nil {
+		return nil, err
 	}
 	enc, err := m.cipher.Encrypt(plaintext)
 	if err != nil {
@@ -590,14 +651,14 @@ func HoldsWebhook(row *ent.Integration) bool {
 // work of the job ReleaseWebhookArgs, queued by the deletion; row is the Integration as the job
 // reads it, and a kept one or one of another provider holds what it holds, so nothing is released.
 // Nor is a bot connected again since, which a kept Integration of any Workspace now holds: deleting
-// its webhook would take the new Integration's (ADR 0145). That read crosses Workspaces, so it
-// takes the job's raw client; an error of the read is returned for the job to retry.
-func (m *Module) ReleaseWebhook(ctx context.Context, client *ent.Unscoped, row *ent.Integration) error {
+// its webhook would take the new Integration's (ADR 0145). An error checking the claim is
+// returned for the job to retry.
+func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
 	held := heldOf(row.Provider)
 	if held == nil || row.DiscardedAt == nil {
 		return nil
 	}
-	return held.release(m, ctx, client, row)
+	return held.release(m, ctx, s, row)
 }
 
 // requireProviderLimit refuses an Integration that leaves its Provider limit to the caller (an SES
@@ -660,7 +721,7 @@ func (m *Module) keepsProviderLimit(kind providerKind, row *ent.Integration, sea
 // the save, when its provider can report one (SES; the Test inbox its own ceiling), so the lookup
 // is queued iff the save commits. Providers without a quota are skipped.
 func (m *Module) discoverQuota(ctx context.Context, q events.Enqueuer, row *ent.Integration) error {
-	if !m.reportsQuota(row) {
+	if !m.reportsQuota(ctx, row) {
 		return nil
 	}
 	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, IntegrationID: row.ID}, nil)
@@ -668,11 +729,11 @@ func (m *Module) discoverQuota(ctx context.Context, q events.Enqueuer, row *ent.
 
 // reportsQuota reports whether the Integration's provider can say what it allows: whether its
 // sender is a messaging.QuotaReader.
-func (m *Module) reportsQuota(row *ent.Integration) bool {
+func (m *Module) reportsQuota(ctx context.Context, row *ent.Integration) bool {
 	if m.catalog == nil {
 		return false
 	}
-	_, ok, err := m.quotaReader(row)
+	_, ok, err := m.quotaReader(ctx, nil, row)
 	return err == nil && ok
 }
 
@@ -719,7 +780,7 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 			return "", "", nil, err
 		}
 		plaintext, err = json.Marshal(smtp.Config{
-			Host: strings.TrimSpace(c.Host), Port: c.Port, Username: strings.TrimSpace(c.Username), Password: c.Password,
+			ExecutorProvider: c.ExecutorProvider, Host: strings.TrimSpace(c.Host), Port: c.Port, Username: strings.TrimSpace(c.Username), Password: c.Password,
 			From: from, FromName: strings.TrimSpace(c.FromName),
 		})
 		return provider, provider.Channel(), plaintext, err
@@ -743,14 +804,13 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 	case in.Inbox != nil:
 		provider = providers.Inbox
 		plaintext = []byte("{}")
-	case in.SMSHTTP != nil:
-		c := *in.SMSHTTP
-		c.Endpoint = strings.TrimSpace(c.Endpoint)
-		c.AccountID = strings.TrimSpace(c.AccountID)
-		c.From = strings.TrimSpace(c.From)
-		provider = providers.SMSHTTP
-		plaintext, err := json.Marshal(c)
-		return provider, provider.Channel(), plaintext, err
+	case in.Vonage != nil:
+		from := strings.TrimSpace(in.Vonage.From)
+		if from == "" {
+			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.From), i18n.ErrorsIntegrationVonageFrom, nil)
+		}
+		plaintext, err := json.Marshal(vonagesms.Config{From: from, Dependencies: in.Vonage.Dependencies})
+		return providers.Vonage, providers.Vonage.Channel(), plaintext, err
 	case in.Twilio != nil:
 		// A blank secret is an update that keeps the stored one; the rest of the config is checked
 		// when it connects.
@@ -802,23 +862,17 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
-		return requiredField(fieldname.Host, c.Host, integrationbounds.SmtpHostMinLength)
+		return requiredField(fieldname.Host, c.Host, 1)
 	case providers.SES:
 		var c ses.Config
 		if err := json.Unmarshal(plaintext, &c); err != nil {
 			return err
 		}
 		return cmp.Or(
-			requiredField(fieldname.Region, c.Region, integrationbounds.SesRegionMinLength),
-			requiredField(fieldname.AccessKeyID, c.AccessKeyID, integrationbounds.NewSecretMinLength),
+			requiredField(fieldname.Region, c.Region, 1),
+			requiredField("accessKeyId", c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
-	case providers.SMSHTTP:
-		var c smshttp.Config
-		if err := json.Unmarshal(plaintext, &c); err != nil {
-			return err
-		}
-		return validateSMSHTTP(c)
-	case providers.Inbox, providers.Telegram, providers.Twilio:
+	case providers.Inbox, providers.Telegram, providers.Twilio, providers.Vonage:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
 	}
 	return nil
@@ -839,7 +893,7 @@ func validEndpoint(endpoint string) error {
 	if endpoint == "" {
 		return nil
 	}
-	field := validation.Nested(fieldname.Config, fieldname.Endpoint)
+	field := validation.Nested(fieldname.Config, "endpoint")
 	if err := validation.MaxLength(field, endpoint, integrationbounds.SesEndpointMaxLength); err != nil {
 		return err
 	}
@@ -852,8 +906,8 @@ func missingCredential(c ConfigInput) error {
 	switch {
 	case c.SES != nil:
 		return cmp.Or(
-			requiredField(fieldname.AccessKeyID, strings.TrimSpace(c.SES.AccessKeyID), integrationbounds.NewSecretMinLength),
-			requiredField(fieldname.SecretAccessKey, c.SES.SecretAccessKey, integrationbounds.NewSecretMinLength))
+			requiredField("accessKeyId", strings.TrimSpace(c.SES.AccessKeyID), integrationbounds.NewSecretMinLength),
+			requiredField("secretAccessKey", c.SES.SecretAccessKey, integrationbounds.NewSecretMinLength))
 	case c.Twilio != nil:
 		return requiredField(fieldname.Secret, strings.TrimSpace(c.Twilio.Secret), integrationbounds.NewSecretMinLength)
 	}
@@ -874,23 +928,29 @@ func defaultName(c ConfigInput) string {
 		return "Test inbox"
 	case c.Telegram != nil:
 		return "Telegram bot"
+	case c.Vonage != nil:
+		return "SMS (" + strings.TrimSpace(c.Vonage.From) + ")"
 	case c.Twilio != nil:
 		return "Twilio (" + strings.TrimSpace(c.Twilio.From) + ")"
-	case c.SMSHTTP != nil:
-		return "SMS over HTTP (" + strings.TrimSpace(c.SMSHTTP.From) + ")"
 	}
 	return ""
 }
 
-// becomesDefault is whether a new Integration is its Channel's default: when asked, and when the
-// Channel has none kept yet, a Channel's first provider being the one its sends go through. A Test
-// inbox is the default only when asked (ADR 0058).
-func becomesDefault(ctx context.Context, s *ent.Scoped, provider providers.Provider, channel channels.Channel, asked bool) (bool, error) {
-	if asked || provider == providers.Inbox {
-		return asked, nil
+// prepareDefault chooses the Channel's first Integration or a requested default, and clears any
+// previous default in the same locked transaction. A Test inbox is the default only when asked
+// (ADR 0058).
+func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, provider providers.Provider, channel channels.Channel, asked bool) (bool, error) {
+	if !asked && provider != providers.Inbox {
+		kept, err := wl.Integration().Query().Where(integration.ChannelEQ(channel)).Exist(ctx)
+		if err != nil || kept {
+			return false, err
+		}
+		asked = true
 	}
-	kept, err := s.Integration().Query().Where(integration.ChannelEQ(channel)).Exist(ctx)
-	return !kept, err
+	if asked {
+		return true, clearDefault(ctx, wl, channel, 0)
+	}
+	return false, nil
 }
 
 // signedWithAuthToken is the twilio adapter a write names, given the adapter it names (nil: none)
@@ -964,7 +1024,7 @@ func mergeSES(next, prev []byte) ([]byte, error) {
 	}
 	if n.SecretAccessKey == "" && p.SecretAccessKey != "" {
 		if n.Region != p.Region || n.Endpoint != p.Endpoint || n.AccessKeyID != p.AccessKeyID {
-			return nil, secretRequired(fieldname.SecretAccessKey)
+			return nil, secretRequired("secretAccessKey")
 		}
 		n.SecretAccessKey = p.SecretAccessKey
 	}
@@ -984,7 +1044,7 @@ type RedactedConfig struct {
 	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
 	Twilio   *RedactedTwilio
-	SMSHTTP  *RedactedSMSHTTP
+	Vonage   *VonageConfig
 }
 
 type (
@@ -992,13 +1052,16 @@ type (
 	RedactedInbox struct{}
 
 	RedactedSMTP struct {
-		Host     string
-		Port     int
-		Username string
-		From     string
-		FromName string
+		ConnectionID     int64
+		ExecutorProvider string
+		Host             string
+		Port             int
+		Username         string
+		From             string
+		FromName         string
 	}
 	RedactedSES struct {
+		ConnectionID     int64
 		Region           string
 		From             string
 		FromName         string
@@ -1021,7 +1084,25 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 	if err != nil {
 		return RedactedConfig{}, err
 	}
-	return kind.redact(plaintext)
+	cfg, err := kind.redact(plaintext)
+	if row.ConnectionID != nil {
+		if cfg.SES != nil {
+			cfg.SES.ConnectionID = *row.ConnectionID
+		}
+		if cfg.SMTP != nil {
+			cfg.SMTP.ConnectionID = *row.ConnectionID
+		}
+		if cfg.Telegram != nil {
+			cfg.Telegram.ConnectionID = *row.ConnectionID
+		}
+	}
+	if err == nil && cfg.Vonage != nil {
+		if row.ConnectionID == nil {
+			return RedactedConfig{}, messaging.ErrUnusableConfig
+		}
+		cfg.Vonage.ConnectionID = *row.ConnectionID
+	}
+	return cfg, err
 }
 
 // redactSMTP is the read side of a stored SMTP config.
@@ -1031,7 +1112,7 @@ func redactSMTP(plaintext []byte) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	return RedactedConfig{SMTP: &RedactedSMTP{
-		Host: c.Host, Port: c.Port, Username: c.Username, From: c.From.String(), FromName: c.FromName,
+		ExecutorProvider: c.ExecutorProvider, Host: c.Host, Port: c.Port, Username: c.Username, From: c.From.String(), FromName: c.FromName,
 	}}, nil
 }
 
@@ -1068,4 +1149,148 @@ func setIf(s inbound.Settings) patch.Field[inbound.Settings] {
 		return patch.Keep[inbound.Settings]()
 	}
 	return patch.Set(s)
+}
+
+func senderConnection(in *ConfigInput) *int64 {
+	if in == nil {
+		return nil
+	}
+	if cfg := in.SMTP; cfg != nil && cfg.ConnectionID != 0 {
+		return &cfg.ConnectionID
+	}
+	if cfg := in.Vonage; cfg != nil {
+		return &cfg.ConnectionID
+	}
+	if cfg := in.SES; cfg != nil && cfg.ConnectionID != 0 {
+		return &cfg.ConnectionID
+	}
+	if cfg := in.Telegram; cfg != nil && cfg.ConnectionID != 0 {
+		return &cfg.ConnectionID
+	}
+	return nil
+}
+func (m *Module) senderConfig(ctx context.Context, kind providerKind, config ConfigInput, plaintext []byte) ([]byte, error) {
+	var err error
+	if kind.checkConfig != nil {
+		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
+			return nil, err
+		}
+	}
+	if cfg := config.SES; cfg != nil && cfg.ConnectionID != 0 {
+		plaintext, err = withoutSESCredentials(plaintext)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if cfg := config.SMTP; cfg != nil && cfg.ConnectionID != 0 {
+		plaintext, err = withoutSMTPCredentials(plaintext)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return plaintext, nil
+}
+func (m *Module) authorizeEmailSender(ctx context.Context, ts *ent.Scoped, config ConfigInput, inb inboundSide) error {
+	if cfg := config.SMTP; cfg != nil && cfg.ConnectionID != 0 {
+		if err := m.validateSMTPConnection(ctx, ts, cfg.ConnectionID, inb.adapter); err != nil {
+			return err
+		}
+	}
+	if cfg := config.SES; cfg != nil && cfg.ConnectionID != 0 {
+		if _, err := m.accounts.AuthorizeSES(ctx, ts, cfg.ConnectionID, false); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hookLink, config ConfigInput, c connection) (plaintext []byte, undo func(), err error) {
+	if hook != nil {
+		return hook.connect(m, ctx, ts, c)
+	}
+	if config.Vonage == nil {
+		return c.plaintext, nil, nil
+	}
+	account, err := m.accounts.AuthorizeSMS(ctx, ts, config.Vonage.ConnectionID, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	plaintext, err = m.prepareSMSSender(ctx, ts, 0, account, c.plaintext, c.key)
+	return plaintext, nil, err
+}
+
+func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, inb inboundSide, edit *configEdit) (*int64, error) {
+	connectionID := senderConnection(cfg)
+	if cfg != nil && cfg.Vonage != nil {
+		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
+			return nil, err
+		}
+	}
+	if row.Provider == providers.SMTP {
+		activeConnection := cmp.Or(connectionID, row.ConnectionID)
+		adapter := row.InboundAdapter
+		if inb.apply {
+			adapter = inb.adapter
+		}
+		if activeConnection != nil && (connectionID != nil || inb.apply) {
+			if err := m.validateSMTPConnection(ctx, scope, *activeConnection, adapter); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	return connectionID, nil
+}
+
+func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, connectionID int64, edit *configEdit) error {
+	account, err := m.accounts.AuthorizeSMS(ctx, scope, connectionID, false)
+	if err != nil {
+		return err
+	}
+	if edit.sealed != nil {
+		raw, err := m.cipher.Decrypt(*edit.sealed)
+		if err != nil {
+			return err
+		}
+		raw, err = m.prepareSMSSender(ctx, scope, row.ID, account, raw, row.IngestKey)
+		if err != nil {
+			return err
+		}
+		value, err := m.cipher.Encrypt(raw)
+		if err != nil {
+			return err
+		}
+		edit.sealed = &value
+	}
+	return nil
+}
+
+func (m *Module) validateNewSender(ctx context.Context, s *ent.Scoped, config ConfigInput, managed *connections.PreparedManagedVonage) error {
+	cfg := config.Vonage
+	if cfg == nil || managed != nil {
+		return nil
+	}
+	return m.accounts.ValidateVonageSender(ctx, s, cfg.ConnectionID, connections.VonageSenderOptions{From: cfg.From, Dependencies: cfg.Dependencies})
+}
+
+func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {
+	var row *ent.Integration
+	if err := constraints.Write(ctx, ts, func() (err error) {
+		row, err = create.Save(ctx)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	// What the provider says about it lives beside it (ADR 0168).
+	state, err := ts.IntegrationProviderState().Create().
+		SetIntegrationID(row.ID).
+		SetNillableProviderMaxPerSecond(kind.perSecond).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	row.Edges.ProviderState = state
+
+	return row, nil
 }

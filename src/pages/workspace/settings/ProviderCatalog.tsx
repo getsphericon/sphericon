@@ -1,0 +1,262 @@
+import {
+  Anchor,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Group,
+  Checkbox,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
+import type { WorkspacePage } from '../../../components/RouterLink.tsx'
+import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { ProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/settings/email.tsx'
+import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
+import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { docsLink } from '../../../utils/docs.ts'
+import { usesConnectionSettings } from '../providerSetup.ts'
+
+type CardEntry = ProviderCatalogEntry & { route?: WorkspacePage }
+
+function toolEntry(
+  entry: Pick<CardEntry, 'providerId' | 'displayName' | 'description' | 'categories' | 'route'> & {
+    documentationUrl?: string
+  },
+): CardEntry {
+  return {
+    documentationUrl: '',
+    accountSchema: '',
+    smsSendSchema: '',
+    capabilities: [],
+    maturity: '',
+    setup: '',
+    ...entry,
+  }
+}
+
+interface ProviderCatalogProps {
+  workspaceId: string
+  canManage: boolean
+  onConnect: (entry: ProviderCatalogEntry) => void
+}
+
+export function ProviderCatalog(props: ProviderCatalogProps) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<TableSkeleton />}
+      errorTitle={t(($) => $.settings.providerCatalog.loadError)}
+    >
+      <ProviderCatalogResults {...props} />
+    </QueryBoundary>
+  )
+}
+
+function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderCatalogProps) {
+  const { t } = useTranslation()
+  const [search, setSearch] = useState('')
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const { data: catalog } = useSuspenseQuery(
+    siteConnectionsCatalogOptions({ path: { workspaceId } }),
+  )
+  const categories: Record<string, string | undefined> = {
+    messaging: t(($) => $.settings.providerCatalog.messaging),
+    sms: t(($) => $.settings.providerCatalog.sms),
+    email: t(($) => $.settings.providerCatalog.email),
+    chat: t(($) => $.settings.providerCatalog.chat),
+    commerce: t(($) => $.settings.providerCatalog.commerce),
+    eventSources: t(($) => $.settings.providerCatalog.eventSources),
+    externalTools: t(($) => $.settings.providerCatalog.externalTools),
+  }
+  const maturity: Record<string, string | undefined> = {
+    stable: t(($) => $.settings.providerCatalog.stable),
+    beta: t(($) => $.settings.providerCatalog.beta),
+    experimental: t(($) => $.settings.providerCatalog.experimental),
+    deprecated: t(($) => $.settings.providerCatalog.deprecated),
+  }
+  const capabilities: Record<string, string | undefined> = {
+    commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
+    businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
+    telegramBot: t(($) => $.settings.integrations.providers.telegram),
+    smsSend: t(($) => $.settings.providerCatalog.smsSend),
+    emailSend: t(($) => $.settings.providerCatalog.emailSend),
+    deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
+  }
+  const setupStatus: Record<string, string | undefined> = {
+    oauthNotConfigured: t(($) => $.settings.connectionOAuth.unconfigured),
+    upgradeRequired: t(($) => $.settings.providerCatalog.upgradeRequired),
+    authorizationRequired: t(($) => $.settings.providerCatalog.authorizationRequired),
+    unsupportedProvider: t(($) => $.settings.providerCatalog.unsupportedProvider),
+    unavailable: t(($) => $.settings.providerCatalog.unavailable),
+    executorUnavailable: t(($) => $.settings.providerCatalog.executorUnavailable),
+    executorUnconfigured: t(($) => $.settings.providerCatalog.executorUnconfigured),
+    restricted: t(($) => $.settings.providerCatalog.restricted),
+    settingsIncompatible: t(($) => $.settings.providerCatalog.settingsIncompatible),
+    retired: t(($) => $.settings.providerCatalog.retired),
+  }
+  const tools = [
+    toolEntry({
+      providerId: 'segment',
+      displayName: t(($) => $.settings.eventSources.platforms.segment),
+      description: t(($) => $.settings.providerCatalog.eventSourceHint),
+      categories: ['eventSources'],
+      route: sourcesRoute.to,
+      documentationUrl: docsLink('integration-segment'),
+    }),
+    toolEntry({
+      providerId: 'rudderstack',
+      displayName: t(($) => $.settings.eventSources.platforms.rudderstack),
+      description: t(($) => $.settings.providerCatalog.eventSourceHint),
+      categories: ['eventSources'],
+      route: sourcesRoute.to,
+      documentationUrl: docsLink('integration-rudderstack'),
+    }),
+    toolEntry({
+      providerId: 'api',
+      displayName: t(($) => $.settings.providerCatalog.api),
+      description: t(($) => $.settings.providerCatalog.apiHint),
+      categories: ['externalTools'],
+      route: apiKeysRoute.to,
+    }),
+    toolEntry({
+      providerId: 'webhooks',
+      displayName: t(($) => $.settings.providerCatalog.webhooks),
+      description: t(($) => $.settings.providerCatalog.webhooksHint),
+      categories: ['externalTools'],
+      route: webhooksRoute.to,
+    }),
+  ]
+  const setupRoutes: Record<string, WorkspacePage> = {
+    smtp: emailRoute.to,
+  }
+  const providers: CardEntry[] = catalog.map((entry) => {
+    const route = setupRoutes[entry.setup]
+    return route ? { ...entry, route } : entry
+  })
+  const entries = [...providers, ...tools]
+  const found = entries.filter((entry) => {
+    const query = search.trim().toLocaleLowerCase()
+    const text = [
+      entry.displayName,
+      entry.providerId,
+      entry.description,
+      ...entry.categories.map((category) => categories[category]),
+      ...entry.capabilities.map((capability) => capabilities[capability]),
+    ]
+      .join(' ')
+      .toLocaleLowerCase()
+    return (
+      text.includes(query) &&
+      (selectedCategories.length === 0 ||
+        selectedCategories.some((category) => entry.categories.includes(category)))
+    )
+  })
+  const categoryOptions = [...new Set(entries.flatMap((entry) => entry.categories))].flatMap(
+    (category) => {
+      const label = categories[category]
+      return label ? [{ value: category, label }] : []
+    },
+  )
+
+  return (
+    <Stack>
+      <TextInput
+        label={t(($) => $.settings.providerCatalog.search)}
+        value={search}
+        onChange={(event) => setSearch(event.currentTarget.value)}
+      />
+      <Checkbox.Group
+        label={t(($) => $.settings.providerCatalog.categories)}
+        value={selectedCategories}
+        onChange={setSelectedCategories}
+      >
+        <Group mt="xs">
+          {categoryOptions.map(({ value, label }) => (
+            <Checkbox key={value} value={value} label={label} />
+          ))}
+        </Group>
+      </Checkbox.Group>
+      {found.length === 0 && (
+        <EmptyState title={t(($) => $.settings.providerCatalog.empty)}>
+          <Button
+            variant="default"
+            onClick={() => {
+              setSearch('')
+              setSelectedCategories([])
+            }}
+          >
+            {t(($) => $.table.clearFilters)}
+          </Button>
+        </EmptyState>
+      )}
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+        {found.map((entry) => (
+          <Card
+            key={(entry.route ? 'tool/' : 'provider/') + entry.providerId}
+            withBorder
+            padding="md"
+          >
+            <Stack gap="sm">
+              <Group>
+                <Title order={4}>{entry.displayName}</Title>
+                {maturity[entry.maturity] && (
+                  <Badge variant="light">{maturity[entry.maturity]}</Badge>
+                )}
+              </Group>
+              {entry.description && <Text size="sm">{entry.description}</Text>}
+              <Group gap="xs">
+                {entry.capabilities.map((capability) =>
+                  capabilities[capability] ? (
+                    <Badge key={capability} variant="outline">
+                      {capabilities[capability]}
+                    </Badge>
+                  ) : null,
+                )}
+              </Group>
+              {setupStatus[entry.setup] && (
+                <Text size="sm" c="dimmed">
+                  {setupStatus[entry.setup]}
+                </Text>
+              )}
+              <Group>
+                {entry.documentationUrl && (
+                  <Anchor href={entry.documentationUrl} size="sm" target="_blank" rel="noreferrer">
+                    {t(($) => $.settings.providerCatalog.documentation)}
+                  </Anchor>
+                )}
+                {entry.route && (
+                  <ButtonLink
+                    to={entry.route}
+                    params={{ workspaceId }}
+                    size="compact-sm"
+                    variant="default"
+                  >
+                    {t(($) => $.settings.providerCatalog.configure)}
+                  </ButtonLink>
+                )}
+                {canManage && (usesConnectionSettings(entry.setup) || entry.setup === 'oauth') && (
+                  <Button onClick={() => onConnect(entry)} size="compact-sm">
+                    {t(($) => $.settings.providerCatalog.connect)}
+                  </Button>
+                )}
+              </Group>
+            </Stack>
+          </Card>
+        ))}
+      </SimpleGrid>
+    </Stack>
+  )
+}

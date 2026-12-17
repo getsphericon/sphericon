@@ -1,0 +1,276 @@
+using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
+
+namespace Sphericon;
+
+/** A named authorization to use a Provider account in this Workspace. */
+@resource("connections")
+@segment("connections")
+@example(exampleConnection)
+model ConnectionResource {
+  @key
+  id: EntityId;
+
+  @untrusted
+  name: Name;
+
+  /** The stable Provider identifier. */
+  providerId: string;
+
+  /** The version of the stored account settings. */
+  settingsVersion: int32;
+
+  /** Whether this Connection suspends every attached use. */
+  paused: boolean;
+
+  /** Whether the Instance operator provisioned this Connection. */
+  managed: boolean;
+
+  /** Whether Workspace managers may replace its credentials. */
+  canChangeAuthorization: boolean;
+
+  /** Whether Workspace managers may pause or resume it. */
+  canSetPause: boolean;
+
+  /** Whether Workspace managers may remove it when it has no uses. */
+  canDelete: boolean;
+
+  /** Registration or release may require a retry if the provider call was interrupted. */
+  orderSubscriptionState: OrderSubscriptionState;
+
+  /** When a verified order most recently conflicted with an accepted financial fact. */
+  lastOrderConflictAt?: Timestamp;
+}
+
+enum OrderSubscriptionState {
+  inactive,
+  registering,
+  active,
+  releasing,
+}
+
+/** Write-only account settings. Field names come from the installed Provider manifest. */
+@openMap
+model ConnectionSettings is Record<string>;
+
+/** Authorize a Provider account without enabling a sender. */
+@example(#{
+  name: "SMS account",
+  providerId: "vonage",
+  authorization: #{ apiKey: "example-key", apiSecret: "example-secret" },
+})
+model CreateConnectionInput {
+  name: Name;
+  providerId?: string;
+  authorization: ConnectionSettings;
+}
+
+/** Update the Connection's name. Supplied settings are verified for the same Provider account before saving. */
+@example(#{ name: "Production SMS" })
+model UpdateConnectionInput {
+  name: Name;
+  authorization?: ConnectionSettings;
+}
+
+/** Change whether the Connection permits attached uses to run. */
+@example(#{ paused: true })
+model SetConnectionPauseInput {
+  paused: boolean;
+}
+
+/** Register or release live paid order delivery. */
+@example(#{ active: true })
+model SetOrderSubscriptionInput {
+  active: boolean;
+}
+
+/** Search the available sender resources on this account. */
+@example(#{ search: "Support" })
+model ConnectionOptionsInput {
+  dependencies?: IntegrationOptionDependencies;
+  @maxLength(256) search?: string;
+  @maxLength(2048) pageToken?: string;
+}
+
+model ConnectionOption {
+  @untrusted
+  value: string;
+
+  @untrusted
+  label: string;
+}
+
+@example(#{
+  options: #[#{ value: "+12025550123", label: "Support" }],
+  nextPageToken: "",
+})
+model ConnectionOptionsPage {
+  options: ConnectionOption[];
+  nextPageToken: string;
+}
+
+/** A sending route that still depends on the Connection. */
+model ConnectionSender {
+  id: EntityId;
+
+  @untrusted
+  name: Name;
+}
+
+/** Dependencies that prevent removal of the Connection. */
+@example(#{
+  senders: #[#{ id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P", name: "Support" }],
+  orderSubscription: false,
+})
+model ConnectionDependencies {
+  senders: ConnectionSender[];
+
+  /** An order subscription must be released before the Connection can be removed. */
+  orderSubscription: boolean;
+}
+
+/** Account checks are independent of stored activation state. */
+@example(#{ access: "available", issue: "", permissions: #[], features: #[] })
+model ConnectionCheck {
+  access: string;
+  issue: string;
+  permissions: ConnectionPermissionCheck[];
+  features: ConnectionFeatureCheck[];
+  accountBalance?: ConnectionAccountBalance;
+}
+
+model ConnectionPermissionCheck {
+  permission: string;
+  availability: string;
+}
+
+model ConnectionFeatureCheck {
+  capability: string;
+  availability: string;
+  issue: string;
+  hookState: string;
+}
+
+model ConnectionAccountBalance {
+  amount: float64;
+  currency: string;
+}
+
+/** Installed Provider metadata independent of any connected account. */
+model ProviderCatalogEntry {
+  providerId: string;
+  displayName: string;
+  description: string;
+  documentationUrl: string;
+  maturity: string;
+  categories: string[];
+  capabilities: string[];
+  setup: string;
+  accountSchema: string;
+  smsSendSchema: string;
+}
+
+enum CustomerImportMode {
+  disabled,
+  all,
+  manual,
+}
+
+/** The saved customer import configuration for a store Connection. */
+model CustomerImportSettings {
+  mode: CustomerImportMode;
+  fields: string[];
+}
+
+@example(#{ mode: CustomerImportMode.manual, fields: #["country"] })
+model SetCustomerImportInput {
+  mode: CustomerImportMode;
+  fields: string[];
+}
+
+@example(#{})
+model CustomerImportPageInput {
+  pageToken?: string;
+}
+
+model CustomerImportField {
+  @untrusted
+  key: string;
+
+  @untrusted
+  example: string;
+}
+
+@example(#{
+  settings: #{ mode: CustomerImportMode.manual, fields: #["country"] },
+  fields: #[#{ key: "country", example: "US" }],
+  nextPageToken: "",
+})
+model CustomerImportPreview {
+  settings: CustomerImportSettings;
+  fields: CustomerImportField[];
+  nextPageToken: string;
+}
+
+/** Counts returned for one page of imported contacts. */
+@example(#{ created: 10, updated: 2, skipped: 1, nextPageToken: "" })
+model CustomerImportPage {
+  created: int32;
+  updated: int32;
+  skipped: int32;
+  nextPageToken: string;
+}
+
+/** Saved progress for a Connection's historical order import. */
+@example(#{ started: true, complete: false, processed: 100 })
+model OrderImportProgress {
+  started: boolean;
+  complete: boolean;
+  processed: int64;
+}
+
+/** Outcome of one verified store order delivery. */
+enum StoreOrderEventOutcome {
+  pending,
+  applied,
+  conflict,
+  invalid,
+  failed,
+}
+
+/** Safe processing details for a verified store order delivery. */
+model StoreOrderEvent {
+  id: EntityId;
+  kind: string;
+  outcome: StoreOrderEventOutcome;
+  receivedAt: Timestamp;
+}
+
+@example(#{
+  items: #[
+    #{
+      id: "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
+      kind: "order.paid",
+      outcome: StoreOrderEventOutcome.applied,
+      receivedAt: "2026-03-14T09:30:00Z",
+    }
+  ],
+})
+model StoreOrderEventHistory {
+  items: StoreOrderEvent[];
+  nextBefore?: EntityId;
+}
+
+const exampleConnection: ConnectionResource = #{
+  id: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
+  name: "SMS account",
+  providerId: "vonage",
+  settingsVersion: 1,
+  paused: false,
+  managed: false,
+  canChangeAuthorization: true,
+  canSetPause: true,
+  canDelete: true,
+  orderSubscriptionState: OrderSubscriptionState.inactive,
+};

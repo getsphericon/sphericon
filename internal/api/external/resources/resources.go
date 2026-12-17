@@ -12,6 +12,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
+
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -54,7 +61,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -467,6 +473,41 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
 type Converter interface {
+	// goverter:map ProviderID ProviderId
+	// goverter:map LastOrderConflictAt | optTimestamp
+	ConnectionToResource(source *ent.Connection) externalapi.ConnectionResource
+	// goverter:map AccountBalance | connectionAccountBalance
+	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
+	// goverter:useEmptyOnNil:slice
+	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
+	// goverter:enum:transform value
+	CustomerImportModeToResource(source connection.CustomerImportMode) externalapi.CustomerImportMode
+	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
+	CustomerImportPageToResource(source customerimport.Page) externalapi.CustomerImportPage
+	OrderImportProgressToResource(source orderimport.Progress) externalapi.OrderImportProgress
+	// goverter:map . Kind | storeOrderEventKind
+	// goverter:map ProcessingState Outcome
+	// goverter:map CreatedAt ReceivedAt
+	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
+	// goverter:enum:transform value
+	StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) externalapi.StoreOrderEventOutcome
+	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
+	ConnectionsToResources(source []*ent.Connection) []externalapi.ConnectionResource
+	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
+	// goverter:useEmptyOnNil:slice
+	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
+	// goverter:enum:transform value
+	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) externalapi.OrderSubscriptionState
+	ProviderCatalogToResources(source []providercatalog.Entry) []externalapi.ProviderCatalogEntry
+	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
+	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
+	// goverter:map Next NextCursor | omitEmpty
+	ConnectionList(source pagination.NewestPage[*ent.Connection]) externalapi.ConnectionList
+	// goverter:map . Response
+	// goverter:map ID Location | connectionLocation
+	// goverter:skipCopySameType
+	ConnectionCreated(source externalapi.ConnectionResource) externalapi.ConnectionResourceHeaders
+
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
 	// goverter:map Subject Object
@@ -976,6 +1017,7 @@ type Converter interface {
 	// Inbound adapter, the hook URL and the Provider limit). The
 	// config is a oneOf, which integrationConfig wraps.
 	// goverter:autoMap Row
+	// goverter:map ProviderID Provider
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
@@ -1005,8 +1047,16 @@ type Converter interface {
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
 	// The redacted provider configs: the handler only wraps the one that is set in the
 	// contract's oneOf, which goverter cannot express. Empty optional fields are omitted.
+	// goverter:map . Kind | connectedSMTPConfigKind
+	// goverter:map ConnectionID ConnectionId
+	ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) externalapi.ConnectedSmtpConfig
 	// goverter:map . Kind | smtpConfigKind
 	SmtpConfigToResource(source integrations.RedactedSMTP) externalapi.SmtpConfig
+	// goverter:map . Kind | connectedSesConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map ConfigurationSet | connectedSesConfigurationSet
+	// goverter:map . Compatible | isCompatibleSES
+	ConnectedSesConfigToResource(source integrations.RedactedSES) externalapi.ConnectedSesConfig
 	// goverter:map . Kind | sesConfigKind
 	SesConfigToResource(source integrations.RedactedSES) externalapi.SesConfig
 	// goverter:map . Kind | sesCompatibleConfigKind
@@ -1014,6 +1064,10 @@ type Converter interface {
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
 	TelegramConfigToResource(source integrations.RedactedTelegram) externalapi.TelegramConfig
+	// goverter:map . Kind | connectedTelegramConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map BotID BotId
+	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) externalapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source automationversion.EntryPolicy) externalapi.EntryPolicy
 	// goverter:enum:transform value
@@ -1025,9 +1079,11 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
-	// goverter:map . Kind | smsHttpConfigKind
-	// goverter:map AccountID AccountId
-	SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) externalapi.SmsHttpConfig
+	// goverter:map . Kind | vonageConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map Dependencies Dependencies | vonageDependencies
+	VonageConfigToResource(source integrations.VonageConfig) externalapi.ConnectedSmsConfig
+
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
@@ -1064,11 +1120,6 @@ type Converter interface {
 	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
 	// goverter:enum:transform value
 	InboundAdapterNameToResource(source inboundadapter.Adapter) externalapi.InboundAdapterName
-	// A kind of notice a generic sender declares, as the contract words it.
-	// goverter:enum:transform value
-	GenericReportToResource(source inbound.Report) externalapi.GenericReport
-	// goverter:useEmptyOnNil:slice
-	GenericReportsToResource(source []inbound.Report) []externalapi.GenericReport
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) externalapi.SendingRules
@@ -2047,6 +2098,10 @@ func omitEmptyConfigurationSet(s string) externalapi.NilSesConfigurationSetName 
 	return convert.NilNonZero[externalapi.NilSesConfigurationSetName](externalapi.SesConfigurationSetName(s))
 }
 
+func connectedSMTPConfigKind(integrations.RedactedSMTP) externalapi.ConnectedSmtpConfigKind {
+	return externalapi.ConnectedSmtpConfigKindConnectedSmtp
+}
+
 func smtpConfigKind(integrations.RedactedSMTP) externalapi.SmtpConfigKind {
 	return externalapi.SmtpConfigKindSMTP
 }
@@ -2059,8 +2114,15 @@ func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatible
 	return externalapi.SesCompatibleConfigKindSesCompatible
 }
 
-func smsHttpConfigKind(integrations.RedactedSMSHTTP) externalapi.SmsHttpConfigKind {
-	return externalapi.SmsHttpConfigKindSmsHttp
+func vonageDependencies(values map[string]string) externalapi.OptIntegrationOptionDependencies {
+	if len(values) == 0 {
+		return externalapi.OptIntegrationOptionDependencies{}
+	}
+	return externalapi.NewOptIntegrationOptionDependencies(externalapi.IntegrationOptionDependencies(values))
+}
+
+func vonageConfigKind(integrations.VonageConfig) externalapi.ConnectedSmsConfigKind {
+	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
 
 func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKeyConfigKind {
@@ -2069,6 +2131,10 @@ func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKe
 
 func twilioAuthTokenConfigKind(integrations.RedactedTwilio) externalapi.TwilioAuthTokenConfigKind {
 	return externalapi.TwilioAuthTokenConfigKindTwilioAuthToken
+}
+
+func connectedTelegramConfigKind(integrations.RedactedTelegram) externalapi.ConnectedTelegramConfigKind {
+	return externalapi.ConnectedTelegramConfigKindConnectedTelegram
 }
 
 func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfigKind {
@@ -2555,11 +2621,30 @@ func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }
 // blank is a secret the contract never reads back: it reads blank (ADR 0206).
 func blank() string { return "" }
 
+func connectedSesConfigKind(integrations.RedactedSES) externalapi.ConnectedSesConfigKind {
+	return externalapi.ConnectedSesConfigKindConnectedSes
+}
+
+func connectedSesConfigurationSet(value string) externalapi.NilSesConfigurationSetName {
+	if value == "" {
+		return externalapi.NilSesConfigurationSetName{Null: true}
+	}
+	return externalapi.NewNilSesConfigurationSetName(externalapi.SesConfigurationSetName(value))
+}
+
+func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
+
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalapi.IntegrationConfig, error) {
+	if cfg.SES != nil && cfg.SES.ConnectionID != 0 {
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSesConfigIntegrationConfigSum(c.ConnectedSesConfigToResource(*cfg.SES))}, nil
+	}
 	switch cfg.Kind() {
 	case integrations.KindSMTP:
+		if cfg.SMTP.ConnectionID != 0 {
+			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmtpConfigIntegrationConfigSum(c.ConnectedSmtpConfigToResource(*cfg.SMTP))}, nil
+		}
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
 	case integrations.KindSESCompatible:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
@@ -2568,9 +2653,12 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 	case integrations.KindInbox:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
+		if cfg.Telegram.ConnectionID != 0 {
+			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
+		}
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
-	case integrations.KindSMSHTTP:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmsHttpConfigIntegrationConfigSum(c.SmsHttpConfigToResource(*cfg.SMSHTTP))}, nil
+	case integrations.KindVonage:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.VonageConfigToResource(*cfg.Vonage))}, nil
 	case integrations.KindTwilioAPIKey:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:
@@ -2687,4 +2775,19 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptP
 
 func timelineHTTPStatus(v *int32) externalapi.OptInt32 {
 	return externalapi.NewOptInt32FromPtr(v)
+}
+
+func connectionAccountBalance(balance *connections.AccountBalance) externalapi.OptConnectionAccountBalance {
+	if balance == nil {
+		return externalapi.OptConnectionAccountBalance{}
+	}
+	return externalapi.NewOptConnectionAccountBalance(externalapi.ConnectionAccountBalance{
+		Amount: balance.Amount, Currency: balance.Currency,
+	})
+}
+
+func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
+
+func connectionLocation(id externalapi.EntityId) string {
+	return apilinks.ConnectionsGet(string(id)).String()
 }

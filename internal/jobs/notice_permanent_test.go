@@ -29,7 +29,7 @@ type sesReply struct {
 // sesReplying is the real SES provider pointed at a stand-in API that answers every send with reply.
 func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 	t.Helper()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Amzn-Errortype", reply.errorType)
 		w.WriteHeader(reply.status)
@@ -38,7 +38,7 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 	t.Cleanup(srv.Close)
 
 	raw := fmt.Sprintf(`{"region":"us-east-2","accessKeyId":"AKIATEST","secretAccessKey":"shh","from":"noreply@acme.com","endpoint":%q}`, srv.URL)
-	built, err := ses.NewDescriptor(http.DefaultClient).Build([]byte(raw), messaging.Deps{})
+	built, err := ses.NewDescriptor(srv.Client()).Build([]byte(raw), messaging.Deps{})
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
 	require.True(t, ok)

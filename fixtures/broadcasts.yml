@@ -5994,20 +5994,6 @@
   link_preview: true
   link_tracking: true
 
-- id: 1315000 # fixture: BroadcastTranslatorContent
-  revision: 1
-  name: SMS translator content
-  channel: sms
-  text: '{{`Hello. Stop: {{ unsubscribe_url }}`}}'
-  send_state: sending
-  sending_started_at: '{{hoursAgo 1}}'
-  workspace_id: 1315000
-  segment_id: 1315000
-  condition: '{"kind":"group","combinator":"and","entries":[]}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
-  link_preview: true
-  link_tracking: true
 # Unstated: the email Broadcast draft that arming is tried on.
 - id: 900500 # fixture: BroadcastUnstatedDraft
   channel: email

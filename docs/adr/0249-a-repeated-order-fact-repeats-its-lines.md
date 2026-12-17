@@ -5,6 +5,10 @@ build: [2610, 2631]
 
 # A repeated Order fact repeats its lines
 
+> **Amended by [[0294-direct-business-events-and-imports-share-a-connection]]:** an Order's
+> external ID is scoped to its originating system and stable store or account when supplied. A
+> Workspace can select the authoritative feed for new facts about that origin.
+
 > Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]]: what an
 > identical repeat of a financial identity compares, now that an Order keeps its lines
 > ([[0162-a-condition-tests-a-contacts-orders-and-their-lines]]).

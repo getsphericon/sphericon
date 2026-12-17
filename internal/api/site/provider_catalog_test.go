@@ -1,0 +1,143 @@
+package site_test
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/vonage"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/test/bufconn"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
+		{
+			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1,
+			DocumentationUrl: "https://example.com/sms",
+			Maturity:         integrationv1.Maturity_MATURITY_BETA,
+			Categories:       []integrationv1.Category{integrationv1.Category_CATEGORY_MESSAGING, integrationv1.Category_CATEGORY_SMS},
+			Capabilities:     []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
+		},
+		{
+			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1,
+			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
+			RequiredCapabilities: []integrationv1.Capability{100},
+		},
+	})
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"fixture-sms", "vonage"}, lo.Map(catalog, providerCatalogID))
+	assert.Equal(t, siteapi.ProviderCatalogEntry{
+		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
+		Maturity: "beta", Categories: []string{"messaging", "sms"}, Capabilities: []string{"smsSend"},
+		Setup: "unsupportedProvider",
+	}, catalog[0])
+	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
+	assert.Equal(t, "upgradeRequired", catalog[1].Setup)
+
+	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		Name:          "Should not connect",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+}
+
+func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
+	manifest := vonage.New(nil, "").Manifest()
+	manifest.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100}
+	manifest.AccountSchemaJson = `{
+		"type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
+		"properties":{
+			"apiKey":{"type":"string","writeOnly":true,"minLength":1},
+			"apiSecret":{"type":"string","writeOnly":true,"minLength":1},
+			"region":{"type":"string","enum":["eu","us"]}
+		}
+	}`
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	assert.Equal(t, []string{"smsSend"}, catalog[0].Capabilities)
+	assert.Equal(t, "vonage", catalog[0].Setup)
+	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
+	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
+
+	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
+	input := siteapi.CreateConnectionInput{
+		Name:          "Optional capability account",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
+	}
+	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+
+	// test writes: configure an account with the additional field and update it while keeping its secrets.
+	input.Authorization["region"] = "eu"
+	account, err := actor.SiteConnectionsCreate(t.Context(), &input, createParams)
+	require.NoError(t, err)
+	assert.Equal(t, "vonage", account.ProviderId)
+	update := siteapi.UpdateConnectionInput{
+		Name:          "Moved account",
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "us", "apiKey": ""}),
+	}
+	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspaceID, ID: account.ID})
+	require.NoError(t, err)
+	assert.Equal(t, update.Name, updated.Name)
+}
+
+func providerCatalogID(entry siteapi.ProviderCatalogEntry, _ int) string {
+	return entry.ProviderId
+}
+
+type catalogExecutor struct {
+	providerexec.Executor
+
+	providers []*integrationv1.ProviderManifest
+}
+
+func (e catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
+}
+
+func (e catalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+	return e.providers, nil
+}
+
+func remoteCatalog(t *testing.T, manifests []*integrationv1.ProviderManifest) providerexec.Executor {
+	t.Helper()
+	listener := bufconn.Listen(64 * 1024)
+	server := grpc.NewServer()
+	providerexec.RegisterServer(server, catalogExecutor{providers: manifests})
+	serveErr := make(chan error, 1)
+	go func() {
+		serveErr <- server.Serve(listener)
+	}()
+	t.Cleanup(func() {
+		server.Stop()
+		assert.NoError(t, <-serveErr)
+	})
+	conn, err := grpc.NewClient("passthrough:///fixture-executor",
+		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }),
+		grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, conn.Close()) })
+	return providerexec.NewRemote(conn)
+}

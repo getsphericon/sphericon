@@ -1,6 +1,10 @@
 from enum import Enum
 
 class AuditAction(str, Enum):
+    ConnectionConfigure = "connection.configure",
+    ConnectionSetup_failed = "connection.setup_failed",
+    ConnectionOrder_event_retry = "connection.order_event_retry",
+    ConnectionAuthorization_update = "connection.authorization_update",
     MembershipUpdate = "membership.update",
     MembershipDelete = "membership.delete",
     MembershipDomain_join = "membership.domain_join",

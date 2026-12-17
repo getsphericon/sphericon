@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 type Workspace struct {
@@ -121,6 +122,8 @@ func (Workspace) Fields() []ent.Field {
 				"queues in the same transaction is idempotent and bound to the moment of the turn, so a repeated or reverted turn needs no compare-and-swap")),
 		// The Reporting currency (ADR 0064): the ISO 4217 code every revenue figure is in. NULL until
 		// an Owner or Admin chooses one; internal/accounts checks the code against the registry.
+		// The Workspace’s choice of financial intake for overlapping store feeds.
+		field.JSON("authoritative_order_feeds", []orderorigin.Rule{}).Optional(),
 		field.String("reporting_currency").
 			Optional().
 			Nillable().
@@ -233,6 +236,9 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("idempotency_keys", IdempotencyKey.Type),
 		edge.To("oauth_codes", OAuthCode.Type),
 		edge.To("integrations", Integration.Type),
+		edge.To("connections", Connection.Type),
+		edge.To("store_order_events", StoreOrderEvent.Type),
+		edge.To("provider_oauth_attempts", ProviderOAuthAttempt.Type),
 		edge.To("test_send_receipts", TestSendReceipt.Type),
 		edge.To("sending_domains", SendingDomain.Type),
 		edge.To("join_domains", JoinDomain.Type),
@@ -240,6 +246,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("event_sources", EventSource.Type),
 		edge.To("known_hosts", KnownHost.Type),
 		edge.To("provider_limiters", ProviderLimiter.Type),
+		edge.To("connection_limiters", ConnectionLimiter.Type),
 		edge.To("send_cap_limiters", SendCapLimiter.Type),
 		edge.To("holds", Hold.Type),
 		edge.To("frequency_caps", FrequencyCap.Type),

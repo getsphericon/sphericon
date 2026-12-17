@@ -573,6 +573,126 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (SiteConfirmationRequestsCreateRes, error)
+	// SiteConnectionsCatalog implements SiteConnections_catalog operation.
+	//
+	// Discover the effective Provider implementations on this Instance.
+	//
+	// GET /workspaces/{workspaceId}/provider-catalog
+	SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) ([]ProviderCatalogEntry, error)
+	// SiteConnectionsCheck implements SiteConnections_check operation.
+	//
+	// Test saved account access without sending a message or changing settings.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/check
+	SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (*ConnectionCheck, error)
+	// SiteConnectionsCompleteOAuth implements SiteConnections_completeOAuth operation.
+	//
+	// POST /workspaces/{workspaceId}/connection-oauth/complete
+	SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (*ConnectionResource, error)
+	// SiteConnectionsCreate implements SiteConnections_create operation.
+	//
+	// Save an account's authorization.
+	//
+	// POST /workspaces/{workspaceId}/connections
+	SiteConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
+	// SiteConnectionsDelete implements SiteConnections_delete operation.
+	//
+	// Remove an unused Connection and its authorization.
+	//
+	// DELETE /workspaces/{workspaceId}/connections/{id}
+	SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error
+	// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
+	//
+	// List uses that must be moved or removed before deleting the Connection.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*ConnectionDependencies, error)
+	// SiteConnectionsGet implements SiteConnections_get operation.
+	//
+	// Read a Connection's metadata.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}
+	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionResource, error)
+	// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
+	//
+	// Read the saved progress of this store's historical order import.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}/order-import
+	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// SiteConnectionsList implements SiteConnections_list operation.
+	//
+	// List the Workspace's Connections.
+	//
+	// GET /workspaces/{workspaceId}/connections
+	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]ConnectionResource, error)
+	// SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
+	//
+	// Read a page of verified order deliveries for this Connection, newest first.
+	//
+	// GET /workspaces/{workspaceId}/connections/{id}/order-events
+	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+	SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
+	//
+	// Requeue a store order delivery that exhausted its processing retries.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
+	// SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+	SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error
+	// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
+	//
+	// Import one page of customers using the saved configuration.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+	SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
+	//
+	// Import the next page of historical orders, resuming at the saved checkpoint.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/order-import
+	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
+	//
+	// Read the sender choices authorized for this Connection and the selected use settings.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+	SiteConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
+	// SiteConnectionsSetCustomerImport implements SiteConnections_setCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+	SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error
+	// SiteConnectionsSetOrderSubscription implements SiteConnections_setOrderSubscription operation.
+	//
+	// Register or release this Connection's live paid order subscription.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+	SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
+	// SiteConnectionsSetPause implements SiteConnections_setPause operation.
+	//
+	// Pause or resume all attached uses.
+	//
+	// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+	SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (*ConnectionResource, error)
+	// SiteConnectionsStartOAuth implements SiteConnections_startOAuth operation.
+	//
+	// POST /workspaces/{workspaceId}/connection-oauth/start
+	SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (*SiteConnectionOAuthRedirect, error)
+	// SiteConnectionsUpdate implements SiteConnections_update operation.
+	//
+	// Update a Connection.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{id}
+	SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -991,9 +1111,9 @@ type Handler interface {
 	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
-	// Save the integration's credentials: new ones, or the stored ones again, which the provider checks
-	// anew; a provider that refused them at a send holds the integration until it accepts them here. A
-	// config of another kind is refused; a deleted integration answers 404. Owners and admins only.
+	// Save the integration's Connection and sender settings. A provider that refused a send holds the
+	// integration until its settings work again. The Connection must support the same kind of sender. A
+	// deleted integration answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)

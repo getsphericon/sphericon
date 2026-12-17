@@ -21,19 +21,30 @@ scalar NewSecret extends string;
 /** A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234) */
 scalar KeptSecret extends string;
 
-/** SMTP credentials */
-model SmtpConfigInput {
-  kind: "smtp";
-
-  /** The server's host name */
-  @minLength(1)
-  host: string;
-
-  port: int32;
-  username?: string | null;
-  password?: string | null;
+/** The sender settings of an SMTP, Mailgun or Postmark Connection. */
+model ConnectedSmtpConfig {
+  kind: "connectedSmtp";
+  connectionId: EntityId;
   from: EmailAddress;
-  fromName?: string | null;
+  fromName: string;
+}
+
+model ConnectedSmtpConfigInput is ConnectedSmtpConfig;
+
+/** Sender settings for an Amazon SES or SES-compatible Connection. */
+model ConnectedSesConfigInput {
+  kind: "connectedSes";
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet?: SesConfigurationSetName | null;
+}
+
+model ConnectedSesConfig {
+  ...OmitProperties<ConnectedSesConfigInput, "configurationSet">;
+  configurationSet: SesConfigurationSetName | null;
+  configurationSetMissing: boolean;
+  compatible: boolean;
 }
 
 /** The https URL of an SES-compatible service's API (e.g. a self-hosted gateway) */
@@ -41,166 +52,23 @@ model SmtpConfigInput {
 @maxLength(2048)
 scalar SesEndpoint extends string;
 
-/** What Amazon SES and an SES-compatible service share, as an update or a create writes it */
-model SesAccountInputOf<Secret extends string> {
-  /** The region it sends from */
-  @minLength(1)
-  region: string;
-
-  /** The access key ID; an update takes blank as keeping the stored one, a create requires it */
-  accessKeyId: Secret;
-
-  /** The secret access key; an update takes blank as keeping the stored one, a create requires it */
-  secretAccessKey: Secret;
-
-  from: EmailAddress;
-  fromName?: string | null;
-
-  /** The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
-  configurationSet?: SesConfigurationSetName | null;
-}
-
-/** Amazon SES credentials */
-model SesConfigInputOf<Secret extends string> {
-  kind: "ses";
-  ...SesAccountInputOf<Secret>;
-}
-
-/** Amazon SES credentials as an update writes them: a blank secret keeps the stored one */
-model SesConfigInput is SesConfigInputOf<KeptSecret>;
-
-/** Amazon SES credentials as a create writes them: its secrets are required */
-model CreateSesConfigInput is SesConfigInputOf<NewSecret>;
-
-/** An SES-compatible service's credentials: the Amazon SES ones and its endpoint, required on every write. Its Provider limit is required (the service has no quota call) */
-model SesCompatibleConfigInputOf<Secret extends string> {
-  kind: "sesCompatible";
-
-  /** The service's API endpoint, an https URL */
-  endpoint: SesEndpoint;
-
-  ...SesAccountInputOf<Secret>;
-}
-
-/** An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay */
-model SesCompatibleConfigInput is SesCompatibleConfigInputOf<KeptSecret>;
-
-/** An SES-compatible service's credentials as a create writes them: its secrets are required */
-model CreateSesCompatibleConfigInput is SesCompatibleConfigInputOf<NewSecret>;
-
 /** The Test inbox takes no credentials: a Workspace has at most one */
 model InboxConfigInput {
   kind: "inbox";
 }
 
-/** A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon */
-model TelegramConfigInputOf<Secret extends string> {
-  kind: "telegram";
-
-  /** The bot token @BotFather gives (`123456789:AA…`). Blank on an update keeps the stored one, a create requires it; a token of another bot is refused */
-  token: Secret;
+/** Attach a Telegram Connection to a sending route. */
+model ConnectedTelegramConfigInput {
+  kind: "connectedTelegram";
+  connectionId: EntityId;
 }
 
-/** A Telegram bot as an update writes it: a blank token keeps the stored one */
-model TelegramConfigInput is TelegramConfigInputOf<KeptSecret>;
-
-/** A Telegram bot as a create writes it: its token is required */
-model CreateTelegramConfigInput is TelegramConfigInputOf<NewSecret>;
-
-/** Non-empty HTTP Basic account identifier without a colon. */
-@minLength(1)
-@pattern("^[^:]+$")
-scalar SmsHttpAccountId extends string;
-
-/** The configured sender of an SMS over HTTP Integration. */
-@minLength(1)
-scalar SmsHttpSender extends string;
-
-/** SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication. */
-model SmsHttpConfig {
-  kind: "smsHttp";
-
-  /** HTTPS translator endpoint */
-  endpoint: string;
-
-  /** HTTP Basic account identifier */
-  accountId: SmsHttpAccountId;
-
-  /** Configured sender */
-  from: SmsHttpSender;
+/** The bot's public profile and its Connection. */
+model ConnectedTelegramConfig {
+  ...ConnectedTelegramConfigInput;
+  botId: int64;
+  username: string;
 }
-
-/** SMS over HTTP credentials */
-model SmsHttpConfigInputOf<Secret extends string> {
-  kind: "smsHttp";
-
-  /** HTTPS translator endpoint without user information or a fragment */
-  endpoint: string;
-
-  /** HTTP Basic account identifier, without a colon */
-  accountId: SmsHttpAccountId;
-
-  /** Configured sender */
-  from: SmsHttpSender;
-
-  /** Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint */
-  secret: Secret;
-}
-
-/** SMS over HTTP credentials as an update writes them */
-model SmsHttpConfigInput is SmsHttpConfigInputOf<KeptSecret>;
-
-/** SMS over HTTP credentials as a create writes them */
-model CreateSmsHttpConfigInput is SmsHttpConfigInputOf<NewSecret>;
-
-/** A Workspace's own Twilio account on the `sms` channel, sending with an API key. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` adapter's `authToken` setting (`inbound`), required beside an API key, kept and rotated apart from these credentials */
-model TwilioApiKeyConfigInputOf<Secret extends string> {
-  kind: "twilioApiKey";
-
-  /** The Account SID (`AC…`) */
-  @minLength(1)
-  accountSid: string;
-
-  /** The API key's SID (`SK…`) to send with */
-  @minLength(1)
-  apiKeySid: string;
-
-  /** The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it */
-  secret: Secret;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  @minLength(1)
-  from: string;
-}
-
-/** A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token, which also signs the callbacks unless the `twilio` adapter's `authToken` setting (`inbound`) names another. Saving it reads the sender with the credentials and points the sender's inbound messages at the integration's hook */
-model TwilioAuthTokenConfigInputOf<Secret extends string> {
-  kind: "twilioAuthToken";
-
-  /** The Account SID (`AC…`) */
-  @minLength(1)
-  accountSid: string;
-
-  /** The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it */
-  secret: Secret;
-
-  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
-  @minLength(1)
-  from: string;
-}
-
-/** A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one */
-model TwilioApiKeyConfigInput is TwilioApiKeyConfigInputOf<KeptSecret>;
-
-/** A Twilio account sending with an API key as a create writes it: its secret is required */
-model CreateTwilioApiKeyConfigInput is TwilioApiKeyConfigInputOf<NewSecret>;
-
-/** A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one */
-model TwilioAuthTokenConfigInput is TwilioAuthTokenConfigInputOf<KeptSecret>;
-
-/** A Twilio account sending with its Auth Token as a create writes it: its secret is required */
-model CreateTwilioAuthTokenConfigInput
-  is TwilioAuthTokenConfigInputOf<NewSecret>;
 
 /** What an SMS integration's messages go out from */
 enum SmsFromKind {
@@ -217,41 +85,36 @@ enum SmsFromKind {
 /** Provider config submitted by the caller, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfigInput {
-  smtp: SmtpConfigInput,
-  ses: SesConfigInput,
-  sesCompatible: SesCompatibleConfigInput,
+  connectedSmtp: ConnectedSmtpConfigInput,
+  connectedSes: ConnectedSesConfigInput,
   inbox: InboxConfigInput,
-  telegram: TelegramConfigInput,
-  twilioApiKey: TwilioApiKeyConfigInput,
-  twilioAuthToken: TwilioAuthTokenConfigInput,
-  smsHttp: SmsHttpConfigInput,
+  connectedTelegram: ConnectedTelegramConfigInput,
+  connectedSms: ConnectedSmsConfigInput,
 }
 
-/** Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
+/** Sender settings submitted on creation, discriminated by `kind`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union CreateIntegrationConfigInput {
-  smtp: SmtpConfigInput,
-  ses: CreateSesConfigInput,
-  sesCompatible: CreateSesCompatibleConfigInput,
+  connectedSmtp: ConnectedSmtpConfigInput,
+  connectedSes: ConnectedSesConfigInput,
   inbox: InboxConfigInput,
-  telegram: CreateTelegramConfigInput,
-  twilioApiKey: CreateTwilioApiKeyConfigInput,
-  twilioAuthToken: CreateTwilioAuthTokenConfigInput,
-  smsHttp: CreateSmsHttpConfigInput,
+  connectedTelegram: ConnectedTelegramConfigInput,
+  connectedSms: ConnectedSmsConfigInput,
 }
 
-/** Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
+/**
+ * Create a Sending integration. Authorize the Provider in a Connection first when the sender
+ * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
+ * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
+ */
 @example(#{
   name: "Primary SMTP",
   enabled: true,
   isDefault: true,
   maxPerSecond: 10,
   config: #{
-    kind: "smtp",
-    host: "smtp.example.com",
-    port: 587,
-    username: "mailer",
-    password: "<smtp password>",
+    kind: "connectedSmtp",
+    connectionId: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
     from: "hello@example.com",
     fromName: "Example",
   },
@@ -322,8 +185,8 @@ enum IntegrationProvider {
   /** A Twilio account, on the `sms` channel */
   twilio,
 
-  /** SMS over HTTP, through an HTTPS translator */
-  smsHttp,
+  /** A Vonage Connection on the SMS Channel. */
+  vonage,
 }
 
 /** Where an effective Provider limit comes from */
@@ -481,14 +344,17 @@ model TwilioAuthTokenConfig {
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union IntegrationConfig {
+  connectedSmtp: ConnectedSmtpConfig,
+  connectedSes: ConnectedSesConfig,
   smtp: SmtpConfig,
   ses: SesConfig,
   sesCompatible: SesCompatibleConfig,
   inbox: InboxConfig,
   telegram: TelegramConfig,
+  connectedTelegram: ConnectedTelegramConfig,
   twilioApiKey: TwilioApiKeyConfig,
   twilioAuthToken: TwilioAuthTokenConfig,
-  smsHttp: SmsHttpConfig,
+  connectedSms: ConnectedSmsConfig,
 }
 
 // --- Inbound adapter (ADR 0254) ---
@@ -507,22 +373,12 @@ scalar SnsTopicArn extends string;
 @minLength(1)
 scalar BasicAuthUser extends string;
 
-/** A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send */
-enum GenericReport {
-  /** The sender reports complaints */
-  complaint,
-
-  /** The sender reports deliveries of email */
-  delivery,
-}
-
 /** The Inbound adapter names, as an Integration's provider lists the ones it takes */
 enum InboundAdapterName {
   ses,
   postmark,
   mailgun,
   twilio,
-  generic,
   telegram,
 }
 
@@ -544,11 +400,6 @@ enum MailgunSecret {
 /** The name of a secret setting of the Twilio adapter */
 enum TwilioSecret {
   authToken,
-}
-
-/** The name of a secret setting of the `generic` adapter */
-enum GenericSecret {
-  secret,
 }
 
 /** SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused */
@@ -653,34 +504,13 @@ model TelegramInboundInput {
   adapter: "telegram";
 }
 
-/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks. A bounce reported as `hard` with a status code of a Sender rejection (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`, such as `5.7.1`) is read as a Sender rejection and suppresses no one: the code overrides `hard`. A bounce with no code keeps the verdict the sender sent. */
-model GenericInboundInputOf<Secret extends string> {
-  adapter: "generic";
-
-  /** The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does */
-  secret: Secret;
-
-  /** The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty */
-  reports: GenericReport[];
-
-  /** Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted. */
-  receivesReplies?: boolean;
-}
-
-/** The `generic` Inbound adapter as an update writes it */
-model GenericInboundInput is GenericInboundInputOf<KeptSecret>;
-
-/** The `generic` Inbound adapter as a create writes it */
-model CreateGenericInboundInput is GenericInboundInputOf<NewSecret>;
-
-/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
+/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
 union InboundInput {
   ses: SesInboundInput,
   postmark: PostmarkInboundInput,
   mailgun: MailgunInboundInput,
   twilio: TwilioInboundInput,
-  generic: GenericInboundInput,
   telegram: TelegramInboundInput,
 }
 
@@ -691,7 +521,6 @@ union CreateInboundInput {
   postmark: CreatePostmarkInboundInput,
   mailgun: CreateMailgunInboundInput,
   twilio: CreateTwilioInboundInput,
-  generic: CreateGenericInboundInput,
   telegram: TelegramInboundInput,
 }
 
@@ -766,23 +595,6 @@ model TwilioInboundResource {
   secretsRetiring: TwilioSecret[];
 }
 
-/** The `generic` Inbound adapter as saved */
-model GenericInboundResource {
-  adapter: "generic";
-
-  /** Whether the SMS over HTTP translator forwards Inbound messages. */
-  receivesReplies: boolean;
-
-  /** What the sender reports besides bounces, delays and drops */
-  reports: GenericReport[];
-
-  /** The secret settings that have a stored value, which no read shows */
-  secretsSet: GenericSecret[];
-
-  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: GenericSecret[];
-}
-
 /** Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown */
 model TelegramInboundResource {
   adapter: "telegram";
@@ -795,6 +607,28 @@ union InboundResource {
   postmark: PostmarkInboundResource,
   mailgun: MailgunInboundResource,
   twilio: TwilioInboundResource,
-  generic: GenericInboundResource,
   telegram: TelegramInboundResource,
+}
+
+/** The sender identifier declared by the SMS Provider. */
+@minLength(1)
+@maxLength(256)
+scalar SmsSender extends string;
+
+/** The upstream settings that determine the available resources. */
+@openMap
+model IntegrationOptionDependencies is Record<string>;
+
+/** The Connection and sender selected for an SMS integration. */
+model ConnectedSmsConfigInput {
+  kind: "connectedSms";
+  connectionId: EntityId;
+  from: SmsSender;
+  dependencies?: IntegrationOptionDependencies;
+}
+
+/** The settings and callback setup outcome for a Connection-backed SMS sender. */
+model ConnectedSmsConfig {
+  ...ConnectedSmsConfigInput;
+  callbacksSet: boolean;
 }

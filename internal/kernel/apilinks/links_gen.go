@@ -97,6 +97,36 @@ func ConfirmationsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/confirmations").Link()
 }
 
+// ConnectionsCatalog is the link of GET /api/provider-catalog (Connections_catalog).
+func ConnectionsCatalog() applink.Link {
+	return applink.NewEndpoint(paths.API + "/provider-catalog").Link()
+}
+
+// ConnectionsDependencies is the link of GET /api/connections/{id}/dependencies (Connections_dependencies).
+func ConnectionsDependencies(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{id}/dependencies").Link(id)
+}
+
+// ConnectionsGet is the link of GET /api/connections/{id} (Connections_get).
+func ConnectionsGet(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{id}").Link(id)
+}
+
+// ConnectionsGetOrderImport is the link of GET /api/connections/{id}/order-import (Connections_getOrderImport).
+func ConnectionsGetOrderImport(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{id}/order-import").Link(id)
+}
+
+// ConnectionsList is the link of GET /api/connections (Connections_list).
+func ConnectionsList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections").Link()
+}
+
+// ConnectionsListStoreOrderEvents is the link of GET /api/connections/{id}/order-events (Connections_listStoreOrderEvents).
+func ConnectionsListStoreOrderEvents(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{id}/order-events").Link(id)
+}
+
 // ContactConsentsGet is the link of GET /api/contacts/{contactId}/consent (ContactConsents_get).
 func ContactConsentsGet(contactId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/consent").Link(contactId)

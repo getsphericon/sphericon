@@ -129,6 +129,11 @@ func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()
 }
 
+// OauthProvider is the link of the app's page /oauth/provider.
+func OauthProvider() applink.Link {
+	return applink.NewEndpoint("/oauth/provider").Link()
+}
+
 // Preferences is the link of the app's page /preferences.
 func Preferences() applink.Link {
 	return applink.NewEndpoint("/preferences").Link()
@@ -427,6 +432,11 @@ func WorkspacesWorkspaceIdSettingsApiKeys(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdSettingsAuditLog is the link of the app's page /workspaces/$workspaceId/settings/audit-log.
 func WorkspacesWorkspaceIdSettingsAuditLog(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/audit-log").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsConnections is the link of the app's page /workspaces/$workspaceId/settings/connections.
+func WorkspacesWorkspaceIdSettingsConnections(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/connections").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDomains is the link of the app's page /workspaces/$workspaceId/settings/domains.

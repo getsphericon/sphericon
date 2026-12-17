@@ -37,6 +37,7 @@ class ApiTokenScope extends Enum {
     public const AUTOMATIONS_PUBLISH = "automations:publish";
     public const CONFIRMATIONS_SEND = "confirmations:send";
     public const MCP_SEND = "mcp:send";
+    public const CONTACTS_IMPORT = "contacts:import";
     public const SENDING_DOMAINS_WRITE = "sending_domains:write";
     public const TRACKING_DOMAINS_WRITE = "tracking_domains:write";
     public const INTEGRATIONS_WRITE = "integrations:write";

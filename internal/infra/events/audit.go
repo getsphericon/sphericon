@@ -108,7 +108,11 @@ func APITokenActor(token ActorToken) Actor {
 // actions that are not a row write. A test drives every one of them and compares with
 // ExplicitAuditActions, so adding an explicit path means listing it here.
 const (
-	ActionMembershipUpdate = "membership.update"
+	ActionConnectionConfigure           = "connection.configure"
+	ActionConnectionSetupFailed         = "connection.setup_failed"
+	ActionConnectionOrderEventRetry     = "connection.order_event_retry"
+	ActionConnectionAuthorizationUpdate = "connection.authorization_update"
+	ActionMembershipUpdate              = "membership.update"
 	// ActionMembershipDelete: a Membership was removed: by an Owner or Admin, or by the User leaving (ADR 0050).
 	ActionMembershipDelete = "membership.delete"
 	// ActionMembershipDomainJoin: a User became a member because they proved an address on a Join domain (ADR 0051); the
@@ -166,6 +170,10 @@ const (
 
 // ExplicitAuditActions lists every action emitted by an explicit RecordAudit call.
 var ExplicitAuditActions = []string{
+	ActionConnectionConfigure,
+	ActionConnectionSetupFailed,
+	ActionConnectionOrderEventRetry,
+	ActionConnectionAuthorizationUpdate,
 	ActionMembershipUpdate,
 	ActionMembershipDelete,
 	ActionMembershipDomainJoin,

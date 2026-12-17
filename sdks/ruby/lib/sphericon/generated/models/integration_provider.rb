@@ -10,7 +10,7 @@ module Sphericon
         Inbox: "inbox",
         Telegram: "telegram",
         Twilio: "twilio",
-        SmsHttp: "smsHttp"
+        Vonage: "vonage"
       }.freeze
     end
   end

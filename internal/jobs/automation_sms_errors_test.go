@@ -14,9 +14,11 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -71,7 +73,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItIsSavedAgain(t *testing.
 			env.Twilio.AcceptSends()
 			// test writes: the owner saving the Integration with a working key is the change under test: it lifts the hold, and the
 			// held step sends.
-			saveTwilioKey(t, env, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, account, env.Twilio.AddAPIKey(account.Account))
+			saveTwilioKey(t, env, fixtures.JcSmsID, account, env.Twilio.AddAPIKey(account.Account))
 			env.RunQueuedSteps(t, mod)
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -106,7 +108,7 @@ func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
 
 	// test writes: the owner saving the Integration again with the same credentials is the change under test: it is the only thing that
 	// lifts the hold, though Twilio accepts the account again.
-	saveTwilioKey(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, account, account.Key)
+	saveTwilioKey(t, env, fixtures.AcmeID, account, account.Key)
 	env.RunQueuedSteps(t, mod)
 
 	delivered := env.Twilio.Messages()
@@ -114,10 +116,15 @@ func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
 }
 
 // saveTwilioKey saves the Integration of the Workspace ws with key, as its owner fixing its credentials does.
-func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, owner string, ws int64, account testhelper.TwilioAccount, key twiliotest.APIKey) {
+func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, ws int64, account testhelper.TwilioAccount, key twiliotest.APIKey) {
 	t.Helper()
-	// test writes: the Owner saving the Integration again is the change under test: it is what lifts the provider hold, which the callers assert by the held step sending
-	_, err := env.SiteActor(t, owner).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, key.SID, key.Secret, testhelper.TwilioNumber)}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), ID: account.Integration.ID})
+	module := testhelper.Module[*integrations.Module](env)
+	// test writes: updating the legacy fixture lifts the provider hold, as the callers verify by sending the held step.
+	_, err := module.Update(t.Context(), env.DB.Scoped(ws), testhelper.Key(account.Integration.ID), integrations.UpdateInput{
+		Config: patch.Set(integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
+			AccountSID: account.Account.SID, APIKeySID: key.SID, Secret: key.Secret, From: testhelper.TwilioNumber,
+		}}),
+	})
 	require.NoError(t, err)
 }
 
@@ -182,14 +189,14 @@ func TestATwilioRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 }
 
 // A refusal of the number, or one that tells nothing of whom it concerns, fails that message with
-// Twilio's words and code, suppresses nothing, and the Enrollment goes on to its next step.
+// Twilio's safe code, suppresses nothing, and the Enrollment goes on to its next step.
 func TestATwilioRefusalOfTheNumberFailsThatMessageAndTheRunGoesOn(t *testing.T) {
 	cases := map[string]struct {
 		refusal twiliotest.Refusal
 		reason  string
 	}{
-		"invalid number":  {twiliotest.InvalidTo, "message_refused: Invalid 'To' Phone Number (error 21211)"},
-		"an unknown code": {twiliotest.Unknown, "message_refused: Something Twilio does not explain (error 29999)"},
+		"invalid number":  {twiliotest.InvalidTo, "message_refused: provider refused the message (error 21211)"},
+		"an unknown code": {twiliotest.Unknown, "message_refused: provider refused the message (error 29999)"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

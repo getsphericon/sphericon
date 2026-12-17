@@ -13,7 +13,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+ * A Sending integration. Provider authorization for a connected sender is managed on its Connection.
 */
 class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -140,7 +140,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([IntegrationResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([IntegrationResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(IntegrationProvider::class)),
+            'provider' => fn(ParseNode $n) => $o->setProvider($n->getStringValue()),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
@@ -247,11 +247,11 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the provider property value. Concrete provider
-     * @return IntegrationProvider|null
+     * @return string|null
     */
-    public function getProvider(): ?IntegrationProvider {
+    public function getProvider(): ?string {
         $val = $this->getBackingStore()->get('provider');
-        if (is_null($val) || $val instanceof IntegrationProvider) {
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'provider'");
@@ -311,7 +311,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeEnumValue('provider', $this->getProvider());
+        $writer->writeStringValue('provider', $this->getProvider());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
@@ -440,9 +440,9 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the provider property value. Concrete provider
-     * @param IntegrationProvider|null $value Value to set for the provider property.
+     * @param string|null $value Value to set for the provider property.
     */
-    public function setProvider(?IntegrationProvider $value): void {
+    public function setProvider(?string $value): void {
         $this->getBackingStore()->set('provider', $value);
     }
 

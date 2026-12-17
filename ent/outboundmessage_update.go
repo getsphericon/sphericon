@@ -738,6 +738,47 @@ func (_u *OutboundMessageUpdate) ClearIntegrationID() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdate) SetAcceptedConnectionID(v int64) *OutboundMessageUpdate {
+	_u.mutation.ResetAcceptedConnectionID()
+	_u.mutation.SetAcceptedConnectionID(v)
+	return _u
+}
+
+// SetNillableAcceptedConnectionID sets the "accepted_connection_id" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableAcceptedConnectionID(v *int64) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetAcceptedConnectionID(*v)
+	}
+	return _u
+}
+
+// AddAcceptedConnectionID adds value to the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdate) AddAcceptedConnectionID(v int64) *OutboundMessageUpdate {
+	_u.mutation.AddAcceptedConnectionID(v)
+	return _u
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdate) ClearAcceptedConnectionID() *OutboundMessageUpdate {
+	_u.mutation.ClearAcceptedConnectionID()
+	return _u
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (_u *OutboundMessageUpdate) SetAcceptedConnectionManaged(v bool) *OutboundMessageUpdate {
+	_u.mutation.SetAcceptedConnectionManaged(v)
+	return _u
+}
+
+// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetAcceptedConnectionManaged(*v)
+	}
+	return _u
+}
+
 // SetTemplateID sets the "template_id" field.
 func (_u *OutboundMessageUpdate) SetTemplateID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetTemplateID(v)
@@ -1199,6 +1240,18 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.AutomationStepIDCleared() {
 		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.AcceptedConnectionID(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAcceptedConnectionID(); ok {
+		_spec.AddField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64, value)
+	}
+	if _u.mutation.AcceptedConnectionIDCleared() {
+		_spec.ClearField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.AcceptedConnectionManaged(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionManaged, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(outboundmessage.FieldSubject, field.TypeString, value)
@@ -2190,6 +2243,47 @@ func (_u *OutboundMessageUpdateOne) ClearIntegrationID() *OutboundMessageUpdateO
 	return _u
 }
 
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdateOne) SetAcceptedConnectionID(v int64) *OutboundMessageUpdateOne {
+	_u.mutation.ResetAcceptedConnectionID()
+	_u.mutation.SetAcceptedConnectionID(v)
+	return _u
+}
+
+// SetNillableAcceptedConnectionID sets the "accepted_connection_id" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableAcceptedConnectionID(v *int64) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetAcceptedConnectionID(*v)
+	}
+	return _u
+}
+
+// AddAcceptedConnectionID adds value to the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdateOne) AddAcceptedConnectionID(v int64) *OutboundMessageUpdateOne {
+	_u.mutation.AddAcceptedConnectionID(v)
+	return _u
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (_u *OutboundMessageUpdateOne) ClearAcceptedConnectionID() *OutboundMessageUpdateOne {
+	_u.mutation.ClearAcceptedConnectionID()
+	return _u
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (_u *OutboundMessageUpdateOne) SetAcceptedConnectionManaged(v bool) *OutboundMessageUpdateOne {
+	_u.mutation.SetAcceptedConnectionManaged(v)
+	return _u
+}
+
+// SetNillableAcceptedConnectionManaged sets the "accepted_connection_managed" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableAcceptedConnectionManaged(v *bool) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetAcceptedConnectionManaged(*v)
+	}
+	return _u
+}
+
 // SetTemplateID sets the "template_id" field.
 func (_u *OutboundMessageUpdateOne) SetTemplateID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetTemplateID(v)
@@ -2681,6 +2775,18 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.AutomationStepIDCleared() {
 		_spec.ClearField(outboundmessage.FieldAutomationStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.AcceptedConnectionID(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedAcceptedConnectionID(); ok {
+		_spec.AddField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64, value)
+	}
+	if _u.mutation.AcceptedConnectionIDCleared() {
+		_spec.ClearField(outboundmessage.FieldAcceptedConnectionID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.AcceptedConnectionManaged(); ok {
+		_spec.SetField(outboundmessage.FieldAcceptedConnectionManaged, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Subject(); ok {
 		_spec.SetField(outboundmessage.FieldSubject, field.TypeString, value)

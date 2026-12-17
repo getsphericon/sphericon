@@ -130,6 +130,10 @@ func deferralBackoff(err error) time.Duration {
 		return d.wait
 	}
 	switch {
+	case errors.Is(err, messaging.ErrExecutorBusy):
+		// A local slot can free as soon as another call completes. Queue a
+		// normal jittered retry without applying a provider throttle penalty.
+		return deferralFloor
 	case errors.Is(err, messaging.ErrQuotaExceeded):
 		return QuotaBackoff
 	case errors.Is(err, messaging.ErrBusy):
@@ -697,7 +701,7 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 	var finalGate func(*ent.Scoped) (*Result, error)
 	if isSMS {
 		finalGate = func(ts *ent.Scoped) (*Result, error) {
-			return m.smsAtHandOver(ctx, ts, req, ws, &g, eligible, &sms)
+			return m.smsAtHandOver(ctx, ts, req, ws, &g, sms)
 		}
 	} else if short, err := m.reserve(ctx, s, req, g.route, ws); err != nil {
 		m.release(ctx, s, msg)
@@ -746,7 +750,7 @@ type delivery struct {
 func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
 	first, skip, unanswered := d.first, d.skip, d.unanswered
 	if d.err != nil {
-		return m.settleRefusal(ctx, s, req, msg, g, d)
+		return m.settleRefusal(ctx, s, req, msg, d)
 	}
 	if first == nil && unanswered {
 		// No target took it and an answer never came: it may have gone out.
@@ -764,21 +768,15 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *en
 	return m.recordSent(ctx, s, req, msg, g, first.to.dest, first.receipt, renderedSubject(rendered))
 }
 
-func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, d delivery) (Result, error) {
+func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, d delivery) (Result, error) {
 	err := d.err
 	if refusal, ok := errors.AsType[smsContentRefusalError](err); ok {
 		return m.recordContentRefusal(ctx, s, msg, refusal)
 	}
 	if d.stopped != nil {
 		// A Held or a Deferral is a definite refusal: nothing was handed over after all.
-		if g.route.sms.DeliveryDeadline {
-			if releaseErr := m.releaseAfterProviderRefusal(ctx, s, req, msg); releaseErr != nil {
-				return Result{}, releaseErr
-			}
-		} else {
-			m.unmark(ctx, s, msg)
-			m.dropClaim(ctx, s, msg)
-		}
+		m.unmark(ctx, s, msg)
+		m.dropClaim(ctx, s, msg)
 		return *d.stopped, nil
 	}
 	if ce, ok := errors.AsType[contentError](err); ok {
@@ -1431,6 +1429,10 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			}
 			if integrationID != 0 {
 				upd.SetIntegrationID(integrationID)
+			}
+			if route := g.route.Integration; route != nil && route.Edges.Connection != nil {
+				upd.SetAcceptedConnectionID(route.Edges.Connection.ID).
+					SetAcceptedConnectionManaged(route.Edges.Connection.Managed)
 			}
 			if receipt.MessageID != "" {
 				upd.SetProviderMessageID(receipt.MessageID)

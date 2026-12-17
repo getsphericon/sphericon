@@ -43,8 +43,6 @@ type Route struct {
 	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.ProviderStopped); ""
 	// when it can send.
 	Hold holdreason.Reason
-
-	sms integrations.SMSHandOver
 }
 
 // Held reports whether nothing can go through the route.
@@ -96,10 +94,6 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
 	r := Route{Integration: integ}
-	r.sms, err = m.integrations.SMSHandOverOf(integ)
-	if err != nil {
-		return Route{}, fmt.Errorf("outbound: load SMS hand-over capabilities: %w", err)
-	}
 	if integ != nil {
 		r.Limits = providerlimit.EffectiveOf(integ).Limits()
 		switch {

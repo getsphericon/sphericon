@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	provider "github.com/getsphericon/integrations/telegram"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -31,7 +32,7 @@ func handle(t interface {
 	if token != "" {
 		header.Set("X-Telegram-Bot-Api-Secret-Token", token)
 	}
-	return telegram.New().Handle(t.Context(), inbound.Input{
+	return telegram.New(provider.New(nil, "")).Handle(t.Context(), inbound.Input{
 		Request: inbound.Request{Method: http.MethodPost, Header: header, Body: []byte(body)},
 	}, inbound.TelegramSettings{Secret: inbound.NewSecret(secret)})
 }
@@ -45,7 +46,7 @@ func at(s string) time.Time {
 }
 
 func TestTelegramReportsNeitherDeliveriesNorComplaints(t *testing.T) {
-	assert.Equal(t, inbound.Reporting{}, telegram.New().Reporting(inbound.TelegramSettings{}))
+	assert.Equal(t, inbound.Reporting{}, telegram.New(provider.New(nil, "")).Reporting(inbound.TelegramSettings{}))
 }
 
 func TestAPrivateMessageBecomesAnInboundMessage(t *testing.T) {
@@ -117,7 +118,7 @@ func TestAnIntegrationWithoutASecretReadsNothingAsAuthentic(t *testing.T) {
 	header := http.Header{}
 	header.Set("X-Telegram-Bot-Api-Secret-Token", "")
 
-	_, err := telegram.New().Handle(t.Context(), inbound.Input{
+	_, err := telegram.New(provider.New(nil, "")).Handle(t.Context(), inbound.Input{
 		Request: inbound.Request{Header: header, Body: []byte(`{"update_id":1}`)},
 	}, inbound.TelegramSettings{})
 

@@ -157,7 +157,7 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 		if !integ.Provider.KeepsEnvelope() {
 			continue
 		}
-		mailFrom, err := m.integrations.ReadMailFrom(ctx, integ, dom.Domain)
+		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ, dom.Domain)
 		state := EnvelopeProviderDefault
 		switch {
 		case err != nil:

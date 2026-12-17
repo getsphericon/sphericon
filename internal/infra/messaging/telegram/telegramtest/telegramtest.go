@@ -17,7 +17,7 @@ import (
 	"mime"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
+	neturl "net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -30,6 +30,7 @@ import (
 const (
 	GetMe               = "getMe"
 	SetWebhook          = "setWebhook"
+	GetWebhookInfo      = "getWebhookInfo"
 	DeleteWebhook       = "deleteWebhook"
 	SendMessage         = "sendMessage"
 	SendPhoto           = "sendPhoto"
@@ -155,8 +156,9 @@ type script struct {
 
 // Server is the fake Bot API.
 type Server struct {
-	srv   *httptest.Server
-	start sync.Once
+	webhooks map[int64]string
+	srv      *httptest.Server
+	start    sync.Once
 
 	mu        sync.Mutex
 	bots      map[string]Bot // by token
@@ -170,7 +172,7 @@ type Server struct {
 // it, such as one inside a testing/synctest bubble, runs no goroutine of its own.
 func New(tb testing.TB) *Server {
 	tb.Helper()
-	s := &Server{bots: map[string]Bot{}}
+	s := &Server{webhooks: make(map[int64]string), bots: map[string]Bot{}}
 	s.srv = httptest.NewUnstartedServer(http.HandlerFunc(s.serve))
 	tb.Cleanup(s.srv.Close)
 	return s
@@ -178,6 +180,13 @@ func New(tb testing.TB) *Server {
 
 // serving starts serving, once.
 func (s *Server) serving() { s.start.Do(s.srv.Start) }
+
+// SetWebhookURL seeds the webhook that the fixture bot already has on the Bot API.
+func (s *Server) SetWebhookURL(botID int64, url string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.webhooks[botID] = url
+}
 
 // URL is the base URL the fake serves the Bot API at, as SPHERICON_TELEGRAM_BOT_API_URL names it.
 func (s *Server) URL() string { return "http://" + s.srv.Listener.Addr().String() }
@@ -364,8 +373,21 @@ func (s *Server) succeed(w http.ResponseWriter, call Request, bot Bot) {
 			answer(w, BadWebhook)
 			return
 		}
+		s.mu.Lock()
+		s.webhooks[bot.ID] = call.String("url")
+		s.mu.Unlock()
 		ok(w, true)
-	case DeleteWebhook, AnswerCallbackQuery:
+	case GetWebhookInfo:
+		s.mu.Lock()
+		url := s.webhooks[bot.ID]
+		s.mu.Unlock()
+		ok(w, map[string]any{"url": url})
+	case DeleteWebhook:
+		s.mu.Lock()
+		delete(s.webhooks, bot.ID)
+		s.mu.Unlock()
+		ok(w, true)
+	case AnswerCallbackQuery:
 		ok(w, true)
 	case SendMessage, SendPhoto:
 		if markup, present := call.Params["reply_markup"]; present && markup == nil {
@@ -426,7 +448,7 @@ func readParams(r *http.Request) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		form, err := url.ParseQuery(string(body))
+		form, err := neturl.ParseQuery(string(body))
 		if err != nil {
 			return nil, err
 		}

@@ -21,6 +21,63 @@ Two variables are read apart from the list below:
   `OTEL_CONFIG_FILE` is unset. Logs go to stdout. The metrics the Instance exports are listed in
   [metrics](metrics.md).
 
+## Provider executors
+
+A default installation runs the installed adapters in the app. To run Vonage and Telegram on an
+authenticated integrations service, set `SPHERICON_PROVIDER_EXECUTION` to a JSON object such as:
+
+```json
+{
+  "services": {
+    "messaging": {
+      "address": "executor.example.com:8443",
+      "caFile": "/run/provider-tls/ca.pem",
+      "certFile": "/run/provider-tls/client.pem",
+      "keyFile": "/run/provider-tls/client-key.pem"
+    }
+  },
+  "routes": { "vonage": "messaging", "telegram": "messaging" },
+  "allowed": ["vonage", "telegram"]
+}
+```
+
+The same service handles each operation for a routed Provider. A route explicitly set to
+`"embedded"` selects the installed adapter. Experimental adapters require their Provider ID in
+`experimental` in addition to passing the allowlist. Catalog metadata is refreshed on startup,
+every minute, and each time the catalog is fetched. Give each app replica a persistent
+`SPHERICON_PROVIDER_CATALOG_CACHE` file in a writable directory. An outage leaves the last
+known metadata visible. Sends, bot operations and callback verification stay bound to the selected executor.
+
+Run `sphericon providers affected vonage` before removing a Provider from the allowlist or
+withdrawing its route. The command lists every affected Workspace and Connection so you can
+prepare for the change. Removing a previously discovered remote route preserves its cached
+catalog entry as withdrawn. The Connection and delivery history remain available.
+
+Before changing an executor or a Provider's settings version, pause traffic and stop the app's
+other replicas. Start one app replica with the selected executor and check the catalog before
+resuming traffic. Sphericon discovers the executor through the v1 RPC service and checks the
+stored settings version separately. It checks the Connections and sending uses for each affected
+Provider before admitting calls. It saves any translated settings together only after all of them
+pass validation. Update all app and executor replicas to the same route and settings version
+before bringing them back into service.
+
+An authorization prompt during migration means the executor could not translate the stored
+authorization. Restore the previous compatible executor and repair the affected Connection before
+retrying. An unsupported settings version leaves the Provider unavailable. After settings have changed, roll back only to an executor that accepts the
+stored version. If activation is refused, restore the last compatible executor.
+
+## Shopify authorization
+
+Configure one Shopify OAuth application for the Instance. Register the public app URL followed
+by `/oauth/provider` as the redirect URL. Set `SPHERICON_SHOPIFY_CLIENT_ID` and
+`SPHERICON_SHOPIFY_CLIENT_SECRET` on every replica. Store the secret alongside other Instance
+credentials and keep it out of the executor configuration.
+
+The authorization requests `read_customers` and `read_orders` together. A Workspace member
+completes authorization in the console for each store. An API token cannot complete a browser
+authorization started by a member. See [Shopify setup and coverage](https://getsphericon.com/docs/integrations/shopify)
+for import scope and recovery.
+
 <!-- The list between the envdoc markers is generated from the `env` tags and doc comments of
 config.Environment: change the code and run `mise run generate:configdoc`, never edit it by hand. -->
 
@@ -226,12 +283,27 @@ none. Give it a port other than `PORT` and `SPHERICON_METRICS_ADDR`'s.
  - `SPHERICON_TELEGRAM_BOT_API_URL` (default: `https://api.telegram.org`) - The base URL, without a trailing slash, of the Telegram Bot API every Workspace's Telegram bot
 is reached at: Telegram's own server by default, or a local `telegram-bot-api` server
 (https://github.com/tdlib/telegram-bot-api) that runs the Bot API on your own infrastructure,
-such as `http://telegram-bot-api:8081`. Calls go to `<url>/bot<token>/<method>`.
+such as `http://telegram-bot-api:8081`. For a remote executor, set its `-telegram-api` flag instead.
  - `SPHERICON_TWILIO_API_URL` (default: `https://api.twilio.com`) - The base URL, without a trailing slash, of Twilio's REST API every Workspace's SMS Integration
 is reached at: Twilio's own API by default, or a regional edge such as
 `https://api.dublin.ie1.twilio.com`. The Messaging Services API is reached at the same host
 with its first label `messaging` instead of `api`; a base whose host does not start with
 `api.` (a proxy, a test's fake) takes both APIs' calls.
+ - The optional mutually authenticated remote executor for Vonage SMS.
+   - `SPHERICON_VONAGE_EXECUTOR_ADDRESS` - Private gRPC endpoint as `host:port` for Vonage SMS, such as `executor.example.com:8443`.
+The server certificate must match the host. Route Telegram through SPHERICON_PROVIDER_EXECUTION.
+   - `SPHERICON_VONAGE_EXECUTOR_CA_FILE` - Path to the PEM trust bundle for the executor's server certificate. Required with the address.
+   - `SPHERICON_VONAGE_EXECUTOR_CERT_FILE` - Path to the app's PEM client certificate chain. Required with the address.
+   - `SPHERICON_VONAGE_EXECUTOR_KEY_FILE` - Path to the PEM private key for the app's client certificate. Required with the address.
+ - `SPHERICON_PROVIDER_EXECUTION` - JSON object for Provider execution. The "services" map gives each named remote its
+"address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
+or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
+Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
+ - `SPHERICON_SHOPIFY_CLIENT_ID` - Client ID of the standalone Shopify app configured for this Instance.
+Register <SPHERICON_APP_URL>/oauth/provider as its redirect URL.
+ - `SPHERICON_SHOPIFY_CLIENT_SECRET` - Client secret for verifying signed Shopify callbacks and authenticating token exchanges.
+ - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION
+when configuring remote services. Give each app replica its own file.
  - `SPHERICON_TRACKING_CNAME_TARGET` - The edge host a Workspace's Tracking domain (e.g. `t.example.com`) is a CNAME to, such as
 `edge.example.com`, in lowercase and without a trailing dot (ADR 0038, ADR 0071). Empty turns
 Tracking domains off: the section is hidden on Settings, Domains and no host is set or

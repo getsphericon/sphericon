@@ -19,7 +19,12 @@ model EventInput {
   /** Phone number associated with the event */
   phone?: string | null;
 
-  /** Event properties */
+  /**
+   * Event properties. Supply both `order_system` and `order_store` as stable external text
+   * identifiers on order events when the Workspace receives orders from several stores.
+   * Forwarded copies of the same order must use the same identifiers. The Workspace's
+   * authoritative feed, when set for that origin, determines which copies are recorded.
+   */
   @untrusted
   properties?: JsonObject | null;
 
@@ -28,8 +33,8 @@ model EventInput {
 
   /**
    * Generate one ID per Event and reuse it on retries to this intake in the same Workspace.
-   * A repeat of an Order Completed also matches by order_id, and an Order Refunded with a
-   * refund_id matches by order_id and refund_id, even without a clientEventId. A repeated
+   * A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with a
+   * refund_id also matches that refund within its order, even without a clientEventId. A repeated
    * financial identity must agree on the Order, action, amount, currency, any refund_id and,
    * when both send a products list, the products (a repeat without products agrees with any).
    * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.

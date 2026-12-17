@@ -12,8 +12,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
 
-// reserve takes one token from the Provider limit of the route's Integration (ADR 0023) and from
-// the Send cap of the Workspace ws (ADR 0067), together or not at all, at the module's clock. It
+func (m *Module) capacity(ctx context.Context, s *ent.Scoped, r Route) (providerlimit.Reservation, error) {
+	var res providerlimit.Reservation
+	if r.Integration == nil {
+		return res, nil
+	}
+	res.IntegrationID, res.Limits = r.Integration.ID, r.Limits
+	if r.Integration.ConnectionID != nil {
+		res.ConnectionID = *r.Integration.ConnectionID
+		limits, err := m.limits.AccountLimits(ctx, s, res.ConnectionID)
+		if err != nil {
+			return res, fmt.Errorf("outbound: read account quota: %w", err)
+		}
+		res.AccountLimits = limits
+	}
+	return res, nil
+}
+
+// reserve takes one token from each applicable limit: the Integration, the shared Connection
+// quota (ADR 0023), and the Workspace Send cap (ADR 0067), at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
 // costs no write). A message that never defers (kindPolicy.defers: Transactional) is never delayed
@@ -21,10 +38,11 @@ import (
 // marketing sends wait longer. A route with no Integration row (a test double) has no Provider
 // limit; its Workspace's Send cap still applies.
 func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
-	res := providerlimit.Reservation{SendCap: m.sendCaps.Of(ws)}
-	if r.Integration != nil {
-		res.IntegrationID, res.Limits = r.Integration.ID, r.Limits
+	res, err := m.capacity(ctx, s, r)
+	if err != nil {
+		return providerlimit.Shortfall{}, err
 	}
+	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
 	if !policy.defers {
 		if err := m.buckets.Spend(ctx, s, res); err != nil {
@@ -49,8 +67,11 @@ func (m *Module) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageI
 	if r.Integration == nil {
 		return
 	}
-	res := providerlimit.Reservation{IntegrationID: r.Integration.ID, Limits: r.Limits}
-	if err := m.buckets.Spend(ctx, s, res); err != nil {
+	res, err := m.capacity(ctx, s, r)
+	if err == nil {
+		err = m.buckets.Spend(ctx, s, res)
+	}
+	if err != nil {
 		slog.WarnContext(ctx, "outbound: spend of the provider limit failed", "message_id", messageID, "err", err)
 	}
 }

@@ -43,12 +43,12 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("create validates", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("x"), Config: smtpInput("h", "p")},
+		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("x"), Config: smtpSenderInput(testhelper.EID[siteapi.EntityId](999999), "sender@example.com")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("bad"), Config: smtpInput("", "p")},
+		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("bad"), Config: smtpSenderInput(testhelper.EID[siteapi.EntityId](999999), "sender@example.com")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an SMTP config without a host is rejected")
+		testhelper.SiteRefusal(t, err, http.StatusNotFound, "a relay without a Connection cannot be created")
 		storedIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, acmeIDs, storedIDs, "rejected creates persisted nothing")
@@ -70,9 +70,9 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
 			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPInput("", "p")},
+		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(idStr(99999), "sender@example.com")},
 			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an invalid config is rejected")
+		testhelper.SiteRefusal(t, err, http.StatusNotFound, "a sender cannot select an unknown Connection")
 
 		stored, err := env.Unscoped.Integration.Get(ctx, testhelper.Key(id))
 		require.NoError(t, err)

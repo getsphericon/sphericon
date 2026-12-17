@@ -79,6 +79,9 @@ const Hooks = "/hooks/"
 // handler registers it.
 var HookEndpoint = applink.NewEndpoint(Hooks + "{key}")
 
+// OrderHookEndpoint is the paid order callback issued for one Connection.
+var OrderHookEndpoint = applink.NewEndpoint(Hooks + "orders/{connection}/{key}")
+
 // Sources is the prefix of the Event sources' intake, each platform at its own path: Sources plus the platform's name (ADR 0236).
 const Sources = "/sources/"
 

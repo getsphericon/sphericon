@@ -77,6 +77,7 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
+		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_preview_customer_import", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
 		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
@@ -87,12 +88,13 @@ var (
 	}
 	createTools = []string{
 		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
-		"events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
+		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
 		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
+		"connections_revoke_oauth", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import", "connections_set_customer_import", "connections_set_order_subscription", "connections_set_pause",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
@@ -102,10 +104,10 @@ var (
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
 	}
 	removeTools = []string{
-		"captured_messages_delete", "contacts_delete", "integrations_delete", "rules_delete",
+		"captured_messages_delete", "connections_delete", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
 	}
-	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools)
+	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, removeTools, []string{"connections_update"})
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
@@ -347,7 +349,7 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 		{createTools, mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}},
 		{changeViaPost, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
 		{changeViaPatch, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}},
-		{removeTools, mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
+		{append(slices.Clone(removeTools), "connections_update"), mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}},
 		{sendTools, mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(true)}},
 	} {
 		for _, name := range group.names {
@@ -763,20 +765,37 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 
 // An agent manages an Integration over MCP with the /api scopes; the credential is
 // write-only on this surface too.
+func senderConnection(t *testing.T, s *mcp.ClientSession, provider string, authorization map[string]any) string {
+	t.Helper()
+	res := call(t, s, "connections_create", map[string]any{
+		"name": provider, "providerId": provider, "authorization": authorization,
+	})
+	require.False(t, res.IsError, res.Text)
+	var account struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &account))
+	require.NotEmpty(t, account.ID)
+	return account.ID
+}
+
 func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
 	read := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead))
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
 
 	denied := call(t, read, "integrations_create", map[string]any{
-		"name": "x", "config": map[string]any{"kind": "smtp", "host": "smtp.example.com", "port": 587, "from": "a@acme.test"},
+		"name": "x", "config": map[string]any{"kind": "inbox"},
 	})
 	assert.True(t, denied.IsError, "integrations:write is required")
 
+	account := senderConnection(t, s, "smtp", map[string]any{
+		"host": "smtp.example.com", "port": "587", "username": "mailer", "password": "mcp-secret-pw",
+	})
 	res := call(t, s, "integrations_create", map[string]any{
 		"name": "Agent SMTP",
 		"config": map[string]any{
-			"kind": "smtp", "host": "smtp.example.com", "port": 587, "from": "a@acme.test", "password": "mcp-secret-pw",
+			"kind": "connectedSmtp", "connectionId": account, "from": "a@acme.test", "fromName": "",
 		},
 	})
 	require.False(t, res.IsError, res.Text)
@@ -799,11 +818,13 @@ func TestMCPIntegrationsAreManagedWithoutLeakingSecrets(t *testing.T) {
 func TestMCPIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
+	account := senderConnection(t, s, "ses", map[string]any{
+		"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": "fixture-secret", "endpoint": "https://email.example.com",
+	})
 	res := call(t, s, "integrations_create", map[string]any{
 		"name": "Custom SES",
 		"config": map[string]any{
-			"kind": "sesCompatible", "region": "ru-central1", "accessKeyId": "AKIA1234", "secretAccessKey": "secret",
-			"from": "a@acme.test", "endpoint": "https://email.example.com",
+			"kind": "connectedSes", "connectionId": account, "from": "a@acme.test", "fromName": "",
 		},
 	})
 	require.True(t, res.IsError)

@@ -54,6 +54,10 @@ type Unscoped struct {
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
 	Confirmation *ConfirmationClient
+	// Connection is the client for interacting with the Connection builders.
+	Connection *ConnectionClient
+	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
+	ConnectionLimiter *ConnectionLimiterClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -158,6 +162,8 @@ type Unscoped struct {
 	PrivateRelayRange *PrivateRelayRangeClient
 	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
 	ProviderLimiter *ProviderLimiterClient
+	// ProviderOAuthAttempt is the client for interacting with the ProviderOAuthAttempt builders.
+	ProviderOAuthAttempt *ProviderOAuthAttemptClient
 	// RecipientDomain is the client for interacting with the RecipientDomain builders.
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
@@ -206,6 +212,8 @@ type Unscoped struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
+	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
+	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -270,6 +278,8 @@ func NewUnscoped(c *Client) *Unscoped {
 		BroadcastRecipient:            c.BroadcastRecipient,
 		CapturedMessage:               c.CapturedMessage,
 		Confirmation:                  c.Confirmation,
+		Connection:                    c.Connection,
+		ConnectionLimiter:             c.ConnectionLimiter,
 		ConsentRecord:                 c.ConsentRecord,
 		ConsentStamp:                  c.ConsentStamp,
 		Contact:                       c.Contact,
@@ -322,6 +332,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		PendingSignup:                 c.PendingSignup,
 		PrivateRelayRange:             c.PrivateRelayRange,
 		ProviderLimiter:               c.ProviderLimiter,
+		ProviderOAuthAttempt:          c.ProviderOAuthAttempt,
 		RecipientDomain:               c.RecipientDomain,
 		RecoveryCode:                  c.RecoveryCode,
 		Rule:                          c.Rule,
@@ -346,6 +357,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		StaffInvitation:               c.StaffInvitation,
 		StaffMember:                   c.StaffMember,
 		StartToken:                    c.StartToken,
+		StoreOrderEvent:               c.StoreOrderEvent,
 		Suppression:                   c.Suppression,
 		Tag:                           c.Tag,
 		TestSendReceipt:               c.TestSendReceipt,

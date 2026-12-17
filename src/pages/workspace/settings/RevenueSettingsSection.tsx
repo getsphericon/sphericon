@@ -48,7 +48,11 @@ function RevenueForm({
   const { t } = useTranslation()
   const path = { workspaceId }
   const { data } = useSuspenseQuery(siteWorkspacesGetRevenueSettingsOptions({ path }))
-  const values: RevenueValues = data
+  const values: RevenueValues = {
+    reportingCurrency: data.reportingCurrency,
+    attributionWindowDays: data.attributionWindowDays,
+    revision: data.revision,
+  }
   const form = useAppForm({
     defaultValues: values,
     validators: {

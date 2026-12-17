@@ -111,6 +111,10 @@ const (
 	FieldAutomationStepID = "automation_step_id"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
+	// FieldAcceptedConnectionID holds the string denoting the accepted_connection_id field in the database.
+	FieldAcceptedConnectionID = "accepted_connection_id"
+	// FieldAcceptedConnectionManaged holds the string denoting the accepted_connection_managed field in the database.
+	FieldAcceptedConnectionManaged = "accepted_connection_managed"
 	// FieldTemplateID holds the string denoting the template_id field in the database.
 	FieldTemplateID = "template_id"
 	// FieldSubject holds the string denoting the subject field in the database.
@@ -278,6 +282,8 @@ var Columns = []string{
 	FieldAutomationVersionNumber,
 	FieldAutomationStepID,
 	FieldIntegrationID,
+	FieldAcceptedConnectionID,
+	FieldAcceptedConnectionManaged,
 	FieldTemplateID,
 	FieldSubject,
 	FieldAppOrigin,
@@ -312,6 +318,8 @@ var (
 	DefaultCaptured bool
 	// DefaultTracked holds the default value on creation for the "tracked" field.
 	DefaultTracked bool
+	// DefaultAcceptedConnectionManaged holds the default value on creation for the "accepted_connection_managed" field.
+	DefaultAcceptedConnectionManaged bool
 )
 
 // Kind defines the type for the "kind" enum field.
@@ -665,6 +673,16 @@ func ByAutomationStepID(opts ...sql.OrderTermOption) OrderOption {
 // ByIntegrationID orders the results by the integration_id field.
 func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationID, opts...).ToFunc()
+}
+
+// ByAcceptedConnectionID orders the results by the accepted_connection_id field.
+func ByAcceptedConnectionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAcceptedConnectionID, opts...).ToFunc()
+}
+
+// ByAcceptedConnectionManaged orders the results by the accepted_connection_managed field.
+func ByAcceptedConnectionManaged(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAcceptedConnectionManaged, opts...).ToFunc()
 }
 
 // ByTemplateID orders the results by the template_id field.

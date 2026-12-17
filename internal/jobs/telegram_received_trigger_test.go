@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -17,11 +18,26 @@ import (
 // An Automation whose Trigger is telegram.received enrolls the Contact whose message the bot read,
 // and its steps see the words. Fixture: the Automation the fixtures trigger on telegram.received.
 func TestAnAutomationTriggeredByATelegramMessageEnrollsItsSender(t *testing.T) {
-	env := testhelper.Setup(t)
+	t.Run("embedded", func(t *testing.T) { telegramReplyEnrollsItsSender(t) })
+	t.Run("remote", func(t *testing.T) { telegramReplyEnrollsItsSender(t, testhelper.RemoteProviderExecution()) })
+}
+
+func telegramReplyEnrollsItsSender(t *testing.T, opts ...testhelper.Option) {
+	t.Helper()
+	env := testhelper.Setup(t, opts...)
 	ctx := t.Context()
 	bot := env.JtTelegram(t)
 
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1, 70001, "hi"))
+	reply := testhelper.TelegramMessage(1, 70001, "hi")
+	wrongHook := bot
+	wrongHook.HookPath = env.JtTelegramB(t).HookPath
+	denied := env.PostTelegramUpdate(t, wrongHook, reply)
+	require.Equal(t, http.StatusForbidden, denied.Code)
+	blockedTriggers := triggersOn(t, env, systemevent.TelegramReceived)
+	require.Empty(t, blockedTriggers)
+
+	accepted := env.PostTelegramUpdate(t, bot, reply)
+	require.Equal(t, http.StatusOK, accepted.Code)
 	onlyEnvelope(t, env, systemevent.TelegramReceived)
 	triggers := triggersOn(t, env, systemevent.TelegramReceived)
 	triggered := triggerContacts(triggers)

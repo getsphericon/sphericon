@@ -6,6 +6,7 @@ package resources
 import (
 	"fmt"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
+	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	external "github.com/getsphericon/sphericon/gen/external"
@@ -23,7 +24,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -262,6 +263,32 @@ func (c *InputsImpl) Confirmation(source *external.CreateConfirmationInput) conf
 	}
 	return confirmationsConfirmInput
 }
+func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) connections.CreateInput {
+	var connectionsCreateInput connections.CreateInput
+	if source != nil {
+		connectionsCreateInput.Name = string((*source).Name)
+		connectionsCreateInput.ProviderID = connectionProviderIn((*source).ProviderId)
+		connectionsCreateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization)
+	}
+	return connectionsCreateInput
+}
+func (c *InputsImpl) ConnectionOptions(source *external.ConnectionOptionsInput) connections.SenderOptionsInput {
+	var connectionsSenderOptionsInput connections.SenderOptionsInput
+	if source != nil {
+		connectionsSenderOptionsInput.Dependencies = c.externalapiIntegrationOptionDependenciesToMapStringString((*source).Dependencies.Value)
+		connectionsSenderOptionsInput.Search = stringIn((*source).Search)
+		connectionsSenderOptionsInput.PageToken = stringIn((*source).PageToken)
+	}
+	return connectionsSenderOptionsInput
+}
+func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput) connections.UpdateInput {
+	var connectionsUpdateInput connections.UpdateInput
+	if source != nil {
+		connectionsUpdateInput.Name = string((*source).Name)
+		connectionsUpdateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+	}
+	return connectionsUpdateInput
+}
 func (c *InputsImpl) ConsentChannel(source external.ConsentChannel) channels.Channel {
 	var channelsChannel channels.Channel
 	switch source {
@@ -396,49 +423,6 @@ func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.P
 	contactsPageInput.Limit = limitIn(source.Limit)
 	return contactsPageInput
 }
-func (c *InputsImpl) CreateSesCompatibleConfigIn(source external.CreateSesCompatibleConfigInput) *integrations.SESConfig {
-	var integrationsSESConfig integrations.SESConfig
-	integrationsSESConfig.Region = source.Region
-	integrationsSESConfig.AccessKeyID = c.externalapiNewSecretToString(source.AccessKeyId)
-	integrationsSESConfig.SecretAccessKey = c.externalapiNewSecretToString(source.SecretAccessKey)
-	integrationsSESConfig.From = string(source.From)
-	integrationsSESConfig.FromName = nilStringIn(source.FromName)
-	integrationsSESConfig.Endpoint = string(source.Endpoint)
-	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
-	return &integrationsSESConfig
-}
-func (c *InputsImpl) CreateSesConfigIn(source external.CreateSesConfigInput) *integrations.SESConfig {
-	var integrationsSESConfig integrations.SESConfig
-	integrationsSESConfig.Region = source.Region
-	integrationsSESConfig.AccessKeyID = c.externalapiNewSecretToString(source.AccessKeyId)
-	integrationsSESConfig.SecretAccessKey = c.externalapiNewSecretToString(source.SecretAccessKey)
-	integrationsSESConfig.From = string(source.From)
-	integrationsSESConfig.FromName = nilStringIn(source.FromName)
-	// integrationsSESConfig.Endpoint: ignore
-	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
-	return &integrationsSESConfig
-}
-func (c *InputsImpl) CreateTelegramConfigIn(source external.CreateTelegramConfigInput) *integrations.TelegramConfig {
-	var integrationsTelegramConfig integrations.TelegramConfig
-	integrationsTelegramConfig.Token = c.externalapiNewSecretToString(source.Token)
-	return &integrationsTelegramConfig
-}
-func (c *InputsImpl) CreateTwilioApiKeyConfigIn(source external.CreateTwilioApiKeyConfigInput) *integrations.TwilioConfig {
-	var integrationsTwilioConfig integrations.TwilioConfig
-	integrationsTwilioConfig.AccountSID = source.AccountSid
-	integrationsTwilioConfig.APIKeySID = source.ApiKeySid
-	integrationsTwilioConfig.Secret = c.externalapiNewSecretToString(source.Secret)
-	integrationsTwilioConfig.From = source.From
-	return &integrationsTwilioConfig
-}
-func (c *InputsImpl) CreateTwilioAuthTokenConfigIn(source external.CreateTwilioAuthTokenConfigInput) *integrations.TwilioConfig {
-	var integrationsTwilioConfig integrations.TwilioConfig
-	integrationsTwilioConfig.AccountSID = source.AccountSid
-	// integrationsTwilioConfig.APIKeySID: ignore
-	integrationsTwilioConfig.Secret = c.externalapiNewSecretToString(source.Secret)
-	integrationsTwilioConfig.From = source.From
-	return &integrationsTwilioConfig
-}
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfield.Type {
 	var customfieldType customfield.Type
 	switch source {
@@ -467,6 +451,33 @@ func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, 
 		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
 	}
 	return contactsCustomFieldUpdateInput, nil
+}
+func (c *InputsImpl) CustomerImportMode(source external.CustomerImportMode) connection.CustomerImportMode {
+	var connectionCustomerImportMode connection.CustomerImportMode
+	switch source {
+	case external.CustomerImportModeAll:
+		connectionCustomerImportMode = connection.CustomerImportModeAll
+	case external.CustomerImportModeDisabled:
+		connectionCustomerImportMode = connection.CustomerImportModeDisabled
+	case external.CustomerImportModeManual:
+		connectionCustomerImportMode = connection.CustomerImportModeManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return connectionCustomerImportMode
+}
+func (c *InputsImpl) CustomerImportSettings(source *external.SetCustomerImportInput) connections.CustomerImportSettings {
+	var connectionsCustomerImportSettings connections.CustomerImportSettings
+	if source != nil {
+		connectionsCustomerImportSettings.Mode = c.CustomerImportMode((*source).Mode)
+		if (*source).Fields != nil {
+			connectionsCustomerImportSettings.Fields = make([]string, len((*source).Fields))
+			for i := 0; i < len((*source).Fields); i++ {
+				connectionsCustomerImportSettings.Fields[i] = (*source).Fields[i]
+			}
+		}
+	}
+	return connectionsCustomerImportSettings
 }
 func (c *InputsImpl) DateRecurrence(source external.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence
@@ -663,26 +674,6 @@ func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
 }
-func (c *InputsImpl) GenericReportIn(source external.GenericReport) inbound.Report {
-	var inboundReport inbound.Report
-	switch source {
-	case external.GenericReportComplaint:
-		inboundReport = inbound.ReportComplaint
-	case external.GenericReportDelivery:
-		inboundReport = inbound.ReportDelivery
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return inboundReport
-}
-func (c *InputsImpl) GenericReportsIn(source []external.GenericReport) []inbound.Report {
-	var inboundReportList []inbound.Report
-	inboundReportList = make([]inbound.Report, len(source))
-	for i := 0; i < len(source); i++ {
-		inboundReportList[i] = c.GenericReportIn(source[i])
-	}
-	return inboundReportList
-}
 func (c *InputsImpl) HttpActionCall(source external.HttpActionInput) httpspec.Call {
 	var httpspecCall httpspec.Call
 	httpspecCall.URL = stringIn(source.URL)
@@ -779,6 +770,14 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 		// unsubscriberecordingOptOutInput.Via: ignore
 	}
 	return unsubscriberecordingOptOutInput, nil
+}
+func (c *InputsImpl) OrderSubscription(source *external.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
+	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
+	if source != nil {
+		connectionsOrderSubscriptionInput.Active = (*source).Active
+		// connectionsOrderSubscriptionInput.Origin: ignore
+	}
+	return connectionsOrderSubscriptionInput
 }
 func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum
@@ -974,28 +973,6 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 	}
 	return sendingsourceKind
 }
-func (c *InputsImpl) SesCompatibleConfigIn(source external.SesCompatibleConfigInput) *integrations.SESConfig {
-	var integrationsSESConfig integrations.SESConfig
-	integrationsSESConfig.Region = source.Region
-	integrationsSESConfig.AccessKeyID = c.externalapiKeptSecretToString(source.AccessKeyId)
-	integrationsSESConfig.SecretAccessKey = c.externalapiKeptSecretToString(source.SecretAccessKey)
-	integrationsSESConfig.From = string(source.From)
-	integrationsSESConfig.FromName = nilStringIn(source.FromName)
-	integrationsSESConfig.Endpoint = string(source.Endpoint)
-	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
-	return &integrationsSESConfig
-}
-func (c *InputsImpl) SesConfigIn(source external.SesConfigInput) *integrations.SESConfig {
-	var integrationsSESConfig integrations.SESConfig
-	integrationsSESConfig.Region = source.Region
-	integrationsSESConfig.AccessKeyID = c.externalapiKeptSecretToString(source.AccessKeyId)
-	integrationsSESConfig.SecretAccessKey = c.externalapiKeptSecretToString(source.SecretAccessKey)
-	integrationsSESConfig.From = string(source.From)
-	integrationsSESConfig.FromName = nilStringIn(source.FromName)
-	// integrationsSESConfig.Endpoint: ignore
-	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
-	return &integrationsSESConfig
-}
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
 	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationId)
@@ -1044,16 +1021,6 @@ func (c *InputsImpl) SmsStepIn(source external.SmsStepInput) automationstep.SMS 
 	automationstepSMS.Text = source.Text
 	automationstepSMS.LinkTracking = boolPtrIn(source.LinkTracking)
 	return automationstepSMS
-}
-func (c *InputsImpl) SmtpConfigIn(source external.SmtpConfigInput) *integrations.SMTPConfig {
-	var integrationsSMTPConfig integrations.SMTPConfig
-	integrationsSMTPConfig.Host = source.Host
-	integrationsSMTPConfig.Port = int32ToInt(source.Port)
-	integrationsSMTPConfig.Username = nilStringIn(source.Username)
-	integrationsSMTPConfig.Password = nilStringIn(source.Password)
-	integrationsSMTPConfig.From = string(source.From)
-	integrationsSMTPConfig.FromName = nilStringIn(source.FromName)
-	return &integrationsSMTPConfig
 }
 func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum
@@ -1178,11 +1145,6 @@ func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegra
 	telegramButton.URL = source.URL
 	return telegramButton
 }
-func (c *InputsImpl) TelegramConfigIn(source external.TelegramConfigInput) *integrations.TelegramConfig {
-	var integrationsTelegramConfig integrations.TelegramConfig
-	integrationsTelegramConfig.Token = c.externalapiKeptSecretToString(source.Token)
-	return &integrationsTelegramConfig
-}
 func (c *InputsImpl) TelegramStepIn(source external.TelegramStepInput) automationstep.Telegram {
 	var automationstepTelegram automationstep.Telegram
 	automationstepTelegram.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
@@ -1287,22 +1249,6 @@ func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmai
 	}
 	return outboundmessagesTransactionalRequest
 }
-func (c *InputsImpl) TwilioApiKeyConfigIn(source external.TwilioApiKeyConfigInput) *integrations.TwilioConfig {
-	var integrationsTwilioConfig integrations.TwilioConfig
-	integrationsTwilioConfig.AccountSID = source.AccountSid
-	integrationsTwilioConfig.APIKeySID = source.ApiKeySid
-	integrationsTwilioConfig.Secret = c.externalapiKeptSecretToString(source.Secret)
-	integrationsTwilioConfig.From = source.From
-	return &integrationsTwilioConfig
-}
-func (c *InputsImpl) TwilioAuthTokenConfigIn(source external.TwilioAuthTokenConfigInput) *integrations.TwilioConfig {
-	var integrationsTwilioConfig integrations.TwilioConfig
-	integrationsTwilioConfig.AccountSID = source.AccountSid
-	// integrationsTwilioConfig.APIKeySID: ignore
-	integrationsTwilioConfig.Secret = c.externalapiKeptSecretToString(source.Secret)
-	integrationsTwilioConfig.From = source.From
-	return &integrationsTwilioConfig
-}
 func (c *InputsImpl) VisitorNamespace(source external.VisitorNamespace) visitornamespace.Namespace {
 	var visitornamespaceNamespace visitornamespace.Namespace
 	switch source {
@@ -1406,6 +1352,16 @@ func (c *InputsImpl) externalapiAutomationHttpHeaderInputToHttpspecHeader(source
 	httpspecHeader.Value = stringIn(source.Value)
 	return httpspecHeader
 }
+func (c *InputsImpl) externalapiConnectionSettingsToMapStringString(source external.ConnectionSettings) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
+}
 func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
 	var confirmationsEvidence confirmations.Evidence
 	confirmationsEvidence.Wording = source.Wording
@@ -1434,13 +1390,17 @@ func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.Http
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
 }
-func (c *InputsImpl) externalapiKeptSecretToString(source external.KeptSecret) string {
-	return string(source)
+func (c *InputsImpl) externalapiIntegrationOptionDependenciesToMapStringString(source external.IntegrationOptionDependencies) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
 }
 func (c *InputsImpl) externalapiNameToString(source external.Name) string {
-	return string(source)
-}
-func (c *InputsImpl) externalapiNewSecretToString(source external.NewSecret) string {
 	return string(source)
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {

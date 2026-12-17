@@ -14,11 +14,13 @@ import (
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
 	confirmation "github.com/getsphericon/sphericon/ent/confirmation"
+	connection "github.com/getsphericon/sphericon/ent/connection"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	rule "github.com/getsphericon/sphericon/ent/rule"
+	storeorderevent "github.com/getsphericon/sphericon/ent/storeorderevent"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -41,13 +43,14 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	messagetoken "github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	providercatalog "github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -63,7 +66,9 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
+	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	orderimport "github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -1465,6 +1470,108 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
+func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.RedactedSES) external.ConnectedSesConfig {
+	var externalapiConnectedSesConfig external.ConnectedSesConfig
+	externalapiConnectedSesConfig.Kind = connectedSesConfigKind(source)
+	externalapiConnectedSesConfig.ConnectionId = EntityID(source.ConnectionID)
+	externalapiConnectedSesConfig.From = external.EmailAddress(source.From)
+	externalapiConnectedSesConfig.FromName = source.FromName
+	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
+	externalapiConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	externalapiConnectedSesConfig.Compatible = isCompatibleSES(source)
+	return externalapiConnectedSesConfig
+}
+func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) external.ConnectedSmtpConfig {
+	var externalapiConnectedSmtpConfig external.ConnectedSmtpConfig
+	externalapiConnectedSmtpConfig.Kind = connectedSMTPConfigKind(source)
+	externalapiConnectedSmtpConfig.ConnectionId = EntityID(source.ConnectionID)
+	externalapiConnectedSmtpConfig.From = external.EmailAddress(source.From)
+	externalapiConnectedSmtpConfig.FromName = source.FromName
+	return externalapiConnectedSmtpConfig
+}
+func (c *ConverterImpl) ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) external.ConnectedTelegramConfig {
+	var externalapiConnectedTelegramConfig external.ConnectedTelegramConfig
+	externalapiConnectedTelegramConfig.Kind = connectedTelegramConfigKind(source)
+	externalapiConnectedTelegramConfig.ConnectionId = EntityID(source.ConnectionID)
+	externalapiConnectedTelegramConfig.BotId = source.BotID
+	externalapiConnectedTelegramConfig.Username = source.Username
+	return externalapiConnectedTelegramConfig
+}
+func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *external.ConnectionCheck {
+	var externalapiConnectionCheck external.ConnectionCheck
+	externalapiConnectionCheck.Access = source.Access
+	externalapiConnectionCheck.Issue = source.Issue
+	if source.Permissions != nil {
+		externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
+		for i := 0; i < len(source.Permissions); i++ {
+			externalapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source.Permissions[i])
+		}
+	}
+	if source.Features != nil {
+		externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
+		for j := 0; j < len(source.Features); j++ {
+			externalapiConnectionCheck.Features[j] = c.connectionsFeatureCheckToExternalapiConnectionFeatureCheck(source.Features[j])
+		}
+	}
+	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
+	return &externalapiConnectionCheck
+}
+func (c *ConverterImpl) ConnectionCreated(source external.ConnectionResource) external.ConnectionResourceHeaders {
+	var externalapiConnectionResourceHeaders external.ConnectionResourceHeaders
+	externalapiConnectionResourceHeaders.Location = connectionLocation(source.ID)
+	externalapiConnectionResourceHeaders.Response = source
+	return externalapiConnectionResourceHeaders
+}
+func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Dependencies) *external.ConnectionDependencies {
+	var externalapiConnectionDependencies external.ConnectionDependencies
+	externalapiConnectionDependencies.Senders = make([]external.ConnectionSender, len(source.Senders))
+	for i := 0; i < len(source.Senders); i++ {
+		externalapiConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
+	}
+	externalapiConnectionDependencies.OrderSubscription = source.OrderSubscription
+	return &externalapiConnectionDependencies
+}
+func (c *ConverterImpl) ConnectionList(source pagination.NewestPage[*ent.Connection]) external.ConnectionList {
+	var externalapiConnectionList external.ConnectionList
+	externalapiConnectionList.Items = c.ConnectionsToResources(source.Items)
+	externalapiConnectionList.NextCursor = omitEmpty(source.Next)
+	return externalapiConnectionList
+}
+func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) external.ConnectionSender {
+	var externalapiConnectionSender external.ConnectionSender
+	if source != nil {
+		externalapiConnectionSender.ID = EntityID((*source).ID)
+		externalapiConnectionSender.Name = external.Name((*source).Name)
+	}
+	return externalapiConnectionSender
+}
+func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.ConnectionResource {
+	var externalapiConnectionResource external.ConnectionResource
+	if source != nil {
+		externalapiConnectionResource.ID = EntityID((*source).ID)
+		externalapiConnectionResource.Name = external.Name((*source).Name)
+		externalapiConnectionResource.ProviderId = (*source).ProviderID
+		externalapiConnectionResource.SettingsVersion = (*source).SettingsVersion
+		externalapiConnectionResource.Paused = (*source).Paused
+		externalapiConnectionResource.Managed = (*source).Managed
+		externalapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
+		externalapiConnectionResource.CanSetPause = (*source).CanSetPause
+		externalapiConnectionResource.CanDelete = (*source).CanDelete
+		externalapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
+		externalapiConnectionResource.LastOrderConflictAt = optTimestamp((*source).LastOrderConflictAt)
+	}
+	return externalapiConnectionResource
+}
+func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []external.ConnectionResource {
+	var externalapiConnectionResourceList []external.ConnectionResource
+	if source != nil {
+		externalapiConnectionResourceList = make([]external.ConnectionResource, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
+		}
+	}
+	return externalapiConnectionResourceList
+}
 func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) external.ConsentAutomation {
 	var externalapiConsentAutomation external.ConsentAutomation
 	if source != nil {
@@ -1763,6 +1870,49 @@ func (c *ConverterImpl) CustomFieldsToResources(source []*ent.CustomField) []ext
 		externalapiCustomFieldResourceList[i] = c.CustomFieldToResource(source[i])
 	}
 	return externalapiCustomFieldResourceList
+}
+func (c *ConverterImpl) CustomerImportModeToResource(source connection.CustomerImportMode) external.CustomerImportMode {
+	var externalapiCustomerImportMode external.CustomerImportMode
+	switch source {
+	case connection.CustomerImportModeAll:
+		externalapiCustomerImportMode = external.CustomerImportModeAll
+	case connection.CustomerImportModeDisabled:
+		externalapiCustomerImportMode = external.CustomerImportModeDisabled
+	case connection.CustomerImportModeManual:
+		externalapiCustomerImportMode = external.CustomerImportModeManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiCustomerImportMode
+}
+func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page) external.CustomerImportPage {
+	var externalapiCustomerImportPage external.CustomerImportPage
+	externalapiCustomerImportPage.Created = source.Created
+	externalapiCustomerImportPage.Updated = source.Updated
+	externalapiCustomerImportPage.Skipped = source.Skipped
+	externalapiCustomerImportPage.NextPageToken = source.NextPageToken
+	return externalapiCustomerImportPage
+}
+func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
+	var externalapiCustomerImportPreview external.CustomerImportPreview
+	externalapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
+	if source.Fields != nil {
+		externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
+		}
+	}
+	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
+	return externalapiCustomerImportPreview
+}
+func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) external.CustomerImportSettings {
+	var externalapiCustomerImportSettings external.CustomerImportSettings
+	externalapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
+	externalapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		externalapiCustomerImportSettings.Fields[i] = source.Fields[i]
+	}
+	return externalapiCustomerImportSettings
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) external.DateRecurrence {
 	var externalapiDateRecurrence external.DateRecurrence
@@ -2279,26 +2429,6 @@ func (c *ConverterImpl) FrequencyCapToResource(source workspaces.FrequencyCap) e
 	externalapiFrequencyCap.PeriodMinutes = nilFrequencyCapPeriodMinutes(source.PeriodMinutes)
 	return externalapiFrequencyCap
 }
-func (c *ConverterImpl) GenericReportToResource(source inbound.Report) external.GenericReport {
-	var externalapiGenericReport external.GenericReport
-	switch source {
-	case inbound.ReportComplaint:
-		externalapiGenericReport = external.GenericReportComplaint
-	case inbound.ReportDelivery:
-		externalapiGenericReport = external.GenericReportDelivery
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiGenericReport
-}
-func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []external.GenericReport {
-	var externalapiGenericReportList []external.GenericReport
-	externalapiGenericReportList = make([]external.GenericReport, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiGenericReportList[i] = c.GenericReportToResource(source[i])
-	}
-	return externalapiGenericReportList
-}
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
@@ -2359,8 +2489,6 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 func (c *ConverterImpl) InboundAdapterNameToResource(source inboundadapter.Adapter) external.InboundAdapterName {
 	var externalapiInboundAdapterName external.InboundAdapterName
 	switch source {
-	case inboundadapter.Generic:
-		externalapiInboundAdapterName = external.InboundAdapterNameGeneric
 	case inboundadapter.Mailgun:
 		externalapiInboundAdapterName = external.InboundAdapterNameMailgun
 	case inboundadapter.Postmark:
@@ -2423,14 +2551,14 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderInbox
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
-	case providers.SMSHTTP:
-		externalapiIntegrationProvider = external.IntegrationProviderSmsHttp
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
 	case providers.Telegram:
 		externalapiIntegrationProvider = external.IntegrationProviderTelegram
 	case providers.Twilio:
 		externalapiIntegrationProvider = external.IntegrationProviderTwilio
+	case providers.Vonage:
+		externalapiIntegrationProvider = external.IntegrationProviderVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2459,13 +2587,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 	if pChannelsChannel != nil {
 		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
 	}
-	var pProvidersProvider *providers.Provider
-	if source.Row != nil {
-		pProvidersProvider = &source.Row.Provider
-	}
-	if pProvidersProvider != nil {
-		externalapiIntegrationResource.Provider = c.IntegrationProviderToResource(*pProvidersProvider)
-	}
+	externalapiIntegrationResource.Provider = source.ProviderID
 	var pBool *bool
 	if source.Row != nil {
 		pBool = &source.Row.Enabled
@@ -2812,6 +2934,46 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.Opt
 	}
 	return externalapiOptOutVia
 }
+func (c *ConverterImpl) OptionPageToResource(source providercatalog.OptionsPage) external.ConnectionOptionsPage {
+	var externalapiConnectionOptionsPage external.ConnectionOptionsPage
+	if source.Options != nil {
+		externalapiConnectionOptionsPage.Options = make([]external.ConnectionOption, len(source.Options))
+		for i := 0; i < len(source.Options); i++ {
+			externalapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
+		}
+	}
+	externalapiConnectionOptionsPage.NextPageToken = source.NextPageToken
+	return externalapiConnectionOptionsPage
+}
+func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) external.ConnectionOption {
+	var externalapiConnectionOption external.ConnectionOption
+	externalapiConnectionOption.Value = source.Value
+	externalapiConnectionOption.Label = source.Label
+	return externalapiConnectionOption
+}
+func (c *ConverterImpl) OrderImportProgressToResource(source orderimport.Progress) external.OrderImportProgress {
+	var externalapiOrderImportProgress external.OrderImportProgress
+	externalapiOrderImportProgress.Started = source.Started
+	externalapiOrderImportProgress.Complete = source.Complete
+	externalapiOrderImportProgress.Processed = source.Processed
+	return externalapiOrderImportProgress
+}
+func (c *ConverterImpl) OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) external.OrderSubscriptionState {
+	var externalapiOrderSubscriptionState external.OrderSubscriptionState
+	switch source {
+	case connection.OrderSubscriptionStateActive:
+		externalapiOrderSubscriptionState = external.OrderSubscriptionStateActive
+	case connection.OrderSubscriptionStateInactive:
+		externalapiOrderSubscriptionState = external.OrderSubscriptionStateInactive
+	case connection.OrderSubscriptionStateRegistering:
+		externalapiOrderSubscriptionState = external.OrderSubscriptionStateRegistering
+	case connection.OrderSubscriptionStateReleasing:
+		externalapiOrderSubscriptionState = external.OrderSubscriptionStateReleasing
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiOrderSubscriptionState
+}
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage
 	if source != nil {
@@ -3028,6 +3190,16 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiPreviewSendVerdict
+}
+func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
+	var externalapiProviderCatalogEntryList []external.ProviderCatalogEntry
+	if source != nil {
+		externalapiProviderCatalogEntryList = make([]external.ProviderCatalogEntry, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiProviderCatalogEntryList[i] = c.providercatalogEntryToExternalapiProviderCatalogEntry(source[i])
+		}
+	}
+	return externalapiProviderCatalogEntryList
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) external.ProviderLimitSource {
 	var externalapiProviderLimitSource external.ProviderLimitSource
@@ -3799,14 +3971,6 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) exte
 	}
 	return externalapiSmsFromKind
 }
-func (c *ConverterImpl) SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) external.SmsHttpConfig {
-	var externalapiSmsHttpConfig external.SmsHttpConfig
-	externalapiSmsHttpConfig.Kind = smsHttpConfigKind(source)
-	externalapiSmsHttpConfig.Endpoint = source.Endpoint
-	externalapiSmsHttpConfig.AccountId = external.SmsHttpAccountId(source.AccountID)
-	externalapiSmsHttpConfig.From = external.SmsHttpSender(source.From)
-	return externalapiSmsHttpConfig
-}
 func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SmsStep {
 	var externalapiSmsStep external.SmsStep
 	externalapiSmsStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
@@ -3928,6 +4092,44 @@ func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) exter
 	externalapiTelegramStartLinkResource.URL = source.URL
 	externalapiTelegramStartLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
 	return externalapiTelegramStartLinkResource
+}
+func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) external.StoreOrderEventOutcome {
+	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
+	switch source {
+	case storeorderevent.ProcessingStateApplied:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeApplied
+	case storeorderevent.ProcessingStateConflict:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeConflict
+	case storeorderevent.ProcessingStateFailed:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeFailed
+	case storeorderevent.ProcessingStateInvalid:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeInvalid
+	case storeorderevent.ProcessingStatePending:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomePending
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiStoreOrderEventOutcome
+}
+func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) external.StoreOrderEvent {
+	var externalapiStoreOrderEvent external.StoreOrderEvent
+	if source != nil {
+		externalapiStoreOrderEvent.ID = EntityID((*source).ID)
+		externalapiStoreOrderEvent.Kind = storeOrderEventKind(source)
+		externalapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
+		externalapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiStoreOrderEvent
+}
+func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []external.StoreOrderEvent {
+	var externalapiStoreOrderEventList []external.StoreOrderEvent
+	if source != nil {
+		externalapiStoreOrderEventList = make([]external.StoreOrderEvent, len(source))
+		for i := 0; i < len(source); i++ {
+			externalapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
+		}
+	}
+	return externalapiStoreOrderEventList
 }
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) external.SuppressionChannel {
 	var externalapiSuppressionChannel external.SuppressionChannel
@@ -4442,6 +4644,15 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExp
 	}
 	return externalapiContactExportVisitor
 }
+func (c *ConverterImpl) VonageConfigToResource(source integrations.VonageConfig) external.ConnectedSmsConfig {
+	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
+	externalapiConnectedSmsConfig.Kind = vonageConfigKind(source)
+	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
+	externalapiConnectedSmsConfig.From = external.SmsSender(source.From)
+	externalapiConnectedSmsConfig.Dependencies = vonageDependencies(source.Dependencies)
+	externalapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	return externalapiConnectedSmsConfig
+}
 func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEventView) (external.WaitForEventStep, error) {
 	var externalapiWaitForEventStep external.WaitForEventStep
 	externalapiWaitForEventStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
@@ -4852,6 +5063,26 @@ func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
 }
+func (c *ConverterImpl) connectionsFeatureCheckToExternalapiConnectionFeatureCheck(source connections.FeatureCheck) external.ConnectionFeatureCheck {
+	var externalapiConnectionFeatureCheck external.ConnectionFeatureCheck
+	externalapiConnectionFeatureCheck.Capability = source.Capability
+	externalapiConnectionFeatureCheck.Availability = source.Availability
+	externalapiConnectionFeatureCheck.Issue = source.Issue
+	externalapiConnectionFeatureCheck.HookState = source.HookState
+	return externalapiConnectionFeatureCheck
+}
+func (c *ConverterImpl) connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source connections.PermissionCheck) external.ConnectionPermissionCheck {
+	var externalapiConnectionPermissionCheck external.ConnectionPermissionCheck
+	externalapiConnectionPermissionCheck.Permission = source.Permission
+	externalapiConnectionPermissionCheck.Availability = source.Availability
+	return externalapiConnectionPermissionCheck
+}
+func (c *ConverterImpl) customerimportFieldToExternalapiCustomerImportField(source customerimport.Field) external.CustomerImportField {
+	var externalapiCustomerImportField external.CustomerImportField
+	externalapiCustomerImportField.Key = source.Key
+	externalapiCustomerImportField.Example = source.Example
+	return externalapiCustomerImportField
+}
 func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
 	externalapiEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
@@ -4949,6 +5180,30 @@ func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) exter
 		externalapiTimestamp = timestamp((*source))
 	}
 	return externalapiTimestamp
+}
+func (c *ConverterImpl) providercatalogEntryToExternalapiProviderCatalogEntry(source providercatalog.Entry) external.ProviderCatalogEntry {
+	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
+	externalapiProviderCatalogEntry.ProviderId = source.ProviderID
+	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
+	externalapiProviderCatalogEntry.Description = source.Description
+	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	externalapiProviderCatalogEntry.Maturity = source.Maturity
+	if source.Categories != nil {
+		externalapiProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		for i := 0; i < len(source.Categories); i++ {
+			externalapiProviderCatalogEntry.Categories[i] = source.Categories[i]
+		}
+	}
+	if source.Capabilities != nil {
+		externalapiProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		for j := 0; j < len(source.Capabilities); j++ {
+			externalapiProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+		}
+	}
+	externalapiProviderCatalogEntry.Setup = source.Setup
+	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
+	externalapiProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	return externalapiProviderCatalogEntry
 }
 func (c *ConverterImpl) providerlimitValueToExternalapiProviderLimitValue(source providerlimit.Value) external.ProviderLimitValue {
 	var externalapiProviderLimitValue external.ProviderLimitValue

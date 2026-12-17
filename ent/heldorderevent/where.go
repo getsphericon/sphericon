@@ -75,6 +75,11 @@ func OrderID(v string) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldEQ(FieldOrderID, v))
 }
 
+// OriginKey applies equality check predicate on the "origin_key" field. It's identical to OriginKeyEQ.
+func OriginKey(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldEQ(FieldOriginKey, v))
+}
+
 // EventID applies equality check predicate on the "event_id" field. It's identical to EventIDEQ.
 func EventID(v string) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldEQ(FieldEventID, v))
@@ -253,6 +258,71 @@ func OrderIDEqualFold(v string) predicate.HeldOrderEvent {
 // OrderIDContainsFold applies the ContainsFold predicate on the "order_id" field.
 func OrderIDContainsFold(v string) predicate.HeldOrderEvent {
 	return predicate.HeldOrderEvent(sql.FieldContainsFold(FieldOrderID, v))
+}
+
+// OriginKeyEQ applies the EQ predicate on the "origin_key" field.
+func OriginKeyEQ(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldEQ(FieldOriginKey, v))
+}
+
+// OriginKeyNEQ applies the NEQ predicate on the "origin_key" field.
+func OriginKeyNEQ(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldNEQ(FieldOriginKey, v))
+}
+
+// OriginKeyIn applies the In predicate on the "origin_key" field.
+func OriginKeyIn(vs ...string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldIn(FieldOriginKey, vs...))
+}
+
+// OriginKeyNotIn applies the NotIn predicate on the "origin_key" field.
+func OriginKeyNotIn(vs ...string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldNotIn(FieldOriginKey, vs...))
+}
+
+// OriginKeyGT applies the GT predicate on the "origin_key" field.
+func OriginKeyGT(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldGT(FieldOriginKey, v))
+}
+
+// OriginKeyGTE applies the GTE predicate on the "origin_key" field.
+func OriginKeyGTE(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldGTE(FieldOriginKey, v))
+}
+
+// OriginKeyLT applies the LT predicate on the "origin_key" field.
+func OriginKeyLT(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldLT(FieldOriginKey, v))
+}
+
+// OriginKeyLTE applies the LTE predicate on the "origin_key" field.
+func OriginKeyLTE(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldLTE(FieldOriginKey, v))
+}
+
+// OriginKeyContains applies the Contains predicate on the "origin_key" field.
+func OriginKeyContains(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldContains(FieldOriginKey, v))
+}
+
+// OriginKeyHasPrefix applies the HasPrefix predicate on the "origin_key" field.
+func OriginKeyHasPrefix(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldHasPrefix(FieldOriginKey, v))
+}
+
+// OriginKeyHasSuffix applies the HasSuffix predicate on the "origin_key" field.
+func OriginKeyHasSuffix(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldHasSuffix(FieldOriginKey, v))
+}
+
+// OriginKeyEqualFold applies the EqualFold predicate on the "origin_key" field.
+func OriginKeyEqualFold(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldEqualFold(FieldOriginKey, v))
+}
+
+// OriginKeyContainsFold applies the ContainsFold predicate on the "origin_key" field.
+func OriginKeyContainsFold(v string) predicate.HeldOrderEvent {
+	return predicate.HeldOrderEvent(sql.FieldContainsFold(FieldOriginKey, v))
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.

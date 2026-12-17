@@ -287,6 +287,10 @@ const (
 	AutomationCappedPaidOrdersName = "Paid orders"
 	// AutomationCappedPaidOrdersVersionID is from fixtures/automation_versions.
 	AutomationCappedPaidOrdersVersionID = 910201
+	// AutomationCappedShopifyOrdersID is from fixtures/automations.
+	AutomationCappedShopifyOrdersID = 910202
+	// AutomationCappedShopifyOrdersName is from fixtures/automations.
+	AutomationCappedShopifyOrdersName = "Shopify purchases"
 	// AutomationCappedStepID is from fixtures/automations.
 	AutomationCappedStepID = 910200
 	// AutomationCappedStepName is from fixtures/automations.
@@ -4563,12 +4567,6 @@ const (
 	BroadcastRecipientSmsContentHoldExactShareLastID = 1313202
 	// BroadcastRecipientSmsContentHoldExactShareWaitingID is from fixtures/broadcast_recipients.
 	BroadcastRecipientSmsContentHoldExactShareWaitingID = 1313201
-	// BroadcastRecipientTranslatorImmediateID is from fixtures/broadcast_recipients.
-	BroadcastRecipientTranslatorImmediateID = 1315100
-	// BroadcastRecipientTranslatorLastID is from fixtures/broadcast_recipients.
-	BroadcastRecipientTranslatorLastID = 1315112
-	// BroadcastRecipientTranslatorWaitingID is from fixtures/broadcast_recipients.
-	BroadcastRecipientTranslatorWaitingID = 1315111
 	// BroadcastRecipientUnengagedFirstID is from fixtures/broadcast_recipients.
 	BroadcastRecipientUnengagedFirstID = 1005
 	// BroadcastRecipientUnengagedSecondID is from fixtures/broadcast_recipients.
@@ -4885,10 +4883,6 @@ const (
 	BroadcastTrackChannelsTelegramRichID = 1020003
 	// BroadcastTrackChannelsTelegramRichName is from fixtures/broadcasts.
 	BroadcastTrackChannelsTelegramRichName = "Track channels TelegramRich"
-	// BroadcastTranslatorContentID is from fixtures/broadcasts.
-	BroadcastTranslatorContentID = 1315000
-	// BroadcastTranslatorContentName is from fixtures/broadcasts.
-	BroadcastTranslatorContentName = "SMS translator content"
 	// BroadcastUmbrellaTestSendsID is from fixtures/broadcasts.
 	BroadcastUmbrellaTestSendsID = 7345
 	// BroadcastUmbrellaTestSendsName is from fixtures/broadcasts.
@@ -5399,6 +5393,18 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ConnectionAcmeVonageID is from fixtures/connections.
+	ConnectionAcmeVonageID = 1
+	// ConnectionAcmeVonageName is from fixtures/connections.
+	ConnectionAcmeVonageName = "Acme Vonage account"
+	// ConnectionGlobexVonageID is from fixtures/connections.
+	ConnectionGlobexVonageID = 900
+	// ConnectionGlobexVonageName is from fixtures/connections.
+	ConnectionGlobexVonageName = "Globex Vonage account"
+	// ConnectionInRazedAllID is from fixtures/connections.
+	ConnectionInRazedAllID = 985000
+	// ConnectionInRazedAllName is from fixtures/connections.
+	ConnectionInRazedAllName = "Erased Vonage account"
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
@@ -7485,14 +7491,6 @@ const (
 	ContactTrackConsentTomEmail = "tom@trackconsent.example"
 	// ContactTrackConsentTomID is from fixtures/contacts.
 	ContactTrackConsentTomID = 1020001
-	// ContactTranslatorImmediateID is from fixtures/contacts.
-	ContactTranslatorImmediateID = 1315100
-	// ContactTranslatorImmediatePhone is from fixtures/contacts.
-	ContactTranslatorImmediatePhone = "+12025557100"
-	// ContactTranslatorUndeliveredID is from fixtures/contacts.
-	ContactTranslatorUndeliveredID = 1315101
-	// ContactTranslatorUndeliveredPhone is from fixtures/contacts.
-	ContactTranslatorUndeliveredPhone = "+12025557101"
 	// ContactUnsubscribedEverythingEmail is from fixtures/contacts.
 	ContactUnsubscribedEverythingEmail = "scarlett.sql@codebasics.dev"
 	// ContactUnsubscribedEverythingID is from fixtures/contacts.
@@ -10270,7 +10268,7 @@ const (
 	// IntegrationAcmeGenericAIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericAIngestKey = "omik_test_integrationacmegenerica"
 	// IntegrationAcmeGenericAName is from fixtures/integrations.
-	IntegrationAcmeGenericAName = "Relay A (generic adapter)"
+	IntegrationAcmeGenericAName = "Relay A (SES feedback)"
 	// IntegrationAcmeGenericAProvider is from fixtures/integrations.
 	IntegrationAcmeGenericAProvider = "smtp"
 	// IntegrationAcmeGenericBID is from fixtures/integrations.
@@ -10278,7 +10276,7 @@ const (
 	// IntegrationAcmeGenericBIngestKey is from fixtures/integrations.
 	IntegrationAcmeGenericBIngestKey = "omik_test_integrationacmegenericb"
 	// IntegrationAcmeGenericBName is from fixtures/integrations.
-	IntegrationAcmeGenericBName = "Relay B (generic adapter)"
+	IntegrationAcmeGenericBName = "Relay B (SES feedback)"
 	// IntegrationAcmeGenericBProvider is from fixtures/integrations.
 	IntegrationAcmeGenericBProvider = "smtp"
 	// IntegrationAcmeInboxArchivedID is from fixtures/integrations.
@@ -11070,7 +11068,7 @@ const (
 	// IntegrationDoomedGenericIngestKey is from fixtures/integrations.
 	IntegrationDoomedGenericIngestKey = "omik_test_integrationdoomedgeneric"
 	// IntegrationDoomedGenericName is from fixtures/integrations.
-	IntegrationDoomedGenericName = "Doomed relay (generic adapter)"
+	IntegrationDoomedGenericName = "Doomed relay (SES feedback)"
 	// IntegrationDoomedGenericProvider is from fixtures/integrations.
 	IntegrationDoomedGenericProvider = "smtp"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
@@ -12233,22 +12231,6 @@ const (
 	IntegrationTrackErasureBotName = "Track erasure bot"
 	// IntegrationTrackErasureBotProvider is from fixtures/integrations.
 	IntegrationTrackErasureBotProvider = "telegram"
-	// IntegrationTranslatorOtherID is from fixtures/integrations.
-	IntegrationTranslatorOtherID = 1315001
-	// IntegrationTranslatorOtherIngestKey is from fixtures/integrations.
-	IntegrationTranslatorOtherIngestKey = "omik_test_integrationtranslatorother"
-	// IntegrationTranslatorOtherName is from fixtures/integrations.
-	IntegrationTranslatorOtherName = "Other SMS translator"
-	// IntegrationTranslatorOtherProvider is from fixtures/integrations.
-	IntegrationTranslatorOtherProvider = "smsHttp"
-	// IntegrationTranslatorSMSID is from fixtures/integrations.
-	IntegrationTranslatorSMSID = 1315000
-	// IntegrationTranslatorSMSIngestKey is from fixtures/integrations.
-	IntegrationTranslatorSMSIngestKey = "omik_test_integrationtranslatorsms"
-	// IntegrationTranslatorSMSName is from fixtures/integrations.
-	IntegrationTranslatorSMSName = "SMS translator"
-	// IntegrationTranslatorSMSProvider is from fixtures/integrations.
-	IntegrationTranslatorSMSProvider = "smsHttp"
 	// IntegrationUmbrellaDefaultID is from fixtures/integrations.
 	IntegrationUmbrellaDefaultID = 910
 	// IntegrationUmbrellaDefaultIngestKey is from fixtures/integrations.
@@ -14499,6 +14481,12 @@ const (
 	ProviderLimiterGlobexID = 900
 	// ProviderLimiterHoldingID is from fixtures/provider_limiters.
 	ProviderLimiterHoldingID = 947801
+	// ProviderOAuthAttemptAcmeID is from fixtures/provider_oauth_attempts.
+	ProviderOAuthAttemptAcmeID = 1
+	// ProviderOAuthAttemptGlobexID is from fixtures/provider_oauth_attempts.
+	ProviderOAuthAttemptGlobexID = 900
+	// ProviderOAuthAttemptInRazedAllID is from fixtures/provider_oauth_attempts.
+	ProviderOAuthAttemptInRazedAllID = 985000
 	// ProviderOnlyOwnerPruEmail is from fixtures/users.
 	ProviderOnlyOwnerPruEmail = "pru@cyberdyne.test"
 	// ProviderOnlyOwnerPruID is from fixtures/users.
@@ -18151,12 +18139,6 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
-	// TranslatorCollectKey is from fixtures/workspaces.
-	TranslatorCollectKey = "omck_test_translator_collect_key"
-	// TranslatorID is from fixtures/workspaces.
-	TranslatorID = 1315000
-	// TranslatorName is from fixtures/workspaces.
-	TranslatorName = "Translator"
 	// TypedTraitsCollectKey is from fixtures/workspaces.
 	TypedTraitsCollectKey = "omck_test_typedtraits_collect_key"
 	// TypedTraitsID is from fixtures/workspaces.

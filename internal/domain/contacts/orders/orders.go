@@ -35,7 +35,7 @@ func New(ws *workspaces.Module, bus *events.Bus, now func() time.Time) *Module {
 
 // The unique keys deduplicate financial facts under the Workspace's orders lock (ADR 0106).
 var _ = db.Declare(
-	db.Fault("order_workspace_id_order_id", "Record inserts the Order ON CONFLICT DO NOTHING"),
+	db.Fault("order_workspace_id_origin_key_order_id", "Record inserts the Order ON CONFLICT DO NOTHING"),
 	db.Fault("heldorderevent_workspace_id_event_id", "hold inserts the held Event ON CONFLICT DO NOTHING"),
 	db.Fault("orderfact_workspace_id_event_key", "restatement.retain inserts the Event ON CONFLICT DO NOTHING"),
 	db.Fault("orderfact_workspace_id_order_key", "restatement.retain inserts the completion ON CONFLICT DO NOTHING"),
@@ -84,7 +84,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in events.OrderEvent
 }
 
 func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEvent, parsed Parsed, credit *Credit) error {
-	create := s.Order().Create().SetOrderID(parsed.OrderID).SetCurrency(parsed.Currency)
+	create := s.Order().Create().SetOrderID(parsed.OrderID).SetOriginKey(in.OriginKey).SetCurrency(parsed.Currency)
 	if in.ContactID != 0 {
 		// Delivery is asynchronous, so the Contact may be gone by now: the Order is kept
 		// unlinked rather than violating the contact_id foreign key (contactlock.Referenced).
@@ -97,7 +97,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 			credit.apply(create)
 		}
 	}
-	id, err := create.OnConflictColumns(order.FieldWorkspaceID, order.FieldOrderID).DoNothing().ID(ctx)
+	id, err := create.OnConflictColumns(order.FieldWorkspaceID, order.FieldOriginKey, order.FieldOrderID).DoNothing().ID(ctx)
 	inserted, err := db.Inserted(err)
 	switch {
 	case err != nil:
@@ -124,7 +124,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in events.OrderEve
 // one that can no longer be read is dropped with a log line.
 func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) error {
 	ord := r.ord
-	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OrderID(ord.OrderID)).
+	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OriginKey(ord.OriginKey), heldorderevent.OrderID(ord.OrderID)).
 		Order(ent.Asc(heldorderevent.FieldOccurredAt, heldorderevent.FieldSubmicroNanos, heldorderevent.FieldEventID)).All(ctx)
 	if err != nil {
 		return fmt.Errorf("read the Events held for order %q: %w", ord.OrderID, err)
@@ -153,7 +153,7 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 
 func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
 	orderID, _ := in.Properties[OrderIDProperty].(string)
-	found, err := s.Order().Query().Where(order.OrderID(orderID)).ForUpdate().Only(ctx)
+	found, err := s.Order().Query().Where(order.OriginKey(in.OriginKey), order.OrderID(orderID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return m.hold(ctx, s, in)
 	}
@@ -192,7 +192,7 @@ func (m *Module) hold(ctx context.Context, s *ent.Scoped, in events.OrderEvent) 
 		props[propTotal] = text
 	}
 	err := s.HeldOrderEvent().Create().
-		SetOrderID(orderID).
+		SetOrderID(orderID).SetOriginKey(in.OriginKey).
 		SetKind(heldorderevent.Kind(kindOf(in.Action))).
 		SetProperties(props).
 		SetEventID(in.EventID).

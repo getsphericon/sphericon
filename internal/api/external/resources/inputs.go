@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -29,12 +32,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -116,8 +117,6 @@ import (
 // goverter:extend entityIDIn
 // goverter:extend maxPerSecondPtrIn
 // goverter:extend maxPerDayPtrIn
-// goverter:extend nilStringIn
-// goverter:extend configurationSetIn
 // goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
@@ -139,6 +138,19 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentProgressStateIn
 type Inputs interface {
+	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
+	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
+
+	// goverter:map ProviderId ProviderID | connectionProviderIn
+	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
+	// goverter:map Dependencies.Value Dependencies
+	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
+
+	// goverter:map Authorization.Value Authorization
+	ConnectionUpdate(input *externalapi.UpdateConnectionInput) connections.UpdateInput
+	// goverter:ignore Origin
+	OrderSubscription(source *externalapi.SetOrderSubscriptionInput) connections.OrderSubscriptionInput
+
 	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:map Channel | consentChannelIn
 	// goverter:ignore Via
@@ -147,12 +159,6 @@ type Inputs interface {
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source externalapi.ChannelStateChannel) channels.Channel
-	// A kind of notice a generic sender declares: the two enums hold the same members, so one added
-	// on either side alone fails generation, here or in GenericReportToResource.
-	// goverter:enum:transform value
-	GenericReportIn(source externalapi.GenericReport) inbound.Report
-	// goverter:useEmptyOnNil:slice
-	GenericReportsIn(source []externalapi.GenericReport) []inbound.Report
 
 	// A Template's content, from which the server renders its body (ADR 0218); a create without a
 	// style takes the Brand kit's (messageStyleIn).
@@ -307,24 +313,6 @@ type Inputs interface {
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
-	// The config of each provider as an Integration's create and update name it (ADR 0234): the
-	// module's provider-neutral input holds one. A secret is a KeptSecret on an update and a
-	// NewSecret on a create, which the module reads alike.
-	SmtpConfigIn(source externalapi.SmtpConfigInput) *integrations.SMTPConfig
-	// goverter:ignore Endpoint
-	SesConfigIn(source externalapi.SesConfigInput) *integrations.SESConfig
-	// goverter:ignore Endpoint
-	CreateSesConfigIn(source externalapi.CreateSesConfigInput) *integrations.SESConfig
-	SesCompatibleConfigIn(source externalapi.SesCompatibleConfigInput) *integrations.SESConfig
-	CreateSesCompatibleConfigIn(source externalapi.CreateSesCompatibleConfigInput) *integrations.SESConfig
-	TelegramConfigIn(source externalapi.TelegramConfigInput) *integrations.TelegramConfig
-	CreateTelegramConfigIn(source externalapi.CreateTelegramConfigInput) *integrations.TelegramConfig
-	TwilioApiKeyConfigIn(source externalapi.TwilioApiKeyConfigInput) *integrations.TwilioConfig
-	CreateTwilioApiKeyConfigIn(source externalapi.CreateTwilioApiKeyConfigInput) *integrations.TwilioConfig
-	// goverter:ignore APIKeySID
-	TwilioAuthTokenConfigIn(source externalapi.TwilioAuthTokenConfigInput) *integrations.TwilioConfig
-	// goverter:ignore APIKeySID
-	CreateTwilioAuthTokenConfigIn(source externalapi.CreateTwilioAuthTokenConfigInput) *integrations.TwilioConfig
 	IntegrationCreate(source *externalapi.CreateIntegrationInput) (integrations.CreateInput, error)
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
@@ -1247,61 +1235,55 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigIn(_ Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case externalapi.SmtpConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
-	case externalapi.SesConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{SES: c.SesConfigIn(in.OneOf.SesConfigInput)}, nil
-	case externalapi.SesCompatibleConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{SES: c.SesCompatibleConfigIn(in.OneOf.SesCompatibleConfigInput)}, nil
+	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSmsConfigInput
+		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+	case externalapi.ConnectedSesConfigInputIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSesConfigInput
+		return integrations.ConfigInput{SES: &integrations.SESConfig{
+			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
+			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
+		}}, nil
+	case externalapi.ConnectedSmtpConfigInputIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSmtpConfigInput
+		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
-	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Telegram: c.TelegramConfigIn(in.OneOf.TelegramConfigInput)}, nil
-	case externalapi.SmsHttpConfigInputIntegrationConfigInputSum:
-		cfg := in.OneOf.SmsHttpConfigInput
-		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
-	case externalapi.TwilioApiKeyConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Twilio: c.TwilioApiKeyConfigIn(in.OneOf.TwilioApiKeyConfigInput)}, nil
-	case externalapi.TwilioAuthTokenConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Twilio: c.TwilioAuthTokenConfigIn(in.OneOf.TwilioAuthTokenConfigInput)}, nil
+	case externalapi.ConnectedTelegramConfigInputIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedTelegramConfigInput
+		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
 // update's in the secrets it requires (ADR 0234).
-func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationCreateConfigIn(_ Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
-	case externalapi.SmtpConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
-	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{SES: c.CreateSesConfigIn(in.OneOf.CreateSesConfigInput)}, nil
-	case externalapi.CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{SES: c.CreateSesCompatibleConfigIn(in.OneOf.CreateSesCompatibleConfigInput)}, nil
+	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSmsConfigInput
+		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+	case externalapi.ConnectedSesConfigInputCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSesConfigInput
+		return integrations.ConfigInput{SES: &integrations.SESConfig{
+			ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName,
+			ConfigurationSet: string(cfg.ConfigurationSet.Or("")),
+		}}, nil
+	case externalapi.ConnectedSmtpConfigInputCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedSmtpConfigInput
+		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
 	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
-	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Telegram: c.CreateTelegramConfigIn(in.OneOf.CreateTelegramConfigInput)}, nil
-	case externalapi.CreateSmsHttpConfigInputCreateIntegrationConfigInputSum:
-		cfg := in.OneOf.CreateSmsHttpConfigInput
-		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
-	case externalapi.CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Twilio: c.CreateTwilioApiKeyConfigIn(in.OneOf.CreateTwilioApiKeyConfigInput)}, nil
-	case externalapi.CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
-		return integrations.ConfigInput{Twilio: c.CreateTwilioAuthTokenConfigIn(in.OneOf.CreateTwilioAuthTokenConfigInput)}, nil
+	case externalapi.ConnectedTelegramConfigInputCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.ConnectedTelegramConfigInput
+		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-// nilStringIn is a text the request may leave out or null: empty then.
-func nilStringIn(o externalapi.OptNilString) string { return o.Or("") }
-
-// configurationSetIn is an SES configuration set the request may leave out or null: empty then.
-func configurationSetIn(o externalapi.OptNilSesConfigurationSetName) string { return string(o.Or("")) }
-
-func integrationConfigPatch(c Inputs, o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigPatch(c Inputs, o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
 	v, ok := o.Get()
 	if !ok {
 		return patch.Keep[integrations.ConfigInput](), nil
@@ -1352,3 +1334,5 @@ func PreviewAutomation(req *externalapi.PathPreviewInput) automations.PathPrevie
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
 }
+
+func connectionProviderIn(id externalapi.OptString) string { return id.Or("vonage") }

@@ -25,6 +25,7 @@ type CursorTableProps<T extends RowData, TKey extends readonly unknown[]> = Omit
     queryKey: TKey
     queryFn?: QueryFunction<CursorPage<T>, TKey, string> | SkipToken
   }
+  refetchInterval?: (rows: T[]) => number | false
   loadMoreLabel: string
   // The title of the alert a failed next page shows.
   loadErrorTitle: string
@@ -42,6 +43,7 @@ type CursorTableProps<T extends RowData, TKey extends readonly unknown[]> = Omit
 export function CursorTable<T extends RowData, TKey extends readonly unknown[]>({
   options,
   loadMoreLabel,
+  refetchInterval,
   loadErrorTitle,
   serverSearch,
   ...props
@@ -53,6 +55,8 @@ export function CursorTable<T extends RowData, TKey extends readonly unknown[]>(
     // The empty cursor is the list's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
+    refetchInterval: (result) =>
+      refetchInterval?.(result.state.data?.pages.flatMap((page) => page.items) ?? []) ?? false,
   })
   const rows = query.data.pages.flatMap((page) => page.items)
 

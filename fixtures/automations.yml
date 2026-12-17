@@ -1733,6 +1733,14 @@
   workspace_id: 910200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Capped: paid Shopify orders enroll once per accepted sale, even on an Automation that allows repeat entries.
+- id: 910202 # fixture: AutomationCappedShopifyOrders
+  revision: 1
+  name: Shopify purchases
+  activity_state: active
+  workspace_id: 910200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # BrokenOptOut (workspace 950013) and BrokenStamp (workspace 950014): the Automation their broken opt-out and
 # stamp name (eligibility's states_test.go). Inactive, with a one-step wait that no trigger starts.
 - id: 950013 # fixture: AutomationBrokenOptOut

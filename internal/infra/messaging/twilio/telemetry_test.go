@@ -5,11 +5,15 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
+	shared "github.com/getsphericon/integrations/twilio"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,16 +31,20 @@ func TestTwilioTracesARefusedSendWithItsCallerContext(t *testing.T) {
 		_, _ = w.Write([]byte(`{"code":21211,"message":"Invalid 'To' Phone Number"}`))
 	}))
 	t.Cleanup(srv.Close)
-	account, err := twilio.New(srv.URL, twilio.Config{
+	executor := providerexec.NewRegistry()
+	require.NoError(t, executor.Register(shared.New(httptelemetry.New(), srv.URL)))
+	sender := twilio.Config{
 		AccountSID: "AC00000000000000000000000000000000",
 		Secret:     "test",
 		From:       "+15017250604",
-	})
-	require.NoError(t, err)
-	_, err = account.Send(ctx, messaging.SMSMessage{To: "+15551234567", Body: "Hello"})
+	}.Sender(executor)
+	_, err := sender.Send(ctx, messaging.SMSMessage{To: "+15551234567", Body: "Hello"})
 	require.Error(t, err)
 
 	remote := testhelper.Receive(t, received, "Twilio received the send")
-	span := testhelper.RequireClientSpan(t, recorder, remote, parent.SpanContext())
+	span := testhelper.SpanByRemote(t, recorder, remote)
+	executorSpan := testhelper.SpanByRemote(t, recorder, span.Parent().WithRemote(true))
+	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
+	assert.Equal(t, parent.SpanContext(), executorSpan.Parent())
 	assert.Equal(t, codes.Error, span.Status().Code)
 }

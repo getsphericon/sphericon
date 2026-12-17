@@ -149,6 +149,9 @@ forbid_symbol:
       - internal/domain/identity/workspacefeed/*.go
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
+      - internal/domain/sending/connections/compatibility.go
+      - internal/domain/sending/connections/secrets.go
+      - internal/domain/sending/connections/withdrawal.go
       - internal/domain/sending/frequencycap/*.go
       - internal/domain/sending/holds/*.go
       - internal/domain/sending/integrations/*.go

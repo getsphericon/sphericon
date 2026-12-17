@@ -93,6 +93,11 @@ func ConfigEncrypted(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldConfigEncrypted, v))
 }
 
+// ConnectionID applies equality check predicate on the "connection_id" field. It's identical to ConnectionIDEQ.
+func ConnectionID(v int64) predicate.Integration {
+	return predicate.Integration(sql.FieldEQ(FieldConnectionID, v))
+}
+
 // InboundSettingsEncrypted applies equality check predicate on the "inbound_settings_encrypted" field. It's identical to InboundSettingsEncryptedEQ.
 func InboundSettingsEncrypted(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldInboundSettingsEncrypted, v))
@@ -503,6 +508,36 @@ func ConfigEncryptedContainsFold(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldContainsFold(FieldConfigEncrypted, v))
 }
 
+// ConnectionIDEQ applies the EQ predicate on the "connection_id" field.
+func ConnectionIDEQ(v int64) predicate.Integration {
+	return predicate.Integration(sql.FieldEQ(FieldConnectionID, v))
+}
+
+// ConnectionIDNEQ applies the NEQ predicate on the "connection_id" field.
+func ConnectionIDNEQ(v int64) predicate.Integration {
+	return predicate.Integration(sql.FieldNEQ(FieldConnectionID, v))
+}
+
+// ConnectionIDIn applies the In predicate on the "connection_id" field.
+func ConnectionIDIn(vs ...int64) predicate.Integration {
+	return predicate.Integration(sql.FieldIn(FieldConnectionID, vs...))
+}
+
+// ConnectionIDNotIn applies the NotIn predicate on the "connection_id" field.
+func ConnectionIDNotIn(vs ...int64) predicate.Integration {
+	return predicate.Integration(sql.FieldNotIn(FieldConnectionID, vs...))
+}
+
+// ConnectionIDIsNil applies the IsNil predicate on the "connection_id" field.
+func ConnectionIDIsNil() predicate.Integration {
+	return predicate.Integration(sql.FieldIsNull(FieldConnectionID))
+}
+
+// ConnectionIDNotNil applies the NotNil predicate on the "connection_id" field.
+func ConnectionIDNotNil() predicate.Integration {
+	return predicate.Integration(sql.FieldNotNull(FieldConnectionID))
+}
+
 // InboundAdapterEQ applies the EQ predicate on the "inbound_adapter" field.
 func InboundAdapterEQ(v inboundadapter.Adapter) predicate.Integration {
 	vc := v
@@ -858,6 +893,29 @@ func HasWorkspace() predicate.Integration {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.Integration {
 	return predicate.Integration(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConnection applies the HasEdge predicate on the "connection" edge.
+func HasConnection() predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionWith applies the HasEdge predicate on the "connection" edge with a given conditions (other predicates).
+func HasConnectionWith(preds ...predicate.Connection) predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := newConnectionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

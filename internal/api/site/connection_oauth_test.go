@@ -1,0 +1,183 @@
+package site_test
+
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/shopify"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+const (
+	shopifyFixtureShop   = "fixture-store.myshopify.com"
+	shopifyFixtureSecret = "fixture-app-secret"
+)
+
+func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	var exchanges, refreshes, revocations atomic.Int32
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		assert.Equal(t, shopifyFixtureShop, req.URL.Host)
+		response := httptest.NewRecorder()
+		switch req.URL.Path {
+		case "/admin/oauth/access_token":
+			assert.NoError(t, req.ParseForm())
+			assert.Equal(t, shopifyFixtureSecret, req.PostForm.Get("client_secret"))
+			token := "fixture-access"
+			if req.PostForm.Get("grant_type") == "refresh_token" {
+				refreshes.Add(1)
+				assert.Equal(t, "fixture-refresh", req.PostForm.Get("refresh_token"))
+				token = "fixture-renewed-access"
+			} else {
+				exchanges.Add(1)
+				assert.Equal(t, "fixture-code", req.PostForm.Get("code"))
+				assert.Equal(t, "1", req.PostForm.Get("expiring"))
+			}
+			_, _ = fmt.Fprintf(response,
+				`{"access_token":%q,"refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers"}`, token)
+		case "/admin/api/2026-10/graphql.json":
+			body, err := io.ReadAll(req.Body)
+			assert.NoError(t, err)
+			if strings.Contains(string(body), "appUninstall") {
+				revocations.Add(1)
+				assert.Equal(t, "fixture-renewed-access", req.Header.Get("X-Shopify-Access-Token"))
+				_, writeErr := response.WriteString(`{"data":{"appUninstall":{"userErrors":[]}}}`)
+				assert.NoError(t, writeErr)
+			} else {
+				if refreshes.Load() > 0 {
+					assert.Equal(t, "fixture-renewed-access", req.Header.Get("X-Shopify-Access-Token"))
+				}
+				_, writeErr := response.WriteString(`{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_customers"}]}}}`)
+				assert.NoError(t, writeErr)
+			}
+		default:
+			t.Errorf("unexpected provider request %v", req.URL)
+			response.WriteHeader(http.StatusNotFound)
+		}
+		return response.Result(), nil
+	})})))
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry),
+		testhelper.WithConfig(func(cfg *config.Config) {
+			cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+		}))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	ctx := t.Context()
+
+	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderId: "shopify", Name: "Store account", Account: shopifyFixtureShop,
+	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	authorization, err := url.Parse(start.AuthorizationUrl)
+	require.NoError(t, err)
+	assert.Equal(t, shopifyFixtureShop, authorization.Host)
+	assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
+	assert.NotEmpty(t, authorization.Query().Get("state"))
+	assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
+	assert.NotContains(t, start.AuthorizationUrl, shopifyFixtureSecret)
+
+	input := &siteapi.SiteCompleteConnectionOAuthInput{
+		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
+	}
+	_, err = other.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: globex})
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	require.Zero(t, exchanges.Load())
+
+	// test writes: this store obtains its own OAuth credentials from the provider fixture.
+	row, err := owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	require.Equal(t, "shopify", row.ProviderId)
+	_, err = owner.SiteConnectionsCompleteOAuth(ctx, input, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	require.EqualValues(t, 1, exchanges.Load())
+
+	_, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderId: "shopify", Account: "different.myshopify.com", ConnectionId: siteapi.NewOptEntityId(row.ID),
+	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+
+	start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderId: "shopify", ConnectionId: siteapi.NewOptEntityId(row.ID),
+	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	authorization, err = url.Parse(start.AuthorizationUrl)
+	require.NoError(t, err)
+	_, err = owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+		CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
+	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	require.EqualValues(t, 1, exchanges.Load())
+
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: row.ID}
+	report, err := owner.SiteConnectionsCheck(ctx, params)
+	require.NoError(t, err)
+	require.Equal(t, "available", report.Access)
+	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_customers", Availability: "available"})
+	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
+
+	clock.Advance(time.Hour)
+	var workers sync.WaitGroup
+	for range 2 {
+		workers.Go(func() {
+			report, err := owner.SiteConnectionsCheck(ctx, params)
+			if assert.NoError(t, err) {
+				assert.Equal(t, "available", report.Access)
+			}
+		})
+	}
+	workers.Wait()
+	require.EqualValues(t, 1, refreshes.Load())
+
+	err = owner.SiteConnectionsRevokeOAuth(ctx, siteapi.SiteConnectionsRevokeOAuthParams{WorkspaceId: acme, ID: row.ID})
+	require.NoError(t, err)
+	require.EqualValues(t, 1, revocations.Load())
+	report, err = owner.SiteConnectionsCheck(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, "invalidCredentials", report.Issue)
+
+	start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderId: "shopify", ConnectionId: siteapi.NewOptEntityId(row.ID),
+	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	authorization, err = url.Parse(start.AuthorizationUrl)
+	require.NoError(t, err)
+	reauthorized, err := owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
+	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: acme})
+	require.NoError(t, err)
+	assert.Equal(t, row.ID, reauthorized.ID)
+	require.EqualValues(t, 2, exchanges.Load())
+}
+
+func shopifyCallback(t *testing.T, account, state string) string {
+	t.Helper()
+	query := url.Values{
+		"shop": {account}, "code": {"fixture-code"}, "state": {state}, "timestamp": {"1800000000"},
+	}
+	mac := hmac.New(sha256.New, []byte(shopifyFixtureSecret))
+	_, err := mac.Write([]byte(query.Encode()))
+	require.NoError(t, err)
+	query.Set("hmac", hex.EncodeToString(mac.Sum(nil)))
+	return query.Encode()
+}

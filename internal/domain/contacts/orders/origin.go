@@ -1,0 +1,70 @@
+package orders
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+)
+
+const (
+	propOrderSystem = "order_system"
+	propOrderStore  = "order_store"
+)
+
+// acceptedOrigin resolves the order scope and checks whether the Workspace accepts this feed.
+func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (key string, ignored bool, err error) {
+	origin, err := originOf(ev.Properties)
+	if err != nil {
+		return "", false, eventintake.Reject(err.Error())
+	}
+	if origin.System == "" {
+		return "", false, nil
+	}
+	if ev.OrderFeed == "" {
+		return "", false, eventintake.Reject("only the external API or an Event source can send order_system and order_store")
+	}
+	w, err := s.Workspace(ctx)
+	if err != nil {
+		return "", false, fmt.Errorf("read the Workspace's authoritative order feeds: %w", err)
+	}
+	for _, rule := range w.AuthoritativeOrderFeeds {
+		if rule.Origin() == origin && rule.Feed != ev.OrderFeed {
+			return "", true, nil
+		}
+	}
+	return originKey(s.WorkspaceID(), origin), false, nil
+}
+
+func originOf(props map[string]any) (orderorigin.Origin, error) {
+	rawSystem, hasSystem := props[propOrderSystem]
+	rawStore, hasStore := props[propOrderStore]
+	if !hasSystem && !hasStore {
+		return orderorigin.Origin{}, nil
+	}
+	system, _ := rawSystem.(string)
+	store, _ := rawStore.(string)
+	origin := orderorigin.Origin{System: system, Store: store}
+	if err := origin.Validate(); err != nil {
+		return orderorigin.Origin{}, refuse("order_system and order_store: %s", err)
+	}
+	return origin, nil
+}
+
+func originKey(ws int64, origin orderorigin.Origin) string {
+	if (origin == orderorigin.Origin{}) {
+		return ""
+	}
+	return financialKey(ws, "origin", fmt.Sprintf("%q:%q", origin.System, origin.Store))
+}
+
+func orderKey(ws int64, orderID, origin string) string {
+	if origin == "" {
+		return financialKey(ws, "order", orderID)
+	}
+	return financialKey(ws, "order:"+origin, orderID)
+}

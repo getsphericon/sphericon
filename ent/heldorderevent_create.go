@@ -63,6 +63,20 @@ func (_c *HeldOrderEventCreate) SetOrderID(v string) *HeldOrderEventCreate {
 	return _c
 }
 
+// SetOriginKey sets the "origin_key" field.
+func (_c *HeldOrderEventCreate) SetOriginKey(v string) *HeldOrderEventCreate {
+	_c.mutation.SetOriginKey(v)
+	return _c
+}
+
+// SetNillableOriginKey sets the "origin_key" field if the given value is not nil.
+func (_c *HeldOrderEventCreate) SetNillableOriginKey(v *string) *HeldOrderEventCreate {
+	if v != nil {
+		_c.SetOriginKey(*v)
+	}
+	return _c
+}
+
 // SetKind sets the "kind" field.
 func (_c *HeldOrderEventCreate) SetKind(v heldorderevent.Kind) *HeldOrderEventCreate {
 	_c.mutation.SetKind(v)
@@ -155,6 +169,10 @@ func (_c *HeldOrderEventCreate) defaults() {
 		v := heldorderevent.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.OriginKey(); !ok {
+		v := heldorderevent.DefaultOriginKey
+		_c.mutation.SetOriginKey(v)
+	}
 	if _, ok := _c.mutation.SubmicroNanos(); !ok {
 		v := heldorderevent.DefaultSubmicroNanos
 		_c.mutation.SetSubmicroNanos(v)
@@ -179,6 +197,9 @@ func (_c *HeldOrderEventCreate) check() error {
 		if err := heldorderevent.OrderIDValidator(v); err != nil {
 			return &ValidationError{Name: "order_id", err: fmt.Errorf(`ent: validator failed for field "HeldOrderEvent.order_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.OriginKey(); !ok {
+		return &ValidationError{Name: "origin_key", err: errors.New(`ent: missing required field "HeldOrderEvent.origin_key"`)}
 	}
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "HeldOrderEvent.kind"`)}
@@ -252,6 +273,10 @@ func (_c *HeldOrderEventCreate) createSpec() (*HeldOrderEvent, *sqlgraph.CreateS
 	if value, ok := _c.mutation.OrderID(); ok {
 		_spec.SetField(heldorderevent.FieldOrderID, field.TypeString, value)
 		_node.OrderID = value
+	}
+	if value, ok := _c.mutation.OriginKey(); ok {
+		_spec.SetField(heldorderevent.FieldOriginKey, field.TypeString, value)
+		_node.OriginKey = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(heldorderevent.FieldKind, field.TypeEnum, value)
@@ -379,6 +404,9 @@ func (u *HeldOrderEventUpsertOne) UpdateNewValues() *HeldOrderEventUpsertOne {
 		}
 		if _, exists := u.create.mutation.OrderID(); exists {
 			s.SetIgnore(heldorderevent.FieldOrderID)
+		}
+		if _, exists := u.create.mutation.OriginKey(); exists {
+			s.SetIgnore(heldorderevent.FieldOriginKey)
 		}
 		if _, exists := u.create.mutation.Kind(); exists {
 			s.SetIgnore(heldorderevent.FieldKind)
@@ -630,6 +658,9 @@ func (u *HeldOrderEventUpsertBulk) UpdateNewValues() *HeldOrderEventUpsertBulk {
 			}
 			if _, exists := b.mutation.OrderID(); exists {
 				s.SetIgnore(heldorderevent.FieldOrderID)
+			}
+			if _, exists := b.mutation.OriginKey(); exists {
+				s.SetIgnore(heldorderevent.FieldOriginKey)
 			}
 			if _, exists := b.mutation.Kind(); exists {
 				s.SetIgnore(heldorderevent.FieldKind)

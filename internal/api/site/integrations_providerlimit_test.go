@@ -46,7 +46,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 
 	// Create accepts the limits too.
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Limited SMTP"), Config: smtpInput("smtp.example.com", "pw"),
+		Name: siteapi.NewOptName("Limited SMTP"), Config: smtpInput(t, c, "smtp.example.com", "pw"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(2),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -123,29 +123,6 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaSesID)])
 }
 
-// compatibleInput is an SES-compatible service (a self-hosted gateway) at its own endpoint, which
-// has no quota call, so the user gives its Provider limit.
-func compatibleInput(endpoint string) siteapi.SiteCreateIntegrationConfigInput {
-	return siteapi.SiteCreateIntegrationConfigInput{
-		OneOf: siteapi.NewSiteCreateSesCompatibleConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateSesCompatibleConfigInput{
-			Kind: siteapi.SiteCreateSesCompatibleConfigInputKindSesCompatible, Region: "ru-central1", AccessKeyId: "AKIA1234",
-			SecretAccessKey: "secret", From: "noreply@acme.test",
-			Endpoint: siteapi.SesEndpoint(endpoint),
-		}),
-	}
-}
-
-// saveCompatibleInput is compatibleInput as a save of the credentials writes it.
-func saveCompatibleInput(endpoint, secret string) siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteSesCompatibleConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSesCompatibleConfigInput{
-			Kind: siteapi.SiteSesCompatibleConfigInputKindSesCompatible, Region: "ru-central1", AccessKeyId: "AKIA1234",
-			SecretAccessKey: siteapi.KeptSecret(secret), From: "noreply@acme.test",
-			Endpoint: siteapi.SesEndpoint(endpoint),
-		}),
-	}
-}
-
 // refusedFields is the fields a 400 names.
 func refusedFields(t *testing.T, err error) []string {
 	t.Helper()
@@ -176,15 +153,15 @@ func TestSiteIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := tc.in
-			in.Name, in.Config = siteapi.NewOptName("Custom SES"), compatibleInput("https://email.example.com")
-			_, err := c.SiteIntegrationsCreate(ctx, &in, params)
+			in.Name, in.Config = siteapi.NewOptName("Custom SES"), sesInput(t, c, "https://email.example.com")
+			_, err := c.SiteIntegrationsCreate(t.Context(), &in, params)
 			fields := refusedFields(t, err)
 			assert.Equal(t, tc.missing, fields)
 		})
 	}
 
 	_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
+		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
@@ -198,7 +175,7 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
+		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -223,48 +200,6 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	require.NoError(t, err, "the stored values still apply")
 }
 
-// The kind of an SES service is fixed at creation (ADR 0234): a save of the credentials with the
-// other SES kind is refused on `config`, and within `sesCompatible` the endpoint may change, with
-// its secret given again.
-func TestSiteIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	_, ok := created.Config.OneOf.GetSiteSesCompatibleConfig()
-	require.True(t, ok, "an SES-compatible service is read as sesCompatible")
-
-	t.Run("Amazon SES credentials onto an SES-compatible service", func(t *testing.T) {
-		_, err := saveCredentials(t, c, created.ID, new(saveSesInput("ru-central1", "AKIA1234", "secret")))
-		fields := refusedFields(t, err)
-		assert.Equal(t, []string{"/config"}, fields)
-	})
-	t.Run("SES-compatible credentials onto Amazon SES", func(t *testing.T) {
-		// The fixture's Integration is Amazon SES, which reads as `ses`.
-		aws := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID))
-		_, ok := aws.Config.OneOf.GetSiteSesConfig()
-		require.True(t, ok, "Amazon SES is read as ses")
-		_, err := saveCredentials(t, c, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID), new(saveCompatibleInput("https://email.example.com", "secret")))
-		fields := refusedFields(t, err)
-		assert.Equal(t, []string{"/config"}, fields)
-	})
-	t.Run("another endpoint with its secret given again", func(t *testing.T) {
-		saved, err := saveCredentials(t, c, created.ID, new(saveCompatibleInput("https://other.example.com", "secret")))
-		require.NoError(t, err)
-		cfg, ok := saved.Config.OneOf.GetSiteSesCompatibleConfig()
-		require.True(t, ok)
-		assert.Equal(t, "https://other.example.com", cfg.Endpoint)
-	})
-	t.Run("another endpoint without its secret", func(t *testing.T) {
-		_, err := saveCredentials(t, c, created.ID, new(saveCompatibleInput("https://third.example.com", "")))
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-}
-
 // The create form sends no adapter for an SES-compatible service: it is saved with none, to be
 // chosen when the Integration is edited (ADR 0232).
 func TestSiteIntegrationsSesCompatibleSavesWithoutAnAdapter(t *testing.T) {
@@ -272,7 +207,7 @@ func TestSiteIntegrationsSesCompatibleSavesWithoutAnAdapter(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: compatibleInput("https://email.example.com"),
+		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, "https://email.example.com"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

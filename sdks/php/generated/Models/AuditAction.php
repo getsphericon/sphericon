@@ -5,6 +5,10 @@ namespace Sphericon\Generated\Models;
 use Microsoft\Kiota\Abstractions\Enum;
 
 class AuditAction extends Enum {
+    public const CONNECTION_CONFIGURE = "connection.configure";
+    public const CONNECTION_SETUP_FAILED = "connection.setup_failed";
+    public const CONNECTION_ORDER_EVENT_RETRY = "connection.order_event_retry";
+    public const CONNECTION_AUTHORIZATION_UPDATE = "connection.authorization_update";
     public const MEMBERSHIP_UPDATE = "membership.update";
     public const MEMBERSHIP_DELETE = "membership.delete";
     public const MEMBERSHIP_DOMAIN_JOIN = "membership.domain_join";

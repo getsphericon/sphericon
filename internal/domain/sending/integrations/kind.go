@@ -47,12 +47,12 @@ type providerKind struct {
 type hookLink struct {
 	// connect points the provider of a new Integration at the hook, and returns the config to
 	// store and what undoes the connection when the save then fails (nil: nothing).
-	connect func(m *Module, ctx context.Context, c connection) (plaintext []byte, undo func(), err error)
+	connect func(m *Module, ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error)
 	// edit validates an Update's config and connects the provider as the edit asks.
-	edit func(m *Module, ctx context.Context, row *ent.Integration, in UpdateInput) (configEdit, error)
+	edit func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error)
 	// repoint points a stored Integration's provider at the hook of a new key, and returns the
 	// sealed config to store, nil when it is unchanged.
-	repoint func(m *Module, ctx context.Context, row *ent.Integration, key string) (*string, error)
+	repoint func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error)
 }
 
 // heldHook is what an Integration holds of its provider while it lives: holds reports whether a
@@ -60,17 +60,18 @@ type hookLink struct {
 // (ReleaseWebhook).
 type heldHook struct {
 	holds   func(row *ent.Integration) bool
-	release func(m *Module, ctx context.Context, client *ent.Unscoped, row *ent.Integration) error
+	release func(m *Module, ctx context.Context, s *ent.Scoped, row *ent.Integration) error
 }
 
 // connection is what a new Integration's provider is connected with: the config encode made, the
 // hook's key, the settings the app generated for the Integration's adapter and whether it is
 // created enabled.
 type connection struct {
-	plaintext []byte
-	key       string
-	settings  inbound.Settings
-	enabled   bool
+	plaintext    []byte
+	connectionID *int64
+	key          string
+	settings     inbound.Settings
+	enabled      bool
 }
 
 // configEdit is what an Update leaves to do with the config: the sealed config to store (nil:
@@ -79,7 +80,7 @@ type connection struct {
 type configEdit struct {
 	sealed      *string
 	connected   bool
-	afterCommit func(ctx context.Context, saved *ent.Integration)
+	afterCommit func(ctx context.Context, s *ent.Scoped, saved *ent.Integration)
 }
 
 // kindOf is the provider's kind; a value that names no provider is errUnknownProvider.
@@ -90,7 +91,7 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			// An SMTP relay may be any of the providers that echo a Test send's origin back, or the one
 			// extension point.
 			adapters: adapterRule{takes: []inboundadapter.Adapter{
-				inboundadapter.SES, inboundadapter.Postmark, inboundadapter.Mailgun, inboundadapter.Generic,
+				inboundadapter.SES, inboundadapter.Postmark, inboundadapter.Mailgun,
 			}},
 			merge: mergeSMTP, redact: redactSMTP,
 		}, nil
@@ -115,13 +116,10 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			hook: &hookLink{
 				connect: (*Module).connectTelegram, edit: (*Module).editTelegram, repoint: (*Module).repointTelegram,
 			},
-			held: &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseDeletedTelegram},
+			held: &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
 		}, nil
-	case providers.SMSHTTP:
-		return providerKind{
-			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.Generic}},
-			merge:    mergeSMSHTTP, redact: redactSMSHTTP,
-		}, nil
+	case providers.Vonage:
+		return providerKind{redact: redactVonage}, nil
 	case providers.Twilio:
 		return providerKind{
 			// A Twilio Integration always reads its callbacks with the `twilio` adapter, its Auth Token
@@ -184,7 +182,7 @@ const (
 	KindTelegram        ConfigKind = "telegram"
 	KindTwilioAPIKey    ConfigKind = "twilioApiKey"
 	KindTwilioAuthToken ConfigKind = "twilioAuthToken"
-	KindSMSHTTP         ConfigKind = "smsHttp"
+	KindVonage          ConfigKind = "vonage"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
@@ -198,8 +196,8 @@ func (c RedactedConfig) Kind() ConfigKind {
 		return KindInbox
 	case c.Telegram != nil:
 		return KindTelegram
-	case c.SMSHTTP != nil:
-		return KindSMSHTTP
+	case c.Vonage != nil:
+		return KindVonage
 	case c.Twilio != nil:
 		return twilioKind(c.Twilio.APIKeySID)
 	}

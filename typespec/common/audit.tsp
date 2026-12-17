@@ -9,6 +9,18 @@ namespace Sphericon;
 /** What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object */
 enum AuditAction {
+  /** Changed which capabilities a Connection may use */
+  connectionConfigure: "connection.configure",
+
+  /** A provider declined Connection setup or setup could not finish */
+  connectionSetupFailed: "connection.setup_failed",
+
+  /** Requeued a failed store order delivery */
+  connectionOrderEventRetry: "connection.order_event_retry",
+
+  /** Replaced a Connection’s authorization settings */
+  connectionAuthorizationUpdate: "connection.authorization_update",
+
   /** Changed a member's role */
   membershipUpdate: "membership.update",
 

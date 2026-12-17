@@ -250,7 +250,7 @@ func TestReencryptStopsOnAValueNoKeyReads(t *testing.T) {
 	counts, err := reencrypt(ctx, env, foreignKey, &out)
 
 	require.ErrorIs(t, err, secrets.ErrCiphertext)
-	require.ErrorContains(t, err, "re-encryption stopped: integrations.config_encrypted")
+	require.ErrorContains(t, err, "re-encryption stopped: connections.authorization_encrypted")
 	assert.Empty(t, counts)
 	assert.NotContains(t, out.String(), "run it once more")
 	assert.NotContains(t, out.String(), "can be retired")

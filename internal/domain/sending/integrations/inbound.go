@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // The inbound side of an Integration (ADR 0254): its own hook key, and, in adapter.go, the Inbound
@@ -105,27 +106,32 @@ func (m *Module) sealInbound(row *ent.Integration, in inboundChange) (inboundSid
 // stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
 func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	key := credentials.GenerateIngestKey()
-	current, err := m.editable(ctx, s, id)
-	if err != nil {
-		return View{}, err
-	}
-	kind, err := kindOf(current.Provider)
-	if err != nil {
-		return View{}, err
-	}
-	var sealed *string
-	if kind.hook != nil {
-		if sealed, err = kind.hook.repoint(m, ctx, current, key); err != nil {
-			return View{}, err
-		}
-	}
 	var row *ent.Integration
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := wl.Scope()
+		current, err := m.editable(ctx, ts, id)
+		if err != nil {
+			return err
+		}
+		kind, err := kindOf(current.Provider)
+		if err != nil {
+			return err
+		}
+		var sealed *string
+		if kind.hook != nil {
+			if sealed, err = kind.hook.repoint(m, ctx, ts, current, key); err != nil {
+				return err
+			}
+		}
+		if current.Provider == providers.Vonage && current.ConnectionID != nil {
+			if sealed, err = m.repointConnectedTwilio(ctx, ts, current, key); err != nil {
+				return err
+			}
+		}
 		upd := ts.Integration().UpdateOneID(id).Where(integration.DiscardedAtIsNil()).SetIngestKey(key)
 		if sealed != nil {
 			upd.SetConfigEncrypted(*sealed)
 		}
-		var err error
 		row, err = upd.Save(ctx)
 		return err
 	})

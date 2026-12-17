@@ -134,7 +134,7 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 	created, err := createInbox(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.IntegrationProviderInbox, created.Provider)
+	assert.Equal(t, "inbox", created.Provider)
 	assert.Equal(t, siteapi.IntegrationChannelEmail, created.Channel)
 	assert.False(t, created.IsDefault, "a Test inbox never becomes the default by itself")
 	kind, ok := created.Config.OneOf.GetInboxConfig()

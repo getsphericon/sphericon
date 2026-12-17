@@ -33,6 +33,7 @@ class ApiTokenScope(str, Enum):
     AutomationsPublish = "automations:publish",
     ConfirmationsSend = "confirmations:send",
     McpSend = "mcp:send",
+    ContactsImport = "contacts:import",
     Sending_domainsWrite = "sending_domains:write",
     Tracking_domainsWrite = "tracking_domains:write",
     IntegrationsWrite = "integrations:write",
