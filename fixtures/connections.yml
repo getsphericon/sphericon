@@ -86,3 +86,75 @@
   authorization_encrypted: ''
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# The accounts an edit moves a stored sender onto: each Workspace has a sender without a Connection.
+- id: 985004 # fixture: ConnectionAcmeSmtp
+  workspace_id: 1
+  name: Acme relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: smtp
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.acme.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 985005 # fixture: ConnectionAcmeSes
+  workspace_id: 1
+  name: Acme Amazon SES
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: ses
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 985006 # fixture: ConnectionMeridianSmtp
+  workspace_id: 83
+  name: Meridian relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: smtp
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.meridian.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 1110020 # fixture: ConnectionSesSetMissing
+  workspace_id: 1110020
+  name: Marketing account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: ses
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcSms: the Twilio account IntegrationJcSmsKey texts through, reached by an API key (env.JcSmsKeyTwilio).
+- id: 928022 # fixture: ConnectionJcSmsTwilioKey
+  workspace_id: 928020
+  name: Jc sms Twilio account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\",\"apiKeySid\":\"SK00000000000000000000000000928022\",\"apiKeySecret\":\"fixturejcsmskeysecret928022\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

@@ -153,6 +153,25 @@ func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
 	assert.Equal(t, row.HookUrl, hooks.Inbound)
 }
 
+// Twilio refuses the stored credentials, so the number cannot be pointed at a new hook: the old key stays.
+func TestSiteTwilioKeepsTheKeyWhenItsCredentialsAreRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID)
+	sms := env.SqTwilio(t)
+	env.Twilio.RevokeAPIKey(sms.Key)
+
+	// test writes: the refused regeneration is the operation under test
+	_, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: sms.Integration.ID})
+
+	refused := problemOf(t, err)
+	assert.Contains(t, refused, "/config/secret")
+	after := getIntegration(t, c, workspace, sms.Integration.ID)
+	assert.Equal(t, sms.Integration.HookUrl, after.HookUrl)
+	hooks := env.Twilio.Webhooks(sms.NumberSID)
+	assert.Equal(t, sms.Integration.HookUrl, hooks.Inbound, "the number still reaches the old hook")
+}
+
 func TestSiteTwilioAdapterBelongsToTwilioIntegrationsAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

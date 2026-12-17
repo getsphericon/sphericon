@@ -37,7 +37,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
@@ -51,7 +50,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -167,29 +165,21 @@ func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.In
 	return row, nil
 }
 
-// SMTPConfig and SESConfig are the write-side provider settings, secrets included.
+// SMTPConfig and SESConfig are the write-side provider settings: the Connection that holds the
+// account's credentials, and what the sender adds to it.
 type (
 	// InboxConfig is the Test inbox's settings: it has none.
 	InboxConfig struct{}
 
 	SMTPConfig struct {
-		ConnectionID     int64
-		ExecutorProvider string
-		Host             string
-		Port             int
-		Username         string
-		Password         string
-		From             string
-		FromName         string
+		ConnectionID int64
+		From         string
+		FromName     string
 	}
 	SESConfig struct {
-		ConnectionID    int64
-		Region          string
-		AccessKeyID     string
-		SecretAccessKey string
-		From            string
-		FromName        string
-		Endpoint        string
+		ConnectionID int64
+		From         string
+		FromName     string
 		// ConfigurationSet is the SES configuration set every send names; empty names none.
 		ConfigurationSet string
 	}
@@ -201,7 +191,6 @@ type ConfigInput struct {
 	SES      *SESConfig
 	Inbox    *InboxConfig
 	Telegram *TelegramConfig
-	Twilio   *TwilioConfig
 	Vonage   *VonageConfig
 }
 
@@ -220,8 +209,8 @@ type CreateInput struct {
 }
 
 // UpdateInput is a patch of an Integration: a field that keeps leaves the stored value. A Provider
-// limit clears to no limit. An absent Config leaves the credentials as they are; inside a set Config,
-// blank secrets keep the stored secret. Name, Enabled, IsDefault and Config cannot be cleared.
+// limit clears to no limit. An absent Config leaves the stored one as it is. Name, Enabled, IsDefault
+// and Config cannot be cleared.
 type UpdateInput struct {
 	// Revision is the Integration's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
@@ -247,19 +236,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
-	config, err := m.withEmailAccount(ctx, s, in.Config)
-	if err != nil {
-		return View{}, err
-	}
-	in.Config = config
-	if err := missingCredential(in.Config); err != nil {
-		return View{}, err
-	}
-	provider, channel, plaintext, err := m.encode(in.Config)
-	if err != nil {
-		return View{}, err
-	}
-	name, err := validation.Name(cmp.Or(strings.TrimSpace(in.Name), defaultName(in.Config)))
+	provider, channel, plaintext, err := m.encode(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
 	}
@@ -267,10 +244,17 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 	if err != nil {
 		return View{}, err
 	}
+	config, err := kind.redact(plaintext)
+	if err != nil {
+		return View{}, err
+	}
+	name, err := validation.Name(cmp.Or(strings.TrimSpace(in.Name), defaultName(config)))
+	if err != nil {
+		return View{}, err
+	}
 	if err := m.validateNewSender(ctx, s, in.Config, managed); err != nil {
 		return View{}, err
 	}
-	in.Inbound = kind.adapters.defaulted(in.Inbound, in.Config)
 	if err := kind.requireLimit(plaintext, in.MaxPerSecond, in.MaxPerDay); err != nil {
 		return View{}, err
 	}
@@ -370,11 +354,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	kind, err := kindOf(row.Provider)
 	if err != nil {
 		return View{}, err
-	}
-	if cfg, ok := in.Config.Get(); ok && in.Inbound.IsKeep() {
-		if signed := signedWithAuthToken(cfg, nil); signed != nil {
-			in.Inbound = patch.Set(signed)
-		}
 	}
 
 	// Validate and collect the changes up front so a refusal short-circuits before the
@@ -550,39 +529,17 @@ func refuseDiscarded(row *ent.Integration) error {
 }
 
 // sealEditedConfig validates an edited provider config and seals it, nil when the edit sends
-// none. Secrets are redacted on read, so a partial edit re-sends blank secret fields: the stored
-// secrets are carried forward instead of being overwritten with nothing (kind.merge). What the
-// provider says of the config is asked anew (kind.checkConfig: an SES config's configuration set).
+// none. What the provider says of the config is asked anew (senderConfig).
 func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind providerKind, row *ent.Integration, cfg *ConfigInput) (*string, error) {
 	if cfg == nil {
 		return nil, nil
 	}
-	smtpConnected := cfg.SMTP != nil && cfg.SMTP.ConnectionID != 0
-	sesConnected := cfg.SES != nil && cfg.SES.ConnectionID != 0
-	if row.ConnectionID != nil && ((row.Provider == providers.SMTP && cfg.SMTP != nil && !smtpConnected) ||
-		(row.Provider == providers.SES && cfg.SES != nil && !sesConnected)) {
-		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	}
-	config, err := m.withEmailAccount(ctx, scope, *cfg)
-	if err != nil {
-		return nil, err
-	}
-	provider, _, plaintext, err := m.marshal(config)
+	provider, _, plaintext, err := m.marshal(ctx, scope, *cfg)
 	if err != nil {
 		return nil, err
 	}
 	if provider != row.Provider {
 		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	}
-	prev, err := m.cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return nil, err
-	}
-	// The stored secrets are carried over before the config is checked: a blank one is kept.
-	if kind.merge != nil && !sesConnected && !smtpConnected {
-		if plaintext, err = kind.merge(plaintext, prev); err != nil {
-			return nil, err
-		}
 	}
 	if err := m.validate(provider, plaintext); err != nil {
 		return nil, err
@@ -593,18 +550,7 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind p
 			return nil, err
 		}
 	}
-	if kind.checkConfig != nil {
-		if plaintext, err = kind.checkConfig(m, ctx, plaintext); err != nil {
-			return nil, err
-		}
-	}
-	switch {
-	case sesConnected:
-		plaintext, err = withoutSESCredentials(plaintext)
-	case smtpConnected:
-		plaintext, err = withoutSMTPCredentials(plaintext)
-	}
-	if err != nil {
+	if plaintext, err = m.senderConfig(ctx, kind, *cfg, plaintext); err != nil {
 		return nil, err
 	}
 	enc, err := m.cipher.Encrypt(plaintext)
@@ -751,12 +697,12 @@ func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.
 
 // encode validates the provider config, derives the provider and channel, and returns
 // the cleartext JSON to seal.
-func (m *Module) encode(in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	provider, channel, plaintext, err := m.marshal(in)
+func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
+	provider, channel, plaintext, err := m.marshal(ctx, s, in)
 	if err != nil {
 		return "", "", nil, err
 	}
-	if in.Telegram == nil && in.Twilio == nil {
+	if in.Telegram == nil {
 		if err := m.validate(provider, plaintext); err != nil {
 			return "", "", nil, err
 		}
@@ -765,30 +711,32 @@ func (m *Module) encode(in ConfigInput) (providers.Provider, channels.Channel, [
 }
 
 // marshal derives the provider and channel of a config and returns its cleartext JSON, its text
-// trimmed and a secret as it is. A Telegram or Twilio config is checked here; any other by
-// validate, once an edit has carried its stored secrets over.
-func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
-	var (
-		provider  providers.Provider
-		plaintext []byte
-		err       error
-	)
+// trimmed. An email config carries its Connection's credentials, for validate and senderConfig to
+// check it with; a Telegram one is empty, as its bot is read when it connects.
+func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (providers.Provider, channels.Channel, []byte, error) {
 	switch {
 	case in.SMTP != nil:
 		c := in.SMTP
-		provider = providers.SMTP
+		account, err := m.accounts.AuthorizeSMTP(ctx, s, c.ConnectionID, false)
+		if err != nil {
+			return "", "", nil, err
+		}
 		from, err := parseFrom(c.From)
 		if err != nil {
 			return "", "", nil, err
 		}
-		plaintext, err = json.Marshal(smtp.Config{
-			ExecutorProvider: c.ExecutorProvider, Host: strings.TrimSpace(c.Host), Port: c.Port, Username: strings.TrimSpace(c.Username), Password: c.Password,
+		plaintext, err := json.Marshal(smtp.Config{
+			ExecutorProvider: account.Provider, Host: strings.TrimSpace(account.Host), Port: account.Port,
+			Username: strings.TrimSpace(account.Username), Password: account.Password,
 			From: from, FromName: strings.TrimSpace(c.FromName),
 		})
-		return provider, provider.Channel(), plaintext, err
+		return providers.SMTP, providers.SMTP.Channel(), plaintext, err
 	case in.SES != nil:
 		c := in.SES
-		provider = providers.SES
+		account, err := m.accounts.AuthorizeSES(ctx, s, c.ConnectionID, false)
+		if err != nil {
+			return "", "", nil, err
+		}
 		set := strings.TrimSpace(c.ConfigurationSet)
 		if err := validConfigurationSet(set); err != nil {
 			return "", "", nil, err
@@ -797,15 +745,14 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 		if err != nil {
 			return "", "", nil, err
 		}
-		plaintext, err = json.Marshal(ses.Config{
-			Region: strings.TrimSpace(c.Region), AccessKeyID: strings.TrimSpace(c.AccessKeyID),
-			SecretAccessKey: c.SecretAccessKey, From: from, FromName: strings.TrimSpace(c.FromName),
-			Endpoint: strings.TrimSpace(c.Endpoint), ConfigurationSet: set,
+		plaintext, err := json.Marshal(ses.Config{
+			Region: strings.TrimSpace(account["region"]), AccessKeyID: strings.TrimSpace(account["accessKeyId"]),
+			SecretAccessKey: account["secretAccessKey"], From: from, FromName: strings.TrimSpace(c.FromName),
+			Endpoint: strings.TrimSpace(account["endpoint"]), ConfigurationSet: set,
 		})
-		return provider, provider.Channel(), plaintext, err
+		return providers.SES, providers.SES.Channel(), plaintext, err
 	case in.Inbox != nil:
-		provider = providers.Inbox
-		plaintext = []byte("{}")
+		return providers.Inbox, providers.Inbox.Channel(), []byte("{}"), nil
 	case in.Vonage != nil:
 		from := strings.TrimSpace(in.Vonage.From)
 		if from == "" {
@@ -813,31 +760,10 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 		}
 		plaintext, err := json.Marshal(vonagesms.Config{From: from, Dependencies: in.Vonage.Dependencies})
 		return providers.Vonage, providers.Vonage.Channel(), plaintext, err
-	case in.Twilio != nil:
-		// A blank secret is an update that keeps the stored one; the rest of the config is checked
-		// when it connects.
-		c := twilioStored(in.Twilio)
-		if c.Secret == "" {
-			c.Secret = "kept"
-		}
-		if err := validTwilio(c); err != nil {
-			return "", "", nil, err
-		}
-		plaintext, err = json.Marshal(twilioStored(in.Twilio))
-		return providers.Twilio, providers.Twilio.Channel(), plaintext, err
 	case in.Telegram != nil:
-		// A blank token is an update that keeps the stored one; the bot's id and @username come from
-		// getMe when it connects.
-		token := tokenOf(in.Telegram)
-		if token != "" && !telegram.ValidToken(token) {
-			return "", "", nil, tokenFormatError()
-		}
-		plaintext, err = json.Marshal(telegram.Config{Token: token})
-		return providers.Telegram, providers.Telegram.Channel(), plaintext, err
-	default:
-		return "", "", nil, configError(errUnknownProvider)
+		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
 	}
-	return provider, provider.Channel(), plaintext, nil
+	return "", "", nil, configError(errUnknownProvider)
 }
 
 // validate checks a config as its provider does. A field the provider cannot do without, left
@@ -882,7 +808,7 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 
 // requiredField refuses a config field that is shorter than the contract's minimum, as a blank
 // one, on that field.
-func requiredField(field, value string, minLength int) error { //nolint:unparam // each generated bound is 1 today, and a contract that raises one changes no caller
+func requiredField(field, value string, minLength int) error {
 	if validation.MinLength(field, value, minLength) == nil {
 		return nil
 	}
@@ -902,38 +828,22 @@ func validEndpoint(endpoint string) error {
 	return validation.Pattern(field, endpoint, integrationbounds.SesEndpointPattern)
 }
 
-// missingCredential refuses a new Integration's credential left blank, on its field: a blank secret
-// keeps a stored one, and a new Integration has none. An SMTP server may take no password.
-func missingCredential(c ConfigInput) error {
-	switch {
-	case c.SES != nil:
-		return cmp.Or(
-			requiredField("accessKeyId", strings.TrimSpace(c.SES.AccessKeyID), integrationbounds.NewSecretMinLength),
-			requiredField("secretAccessKey", c.SES.SecretAccessKey, integrationbounds.NewSecretMinLength))
-	case c.Twilio != nil:
-		return requiredField(fieldname.Secret, strings.TrimSpace(c.Twilio.Secret), integrationbounds.NewSecretMinLength)
-	}
-	return nil
-}
-
 // defaultName is what an Integration created without a name is called: after where it sends from.
-func defaultName(c ConfigInput) string {
+func defaultName(c RedactedConfig) string {
 	switch {
 	case c.SMTP != nil:
-		return strings.TrimSpace(c.SMTP.Host)
+		return c.SMTP.Host
 	case c.SES != nil:
-		if u, err := url.Parse(strings.TrimSpace(c.SES.Endpoint)); err == nil && u.Host != "" {
+		if u, err := url.Parse(c.SES.Endpoint); err == nil && u.Host != "" {
 			return u.Host
 		}
-		return "Amazon SES (" + strings.TrimSpace(c.SES.Region) + ")"
+		return "Amazon SES (" + c.SES.Region + ")"
 	case c.Inbox != nil:
 		return "Test inbox"
 	case c.Telegram != nil:
 		return "Telegram bot"
 	case c.Vonage != nil:
-		return "SMS (" + strings.TrimSpace(c.Vonage.From) + ")"
-	case c.Twilio != nil:
-		return "Twilio (" + strings.TrimSpace(c.Twilio.From) + ")"
+		return "SMS (" + c.Vonage.From + ")"
 	}
 	return ""
 }
@@ -955,88 +865,9 @@ func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, provider provi
 	return false, nil
 }
 
-// signedWithAuthToken is the twilio adapter a write names, given the adapter it names (nil: none)
-// and its config. A Twilio account that sends with its Auth Token has its callbacks signed with that
-// token too, so a token typed as the send secret is also the adapter's Auth Token, unless the write
-// gives one. Any other write's adapter is as given: nil when it names none.
-func signedWithAuthToken(c ConfigInput, given inbound.Settings) inbound.Settings {
-	if c.Twilio == nil || twilioKind(strings.TrimSpace(c.Twilio.APIKeySID)) != KindTwilioAuthToken {
-		return given
-	}
-	if given != nil && given.Adapter() != inboundadapter.Twilio {
-		return given
-	}
-	secret := strings.TrimSpace(c.Twilio.Secret)
-	if given == nil && secret == "" {
-		return nil
-	}
-	twilioSettings, _ := given.(inbound.TwilioSettings)
-	if secret != "" && strings.TrimSpace(twilioSettings.AuthToken.Current) == "" {
-		twilioSettings.AuthToken = inbound.NewSecret(secret)
-	}
-	return twilioSettings
-}
-
 // configError is a provider config the catalog refuses, worded by the catalog's own reason.
 func configError(err error) error {
 	return refuse(fieldname.Config, i18n.ErrorsIntegrationConfigInvalid, map[string]any{detailKey: err.Error()})
-}
-
-// mergeSMTP carries forward a stored secret that the client did not resupply. Secrets are
-// redacted on read, so a config update re-sends a blank secret field: blank means "keep the stored
-// value", not "clear it". A stored secret is only ever sent to the place and as the identity it
-// was saved for, so it is kept only while that destination is unchanged (SMTP: host, port,
-// username; SES, mergeSES: region, endpoint, access key id). Pointing the Integration elsewhere
-// with a blank secret is a refusal, never a silent carry-over: the caller must supply the secret
-// again. The provider kind is guaranteed to match (checked before this is called).
-func mergeSMTP(next, prev []byte) ([]byte, error) {
-	var n, p smtp.Config
-	if err := json.Unmarshal(next, &n); err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(prev, &p); err != nil {
-		return nil, err
-	}
-	if n.Password == "" && p.Password != "" {
-		if n.Host != p.Host || n.Port != p.Port || n.Username != p.Username {
-			return nil, secretRequired(fieldname.Password)
-		}
-		n.Password = p.Password
-	}
-	return json.Marshal(n)
-}
-
-// mergeSES is mergeSMTP for an SES config: a blank access key id keeps the stored one, which is
-// never read back whole, and the secret key is kept while the region, the endpoint and the access
-// key id stay.
-func mergeSES(next, prev []byte) ([]byte, error) {
-	var n, p ses.Config
-	if err := json.Unmarshal(next, &n); err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(prev, &p); err != nil {
-		return nil, err
-	}
-	// Which of the two kinds an Integration is, is fixed when it is created (ADR 0234).
-	if sesKind(n.Endpoint) != sesKind(p.Endpoint) {
-		return nil, refuse(fieldname.Config, i18n.ErrorsIntegrationKindMismatch, nil)
-	}
-	if n.AccessKeyID == "" {
-		n.AccessKeyID = p.AccessKeyID
-	}
-	if n.SecretAccessKey == "" && p.SecretAccessKey != "" {
-		if n.Region != p.Region || n.Endpoint != p.Endpoint || n.AccessKeyID != p.AccessKeyID {
-			return nil, secretRequired("secretAccessKey")
-		}
-		n.SecretAccessKey = p.SecretAccessKey
-	}
-	return json.Marshal(n)
-}
-
-// secretRequired refuses a blank secret on its field (a config's own) that would be sent somewhere
-// else than the stored one was saved for.
-func secretRequired(field string) error {
-	return refuse(validation.Nested(fieldname.Config, field), i18n.ErrorsIntegrationSecretRequired, nil)
 }
 
 // RedactedConfig is the read-side provider config: no password, no secret key.
@@ -1154,23 +985,24 @@ func setIf(s inbound.Settings) patch.Field[inbound.Settings] {
 }
 
 func senderConnection(in *ConfigInput) *int64 {
-	if in == nil {
+	switch {
+	case in == nil:
 		return nil
-	}
-	if cfg := in.SMTP; cfg != nil && cfg.ConnectionID != 0 {
-		return &cfg.ConnectionID
-	}
-	if cfg := in.Vonage; cfg != nil {
-		return &cfg.ConnectionID
-	}
-	if cfg := in.SES; cfg != nil && cfg.ConnectionID != 0 {
-		return &cfg.ConnectionID
-	}
-	if cfg := in.Telegram; cfg != nil && cfg.ConnectionID != 0 {
-		return &cfg.ConnectionID
+	case in.SMTP != nil:
+		return &in.SMTP.ConnectionID
+	case in.Vonage != nil:
+		return &in.Vonage.ConnectionID
+	case in.SES != nil:
+		return &in.SES.ConnectionID
+	case in.Telegram != nil:
+		return &in.Telegram.ConnectionID
 	}
 	return nil
 }
+
+// senderConfig is the config to store of a checked one: with what the provider says of it recorded
+// (kind.checkConfig: an SES config's configuration set), and without the credentials its Connection
+// holds.
 func (m *Module) senderConfig(ctx context.Context, kind providerKind, config ConfigInput, plaintext []byte) ([]byte, error) {
 	var err error
 	if kind.checkConfig != nil {
@@ -1178,28 +1010,21 @@ func (m *Module) senderConfig(ctx context.Context, kind providerKind, config Con
 			return nil, err
 		}
 	}
-	if cfg := config.SES; cfg != nil && cfg.ConnectionID != 0 {
-		plaintext, err = withoutSESCredentials(plaintext)
-		if err != nil {
-			return nil, err
-		}
+	switch {
+	case config.SES != nil:
+		return withoutSESCredentials(plaintext)
+	case config.SMTP != nil:
+		return withoutSMTPCredentials(plaintext)
 	}
-	if cfg := config.SMTP; cfg != nil && cfg.ConnectionID != 0 {
-		plaintext, err = withoutSMTPCredentials(plaintext)
-		if err != nil {
-			return nil, err
-		}
-	}
-
 	return plaintext, nil
 }
 func (m *Module) authorizeEmailSender(ctx context.Context, ts *ent.Scoped, config ConfigInput, inb inboundSide) error {
-	if cfg := config.SMTP; cfg != nil && cfg.ConnectionID != 0 {
+	if cfg := config.SMTP; cfg != nil {
 		if err := m.validateSMTPConnection(ctx, ts, cfg.ConnectionID, inb.adapter); err != nil {
 			return err
 		}
 	}
-	if cfg := config.SES; cfg != nil && cfg.ConnectionID != 0 {
+	if cfg := config.SES; cfg != nil {
 		if _, err := m.accounts.AuthorizeSES(ctx, ts, cfg.ConnectionID, false); err != nil {
 			return err
 		}

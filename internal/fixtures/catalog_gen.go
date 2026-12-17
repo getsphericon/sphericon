@@ -5393,10 +5393,18 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ConnectionAcmeSesID is from fixtures/connections.
+	ConnectionAcmeSesID = 985005
+	// ConnectionAcmeSesName is from fixtures/connections.
+	ConnectionAcmeSesName = "Acme Amazon SES"
 	// ConnectionAcmeShopifyID is from fixtures/connections.
 	ConnectionAcmeShopifyID = 985002
 	// ConnectionAcmeShopifyName is from fixtures/connections.
 	ConnectionAcmeShopifyName = "Acme Shopify store"
+	// ConnectionAcmeSmtpID is from fixtures/connections.
+	ConnectionAcmeSmtpID = 985004
+	// ConnectionAcmeSmtpName is from fixtures/connections.
+	ConnectionAcmeSmtpName = "Acme relay"
 	// ConnectionAcmeVonageID is from fixtures/connections.
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.
@@ -5409,6 +5417,18 @@ const (
 	ConnectionInRazedAllID = 985000
 	// ConnectionInRazedAllName is from fixtures/connections.
 	ConnectionInRazedAllName = "Erased Vonage account"
+	// ConnectionJcSmsTwilioKeyID is from fixtures/connections.
+	ConnectionJcSmsTwilioKeyID = 928022
+	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.
+	ConnectionJcSmsTwilioKeyName = "Jc sms Twilio account"
+	// ConnectionMeridianSmtpID is from fixtures/connections.
+	ConnectionMeridianSmtpID = 985006
+	// ConnectionMeridianSmtpName is from fixtures/connections.
+	ConnectionMeridianSmtpName = "Meridian relay"
+	// ConnectionSesSetMissingID is from fixtures/connections.
+	ConnectionSesSetMissingID = 1110020
+	// ConnectionSesSetMissingName is from fixtures/connections.
+	ConnectionSesSetMissingName = "Marketing account"
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
@@ -7975,12 +7995,6 @@ const (
 	DomChatsID = 950012
 	// DomChatsName is from fixtures/workspaces.
 	DomChatsName = "DomChats"
-	// DomCompatCollectKey is from fixtures/workspaces.
-	DomCompatCollectKey = "omck_test_compat_collect_key"
-	// DomCompatID is from fixtures/workspaces.
-	DomCompatID = 950044
-	// DomCompatName is from fixtures/workspaces.
-	DomCompatName = "DomCompat"
 	// DomDeferredCollectKey is from fixtures/workspaces.
 	DomDeferredCollectKey = "omck_test_domdeferred_collect_key"
 	// DomDeferredID is from fixtures/workspaces.
@@ -10795,14 +10809,6 @@ const (
 	IntegrationChatsTelegramName = "Chats bot"
 	// IntegrationChatsTelegramProvider is from fixtures/integrations.
 	IntegrationChatsTelegramProvider = "telegram"
-	// IntegrationCompatSesID is from fixtures/integrations.
-	IntegrationCompatSesID = 950046
-	// IntegrationCompatSesIngestKey is from fixtures/integrations.
-	IntegrationCompatSesIngestKey = "omik_test_integrationcompatses"
-	// IntegrationCompatSesName is from fixtures/integrations.
-	IntegrationCompatSesName = "SES-compatible service"
-	// IntegrationCompatSesProvider is from fixtures/integrations.
-	IntegrationCompatSesProvider = "ses"
 	// IntegrationControlledDefaultID is from fixtures/integrations.
 	IntegrationControlledDefaultID = 904100
 	// IntegrationControlledDefaultIngestKey is from fixtures/integrations.
@@ -11338,7 +11344,7 @@ const (
 	// IntegrationJcSmsKeyName is from fixtures/integrations.
 	IntegrationJcSmsKeyName = "Jc sms Twilio key"
 	// IntegrationJcSmsKeyProvider is from fixtures/integrations.
-	IntegrationJcSmsKeyProvider = "twilio"
+	IntegrationJcSmsKeyProvider = "vonage"
 	// IntegrationJcSmsNumberID is from fixtures/integrations.
 	IntegrationJcSmsNumberID = 928020
 	// IntegrationJcSmsNumberIngestKey is from fixtures/integrations.

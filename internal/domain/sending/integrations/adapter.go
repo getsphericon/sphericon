@@ -90,8 +90,8 @@ const adapterSetting = "adapter"
 type adapterRule struct {
 	takes []inboundadapter.Adapter
 	// fixed is the one adapter every Integration of the provider reads with, set up by the app:
-	// "": the caller chooses. A write cannot remove it. With generate the app makes the settings of a
-	// new Integration; without, the caller gives them (Twilio's Auth Token).
+	// "": the caller chooses. A write cannot remove it. generate makes the settings of a new
+	// Integration with it; nil for Twilio, which no new Integration is of.
 	fixed    inboundadapter.Adapter
 	generate func() inbound.Settings
 }
@@ -126,24 +126,11 @@ func (r adapterRule) fitsWrite(in patch.Field[inbound.Settings]) error {
 // sealAdapter then refuses if the provider does not take it. generated is the settings the app made,
 // nil when it made none.
 func (r adapterRule) created(named inbound.Settings) (adapter, generated inbound.Settings) {
-	if r.fixed == "" || r.generate == nil || (named != nil && named.Adapter() != r.fixed) {
+	if r.generate == nil || (named != nil && named.Adapter() != r.fixed) {
 		return named, nil
 	}
 	generated = r.generate()
 	return generated, generated
-}
-
-// defaulted is the adapter a new Integration of a provider whose fixed adapter takes the caller's
-// settings is created with, from what the write names (nil: none) and its config: for a Twilio
-// account that sends with its Auth Token, signed with that token.
-func (r adapterRule) defaulted(named inbound.Settings, c ConfigInput) inbound.Settings {
-	if r.fixed == "" || r.generate != nil {
-		return named
-	}
-	if named == nil {
-		named = inbound.TwilioSettings{}
-	}
-	return signedWithAuthToken(c, named)
 }
 
 // sealAdapter validates the adapter a write names against the provider and its own settings, carries

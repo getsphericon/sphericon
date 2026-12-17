@@ -44,7 +44,7 @@ are the words to use.
   (`adapterRule.fixed`, Telegram's `telegram`): it is set when the Integration is created, with
   settings the app generates (the webhook's secret token, registered with `setWebhook`), a write may
   name it only as it read it, and it cannot be removed. Twilio's is fixed too, but its Auth Token is the caller's
-  (`generate` is nil): the write gives it, or the Connection supplies it when it uses Auth Token authentication.
+  (`generate` is nil): an update gives it. A Twilio sender of a Connection names no adapter: the Connection supplies the token.
 - **A Test send's origin** is echoed by the provider behind an SMTP relay in its own way (a header
   or a tag), so the outbound path picks it by the Integration's adapter (`testSendAdapter` in
   `internal/domain/sending/outboundmessages/testsend.go`, `BuildMIME`), and the adapter reads it

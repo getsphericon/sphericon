@@ -179,13 +179,15 @@ func (env *TestEnv) PostlessSmsTwilio(t *testing.T) TwilioAccount {
 
 // The account of the fixture Integrations of JcSms, as fixtures/integrations.yml stores them: one
 // account reached by a number (IntegrationJcSmsNumber), by a Messaging Service whose SID is fixed
-// (IntegrationJcSmsService) and by an API key whose SID and secret are fixed (IntegrationJcSmsKey).
+// (IntegrationJcSmsService) and by an API key whose SID and secret are fixed (IntegrationJcSmsKey, a
+// sender of the Connection ConnectionJcSmsTwilioKey on a number of its own).
 const (
 	JcSmsTwilioAccountSID    = "AC00000000000000000000000000928020"
 	JcSmsTwilioAuthToken     = "fixturejcsmstwilioauthtoken928020"
 	JcSmsMessagingServiceSID = "MG00000000000000000000000000928021"
 	JcSmsAPIKeySID           = "SK00000000000000000000000000928022"
 	JcSmsAPIKeySecret        = "fixturejcsmskeysecret928022"
+	JcSmsKeyNumber           = "+12025550192"
 	JcCapTwilioAccountSID    = "AC00000000000000000000000000928230"
 	JcCapTwilioAuthToken     = "fixturejccaptwilioauthtoken928230"
 	JcSmsAlphaAPIKeySID      = "SK00000000000000000000000000928024"
@@ -223,11 +225,13 @@ func (env *TestEnv) JcSmsAlphaTwilio(t *testing.T) TwilioAccount {
 	return account
 }
 
-// JcSmsKeyTwilio is JcSmsTwilio for IntegrationJcSmsKey, which calls Twilio with an API key: it
-// adds the key (JcSmsAPIKeySID, JcSmsAPIKeySecret) to the fake REST API and returns it as Key.
+// JcSmsKeyTwilio is JcSmsTwilio for IntegrationJcSmsKey, which texts from JcSmsKeyNumber through the
+// Connection ConnectionJcSmsTwilioKey with an API key: it adds the number and the key
+// (JcSmsAPIKeySID, JcSmsAPIKeySecret) to the fake REST API and returns the key as Key.
 func (env *TestEnv) JcSmsKeyTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
 	account := env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsKeyID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
+	account.NumberSID = env.Twilio.AddNumber(account.Account, JcSmsKeyNumber)
 	account.Key = env.Twilio.AddAPIKeyOf(account.Account, JcSmsAPIKeySID, JcSmsAPIKeySecret)
 	return account
 }

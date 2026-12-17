@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // A Telegram Integration reads its callbacks with the telegram adapter, and a Twilio one with the
@@ -47,6 +46,19 @@ func TestATwilioIntegrationKeepsItsAdapter(t *testing.T) {
 	assert.Equal(t, "integrations: errors.inbound_adapter_fixed", text)
 }
 
+// A stored Twilio Integration holds its own credentials, and no write replaces them.
+func TestAStoredTwilioIntegrationTakesNoNewConfig(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := edit(t, env, fixtures.IntegrationAcmeSmsID, integrations.UpdateInput{Config: patch.Set(integrations.ConfigInput{
+		Vonage: &integrations.VonageConfig{ConnectionID: fixtures.ConnectionAcmeVonageID, From: "Acme"},
+	})})
+
+	field, text := refusal(t, err)
+	assert.Equal(t, "config", field)
+	assert.Equal(t, "integrations: errors.integration_kind_mismatch", text)
+}
+
 func TestATwilioIntegrationTakesNoOtherAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -65,24 +77,4 @@ func TestNoOtherIntegrationTakesTheTwilioAdapter(t *testing.T) {
 	field, text := refusal(t, err)
 	assert.Equal(t, "inbound.adapter", field)
 	assert.Equal(t, "integrations: errors.inbound_adapter_not_taken", text)
-}
-
-// A Twilio Integration that sends with its Auth Token is created reading its callbacks with the
-// twilio adapter, signed with that token, though the write names no adapter.
-func TestATwilioIntegrationIsCreatedWithTheTwilioAdapter(t *testing.T) {
-	env := testhelper.Setup(t)
-	account := env.Twilio.AddAccount()
-	env.Twilio.AddNumber(account, testhelper.TwilioNumber)
-
-	// test writes: the Create is the operation under test
-	view, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
-		Name: "SMS",
-		Config: integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-			AccountSID: account.SID, Secret: account.AuthToken, From: testhelper.TwilioNumber,
-		}},
-	})
-
-	require.NoError(t, err)
-	assert.Equal(t, inboundadapter.Twilio, view.Inbound.Settings.Adapter())
-	assert.Equal(t, []inbound.SecretName{inbound.SecretNameAuthToken}, view.Inbound.SecretsSet)
 }

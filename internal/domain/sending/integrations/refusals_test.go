@@ -38,7 +38,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 		Name:      "New default",
 		IsDefault: true,
 		Config: integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-			Host: "smtp.example.com", Port: 587, Username: "user", Password: "secret", From: "news@example.com",
+			ConnectionID: fixtures.ConnectionAcmeSmtpID, From: "news@example.com",
 		}},
 	})
 

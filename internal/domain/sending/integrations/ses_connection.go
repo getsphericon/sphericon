@@ -36,21 +36,6 @@ func (m *Module) AuthorizeEmail(ctx context.Context, s *ent.Scoped, row *ent.Int
 	return json.Marshal(config)
 }
 
-func (m *Module) withSESAccount(ctx context.Context, s *ent.Scoped, input ConfigInput) (ConfigInput, error) {
-	if input.SES == nil || input.SES.ConnectionID == 0 {
-		return input, nil
-	}
-	values, err := m.accounts.AuthorizeSES(ctx, s, input.SES.ConnectionID, false)
-	if err != nil {
-		return input, err
-	}
-	cfg := *input.SES
-	cfg.Region, cfg.Endpoint = values["region"], values["endpoint"]
-	cfg.AccessKeyID, cfg.SecretAccessKey = values["accessKeyId"], values["secretAccessKey"]
-	input.SES = &cfg
-	return input, nil
-}
-
 func withoutSESCredentials(raw []byte) ([]byte, error) {
 	var config ses.Config
 	if err := json.Unmarshal(raw, &config); err != nil {

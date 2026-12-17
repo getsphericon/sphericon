@@ -57,8 +57,8 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	return &read, nil
 }
 
-// IntegrationsUpdate edits an Integration. Omitting config keeps the stored credentials;
-// blank secret fields inside a supplied config keep the stored secret.
+// IntegrationsUpdate edits an Integration. Omitting config keeps the stored one; a supplied
+// config replaces it and names the Connection that holds the credentials.
 func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationsGetOKHeaders, error) {
 	in, err := inputs.IntegrationUpdate(req, params.IfMatch)
 	if err != nil {

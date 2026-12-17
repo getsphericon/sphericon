@@ -1252,8 +1252,7 @@ func integrationConfigIn(_ Inputs, in externalapi.IntegrationConfigInput) (integ
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-// integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
-// update's in the secrets it requires (ADR 0234).
+// integrationCreateConfigIn is integrationConfigIn for a create, whose union is a type of its own.
 func integrationCreateConfigIn(_ Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) {
 	switch in.OneOf.Type {
 	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:

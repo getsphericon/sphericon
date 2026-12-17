@@ -31,22 +31,6 @@ func (m *Module) authorizeSMTP(ctx context.Context, s *ent.Scoped, id int64, raw
 	return json.Marshal(config)
 }
 
-func (m *Module) withEmailAccount(ctx context.Context, s *ent.Scoped, input ConfigInput) (ConfigInput, error) {
-	if input.SMTP == nil || input.SMTP.ConnectionID == 0 {
-		return m.withSESAccount(ctx, s, input)
-	}
-	account, err := m.accounts.AuthorizeSMTP(ctx, s, input.SMTP.ConnectionID, false)
-	if err != nil {
-		return input, err
-	}
-	cfg := *input.SMTP
-	cfg.ExecutorProvider = account.Provider
-	cfg.Host, cfg.Port = account.Host, account.Port
-	cfg.Username, cfg.Password = account.Username, account.Password
-	input.SMTP = &cfg
-	return input, nil
-}
-
 func withoutSMTPCredentials(raw []byte) ([]byte, error) {
 	var config smtp.Config
 	if err := json.Unmarshal(raw, &config); err != nil {

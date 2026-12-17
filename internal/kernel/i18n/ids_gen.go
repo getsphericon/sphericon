@@ -321,7 +321,6 @@ var (
 	ErrorsIntegrationOneInbox                             = ID{key: "errors.integration_one_inbox"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
-	ErrorsIntegrationSecretRequired                       = ID{key: "errors.integration_secret_required"}
 	ErrorsIntegrationTelegramClaimed                      = ID{key: "errors.integration_telegram_claimed"}
 	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
 	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
@@ -329,13 +328,8 @@ var (
 	ErrorsIntegrationTelegramTokenRefused                 = ID{key: "errors.integration_telegram_token_refused"}
 	ErrorsIntegrationTelegramUnreachable                  = ID{key: "errors.integration_telegram_unreachable"}
 	ErrorsIntegrationTelegramWebhookRefused               = ID{key: "errors.integration_telegram_webhook_refused"}
-	ErrorsIntegrationTwilioAccountSid                     = ID{key: "errors.integration_twilio_account_sid"}
-	ErrorsIntegrationTwilioApiKeySid                      = ID{key: "errors.integration_twilio_api_key_sid"}
 	ErrorsIntegrationTwilioError                          = ID{key: "errors.integration_twilio_error"}
-	ErrorsIntegrationTwilioFrom                           = ID{key: "errors.integration_twilio_from"}
 	ErrorsIntegrationTwilioRefused                        = ID{key: "errors.integration_twilio_refused"}
-	ErrorsIntegrationTwilioSecret                         = ID{key: "errors.integration_twilio_secret"}
-	ErrorsIntegrationTwilioSecretRequired                 = ID{key: "errors.integration_twilio_secret_required"}
 	ErrorsIntegrationTwilioSenderNotFound                 = ID{key: "errors.integration_twilio_sender_not_found"}
 	ErrorsIntegrationTwilioUnreachable                    = ID{key: "errors.integration_twilio_unreachable"}
 	ErrorsIntegrationVonageFrom                           = ID{key: "errors.integration_vonage_from"}

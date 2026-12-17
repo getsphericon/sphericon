@@ -145,7 +145,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return nil, err
 	}
-	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From, true); err != nil {
+	if err := m.claimSMS(ctx, s, id, account.Provider, cfg.From); err != nil {
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
@@ -159,9 +159,9 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	return json.Marshal(cfg)
 }
 
-// claimSMS holds the resource lock until the sender write commits. Legacy
-// Twilio routes also honor claims from Connection-backed routes.
-func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider, from string, includeLegacy bool) error {
+// claimSMS holds the resource lock until the sender write commits. A stored Twilio Integration
+// without a Connection claims its sender too.
+func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider, from string) error {
 	key := postgres.DestinationKey("provider-webhook", 0, provider, from)
 	if err := m.bus.LockIn(ctx, s, key); err != nil {
 		return err
@@ -171,7 +171,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		return err
 	}
 	types := []providers.Provider{providers.Vonage}
-	if includeLegacy && provider == string(providers.Twilio) {
+	if provider == string(providers.Twilio) {
 		types = append(types, providers.Twilio)
 	}
 	rows, err := client.Integration.Query().Where(integration.ProviderIn(types...),

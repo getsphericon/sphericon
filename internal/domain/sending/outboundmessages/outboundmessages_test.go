@@ -432,7 +432,7 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	// The transition under test: new credentials lift the provider's refusal of the old ones.
 	// test writes: the Integration update is the step under test: a stopped provider account must be held until it sends again
 	_, err = testhelper.Module[*integrations.Module](env).Update(ctx, meridian, fixtures.IntegrationMeridianStoppedID, integrations.UpdateInput{
-		Config: patch.Set(integrations.ConfigInput{SMTP: &integrations.SMTPConfig{Host: "smtp.meridian.test", Port: 587, Username: "u", Password: "new", From: "hello@" + fixtures.SendingDomainMeridianKeptDomain}}),
+		Config: patch.Set(integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: fixtures.ConnectionMeridianSmtpID, From: "hello@" + fixtures.SendingDomainMeridianKeptDomain}}),
 	})
 	require.NoError(t, err)
 	res, err = m.Send(ctx, meridian, req)
