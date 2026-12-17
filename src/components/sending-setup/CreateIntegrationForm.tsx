@@ -36,7 +36,7 @@ const BLANK_CONFIG: Record<
   connectedTelegram: { kind: 'connectedTelegram', connectionId: '' },
 }
 
-// The form that connects a provider, mounted per tile. The server names an Integration left
+// The form that adds a sender to a Connection. The server names an Integration left
 // unnamed after where it sends from, and makes the first of a Channel its default; a later one is
 // the default when asked (`hasActive` offers the choice).
 export function CreateIntegrationForm({
@@ -51,9 +51,9 @@ export function CreateIntegrationForm({
   workspaceId: string
   tile: ConnectTile
   hasActive: boolean
-  connectionId?: string
+  connectionId: string
   onBack: () => void
-  onUnconfirmedSave?: () => void
+  onUnconfirmedSave: () => void
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
@@ -63,7 +63,7 @@ export function CreateIntegrationForm({
     isDefault: false,
     maxPerSecond: null,
     maxPerDay: null,
-    config: { ...BLANK_CONFIG[tile], connectionId: connectionId ?? '' },
+    config: { ...BLANK_CONFIG[tile], connectionId },
   }
   const senderSetup = useSmsSenderSetup(workspaceId, tile === 'connectedSms')
   const form = useAppForm({
@@ -113,10 +113,10 @@ export function CreateIntegrationForm({
           form={form}
           fields={{ config: 'config' }}
           workspaceId={workspaceId}
-          fixedConnection={Boolean(connectionId)}
+          fixedConnection
           smsFieldsFor={senderSetup.fieldsFor}
         />
-        {connectionId && <FromNameField form={form} fields={{ config: 'config' }} />}
+        <FromNameField form={form} fields={{ config: 'config' }} />
         {showLimits && limitFields}
 
         <Group>
@@ -126,17 +126,14 @@ export function CreateIntegrationForm({
         </Group>
         <Collapse expanded={advanced}>
           <Stack>
-            <Group grow align="flex-start">
-              <form.AppField name="name">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.integrations.nameLabel)}
-                    description={t(($) => $.settings.integrations.nameHint)}
-                  />
-                )}
-              </form.AppField>
-              {!connectionId && <FromNameField form={form} fields={{ config: 'config' }} />}
-            </Group>
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.nameLabel)}
+                  description={t(($) => $.settings.integrations.nameHint)}
+                />
+              )}
+            </form.AppField>
             {showLimits ? null : limitFields}
             {hasActive ? (
               <form.AppField name="isDefault">
@@ -150,12 +147,10 @@ export function CreateIntegrationForm({
 
         <Group justify="space-between">
           <Button variant="default" disabled={mutation.isPending} onClick={onBack}>
-            {connectionId ? t(($) => $.actions.cancel) : t(($) => $.settings.integrations.back)}
+            {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>
-            {connectionId
-              ? t(($) => $.settings.sendingProviders.addSender)
-              : t(($) => $.settings.integrations.create)}
+            {t(($) => $.settings.sendingProviders.addSender)}
           </Button>
         </Group>
       </Stack>

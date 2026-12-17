@@ -342,7 +342,7 @@ function AccountChoices({
   )
 }
 
-export function TestInboxForm({
+function TestInboxForm({
   workspaceId,
   onBack,
   onDone,
@@ -350,7 +350,7 @@ export function TestInboxForm({
 }: {
   workspaceId: string
   onBack: () => void
-  onUnconfirmedSave?: () => void
+  onUnconfirmedSave: () => void
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
