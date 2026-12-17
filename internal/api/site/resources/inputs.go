@@ -1327,7 +1327,6 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 	case siteapi.ConnectedTelegramConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedTelegramConfigInput
 		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{ConnectionID: convert.Key(cfg.ConnectionId)}}, nil
-
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
