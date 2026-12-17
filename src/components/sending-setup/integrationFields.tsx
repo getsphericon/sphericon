@@ -104,6 +104,8 @@ export const ConfigFields = withFieldGroup({
                 <Select
                   key={name}
                   {...common}
+                  // Mantine's Select clears the text it shows on null, and keeps it on ''.
+                  value={dependencies[name] || null}
                   data={setupChoices(upstream)}
                   onChange={(value) => change(value ?? '')}
                 />
