@@ -82,9 +82,8 @@ A workspace-defined, typed, named attribute on the Contact, beyond the core fiel
 (the alias keys, name, time zone, country, **Contact locale**, birthday, city, avatar). The one attribute concept — there is no separate,
 schemaless "trait". An unknown key arriving through the API or an import is
 _auto-created_ as a Custom field with an inferred type (declared-by-use), and so is one from an
-Identify through an Event source declared to receive only server-side sources; one from any other
-Identify is dropped, since a browser's word defines none. It is a
-first-class, typed, renameable definition from the first sight, not an anonymous bag of
+Identify through a server-only **Event source input**. Other Identify calls drop unknown fields.
+Each Custom field is a first-class, typed, renameable definition from the first sight, not an anonymous bag of
 keys — so the Segment builder always has a real, governed field list to offer. Its key never
 changes; a person may later change its name and its type (a **retype**), which reinterprets the stored
 values and rewrites none of them. Core fields and Custom fields together are a Contact's attributes.
@@ -147,7 +146,7 @@ Contact the Orders those Events recorded with no Contact, their revenue and cred
 public collect key it is a **claim**: it finds or creates the Contact, gives one that exists only
 what it lacks and no alias key, binds only a Visitor that is anonymous or already that Contact's,
 and hands over no Binding. It is **proven** when its sender is: when it carries an **Identity
-token**, or arrives through an Event source declared to receive only server-side sources. A proven
+token**, or arrives through a server-only **Event source input**. A proven
 Identify replaces the email and phone of a Contact it finds by its subject_id and fills the
 other alias keys, overwrites core attributes and moves the Visitor with its Bindings.
 _Avoid_: Alias, merge, reconcile
@@ -240,23 +239,21 @@ A website, application or service supplying customer data to a Workspace. An **E
 one kind of Data source. A store can supply both historical records and live Business events.
 
 **Event source**:
-A Workspace's door for the Events and Identify calls a customer data platform forwards, one per
-platform (for example, Segment or RudderStack), made on the platform's first connect and kept for its Visitors,
-never archived or discarded. It is authenticated by its own **Key**, which is what an Owner or Admin
-issues, regenerates and revokes: without a Key the Event source is disconnected and receives nothing,
-with its Visitors intact. A platform keeps its identity across name changes. Each Event and Identify
-has a stable message ID within its Event source so retries can be recognized. The source records
-what the external API records, creates the Contacts it names as a claim, and records an Event that arrives after the
-live window as a **Backfill**. Its Identify is a claim unless an Owner or Admin declares that it
-receives only server-side sources.
+The **Data source** for Events and Identify calls forwarded by one customer data platform,
+such as Segment or RudderStack, in a Workspace. Its **Event source inputs** share Visitor
+identity and history, which survive a change of setup or disconnection.
 _Avoid_: CDP integration, connector, webhook (unqualified), Integration (that sends)
 
-**Quiet Event source**:
-A connected **Event source** that delivered in the last 7 days and has delivered nothing for 24
-hours: its platform stopped forwarding to it. To deliver is to have an Event or an Identify taken,
-a **Backfill** included; a call refused delivers nothing. A disconnected Event source is not quiet, since it
-receives nothing by a member's choice, and one that never delivered is not quiet either. It is a
-**Needs attention** item, which lists the Automations it left quiet, and it ends with the source's next delivery.
+**Event source input**:
+A named feed into an **Event source** with its own Keys, trust setting, message IDs and activity.
+For example, Website and Backend can identify the same Visitor, but only a server-only input
+can make a forwarded Identify proven.
+_Avoid_: Connection (an account authorization), destination (the platform's term)
+
+**Quiet Event source input**:
+An enabled **Event source input** with a valid Key whose last delivery was at least 24 hours
+and at most seven days ago. It appears in **Needs attention** with the Automations it left quiet
+even when other inputs of the same Event source are receiving data.
 _Avoid_: Silent source (silent is a Backfill's word), stale source, dead source, unhealthy source
 
 **Import**:
@@ -1323,9 +1320,8 @@ _Avoid_: Attachment, asset, media, embedded image
 ### Operational
 
 **Archive**:
-Putting aside a row of a kind that is never deleted (a Broadcast, an Automation, a Segment): it
-leaves the working lists and takes no part in new work, is listed among the archived ones and comes
-back by **Unarchive**. Its history stays, and reports still count it. A row in **Live use** cannot
+Putting aside a Broadcast, Automation, Segment or **Event source input** removes it from active
+use until **Unarchive** and preserves its history for reports. A row in **Live use** cannot
 be archived.
 _Avoid_: Delete, Discard, soft delete, hide
 
@@ -1688,11 +1684,9 @@ gave it, and its secret rotates each time the agent refreshes it.
 _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized application, API token (that is the Workspace's)
 
 **Key** (collect key / ingest key / Event source key):
-A bare, single-purpose secret string for one job — a Workspace's `collect_key` (browser tracking
-ingestion), an Integration's ingest key (the path of its Ingest hook, so it also names the
-Workspace) and an **Event source**'s key (sent as a bearer header, since its platform can send one;
-revoking it disconnects the Event source, which stays).
-No scopes and no expiry, wherever it travels. The deliberate counterpart to an API token.
+A single-purpose credential without scopes for a Workspace's browser tracking, a Sending integration's
+**Ingest hook** or one **Event source input**. The collect key is public, while the ingest
+key and Event source key are secret and belong only to the hook or input they authorize.
 _Avoid_: Token (for these), API key
 
 **Staff member**:
@@ -2152,7 +2146,7 @@ a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send c
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 rejection**), an email Integration with no Inbound adapter, so no bounce or
-complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
+complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
