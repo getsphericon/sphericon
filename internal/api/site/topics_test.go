@@ -185,22 +185,25 @@ func TestSiteEachTopicWriteIsAudited(t *testing.T) {
 	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
 }
 
-// The Topic's page lists the Broadcasts that belong to it, with their state (ADR 0276).
+// The Topic's page lists the Broadcasts that belong to it, with their state (ADR 0276): BcTopic's
+// Promotions holds a draft, a scheduled and a sending one.
 func TestSiteATopicListsItsBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	// test writes: the Broadcast belongs to the Topic: its listing is the behaviour under test
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetTopicID(fixtures.TopicPromotionsID).ExecX(t.Context())
+	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
 
 	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcTopicID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 
-	promotions, found := lo.Find(list.Items, func(s siteapi.SiteTopicResource) bool { return s.Name == fixtures.TopicPromotionsName })
+	promotions, found := lo.Find(list.Items, func(s siteapi.SiteTopicResource) bool { return s.Name == fixtures.TopicBcTopicPromotionsName })
 	require.True(t, found)
 	listed := lo.Map(promotions.Broadcasts, func(b siteapi.SiteTopicBroadcast, _ int) string { return b.Name + ":" + string(b.SendState) })
-	assert.Equal(t, []string{env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID).Name + ":scheduled"}, listed)
+	assert.ElementsMatch(t, []string{
+		fixtures.BroadcastBcTopicDraftInTopicName + ":draft",
+		fixtures.BroadcastBcTopicScheduledInTopicName + ":scheduled",
+		fixtures.BroadcastBcTopicSendingInTopicName + ":sending",
+	}, listed)
 }
 
 // A draft whose Topic was archived since cannot be scheduled or sent now (ADR 0276): the refusal is
