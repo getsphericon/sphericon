@@ -15,6 +15,7 @@ import {
   handleSiteConnectionsSetCustomerImport,
   handleSiteConnectionsSetPause,
   handleSiteConnectionsUpdate,
+  handleSiteIntegrationsCreate,
   handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -24,6 +25,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  emailIntegration,
   SHOPIFY_SETUP_PROVIDER,
   testId,
   workspace as workspacePayload,
@@ -148,7 +150,7 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(dialog.getByText('Check this setting')).toBeInTheDocument()
   expect(requested).toEqual([])
 
-  const region = dialog.getByLabelText(/^Account region/)
+  const region = dialog.getByRole('combobox', { name: 'Account region' })
   await expect.element(dialog.getByText('The region of the account.')).toBeVisible()
   await region.click()
   await screen.getByRole('option', { name: 'eu' }).click()
@@ -262,6 +264,9 @@ test('offers known values by name, takes another one and links to the setup guid
         },
       ],
     }),
+    handleSiteIntegrationsCreate(() =>
+      HttpResponse.json(emailIntegration(testId(1), 'Sender'), { status: 201 }),
+    ),
     handleSiteConnectionsCreate(async ({ request }) => {
       requested.push(await request.json())
       return HttpResponse.json(
@@ -291,14 +296,15 @@ test('offers known values by name, takes another one and links to the setup guid
     .toHaveAttribute('href', docsLink('integration-ses'))
   await screen.getByRole('button', { name: 'Advanced settings' }).click()
   await dialog.getByLabelText(/^Account name/).fill('Newsletters')
-  await expect.element(dialog.getByLabelText(/^Port/)).toHaveValue('587 (STARTTLS)')
+  await expect.element(dialog.getByRole('combobox', { name: 'Port' })).toHaveValue('587 (STARTTLS)')
 
-  const region = dialog.getByLabelText(/^Region/)
+  const region = dialog.getByRole('combobox', { name: 'Region' })
   await region.fill('frankfurt')
   await expect.element(screen.getByRole('option', { name: /N. Virginia/ })).not.toBeInTheDocument()
   await screen.getByRole('option', { name: /Europe \(Frankfurt\)/ }).click()
   await expect.element(region).toHaveValue('eu-central-1')
   await expectAccessible()
+  await dialog.getByRole('textbox', { name: 'From address' }).fill('hi@example.com')
   await region.fill('custom-region-9')
   await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect
