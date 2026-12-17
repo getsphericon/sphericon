@@ -3,8 +3,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
-import { TestInboxHeader } from '../../../components/sending-setup/ProviderHeader.tsx'
+import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
+import { TestInboxLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteIntegrationsCreateMutation,
@@ -13,6 +13,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -23,7 +24,10 @@ export function TestInboxPage() {
   const { workspaceId } = Route.useParams()
   const { t } = useTranslation()
   return (
-    <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.sendingProviders.title)}>
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={t(($) => $.settings.integrations.providers.inbox)}
+    >
       {(workspace) => (
         <QueryBoundary
           fallback={<BlockSkeleton />}
@@ -52,7 +56,13 @@ function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage:
   })
   return (
     <Stack>
-      <TestInboxHeader />
+      <AnchorLink to={sendingProvidersRoute.to} params={{ workspaceId }}>
+        {t(($) => $.settings.sendingProviders.title)}
+      </AnchorLink>
+      <Group gap="sm" wrap="nowrap" align="start">
+        <TestInboxLogo />
+        <Text>{t(($) => $.settings.integrations.inboxExplanation)}</Text>
+      </Group>
       <Text>{t(($) => $.settings.integrations.testInbox.purpose)}</Text>
       <Text>{t(($) => $.settings.integrations.testInbox.routing)}</Text>
       {inbox?.isDefault && (

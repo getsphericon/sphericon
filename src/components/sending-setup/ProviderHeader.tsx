@@ -40,17 +40,6 @@ export function ProviderHeader({
   ) : null
 }
 
-export function TestInboxHeader() {
-  const { t } = useTranslation()
-  return (
-    <SetupHeader
-      logo={<TestInboxLogo />}
-      name={t(($) => $.settings.integrations.providers.inbox)}
-      note={t(($) => $.settings.integrations.inboxExplanation)}
-    />
-  )
-}
-
 function SetupHeader({
   logo,
   name,
