@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3026]
 ---
 
 # Sending setup has a page of its own
