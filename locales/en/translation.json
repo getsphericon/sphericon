@@ -3512,7 +3512,6 @@
       "revoke": "Revoke authorization",
       "revoked": "Store authorization revoked.",
       "revokeDescription": "This uninstalls the app from the store and stops its Shopify uses until you authorize it again.",
-      "saved": "Store connected. You can review its permissions in Connections.",
       "title": "Store authorization",
       "unconfigured": "Ask the Instance operator to configure the Shopify app."
     },
@@ -3971,6 +3970,24 @@
       "webhooks": "Webhooks"
     },
     "nodeSdkLink": "Node SDK (@sphericon/node)",
+    "store": {
+      "connect": "Connect a store",
+      "connectionPaused": "This connection is paused.",
+      "dataSync": "Data sync",
+      "ordersInactive": "Live orders are off",
+      "receivingOrders": "Live orders are on",
+      "registrationPending": "Live order registration needs to be retried",
+      "releasePending": "Stopping live orders needs to be retried",
+      "open": "Open store",
+      "overview": "Store overview",
+      "return": "Back to Data sources",
+      "continue": "Continue store setup",
+      "interrupted": "Authorization was interrupted. Start authorization again to finish connecting the store.",
+      "saved": "Store authorization saved.",
+      "settings": "Store settings",
+      "setupUnavailable": "Store authorization is unavailable.",
+      "shopify": "Shopify"
+    },
     "orderEvents": {
       "empty": "No verified order events yet.",
       "kind": "Event",
@@ -3993,6 +4010,7 @@
       "complete": "Import complete",
       "description": "Import paid orders available to this connection without triggering Automations. Shopify limits access to the last 60 days unless the app has access to all orders.",
       "error": "Order import interrupted",
+      "pause": "Pause import",
       "processed_one": "{{count, number}} order processed",
       "processed_other": "{{count, number}} orders processed",
       "resume": "Resume import",

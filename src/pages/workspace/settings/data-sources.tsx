@@ -1,11 +1,16 @@
 import { Button, Card, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPlus } from '@tabler/icons-react'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../../components/headerControl.ts'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { siteConnectionsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -42,8 +47,41 @@ export function DataSourcesPage() {
               <WebsiteActivity workspaceId={workspaceId} />
             </Stack>
           </Card>
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.settings.connections.loadError)}
+          >
+            <StoreSources workspaceId={workspaceId} />
+          </QueryBoundary>
         </>
       )}
     </SettingsFrame>
   )
+}
+
+function StoreSources({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const { data: connections } = useSuspenseQuery(
+    siteConnectionsListOptions({ path: { workspaceId } }),
+  )
+  return connections
+    .filter((connection) => connection.providerId === 'shopify')
+    .map((store) => (
+      <Card key={store.id} withBorder>
+        <Stack gap="xs">
+          <Title order={2}>
+            <AnchorLink
+              to={storeSourceRoute.to}
+              params={{ workspaceId, connectionId: store.id }}
+              inherit
+            >
+              {store.name}
+            </AnchorLink>
+          </Title>
+          <Text size="sm" c="dimmed">
+            {t(($) => $.settings.store.shopify)}
+          </Text>
+        </Stack>
+      </Card>
+    ))
 }

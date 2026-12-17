@@ -137,6 +137,12 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
   '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
   '/workspaces/$workspaceId/settings/data-sources': i18n.t(($) => $.settings.dataSources.title),
+  '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': i18n.t(
+    ($) => $.settings.store.connect,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': i18n.t(
+    ($) => $.settings.store.overview,
+  ),
   '/workspaces/$workspaceId/settings/data-sources/website': i18n.t(
     ($) => $.settings.dataSources.website,
   ),

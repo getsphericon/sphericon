@@ -43,9 +43,8 @@ func (WorkspaceStanding) Fields() []ent.Field {
 		// only by internal/workspacefeed.
 		field.Int64("feed_position").
 			Default(0),
-		// When the Setup checklist was first found complete. Stamped once, by the read that first
-		// finds every step done, and never cleared: after it the overview shows no checklist, and a
-		// step that regresses (a domain that loses its record) is an item that needs attention.
+		// When the Workspace completed its Setup checklist (ADR 0298). Stamped on the
+		// first real provider acceptance and never cleared.
 		field.Time("setup_completed_at").
 			Annotations(Latch()).
 			Optional().
