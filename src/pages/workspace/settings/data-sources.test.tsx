@@ -1,18 +1,47 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteAttentionGet,
   handleSiteConnectionsCatalog,
+  handleSiteEventSourcesIssueKey,
+  handleSiteEventSourcesList,
+  handleSiteEventSourcesRevokeKey,
   handleSiteConnectionsList,
   handleSiteLiveEventsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
+import type {
+  SiteEventSourceResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site/types.gen.ts'
+import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { page, workspace } from '../../../test/payloads.ts'
+import { attentionItem, page, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { DataSourcesPage } from './data-sources.tsx'
+import { HttpApiSourcePage } from './http-api-source.tsx'
+import { PlatformSourcePage } from './platform-source.tsx'
+
+const segment: SiteProviderCatalogEntry = {
+  providerId: 'segment',
+  displayName: 'Segment',
+  categories: ['eventSources'],
+  capabilities: ['eventSource'],
+  logoHash: '',
+  description: '',
+  documentationUrl: docsLink('integration-segment'),
+  accountSchema: '',
+  smsSendSchema: '',
+  maturity: 'stable',
+  setup: 'eventSource',
+  eventSourceAvailable: true,
+}
 
 test('a new Workspace can find Website before its first event', async () => {
   worker.use(
@@ -37,24 +66,13 @@ test('a new Workspace can find Website before its first event', async () => {
 
 test('groups the available ways to add a data source', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
+    handleSiteEventSourcesList({ body: [] }),
     handleSiteConnectionsCatalog({
       body: [
-        {
-          providerId: 'segment',
-          displayName: 'Segment',
-          categories: ['eventSources'],
-          capabilities: ['eventSource'],
-          logoHash: '',
-          description: '',
-          documentationUrl: '',
-          accountSchema: '',
-          smsSendSchema: '',
-          maturity: '',
-          setup: '',
-        },
+        segment,
         {
           providerId: 'shopify',
           displayName: 'Shopify',
@@ -71,10 +89,10 @@ test('groups the available ways to add a data source', async () => {
       ],
     }),
   )
-  const { screen } = await renderWithRouter(
-    <DataSourcesPage />,
-    routeMount(dataSourcesRoute, { workspaceId: '101' }),
-  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: httpApiRoute, ui: <HttpApiSourcePage /> }],
+  })
 
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
@@ -84,10 +102,84 @@ test('groups the available ways to add a data source', async () => {
     .toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Ecommerce' })).toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Custom sources' })).toBeVisible()
-  await expect.element(catalog.getByRole('link', { name: 'Segment' })).toBeVisible()
+  await expect
+    .element(catalog.getByRole('link', { name: 'Segment' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
   await expect
     .element(catalog.getByRole('link', { name: 'Shopify' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
-  await expect.element(catalog.getByRole('link', { name: 'HTTP API' })).toBeVisible()
+  await expectAccessible()
+
+  await catalog.getByRole('link', { name: 'HTTP API' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'HTTP API' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Read the API guide' }))
+    .toHaveAttribute('href', docsLink('guide-api'))
+  await expect
+    .element(screen.getByRole('link', { name: 'API access' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+  await expectAccessible()
+})
+
+test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
+  let listed: SiteEventSourceResource = {
+    id: testId(7),
+    platform: 'segment',
+    keyPrefix: 'abcdefghij12',
+    keyIssuedAt: '2026-01-01T00:00:00Z',
+    serverOnly: true,
+    lastDeliveredAt: '2026-01-02T00:00:00Z',
+    createdAt: '2026-01-01T00:00:00Z',
+  }
+  const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, listed.id)
+  let attention = [quiet]
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [segment, { ...segment, providerId: 'rudderstack', displayName: 'RudderStack' }],
+    }),
+    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
+    handleSiteAttentionGet(() => HttpResponse.json({ items: attention })),
+    handleSiteEventSourcesRevokeKey(() => {
+      listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
+      attention = []
+      return new HttpResponse(null, { status: 204 })
+    }),
+    handleSiteEventSourcesIssueKey(() => {
+      listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
+      attention = [quiet]
+      return HttpResponse.json(
+        { key: 'omes_klmnopqrst34_reconnect', resource: listed },
+        { status: 201 },
+      )
+    }),
+  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
+  })
+
+  await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText(/^Last delivered /)).toBeVisible()
+  await screen.getByRole('link', { name: 'Segment' }).click()
+  await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
+  await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
+  await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Connect Segment' }).click()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
+    .toHaveValue('omes_klmnopqrst34_reconnect')
+  await expect.element(screen.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
+  await expect.element(screen.getByText(/^Last delivered /)).toBeVisible()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
+    .toBeChecked()
   await expectAccessible()
 })

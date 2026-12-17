@@ -6,7 +6,6 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
-import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { attentionItem, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -651,7 +650,7 @@ test('a provider rejecting a Sending domain says the provider, the domain, the c
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })
 
-test('each Quiet Event source is a row of its own that opens the Event sources', async () => {
+test('each Quiet Event source is a row of its own that opens the affected platform', async () => {
   const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1))
   worker.use(
     handleSiteConnectionsCatalog({
@@ -695,5 +694,5 @@ test('each Quiet Event source is a row of its own that opens the Event sources',
     .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open event sources' }))
-    .toHaveAttribute('href', routeMount(sourcesRoute, { workspaceId: '101' }).initialPath)
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
 })

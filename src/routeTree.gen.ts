@@ -114,6 +114,7 @@ import { Route as WorkspacesWorkspaceIdRulesRuleIdEditRouteImport } from './rout
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTrackingIndexRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/index.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsTrackingIdentityRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/identity.tsx'
@@ -128,6 +129,7 @@ import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRouteImport
 import { Route as WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRouteImport } from './routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 
@@ -1055,6 +1057,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport.update({
+    id: '/data-sources/http-api',
+    path: '/data-sources/http-api',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/http-api.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport.update({
     id: '/data-sources/website',
@@ -1199,6 +1211,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport.update({
+    id: '/data-sources/platforms/$platform',
+    path: '/data-sources/platforms/$platform',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRouteImport.update({
     id: '/data-sources/stores/$connectionId',
@@ -1319,6 +1341,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
@@ -1340,6 +1363,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute
+  '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -1433,6 +1457,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
@@ -1454,6 +1479,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute
+  '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -1557,6 +1583,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/contacts/imports/$importId': typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
+  '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/tracking/identity': typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   '/workspaces/$workspaceId/settings/tracking/sources': typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
@@ -1578,6 +1605,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute
+  '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -1680,6 +1708,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
@@ -1701,6 +1730,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId'
+    | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   fileRoutesByTo: FileRoutesByTo
@@ -1794,6 +1824,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
@@ -1815,6 +1846,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId'
+    | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   id:
@@ -1917,6 +1949,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/contacts/imports/$importId'
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
+    | '/workspaces/$workspaceId/settings/data-sources/http-api'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/tracking/identity'
     | '/workspaces/$workspaceId/settings/tracking/sources'
@@ -1938,6 +1971,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId'
+    | '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
     | '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   fileRoutesById: FileRoutesById
@@ -2706,6 +2740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/data-sources/http-api': {
+      id: '/workspaces/$workspaceId/settings/data-sources/http-api'
+      path: '/data-sources/http-api'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/http-api'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/data-sources/website': {
       id: '/workspaces/$workspaceId/settings/data-sources/website'
       path: '/data-sources/website'
@@ -2802,6 +2843,13 @@ declare module '@tanstack/react-router' {
       path: '/data-sources/connect-store/$providerId'
       fullPath: '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': {
+      id: '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
+      path: '/data-sources/platforms/$platform'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/platforms/$platform'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
     '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': {
@@ -2970,6 +3018,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsTelegramRoute: typeof WorkspacesWorkspaceIdSettingsTelegramRoute
   WorkspacesWorkspaceIdSettingsWebhooksRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   WorkspacesWorkspaceIdSettingsIndexRoute: typeof WorkspacesWorkspaceIdSettingsIndexRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   WorkspacesWorkspaceIdSettingsTrackingIdentityRoute: typeof WorkspacesWorkspaceIdSettingsTrackingIdentityRoute
   WorkspacesWorkspaceIdSettingsTrackingSourcesRoute: typeof WorkspacesWorkspaceIdSettingsTrackingSourcesRoute
@@ -2977,6 +3026,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
   WorkspacesWorkspaceIdSettingsTrackingIndexRoute: typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
   WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute
   WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute
   WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute: typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
@@ -3011,6 +3061,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsWebhooksRoute,
     WorkspacesWorkspaceIdSettingsIndexRoute:
       WorkspacesWorkspaceIdSettingsIndexRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute,
     WorkspacesWorkspaceIdSettingsTrackingIdentityRoute:
@@ -3025,6 +3077,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsTrackingIndexRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderIdRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatformRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesStoresConnectionIdRoute,
     WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute:
