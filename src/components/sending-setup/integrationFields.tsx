@@ -22,6 +22,9 @@ const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
 // under Advanced settings (ADR 0299), or all of them where a form has no such split.
 export type SenderSection = 'all' | 'required' | 'advanced'
 
+// The section a form without the split takes, typed as the section it is (a literal widens to string in the props).
+const startingProps: { section: SenderSection } = { section: 'all' }
+
 // Whether the section holds a field, by its schema alone (senderFieldRequired).
 function inSection(section: SenderSection, kind: string, name: string) {
   return (
@@ -35,7 +38,7 @@ export const ConfigFields = withFieldGroup({
   defaultValues: noConfig,
   props: {
     workspaceId: '',
-    section: 'all',
+    section: startingProps.section,
     fixedConnection: false,
     smsFieldsFor: undefined as
       | ((connectionId: string) => Record<string, SetupField> | undefined)
@@ -237,7 +240,7 @@ const HAS_FROM_NAME: Record<ConfigValues['kind'], boolean> = {
 // FromNameField renders the From name of an email sender.
 export const FromNameField = withFieldGroup({
   defaultValues: noConfig,
-  props: { section: 'all' },
+  props: startingProps,
   render: function Render({ group, section }) {
     const { t } = useTranslation()
     const hasFromName = useSelector(

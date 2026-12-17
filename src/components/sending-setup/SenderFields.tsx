@@ -68,19 +68,27 @@ export function advancedSenderFields(tile: ConnectTile, hasActive: boolean) {
   ]
 }
 
+// The props a group starts from, typed as what they hold: a literal in the group's own props widens
+// to string.
+const startingProps: {
+  workspaceId: string
+  section: 'required' | 'advanced'
+  tile: ConnectTile
+  hasActive: boolean
+  smsFieldsFor: ((connectionId: string) => Record<string, SetupField> | undefined) | undefined
+} = {
+  workspaceId: '',
+  section: 'required',
+  tile: 'connectedSmtp',
+  hasActive: false,
+  smsFieldsFor: undefined,
+}
+
 // The sender's fields of a setup form: its required ones up front (`section="required"`) and the
 // rest under Advanced settings (`section="advanced"`), which the form places (ADR 0299).
 export const SenderFields = withFieldGroup({
   defaultValues: blankSender('connectedSmtp', ''),
-  props: {
-    workspaceId: '',
-    section: 'required',
-    tile: 'connectedSmtp',
-    hasActive: false,
-    smsFieldsFor: undefined as
-      | ((connectionId: string) => Record<string, SetupField> | undefined)
-      | undefined,
-  },
+  props: startingProps,
   render: function Render({ group, workspaceId, section, tile, hasActive, smsFieldsFor }) {
     const { t } = useTranslation()
     if (section === 'required') {
