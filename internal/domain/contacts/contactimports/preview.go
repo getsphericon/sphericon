@@ -52,11 +52,10 @@ func (m *Module) Preview(ctx context.Context, s *ent.Scoped, id int64) (Preview,
 	if err != nil {
 		return Preview{}, err
 	}
-	rd, err := readingOf(ctx, s, v.Import.Header, v.Mapping)
+	rd, err := m.readingOf(ctx, s, v.Import.Header, v.Mapping)
 	if err != nil {
 		return Preview{}, err
 	}
-	rd.now = m.now()
 	var (
 		out  Preview
 		read []readRow

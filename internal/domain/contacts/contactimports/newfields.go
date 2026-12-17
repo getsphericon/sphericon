@@ -37,35 +37,32 @@ func newCustomFields(mapping csvimport.Mapping) []contacts.NewCustomField {
 	})
 }
 
-// checkedNewCustomField is a column mapped to a new Custom field as a mapping keeps it and the value
-// it writes, or its refusal: a key (kept without its spaces) a new field may take
+// checkedNewCustomField is a column mapped to a new Custom field as a mapping keeps it, or its
+// refusal: a key (kept without its spaces) a new field may take
 // (contacts.CheckNewCustomFieldKey) and the Workspace has no field of
 // (contacts.ErrCustomFieldKeyTaken; fields are the types of the fields the mapping names that the
 // Workspace has), a label by the name rule, a type of a Custom field, and a datetime field's date
-// format. Its value is the Custom field's, so a second column of the
-// key is refused as any repeated target is.
-func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, string, error) {
+// format. It writes the Custom field of its key (targetOf), so a second column of the key is refused
+// as any repeated target is.
+func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, error) {
 	key := contacts.NewCustomFieldKey(col.Key)
 	_, taken := fields[key]
 	if err := contacts.CheckNewCustomFieldKey(key, taken); err != nil {
-		return col, "", err
+		return col, err
 	}
 	label, err := validation.Name(col.Label)
 	if err != nil {
-		return col, "", refusedAs(err, fieldname.Label)
+		return col, refusedAs(err, fieldname.Label)
 	}
 	t := customfield.Type(col.FieldType)
 	if customfield.TypeValidator(t) != nil {
-		return col, "", ErrUnknownTarget.On(fieldname.Type)
+		return col, ErrUnknownTarget.On(fieldname.Type)
 	}
 	out := csvimport.Column{Kind: col.Kind, Key: key, Label: label, FieldType: col.FieldType}
 	if t == customfield.TypeDatetime {
-		if col.DateFormat.Layout() == "" {
-			return col, "", ErrDateFormatRequired
-		}
-		out.DateFormat = col.DateFormat
+		return dated(out, col.DateFormat)
 	}
-	return out, "customField:" + key, nil
+	return out, nil
 }
 
 // withNewFields adds to fields the type of each Custom field the mapping creates, the one its

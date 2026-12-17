@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -65,15 +65,9 @@ func (RunArgs) Kind() string { return "run_contact_import" }
 
 // InsertOpts tries an import's job RunAttempts times: a try that fails is resumed from the
 // import's checkpoint by the next, and the last one's failure fails the import. An import has one
-// job that has not ended at a time: a second is not inserted beside it.
+// job that has not ended at a time: a second is not inserted beside it (jobkind.QueuedOnce).
 func (RunArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{
-		MaxAttempts: RunAttempts,
-		UniqueOpts: river.UniqueOpts{ByArgs: true, ByState: []rivertype.JobState{
-			rivertype.JobStateAvailable, rivertype.JobStatePending, rivertype.JobStateRetryable,
-			rivertype.JobStateRunning, rivertype.JobStateScheduled,
-		}},
-	}
+	return river.InsertOpts{MaxAttempts: RunAttempts, UniqueOpts: jobkind.QueuedOnce()}
 }
 
 // Run runs the ready import id as a Member of role: it is `running`, its start stamped and the
@@ -249,11 +243,10 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 	if err != nil || imp.ProgressState != contactimport.ProgressStateRunning {
 		return tryEnded, err
 	}
-	rd, err := readingOf(ctx, s, imp.Header, imp.Mapping)
+	rd, err := m.readingOf(ctx, s, imp.Header, imp.Mapping)
 	if err != nil {
 		return tryEnded, err
 	}
-	rd.now = m.now()
 	cause := events.Import(imp.ID)
 	if imp.AsNewSignUps {
 		cause = events.ImportAsNew(imp.ID)
@@ -431,15 +424,12 @@ type batchRun struct {
 	cause  events.Cause
 }
 
-// tally is what a batch wrote. floor is the checkpoint's: a Contact of the source import above it
-// was made by this batch, on this try or on one cut short before its checkpoint, and counts as
-// created the first time the batch names it. newest is the newest Contact the batch wrote, the
-// next batch's floor.
+// tally is what a batch wrote. newest is the newest Contact it wrote, the next batch's floor.
 type tally struct {
 	created, updated, refused, dropped int
 	optedOut, suppressed               int
 	report                             []*ent.ContactImportReportRowScopedCreate
-	floor, newest                      int64
+	newest                             int64
 	seen                               map[int64]bool
 }
 
@@ -449,7 +439,7 @@ type tally struct {
 // by a batch run again stays as it was), the checkpoint after the last record and the counts.
 func (b batchRun) write(ctx context.Context, recs []record) error {
 	var (
-		t       = tally{floor: b.imp.CheckpointContactFloor, newest: b.imp.CheckpointContactFloor, seen: map[int64]bool{}}
+		t       = tally{newest: b.imp.CheckpointContactFloor, seen: map[int64]bool{}}
 		rows    []contacts.IntakeInput
 		written []readRecord
 	)
@@ -478,7 +468,7 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 				return err
 			}
 			written[i].read.dropped = append(written[i].read.dropped, notRecorded...)
-			if err := t.add(b, written[i], item.Value, item.Err); err != nil {
+			if err := t.add(b, written[i], item); err != nil {
 				return err
 			}
 		}
@@ -520,19 +510,22 @@ type readRecord struct {
 // add counts the outcome of a row the intake was given: a refusal reports the row, a written row
 // counts as created (by the intake, or by a try of this batch cut short) or updated (left as it was
 // when only new Contacts are added) and is reported when it dropped values or its keys named two
-// Contacts. An error that is no refusal is returned.
-func (t *tally) add(b batchRun, r readRecord, res contacts.Result, err error) error {
-	if err != nil {
-		shown, ok := validation.Shown(err)
+// Contacts. A Contact of the source import above the checkpoint's floor was made by this batch, on
+// this try or on one cut short before its checkpoint, and counts as created the first time the
+// batch names it. An error that is no refusal is returned.
+func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) error {
+	if item.Err != nil {
+		shown, ok := validation.Shown(item.Err)
 		if !ok {
-			return fmt.Errorf("import row %d: %w", r.rec.row, err)
+			return fmt.Errorf("import row %d: %w", r.rec.row, item.Err)
 		}
 		t.refused++
 		t.report = append(t.report, b.reportRow(r.rec, append([]csvimport.Issue{refusedIssue(shown)}, r.read.dropped...)))
 		return nil
 	}
+	res := item.Value
 	id := res.Contact.ID
-	if res.Created || (res.Contact.Source == contact.SourceImport && id > t.floor && !t.seen[id]) {
+	if res.Created || (res.Contact.Source == contact.SourceImport && id > b.imp.CheckpointContactFloor && !t.seen[id]) {
 		t.created++
 	} else {
 		t.updated++

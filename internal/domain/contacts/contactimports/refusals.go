@@ -56,36 +56,11 @@ var (
 // any Channel.
 var consentChannels = []channels.Channel{channels.Email, channels.SMS}
 
-// checkedFactColumn is a refusal, consent, tracking or time column as a mapping keeps it, its
-// values trimmed, or its refusal. Its pairing with other columns is pairs's.
-func checkedFactColumn(col *csvimport.Column) (csvimport.Column, error) {
-	in := lo.FromPtr(col.Fact)
-	var (
-		out csvimport.Fact
-		err error
-	)
-	switch col.Kind {
-	case csvimport.KindRefusal:
-		out, err = checkedRefusal(in)
-	case csvimport.KindConsent:
-		out, err = checkedConsent(in)
-	case csvimport.KindEngagementTracking:
-		out, err = checkedTracking(in)
-	case csvimport.KindTime:
-		if in.Of == nil {
-			return *col, ErrTimeOf
-		}
-		if col.DateFormat.Layout() == "" {
-			return *col, ErrDateFormatRequired
-		}
-		return csvimport.Column{Kind: col.Kind, DateFormat: col.DateFormat, Fact: &csvimport.Fact{Of: in.Of}}, nil
-	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField, csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided:
-		return *col, ErrUnknownTarget
-	}
-	if err != nil {
-		return *col, err
-	}
-	return csvimport.Column{Kind: col.Kind, Fact: &out}, nil
+// checkedFact is a refusal, consent or tracking column as a mapping keeps it, its fact read by
+// check, or its refusal.
+func checkedFact(col csvimport.Column, check func(csvimport.Fact) (csvimport.Fact, error)) (csvimport.Column, error) {
+	fact, err := check(lo.FromPtr(col.Fact))
+	return csvimport.Column{Kind: col.Kind, Fact: &fact}, err
 }
 
 // checkedRefusal is a refusal column's fact: its Channel, and each value non-blank and recording
@@ -287,26 +262,17 @@ type pendingFact struct {
 // matches reports whether cell means value: the cell is the value, or one of the items of the
 // cell read as a comma-separated list is, ignoring case and the spaces around them.
 func matches(cell, value string) bool {
-	if strings.EqualFold(strings.TrimSpace(cell), value) {
-		return true
-	}
-	return lo.SomeBy(strings.Split(cell, ","), func(item string) bool { return strings.EqualFold(strings.TrimSpace(item), value) })
+	return is(cell, value) || lo.SomeBy(strings.Split(cell, ","), func(item string) bool { return is(item, value) })
 }
 
 // readRefusal notes each refusal the cell means, once however many of its values mean it (a
 // refusal of each Topic apart).
 func readRefusal(r *rowState, col csvimport.Column, at int, cell string) {
 	fact := lo.FromPtr(col.Fact)
-	type noted struct {
-		refusal csvimport.Refusal
-		topicID int64
-	}
-	seen := map[noted]bool{}
 	for _, v := range fact.Refusals {
-		n := noted{refusal: v.Refusal, topicID: lo.FromPtr(v.TopicID)}
-		if matches(cell, v.Value) && !seen[n] {
-			seen[n] = true
-			r.facts = append(r.facts, pendingFact{column: at, channel: fact.Channel, refusal: n.refusal, topicID: n.topicID})
+		f := pendingFact{column: at, channel: fact.Channel, refusal: v.Refusal, topicID: lo.FromPtr(v.TopicID)}
+		if matches(cell, v.Value) && !lo.Contains(r.facts, f) {
+			r.facts = append(r.facts, f)
 		}
 	}
 }
@@ -423,7 +389,7 @@ func (rd reading) consent(r *rowState, f pendingFact, cells []string, at time.Ti
 func (rd reading) timeOf(r *rowState, at int, cells []string) time.Time {
 	for i := range rd.mapping.Columns {
 		col := &rd.mapping.Columns[i]
-		if col.Kind != csvimport.KindTime || col.Fact == nil || col.Fact.Of == nil || *col.Fact.Of != at {
+		if col.Kind != csvimport.KindTime || *col.Fact.Of != at {
 			continue
 		}
 		cell := cellAt(cells, i)
@@ -456,10 +422,7 @@ func (m *Module) checkedTopics(ctx context.Context, s *ent.Scoped, columns []csv
 			}
 		}
 	}
-	if len(ids) == 0 {
-		return nil
-	}
-	offered, err := m.topics.ByIDs(ctx, s, lo.Uniq(ids))
+	offered, err := m.topics.ByIDs(ctx, s, ids)
 	if err != nil {
 		return err
 	}

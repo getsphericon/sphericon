@@ -29,13 +29,18 @@ type reading struct {
 	now time.Time
 }
 
-// readingOf is the reading of imp's file by mapping, for the Workspace of s.
-func readingOf(ctx context.Context, s *ent.Scoped, header []string, mapping csvimport.Mapping) (reading, error) {
+// workspaceZone is the time zone of the Workspace of s.
+func workspaceZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
-		return reading{}, err
+		return nil, err
 	}
-	zone, err := localcalendar.Zone(nil, ws.Timezone)
+	return localcalendar.Zone(nil, ws.Timezone)
+}
+
+// readingOf is the reading, as of now, of a file with header by mapping, for the Workspace of s.
+func (m *Module) readingOf(ctx context.Context, s *ent.Scoped, header []string, mapping csvimport.Mapping) (reading, error) {
+	zone, err := workspaceZone(ctx, s)
 	if err != nil {
 		return reading{}, err
 	}
@@ -44,7 +49,7 @@ func readingOf(ctx context.Context, s *ent.Scoped, header []string, mapping csvi
 		return reading{}, err
 	}
 	fields := withNewFields(defined, mapping)
-	return reading{mapping: mapping, header: header, fields: fields, zone: zone}, nil
+	return reading{mapping: mapping, header: header, fields: fields, zone: zone, now: m.now()}, nil
 }
 
 // readRow is a row of the file as read: the intake row it writes, the values it drops and, when it
@@ -57,19 +62,17 @@ type readRow struct {
 	refusals []refusalFact
 }
 
-// rowState is a row being read: its intake row, the values it drops so far and its phone cell,
-// which is read last, in the country the row names.
+// rowState is a row being read: what is read of it so far and its phone cell ("" for none), which
+// is read last, in the country the row names.
 type rowState struct {
-	in       contacts.IntakeInput
-	dropped  []csvimport.Issue
-	phone    string
-	phoneAt  int
-	hasPhone bool
-	reading  reading
+	readRow
+
+	reading reading
+	phone   string
+	phoneAt int
 	// facts are the refusal, consent and tracking values its cells named, settled once its keys
-	// are read; refusals what they record of refusals.
-	facts    []pendingFact
-	refusals []refusalFact
+	// are read.
+	facts []pendingFact
 }
 
 // drop records that the value of column at could not be read, and why.
@@ -78,8 +81,7 @@ func (r *rowState) drop(at int, reason csvimport.Reason) {
 }
 
 // cellReader reads one cell of a column of its kind into the row; a cell it cannot read it drops
-// (rowState.drop). A kind a later column adds (consent, refusal, time, a new Custom field) is a
-// reader of this table.
+// (rowState.drop).
 type cellReader func(r *rowState, col csvimport.Column, at int, cell string)
 
 // cellReaders are the readers of the kinds of column. In a preview an undecided column reads
@@ -125,7 +127,7 @@ func (rd reading) row(cells []string) readRow {
 		}
 		read(state, col, at, cell)
 	}
-	if state.hasPhone {
+	if state.phone != "" {
 		country := lo.CoalesceOrEmpty(lo.FromPtr(state.in.Country.Ptr()), rd.mapping.DefaultCountry)
 		if v, reason := contacts.ReadPhone(state.phone, country); reason == "" {
 			state.in.Phone = &v
@@ -137,12 +139,11 @@ func (rd reading) row(cells []string) readRow {
 	if rd.mapping.Tag != "" {
 		state.in.Tags = append(state.in.Tags, rd.mapping.Tag)
 	}
-	out := readRow{in: state.in, dropped: state.dropped, refusals: state.refusals}
 	if state.in.SubjectID == nil && state.in.Email == nil && state.in.Phone == nil {
 		refusal := issue(nil, csvimport.ReasonNoKey, rd.header)
-		out.refusal = &refusal
+		state.refusal = &refusal
 	}
-	return out
+	return state.readRow
 }
 
 // readKey fills an alias key: a subject ID as written, an email read as the intake takes it, a
@@ -160,7 +161,7 @@ func readKey(r *rowState, col csvimport.Column, at int, cell string) {
 		}
 		r.in.Email = &v
 	case fieldname.Phone:
-		r.phone, r.phoneAt, r.hasPhone = cell, at, true
+		r.phone, r.phoneAt = cell, at
 	}
 }
 
@@ -256,14 +257,20 @@ var reasonMessages = map[csvimport.Reason]i18n.ID{
 // issue is a value of the column at (nil for the whole row) not written for reason, worded with
 // the column's name in header.
 func issue(at *int, reason csvimport.Reason, header []string) csvimport.Issue {
+	return detailedIssue(at, reason, header, "")
+}
+
+// detailedIssue is an issue worded with detail too, the message of the module that refused the row
+// or the value.
+func detailedIssue(at *int, reason csvimport.Reason, header []string, detail string) csvimport.Issue {
 	column := ""
-	if at != nil && *at < len(header) {
-		column = header[*at]
+	if at != nil {
+		column = cellAt(header, *at)
 	}
-	return csvimport.Issue{Column: at, Reason: reason, Message: i18n.T(reasonMessages[reason], map[string]any{"Column": column})}
+	return csvimport.Issue{Column: at, Reason: reason, Message: i18n.T(reasonMessages[reason], map[string]any{"Column": column, "Detail": detail})}
 }
 
 // refusedIssue is the row refused by the Contact intake, worded with the intake's own message.
 func refusedIssue(shown string) csvimport.Issue {
-	return csvimport.Issue{Reason: csvimport.ReasonRefused, Message: i18n.T(reasonMessages[csvimport.ReasonRefused], map[string]any{"Detail": shown})}
+	return detailedIssue(nil, csvimport.ReasonRefused, nil, shown)
 }
