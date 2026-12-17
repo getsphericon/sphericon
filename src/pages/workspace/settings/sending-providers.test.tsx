@@ -8,14 +8,28 @@ import {
   handleSiteConnectionsDependencies,
   handleSiteConnectionsList,
   handleSiteIntegrationsCreate,
+  handleSiteIntegrationsGet,
+  handleSiteIntegrationsUpdate,
   handleSiteIntegrationsList,
+  handleSiteSendingDomainsCreate,
+  handleSiteSendingDomainsList,
+  handleSiteSendingDomainsVerify,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionResource,
+  SendingDomainResource,
+} from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { emailIntegration, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  testId,
+  TIMESTAMPS,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -64,6 +78,26 @@ const catalog = handleSiteConnectionsCatalog({
   ],
 })
 
+const dns: SendingDomainResource = {
+  ...TIMESTAMPS,
+  id: testId(40),
+  domain: 'example.com',
+  dkimSelector: 'dk1',
+  dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
+  dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
+  defaultReplyTo: null,
+  verified: false,
+  verifiedAt: null,
+  verificationLostAt: null,
+  lastCheckedAt: null,
+  dmarcCheckedAt: null,
+  dmarcFoundAt: null,
+  discardedAt: null,
+  envelopes: [],
+}
+
+const verifiedDns = { ...dns, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
+
 test('groups senders and shows an unused sending account', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
@@ -75,6 +109,7 @@ test('groups senders and shows an unused sending account', async () => {
         sender(2, 'Announcements', 'updates@example.com'),
       ],
     }),
+    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
   )
@@ -96,8 +131,10 @@ test('groups senders and shows an unused sending account', async () => {
   await expectAccessible()
 })
 
-test('adds a sender to the selected account', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+test('resumes DNS verification, skips feedback and then repairs it from the sender', async () => {
+  const workspace = workspacePayload({
+    permissions: ['integrations:manage', 'sending_domains:manage'],
+  })
   const backup = { ...unused, paused: false }
   const first = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
   const added = emailIntegration(testId(2), 'sales@example.com', {
@@ -110,6 +147,9 @@ test('adds a sender to the selected account', async () => {
   })
   const records = [first]
   const requests: unknown[] = []
+  let stored = added
+  let domains: SendingDomainResource[] = []
+  let checkedDomain = { ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [account, backup] }),
@@ -118,6 +158,34 @@ test('adds a sender to the selected account', async () => {
       requests.push(await request.json())
       records.push(added)
       return HttpResponse.json(added, { status: 201 })
+    }),
+    handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
+    handleSiteIntegrationsUpdate(async ({ request }) => {
+      expect(await request.json()).toMatchObject({
+        inbound: { adapter: 'postmark', user: 'notices', secret: 'provider-password' },
+      })
+      stored = {
+        ...added,
+        inbound: {
+          adapter: 'postmark',
+          user: 'notices',
+          secret: '',
+          secretsSet: ['secret'],
+          secretsRetiring: [],
+        },
+      }
+      records[1] = stored
+      return HttpResponse.json(stored)
+    }),
+    handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
+    handleSiteSendingDomainsCreate(async ({ request }) => {
+      expect(await request.json()).toMatchObject({ domain: 'example.com' })
+      domains = [dns]
+      return HttpResponse.json(dns, { status: 201 })
+    }),
+    handleSiteSendingDomainsVerify(() => {
+      domains = [checkedDomain]
+      return HttpResponse.json(checkedDomain)
     }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -132,12 +200,96 @@ test('adds a sender to the selected account', async () => {
   const dialog = screen.getByRole('dialog', { name: 'Add sender to Backup relay' })
   await dialog.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(group.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
+  await expect.element(dialog.getByText('example.com', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
+  await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
+  await expect.element(dialog.getByText('Pending', { exact: true })).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Verify now' }).click()
+  await expect.element(dialog.getByText(/The DKIM record was not found/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Finish later' }).click()
+
+  const row = group.getByRole('row', { name: /sales@example.com/ })
+  await row.getByRole('button', { name: 'Continue setup' }).click()
+  const resumed = screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(resumed.getByText('sales@example.com', { exact: true })).toBeVisible()
+  await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
+  checkedDomain = { ...verifiedDns, lastCheckedAt: TIMESTAMPS.updatedAt }
+  await resumed.getByRole('button', { name: 'Verify now' }).click()
+  await expect.element(resumed.getByText('Verified', { exact: true })).toBeVisible()
+  await expect.element(resumed.getByText(added.hookUrl)).toBeVisible()
+  await expect.element(resumed.getByText('No delivery notice has arrived yet')).toBeVisible()
+  await resumed.getByRole('button', { name: 'Skip delivery notifications' }).click()
+  await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
+  const repair = row.getByRole('button', { name: 'Set up delivery notifications' })
+  await repair.click()
+  const feedback = screen.getByRole('dialog', { name: /Inbound callbacks/ })
+  await feedback.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'Postmark' }).click()
+  await expect.element(feedback.getByText(/message stream’s webhook/)).toBeVisible()
+  await feedback.getByLabelText(/^Basic auth user name/).fill('notices')
+  await feedback.getByLabelText(/^Basic auth password/).fill('provider-password')
+  await feedback.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.element(repair).not.toBeInTheDocument()
   expect(requests).toMatchObject([
     {
       config: { kind: 'connectedSmtp', connectionId: backup.id, from: 'sales@example.com' },
     },
   ])
+})
+
+test('reuses the verified domain for another sender and reopens DNS if verification is lost', async () => {
+  const workspace = workspacePayload({
+    permissions: ['integrations:manage', 'sending_domains:manage'],
+  })
+  const first = sender(1, 'Newsletter', 'news@example.com')
+  const second = emailIntegration(testId(2), 'Announcements', {
+    ...sender(2, 'Announcements', 'updates@example.com'),
+    inbound: {
+      adapter: 'mailgun',
+      signingKey: '',
+      secretsSet: ['signingKey'],
+      secretsRetiring: [],
+    },
+  })
+  const senders = [first]
+  let record = verifiedDns
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteConnectionsList({ body: [account] }),
+    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteIntegrationsCreate(() => {
+      senders.push(second)
+      return HttpResponse.json(second, { status: 201 })
+    }),
+    handleSiteSendingDomainsList(() => HttpResponse.json(page([record]))),
+    handleSiteAuditList(() => problem(402)),
+    catalog,
+  )
+
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  const group = screen.getByRole('region', { name: account.name })
+  await group.getByRole('button', { name: 'Add sender' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: 'From address' }).fill('updates@example.com')
+  await dialog.getByRole('button', { name: 'Add sender' }).click()
+  await expect.element(dialog.getByText('Verified', { exact: true })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('button', { name: 'Add sending domain' }))
+    .not.toBeInTheDocument()
+  await expect.element(dialog.getByRole('button', { name: 'Verify now' })).not.toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
+
+  record = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
+  await screen.getByRole('tab', { name: 'Channel settings' }).click()
+  await screen.getByRole('tab', { name: 'Accounts' }).click()
+  const row = group.getByRole('row', { name: /Announcements/ })
+  await row.getByRole('button', { name: 'Continue setup' }).click()
+  await expect.element(dialog.getByText('Verification lost')).toBeVisible()
+  await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
 })
 
 test('a read-only Member can see channel settings and an empty account list', async () => {
@@ -171,6 +323,7 @@ test('reviews dependencies before removing an account with senders', async () =>
       body: { senders: [{ id: newsletter.id, name: newsletter.name }], orderSubscription: false },
     }),
     handleSiteIntegrationsList({ body: [newsletter] }),
+    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
   )
@@ -225,6 +378,7 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
       senders.push(added)
       return HttpResponse.json(added, { status: 201 })
     }),
+    handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
   )
@@ -253,6 +407,7 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
   await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
   await dialog.getByRole('textbox', { name: 'From name' }).fill('News')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
+  await dialog.getByRole('button', { name: 'Finish later' }).click()
   await expect.element(saved.getByRole('row', { name: /News/ }).getByText('Default')).toBeVisible()
 })
 

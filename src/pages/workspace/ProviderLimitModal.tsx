@@ -19,8 +19,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
+import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useIntegrationGone } from './integrationGone.ts'
 
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206).
 type IntegrationValues = z.input<typeof zSiteUpdateIntegrationInput>

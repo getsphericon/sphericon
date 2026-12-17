@@ -90,6 +90,10 @@ func TestSiteTwilioRegistersCallbacksThroughTheConnection(t *testing.T) {
 			assert.Equal(t, siteapi.SmsSender(from), cfg.From)
 			assert.True(t, cfg.CallbacksSet)
 			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
+
+			_, err = createTwilio(t, c, workspace, id, kind, siteapi.SmsSender(from))
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(sid).Inbound)
 		})
 	}
 }

@@ -1,6 +1,7 @@
 import {
   Badge,
   Box,
+  Button,
   EmptyState,
   Group,
   Menu,
@@ -39,9 +40,14 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
+import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
 import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
-import { TestInboxForm } from '../../components/sending-setup/SenderSetupModal.tsx'
+import { senderDomain, senderDomainOptions } from '../../components/sending-setup/senderDomain.ts'
+import {
+  SenderSetupModal,
+  TestInboxForm,
+} from '../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteIntegrationsDeleteMutation,
@@ -63,7 +69,6 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
@@ -147,6 +152,7 @@ function IntegrationsList({
   const { data } = useSuspenseQuery(listOptions)
   const records = channelFilter ? data.filter((record) => record.channel === channelFilter) : data
   const [issuesId, setIssuesId] = useState<string | null>(null)
+  const [setupId, setSetupId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
@@ -230,6 +236,39 @@ function IntegrationsList({
                         </Badge>
                       )}
                       <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
+                      {sendingAccounts !== undefined &&
+                        canManage &&
+                        record.provider === 'twilio' &&
+                        record.config.kind === 'connectedSms' &&
+                        !record.config.callbacksSet && (
+                          <Button
+                            size="compact-xs"
+                            variant="subtle"
+                            onClick={() => onInbound(record)}
+                          >
+                            {t(($) => $.settings.integrations.feedback.repair)}
+                          </Button>
+                        )}
+                      {sendingAccounts !== undefined &&
+                        record.enabled &&
+                        record.channel === 'email' &&
+                        record.provider !== 'inbox' &&
+                        record.inbound === null && (
+                          <>
+                            <Badge variant="light" color="yellow" size="xs">
+                              {t(($) => $.settings.integrations.feedback.missing)}
+                            </Badge>
+                            {canManage && (
+                              <Button
+                                size="compact-xs"
+                                variant="subtle"
+                                onClick={() => onInbound(record)}
+                              >
+                                {t(($) => $.settings.integrations.feedback.repair)}
+                              </Button>
+                            )}
+                          </>
+                        )}
                     </Stack>
                   ),
                 },
@@ -291,65 +330,74 @@ function IntegrationsList({
                   meta: { type: 'actions' },
                   cell: ({ row: { original: record } }) =>
                     canManage || historyOffered ? (
-                      <RowActionsMenu>
-                        {historyOffered ? (
-                          <HistoryMenuItem
+                      <Group gap="xs" wrap="nowrap">
+                        {canManage && account && !account.connection.paused && (
+                          <ContinueSenderSetupButton
                             workspaceId={workspaceId}
-                            targetType={AUDIT_TARGET_INTEGRATION}
-                            targetId={record.id}
+                            sender={record}
+                            onClick={() => setSetupId(record.id)}
                           />
-                        ) : null}
-                        {canManage && !record.isDefault ? (
-                          <Menu.Item
-                            leftSection={<IconStar size={16} />}
-                            onClick={() => onMakeDefault(record)}
-                          >
-                            {t(($) => $.settings.integrations.makeDefault)}
-                          </Menu.Item>
-                        ) : null}
-                        {canManage ? (
-                          <>
-                            {HAS_CREDENTIALS[record.config.kind] ? (
-                              <MenuItemLink
-                                leftSection={<IconKey size={16} />}
-                                to={credentialsRoute.to}
-                                params={{ workspaceId, integrationId: record.id }}
-                              >
-                                {t(($) => $.settings.integrations.credentials.editSender)}
-                              </MenuItemLink>
-                            ) : null}
+                        )}
+                        <RowActionsMenu>
+                          {historyOffered ? (
+                            <HistoryMenuItem
+                              workspaceId={workspaceId}
+                              targetType={AUDIT_TARGET_INTEGRATION}
+                              targetId={record.id}
+                            />
+                          ) : null}
+                          {canManage && !record.isDefault ? (
                             <Menu.Item
-                              leftSection={<IconAdjustments size={16} />}
-                              onClick={() => onEditLimits(record)}
+                              leftSection={<IconStar size={16} />}
+                              onClick={() => onMakeDefault(record)}
                             >
-                              {t(($) => $.settings.integrations.providerLimit.edit)}
+                              {t(($) => $.settings.integrations.makeDefault)}
                             </Menu.Item>
-                            {record.config.kind === 'connectedSms' ? (
+                          ) : null}
+                          {canManage ? (
+                            <>
+                              {HAS_CREDENTIALS[record.config.kind] ? (
+                                <MenuItemLink
+                                  leftSection={<IconKey size={16} />}
+                                  to={credentialsRoute.to}
+                                  params={{ workspaceId, integrationId: record.id }}
+                                >
+                                  {t(($) => $.settings.integrations.credentials.editSender)}
+                                </MenuItemLink>
+                              ) : null}
                               <Menu.Item
-                                leftSection={<IconPower size={16} />}
-                                onClick={() => onToggleSender(record)}
+                                leftSection={<IconAdjustments size={16} />}
+                                onClick={() => onEditLimits(record)}
                               >
-                                {record.enabled
-                                  ? t(($) => $.settings.integrations.senderStatus.disable)
-                                  : t(($) => $.settings.integrations.senderStatus.enable)}
+                                {t(($) => $.settings.integrations.providerLimit.edit)}
                               </Menu.Item>
-                            ) : (
+                              {record.config.kind === 'connectedSms' ? (
+                                <Menu.Item
+                                  leftSection={<IconPower size={16} />}
+                                  onClick={() => onToggleSender(record)}
+                                >
+                                  {record.enabled
+                                    ? t(($) => $.settings.integrations.senderStatus.disable)
+                                    : t(($) => $.settings.integrations.senderStatus.enable)}
+                                </Menu.Item>
+                              ) : (
+                                <Menu.Item
+                                  leftSection={<IconInbox size={16} />}
+                                  onClick={() => onInbound(record)}
+                                >
+                                  {t(($) => $.settings.integrations.inbound.open)}
+                                </Menu.Item>
+                              )}
                               <Menu.Item
-                                leftSection={<IconInbox size={16} />}
-                                onClick={() => onInbound(record)}
+                                leftSection={<IconTrash size={16} />}
+                                onClick={() => onDelete(record)}
                               >
-                                {t(($) => $.settings.integrations.inbound.open)}
+                                {t(($) => $.actions.delete)}
                               </Menu.Item>
-                            )}
-                            <Menu.Item
-                              leftSection={<IconTrash size={16} />}
-                              onClick={() => onDelete(record)}
-                            >
-                              {t(($) => $.actions.delete)}
-                            </Menu.Item>
-                          </>
-                        ) : null}
-                      </RowActionsMenu>
+                            </>
+                          ) : null}
+                        </RowActionsMenu>
+                      </Group>
                     ) : null,
                 },
               ]}
@@ -358,10 +406,42 @@ function IntegrationsList({
           )}
         </Stack>
       ))}
+      {setupId && (
+        <SenderSetupModal
+          workspaceId={workspaceId}
+          senderId={setupId}
+          onClose={() => setSetupId(null)}
+        />
+      )}
       {selected ? (
         <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
       ) : null}
     </>
+  )
+}
+
+function ContinueSenderSetupButton({
+  workspaceId,
+  sender,
+  onClick,
+}: {
+  workspaceId: string
+  sender: SiteIntegrationResource
+  onClick: () => void
+}) {
+  const { t } = useTranslation()
+  const domain = senderDomain(sender)
+  const { data, isPending } = useQuery({
+    ...senderDomainOptions(workspaceId, domain),
+    enabled: domain !== '',
+  })
+  if (!domain || isPending || data?.verified) {
+    return null
+  }
+  return (
+    <Button size="compact-sm" variant="default" onClick={onClick}>
+      {t(($) => $.settings.sendingProviders.continueSetup)}
+    </Button>
   )
 }
 
@@ -576,7 +656,7 @@ export function IntegrationsSection({
       />
       <InboundModal
         workspaceId={workspaceId}
-        integration={inbound}
+        integration={canManageIntegrations ? inbound : null}
         onClose={() => setInboundId(undefined)}
       />
     </Box>
