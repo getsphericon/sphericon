@@ -28,8 +28,8 @@ test('a Member can open the Make setup guide without creating a connection', asy
   await expect.element(guide.getByText(/"action": "spreadsheet.row_added"/)).toBeVisible()
   await expect.element(guide.getByRole('link', { name: 'Activity' })).toBeVisible()
   await expect
-    .element(guide.getByRole('link', { name: 'Open Make' }))
-    .toHaveAttribute('href', 'https://www.make.com/')
+    .element(guide.getByText(/In Make, start a scenario with Google Sheets/))
+    .toBeVisible()
   await expect.element(screen.getByText(/^(Connected|Disconnected)$/)).not.toBeInTheDocument()
   await expectAccessible()
 })

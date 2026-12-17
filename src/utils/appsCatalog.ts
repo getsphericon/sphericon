@@ -3,7 +3,6 @@ import makeEvent from '../examples/make-event.json' with { type: 'json' }
 export const appsCatalog = [
   {
     id: 'make',
-    setupUrl: 'https://www.make.com/',
     example: makeEvent,
   },
 ] as const

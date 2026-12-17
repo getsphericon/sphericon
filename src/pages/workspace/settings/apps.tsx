@@ -1,4 +1,4 @@
-import { Anchor, Button, Card, List, Modal, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, List, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
@@ -55,9 +55,6 @@ function AppCard({ app, workspaceId }: { app: CatalogApp; workspaceId: string })
 
       <Modal opened={opened} onClose={close} title={setupTitle} size="lg">
         <Stack>
-          <Anchor href={app.setupUrl} target="_blank" rel="noopener noreferrer">
-            {t(($) => $.settings.apps.catalog[app.id].open)}
-          </Anchor>
           <List type="ordered" spacing="sm">
             <List.Item>
               <Text>{t(($) => $.settings.apps.createToken)}</Text>

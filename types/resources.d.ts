@@ -3336,7 +3336,6 @@ export default interface Resources {
             "action": "Record a customer event in Sphericon",
             "credentials": "Select API key authentication and create a keychain. Place the key in the Authorization header. Enter the token value with the Bearer prefix and a space.",
             "name": "Make",
-            "open": "Open Make",
             "request": "Add the HTTP > Make a request action and select POST. Enter your instance’s public HTTPS API URL followed by /events. On a standard installation the full path is /api/events. Select application/json and JSON string for the body.",
             "scenario": "In Make, start a scenario with Google Sheets > Watch New Rows and choose a sheet that has a Customer ID column.",
             "setup": "Set up Make",
