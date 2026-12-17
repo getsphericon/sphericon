@@ -154,6 +154,8 @@ export const RuleFields = withForm({
                 {actions.state.value.map(({ type }, index) => (
                   // Each Action is a fieldset named by its place, the number a refusal of it
                   // speaks of; its Remove is in that name, since it removes the whole Action.
+                  // The key has to be the index: a shared field group (HttpHeaderFields and its kin)
+                  // takes the names of its fields once, when it mounts.
                   <Fieldset
                     // oxlint-disable-next-line react/no-array-index-key -- an Action's fields are named by its place in the form (`actions[0].tag`), as the library's array fields are
                     key={index}

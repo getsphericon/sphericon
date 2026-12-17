@@ -1,19 +1,9 @@
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Fieldset,
-  Group,
-  Input,
-  SegmentedControl,
-  Stack,
-  Text,
-} from '@mantine/core'
-import { IconTrash } from '@tabler/icons-react'
+import { Input, SegmentedControl, Stack, Text } from '@mantine/core'
 import { useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PreviewTextField } from '../../components/EmailContentFields.tsx'
+import { HttpHeaderFields } from '../../components/HttpHeaderFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
@@ -116,10 +106,9 @@ const HEADERS_LIMIT = maxItemsOf(zHttpStepInput.shape.headers.unwrap())
 
 // An HTTP step's form: its name, URL, headers as rows of name and value, body and signing secret
 // (ADR 0161). The server never reads back the URL, a header's value or the secret: they read blank,
-// and a stored step keeps the stored one of each it leaves blank. A header's value is a secret (an
-// API key, a bearer token), so it is masked. The body has a dry run and the merge tags it binds,
-// inserted at the caret. Its name, which later Steps read its response by, is fixed once it is
-// saved.
+// and a stored step keeps the stored one of each it leaves blank. The body has a dry run and the
+// merge tags it binds, inserted at the caret. Its name, which later Steps read its response by, is
+// fixed once it is saved.
 export function HttpForm({
   step,
   onEdit,
@@ -166,70 +155,12 @@ export function HttpForm({
         <Text size="sm" fw={500}>
           {t(($) => $.automations.httpHeadersLabel)}
         </Text>
-        <form.AppField name="headers" mode="array">
-          {(headers) => (
-            <Stack gap="xs">
-              {headers.state.value.map(({ value }, row) => (
-                // A row is a fieldset named by its place, so its fields and its Remove are told
-                // apart from the other rows'.
-                <Fieldset
-                  // oxlint-disable-next-line react/no-array-index-key -- a header's fields are named by its place in the form (`headers[0].name`), and the contract's headers carry no id
-                  key={row}
-                  variant="unstyled"
-                  m={0}
-                  aria-label={t(($) => $.httpHeaders.rowNumbered, { number: row + 1 })}
-                >
-                  {/* Top-aligned, so a description or an error under one field moves no other;
-                      Remove stands beside the input it ends the row with (Mantine's
-                      inputContainer), under the label and over its error. */}
-                  <Group align="flex-start" wrap="nowrap">
-                    <form.AppField name={`headers[${row}].name`}>
-                      {(field) => (
-                        <field.TextField flex={1} label={t(($) => $.httpHeaders.nameLabel)} />
-                      )}
-                    </form.AppField>
-                    <form.AppField name={`headers[${row}].value`}>
-                      {(field) => (
-                        <field.PasswordField
-                          flex={1}
-                          label={t(($) => $.httpHeaders.valueLabel)}
-                          description={
-                            stored && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
-                          }
-                          inputContainer={(input) => (
-                            <Group gap="xs" wrap="nowrap">
-                              <Box flex={1}>{input}</Box>
-                              <ActionIcon
-                                size="input-sm"
-                                variant="subtle"
-                                aria-label={t(($) => $.httpHeaders.remove)}
-                                onClick={() => headers.removeValue(row)}
-                              >
-                                <IconTrash size={16} />
-                              </ActionIcon>
-                            </Group>
-                          )}
-                        />
-                      )}
-                    </form.AppField>
-                  </Group>
-                </Fieldset>
-              ))}
-              {headers.state.value.length < HEADERS_LIMIT ? (
-                <Group>
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    onClick={() => headers.pushValue({ name: '', value: '' })}
-                  >
-                    {t(($) => $.httpHeaders.add)}
-                  </Button>
-                </Group>
-              ) : null}
-              <headers.ErrorText />
-            </Stack>
-          )}
-        </form.AppField>
+        <HttpHeaderFields
+          form={form}
+          fields={{ headers: 'headers' }}
+          stored={stored}
+          limit={HEADERS_LIMIT}
+        />
       </Stack>
       {/* A merge tag goes into the body at the caret of its textarea, which `body` refs. */}
       <form.AppField name="body">

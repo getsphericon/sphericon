@@ -25,25 +25,18 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
-import {
-  siteContactsListQueryKey,
-  siteTopicsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteContactsListQueryKey } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
   SiteContactListItem,
 } from '../../generated/site/types.gen.ts'
-import {
-  zChannelState,
-  zChannelStateChannel,
-  zSiteTopicsListQuery,
-} from '../../generated/site/zod.gen.ts'
+import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
+import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
@@ -100,18 +93,12 @@ function channelStateColumn(
 // read when the filter opens, and the ones already picked stay offered.
 function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
-  const topics = useQuery({
-    ...siteTopicsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
-    }),
-    enabled: opened || picked.length > 0,
-  })
+  const topics = useTopicOptions(workspaceId, opened || picked.length > 0)
   return (
     <DataGrid.SelectFilter
       column="leftTopic"
       searchable
-      data={(topics.data?.items ?? []).map((topic) => ({ value: topic.id, label: topic.name }))}
+      data={topics}
       popoverProps={{
         onChange: (next) => {
           if (next) {
