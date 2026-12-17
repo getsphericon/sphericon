@@ -716,6 +716,8 @@ type Converter interface {
 	// goverter:map Warnings | noStepWarnings
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
 	// goverter:map Ended | noEnded
+	// Only the list counts Enrollments (AutomationsListPage).
+	// goverter:map Counts | noCounts
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
 	// (ADR 0040), which read the Brand kit.
@@ -723,6 +725,7 @@ type Converter interface {
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Ended | noEnded
+	// goverter:map Counts | noCounts
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
 	// a row does, with no lint warnings of its email steps.
@@ -731,11 +734,20 @@ type Converter interface {
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | endedCount
+	// goverter:map Counts | noCounts
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
 	AutomationStepsWarningsToResource(source []automations.StepWarnings) []siteapi.AutomationStepWarnings
+	// An Automation of the list, with the counts of its Enrollments (ADR 0209).
+	// goverter:autoMap Automation
+	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
+	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Warnings | noStepWarnings
+	// goverter:map Ended | noEnded
+	// goverter:map Counts | enrollmentCountsOrNull
+	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
@@ -1444,7 +1456,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice
-	AutomationsListPage(source pagination.Page[*ent.Automation]) (*siteapi.SiteAutomationsListOK, error)
+	AutomationsListPage(source pagination.Page[automations.Listed]) (*siteapi.SiteAutomationsListOK, error)
 	// goverter:useEmptyOnNil:slice
 	EventsListPage(source pagination.Page[eventlog.Entry]) *siteapi.SiteEventsListOK
 	// goverter:useEmptyOnNil:slice
@@ -3062,6 +3074,21 @@ func noEnded() siteapi.OptInt32 { return siteapi.OptInt32{} }
 
 // endedCount is the Enrollments a Deactivate ended, as the resource answers them.
 func endedCount(n int) siteapi.OptInt32 { return siteapi.NewOptInt32(narrow.Int32(n)) }
+
+// noCounts is the Enrollment counts of an Automation that is not a row of the list: null.
+func noCounts() siteapi.NilAutomationEnrollmentCounts {
+	return siteapi.NilAutomationEnrollmentCounts{Null: true}
+}
+
+// enrollmentCountsOrNull is the Enrollment counts of a row of the list; null for none (no live version).
+func enrollmentCountsOrNull(c *automations.Counts) siteapi.NilAutomationEnrollmentCounts {
+	if c == nil {
+		return noCounts()
+	}
+	return siteapi.NewNilAutomationEnrollmentCounts(siteapi.AutomationEnrollmentCounts{
+		InProgress: narrow.Int32(c.InProgress), Entered: narrow.Int32(c.Entered), Failed: narrow.Int32(c.Failed),
+	})
+}
 
 // noStepWarnings is the lint warnings of an Automation read as a row: none.
 func noStepWarnings() []siteapi.AutomationStepWarnings { return []siteapi.AutomationStepWarnings{} }

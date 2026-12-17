@@ -633,6 +633,7 @@ export default interface Resources {
       },
       "enrollmentTimeline": "Enrollment timeline",
       "enrollmentsTitle": "Enrollments",
+      "enteredColumn": "Entered (7 days)",
       "entryPolicy": {
         "again": "Again after each enrollment ends",
         "once": "Once"
@@ -645,6 +646,7 @@ export default interface Resources {
       "exitEventNumbered": "Exit event {{number}}",
       "exitEventsHint": "Any of these events ends a contact's enrollment early. Leave empty for none.",
       "exitEventsLabel": "Exit events",
+      "failedCount": "{{count, number}} failed" | "{{count, number}} failed",
       "failedEnrollmentContact": "Contact",
       "failedEnrollmentReason": "Reason",
       "failedEnrollmentResponse": "Response",
@@ -681,6 +683,7 @@ export default interface Resources {
       "httpSecretLabel": "Signing secret",
       "httpUrlHint": "https://hooks.example.com/... (leave empty to keep the saved URL)",
       "httpUrlLabel": "URL",
+      "inProgressColumn": "In progress",
       "insertStepAtEnd": "Add a step at the end",
       "insertStepAtEndOf": "Add a step at the end of {{path}}",
       "insertStepBefore": "Add a step before {{step}}",

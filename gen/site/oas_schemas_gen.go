@@ -3389,6 +3389,48 @@ func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
 	s.DateTrigger = val
 }
 
+// How many Contacts go through an automation, for a row of the list (ADR 0209).
+// Ref: #/components/schemas/AutomationEnrollmentCounts
+type AutomationEnrollmentCounts struct {
+	// Enrollments active now.
+	InProgress int32 `json:"inProgress"`
+	// Enrollments that began in the last 7 days.
+	Entered int32 `json:"entered"`
+	// Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an
+	// archived automation (ADR 0099).
+	Failed int32 `json:"failed"`
+}
+
+// GetInProgress returns the value of InProgress.
+func (s *AutomationEnrollmentCounts) GetInProgress() int32 {
+	return s.InProgress
+}
+
+// GetEntered returns the value of Entered.
+func (s *AutomationEnrollmentCounts) GetEntered() int32 {
+	return s.Entered
+}
+
+// GetFailed returns the value of Failed.
+func (s *AutomationEnrollmentCounts) GetFailed() int32 {
+	return s.Failed
+}
+
+// SetInProgress sets the value of InProgress.
+func (s *AutomationEnrollmentCounts) SetInProgress(val int32) {
+	s.InProgress = val
+}
+
+// SetEntered sets the value of Entered.
+func (s *AutomationEnrollmentCounts) SetEntered(val int32) {
+	s.Entered = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *AutomationEnrollmentCounts) SetFailed(val int32) {
+	s.Failed = val
+}
+
 // An Event matcher that exits an Automation Enrollment.
 // Ref: #/components/schemas/AutomationExitMatcher
 type AutomationExitMatcher struct {
@@ -27605,6 +27647,72 @@ func NewNilAuditCredentialFromPtr(v *AuditCredential) NilAuditCredential {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilAuditCredential) Ptr() *AuditCredential {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilAutomationEnrollmentCounts returns new NilAutomationEnrollmentCounts with value set to v.
+func NewNilAutomationEnrollmentCounts(v AutomationEnrollmentCounts) NilAutomationEnrollmentCounts {
+	return NilAutomationEnrollmentCounts{
+		Value: v,
+	}
+}
+
+// NilAutomationEnrollmentCounts is nullable AutomationEnrollmentCounts.
+type NilAutomationEnrollmentCounts struct {
+	Value AutomationEnrollmentCounts
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAutomationEnrollmentCounts) SetTo(v AutomationEnrollmentCounts) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAutomationEnrollmentCounts) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAutomationEnrollmentCounts) SetToNull() {
+	o.Null = true
+	var v AutomationEnrollmentCounts
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAutomationEnrollmentCounts) Get() (v AutomationEnrollmentCounts, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAutomationEnrollmentCounts) Or(d AutomationEnrollmentCounts) AutomationEnrollmentCounts {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAutomationEnrollmentCountsFromPtr returns new NilAutomationEnrollmentCounts with value set to *v.
+//
+// A nil v is null.
+func NewNilAutomationEnrollmentCountsFromPtr(v *AutomationEnrollmentCounts) NilAutomationEnrollmentCounts {
+	if v == nil {
+		return NilAutomationEnrollmentCounts{
+			Null: true,
+		}
+	}
+	return NewNilAutomationEnrollmentCounts(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAutomationEnrollmentCounts) Ptr() *AutomationEnrollmentCounts {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -53836,6 +53944,9 @@ type SiteAutomationResource struct {
 	// that have any, in no particular order. Set on the single read and on the response of a save; they
 	// never block a save or Publish.
 	Warnings []AutomationStepWarnings `json:"warnings"`
+	// The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other
+	// answer and for an automation without a live version.
+	Counts NilAutomationEnrollmentCounts `json:"counts"`
 	// The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it,
 	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -53891,6 +54002,11 @@ func (s *SiteAutomationResource) GetArchivedAt() NilTimestamp {
 // GetWarnings returns the value of Warnings.
 func (s *SiteAutomationResource) GetWarnings() []AutomationStepWarnings {
 	return s.Warnings
+}
+
+// GetCounts returns the value of Counts.
+func (s *SiteAutomationResource) GetCounts() NilAutomationEnrollmentCounts {
+	return s.Counts
 }
 
 // GetRevision returns the value of Revision.
@@ -53956,6 +54072,11 @@ func (s *SiteAutomationResource) SetArchivedAt(val NilTimestamp) {
 // SetWarnings sets the value of Warnings.
 func (s *SiteAutomationResource) SetWarnings(val []AutomationStepWarnings) {
 	s.Warnings = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *SiteAutomationResource) SetCounts(val NilAutomationEnrollmentCounts) {
+	s.Counts = val
 }
 
 // SetRevision sets the value of Revision.
@@ -77879,6 +78000,8 @@ type SiteUpdateAutomationInput struct {
 	ArchivedAt jx.Raw `json:"archivedAt"`
 	// The resource's `warnings` as read: taken and ignored.
 	Warnings jx.Raw `json:"warnings"`
+	// The resource's `counts` as read: taken and ignored.
+	Counts jx.Raw `json:"counts"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -77952,6 +78075,11 @@ func (s *SiteUpdateAutomationInput) GetArchivedAt() jx.Raw {
 // GetWarnings returns the value of Warnings.
 func (s *SiteUpdateAutomationInput) GetWarnings() jx.Raw {
 	return s.Warnings
+}
+
+// GetCounts returns the value of Counts.
+func (s *SiteUpdateAutomationInput) GetCounts() jx.Raw {
+	return s.Counts
 }
 
 // GetRevision returns the value of Revision.
@@ -78037,6 +78165,11 @@ func (s *SiteUpdateAutomationInput) SetArchivedAt(val jx.Raw) {
 // SetWarnings sets the value of Warnings.
 func (s *SiteUpdateAutomationInput) SetWarnings(val jx.Raw) {
 	s.Warnings = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *SiteUpdateAutomationInput) SetCounts(val jx.Raw) {
+	s.Counts = val
 }
 
 // SetRevision sets the value of Revision.

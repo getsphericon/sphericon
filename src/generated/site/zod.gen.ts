@@ -377,6 +377,15 @@ export const zAutomationEnrollSkippedCounts = z.object({
 });
 
 /**
+ * How many Contacts go through an automation, for a row of the list (ADR 0209)
+ */
+export const zAutomationEnrollmentCounts = z.object({
+  inProgress: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  entered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  failed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -11842,6 +11851,7 @@ export const zSiteAutomationResource = z.object({
   draft: zAutomationVersion.nullable(),
   archivedAt: zTimestamp.nullable(),
   warnings: z.array(zAutomationStepWarnings).exactOptional(),
+  counts: zAutomationEnrollmentCounts.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp,
@@ -11959,6 +11969,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   draft: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
+  counts: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),

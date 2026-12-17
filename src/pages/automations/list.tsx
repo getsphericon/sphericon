@@ -1,4 +1,4 @@
-import { Button, Menu, Stack } from '@mantine/core'
+import { Button, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import {
@@ -27,6 +27,7 @@ import {
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
@@ -47,6 +48,7 @@ const defaultDirection = (column: SiteAutomationsSort) =>
 
 export function AutomationsListPage() {
   const { t } = useTranslation()
+  const { formatNumber } = useFormat()
   const { workspaceId } = automationsRoute.useParams()
 
   const publishMutation = useResourceMutation({
@@ -259,6 +261,34 @@ export function AutomationsListPage() {
                 <EventActionName action={trigger.action} />
               ) : (
                 t(($) => $.automations.triggerOnDate)
+              )
+            },
+          },
+          {
+            id: 'inProgress',
+            header: t(($) => $.automations.inProgressColumn),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) =>
+              record.counts === null ? '-' : formatNumber(record.counts.inProgress),
+          },
+          {
+            id: 'entered',
+            header: t(($) => $.automations.enteredColumn),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => {
+              const { counts } = record
+              if (counts === null) {
+                return '-'
+              }
+              return (
+                <Stack gap={0} align="flex-end">
+                  <Text span>{formatNumber(counts.entered)}</Text>
+                  {counts.failed > 0 && (
+                    <Text span size="xs" c="dimmed">
+                      {t(($) => $.automations.failedCount, { count: counts.failed })}
+                    </Text>
+                  )}
+                </Stack>
               )
             },
           },

@@ -511,6 +511,10 @@ const (
 	AutomationDuffActiveID = 7701
 	// AutomationDuffActiveName is from fixtures/automations.
 	AutomationDuffActiveName = "List probe Beta"
+	// AutomationDuffArchivedID is from fixtures/automations.
+	AutomationDuffArchivedID = 7703
+	// AutomationDuffArchivedName is from fixtures/automations.
+	AutomationDuffArchivedName = "List probe Delta"
 	// AutomationDuffDraftID is from fixtures/automations.
 	AutomationDuffDraftID = 7700
 	// AutomationDuffDraftName is from fixtures/automations.
@@ -2125,6 +2129,22 @@ const (
 	AutomationRunDeclinedManyID = 930082
 	// AutomationRunDeferringDeeID is from fixtures/automation_runs.
 	AutomationRunDeferringDeeID = 947501
+	// AutomationRunDuffBetaActiveOldID is from fixtures/automation_runs.
+	AutomationRunDuffBetaActiveOldID = 7701
+	// AutomationRunDuffBetaActiveRecentID is from fixtures/automation_runs.
+	AutomationRunDuffBetaActiveRecentID = 7700
+	// AutomationRunDuffBetaCompletedID is from fixtures/automation_runs.
+	AutomationRunDuffBetaCompletedID = 7702
+	// AutomationRunDuffBetaFailedLateID is from fixtures/automation_runs.
+	AutomationRunDuffBetaFailedLateID = 7704
+	// AutomationRunDuffBetaFailedRecentID is from fixtures/automation_runs.
+	AutomationRunDuffBetaFailedRecentID = 7703
+	// AutomationRunDuffBetaFailedStaleID is from fixtures/automation_runs.
+	AutomationRunDuffBetaFailedStaleID = 7705
+	// AutomationRunDuffDeltaActiveID is from fixtures/automation_runs.
+	AutomationRunDuffDeltaActiveID = 7706
+	// AutomationRunDuffDeltaFailedID is from fixtures/automation_runs.
+	AutomationRunDuffDeltaFailedID = 7707
 	// AutomationRunEndingClosingID is from fixtures/automation_runs.
 	AutomationRunEndingClosingID = 933538
 	// AutomationRunEnrollingCouponArrayID is from fixtures/automation_runs.

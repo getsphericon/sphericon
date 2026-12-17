@@ -65,6 +65,7 @@ export function draftAutomation(
     id: testId(5),
     name,
     publicName: null,
+    counts: null,
     activityState: 'inactive',
     topicId: null,
     live: null,

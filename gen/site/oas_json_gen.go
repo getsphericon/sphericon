@@ -4699,6 +4699,136 @@ func (s *AutomationEnrollSkippedCounts) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AutomationEnrollmentCounts) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AutomationEnrollmentCounts) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("inProgress")
+		e.Int32(s.InProgress)
+	}
+	{
+		e.FieldStart("entered")
+		e.Int32(s.Entered)
+	}
+	{
+		e.FieldStart("failed")
+		e.Int32(s.Failed)
+	}
+}
+
+var jsonFieldsNameOfAutomationEnrollmentCounts = [3]string{
+	0: "inProgress",
+	1: "entered",
+	2: "failed",
+}
+
+// Decode decodes AutomationEnrollmentCounts from json.
+func (s *AutomationEnrollmentCounts) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationEnrollmentCounts to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "inProgress":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.InProgress = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"inProgress\"")
+			}
+		case "entered":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Entered = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"entered\"")
+			}
+		case "failed":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.Failed = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failed\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AutomationEnrollmentCounts")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAutomationEnrollmentCounts) {
+					name = jsonFieldsNameOfAutomationEnrollmentCounts[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AutomationEnrollmentCounts) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationEnrollmentCounts) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AutomationExitMatcher) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -51080,6 +51210,50 @@ func (s *NilAuditCredential) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AutomationEnrollmentCounts as json.
+func (o NilAutomationEnrollmentCounts) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes AutomationEnrollmentCounts from json.
+func (o *NilAutomationEnrollmentCounts) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilAutomationEnrollmentCounts to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v AutomationEnrollmentCounts
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilAutomationEnrollmentCounts) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilAutomationEnrollmentCounts) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes AutomationVersion as json.
 func (o NilAutomationVersion) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -85805,6 +85979,10 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		e.FieldStart("counts")
+		s.Counts.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -85824,7 +86002,7 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAutomationResource = [13]string{
+var jsonFieldsNameOfSiteAutomationResource = [14]string{
 	0:  "id",
 	1:  "name",
 	2:  "topicId",
@@ -85834,10 +86012,11 @@ var jsonFieldsNameOfSiteAutomationResource = [13]string{
 	6:  "draft",
 	7:  "archivedAt",
 	8:  "warnings",
-	9:  "revision",
-	10: "createdAt",
-	11: "updatedAt",
-	12: "ended",
+	9:  "counts",
+	10: "revision",
+	11: "createdAt",
+	12: "updatedAt",
+	13: "ended",
 }
 
 // Decode decodes SiteAutomationResource from json.
@@ -85948,8 +86127,18 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
-		case "revision":
+		case "counts":
 			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.Counts.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"counts\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -85959,7 +86148,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -85969,7 +86158,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -85999,7 +86188,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00001110,
+		0b00011110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -136305,6 +136494,12 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.Counts) != 0 {
+			e.FieldStart("counts")
+			e.Raw(s.Counts)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -136330,7 +136525,7 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateAutomationInput = [17]string{
+var jsonFieldsNameOfSiteUpdateAutomationInput = [18]string{
 	0:  "name",
 	1:  "topicId",
 	2:  "publicName",
@@ -136344,10 +136539,11 @@ var jsonFieldsNameOfSiteUpdateAutomationInput = [17]string{
 	10: "draft",
 	11: "archivedAt",
 	12: "warnings",
-	13: "revision",
-	14: "createdAt",
-	15: "updatedAt",
-	16: "ended",
+	13: "counts",
+	14: "revision",
+	15: "createdAt",
+	16: "updatedAt",
+	17: "ended",
 }
 
 // Decode decodes SiteUpdateAutomationInput from json.
@@ -136500,6 +136696,17 @@ func (s *SiteUpdateAutomationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"warnings\"")
+			}
+		case "counts":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Counts = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"counts\"")
 			}
 		case "revision":
 			if err := func() error {

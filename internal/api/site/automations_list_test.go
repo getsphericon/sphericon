@@ -87,3 +87,36 @@ func TestSiteAutomationsListKeepsThoseThatSendEmail(t *testing.T) {
 	}
 	assert.Equal(t, []siteapi.EntityId{idStr(fixtures.AutomationVantageSplitEmailID)}, vantage, "the email step in a Split's path counts, a wait alone does not")
 }
+
+// The list counts each row's Enrollments (ADR 0209): the active ones now, those that began in the
+// last 7 days and those that ended failed in them. An Automation never published has none, an
+// archived one has no failed count, and a kept one's failed count is Needs attention's.
+func TestSiteAutomationsListCountsTheEnrollmentsOfEachRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
+	countsOf := func(archived bool) map[siteapi.EntityId]siteapi.SiteAutomationResource {
+		t.Helper()
+		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceId: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
+		require.NoError(t, err)
+		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, siteapi.SiteAutomationResource) {
+			return a.ID, a
+		})
+	}
+
+	kept := countsOf(false)
+	beta := kept[idStr(fixtures.AutomationDuffActiveID)].Counts
+	require.False(t, beta.Null)
+	assert.Equal(t, siteapi.AutomationEnrollmentCounts{InProgress: 2, Entered: 3, Failed: 2}, beta.Value,
+		"two are active, three began inside the week, two ended failed inside it (the one that ended 10 days ago is out)")
+	assert.True(t, kept[idStr(fixtures.AutomationDuffDraftID)].Counts.Null, "never published")
+
+	delta := countsOf(true)[idStr(fixtures.AutomationDuffArchivedID)].Counts
+	require.False(t, delta.Null)
+	assert.Equal(t, siteapi.AutomationEnrollmentCounts{InProgress: 1, Entered: 2, Failed: 0}, delta.Value, "an archived Automation's failed Enrollments are not counted")
+
+	item, ok := testhelper.AttentionItemAbout(attentionOf(t, c, ws), siteapi.AttentionKindEnrollmentsFailed, fixtures.AutomationDuffActiveID)
+	require.True(t, ok)
+	assert.EqualValues(t, beta.Value.Failed, item.Count, "the failed count is the one Needs attention reports")
+}

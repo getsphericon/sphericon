@@ -81,25 +81,42 @@ type FailedRuns struct {
 	Since time.Time
 }
 
-// FailedRunsSince reads, per kept Automation, the runs that failed at or after since, counted and
-// dated by the first of them. An archived Automation's failed runs are left out (ADR 0099), as an
-// archived Broadcast's failure asks for no attention.
-func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]FailedRuns, error) {
-	type failedGroup struct {
-		AutomationID int64     `json:"automation_id"`
-		Count        int       `json:"count"`
-		Since        time.Time `json:"min"`
-	}
-	var groups []failedGroup
-	err := s.AutomationRun().Query().
+// RecentWindow is how far back a failed Enrollment stays in the Automations' reads: Needs attention
+// lists those that failed inside it (ADR 0209), and the Automation list counts them and the
+// Enrollments that began inside it.
+const RecentWindow = 7 * 24 * time.Hour
+
+// failedGroup is the failed Enrollments of one kept Automation: how many, and when the first ended.
+type failedGroup struct {
+	AutomationID int64     `json:"automation_id"`
+	Count        int       `json:"count"`
+	Since        time.Time `json:"min"`
+}
+
+// failedGroups reads, per kept Automation, the Enrollments that failed at or after since. With ids it
+// reads those Automations only; with none, every kept one. An archived Automation has none (ADR 0099).
+func failedGroups(ctx context.Context, s *ent.Scoped, since time.Time, ids ...int64) ([]failedGroup, error) {
+	q := s.AutomationRun().Query().
 		Where(
 			automationrun.ProgressStateEQ(automationrun.ProgressStateFailed),
 			automationrun.EndedAtGTE(since),
 			automationrun.HasAutomationWith(automation.ArchivedAtIsNil()),
-		).
-		GroupBy(automationrun.FieldAutomationID).
+		)
+	if len(ids) > 0 {
+		q = q.Where(automationrun.AutomationIDIn(ids...))
+	}
+	var groups []failedGroup
+	err := q.GroupBy(automationrun.FieldAutomationID).
 		Aggregate(ent.Count(), ent.Min(automationrun.FieldEndedAt)).
 		Scan(ctx, &groups)
+	return groups, err
+}
+
+// FailedRunsSince reads, per kept Automation, the runs that failed at or after since, counted and
+// dated by the first of them. An archived Automation's failed runs are left out (ADR 0099), as an
+// archived Broadcast's failure asks for no attention.
+func (m *Module) FailedRunsSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]FailedRuns, error) {
+	groups, err := failedGroups(ctx, s, since)
 	if err != nil || len(groups) == 0 {
 		return nil, err
 	}

@@ -11,6 +11,18 @@ model SiteUpdateAutomationInput {
   ...OmitProperties<UpdateAutomationInput, "revision">;
 }
 
+/** How many Contacts go through an automation, for a row of the list (ADR 0209) */
+model AutomationEnrollmentCounts {
+  /** Enrollments active now */
+  inProgress: int32;
+
+  /** Enrollments that began in the last 7 days */
+  entered: int32;
+
+  /** Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099) */
+  failed: int32;
+}
+
 /** Automation resource used by the site UI */
 @resource("automations")
 @segment("automations")
@@ -47,6 +59,9 @@ model SiteAutomationResource {
    * save; they never block a save or Publish
    */
   warnings?: AutomationStepWarnings[];
+
+  /** The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version */
+  counts: AutomationEnrollmentCounts | null;
 
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;

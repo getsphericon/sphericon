@@ -268,6 +268,7 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
   id,
   name,
   publicName: null,
+  counts: null,
   activityState: 'active',
   topicId: null,
   live: {

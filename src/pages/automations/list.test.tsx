@@ -68,6 +68,7 @@ const WELCOME: SiteAutomationResource = {
     steps: { id: stepId(1), steps: [] },
   },
   draft: null,
+  counts: { inProgress: 1234, entered: 5, failed: 2 },
   createdAt: NOW,
   updatedAt: NOW,
 }
@@ -77,6 +78,7 @@ const NURTURE: SiteAutomationResource = {
   name: 'Nurture flow',
   activityState: 'inactive',
   live: null,
+  counts: null,
   draft: {
     number: 1,
     trigger: {
@@ -97,6 +99,7 @@ const PAUSED: SiteAutomationResource = {
   id: testId(3),
   name: 'Paused flow',
   activityState: 'inactive',
+  counts: { inProgress: 0, entered: 0, failed: 0 },
 }
 
 test('lists automations with their status: Draft until first published', async () => {
@@ -113,6 +116,25 @@ test('lists automations with their status: Draft until first published', async (
   await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
+})
+
+test('shows the Enrollment counts, the failed ones under Entered only above zero, and a dash for a Draft', async () => {
+  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE, PAUSED]) }))
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  const table = screen.getByRole('table')
+  await expect.element(table.getByText('In progress')).toBeInTheDocument()
+  await expect.element(table.getByText('Entered (7 days)')).toBeInTheDocument()
+  await expect.element(table.getByText('1,234')).toBeInTheDocument()
+  // Only Welcome has failed Enrollments; Paused counts zero and says nothing; Nurture is a Draft.
+  // A locator that matches more than one element fails: the 2 failed of Welcome is the only line.
+  await expect.element(table.getByText(/failed/)).toHaveTextContent('2 failed')
+  // The Draft's two cells are the only dashes.
+  const dashes = table.getByText('-', { exact: true })
+  await expect.element(dashes.nth(1)).toBeInTheDocument()
+  await expect.element(dashes.nth(2)).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('shows an error alert when the list fails to load', async () => {

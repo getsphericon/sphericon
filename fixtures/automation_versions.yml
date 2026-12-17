@@ -4692,3 +4692,14 @@
   updated_at: '{{daysAgo 2}}'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 7703
+  automation_id: 7703
+  trigger_action: list_probe_delta
+  version: 1
+  publication_state: live
+  steps: '{"id":"5b0f6a7e-3a2c-5f55-8c6e-0d1d4b2f7a11","steps":[{"id":"8c1e0a42-9d4b-5e0c-a7b3-6f2e1d9c3b55","type":"wait","seconds":60}]}'
+  workspace_id: 94
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 1}}'
+  entry_policy: once
+  cooldown_seconds: 3600

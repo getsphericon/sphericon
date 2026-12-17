@@ -17,7 +17,11 @@ func (h *Handlers) SiteAutomationsList(ctx context.Context, params siteapi.SiteA
 	if err != nil {
 		return nil, err
 	}
-	return mapper.AutomationsListPage(page)
+	listed, err := h.Automations.Listing(ctx, ws, page)
+	if err != nil {
+		return nil, err
+	}
+	return mapper.AutomationsListPage(listed)
 }
 
 func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.CreateAutomationInput, _ siteapi.SiteAutomationsCreateParams) (*siteapi.SiteAutomationResource, error) {

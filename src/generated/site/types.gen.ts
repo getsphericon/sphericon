@@ -847,6 +847,24 @@ export type AutomationEnrollSkippedCounts = {
 };
 
 /**
+ * How many Contacts go through an automation, for a row of the list (ADR 0209)
+ */
+export type AutomationEnrollmentCounts = {
+  /**
+   * Enrollments active now
+   */
+  inProgress: number;
+  /**
+   * Enrollments that began in the last 7 days
+   */
+  entered: number;
+  /**
+   * Enrollments that ended `failed` in the last 7 days, as Needs attention reports them; 0 for an archived automation (ADR 0099)
+   */
+  failed: number;
+};
+
+/**
  * An Event matcher that exits an Automation Enrollment.
  */
 export type AutomationExitMatcher = {
@@ -11997,6 +12015,10 @@ export type SiteAutomationResource = {
    */
   warnings?: Array<AutomationStepWarnings>;
   /**
+   * The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version
+   */
+  counts: AutomationEnrollmentCounts | null;
+  /**
    * The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
@@ -19330,6 +19352,10 @@ export type SiteUpdateAutomationInput = {
    * The resource's `warnings` as read: taken and ignored
    */
   warnings?: unknown;
+  /**
+   * The resource's `counts` as read: taken and ignored
+   */
+  counts?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */

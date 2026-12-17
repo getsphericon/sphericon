@@ -782,6 +782,7 @@ export function liveAutomation(
       steps: { id: stepId(1), steps: [] },
     },
     draft: null,
+    counts: null,
     revision: 1,
     ...TIMESTAMPS,
     ...fields,

@@ -805,6 +805,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
+	siteapiSiteAutomationResource.Counts = noCounts()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -877,6 +878,84 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 	siteapiAutomationHttpHeader.Name = source.Name
 	siteapiAutomationHttpHeader.Value = blank()
 	return siteapiAutomationHttpHeader
+}
+func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (site.SiteAutomationResource, error) {
+	var siteapiSiteAutomationResource site.SiteAutomationResource
+	var pInt64 *int64
+	if source.Automation != nil {
+		pInt64 = &source.Automation.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteAutomationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Automation != nil {
+		pString = &source.Automation.Name
+	}
+	if pString != nil {
+		siteapiSiteAutomationResource.Name = *pString
+	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
+	var pString2 *string
+	if source.Automation != nil {
+		pString2 = source.Automation.PublicName
+	}
+	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
+	var pAutomationActivityState *automation.ActivityState
+	if source.Automation != nil {
+		pAutomationActivityState = &source.Automation.ActivityState
+	}
+	if pAutomationActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
+	}
+	var pEntAutomationVersion *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion = source.Automation.LiveVersion()
+	}
+	siteapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	var pEntAutomationVersion2 *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion2 = source.Automation.DraftVersion()
+	}
+	siteapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
+	var pTimeTime *time.Time
+	if source.Automation != nil {
+		pTimeTime = source.Automation.ArchivedAt
+	}
+	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
+	siteapiSiteAutomationResource.Warnings = noStepWarnings()
+	siteapiSiteAutomationResource.Counts = enrollmentCountsOrNull(source.Counts)
+	var pInt643 *int64
+	if source.Automation != nil {
+		pInt643 = &source.Automation.Revision
+	}
+	if pInt643 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt643)
+	}
+	var pTimeTime2 *time.Time
+	if source.Automation != nil {
+		pTimeTime2 = &source.Automation.CreatedAt
+	}
+	siteapiSiteAutomationResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Automation != nil {
+		pTimeTime3 = &source.Automation.UpdatedAt
+	}
+	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteAutomationResource.Ended = noEnded()
+	return siteapiSiteAutomationResource, nil
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (site.AutomationPath, error) {
 	var siteapiAutomationPath site.AutomationPath
@@ -1076,6 +1155,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
 		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteAutomationResource.Warnings = noStepWarnings()
+		siteapiSiteAutomationResource.Counts = noCounts()
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1135,13 +1215,16 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 	}
 	return siteapiAutomationVersion, nil
 }
-func (c *ConverterImpl) AutomationsListPage(source pagination.Page[*ent.Automation]) (*site.SiteAutomationsListOK, error) {
+func (c *ConverterImpl) AutomationsListPage(source pagination.Page[automations.Listed]) (*site.SiteAutomationsListOK, error) {
 	var siteapiSiteAutomationsListOK site.SiteAutomationsListOK
-	siteapiSiteAutomationResourceList, err := c.AutomationsToResources(source.Items)
-	if err != nil {
-		return nil, err
+	siteapiSiteAutomationsListOK.Items = make([]site.SiteAutomationResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteAutomationResource, err := c.AutomationListedToResource(source.Items[i])
+		if err != nil {
+			return nil, err
+		}
+		siteapiSiteAutomationsListOK.Items[i] = siteapiSiteAutomationResource
 	}
-	siteapiSiteAutomationsListOK.Items = siteapiSiteAutomationResourceList
 	siteapiSiteAutomationsListOK.Page = count(source.Page)
 	siteapiSiteAutomationsListOK.PageSize = count(source.PageSize)
 	siteapiSiteAutomationsListOK.TotalItems = count(source.TotalItems)
@@ -2752,6 +2835,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
+	siteapiSiteAutomationResource.Counts = noCounts()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
