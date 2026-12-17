@@ -3329,6 +3329,27 @@ export default interface Resources {
         "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
         "guideLink": "Other ways to connect"
       },
+      "apps": {
+        "action": "Supported action",
+        "catalog": {
+          "make": {
+            "action": "Record a customer event in Sphericon",
+            "credentials": "Select API key authentication and create a keychain. Place the key in the Authorization header. Enter the token value with the Bearer prefix and a space.",
+            "name": "Make",
+            "request": "Add the HTTP > Make a request action and select POST. Enter your instance’s public HTTPS API URL followed by /events. On a standard installation the full path is /api/events. Select application/json and JSON string for the body.",
+            "scenario": "In Make, start a scenario with Google Sheets > Watch New Rows and choose a sheet that has a Customer ID column.",
+            "setup": "Set up Make",
+            "test": "Paste the example body and run the scenario once with a new row. Once the test passes, map subjectId to the Customer ID column and use a stable, unique clientEventId for each row so retries do not duplicate events.",
+            "trigger": "Google Sheets · Watch New Rows",
+            "verify": "Look for status accepted in the first item in the HTTP response’s results array. Then open Activity to find the example event."
+          }
+        },
+        "copyExample": "Copy example body",
+        "createToken": "Create a Workspace API token with the events:write scope in API access.",
+        "empty": "No external apps are available.",
+        "exampleBody": "Example JSON body",
+        "trigger": "Supported trigger"
+      },
       "auditLog": {
         "action": "Action",
         "actor": "Actor",
@@ -3583,6 +3604,8 @@ export default interface Resources {
         "customerDataPlatforms": "Customer data platforms",
         "ecommerce": "Ecommerce",
         "httpApi": "HTTP API",
+        "httpApiDescription": "Send events from your application with the HTTP API. Use API access to create a token with permission to write events.",
+        "httpApiGuide": "Read the API guide",
         "installation": "Installation",
         "lastActivity": "Last activity",
         "title": "Data sources",
@@ -3624,8 +3647,12 @@ export default interface Resources {
         "keyPrefix": "Key starting omes_{{prefix}}",
         "lastDelivered": "Last delivered",
         "loadError": "Failed to load the Event sources",
+        "manageRequired": "An Owner or Admin can manage Event sources.",
         "neverDelivered": "Nothing delivered yet",
         "notConnected": "Not connected",
+        "pageTitle": "Event source",
+        "platformNotFound": "This Event source is unavailable.",
+        "quiet": "Quiet",
         "regenerate": "Regenerate Key",
         "regenerateConfirmDescription": "The current Key stops working at once. Update the platform with the new one.",
         "regenerateConfirmTitle": "Regenerate the {{platform}} Key?",
@@ -3878,6 +3905,7 @@ export default interface Resources {
       "nav": {
         "aiAgents": "AI agents",
         "apiKeys": "API access",
+        "apps": "Apps",
         "auditLog": "Audit log",
         "channels": "Channels",
         "domains": "Domains",

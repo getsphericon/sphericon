@@ -1,0 +1,10 @@
+{
+  "events": [
+    {
+      "subjectId": "customer-42",
+      "action": "spreadsheet.row_added",
+      "properties": { "sheet": "Signups" },
+      "clientEventId": "signups-row-42"
+    }
+  ]
+}

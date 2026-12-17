@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleSiteAttentionGet,
   handleSiteConnectionsCatalog,
   handleSiteEventSourcesIssueKey,
   handleSiteEventSourcesList,
@@ -43,6 +44,7 @@ function sourceEntry(
 
 beforeEach(() => {
   worker.use(
+    handleSiteAttentionGet({ body: { items: [] } }),
     handleSiteConnectionsCatalog({
       body: [
         sourceEntry('segment', 'Segment', docsLink('integration-segment')),

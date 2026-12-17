@@ -1,5 +1,5 @@
 import { Anchor, Badge, Box, Button, Group, Paper, Stack, Switch, Text, Title } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,6 +8,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteAttentionGetOptions,
   siteConnectionsCatalogOptions,
   siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
@@ -30,8 +31,28 @@ interface IssuedKey {
   key: string
 }
 
-function EventSourceStatus({ connected, available }: { connected: boolean; available: boolean }) {
+export function EventSourceStatus({
+  workspaceId,
+  source,
+  available,
+}: {
+  workspaceId: string
+  source: SiteEventSourceResource | undefined
+  available: boolean
+}) {
   const { t } = useTranslation()
+  const connected = source !== undefined && source.keyPrefix !== null
+  const { data: quiet, isSuccess: hasAttentionReport } = useQuery({
+    ...siteAttentionGetOptions({ path: { workspaceId } }),
+    enabled: connected,
+    select: (report) =>
+      report.items.some(
+        (item) =>
+          item.kind === 'eventSourceQuiet' &&
+          item.subject?.type === 'eventSource' &&
+          item.subject.id === source?.id,
+      ),
+  })
   if (!connected) {
     return (
       <Badge variant="light" color="gray">
@@ -40,11 +61,34 @@ function EventSourceStatus({ connected, available }: { connected: boolean; avail
     )
   }
   return (
-    <Badge variant="light" color={available ? 'teal' : 'yellow'}>
-      {available
-        ? t(($) => $.settings.eventSources.connected)
-        : t(($) => $.settings.eventSources.unavailable)}
-    </Badge>
+    <>
+      <Badge variant="light" color={available ? 'teal' : 'yellow'}>
+        {available
+          ? t(($) => $.settings.eventSources.connected)
+          : t(($) => $.settings.eventSources.unavailable)}
+      </Badge>
+      {hasAttentionReport && quiet && (
+        <Badge variant="light" color="yellow">
+          {t(($) => $.settings.eventSources.quiet)}
+        </Badge>
+      )}
+    </>
+  )
+}
+
+export function EventSourceActivity({ source }: { source: SiteEventSourceResource }) {
+  const { t } = useTranslation()
+  return (
+    <Text size="sm" c="dimmed">
+      {source.lastDeliveredAt === null ? (
+        t(($) => $.settings.eventSources.neverDelivered)
+      ) : (
+        <>
+          {t(($) => $.settings.eventSources.lastDelivered)}{' '}
+          <RelativeTime value={source.lastDeliveredAt} />
+        </>
+      )}
+    </Text>
   )
 }
 
@@ -55,6 +99,7 @@ function EventSourceRow({
   source,
   issued,
   onIssued,
+  onRevoked,
 }: {
   workspaceId: string
   platform: string
@@ -62,6 +107,7 @@ function EventSourceRow({
   source: SiteEventSourceResource | undefined
   issued: IssuedKey | null
   onIssued: (issued: IssuedKey) => void
+  onRevoked: () => void
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -82,6 +128,7 @@ function EventSourceRow({
   const revoke = useResourceMutation({
     mutation: siteEventSourcesRevokeKeyMutation(),
     errorTitle: t(($) => $.settings.eventSources.disconnectError),
+    onDone: onRevoked,
   })
   const declare = useResourceMutation({
     mutation: siteEventSourcesUpdateMutation(),
@@ -113,7 +160,7 @@ function EventSourceRow({
             <Group gap="xs">
               <ProviderLogo entry={entry} workspaceId={workspaceId} />
               <Text fw={600}>{name}</Text>
-              <EventSourceStatus connected={connected} available={available} />
+              <EventSourceStatus workspaceId={workspaceId} source={source} available={available} />
             </Group>
             {!available && (
               <Text size="sm">{t(($) => $.settings.eventSources.executorUnavailable)}</Text>
@@ -162,16 +209,7 @@ function EventSourceRow({
         ) : null}
         {source ? (
           <>
-            <Text size="sm" c="dimmed">
-              {source.lastDeliveredAt === null ? (
-                t(($) => $.settings.eventSources.neverDelivered)
-              ) : (
-                <>
-                  {t(($) => $.settings.eventSources.lastDelivered)}{' '}
-                  <RelativeTime value={source.lastDeliveredAt} />
-                </>
-              )}
-            </Text>
+            <EventSourceActivity source={source} />
             <Switch
               label={t(($) => $.settings.eventSources.serverOnly)}
               description={t(($) => $.settings.eventSources.serverOnlyDescription)}
@@ -186,7 +224,7 @@ function EventSourceRow({
             />
           </>
         ) : null}
-        {issued?.platform === platform ? (
+        {connected && issued?.platform === platform ? (
           <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issued.key} />
         ) : null}
       </Stack>
@@ -194,7 +232,14 @@ function EventSourceRow({
   )
 }
 
-function EventSourceRows({ workspaceId }: { workspaceId: string }) {
+function EventSourceRows({
+  workspaceId,
+  platform: selectedPlatform,
+}: {
+  workspaceId: string
+  platform?: string
+}) {
+  const { t } = useTranslation()
   const sources = useSuspenseQuery(siteEventSourcesListOptions({ path: { workspaceId } })).data
   const catalog = useSuspenseQuery(siteConnectionsCatalogOptions({ path: { workspaceId } })).data
   const entries = new Map(
@@ -205,9 +250,16 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
   const platforms = [...new Set([...entries.keys(), ...sources.map((source) => source.platform)])]
   const [issued, setIssued] = useState<IssuedKey | null>(null)
 
+  const shown = selectedPlatform
+    ? platforms.filter((platform) => platform === selectedPlatform)
+    : platforms
+  if (selectedPlatform && shown.length === 0) {
+    return <Text>{t(($) => $.settings.eventSources.platformNotFound)}</Text>
+  }
+
   return (
     <Stack>
-      {platforms.map((platform) => (
+      {shown.map((platform) => (
         <EventSourceRow
           key={platform}
           workspaceId={workspaceId}
@@ -216,6 +268,9 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
           source={sources.find((source) => source.platform === platform)}
           issued={issued}
           onIssued={setIssued}
+          onRevoked={() =>
+            setIssued((previous) => (previous?.platform === platform ? null : previous))
+          }
         />
       ))}
     </Stack>
@@ -225,13 +280,21 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
 // EventSourcesSection is where an Owner or Admin connects a customer data platform (ADR 0236): it
 // lists discovered platforms, issues the Key that connects one (or revokes it), and shows the URL to paste and the Key once.
 // The page offers it only with event_sources:manage, as the API refuses everyone else.
-export function EventSourcesSection({ workspaceId }: { workspaceId: string }) {
+export function EventSourcesSection({
+  workspaceId,
+  platform,
+}: {
+  workspaceId: string
+  platform?: string
+}) {
   const { t } = useTranslation()
   return (
     <Box>
-      <Title order={4} mb="xs">
-        {t(($) => $.settings.eventSources.title)}
-      </Title>
+      {!platform && (
+        <Title order={4} mb="xs">
+          {t(($) => $.settings.eventSources.title)}
+        </Title>
+      )}
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.eventSources.description)}
       </Text>
@@ -239,7 +302,11 @@ export function EventSourcesSection({ workspaceId }: { workspaceId: string }) {
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.eventSources.loadError)}
       >
-        <EventSourceRows workspaceId={workspaceId} />
+        <EventSourceRows
+          key={platform}
+          workspaceId={workspaceId}
+          {...(platform ? { platform } : {})}
+        />
       </QueryBoundary>
     </Box>
   )

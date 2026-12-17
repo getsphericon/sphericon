@@ -135,6 +135,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings': i18n.t(($) => $.nav.settings),
   '/workspaces/$workspaceId/settings/ai-agents': i18n.t(($) => $.settings.nav.aiAgents),
   '/workspaces/$workspaceId/settings/api-keys': i18n.t(($) => $.settings.nav.apiKeys),
+  '/workspaces/$workspaceId/settings/apps': i18n.t(($) => $.settings.nav.apps),
   '/workspaces/$workspaceId/settings/audit-log': i18n.t(($) => $.settings.nav.auditLog),
   '/workspaces/$workspaceId/settings/data-sources': i18n.t(($) => $.settings.dataSources.title),
   '/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId': i18n.t(
@@ -142,6 +143,12 @@ const titles: Readonly<Record<string, string | undefined>> = {
   ),
   '/workspaces/$workspaceId/settings/data-sources/stores/$connectionId': i18n.t(
     ($) => $.settings.store.overview,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/http-api': i18n.t(
+    ($) => $.settings.dataSources.httpApi,
+  ),
+  '/workspaces/$workspaceId/settings/data-sources/platforms/$platform': i18n.t(
+    ($) => $.settings.eventSources.pageTitle,
   ),
   '/workspaces/$workspaceId/settings/data-sources/website': i18n.t(
     ($) => $.settings.dataSources.website,

@@ -47,6 +47,7 @@ export default defineConfig({
       'review.uses.*',
       'rules.dryRunOutcome.*',
       'rules.firingStatus.*',
+      'settings.apps.catalog.*',
       'settings.members.source.*',
       'settings.orderEvents.outcomes.*',
       'settings.postalAddressFields.*',

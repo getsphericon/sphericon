@@ -1,4 +1,4 @@
-import { Button, Card, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPlus } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -8,11 +8,18 @@ import { headerControl } from '../../../components/headerControl.ts'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
+  siteEventSourcesListOptions,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { can } from '../../../utils/permissions.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
+import { EventSourceActivity, EventSourceStatus } from './EventSourcesSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { WebsiteActivity } from './WebsiteTracking.tsx'
 
@@ -31,9 +38,14 @@ export function DataSourcesPage() {
         </Button>
       )}
     >
-      {() => (
+      {(workspace) => (
         <>
-          <DataSourceCatalog workspaceId={workspaceId} opened={opened} onClose={close} />
+          <DataSourceCatalog
+            workspaceId={workspaceId}
+            canManageEventSources={can(workspace, 'event_sources:manage')}
+            opened={opened}
+            onClose={close}
+          />
           <Card withBorder>
             <Stack gap="xs">
               <Title order={2}>
@@ -47,6 +59,14 @@ export function DataSourcesPage() {
               <WebsiteActivity workspaceId={workspaceId} />
             </Stack>
           </Card>
+          {can(workspace, 'event_sources:manage') && (
+            <QueryBoundary
+              fallback={<BlockSkeleton />}
+              errorTitle={t(($) => $.settings.eventSources.loadError)}
+            >
+              <PlatformSources workspaceId={workspaceId} />
+            </QueryBoundary>
+          )}
           <QueryBoundary
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.connections.loadError)}
@@ -84,4 +104,46 @@ function StoreSources({ workspaceId }: { workspaceId: string }) {
         </Stack>
       </Card>
     ))
+}
+
+function PlatformSources({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const path = { workspaceId }
+  const { data: sources } = useSuspenseQuery(siteEventSourcesListOptions({ path }))
+  const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
+  const platforms = new Map(
+    catalog
+      .filter((entry) => entry.capabilities.includes('eventSource'))
+      .map((entry) => [entry.providerId, entry]),
+  )
+
+  return sources.map((source) => {
+    const entry = platforms.get(source.platform)
+    return (
+      <Card key={source.id} withBorder>
+        <Stack gap="xs">
+          <Group gap="xs">
+            <Title order={2}>
+              <AnchorLink
+                to={platformRoute.to}
+                params={{ workspaceId, platform: source.platform }}
+                inherit
+              >
+                {entry?.displayName ?? source.platform}
+              </AnchorLink>
+            </Title>
+            <EventSourceStatus
+              workspaceId={workspaceId}
+              source={source}
+              available={entry?.eventSourceAvailable === true}
+            />
+          </Group>
+          <Text size="sm" c="dimmed">
+            {t(($) => $.settings.dataSources.customerDataPlatforms)}
+          </Text>
+          <EventSourceActivity source={source} />
+        </Stack>
+      </Card>
+    )
+  })
 }
