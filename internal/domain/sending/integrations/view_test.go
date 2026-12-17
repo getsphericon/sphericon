@@ -56,7 +56,7 @@ func TestListAndAllShowEveryIntegrationAsItsView(t *testing.T) {
 	byID := lo.KeyBy(all, func(v integrations.View) int64 { return v.Row.ID })
 	require.Contains(t, byID, int64(fixtures.IntegrationAcmeDefaultID))
 	smtp := byID[fixtures.IntegrationAcmeDefaultID]
-	assert.Equal(t, "mailpit", smtp.Config.SMTP.Host)
+	assert.Equal(t, "127.0.0.1", smtp.Config.SMTP.Host)
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmedefault", smtp.HookURL)
 	assert.Equal(t, 2, smtp.ProviderLimit.Sent24h, "the usage of each Integration, read once for the list")
 	assert.Equal(t, 1, byID[fixtures.IntegrationAcmeSesID].ProviderLimit.Sent24h)
