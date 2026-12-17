@@ -228,7 +228,7 @@ test('a setup started again while the earlier confirmation is pending can be con
 
 test('reports a wrong confirmation code and keeps the setup open', async () => {
   serveSecurity([], off, {
-    overrides: { confirm: () => problem(400, { detail: 'the code is not valid' }) },
+    overrides: { confirm: () => problem(400, { errors: { code: 'the code is not valid' } }) },
   })
   const { screen } = await renderPage()
 
@@ -236,8 +236,12 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
   await expect
-    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .element(screen.getByRole('dialog').getByText('the code is not valid'))
     .toBeInTheDocument()
+  await expect.element(screen.getByLabelText(/^Code from the app/)).toHaveValue('')
+  await expect
+    .element(screen.getByText('Could not turn on two-factor authentication'))
+    .not.toBeInTheDocument()
   await expect.element(screen.getByLabelText('Or enter this key')).toHaveValue(enrollment.secret)
   const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
   expect(saveYourRecoveryCodesMessage).toEqual([])

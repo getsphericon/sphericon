@@ -63,8 +63,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
 // useRecoveryCodes runs the two mutations that issue Recovery codes, Confirm enrollment and
 // Regenerate, and keeps the fresh set in the section's state, not in the modal's forms: a modal
-// closed while its mutation is pending must not lose a set the server never returns again. A
-// refusal of theirs is a toast, but one of Regenerate's password, which its form shows.
+// closed while its mutation is pending must not lose a set the server never returns again.
 function useRecoveryCodes() {
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
@@ -74,6 +73,7 @@ function useRecoveryCodes() {
     // a confirmed Second factor lifts.
     successMessage: t(($) => $.security.enabledMessage),
     errorTitle: t(($) => $.security.confirmErrorTitle),
+    handleError: (error) => getProblemFieldErrors(error)?.code !== undefined,
     onDone: (data) => setCodes(data.codes),
   })
   const regenerate = useResourceMutation({
@@ -107,9 +107,21 @@ function Enrollment({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { code: '' },
-    validators: { onDynamic: zSiteSecondFactorConfirmInput.pick({ code: true }) },
-    onSubmit: ({ value }) =>
-      confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
+    validators: {
+      onDynamic: zSiteSecondFactorConfirmInput.pick({ code: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        const refusal = await refusedBy(
+          formApi,
+          confirm.mutateAsync({
+            body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId },
+          }),
+        )
+        if (refusal) {
+          formApi.setFieldValue('code', '', { dontValidate: true })
+        }
+        return refusal
+      },
+    },
   })
   // The section's confirmation may still be pending for an earlier enrollment, which this one's
   // Start replaced: only a confirmation of this one makes the button wait.

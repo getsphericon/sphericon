@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -34,14 +36,11 @@ export function ForgotPasswordPage() {
   })
   const form = useAppForm({
     defaultValues: { email: '' },
-    validators: { onDynamic: zSiteForgotPasswordInput.pick({ email: true }) },
-    onSubmit: ({ value }) =>
-      mutation.mutate({
-        body: {
-          ...value,
-          ...botCheck.body,
-        },
-      }),
+    validators: {
+      onDynamic: zSiteForgotPasswordInput.pick({ email: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, mutation.mutateAsync({ body: { ...value, ...botCheck.body } })),
+    },
   })
 
   return (
@@ -53,7 +52,7 @@ export function ForgotPasswordPage() {
 
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          {mutation.isError && (
+          {mutation.isError && placeRefusals(form, mutation.error).unplaced && (
             <Alert color="red">
               {apiErrorMessage(
                 mutation.error,

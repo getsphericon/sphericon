@@ -20,6 +20,8 @@ import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { placeRefusals, refusedBy } from '../forms/refusals.ts'
+import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
@@ -50,26 +52,33 @@ export function ConsoleLoginPage() {
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' },
-    validators: { onDynamic: zStaffLoginInput },
-    onSubmit: ({ value }) => logIn(value),
+    validators: {
+      onDynamic: zStaffLoginInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, logIn(value)),
+    },
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
   const codeForm = useAppForm({
     defaultValues: { code: '' },
-    validators: { onDynamic: zStaffSecondFactorInput.pick({ code: true }) },
-    onSubmit: ({ value }) => verify(value.code),
+    validators: {
+      onDynamic: zStaffSecondFactorInput.pick({ code: true }),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, verify(value.code)),
+    },
   })
 
   const loginMutation = useResourceMutation({
     mutation: staffAuthLoginMutation(),
+    form,
     errorTitle: t(($) => $.console.login.errorTitle),
     handleError: () => {
-      form.setFieldValue('password', '')
+      form.setFieldValue('password', '', { dontValidate: true })
       return false
     },
     onDone: (result: StaffLoginResult) => {
-      form.setFieldValue('password', '')
+      form.setFieldValue('password', '', { dontValidate: true })
       setExpired(false)
       setStep({
         challenge: result.challenge,
@@ -83,7 +92,7 @@ export function ConsoleLoginPage() {
     ...staffAuthSecondFactorMutation(),
     onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
     onError: () => {
-      codeForm.setFieldValue('code', '')
+      codeForm.setFieldValue('code', '', { dontValidate: true })
     },
   })
 
@@ -103,13 +112,13 @@ export function ConsoleLoginPage() {
   }, [step, codeForm, secondStepMutation.isPending])
 
   // Each form's submit and its mutation name each other: a function declaration is hoisted.
-  function logIn(body: StaffLoginInput) {
+  async function logIn(body: StaffLoginInput) {
     secondStepMutation.reset()
-    loginMutation.mutate({ body })
+    await loginMutation.mutateAsync({ body })
   }
-  function verify(code: string) {
+  async function verify(code: string) {
     if (step && !secondStepMutation.isPending && /^\d{6}$/.test(code)) {
-      secondStepMutation.mutate({ body: { challenge: step.challenge, code } })
+      await secondStepMutation.mutateAsync({ body: { challenge: step.challenge, code } })
     }
   }
 
@@ -168,13 +177,14 @@ export function ConsoleLoginPage() {
                     )}
                   </codeForm.AppField>
                 </Stack>
-                {secondStepMutation.isError && (
-                  <ApiErrorAlert
-                    error={secondStepMutation.error}
-                    title={t(($) => $.console.login.errorTitle)}
-                    fallback={t(($) => $.console.login.errorMessage)}
-                  />
-                )}
+                {secondStepMutation.isError &&
+                  placeRefusals(codeForm, secondStepMutation.error).unplaced && (
+                    <ApiErrorAlert
+                      error={secondStepMutation.error}
+                      title={t(($) => $.console.login.errorTitle)}
+                      fallback={t(($) => $.console.login.errorMessage)}
+                    />
+                  )}
                 <Group justify="space-between">
                   <Button
                     type="button"

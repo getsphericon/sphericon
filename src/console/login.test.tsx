@@ -75,6 +75,31 @@ test('first login shows the enrolment secret and confirms it with the first code
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
 })
 
+test('Staff sign-in shows each refusal on the cleared field', async () => {
+  worker.use(handleStaffAuthLogin(() => problem(400, { errors: { password: 'Password refused' } })))
+  const { screen } = await renderWithRouter(<ConsoleLoginPage />)
+  await screen.getByLabelText(/^Email/).fill('ops@example.com')
+  const password = screen.getByLabelText(/^Password/)
+  await password.fill('secret')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  await expect.element(password).toHaveAccessibleDescription('Password refused')
+  await expect.element(password).toHaveValue('')
+
+  worker.use(
+    handleStaffAuthLogin({
+      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    }),
+    handleStaffAuthSecondFactor(() => problem(400, { errors: { code: 'Code refused' } })),
+  )
+  await password.fill('fresh')
+  await screen.getByRole('button', { name: 'Sign in' }).click()
+  const code = screen.getByLabelText(/^Authentication code/)
+  await code.fill('123456')
+  await expect.element(screen.getByText('Code refused')).toBeVisible()
+  await expect.element(code).toHaveValue('')
+  await expect.element(screen.getByText('Sign in failed')).not.toBeInTheDocument()
+})
+
 test('a rejected code clears and refocuses the input for an automatic retry', async () => {
   worker.use(
     handleStaffAuthLogin({

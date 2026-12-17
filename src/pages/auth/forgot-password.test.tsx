@@ -70,6 +70,18 @@ test('a password reset request opens a confirmation page that can be reopened', 
   await expect.element(reopened.screen.getByLabelText(/^Email/)).toHaveValue('')
 })
 
+test('shows a refusal of the reset address under Email', async () => {
+  worker.use(
+    handleSiteAuthForgotPassword(() => problem(400, { errors: { email: 'Address refused' } })),
+  )
+  const { screen } = await renderWithRouter(<ForgotPasswordPage />)
+  const email = screen.getByLabelText(/^Email/)
+  await email.fill('user@example.com')
+  await screen.getByRole('button', { name: 'Send reset link' }).click()
+  await expect.element(email).toHaveAccessibleDescription('Address refused')
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
+})
+
 test('tells how many minutes to wait when the 429 carries a retry time', async () => {
   worker.use(handleSiteAuthForgotPassword(() => problem(429, { retryAfter: 3600 })))
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)
