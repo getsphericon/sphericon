@@ -1,9 +1,8 @@
-import { Skeleton, Text } from '@mantine/core'
+import { Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { LintWarnings } from '../../components/LintWarnings.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import {
@@ -14,25 +13,20 @@ import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
 import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { allSteps } from './definition.ts'
-import type { Flow } from './definition.ts'
+import type { FlowStep } from './definition.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { namedStepWarnings } from './stepWarnings.ts'
 import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { editedFlow } from './submission.ts'
 
 // PublishReview is what an Automation's Publish confirms: the review of its draft, and the
-// warnings of the email steps it arms, each step's under its name, when there are any. A page that
-// holds the version (the detail page, the builder) passes its `checks`; without them (a list row
-// holds no warnings) they are the Automation's as read with the review (usePublishReview), under a
-// boundary of its own.
+// warnings of the email steps it arms, each step's under its name, when there are any.
 export function PublishReview({
   automationId,
-  checks,
   onCancel,
   onConfirm,
 }: {
   automationId: string
-  checks?: { flow: Flow; warnings: AutomationStepWarnings[] }
   onCancel: () => void
   onConfirm: () => void
 }) {
@@ -40,27 +34,18 @@ export function PublishReview({
   return (
     <ReviewConfirmation
       consequence={t(($) => $.automations.publishReview.consequence)}
-      review={<Review automationId={automationId} flow={checks?.flow} />}
+      review={<Review automationId={automationId} />}
       confirmLabel={t(($) => $.draft.publish)}
       onCancel={onCancel}
       onConfirm={onConfirm}
-    >
-      {checks === undefined ? (
-        <QueryBoundary
-          fallback={<Skeleton height={40} />}
-          errorTitle={t(($) => $.automations.publishReview.checksError)}
-        >
-          <StoredChecks automationId={automationId} />
-        </QueryBoundary>
-      ) : (
-        <ContentChecks flow={checks.flow} warnings={checks.warnings} />
-      )}
-    </ReviewConfirmation>
+    />
   )
 }
 
-// The review of the stored draft, read afresh just before the confirmation opens.
-function Review({ automationId, flow }: { automationId: string; flow?: Flow | undefined }) {
+// The review of the stored draft, read afresh just before the confirmation opens, with the warnings
+// of the stored version Publish arms: the Automation as its page holds it, or as read with the
+// review (usePublishReview).
+function Review({ automationId }: { automationId: string }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
@@ -69,7 +54,7 @@ function Review({ automationId, flow }: { automationId: string; flow?: Flow | un
   const { data: automation } = useSuspenseQuery(
     siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
   )
-  const version = flow ?? editedFlow(automation)
+  const steps = allSteps(editedFlow(automation).path)
   const topics = useTopicOptions(workspaceId)
   const topic = topics.find((option) => option.value === automation.topicId)
   return (
@@ -81,30 +66,27 @@ function Review({ automationId, flow }: { automationId: string; flow?: Flow | un
         </Text>
       )}
       <ReviewBlock authors={data.authors} hosts={data.hosts} />
-      <StructuralWarnings warnings={data.structuralWarnings} steps={allSteps(version.path)} />
+      <StructuralWarnings warnings={data.structuralWarnings} steps={steps} />
+      <ContentChecks steps={steps} warnings={automation.warnings ?? []} />
     </>
   )
 }
 
-// The warnings of the stored version Publish arms, read with the review before the confirmation
-// opened.
-function StoredChecks({ automationId }: { automationId: string }) {
-  const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
-  )
-  return <ContentChecks flow={editedFlow(data)} warnings={data.warnings ?? []} />
-}
-
 // The Content checks (ADR 0188) of the email steps, each under its step's name; nothing when there
 // are none.
-function ContentChecks({ flow, warnings }: { flow: Flow; warnings: AutomationStepWarnings[] }) {
+function ContentChecks({
+  steps,
+  warnings,
+}: {
+  steps: FlowStep[]
+  warnings: AutomationStepWarnings[]
+}) {
   const { t } = useTranslation()
   const info = useStepInfo()
   if (warnings.length === 0) {
     return null
   }
-  const named = namedStepWarnings(allSteps(flow.path), warnings, {
+  const named = namedStepWarnings(steps, warnings, {
     kind: (step) => info(step).label,
     fallback: t(($) => $.automations.stepEmail),
   })

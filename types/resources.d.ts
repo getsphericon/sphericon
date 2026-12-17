@@ -530,14 +530,12 @@ export default interface Resources {
       "activeEnrollmentsLoadError": "Failed to load the active enrollments",
       "addAutomation": "Add automation",
       "addPath": "Add path",
-      "applyTagNodeDescription": "Add a tag to the contact",
       "awaitedWarning": {
         "node": "Not every path passes {{names}}",
         "panel": "Not every path to this step passes the step that keeps {{names}}. On a path that skips it, what this step reads of it renders empty and a test of it fails." | "Not every path to this step passes the steps that keep {{names}}. On a path that skips one, what this step reads of it renders empty and a test of it fails.",
         "title": "A step this one reads from may be skipped"
       },
       "bounced": "Bounced",
-      "branchNodeDescription": "Send each contact down the first path whose condition holds",
       "captured": "Captured, not delivered",
       "clicks": "Clicks",
       "closePanel": "Close panel",
@@ -616,7 +614,6 @@ export default interface Resources {
         "title": "Steps that send nothing"
       },
       "emailBodyLabel": "Email body",
-      "emailNodeDescription": "Send an email to the contact",
       "emailSubjectLabel": "Subject",
       "endNodeDescription": "Finish the path and complete the contact's enrollment",
       "endingActionLabel": "Event",
@@ -624,7 +621,6 @@ export default interface Resources {
       "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.",
       "enrollAutomationHint": "The automation the contact is enrolled in while this one goes on. One that starts on a date cannot be enrolled into.",
       "enrollAutomationLabel": "Automation",
-      "enrollNodeDescription": "Enroll the contact in another automation, then go on to the next step",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
@@ -681,7 +677,6 @@ export default interface Resources {
       "httpNameHint": "Later steps read the response it gets by this name, as http.<name>. Lower-case letters, digits and underscores, starting with a letter.",
       "httpNameLabel": "Name",
       "httpNameLocked": "The name is fixed once the step is saved, so that later steps reading its response by it keep working",
-      "httpNodeDescription": "POST a JSON body to a URL such as a Slack or Zapier hook",
       "httpSecretHint": "Optional. Signs the request; leave empty to keep the saved one.",
       "httpSecretLabel": "Signing secret",
       "httpUrlHint": "https://hooks.example.com/... (leave empty to keep the saved URL)",
@@ -715,7 +710,6 @@ export default interface Resources {
         "textHint": "Added to the notice, below the automation and the contact. Merge tags are filled in from the contact and the event.",
         "textLabel": "Text"
       },
-      "notifyNodeDescription": "Mail members of the workspace a notice about the contact",
       "opens": "Opens",
       "pathArrived": "Arrived",
       "pathConditionLabel": "Condition",
@@ -744,7 +738,6 @@ export default interface Resources {
       "previewWaitOutcome": "Assumed outcome for {{name}}",
       "publish": "Publish",
       "publishReview": {
-        "checksError": "Could not read its content checks",
         "consequence": "It goes live as soon as you confirm: new enrollments start on this version",
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
         "title": "Publish this automation?",
@@ -758,11 +751,9 @@ export default interface Resources {
         "everythingOnly": "SMS and Telegram take everything only",
         "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment."
       },
-      "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
       "removeConfirm": "Remove",
       "removePath": "Remove path",
       "removeStep": "Remove step",
-      "removeTagNodeDescription": "Take a tag off the contact",
       "removeUnknownPathConfirm": "No condition of this Branch counts an open or a click any more, so it needs no unknown path. Removing it also removes the step it holds." | "No condition of this Branch counts an open or a click any more, so it needs no unknown path. Removing it also removes the {{count, number}} steps it holds.",
       "removeUnknownPathTitle": "Remove the unknown path",
       "removeWithStepsConfirm": "Removing this {{label}} also removes the step it holds" | "Removing this {{label}} also removes the {{count, number}} steps it holds",
@@ -872,7 +863,6 @@ export default interface Resources {
         "sourceHttp": "The response of the HTTP step {{name}}",
         "sourceLabel": "Source"
       },
-      "setFieldNodeDescription": "Give a custom field of the contact a value, or clear it",
       "settings": {
         "publicNameDescription": "Recipients see this name on their Preference page. Required to publish an Automation with a Send step.",
         "publicNameLabel": "Public name",
@@ -894,9 +884,7 @@ export default interface Resources {
         "once": "Enrolled before",
         "send_locked": "The date was set by an agent that may not send"
       },
-      "smsNodeDescription": "Send a text message to the contact's phone",
       "splitControlHint": "The first path is the control: every other path is compared with it. Put a holdout first to measure what the flow earns.",
-      "splitNodeDescription": "Send each contact down a path drawn by weight, as an A/B test does",
       "state": {
         "active": "Active",
         "draft": "Draft",
@@ -935,7 +923,6 @@ export default interface Resources {
       "stepWaitUntil": "Wait until",
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
-      "telegramNodeDescription": "Send a Telegram message to the contact's bound chats",
       "timelineDeferred": "Deferred since {{at}} ({{reason}})",
       "timelineEmpty": "No Steps reached",
       "timelineKey": "Enrollment key {{value}}",
@@ -993,8 +980,6 @@ export default interface Resources {
         "timeoutLabel": "Timeout (seconds)",
         "timeoutPositive": "The timeout must be at least 1 second"
       },
-      "waitForEventNodeDescription": "Wait for an event, or an open or click of a message, then take the path of what happened",
-      "waitNodeDescription": "Pause before the next step",
       "waitSecondsLabel": "Wait (seconds)",
       "waitUntilFigures": {
         "beyondBound": "Over a year ahead",
@@ -1009,7 +994,6 @@ export default interface Resources {
         "time_of_day": "A time of day"
       },
       "waitUntilFormLabel": "Wait for",
-      "waitUntilNodeDescription": "Pause until a time of day or a date the contact holds",
       "waitingUntil": "Waiting until",
       "weekdaysHint": "None chosen is every day",
       "weekdaysLabel": "Weekdays",

@@ -114,6 +114,11 @@ export function AutomationBuilder({
   const [flow, setFlow] = useState(() => editedFlow(automation))
   const [saved, setSaved] = useState(automation)
   const edit = (change: (current: Flow) => Flow) => setFlow(change)
+  const { stored, storedSnapshot, flowShown, structuralWarnings } = useStoredDefinition(
+    automation,
+    saved,
+    flow,
+  )
   // The node whose panel is open.
   const [selected, setSelected] = useState<string | null>(null)
   // A node shows its error once its panel's form changed or a Save was tried, as a field of a
@@ -195,31 +200,28 @@ export function AutomationBuilder({
     onDone: reset,
   })
 
-  const nodeErrors = useNodeErrors(flow)
+  const errors = useNodeErrors(flow)
 
   // The check a Save runs before it sends: every node is checked, its panel open or not, and shows
   // its error from then on; the open panel's form is submitted, so its fields show theirs; and
   // unless the open node is wrong itself, the first wrong node opens. False when anything is wrong.
   const checkBeforeSending = (): boolean => {
-    const invalid = nodeErrors(flow)
     setSaveTried(true)
     validatorRef.current?.()
-    const [first] = invalid
+    const [first] = errors
     if (first === undefined) {
       return true
     }
-    if (!invalid.some((node) => node.id === selected)) {
+    if (!errors.some((node) => node.id === selected)) {
       setSelected(first.id)
     }
     return false
   }
 
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
-  // being typed.
-  // The Topic as stored: the one a Save sends only when it changed.
-  const currentTopicId = storedOf(saved, automation).topicId
+  // being typed, and the Topic only when it is not the stored one.
   async function send(name: string, topicId: string | null) {
-    const body = automationSubmission(name, flow, topicId === currentTopicId ? undefined : topicId)
+    const body = automationSubmission(name, flow, topicId === stored.topicId ? undefined : topicId)
     if (body === null) {
       return
     }
@@ -236,11 +238,9 @@ export function AutomationBuilder({
 
   const name = useSelector(form.store, (state) => state.values.name)
   const topicId = useSelector(form.store, (state) => state.values.topicId)
-  const { storedName, storedTopicId, storedSnapshot, flowShown, structuralWarnings } =
-    useStoredDefinition(automation, saved, flow)
   const unsaved = isUnsaved(
     { name, topicId, snapshot: flowShown },
-    { name: storedName, topicId: storedTopicId, snapshot: storedSnapshot },
+    { name: stored.name, topicId: stored.topicId, snapshot: storedSnapshot },
   )
   const writing = update.isPending || publish.isPending || revert.isPending
   // A picture still uploading has no address in its step's message yet: Save and Publish wait.
@@ -312,7 +312,6 @@ export function AutomationBuilder({
     unplaced: (messages) => demote(id, messages),
     validatorRef,
   })
-  const errors = nodeErrors(flow)
   const errorOf = (id: string): string | null =>
     (shown(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
     refusalMessage(refused.get(id)) ??
@@ -342,7 +341,7 @@ export function AutomationBuilder({
     // refusal goes; an edit of a path's own field goes through its form (usePanelForm).
     onAddPath: (id) => {
       unrefuse(id, null)
-      edit((current) => addPath(current, id).flow)
+      edit((current) => addPath(current, id))
     },
     onRemovePath: (id, pathId) => {
       const fork = allSteps(flow.path).find((step) => step.id === id)
@@ -418,7 +417,7 @@ export function AutomationBuilder({
                 () => edit((current) => removeStep(current, id)),
               )
             }}
-            addPath={(id) => edit((current) => addPath(current, id).flow)}
+            addPath={(id) => edit((current) => addPath(current, id))}
             errorOf={errorOf}
             figures={figures}
           />
@@ -478,7 +477,6 @@ export function AutomationBuilder({
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,
-                      checks: { flow, warnings: lint },
                       publish: (revision) => publish.mutate({ path, body: { revision } }),
                     })
                   }}
@@ -541,13 +539,7 @@ function useStoredDefinition(
   const flowShown = useMemo(() => flowSnapshot(flow), [flow])
   const structuralWarnings =
     flowShown === storedSnapshot ? ((stored.draft ?? stored.live)?.structuralWarnings ?? []) : []
-  return {
-    storedName: stored.name,
-    storedTopicId: stored.topicId,
-    storedSnapshot,
-    flowShown,
-    structuralWarnings,
-  }
+  return { stored, storedSnapshot, flowShown, structuralWarnings }
 }
 
 function EditorNotices({

@@ -31,7 +31,7 @@ import { usePanelForm } from './stepValidator.ts'
 
 type StepOf<K extends EditedStep['kind']> = Extract<EditedStep, { kind: K }>
 
-interface EffectFormProps<K extends EditedStep['kind']> {
+export interface EffectFormProps<K extends EditedStep['kind']> {
   step: StepOf<K>
   // Every edit of the panel, as the Step with its new draft: the flow holds what is saved.
   onEdit: (step: StepOf<K>) => void
@@ -121,7 +121,7 @@ function sourceLabel(t: TFunction, value: string): string {
 }
 
 // A Set field's panel: a Custom field of the catalogue, a literal fit for its type, a clear, or a
-// property of a source (`bound.sources`, effectSources.ts). A write reads the draft of its own
+// property of a source (`bound.sources`). A write reads the draft of its own
 // kind and ignores the others.
 export function SetFieldForm({
   step,

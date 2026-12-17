@@ -2,7 +2,6 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
@@ -27,7 +26,6 @@ export function AutomationEditPage() {
 }
 
 function AutomationEdit() {
-  const { t } = useTranslation()
   const { workspaceId, automationId } = automationsEditRoute.useParams()
 
   // The Brand kit gives a new email step its style (ADR 0218), as it does a new Template.
@@ -44,12 +42,6 @@ function AutomationEdit() {
     return (
       <Navigate to={automationsReportRoute.to} params={{ workspaceId, automationId }} replace />
     )
-  }
-
-  // A new Automation is created with a draft and Publish only moves it to live, so one of the two
-  // is always there.
-  if (!automation.draft && !automation.live) {
-    return <ApiErrorAlert error={null} title={t(($) => $.alerts.automationLoadErrorTitle)} />
   }
 
   return (

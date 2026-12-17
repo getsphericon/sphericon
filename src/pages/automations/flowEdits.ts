@@ -238,18 +238,11 @@ function copyOf(step: FlowStep): FlowStep {
   if (step.kind === 'http') {
     return { ...step, id, draft: { ...structuredClone(step.draft), stored: false, name: '' } }
   }
-  if (step.kind === 'wait_for_event') {
-    return {
-      ...step,
-      id,
-      draft: { ...structuredClone(step.draft), name: '' },
-      arrived: copyPath(step.arrived),
-      timedOut: copyPath(step.timedOut),
-      unknown: step.unknown === null ? null : copyPath(step.unknown),
-    }
-  }
   if (isFork(step)) {
-    return { ...withPaths(step, copyPath), id }
+    const copy = { ...withPaths(step, copyPath), id }
+    return copy.kind === 'wait_for_event'
+      ? { ...copy, draft: { ...structuredClone(copy.draft), name: '' } }
+      : copy
   }
   return { ...structuredClone(step), id }
 }
@@ -329,18 +322,13 @@ export function setConversionWindow(flow: Flow, id: string, days: number | null)
 }
 
 // addPath adds a path to the fork, empty: a Branch's goes last of its listed paths, before
-// `otherwise`, with a Condition to give; a Split's last, with a weight to give. It answers the
-// flow and the new path's id.
-export function addPath(flow: Flow, id: string): { flow: Flow; id: string } {
-  const branchPath = newBranchPath()
-  const splitPath: SplitPathDraft = { ...newPath(), weight: null }
-  const next = mapFork(flow, id, (step) =>
+// `otherwise`, with a Condition to give; a Split's last, with a weight to give.
+export function addPath(flow: Flow, id: string): Flow {
+  return mapFork(flow, id, (step) =>
     step.kind === 'branch'
-      ? { ...step, paths: [...step.paths, branchPath] }
-      : { ...step, paths: [...step.paths, splitPath] },
+      ? { ...step, paths: [...step.paths, newBranchPath()] }
+      : { ...step, paths: [...step.paths, { ...newPath(), weight: null }] },
   )
-  const added = allSteps(next.path).find((step) => step.id === id)
-  return { flow: next, id: added?.kind === 'split' ? splitPath.id : branchPath.id }
 }
 
 // removePath takes the path of the id out of the fork, with the Steps it holds.

@@ -35,7 +35,7 @@ import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { effectSteps, skippedReasons } from './effectFigures.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { SplitComparisons } from './SplitComparisons.tsx'
-import { reportedStepLabel } from './stepLabel.ts'
+import { useReportedStepLabel } from './stepLabel.ts'
 
 const PERIODS = zAutomationReportPeriod.options
 
@@ -57,6 +57,7 @@ function StepFigures({
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
+  const stepLabel = useReportedStepLabel(liveSteps)
   const [view, setView] = useState('step')
 
   if (report.steps.length === 0) {
@@ -112,10 +113,7 @@ function StepFigures({
               >
                 {figures.version !== null && <Table.Td>{figures.version}</Table.Td>}
                 <Table.Td>
-                  {reportedStepLabel(t, liveSteps, {
-                    stepId: figures.stepId,
-                    channel: figures.figures.channel,
-                  })}
+                  {stepLabel(figures.stepId, figures.figures.channel)}
                   <Text size="sm">{t(($) => $.broadcasts.channels[figures.figures.channel])}</Text>
                 </Table.Td>
                 <Table.Td>
@@ -164,6 +162,7 @@ function WaitUntilFigures({
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
+  const stepLabel = useReportedStepLabel(liveSteps)
 
   if (report.waitUntilSteps.length === 0) {
     return null
@@ -188,7 +187,7 @@ function WaitUntilFigures({
           <Table.Tbody>
             {report.waitUntilSteps.map((figures) => (
               <Table.Tr key={figures.stepId}>
-                <Table.Td>{reportedStepLabel(t, liveSteps, { stepId: figures.stepId })}</Table.Td>
+                <Table.Td>{stepLabel(figures.stepId)}</Table.Td>
                 <Table.Td>{formatNumber(figures.past)}</Table.Td>
                 <Table.Td>{formatNumber(figures.noDate)}</Table.Td>
                 <Table.Td>{formatNumber(figures.beyondBound)}</Table.Td>
@@ -214,6 +213,7 @@ function EffectFigures({
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
+  const stepLabel = useReportedStepLabel(liveSteps)
   const steps = effectSteps(report)
 
   if (steps.length === 0) {
@@ -238,7 +238,7 @@ function EffectFigures({
           <Table.Tbody>
             {steps.map((step) => (
               <Table.Tr key={step.stepId}>
-                <Table.Td>{reportedStepLabel(t, liveSteps, { stepId: step.stepId })}</Table.Td>
+                <Table.Td>{stepLabel(step.stepId)}</Table.Td>
                 <Table.Td>{formatNumber(step.done)}</Table.Td>
                 <Table.Td>
                   {formatNumber(step.skippedTotal)}
