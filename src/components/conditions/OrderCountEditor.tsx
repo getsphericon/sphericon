@@ -10,6 +10,7 @@ import { LineFilterButton } from './LineFilterButton.tsx'
 import { least, NUMBER_WIDTH, typed } from './numberInput.ts'
 import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
+import { WindowInput } from './WindowInput.tsx'
 
 const leastTimes = least(zOrderCountTestInput.shape.times.minValue)
 const leastDays = least(zOrderCountTestInput.shape.withinDays.unwrap().minValue)
@@ -42,24 +43,12 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
         <Text size="sm" c="dimmed">
           {t(($) => $.segments.orderCountUnit, { count: count.times ?? 0 })}
         </Text>
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowLead)}
-        </Text>
-        <NumberInput
-          w={NUMBER_WIDTH}
-          hideControls
-          aria-label={t(($) => $.segments.eventWindowLabel)}
-          placeholder={t(($) => $.segments.eventWindowEver)}
-          {...leastDays}
-          allowDecimal={false}
-          allowNegative={false}
-          value={count.withinDays ?? ''}
+        <WindowInput
+          least={leastDays}
+          days={count.withinDays}
           error={errors.at('test.withinDays')}
-          onChange={(input) => change(count.times, typed(input), count.filter)}
+          onChange={(days) => change(count.times, days, count.filter)}
         />
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowDays, { count: count.withinDays ?? 0 })}
-        </Text>
         <LineFilterButton
           context={context}
           errors={errors.under('test.line')}

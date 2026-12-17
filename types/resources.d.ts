@@ -3272,7 +3272,6 @@ export default interface Resources {
       "erasureStopping": "Stopping erasure. {{erased}} erased and {{kept}} kept out of {{total}}.",
       "erasureWarning": "Type {{count, number}} to confirm erasure of the contact in the full segment. This action is permanent." | "The full segment contains {{count, number}} contacts. Type that count to confirm permanent erasure.",
       "eventFilterButton": "Filter",
-      "eventFilterDone": "Done",
       "eventFilterTests": "Filter (1 test)" | "Filter ({{count, number}} tests)",
       "eventFilterTitle": "Which events count",
       "eventTimesLabel": "Times",

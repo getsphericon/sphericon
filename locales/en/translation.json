@@ -3342,7 +3342,6 @@
     "erasureWarning_one": "Type {{count, number}} to confirm erasure of the contact in the full segment. This action is permanent.",
     "erasureWarning_other": "The full segment contains {{count, number}} contacts. Type that count to confirm permanent erasure.",
     "eventFilterButton": "Filter",
-    "eventFilterDone": "Done",
     "eventFilterTests_one": "Filter (1 test)",
     "eventFilterTests_other": "Filter ({{count, number}} tests)",
     "eventFilterTitle": "Which events count",

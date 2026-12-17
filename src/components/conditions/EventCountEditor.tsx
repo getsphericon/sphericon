@@ -1,7 +1,5 @@
-import { Button, Group, Modal, NumberInput, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Group, NumberInput, Stack, Text } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
-import { IconFilter } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
@@ -14,9 +12,11 @@ import {
 } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
+import { FilterDialog } from './FilterDialog.tsx'
 import { least, NUMBER_WIDTH, typed } from './numberInput.ts'
 import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
+import { WindowInput } from './WindowInput.tsx'
 
 // The least count and window the contract takes (atLeast's own floor of one is the server's), as
 // the inputs' min.
@@ -28,7 +28,6 @@ const leastDays = least(zEventLeafInput.shape.withinDays.unwrap().minValue)
 // counts, edited in a modal. A blank count stays blank.
 export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const context: ValueEditorContext = props.context ?? {}
   const action = eventActionOf(props.field)
   const count = eventCount(props.value)
@@ -46,6 +45,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
     ...(filterEditing ? ['filter'] : []),
   ])
   const tests = count.filter?.entries.length ?? 0
+  const filterTitle = t(($) => $.segments.eventFilterTitle)
   return (
     <Stack gap={4}>
       {/* The row reads as a phrase: "[at least] 3 times in the last 14 days", the units beside the
@@ -70,57 +70,34 @@ export function EventCountEditor(props: MantineValueEditorProps) {
             </Text>
           </>
         ) : null}
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowLead)}
-        </Text>
-        <NumberInput
-          w={NUMBER_WIDTH}
-          hideControls
-          aria-label={t(($) => $.segments.eventWindowLabel)}
-          placeholder={t(($) => $.segments.eventWindowEver)}
-          {...leastDays}
-          allowDecimal={false}
-          allowNegative={false}
-          value={count.withinDays ?? ''}
+        <WindowInput
+          least={leastDays}
+          days={count.withinDays}
           error={errors.at('withinDays')}
-          onChange={(input) => change(count.times, typed(input), count.filter)}
+          onChange={(days) => change(count.times, days, count.filter)}
         />
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventWindowDays, { count: count.withinDays ?? 0 })}
-        </Text>
         {filterEditing ? (
-          <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
-            {tests === 0
-              ? t(($) => $.segments.eventFilterButton)
-              : t(($) => $.segments.eventFilterTests, { count: tests })}
-          </Button>
-        ) : null}
-      </Group>
-      <ErrorLine message={errors.rest} />
-      {/* A filter's error is behind its button until the filter is opened. */}
-      {opened ? null : <ErrorLine message={errors.at('filter')} />}
-      {filterEditing ? (
-        <Modal
-          opened={opened}
-          onClose={close}
-          size="xl"
-          title={t(($) => $.segments.eventFilterTitle)}
-        >
-          <Stack>
+          <FilterDialog
+            buttonLabel={
+              tests === 0
+                ? t(($) => $.segments.eventFilterButton)
+                : t(($) => $.segments.eventFilterTests, { count: tests })
+            }
+            title={filterTitle}
+            error={errors.at('filter')}
+          >
             <filterEditing.Editor
               workspaceId={filterEditing.workspaceId}
-              label={t(($) => $.segments.eventFilterTitle)}
+              label={filterTitle}
               action={action}
               value={count.filter ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}
               errors={errors.under('filter')}
             />
-            <Group justify="flex-end">
-              <Button onClick={close}>{t(($) => $.segments.eventFilterDone)}</Button>
-            </Group>
-          </Stack>
-        </Modal>
-      ) : null}
+          </FilterDialog>
+        ) : null}
+      </Group>
+      <ErrorLine message={errors.rest} />
     </Stack>
   )
 }

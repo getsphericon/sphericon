@@ -237,7 +237,9 @@ test.each<{ filter: string; start: ConditionDraft; path: string; open: string }>
 
   await save()
   await expect.element(screen.getByText('Not a value')).toBeVisible()
-  await screen.getByRole('button', { name: row.open }).click()
+  const button = screen.getByRole('button', { name: row.open })
+  await expect.element(button).toHaveAccessibleDescription('Not a value')
+  await button.click()
 
   const value = screen
     .getByRole('dialog')

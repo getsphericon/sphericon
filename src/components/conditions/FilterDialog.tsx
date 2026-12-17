@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconFilter } from '@tabler/icons-react'
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,12 +17,21 @@ interface FilterDialogProps {
 export function FilterDialog({ buttonLabel, title, error, children }: FilterDialogProps) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
+  const errorId = useId()
+  // The filter's error is behind its button until the filter is opened; the button names it, as an
+  // input names its own.
+  const shown = opened ? undefined : error
   return (
     <Stack gap={0}>
-      <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
+      <Button
+        variant="subtle"
+        leftSection={<IconFilter size={16} />}
+        aria-describedby={shown === undefined ? undefined : errorId}
+        onClick={open}
+      >
         {buttonLabel}
       </Button>
-      {opened ? null : <ErrorLine message={error} />}
+      <ErrorLine id={errorId} message={shown} />
       <Modal opened={opened} onClose={close} size="xl" title={title}>
         <Stack>
           {children}

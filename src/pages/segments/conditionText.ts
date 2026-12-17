@@ -68,6 +68,11 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     return text
   }
 
+  const inWindow = (text: string, days: number | undefined): string =>
+    days === undefined
+      ? text
+      : t(($) => $.segments.conditionText.inLastDays, { test: text, count: days })
+
   // An event test: how many times, in how many days back, of the Events its filter keeps.
   const event = (leaf: EventLeaf): string => {
     const subject = eventSubject(t, labelOf, leaf.action)
@@ -83,9 +88,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
           ? t(($) => $.segments.conditionText.never, { event: subject })
           : t(($) => $.segments.conditionText.atMost, { event: subject, count: leaf.times })
     }
-    if (leaf.withinDays !== undefined) {
-      text = t(($) => $.segments.conditionText.inLastDays, { test: text, count: leaf.withinDays })
-    }
+    text = inWindow(text, leaf.withinDays)
     if (leaf.filter !== undefined && leaf.filter.entries.length > 0) {
       text = t(($) => $.segments.conditionText.where, {
         test: text,
@@ -94,11 +97,6 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     }
     return text
   }
-
-  const inWindow = (text: string, days: number | undefined): string =>
-    days === undefined
-      ? text
-      : t(($) => $.segments.conditionText.inLastDays, { test: text, count: days })
 
   // An order test: how many Orders or their revenue in a currency, in how many days back; or when the
   // last one was placed; of the Orders with a line that matches its line filter, if it has one. The
