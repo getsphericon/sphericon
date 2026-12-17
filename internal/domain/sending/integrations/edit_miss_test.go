@@ -49,7 +49,7 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	require.True(t, missed)
 	bus := events.New(entclient.Core.New(env.SQLDB), time.Now, env.Bus.Registry())
 	bus.UseJobs(failingQueue{err: notFound})
-	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil)
+	module := integrations.New(bus, env.Cipher, testhelper.Module[*messaging.Catalog](env), nil, "", nil, providerlimit.New(nil, time.Now), nil, nil, time.Now, nil, nil)
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{

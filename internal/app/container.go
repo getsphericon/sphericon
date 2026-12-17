@@ -1153,7 +1153,7 @@ var sendingPackage = do.Package(
 		cfg := do.MustInvoke[*config.Config](i)
 		smsCallbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.SMSCallbackConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks), nil
+			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks, do.MustInvoke[*providercatalog.Module](i)), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.

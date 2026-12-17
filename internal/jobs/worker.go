@@ -373,15 +373,18 @@ func every(interval time.Duration) schedule {
 	}
 }
 
-// dailyUTC queues args once a day at hour:00 UTC, an off-peak hour, as river's docs schedule a
-// periodic job at a time of day (robfig/cron). It does not run at start.
 func dailyUTC(hour int) schedule {
+	return cronUTC(fmt.Sprintf("0 %d * * *", hour))
+}
+
+// cronUTC follows the clock across restarts. Starting the scheduler does not queue a job.
+func cronUTC(expression string) schedule {
+	when, err := cron.ParseStandard("CRON_TZ=UTC " + expression)
+	if err != nil {
+		panic(fmt.Sprintf("jobs: invalid UTC schedule %q: %v", expression, err))
+	}
 	return func(args river.JobArgs) *river.PeriodicJob {
-		cronSchedule, err := cron.ParseStandard(fmt.Sprintf("CRON_TZ=UTC 0 %d * * *", hour))
-		if err != nil {
-			panic(fmt.Sprintf("jobs: the daily schedule at %d: %v", hour, err))
-		}
-		return river.NewPeriodicJob(cronSchedule,
+		return river.NewPeriodicJob(when,
 			func() (river.JobArgs, *river.InsertOpts) { return args, nil }, nil)
 	}
 }
@@ -421,9 +424,9 @@ func corePeriodic(deps Deps) []periodic {
 		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
 		// episode (ADR 0273).
 		scheduled[DeliverabilityWarningArgs](every(deliverabilitywarning.Interval), NewDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
-		// SES send quota discovery (ADR 0023): refreshed hourly because quotas grow as an
-		// account matures.
-		scheduled[RefreshSendQuotasArgs](every(time.Hour), NewRefreshSendQuotasWorker(unscoped, deps.Integrations)),
+		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
+		// providers nor postpone the next refresh by another hour.
+		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Integrations)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).

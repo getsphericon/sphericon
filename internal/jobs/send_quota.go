@@ -14,7 +14,7 @@ import (
 // recheckBatchSize does for Sending domains; least-recently-checked go first.
 const quotaRefreshBatchSize = 100
 
-// --- hourly refresh of every SES Integration's provider quota (ADR 0023) ---
+// --- hourly refresh of provider quotas (ADR 0023) ---
 
 type RefreshSendQuotasArgs struct{}
 
