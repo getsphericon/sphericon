@@ -263,20 +263,26 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	return report, nil
 }
 
-// stepsOfKinds are the Steps any version of the Automation holds that are of one of the kinds, by id.
-func stepsOfKinds(ctx context.Context, s *ent.Scoped, id int64, kinds ...automationstep.Kind) (map[automationstep.ID]automationstep.Kind, error) {
+// A Step ID can be reused for a different kind in another version. Classify
+// records on the version the Enrollment ran before summing like effects.
+type effectStep struct {
+	id   automationstep.ID
+	kind automationstep.Kind
+}
+
+func stepsOfKinds(ctx context.Context, s *ent.Scoped, id int64, kinds ...automationstep.Kind) (map[automationstep.VersionStep]automationstep.Kind, error) {
 	versions, err := s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(id)).
-		Select(automationversion.FieldSteps).
+		Select(automationversion.FieldID, automationversion.FieldSteps).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	found := map[automationstep.ID]automationstep.Kind{}
+	found := map[automationstep.VersionStep]automationstep.Kind{}
 	for _, v := range versions {
 		for _, st := range automationstep.All(v.Steps) {
 			if slices.Contains(kinds, st.Kind()) {
-				found[st.ID] = st.Kind()
+				found[automationstep.VersionStep{VersionID: v.ID, StepID: st.ID}] = st.Kind()
 			}
 		}
 	}
@@ -294,37 +300,44 @@ type stepOutcome struct {
 // their Step records say: done, or skipped with the reason of the one skip_reason column, each
 // counted on the moment the Enrollment left the Step. A record with another outcome (a path taken)
 // counts for neither.
-func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, steps []automationstep.ID) (map[automationstep.ID]*stepOutcome, error) {
+func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, steps map[automationstep.VersionStep]automationstep.Kind) (map[effectStep]*stepOutcome, error) {
 	var rows []struct {
-		StepID  automationstep.ID            `sql:"step_id"`
-		Outcome automationsteprecord.Outcome `sql:"outcome"`
-		Reason  *automationstep.SkipReason   `sql:"skip_reason"`
-		N       int                          `sql:"n"`
+		VersionID int64                        `sql:"version_id"`
+		StepID    automationstep.ID            `sql:"step_id"`
+		Outcome   automationsteprecord.Outcome `sql:"outcome"`
+		Reason    *automationstep.SkipReason   `sql:"skip_reason"`
+		N         int                          `sql:"n"`
 	}
+	ids := lo.Uniq(lo.Map(lo.Keys(steps), func(k automationstep.VersionStep, _ int) automationstep.ID { return k.StepID }))
 	err := s.AutomationStepRecord().Query().
 		Where(
-			automationsteprecord.StepIDIn(steps...),
+			automationsteprecord.StepIDIn(ids...),
 			automationsteprecord.OutcomeIn(automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped),
 			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
 		).
 		Modify(func(sel *sql.Selector) {
-			joinRunsOf(sel, id)
-			sel.Select(
+			run := joinRunsOf(sel, id)
+			sel.Select(sql.As(run.C(automationrun.FieldVersionID), "version_id"),
 				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
 				sql.As(sel.C(automationsteprecord.FieldOutcome), "outcome"),
 				sql.As(sel.C(automationsteprecord.FieldSkipReason), "skip_reason"),
 				sql.As(sql.Count("*"), "n"),
-			).GroupBy(sel.C(automationsteprecord.FieldStepID), sel.C(automationsteprecord.FieldOutcome), sel.C(automationsteprecord.FieldSkipReason))
+			).GroupBy(run.C(automationrun.FieldVersionID), sel.C(automationsteprecord.FieldStepID), sel.C(automationsteprecord.FieldOutcome), sel.C(automationsteprecord.FieldSkipReason))
 		}).Scan(ctx, &rows)
 	if err != nil {
 		return nil, err
 	}
-	out := map[automationstep.ID]*stepOutcome{}
+	out := map[effectStep]*stepOutcome{}
 	for _, r := range rows {
-		o, ok := out[r.StepID]
+		kind, ok := steps[automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID}]
+		if !ok {
+			continue
+		}
+		key := effectStep{id: r.StepID, kind: kind}
+		o, ok := out[key]
 		if !ok {
 			o = &stepOutcome{skipped: map[automationstep.SkipReason]int{}}
-			out[r.StepID] = o
+			out[key] = o
 		}
 		switch r.Outcome {
 		case automationsteprecord.OutcomeDone:
@@ -355,11 +368,12 @@ func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wi
 	if len(steps) == 0 {
 		return figures, nil
 	}
-	outcomes, err := outcomesByStep(ctx, s, id, w, lo.Keys(steps))
+	outcomes, err := outcomesByStep(ctx, s, id, w, steps)
 	if err != nil {
 		return nil, err
 	}
-	for stepID, o := range outcomes {
+	for step, o := range outcomes {
+		stepID := step.id
 		figures = append(figures, EnrollFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: enrollSkipped(o.skipped)})
 	}
 	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })
@@ -378,12 +392,13 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 	if len(kindOf) == 0 {
 		return setFields, notifies, optOuts, nil
 	}
-	outcomes, err := outcomesByStep(ctx, s, id, w, lo.Keys(kindOf))
+	outcomes, err := outcomesByStep(ctx, s, id, w, kindOf)
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	for stepID, o := range outcomes {
-		switch kindOf[stepID] {
+	for step, o := range outcomes {
+		stepID := step.id
+		switch step.kind {
 		case automationstep.KindNotify:
 			notifies = append(notifies, NotifyFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
 		case automationstep.KindOptOut:
@@ -393,7 +408,7 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
 			automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP, automationstep.KindEnd, automationstep.KindBranch,
 			automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll:
-			// Only a Set field and a Notify are asked for (stepsOfKinds).
+			// Only Set field, Notify and Record opt-out are requested above.
 		}
 	}
 	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })

@@ -116,7 +116,7 @@ func listQuery(s *ent.Scoped, f ListFilter) *ent.AutomationQuery {
 	if len(f.States) > 0 {
 		q = q.Where(automation.Or(lo.Map(f.States, func(s State, _ int) predicate.Automation { return s.where() })...))
 	}
-	return withVersions(q)
+	return q.WithLiveAndDraftVersions()
 }
 
 // emailStep is the SQL/JSON path of an email step in a version's Steps: any object of the document,
@@ -136,7 +136,8 @@ func SendsEmail() predicate.Automation {
 func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped) (bool, error) {
 	//nolint:forbidigo // The live and draft helpers do not include superseded versions from arming history.
 	published := automationversion.PublicationStateIn(automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded)
-	return s.AutomationVersion().Query().Where(published, versionHasEmailStep).Exist(ctx)
+	exists, err := s.AutomationVersion().Query().Where(published, versionHasEmailStep).Exist(ctx)
+	return exists, err
 }
 
 func versionHasEmailStep(s *sql.Selector) {

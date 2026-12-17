@@ -279,6 +279,24 @@ type BranchPath struct {
 	Steps     []Step               `json:"steps"`
 }
 
+// Choose returns the path decided by the first non-false Condition (ADR 0124).
+// The caller supplies one truth per listed path in definition order.
+func (b Branch) Choose(truths []conditiontree.Truth) ID {
+	for i, truth := range truths {
+		if truth == conditiontree.TruthFalse {
+			continue
+		}
+		if truth == conditiontree.TruthTrue {
+			return b.Paths[i].ID
+		}
+		if b.Unknown != nil {
+			return b.Unknown.ID
+		}
+		break
+	}
+	return b.Otherwise.ID
+}
+
 // Conditions are the Conditions of the listed paths, in the order they are tested.
 func (b Branch) Conditions() []conditiontree.Branch {
 	out := make([]conditiontree.Branch, len(b.Paths))

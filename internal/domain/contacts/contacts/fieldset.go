@@ -157,15 +157,8 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	field, err := m.CustomFieldByKey(ctx, s, key)
-	if err != nil {
+	if err := m.checkFieldValue(ctx, s, key, value); err != nil {
 		return err
-	}
-	if field == nil {
-		return ErrCustomFieldNotFound.On(validation.Nested(fieldname.CustomFields, key))
-	}
-	if value != nil && !TypeReads(field.Type, *value) {
-		return refuseType(key, field.Type)
 	}
 	before := locked.Contact()
 	fields := maps.Clone(before.CustomFields)
@@ -190,4 +183,30 @@ func refuseType(key string, t customfield.Type) error {
 	return ErrCustomFieldType.
 		Args(map[string]any{"Field": key, "Type": string(t)}).
 		On(validation.Nested(fieldname.CustomFields, key))
+}
+
+// PreviewFieldWrite resolves the value and the same catalogue checks as a live write.
+func (m *Module) PreviewFieldWrite(ctx context.Context, s *ent.Scoped, write FieldWrite) (*any, error) {
+	value, err := write.Value()
+	if err != nil {
+		return nil, err
+	}
+	if err := m.checkFieldValue(ctx, s, write.Set.Field, value); err != nil {
+		return nil, err
+	}
+	return value, nil
+}
+
+func (m *Module) checkFieldValue(ctx context.Context, s *ent.Scoped, key string, value *any) error {
+	field, err := m.CustomFieldByKey(ctx, s, key)
+	if err != nil {
+		return err
+	}
+	if field == nil {
+		return ErrCustomFieldNotFound.On(validation.Nested(fieldname.CustomFields, key))
+	}
+	if value != nil && !TypeReads(field.Type, *value) {
+		return refuseType(key, field.Type)
+	}
+	return nil
 }

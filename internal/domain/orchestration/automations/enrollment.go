@@ -133,13 +133,25 @@ type entered struct {
 	skipped automationskippedentry.Reason
 }
 
+// enrollmentTargetSkip checks the live target again when a queued Action or Step runs.
+func enrollmentTargetSkip(a *ent.Automation) automationstep.SkipReason {
+	live := a.LiveVersion()
+	if !active(a) || live == nil {
+		return automationstep.SkipInactiveTarget
+	}
+	if live.TriggerDate != nil {
+		return automationstep.SkipDateTrigger
+	}
+	return ""
+}
+
 // enrollOnRule enrolls the Contact (enroll) for the Firing of a Rule that fired on the Event stored
 // with in.SourceID (the Firing's source_id): the Enrollment began when that Event occurred and keeps its
 // action and properties, as the Rule's own http Action binds them (#752). When no such Event is
 // stored any more (an Erasure removed it), it begins now and its `event` is empty.
 // The Rule job reads the Automation before it enrolls, so a Deactivate or an Archive may have
 // landed since: under the lock it enrolls nobody and returns ErrInactive unless the Automation is
-// still kept and active (ADR 0099).
+// still kept and active (ADR 0099). A newly published date Trigger refuses the Firing too (ADR 0126).
 func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub events.Publisher, in EnrollOnRuleInput, now time.Time) (entered, error) {
 	automationID, contactID := in.AutomationID, in.ContactID
 	fired, err := storedEvent(ctx, s, in.SourceID)
@@ -152,7 +164,11 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub eve
 		o.BegunOnSourceID = in.SourceID
 	}
 	return m.enroll(ctx, s, pub, automationID, contactID, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
-		if !active(a) {
+		reason := enrollmentTargetSkip(a)
+		if reason == automationstep.SkipDateTrigger {
+			return false, ErrDateTriggerEnrolledInto
+		}
+		if reason == automationstep.SkipInactiveTarget {
 			return false, ErrInactive
 		}
 		return true, nil

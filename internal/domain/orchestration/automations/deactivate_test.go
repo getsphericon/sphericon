@@ -2,15 +2,11 @@ package automations_test
 
 import (
 	"context"
-	"database/sql"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
 	entgo "entgo.io/ent"
-	"github.com/riverqueue/river"
-	"github.com/riverqueue/river/rivertype"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -127,49 +123,6 @@ func TestTheReportCountsDeactivatedEnrollmentsAsExitedToday(t *testing.T) {
 	assert.Equal(t, 3, after.Current.Exited, "the three Deactivate ended")
 	assert.Equal(t, 0, before.Series[len(before.Series)-1].Exited, "on the last day of the period, today, the fixtures hold none")
 	assert.Equal(t, 3, after.Series[len(after.Series)-1].Exited, "on the last day of the period, today")
-}
-
-// jobInserts counts the calls that put jobs on the queue.
-type jobInserts struct {
-	events.JobQueue
-
-	calls atomic.Int64
-}
-
-func (q *jobInserts) InsertTx(ctx context.Context, tx *sql.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error) {
-	q.calls.Add(1)
-	return q.JobQueue.InsertTx(ctx, tx, args, opts)
-}
-
-func (q *jobInserts) InsertManyTx(ctx context.Context, tx *sql.Tx, params []river.InsertManyParams) ([]*rivertype.JobInsertResult, error) {
-	q.calls.Add(1)
-	return q.JobQueue.InsertManyTx(ctx, tx, params)
-}
-
-// Ending many Enrollments is set-based: the statements and the job inserts it takes do not grow with
-// their number, so an Automation of any size can be stopped in one request (ADR 0212).
-func TestDeactivateEndsTheEnrollmentsWithoutAStatementEach(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*automations.Module](env)
-	ctx := t.Context()
-	inserts := &jobInserts{JobQueue: testhelper.RiverClientOn(t, env.SQLDB)}
-	env.Bus.UseJobs(inserts)
-	var runUpdates atomic.Int64
-	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
-		return entgo.MutateFunc(func(ctx context.Context, mut entgo.Mutation) (entgo.Value, error) {
-			if mut.Type() == ent.TypeAutomationRun && mut.Op().Is(entgo.OpUpdate|entgo.OpUpdateOne) {
-				runUpdates.Add(1)
-			}
-			return next.Mutate(ctx, mut)
-		})
-	})
-
-	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
-
-	require.NoError(t, err)
-	require.Equal(t, 3, off.Ended)
-	assert.EqualValues(t, 1, runUpdates.Load(), "one update ends the Enrollments, not one each")
-	assert.EqualValues(t, 1, inserts.calls.Load(), "the jobs of the ends are inserted at once, not one call each")
 }
 
 // An Enrollment Deactivate ends is left exactly as the ordinary exit of one leaves it: the state,

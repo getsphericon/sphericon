@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -19,10 +20,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A Wait for event (ADR 0124) holds an Enrollment until an Event it awaits arrives or its timeout
@@ -340,6 +343,10 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 	}
 	taken := pathTaken{id: w.TimedOut.ID}
 	if arrival != nil {
+		ended, err := m.endOnArrival(ctx, s, run, arrival)
+		if err != nil || ended {
+			return err
+		}
 		holds, err := m.conditionHolds(ctx, s, run, at.index, w)
 		if errors.Is(err, condition.ErrInvalid) {
 			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
@@ -352,6 +359,37 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{path: &taken})
+}
+
+// endOnArrival applies the same goal and exit priority as OnEvent when the timeout
+// beats the Event consumer. The window already checked the origin, time and key.
+func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, arrival *ent.Event) (bool, error) {
+	v, err := s.AutomationVersion().Query().Where(automationversion.ID(run.VersionID)).Select(automationversion.FieldGoal, automationversion.FieldExits).Only(ctx)
+	if err != nil {
+		return false, err
+	}
+	var owner *ent.Automation
+	if arrival.Action == systemevent.EmailUnsubscribed {
+		owner, err = s.Automation().QueryWithArchived().Where(automation.ID(run.AutomationID)).Select(automation.FieldTopicID).Only(ctx)
+		if err != nil {
+			return false, err
+		}
+	}
+	t, ends, err := endingOf(ctx, s, v, owner, arrival.Action, event.ID(arrival.ID), false)
+	if err != nil || !ends {
+		return false, err
+	}
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		_, locked, err := m.lockContact(ctx, ts, run.ContactID)
+		if err != nil || !locked {
+			return err
+		}
+		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, nil)
+	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return true, nil
+	}
+	return true, err
 }
 
 // firstSatisfying is the Event a Wait for event arrives on among those where selects (satisfying):
@@ -383,7 +421,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 	}
 	for _, run := range runs {
 		// The tree is the kept one of the version unless it was written since (versionTrees).
-		version, err := m.trees.ofHead(ctx, s, run.Edges.Version)
+		version, err := m.trees.loadFromHead(ctx, s, run.Edges.Version)
 		if err != nil {
 			return fmt.Errorf("wake enrollment %d: %w", run.ID, err)
 		}

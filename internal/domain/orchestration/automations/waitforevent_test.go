@@ -467,3 +467,15 @@ func TestAWaitForEventWithoutATimeoutIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 	require.ErrorContains(t, err, "step "+purchaseID.String()+" (wait_for_event): the timeout is 0 seconds, and a wait for event waits at least 1")
 }
+
+func TestTimeoutHonorsFilteredGoalBeforeArrival(t *testing.T) {
+	w := waitOn(t, fixtures.AutomationRunWaitsWithGoalID)
+	w.clock.Advance(time.Minute)
+	order := collected(w.contact.ID, "order.created", w.clock.Now(), map[string]any{"status": "paid"})
+	// test writes: the timeout handles the recorded order before its consumer runs.
+	require.NoError(t, w.env.Publisher().Publish(t.Context(), order))
+	w.clock.Advance(waitTimeout)
+	w.timeout(t, w.runID)
+	state := statusOf(t, w.env, w.runID)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, state)
+}

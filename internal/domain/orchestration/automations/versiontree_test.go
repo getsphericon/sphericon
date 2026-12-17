@@ -135,24 +135,20 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
 }
 
-// One kept tree serves the steps that run on its version at once: they only read it.
-func TestAKeptTreeServesConcurrentSteps(t *testing.T) {
+// Two deliveries of the pending job must both observe the same wait.
+func TestConcurrentDeliveriesObserveThePendingHTTPWait(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	steps, in := pendingHTTPStep(t, env, env.Cipher)
-	_, err := steps.ExecuteHTTP(ctx, s, in)
-	require.NoError(t, err)
-
-	decisions := make([]jobrun.Outcome, 8)
-	errs := make([]error, len(decisions))
+	var first, second jobrun.Outcome
+	var firstErr, secondErr error
 	var wg sync.WaitGroup
-	for i := range decisions {
-		wg.Go(func() { decisions[i], errs[i] = steps.ExecuteHTTP(ctx, s, in) })
-	}
+	wg.Go(func() { first, firstErr = steps.ExecuteHTTP(ctx, s, in) })
+	wg.Go(func() { second, secondErr = steps.ExecuteHTTP(ctx, s, in) })
 	wg.Wait()
-	for i := range decisions {
-		require.NoError(t, errs[i])
-		assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decisions[i])
-	}
+	require.NoError(t, firstErr)
+	require.NoError(t, secondErr)
+	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, first)
+	assert.Equal(t, first, second)
 }

@@ -93,7 +93,7 @@ func (m *Module) sealSteps(steps, stored automationstep.Path) (automationstep.Pa
 func keptAnswer(a webhook.Answer) *responseKept {
 	status := narrow.Int32(a.Status)
 	kept := &responseKept{status: &status}
-	body, dropped := keptBody(a)
+	body, dropped := ParseHTTPBody(a)
 	if dropped != "" {
 		kept.dropped = &dropped
 		return kept
@@ -102,11 +102,11 @@ func keptAnswer(a webhook.Answer) *responseKept {
 	return kept
 }
 
-// keptBody is the body of the answer a as the JSON object an HTTP step keeps, or why it keeps none:
+// ParseHTTPBody is the body of the answer a as the JSON object an HTTP step keeps, or why it keeps none:
 // one cut by the read limit, or weighing more than an Event's properties may
 // (events.BoundedProperties), is too large; one that is no JSON document, or holds a NUL character
 // PostgreSQL cannot store, is not JSON; and a JSON document other than an object is no object.
-func keptBody(a webhook.Answer) (map[string]any, automationstep.BodyDropped) {
+func ParseHTTPBody(a webhook.Answer) (map[string]any, automationstep.BodyDropped) {
 	if a.Cut {
 		return nil, automationstep.BodyTooLarge
 	}
