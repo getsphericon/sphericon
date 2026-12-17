@@ -28,15 +28,22 @@ const quotaTimeout = 15 * time.Second
 
 // DueForQuotaRefresh returns up to limit Integrations whose provider quota is due a read, each
 // with only its id and its Workspace (the lookup job names both), least-recently-checked first
-// with NULLS FIRST, so a never-checked Integration is reached before already-checked ones. Only
-// SES's quota changes over time; the Test inbox's ceiling is fixed and read when it is saved
-// (discoverQuota), and SMTP has none. A deleted Integration is not kept working (ADR 0099): nobody
-// sends with its credential. The read crosses Workspaces, so it takes the job's raw client.
+// with NULLS FIRST, so a never-checked Integration is reached before already-checked ones.
+// Only providers that request periodic checks participate. A fixed quota is read on save.
+// Deleted Integrations are skipped (ADR 0099). The read crosses Workspaces, so it takes
+// the job's raw client.
 func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, limit int) ([]*ent.Integration, error) {
+	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(periodic) == 0 {
+		return nil, nil
+	}
 	// The moment of the last check is the Integration's provider state (ADR 0168): the read orders
 	// the states and names each one's Integration.
 	states, err := client.IntegrationProviderState.Query().
-		Where(integrationproviderstate.HasIntegrationWith(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil())).
+		Where(integrationproviderstate.HasIntegrationWith(integration.ProviderIn(periodic...), integration.DiscardedAtIsNil())).
 		Order(integrationproviderstate.ByProviderQuotaCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst()), integrationproviderstate.ByID()).
 		Limit(limit).
 		Select(integrationproviderstate.FieldIntegrationID, integrationproviderstate.FieldWorkspaceID).
@@ -55,11 +62,9 @@ func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, l
 // standing and stores the answer beside the Integration, in its provider state (ADR 0067, ADR 0168): providerlimit.EffectiveOf
 // folds the quota into the ceiling by the minimum rule, and a stopped account holds the
 // Integration's sends. It runs after the Integration is saved and hourly from the periodic job,
-// because SES quotas grow as an account matures and an account is stopped and resumed without
-// notice.
+// because provider limits and account standing can change independently of a save.
 //
-// A failed lookup (no ses:GetAccount permission, an SES-compatible service such as
-// SES-compatible service, a timeout) never blocks sending and is not returned: it is recorded as
+// A failed lookup (missing permission or a timeout) never blocks sending and is not returned: it is recorded as
 // the moment it first failed (provider_quota_failed_at), which the UI shows as a warning, and the last known
 // provider values and standing stay, so a transient blip neither lifts a ceiling nor
 // sends into a stopped account. A later success clears the warning. Providers that

@@ -35,6 +35,22 @@ func New(executor providerexec.Executor) *Module {
 	return &Module{executor: executor}
 }
 
+// PeriodicQuotaProviders uses the selected adapters' current snapshot. A cached
+// manifest remains visible during an outage, but cannot authorize background work.
+func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provider, error) {
+	observations, err := m.observations(ctx, false)
+	if err != nil {
+		return nil, errCatalogUnavailable
+	}
+	var result []providers.Provider
+	for _, item := range observations {
+		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
+			result = append(result, providers.Provider(item.Manifest.GetProviderId()))
+		}
+	}
+	return result, nil
+}
+
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
 	ProviderID       string

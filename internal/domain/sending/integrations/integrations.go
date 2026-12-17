@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -117,11 +118,12 @@ func (ReleaseWebhookArgs) Kind() string { return "integration_webhook_release" }
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	bus          *events.Bus
-	cipher       *secrets.Cipher
-	catalog      *messaging.Catalog
-	accounts     *connections.Module
-	smsCallbacks providerexec.SMSCallbackConfigurer
+	bus             *events.Bus
+	cipher          *secrets.Cipher
+	catalog         *messaging.Catalog
+	providerCatalog *providercatalog.Module
+	accounts        *connections.Module
+	smsCallbacks    providerexec.SMSCallbackConfigurer
 	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
 	adapters *inbound.Registry
 	appURL   origin.Origin
@@ -135,10 +137,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, smsCallbacks providerexec.SMSCallbackConfigurer, providerCatalog *providercatalog.Module) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks,
+		limits: limits, chats: chats, accounts: accounts, now: now, smsCallbacks: smsCallbacks, providerCatalog: providerCatalog,
 	}
 }
 

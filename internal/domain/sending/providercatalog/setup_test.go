@@ -7,6 +7,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/ses"
 	"github.com/getsphericon/integrations/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 type executorFixture struct {
@@ -80,4 +82,27 @@ func (s *slowCatalog) ListProviders(ctx context.Context) ([]*integrationv1.Provi
 		return nil, ctx.Err()
 	}
 	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest()}, nil
+}
+
+func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
+	embedded := executorFixture{manifest: ses.New(nil).Manifest()}
+	remote := executorFixture{manifest: proto.CloneOf(embedded.manifest)}
+	remote.manifest.PeriodicSendQuota = false
+	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": remote},
+		providerexecutor.Policy{Routes: map[string]string{ses.ID: "remote"}})
+	require.NoError(t, err)
+	catalog := providercatalog.New(router)
+	read := func() []providers.Provider {
+		t.Helper()
+		_, err := router.Refresh(t.Context())
+		require.NoError(t, err)
+		result, err := catalog.PeriodicQuotaProviders(t.Context())
+		require.NoError(t, err)
+		return result
+	}
+	require.Empty(t, read(), "the remote manifest overrides the embedded opt-in")
+	remote.manifest.PeriodicSendQuota = true
+	require.Equal(t, []providers.Provider{providers.SES}, read())
+	remote.manifest.Maturity = integrationv1.Maturity_MATURITY_EXPERIMENTAL
+	require.Empty(t, read(), "a restricted provider cannot receive background checks")
 }

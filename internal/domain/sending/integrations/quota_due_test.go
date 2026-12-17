@@ -3,6 +3,8 @@ package integrations_test
 import (
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -35,4 +37,11 @@ func TestIntegrationsDueForQuotaRefreshLeaveADeletedIntegrationOut(t *testing.T)
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })
 	assert.NotContains(t, ids, int64(fixtures.IntegrationBygoneSesID))
 	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesNoAdapterID))
+}
+
+func TestQuotaRefreshSkipsIntegrationsWithoutAnInstalledProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, 100)
+	require.NoError(t, err)
+	assert.Empty(t, due)
 }
