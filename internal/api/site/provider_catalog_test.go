@@ -54,7 +54,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {

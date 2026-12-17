@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import type { Locator } from 'vitest/browser'
 
 import type { AutomationStep, EventFilter } from '../../generated/site/types.gen.ts'
 import {
@@ -34,7 +35,7 @@ function productFilter(sku: string): EventFilter {
   }
 }
 
-async function openMatcher(target: string) {
+async function renderMatchers(target: 'Exit event 1' | 'Goal event' | 'Wait for event') {
   const waiting = target === 'Wait for event'
   const purchase = { action: 'order.created' }
   const wait: AutomationStep = {
@@ -50,7 +51,7 @@ async function openMatcher(target: string) {
     timedOut: { id: stepId(22), steps: [] },
   }
   const automation = draftAutomation([wait])
-  const { screen, bodies } = await renderEditor({
+  return renderEditor({
     ...automation,
     draft: automation.draft && {
       ...automation.draft,
@@ -62,30 +63,46 @@ async function openMatcher(target: string) {
         target === 'Goal event' ? null : { action: 'order.paid', filter: productFilter('Y') },
     },
   })
-
-  const node = nodeButton(screen, waiting ? 'Wait for event' : 'Trigger')
-  await node.click()
-  const matcher = waiting
-    ? panelOf(screen, 'Wait for event').getByRole('group', { name: 'Event 1' })
-    : screen.getByRole('group', { name: target })
-  const dialog = screen.getByRole('dialog', { name: 'List element filter' })
-  if (!waiting) {
-    const exit = target === 'Exit event 1'
-    await screen.getByRole('button', { name: exit ? 'Add exit event' : 'Add goal event' }).click()
-    await matcher
-      .getByRole('combobox', { name: 'Event', exact: true })
-      .fill(exit ? 'order.cancelled' : 'order.paid')
-  }
-  return { screen, bodies, node, matcher, dialog }
 }
 
 // Edit one matcher per browser run while checking that saving it preserves both siblings.
 test.each([
-  { target: 'Exit event 1', sku: 'X' },
-  { target: 'Goal event', sku: 'Y' },
-  { target: 'Wait for event', sku: 'Z' },
-])('$target can save and reopen its own list filter', async ({ target, sku }) => {
-  const { screen, bodies, node, matcher, dialog } = await openMatcher(target)
+  { target: 'Exit event 1', sku: 'X', action: 'order.cancelled', button: 'Add exit event' },
+  { target: 'Goal event', sku: 'Y', action: 'order.paid', button: 'Add goal event' },
+] as const)(
+  '$target can save and reopen its own list filter',
+  async ({ target, sku, action, button }) => {
+    const editor = await renderMatchers(target)
+    const { screen } = editor
+    const node = nodeButton(screen, 'Trigger')
+    await node.click()
+    await screen.getByRole('button', { name: button }).click()
+    const matcher = screen.getByRole('group', { name: target })
+    await matcher.getByRole('combobox', { name: 'Event', exact: true }).fill(action)
+    const dialog = await saveAndReopenFilter(editor, { node, matcher }, sku)
+    await expect.element(dialog.getByRole('textbox', { name: 'Value' })).toHaveValue(sku)
+    await expectAccessible()
+    await dialog.getByRole('button', { name: 'Done' }).click()
+  },
+)
+
+test('Wait for event can save and reopen its own list filter', async () => {
+  const editor = await renderMatchers('Wait for event')
+  const node = nodeButton(editor.screen, 'Wait for event')
+  await node.click()
+  const matcher = panelOf(editor.screen, 'Wait for event').getByRole('group', { name: 'Event 1' })
+  const dialog = await saveAndReopenFilter(editor, { node, matcher }, 'Z')
+  await expect.element(dialog.getByRole('textbox', { name: 'Value' })).toHaveValue('Z')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+})
+
+async function saveAndReopenFilter(
+  { screen, bodies }: Awaited<ReturnType<typeof renderEditor>>,
+  { node, matcher }: { node: Locator; matcher: Locator },
+  sku: string,
+) {
+  const dialog = screen.getByRole('dialog', { name: 'List element filter' })
   await matcher.getByRole('button', { name: 'Add rule' }).click()
   await matcher.getByLabelText('Event property name').fill('products')
   await matcher.getByRole('combobox', { name: 'Operator' }).click()
@@ -116,7 +133,5 @@ test.each([
   await expect.element(matcher.getByLabelText('Event property name')).toHaveValue('products')
   await matcher.getByRole('button', { name: 'Element filter (1 test)', exact: true }).click()
   await expect.element(dialog.getByLabelText('Element property name')).toHaveValue('sku')
-  await expect.element(dialog.getByRole('textbox', { name: 'Value' })).toHaveValue(sku)
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Done' }).click()
-})
+  return dialog
+}

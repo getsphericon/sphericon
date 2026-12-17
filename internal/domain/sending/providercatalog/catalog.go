@@ -23,7 +23,7 @@ const upgradeRequired = providerexecutor.UpgradeRequired
 
 var (
 	errCatalogUnavailable = validation.Unavailable("provider catalog unavailable", i18n.ErrorsProviderCatalogUnavailable)
-	errSetupUnsupported   = validation.Unprocessable("provider setup unsupported", i18n.ErrorsProviderSetupUnsupported)
+	errSetupUnsupported   = validation.Refuse("provider setup unsupported", i18n.ErrorsProviderSetupUnsupported)
 )
 
 type Module struct {
