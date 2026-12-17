@@ -221,9 +221,9 @@ func (p *Standing) RecordRefused(ctx context.Context, s *ent.Scoped, integ *ent.
 	return err
 }
 
-// renewCredentials lifts the provider's refusal of the credentials saved replaced, on the
-// transaction s of the save: new credentials are tried at the next send. saved is the Integration as
-// the save stored it.
+// renewCredentials lifts the provider's refusal of the credentials saved replaced, or its Connection
+// did, on the transaction s of the save: new credentials are tried at the next send. saved is the
+// Integration as the save stored it.
 func renewCredentials(ctx context.Context, s *ent.Scoped, saved *ent.Integration) error {
 	return refusalMachine(lifecycle.Storage[refusal]{
 		Read: func(context.Context) (refusal, error) { return refusalOf(saved), nil },
@@ -239,7 +239,8 @@ func renewCredentials(ctx context.Context, s *ent.Scoped, saved *ent.Integration
 
 // judged matches the provider state of integ as the send that the provider refused read it: still
 // in the moment it was read in, and of an Integration that still holds the credentials it was read
-// with. A save of new credentials writes the state in its transaction (renewState), so a refusal of
+// with. A save of new credentials writes the state in its transaction (renewState, and renewSenders
+// for the credentials of its Connection), so a refusal of
 // the credentials it replaced misses, whether the save committed before it or waits for it on the
 // state's row. So does a refusal that lands after any other write of the state: the next send
 // refused records it.

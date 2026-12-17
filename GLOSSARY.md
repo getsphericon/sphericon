@@ -969,8 +969,8 @@ start without one.
 `provider_refused` is found at send time: the
 provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
 suspended Twilio account or a sender it cannot use), the Integration
-keeps that standing until it is saved again with credentials the provider accepts, and only the work
-that sends through it waits.
+keeps that standing until it is saved again or its Connection gets credentials the provider accepts,
+and only the work that sends through it waits.
 _Avoid_: Block, failure, ban
 
 **Sent** (vs delivered):

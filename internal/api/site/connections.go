@@ -60,7 +60,7 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 }
 
 func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.UpdateConnectionInput, params siteapi.SiteConnectionsUpdateParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.ConnectionUpdate(req))
+	row, err := h.Integrations.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}

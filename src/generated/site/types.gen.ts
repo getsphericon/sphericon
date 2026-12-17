@@ -14622,7 +14622,7 @@ export type SiteIntegrationResource = {
    */
   providerLimit: ProviderLimitStatus;
   /**
-   * True when the provider refused this sender's authorization and sending waits for the credentials to be saved again.
+   * True when the provider refused this sender's authorization and sending waits for its Connection to get new credentials or for a save of the sender.
    */
   authorizationRefused?: boolean;
   /**

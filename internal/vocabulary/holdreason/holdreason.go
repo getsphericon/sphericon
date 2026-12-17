@@ -38,7 +38,8 @@ const (
 	ProviderStopped Reason = "provider_stopped"
 	// ProviderRefused: the provider refused the Integration's credentials or account at send time
 	// (Telegram's 401, a revoked bot token; Twilio's refused key, a suspended account, a sender the
-	// account cannot use); it lifts when the Integration is saved again.
+	// account cannot use); it lifts when the Integration is saved again or its Connection's
+	// credentials are replaced.
 	ProviderRefused Reason = "provider_refused"
 	// HighBounces: an email Broadcast's hard bounces reached the core's limits (ADR 0269); only a
 	// person lifts it, by continuing the Broadcast in the console or cancelling it. Only a Broadcast

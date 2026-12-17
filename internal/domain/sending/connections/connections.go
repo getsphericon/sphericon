@@ -156,7 +156,22 @@ type UpdateInput struct {
 	Authorization map[string]string
 }
 
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input UpdateInput) (*ent.Connection, error) {
+// PreparedUpdate is an edit of a Connection the Provider has answered for, ready to save.
+type PreparedUpdate struct {
+	id   int64
+	name string
+	// previous is the sealed authorization the edit was checked against and sealed its replacement,
+	// both blank when the edit keeps the authorization.
+	previous, sealed string
+}
+
+// ReplacesAuthorization reports whether the edit stores a new authorization.
+func (p *PreparedUpdate) ReplacesAuthorization() bool { return p.sealed != "" }
+
+// PrepareUpdate checks an edit and asks the Provider about a new authorization, outside any
+// transaction. The caller saves it with ApplyUpdate and renews the senders of the account
+// (integrations.Module.UpdateConnection).
+func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, input UpdateInput) (*PreparedUpdate, error) {
 	name, err := validation.Name(input.Name)
 	if err != nil {
 		return nil, err
@@ -164,11 +179,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 	changes := maps.Clone(input.Authorization)
 	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	if len(changes) == 0 {
-		row, err := s.Connection().UpdateOneID(id).Where(connection.DiscardedAtIsNil()).SetName(name).Save(ctx)
-		if ent.IsNotFound(err) {
-			return nil, ErrNotFound
-		}
-		return row, err
+		return &PreparedUpdate{id: id, name: name}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
@@ -227,25 +238,33 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 		}
 	}
 
-	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		row, err = ts.Connection().UpdateOneID(id).
-			Where(connection.DiscardedAtIsNil(), connection.AuthorizationEncryptedEQ(current.AuthorizationEncrypted)).
-			SetName(name).SetAuthorizationEncrypted(sealed).Save(ctx)
+	return &PreparedUpdate{id: id, name: name, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
+}
+
+// ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
+// it was checked against.
+func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpdate) (*ent.Connection, error) {
+	update := s.Connection().UpdateOneID(p.id).Where(connection.DiscardedAtIsNil()).SetName(p.name)
+	if !p.ReplacesAuthorization() {
+		row, err := update.Save(ctx)
 		if ent.IsNotFound(err) {
-			return errSettingsChanged
+			return nil, ErrNotFound
 		}
-		if err != nil {
-			return err
-		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(),
-			Action:     events.ActionConnectionAuthorizationUpdate,
-			TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
-			Diff: map[string]any{"authorization": "changed"},
-		})
+		return row, err
+	}
+	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+	if ent.IsNotFound(err) {
+		return nil, errSettingsChanged
+	}
+	if err != nil {
+		return nil, err
+	}
+	return row, m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
+		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(),
+		Action:     events.ActionConnectionAuthorizationUpdate,
+		TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
+		Diff: map[string]any{"authorization": "changed"},
 	})
-	return row, err
 }
 
 var metadataFields = []string{

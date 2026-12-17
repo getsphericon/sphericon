@@ -98,7 +98,8 @@ test.each<Row>([
     severity: 'blocked',
     names: ['Twilio'],
     title: "Twilio's credentials or account were refused by its provider",
-    detail: 'Nothing sends through it until it is saved again with working credentials',
+    detail:
+      'Nothing sends through it until its connection gets working credentials or it is saved again',
   },
   {
     kind: 'broadcastHeld',
@@ -283,7 +284,8 @@ test.each<Row>([
     severity: 'blocked',
     names: ['Twilio', 'News bot'],
     title: 'The credentials of 2 integrations were refused by their providers',
-    detail: 'Nothing sends through them until each is saved again with working credentials',
+    detail:
+      'Nothing sends through them until their connections get working credentials or each is saved again',
   },
   {
     kind: 'broadcastHeld',

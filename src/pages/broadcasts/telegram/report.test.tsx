@@ -106,7 +106,11 @@ test('shows the provider_refused hold of a Telegram broadcast', async () => {
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
   await expect
-    .element(screen.getByText(/refused the integration's credentials.*Save the integration again/))
+    .element(
+      screen.getByText(
+        /refused the integration's credentials.*Replace the credentials in its connection/,
+      ),
+    )
     .toBeInTheDocument()
 })
 

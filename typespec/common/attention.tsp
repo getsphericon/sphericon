@@ -11,7 +11,7 @@ enum AttentionKind {
   /** The provider has stopped the Integration's account: every send through it is held (ADR 0067) */
   integrationProviderStopped,
 
-  /** The provider refused the Integration's credentials at send time (a revoked bot token): every send through it is held until it is saved again with working ones */
+  /** The provider refused the Integration's credentials at send time (a revoked bot token): every send through it is held until its Connection gets working ones or it is saved again */
   integrationProviderRefused,
 
   /** A Broadcast is held by a check of its own: no Integration can send it, its Sending domain is

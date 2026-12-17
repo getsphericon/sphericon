@@ -46,7 +46,7 @@ func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.Connec
 }
 
 func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionResource, error) {
-	row, err := h.Connections.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), inputs.ConnectionUpdate(req))
+	row, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}

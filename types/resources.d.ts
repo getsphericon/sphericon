@@ -307,7 +307,7 @@ export default interface Resources {
           "title": "Your provider has put the account behind {{name}} under review" | "Your providers have put the accounts behind {{count, number}} integrations under review"
         },
         "integrationProviderRefused": {
-          "detail": "Nothing sends through it until it is saved again with working credentials" | "Nothing sends through them until each is saved again with working credentials",
+          "detail": "Nothing sends through it until its connection gets working credentials or it is saved again" | "Nothing sends through them until their connections get working credentials or each is saved again",
           "title": "{{name}}'s credentials or account were refused by its provider" | "The credentials of {{count, number}} integrations were refused by their providers"
         },
         "integrationProviderSandbox": {
@@ -2527,7 +2527,7 @@ export default interface Resources {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
-      "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Save the integration again with working ones to resume.",
+      "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Replace the credentials in its connection, or save the integration again once the account works, to resume.",
       "provider_stopped": "Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
