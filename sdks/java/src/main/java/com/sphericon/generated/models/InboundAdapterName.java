@@ -12,7 +12,6 @@ public enum InboundAdapterName implements ValuedEnum {
     Postmark("postmark"),
     Mailgun("mailgun"),
     Twilio("twilio"),
-    Generic("generic"),
     Telegram("telegram");
     public final String value;
     InboundAdapterName(final String value) {
@@ -28,7 +27,6 @@ public enum InboundAdapterName implements ValuedEnum {
             case "postmark": return Postmark;
             case "mailgun": return Mailgun;
             case "twilio": return Twilio;
-            case "generic": return Generic;
             case "telegram": return Telegram;
             default: return null;
         }

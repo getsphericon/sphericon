@@ -2,12 +2,12 @@ package callbackinterpretation_test
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"testing"
 	"time"
 
 	"github.com/samber/lo"
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -25,34 +25,25 @@ import (
 // receiveClock is the instant the hook believes it is, and the one callbacks are signed at.
 var receiveClock = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
-// secretGenericA is the secret of the generic Integration IntegrationAcmeGenericA in
-// fixtures/integrations.yml: whsec_ and the base64 of a plain string, as the fixture spells it.
-var secretGenericA = testhelper.SigningSecret("secret-A0123456789")
+const secretGenericA = "secret-A0123456789"
 
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock)
+	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock, nil)
 }
 
-// bounce is a callback of the generic adapter reporting a hard bounce of dest, signed with secret.
 func bounce(t *testing.T, key, secret, dest string) callbackinterpretation.Callback {
 	t.Helper()
-	body := []byte(`{"id":"evt_1","destination":"` + dest + `","kind":"bounce","hard":true,"sending_domain":"Codebasics.dev"}`)
-	wh, err := standardwebhooks.NewWebhook(secret)
-	require.NoError(t, err)
-	sig, err := wh.Sign("msg_1", receiveClock, body)
-	require.NoError(t, err)
-	header := http.Header{}
-	header.Set("Webhook-Id", "msg_1")
-	header.Set("Webhook-Timestamp", strconv.FormatInt(receiveClock.Unix(), 10))
-	header.Set("Webhook-Signature", sig)
-	return callbackinterpretation.Callback{Key: key, Header: header, Body: body}
+	body := []byte(`{"id":"evt_1","source":"aws.ses","detail":{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},"bounce":{"bounceType":"Permanent","bouncedRecipients":[{"emailAddress":` + strconv.Quote(dest) + `}]}}}`)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, nil)
+	req.SetBasicAuth("hook", secret)
+	return callbackinterpretation.Callback{Key: key, Method: http.MethodPost, Header: req.Header, Body: body}
 }
 
 func TestACallbackIsInterpretedInTheWorkspaceItsIngestKeyNames(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericAIngestKey, secretGenericA, fixtures.ContactAliceEmail))
+	_, err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericAIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.NoError(t, err)
 	got := env.QueuedEnvelopes(t, systemevent.EmailBounced)
@@ -63,7 +54,7 @@ func TestACallbackIsInterpretedInTheWorkspaceItsIngestKeyNames(t *testing.T) {
 func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := receiver(env).Receive(t.Context(), bounce(t, "omik_does_not_exist", secretGenericA, fixtures.ContactAliceEmail))
+	_, err := receiver(env).Receive(t.Context(), bounce(t, "omik_does_not_exist", secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
 }
@@ -72,7 +63,7 @@ func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
 func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationDoomedGenericIngestKey, secretGenericA, fixtures.ContactDoomedEmail))
+	_, err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationDoomedGenericIngestKey, secretGenericA, fixtures.ContactDoomedEmail))
 
 	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
@@ -83,7 +74,7 @@ func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 func TestACallbackSignedForAnotherIntegrationIsNotAuthentic(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
+	_, err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
 	require.ErrorIs(t, err, inbound.ErrUnauthentic)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)

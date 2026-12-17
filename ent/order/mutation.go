@@ -21,6 +21,7 @@ type Mutation struct {
 	created_at                     *time.Time
 	updated_at                     *time.Time
 	order_id                       *string
+	origin_key                     *string
 	currency                       *string
 	lines                          *[]map[string]interface{}
 	appendlines                    []map[string]interface{}
@@ -135,6 +136,25 @@ func (m *Mutation) OrderID() (r string, exists bool) {
 // ResetOrderID resets all changes to the "order_id" field.
 func (m *Mutation) ResetOrderID() {
 	m.order_id = nil
+}
+
+// SetOriginKey sets the "origin_key" field.
+func (m *Mutation) SetOriginKey(s string) {
+	m.origin_key = &s
+}
+
+// OriginKey returns the value of the "origin_key" field in the mutation.
+func (m *Mutation) OriginKey() (r string, exists bool) {
+	v := m.origin_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOriginKey resets all changes to the "origin_key" field.
+func (m *Mutation) ResetOriginKey() {
+	m.origin_key = nil
 }
 
 // SetContactID sets the "contact_id" field.
@@ -736,7 +756,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -748,6 +768,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.order_id != nil {
 		fields = append(fields, FieldOrderID)
+	}
+	if m.origin_key != nil {
+		fields = append(fields, FieldOriginKey)
 	}
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
@@ -798,6 +821,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldOrderID:
 		return m.OrderID()
+	case FieldOriginKey:
+		return m.OriginKey()
 	case FieldContactID:
 		return m.ContactID()
 	case FieldCurrency:
@@ -863,6 +888,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOrderID(v)
+		return nil
+	case FieldOriginKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOriginKey(v)
 		return nil
 	case FieldContactID:
 		v, ok := value.(int64)
@@ -1079,6 +1111,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldOrderID:
 		m.ResetOrderID()
+		return nil
+	case FieldOriginKey:
+		m.ResetOriginKey()
 		return nil
 	case FieldContactID:
 		m.ResetContactID()

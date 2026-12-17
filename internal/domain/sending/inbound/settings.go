@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"slices"
 
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
-
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -42,7 +40,7 @@ type Settings interface {
 type SecretName string
 
 const (
-	// SecretNameSecret is the `secret` of a basic auth, Standard Webhooks or Telegram setting.
+	// SecretNameSecret is the `secret` of a basic auth or Telegram setting.
 	SecretNameSecret SecretName = "secret"
 	// SecretNameSigningKey is Mailgun's `signingKey`.
 	SecretNameSigningKey SecretName = "signingKey"
@@ -281,50 +279,6 @@ func (s TelegramSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings
 	return s
 }
 
-// Report is a kind of Delivery notice a sender declares it sends, besides the ones every sender
-// sends (bounces, delays and drops).
-type Report string
-
-const (
-	ReportComplaint Report = "complaint"
-	ReportDelivery  Report = "delivery"
-)
-
-// GenericSettings are the settings of the generic adapter: the Standard Webhooks secret the sender
-// signs with, the kinds of notice it declares it reports (ADR 0232), and whether it forwards SMS replies.
-type GenericSettings struct {
-	Secret          Secret   `json:"secret"`
-	Reports         []Report `json:"reports"`
-	ReceivesReplies bool     `json:"receives_replies,omitempty"`
-}
-
-func (GenericSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Generic }
-func (GenericSettings) FormName() (inboundadapter.Form, bool) {
-	return "", false
-}
-
-// Issues are what the contract's schema cannot read: the secret is required once the stored one is
-// carried over and every value accepted is one the Standard Webhooks library takes, and a kind of
-// notice is declared once (the schema's enum refuses an unknown kind).
-func (s GenericSettings) Issues() []Issue {
-	issues := requiredSecret(fieldname.Secret, s.Secret)
-	for _, secret := range s.Secret.Accepted() {
-		if _, err := standardwebhooks.NewWebhook(secret); err != nil {
-			issues = append(issues, Issue{Field: fieldname.Secret, Kind: IssueInvalid, Detail: "is not a whsec_ signing secret"})
-			break
-		}
-	}
-	if len(slices.Compact(slices.Sorted(slices.Values(s.Reports)))) != len(s.Reports) {
-		issues = append(issues, Issue{Field: fieldname.Reports, Kind: IssueInvalid, Detail: "names a kind of notice twice"})
-	}
-	return issues
-}
-
-func (s GenericSettings) mapSecrets(f func(SecretName, Secret) Secret) Settings {
-	s.Secret = f(SecretNameSecret, s.Secret)
-	return s
-}
-
 // decodeStrict reads stored settings, refusing a field the type does not have.
 func decodeStrict[S Settings](raw []byte) (Settings, error) {
 	var s S
@@ -350,8 +304,6 @@ func Decode(adapter inboundadapter.Adapter, form *inboundadapter.Form, raw []byt
 		return decodeStrict[TelegramSettings](raw)
 	case inboundadapter.Twilio:
 		return decodeStrict[TwilioSettings](raw)
-	case inboundadapter.Generic:
-		return decodeStrict[GenericSettings](raw)
 	}
 	return nil, fmt.Errorf("inbound: the adapter %q is not built", adapter)
 }

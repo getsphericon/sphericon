@@ -60,7 +60,7 @@ func TestASilentIngestHookNeedsAttentionUntilItsNextNotice(t *testing.T) {
 	postBounce := func(at time.Time, key, id string) {
 		t.Helper()
 		clock.Set(at)
-		rec := signedPostAt(t, env, at, key, secretA, id, failureBody(id, "receipt@example.com", false))
+		rec := postFeedback(t, env, key, secretA, failureBody(id, "receipt@example.com", false))
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	}
 	postBounce(now.Add(-7*24*time.Hour-time.Second), fixtures.IntegrationDeclaredDeliveriesIngestKey, "old-bounce")
@@ -68,7 +68,7 @@ func TestASilentIngestHookNeedsAttentionUntilItsNextNotice(t *testing.T) {
 	check(true)
 	postBounce(now, fixtures.IntegrationAcmeGenericAIngestKey, "other-workspace")
 	check(true)
-	postBounce(now, fixtures.IntegrationDeclaredNoneIngestKey, "other-integration")
+	postBounce(now, fixtures.IntegrationDeclaredComplaintsIngestKey, "other-integration")
 	check(true)
 	postBounce(now, fixtures.IntegrationDeclaredDeliveriesIngestKey, "restored-hook")
 	check(false)

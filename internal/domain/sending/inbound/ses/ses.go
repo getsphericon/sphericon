@@ -1,40 +1,58 @@
-// Package ses is the Inbound adapter of Amazon SES (ADR 0254): the bounces, complaints, deliveries,
-// delays and rejections of the mail an SES Integration sent, as the facts the core reads. It reads
-// two forms, each with its own settings: SNS (a signed SNS notification of one configured topic,
-// which carries the SES event as its Message) and event publishing (the Amazon EventBridge
-// event whose detail is the SES event, verified by HTTP basic auth). The event itself is read by readEvent, so both forms take the same
-// mapping.
+// Package ses translates verified SES callbacks into app delivery notices.
 package ses
 
 import (
 	"context"
 
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	shared "github.com/getsphericon/integrations/ses"
+
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/emailcallback"
 )
 
-// Adapter reads SES's callbacks, in the Form its settings name.
 type Adapter struct {
-	verifier *inbound.SNSVerifier
+	executor providerexec.CallbackExecutor
 }
 
-// New builds the adapter over the certificates an SNS signature is checked against
-// (inbound.NewSNSCertificates; inbound.NewTestCertificates in a test).
 func New(certs inbound.Certificates) *Adapter {
-	return &Adapter{verifier: inbound.NewSNSVerifier(certs)}
+	return Routed(shared.New(nil).WithCertificates(certs))
 }
 
-// Reporting says SES reports deliveries and complaints beside bounces, in either Form.
+func Routed(executor providerexec.CallbackExecutor) *Adapter {
+	return &Adapter{executor: executor}
+}
+
 func (*Adapter) Reporting(inbound.SESSettings) inbound.Reporting {
 	return inbound.Reporting{Deliveries: true, Complaints: true}
 }
 
-// Handle verifies the request as its Form is verified and reads the SES event.
 func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.SESSettings) (inbound.Result, error) {
+	req := &v1.VerifyCallbackRequest{
+		ProviderId: shared.ID, Url: in.Request.URL, Method: in.Request.Method, Body: in.Request.Body,
+	}
 	switch form := s.Form.(type) {
 	case inbound.SESSNSForm:
-		return a.handleSNS(ctx, in, form)
+		req.Settings = map[string]string{"form": "sns", "topic": form.Topic}
 	case inbound.SESEventPublishingForm:
-		return handleEventPublishing(in, form)
+		req.Settings = map[string]string{"form": "eventPublishing"}
+		req.Credentials = map[string]string{
+			"user": form.User, "password": form.Secret.Current, "previousPassword": form.Secret.Retiring,
+		}
+		for _, authorization := range in.Request.Header.Values("Authorization") {
+			req.Headers = append(req.Headers, &v1.CallbackHeader{Name: "Authorization", Values: [][]byte{[]byte(authorization)}})
+		}
 	}
-	panic("ses: gochecksumtype names every Form")
+	out, err := emailcallback.New(a.executor).Verify(ctx, req)
+	if err != nil {
+		return inbound.Result{}, err
+	}
+	if url := out.GetConfirmationUrl(); url != "" {
+		if len(out.GetNotices()) != 0 || shared.CheckAWSURL(url) != nil {
+			return inbound.Result{}, inbound.ErrUnreadable
+		}
+		return inbound.Result{Action: &inbound.Action{Kind: inbound.ActionConfirm, URL: url}}, nil
+	}
+	return emailcallback.Notices(out)
 }

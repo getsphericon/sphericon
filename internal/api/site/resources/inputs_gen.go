@@ -7,6 +7,7 @@ import (
 	"fmt"
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
+	connection "github.com/getsphericon/sphericon/ent/connection"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
@@ -42,7 +43,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -64,6 +65,7 @@ import (
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -437,6 +439,42 @@ func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) 
 	}
 	return workspaceviewSetConfirmedOptInInput
 }
+func (c *InputsImpl) ConnectionCreate(source *site.CreateConnectionInput) connections.CreateInput {
+	var connectionsCreateInput connections.CreateInput
+	if source != nil {
+		connectionsCreateInput.Name = nameIn((*source).Name)
+		connectionsCreateInput.ProviderID = connectionProviderIn((*source).ProviderId)
+		connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+	}
+	return connectionsCreateInput
+}
+func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput) connections.OAuthStartInput {
+	var connectionsOAuthStartInput connections.OAuthStartInput
+	if source != nil {
+		connectionsOAuthStartInput.ProviderID = (*source).ProviderId
+		connectionsOAuthStartInput.Account = (*source).Account
+		connectionsOAuthStartInput.Name = (*source).Name
+		connectionsOAuthStartInput.ConnectionID = oauthConnectionID((*source).ConnectionId)
+	}
+	return connectionsOAuthStartInput
+}
+func (c *InputsImpl) ConnectionOptions(source *site.ConnectionOptionsInput) connections.SenderOptionsInput {
+	var connectionsSenderOptionsInput connections.SenderOptionsInput
+	if source != nil {
+		connectionsSenderOptionsInput.Dependencies = c.siteapiIntegrationOptionDependenciesToMapStringString((*source).Dependencies.Value)
+		connectionsSenderOptionsInput.Search = stringIn((*source).Search)
+		connectionsSenderOptionsInput.PageToken = stringIn((*source).PageToken)
+	}
+	return connectionsSenderOptionsInput
+}
+func (c *InputsImpl) ConnectionUpdate(source *site.UpdateConnectionInput) connections.UpdateInput {
+	var connectionsUpdateInput connections.UpdateInput
+	if source != nil {
+		connectionsUpdateInput.Name = nameIn((*source).Name)
+		connectionsUpdateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+	}
+	return connectionsUpdateInput
+}
 func (c *InputsImpl) ConsentEvidence(source *site.ConsentEvidence) confirmations.Evidence {
 	var confirmationsEvidence confirmations.Evidence
 	if source != nil {
@@ -750,6 +788,33 @@ func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) 
 	}
 	return contactsCustomFieldUpdateInput
 }
+func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) connection.CustomerImportMode {
+	var connectionCustomerImportMode connection.CustomerImportMode
+	switch source {
+	case site.CustomerImportModeAll:
+		connectionCustomerImportMode = connection.CustomerImportModeAll
+	case site.CustomerImportModeDisabled:
+		connectionCustomerImportMode = connection.CustomerImportModeDisabled
+	case site.CustomerImportModeManual:
+		connectionCustomerImportMode = connection.CustomerImportModeManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return connectionCustomerImportMode
+}
+func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput) connections.CustomerImportSettings {
+	var connectionsCustomerImportSettings connections.CustomerImportSettings
+	if source != nil {
+		connectionsCustomerImportSettings.Mode = c.CustomerImportMode((*source).Mode)
+		if (*source).Fields != nil {
+			connectionsCustomerImportSettings.Fields = make([]string, len((*source).Fields))
+			for i := 0; i < len((*source).Fields); i++ {
+				connectionsCustomerImportSettings.Fields[i] = (*source).Fields[i]
+			}
+		}
+	}
+	return connectionsCustomerImportSettings
+}
 func (c *InputsImpl) DateRecurrence(source site.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence
 	switch source {
@@ -958,26 +1023,6 @@ func (c *InputsImpl) FrequencyCapIn(source site.FrequencyCapInput) workspaces.Fr
 	workspacesFrequencyCap.PeriodMinutes = frequencyCapPeriodMinutesIn(source.PeriodMinutes)
 	return workspacesFrequencyCap
 }
-func (c *InputsImpl) GenericReportIn(source site.GenericReport) inbound.Report {
-	var inboundReport inbound.Report
-	switch source {
-	case site.GenericReportComplaint:
-		inboundReport = inbound.ReportComplaint
-	case site.GenericReportDelivery:
-		inboundReport = inbound.ReportDelivery
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return inboundReport
-}
-func (c *InputsImpl) GenericReportsIn(source []site.GenericReport) []inbound.Report {
-	var inboundReportList []inbound.Report
-	inboundReportList = make([]inbound.Report, len(source))
-	for i := 0; i < len(source); i++ {
-		inboundReportList[i] = c.GenericReportIn(source[i])
-	}
-	return inboundReportList
-}
 func (c *InputsImpl) HttpStepIn(source site.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
 	automationstepHTTP.Call = c.siteapiHttpStepInputToHttpspecCall(source)
@@ -1147,6 +1192,26 @@ func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChang
 	}
 	return consentrecordsSetOptionalConsentInput
 }
+func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
+	var orderoriginFeed orderorigin.Feed
+	switch source {
+	case site.OrderFeedDirect:
+		orderoriginFeed = orderorigin.Direct
+	case site.OrderFeedForwarded:
+		orderoriginFeed = orderorigin.Forwarded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return orderoriginFeed
+}
+func (c *InputsImpl) OrderSubscription(source *site.SetOrderSubscriptionInput) connections.OrderSubscriptionInput {
+	var connectionsOrderSubscriptionInput connections.OrderSubscriptionInput
+	if source != nil {
+		connectionsOrderSubscriptionInput.Active = (*source).Active
+		// connectionsOrderSubscriptionInput.Origin: ignore
+	}
+	return connectionsOrderSubscriptionInput
+}
 func (c *InputsImpl) PasskeyRemove(source site.SitePasskeysRemoveParams) passkeys.RemoveInput {
 	var passkeysRemoveInput passkeys.RemoveInput
 	passkeysRemoveInput.ID = EntityKey(source.ID)
@@ -1243,6 +1308,8 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeConfirmationsSend
 	case site.PersonalScopeContactsExport:
 		tokenscopePersonalScope = tokenscope.PersonalScopeContactsExport
+	case site.PersonalScopeContactsImport:
+		tokenscopePersonalScope = tokenscope.PersonalScopeContactsImport
 	case site.PersonalScopeContactsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeContactsRead
 	case site.PersonalScopeContactsWrite:
@@ -1348,6 +1415,12 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 		workspacesSetRevenueSettingsInput.Revision = noRevision((*source).Revision)
 		workspacesSetRevenueSettingsInput.ReportingCurrency = currencyCodePtrIn((*source).ReportingCurrency)
 		workspacesSetRevenueSettingsInput.AttributionWindowDays = attributionWindowDaysPtrIn((*source).AttributionWindowDays)
+		if (*source).AuthoritativeOrderFeeds != nil {
+			workspacesSetRevenueSettingsInput.AuthoritativeOrderFeeds = make([]orderorigin.Rule, len((*source).AuthoritativeOrderFeeds))
+			for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {
+				workspacesSetRevenueSettingsInput.AuthoritativeOrderFeeds[i] = c.siteapiSiteOrderFeedRuleInputToOrderoriginRule((*source).AuthoritativeOrderFeeds[i])
+			}
+		}
 	}
 	return workspacesSetRevenueSettingsInput
 }
@@ -2184,6 +2257,16 @@ func (c *InputsImpl) siteapiAutomationHttpHeaderInputToHttpspecHeader(source sit
 	httpspecHeader.Value = stringIn(source.Value)
 	return httpspecHeader
 }
+func (c *InputsImpl) siteapiConnectionSettingsToMapStringString(source site.ConnectionSettings) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
+}
 func (c *InputsImpl) siteapiFontFamilyToString(source site.FontFamily) string {
 	return string(source)
 }
@@ -2203,6 +2286,16 @@ func (c *InputsImpl) siteapiHttpStepInputToHttpspecCall(source site.HttpStepInpu
 	httpspecCall.Secret = stringIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
+}
+func (c *InputsImpl) siteapiIntegrationOptionDependenciesToMapStringString(source site.IntegrationOptionDependencies) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
 }
 func (c *InputsImpl) siteapiLocalTimeToString(source site.LocalTime) string {
 	return string(source)
@@ -2224,6 +2317,13 @@ func (c *InputsImpl) siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source 
 	workspacesWindowWeek.Saturday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Saturday)
 	workspacesWindowWeek.Sunday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Sunday)
 	return workspacesWindowWeek
+}
+func (c *InputsImpl) siteapiSiteOrderFeedRuleInputToOrderoriginRule(source site.SiteOrderFeedRuleInput) orderorigin.Rule {
+	var orderoriginRule orderorigin.Rule
+	orderoriginRule.System = source.System
+	orderoriginRule.Store = source.Store
+	orderoriginRule.Feed = c.OrderFeedIn(source.Feed)
+	return orderoriginRule
 }
 func (c *InputsImpl) siteapiSiteRuleActionEditToHttpspecCall(source site.SiteRuleActionEdit) httpspec.Call {
 	var httpspecCall httpspec.Call

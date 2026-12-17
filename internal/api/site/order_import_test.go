@@ -1,0 +1,172 @@
+package site_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/shopify"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+type orderImportFixture struct {
+	importedAt  time.Time
+	target      string
+	cutoff      string
+	interrupted bool
+	onResume    func()
+}
+
+func (f *orderImportFixture) reply(t *testing.T, req *http.Request) (*http.Response, error) {
+	t.Helper()
+	response := httptest.NewRecorder()
+	if req.URL.Path == "/admin/oauth/access_token" {
+		_, err := response.WriteString(`{"access_token":"fixture-access","refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_orders,read_customers"}`)
+		return response.Result(), err
+	}
+	var operation struct {
+		Query     string         `json:"query"`
+		Variables map[string]any `json:"variables"`
+	}
+	if err := json.NewDecoder(req.Body).Decode(&operation); err != nil {
+		return nil, err
+	}
+	switch {
+	case strings.Contains(operation.Query, "webhookSubscriptionCreate"):
+		target, _ := operation.Variables["uri"].(string)
+		f.target = target
+		_, err := response.WriteString(`{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":"gid://shopify/WebhookSubscription/8"}}}}`)
+		return response.Result(), err
+	case strings.Contains(operation.Query, "webhookSubscriptions"):
+		_, err := response.WriteString(`{"data":{"webhookSubscriptions":{"nodes":[]}}}`)
+		return response.Result(), err
+	default:
+		f.replyOrders(t, req.URL.Host, operation.Variables, response)
+	}
+	return response.Result(), nil
+}
+
+func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables map[string]any, response *httptest.ResponseRecorder) {
+	t.Helper()
+	next := shop == shopifyFixtureShop && variables["after"] == nil
+	if next {
+		f.cutoff, _ = variables["filter"].(string)
+		assert.Contains(t, f.cutoff, "processed_at:<'")
+	}
+	if variables["after"] != nil {
+		assert.Equal(t, "saved-page", variables["after"])
+		assert.Equal(t, f.cutoff, variables["filter"], "resuming preserves the historical cutoff")
+		if !f.interrupted {
+			f.interrupted = true
+			response.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		f.onResume()
+	}
+	_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[{"id":"gid://shopify/Order/42","processedAt":%q,"email":%q,"totalPriceSet":{"shopMoney":{"amount":"19.00","currencyCode":"USD"}},"lineItems":{"nodes":[]}}],"pageInfo":{"hasNextPage":%t,"endCursor":"saved-page"}}}}`,
+		f.importedAt.Format(time.RFC3339), fixtures.ContactCappedDanEmail, next)
+}
+
+func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityId, shop string, id siteapi.OptEntityId) *siteapi.ConnectionResource {
+	t.Helper()
+	ctx := t.Context()
+	// test writes: start the OAuth authorization whose completed Connection owns the import.
+	start, err := owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderId: shopify.ID, Name: shop, Account: shop, ConnectionId: id,
+	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	redirect, err := url.Parse(start.AuthorizationUrl)
+	require.NoError(t, err)
+	// test writes: a store authorizes its historical order import.
+	account, err := owner.SiteConnectionsCompleteOAuth(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+		CallbackQuery: shopifyCallback(t, shop, redirect.Query().Get("state")),
+	}, siteapi.SiteConnectionsCompleteOAuthParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	return account
+}
+
+func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
+	fixture := &orderImportFixture{}
+	clock := testhelper.NewClock(time.Now())
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		return fixture.reply(t, req)
+	})})))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
+		testhelper.WithConfig(func(cfg *config.Config) {
+			cfg.AppURL = origin.HTTPS("app.example.com")
+			cfg.ShopifyClientID, cfg.ShopifyClientSecret = "fixture-app", shopifyFixtureSecret
+		}))
+	fixture.importedAt = clock.Now().Add(-24 * time.Hour)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)
+
+	// test writes: import checkpoints span interruption and reauthorization, and order IDs span stores.
+	account := connectShopifyImport(t, owner, workspace, shopifyFixtureShop, siteapi.OptEntityId{})
+	// test writes: the live subscription shares this store with the historical import.
+	active, err := owner.SiteConnectionsSetOrderSubscription(ctx, &siteapi.SetOrderSubscriptionInput{Active: true},
+		siteapi.SiteConnectionsSetOrderSubscriptionParams{WorkspaceId: workspace, ID: account.ID})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.OrderSubscriptionStateActive, active.OrderSubscriptionState)
+	callback, err := url.Parse(fixture.target)
+	require.NoError(t, err)
+	require.NotEmpty(t, callback.Path)
+	run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+	read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceId: workspace, ID: account.ID}
+	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: account.ID,
+	})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
+	require.NoError(t, err)
+	assert.False(t, initial.Started)
+	first, err := owner.SiteConnectionsRunOrderImport(ctx, run)
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Processed: 1}, first)
+	_, err = owner.SiteConnectionsRunOrderImport(ctx, run)
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+	progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
+	require.NoError(t, err)
+	assert.Equal(t, first, progress)
+	reconnected := connectShopifyImport(t, owner, workspace, shopifyFixtureShop, siteapi.NewOptEntityId(account.ID))
+	assert.Equal(t, account.ID, reconnected.ID)
+	clock.Advance(time.Minute)
+	liveAt := clock.Now().UTC().Format(time.RFC3339)
+	fixture.onResume = func() {
+		code := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+		assert.Equal(t, http.StatusOK, code, "Shopify delivers a live purchase during the resumed page read")
+	}
+	completed, err := owner.SiteConnectionsRunOrderImport(ctx, run)
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.OrderImportProgress{Started: true, Complete: true, Processed: 2}, completed)
+	second := connectShopifyImport(t, owner, workspace, "another-store.myshopify.com", siteapi.OptEntityId{})
+	_, err = owner.SiteConnectionsRunOrderImport(ctx, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceId: workspace, ID: second.ID})
+	require.NoError(t, err)
+	// test writes: duplicate delivery is accepted and produces the live effects only once.
+	duplicate := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
+	assert.Equal(t, http.StatusOK, duplicate)
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	revenue := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	assert.EqualValues(t, 4600, revenue.Current.Total)
+	assert.EqualValues(t, 3, revenue.Current.Orders)
+	matches := previewCountIn(t, owner, fixtures.CappedID, orderCount("atLeast", 2, within(7)))
+	assert.EqualValues(t, 1, matches)
+	enrollments := shopifyEnrollments(t, owner, workspace)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactCappedDanID)}, enrollments)
+}

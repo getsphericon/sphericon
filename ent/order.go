@@ -33,6 +33,8 @@ type Order struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// OrderID holds the value of the "order_id" field.
 	OrderID string `json:"order_id,omitempty"`
+	// OriginKey holds the value of the "origin_key" field.
+	OriginKey string `json:"origin_key,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// Currency holds the value of the "currency" field.
@@ -155,7 +157,7 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
-		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedChannel:
+		case order.FieldOrderID, order.FieldOriginKey, order.FieldCurrency, order.FieldCreditedChannel:
 			values[i] = new(sql.NullString)
 		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt, order.FieldCreditedTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
@@ -203,6 +205,12 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field order_id", values[i])
 			} else if value.Valid {
 				_m.OrderID = value.String
+			}
+		case order.FieldOriginKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin_key", values[i])
+			} else if value.Valid {
+				_m.OriginKey = value.String
 			}
 		case order.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -358,6 +366,9 @@ func (_m *Order) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("order_id=")
 	builder.WriteString(_m.OrderID)
+	builder.WriteString(", ")
+	builder.WriteString("origin_key=")
+	builder.WriteString(_m.OriginKey)
 	builder.WriteString(", ")
 	if v := _m.ContactID; v != nil {
 		builder.WriteString("contact_id=")

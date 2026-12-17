@@ -1,0 +1,71 @@
+package site_test
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"path/filepath"
+	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/vonage"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *testing.T) {
+	manifest := vonage.New(nil, "").Manifest()
+	manifest.DisplayName = "Remote Vonage"
+	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
+	policy := providerexecutor.Policy{
+		Routes:    map[string]string{"vonage": "messaging"},
+		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
+	}
+	installed, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"messaging": remote}, policy)
+	require.NoError(t, err)
+	_, err = installed.Refresh(t.Context())
+	require.NoError(t, err)
+
+	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{
+		"messaging": offlineCatalogExecutor{},
+	}, policy)
+	require.NoError(t, err)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
+	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
+	assert.Equal(t, "executorUnavailable", catalog[0].Setup)
+	assert.Contains(t, catalog[0].AccountSchema, `"apiKey"`)
+	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
+
+	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
+		WorkspaceId: workspaceID,
+		ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), connection.Name)
+
+	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		Name:          "Unavailable account",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+}
+
+type offlineCatalogExecutor struct {
+	providerexec.Executor
+}
+
+func (offlineCatalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+	return nil, errors.New("executor unavailable")
+}

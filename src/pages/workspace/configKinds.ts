@@ -18,7 +18,7 @@ export function isSes<T extends Kinded>(
 }
 
 // A Twilio config: it sends with an API key or with the account's Auth Token.
-export function isTwilioKind(kind: string): kind is TwilioKind {
+function isTwilioKind(kind: string): kind is TwilioKind {
   return TWILIO_KINDS.some((k) => k === kind)
 }
 

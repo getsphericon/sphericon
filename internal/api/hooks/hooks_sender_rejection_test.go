@@ -23,15 +23,13 @@ import (
 // message, not the address. The core decides it from the enhanced status code, whichever Inbound
 // adapter reported the bounce, and it suppresses no one.
 
-func genericBounce(id, destination, statusCode, reason string, hard bool) string {
-	body := `{"id":"` + id + `","destination":"` + destination + `","kind":"bounce","hard":` + strconv.FormatBool(hard) + `,"sending_domain":"codebasics.dev"`
-	if statusCode != "" {
-		body += `,"status_code":"` + statusCode + `"`
+func feedbackBounce(id, destination, statusCode, reason string, hard bool) string {
+	kind := "Transient"
+	if hard {
+		kind = "Permanent"
 	}
-	if reason != "" {
-		body += `,"reason":"` + reason + `"`
-	}
-	return body + `}`
+	recipient := `{"emailAddress":` + strconv.Quote(destination) + `,"status":` + strconv.Quote(statusCode) + `,"diagnosticCode":` + strconv.Quote(reason) + `}`
+	return sesEvent("Bounce", id, `,"bounce":{"bounceType":"`+kind+`","bounceSubType":"General","bouncedRecipients":[`+recipient+`]}`)
 }
 
 // bounceKindsOf are the bounce kinds of the bounces recorded for address, as the Events list of
@@ -88,7 +86,7 @@ func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env, clock := setupComplaintRate(t, 1)
 			const address = "row@example.com"
-			rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg", genericBounce("evt", address, tc.code, "", tc.hard))
+			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, feedbackBounce("evt", address, tc.code, "", tc.hard))
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
 			clock.Advance(time.Minute) // a rate's window ends before its own instant
@@ -104,10 +102,8 @@ func TestTheKindOfABounceIsDecidedByItsStatusCode(t *testing.T) {
 
 func TestACodeFoundOnlyInTheDiagnosticDecidesTheKindToo(t *testing.T) {
 	env := setupHooks(t)
-	body := `[` + genericBounce("a", "gmail@example.com", "", "550 5.7.26 unauthenticated mail", true) + `,` +
-		genericBounce("b", "gone@example.com", "", "550 5.1.1 no such user", true) + `]`
-	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg", body)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	postNativeFeedback(t, env, feedbackBounce("a", "gmail@example.com", "", "550 5.7.26 unauthenticated mail", true))
+	postNativeFeedback(t, env, feedbackBounce("b", "gone@example.com", "", "550 5.1.1 no such user", true))
 
 	senderKinds := bounceKindsOf(t, env, "gmail@example.com")
 	gmailSuppressed := isListedSuppressed(t, env, "gmail@example.com")
@@ -204,10 +200,9 @@ func TestAPermanentFivePointSevenThroughSESSNSSuppressesNoOne(t *testing.T) {
 // hooks_degraded_item_test.go): 220 from codebasics.dev and 201 from mail.acme.com.
 func TestSenderRejectionsRaiseTheirOwnFigureOnSiteAndAPIAndLeaveTheBounceRateAlone(t *testing.T) {
 	env, clock := setupRejections(t)
-	body := `[` + genericBounce("p", "perm@example.com", "5.7.26", "", true) + `,` +
-		genericBounce("t", "temp@example.com", "4.7.0", "", false) + `,` +
-		genericBounce("h", "dead@example.com", "5.1.1", "", true) + `]`
-	postGeneric(t, env, clock, body)
+	postNativeFeedback(t, env, feedbackBounce("p", "perm@example.com", "5.7.26", "", true))
+	postNativeFeedback(t, env, feedbackBounce("t", "temp@example.com", "4.7.0", "", false))
+	postNativeFeedback(t, env, feedbackBounce("h", "dead@example.com", "5.1.1", "", true))
 	clock.Advance(time.Minute) // a rate's window ends before its own instant
 
 	api := apiCodebasicsRates(t, env)

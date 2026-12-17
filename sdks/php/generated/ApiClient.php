@@ -22,6 +22,7 @@ use Sphericon\Generated\BrandKit\BrandKitRequestBuilder;
 use Sphericon\Generated\Broadcasts\BroadcastsRequestBuilder;
 use Sphericon\Generated\CapturedMessages\CapturedMessagesRequestBuilder;
 use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
+use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
 use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
@@ -31,6 +32,7 @@ use Sphericon\Generated\Events\EventsRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
+use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
@@ -105,6 +107,13 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The connections property
+    */
+    public function connections(): ConnectionsRequestBuilder {
+        return new ConnectionsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The contacts property
     */
     public function contacts(): ContactsRequestBuilder {
@@ -165,6 +174,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function preferenceLinks(): PreferenceLinksRequestBuilder {
         return new PreferenceLinksRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The providerCatalog property
+    */
+    public function providerCatalog(): ProviderCatalogRequestBuilder {
+        return new ProviderCatalogRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

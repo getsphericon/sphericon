@@ -25,6 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -61,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -75,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -1812,6 +1816,180 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:           Kinds["Connection"],
+			Name:           "Connection",
+			Wrapper:        reflect.TypeFor[*ConnectionScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionUpdate](), reflect.TypeFor[*ConnectionUpdateOne](), reflect.TypeFor[*ConnectionScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.Connection.Query().Where(connection.WorkspaceID(ws)).Order(Asc(connection.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.Connection().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Connection().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Connection().Update().Where(connection.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Connection().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Connection().Purge().Where(connection.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.Connection.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.Connection().Create()
+				if src.DiscardedAt != nil {
+					b.SetDiscardedAt(*src.DiscardedAt)
+				}
+				b.SetName(src.Name)
+				b.SetProviderID(src.ProviderID)
+				b.SetSettingsVersion(src.SettingsVersion)
+				b.SetPaused(src.Paused)
+				b.SetManaged(src.Managed)
+				b.SetCanChangeAuthorization(src.CanChangeAuthorization)
+				b.SetCanSetPause(src.CanSetPause)
+				b.SetCanDelete(src.CanDelete)
+				if src.ExternalAccount != nil {
+					b.SetExternalAccount(*src.ExternalAccount)
+				}
+				if src.OrderSubscriptionURL != nil {
+					b.SetOrderSubscriptionURL(*src.OrderSubscriptionURL)
+				}
+				b.SetOrderSubscriptionState(src.OrderSubscriptionState)
+				if src.OrderSubscriptionSince != nil {
+					b.SetOrderSubscriptionSince(*src.OrderSubscriptionSince)
+				}
+				if src.LastOrderConflictAt != nil {
+					b.SetLastOrderConflictAt(*src.LastOrderConflictAt)
+				}
+				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
+				b.SetCustomerImportMode(src.CustomerImportMode)
+				if !reflect.ValueOf(src.CustomerImportFields).IsZero() {
+					b.SetCustomerImportFields(src.CustomerImportFields)
+				}
+				if src.OrderImportBefore != nil {
+					b.SetOrderImportBefore(*src.OrderImportBefore)
+				}
+				if !reflect.ValueOf(src.OrderImportCursor).IsZero() {
+					b.SetOrderImportCursor(src.OrderImportCursor)
+				}
+				b.SetOrderImportProcessed(src.OrderImportProcessed)
+				if src.OrderReconcileFrom != nil {
+					b.SetOrderReconcileFrom(*src.OrderReconcileFrom)
+				}
+				if src.OrderReconcileUntil != nil {
+					b.SetOrderReconcileUntil(*src.OrderReconcileUntil)
+				}
+				if !reflect.ValueOf(src.OrderReconcileCursor).IsZero() {
+					b.SetOrderReconcileCursor(src.OrderReconcileCursor)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.Connection().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "store_order_events", Target: "StoreOrderEvent", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddStoreOrderEventIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "integrations", Target: "Integration", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddIntegrationIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "limiter", Target: "ConnectionLimiter", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).SetLimiterID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["ConnectionLimiter"],
+			Name:           "ConnectionLimiter",
+			Wrapper:        reflect.TypeFor[*ConnectionLimiterScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionLimiterUpdate](), reflect.TypeFor[*ConnectionLimiterUpdateOne](), reflect.TypeFor[*ConnectionLimiterScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionLimiter.Query().Where(connectionlimiter.WorkspaceID(ws)).Order(Asc(connectionlimiter.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionLimiter().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionLimiter().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionLimiter().Update().Where(connectionlimiter.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionLimiter().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionLimiter().Delete().Where(connectionlimiter.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionLimiter.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionLimiter().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				if src.SecondTokens != nil {
+					b.SetSecondTokens(*src.SecondTokens)
+				}
+				if src.DayTokens != nil {
+					b.SetDayTokens(*src.DayTokens)
+				}
+				b.SetRefilledAt(src.RefilledAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionLimiter().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(connectionlimiter.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["ConsentStamp"],
 			Name:           "ConsentStamp",
 			Wrapper:        reflect.TypeFor[*ConsentStampScoped](),
@@ -3124,6 +3302,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.HeldOrderEvent().Create()
 				b.SetOrderID(src.OrderID)
+				b.SetOriginKey(src.OriginKey)
 				b.SetKind(src.Kind)
 				b.SetProperties(src.Properties)
 				b.SetEventID(src.EventID)
@@ -3450,6 +3629,15 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetProvider(src.Provider)
 				b.SetConfigEncrypted(src.ConfigEncrypted)
+				{
+					var stored int64
+					if src.ConnectionID != nil {
+						stored = *src.ConnectionID
+					}
+					if to := remap("connection", "Connection", stored); to != 0 {
+						b.SetConnectionID(to)
+					}
+				}
 				if src.InboundAdapter != nil {
 					b.SetInboundAdapter(*src.InboundAdapter)
 				}
@@ -3485,6 +3673,12 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{
+				{
+					Name: "connection", Target: "Connection", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).SetConnectionID(target).Exec(ctx)
+					},
+				},
 				{
 					Name: "test_send_receipts", Target: "TestSendReceipt", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
@@ -4038,6 +4232,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.Order().Create()
 				b.SetOrderID(src.OrderID)
+				b.SetOriginKey(src.OriginKey)
 				{
 					var stored int64
 					if src.ContactID != nil {
@@ -4517,6 +4712,10 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetIntegrationID(to)
 					}
 				}
+				if src.AcceptedConnectionID != nil {
+					b.SetAcceptedConnectionID(*src.AcceptedConnectionID)
+				}
+				b.SetAcceptedConnectionManaged(src.AcceptedConnectionManaged)
 				{
 					var stored int64
 					if src.TemplateID != nil {
@@ -4655,6 +4854,59 @@ func ScopedEntities() []*ScopedEntity {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ProviderOAuthAttempt"],
+			Name:           "ProviderOAuthAttempt",
+			Wrapper:        reflect.TypeFor[*ProviderOAuthAttemptScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ProviderOAuthAttemptUpdate](), reflect.TypeFor[*ProviderOAuthAttemptUpdateOne](), reflect.TypeFor[*ProviderOAuthAttemptScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ProviderOAuthAttempt.Query().Where(provideroauthattempt.WorkspaceID(ws)).Order(Asc(provideroauthattempt.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ProviderOAuthAttempt().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ProviderOAuthAttempt().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ProviderOAuthAttempt().Update().Where(provideroauthattempt.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ProviderOAuthAttempt().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ProviderOAuthAttempt().Delete().Where(provideroauthattempt.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ProviderOAuthAttempt.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ProviderOAuthAttempt().Create()
+				b.SetStateHash(src.StateHash + "-replanted")
+				b.SetActorID(src.ActorID)
+				b.SetPayloadEncrypted(src.PayloadEncrypted)
+				b.SetExpiresAt(src.ExpiresAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ProviderOAuthAttempt().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -5672,6 +5924,65 @@ func ScopedEntities() []*ScopedEntity {
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
 					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["StoreOrderEvent"],
+			Name:           "StoreOrderEvent",
+			Wrapper:        reflect.TypeFor[*StoreOrderEventScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*StoreOrderEventUpdate](), reflect.TypeFor[*StoreOrderEventUpdateOne](), reflect.TypeFor[*StoreOrderEventScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.StoreOrderEvent.Query().Where(storeorderevent.WorkspaceID(ws)).Order(Asc(storeorderevent.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.StoreOrderEvent().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.StoreOrderEvent().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.StoreOrderEvent().Update().Where(storeorderevent.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.StoreOrderEvent().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.StoreOrderEvent().Delete().Where(storeorderevent.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.StoreOrderEvent.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.StoreOrderEvent().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetDeliveryKey(src.DeliveryKey)
+				if !reflect.ValueOf(src.NormalizedOrder).IsZero() {
+					b.SetNormalizedOrder(src.NormalizedOrder)
+				}
+				b.SetProcessingState(src.ProcessingState)
+				switch via {
+				case ReplantBulk:
+					created, err := s.StoreOrderEvent().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(storeorderevent.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

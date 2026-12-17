@@ -19,8 +19,7 @@ function Credentials() {
   const { data: integration } = useSuspenseQuery(
     siteIntegrationsGetOptions({ path: { workspaceId, id: integrationId } }),
   )
-  // A Test inbox has no credentials.
-  if (integration.config.kind === 'inbox') {
+  if (['inbox', 'twilioApiKey', 'twilioAuthToken'].includes(integration.config.kind)) {
     return <NotFoundPage />
   }
   return (
@@ -44,7 +43,7 @@ export function IntegrationCredentialsPage() {
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      title={t(($) => $.settings.integrations.credentials.open)}
+      title={t(($) => $.settings.integrations.credentials.editSender)}
     >
       {(workspace) =>
         can(workspace, 'integrations:manage') ? (

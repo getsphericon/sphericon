@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -171,6 +173,25 @@ type Module struct {
 // (SentLast24hOf), and now is the clock the last 24 hours end at.
 func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, now: now}
+}
+
+// AccountLimits returns the reported quota shared by a Connection's uses.
+func (m *Module) AccountLimits(ctx context.Context, s *ent.Scoped, connectionID int64) (Limits, error) {
+	// Quota refreshes are independent. Keep the smallest known ceiling while reports differ
+	// or a newly added use has yet to complete its first check.
+	rows, err := s.IntegrationProviderState().Query().
+		Where(integrationproviderstate.HasIntegrationWith(integration.ConnectionID(connectionID), integration.DiscardedAtIsNil())).
+		Select(integrationproviderstate.FieldProviderMaxPerSecond, integrationproviderstate.FieldProviderMaxPerDay).
+		All(ctx)
+	if err != nil {
+		return Limits{}, err
+	}
+	var limits Limits
+	for _, row := range rows {
+		limits.PerSecond = lowest(limits.PerSecond, row.ProviderMaxPerSecond).Limit
+		limits.PerDay = lowest(limits.PerDay, row.ProviderMaxPerDay).Limit
+	}
+	return limits, nil
 }
 
 // Usage counts the messages each of the Workspace's Integrations sent over the 24

@@ -42,6 +42,7 @@ type financialInput struct {
 	currency           string
 	occurred           string
 	seen               map[string]bool
+	ignored            bool
 	// conflict is why the Event disagrees with an accepted financial identity, empty when it agrees.
 	conflict string
 }
@@ -53,8 +54,13 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 		return input, eventintake.Reject(err.Error())
 	}
 	ws := s.WorkspaceID()
-	orderKey := financialKey(ws, "order", p.OrderID)
-	refundKey := p.refundKey(ws)
+	originID, ignored, err := acceptedOrigin(ctx, s, ev)
+	if err != nil || ignored {
+		input.ignored = ignored
+		return input, err
+	}
+	orderKey := orderKey(ws, p.OrderID, originID)
+	refundKey := p.refundKey(ws, originID)
 	if ev.Action == ActionCompleted {
 		input.keys = append(input.keys, orderKey)
 	} else if refundKey != "" {
@@ -73,7 +79,7 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	known := lo.Filter(bindings, func(b *ent.OrderFactIdentity, _ int) bool { return slices.Contains(input.keys, b.IdentityKey) })
 	var fallback string
 	if ev.Action != ActionCompleted {
-		fallback, err = currencyOfOrder(ctx, s, p.OrderID, orderKey, bindings)
+		fallback, err = currencyOfOrder(ctx, s, p.OrderID, originID, orderKey, bindings)
 		if err != nil {
 			return input, err
 		}
@@ -117,11 +123,11 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 
 // An accepted completion supplies the currency even before its Order has been projected: its
 // binding is among those already read, and only without one is the Order itself read.
-func currencyOfOrder(ctx context.Context, s *ent.Scoped, orderID, orderKey string, bindings []*ent.OrderFactIdentity) (string, error) {
+func currencyOfOrder(ctx context.Context, s *ent.Scoped, orderID, originID, orderKey string, bindings []*ent.OrderFactIdentity) (string, error) {
 	if binding, ok := lo.Find(bindings, func(b *ent.OrderFactIdentity) bool { return b.IdentityKey == orderKey }); ok {
 		return binding.Currency, nil
 	}
-	found, err := s.Order().Query().Where(order.OrderID(orderID)).Select(order.FieldCurrency).Strings(ctx)
+	found, err := s.Order().Query().Where(order.OriginKey(originID), order.OrderID(orderID)).Select(order.FieldCurrency).Strings(ctx)
 	if err != nil {
 		return "", fmt.Errorf("read the currency of order %q: %w", orderID, err)
 	}

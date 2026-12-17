@@ -25,7 +25,7 @@ func secretNames[T ~string](names []inbound.SecretName) []T {
 
 // inboundResource is the adapter an Integration reads its callbacks with as the contract's oneOf,
 // null when it names none. A secret is read blank, as the console writes one (ADR 0206).
-func inboundResource(c Converter, v *integrations.InboundView) siteapi.NilSiteInbound {
+func inboundResource(_ Converter, v *integrations.InboundView) siteapi.NilSiteInbound {
 	if v == nil {
 		return siteapi.NilSiteInbound{Null: true}
 	}
@@ -53,12 +53,6 @@ func inboundResource(c Converter, v *integrations.InboundView) siteapi.NilSiteIn
 			SecretsSet:      secretNames[siteapi.TwilioSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[siteapi.TwilioSecret](v.SecretsRetiring),
 		})
-	case inbound.GenericSettings:
-		sum = siteapi.NewSiteGenericInboundSiteInboundSum(siteapi.SiteGenericInbound{
-			Adapter: siteapi.SiteGenericInboundAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports), ReceivesReplies: s.ReceivesReplies,
-			SecretsSet:      secretNames[siteapi.GenericSecret](v.SecretsSet),
-			SecretsRetiring: secretNames[siteapi.GenericSecret](v.SecretsRetiring),
-		})
 	case inbound.TelegramSettings:
 		sum = siteapi.NewSiteTelegramInboundSiteInboundSum(siteapi.SiteTelegramInbound{
 			Adapter: siteapi.SiteTelegramInboundAdapterTelegram,
@@ -84,7 +78,7 @@ func sesFormResource(form inbound.SESForm, v *integrations.InboundView) siteapi.
 }
 
 // inboundCreateIn is the settings a create names.
-func inboundCreateIn(c Inputs, in *siteapi.SiteCreateInboundInput) inbound.Settings {
+func inboundCreateIn(_ Inputs, in *siteapi.SiteCreateInboundInput) inbound.Settings {
 	var settings inbound.Settings
 	switch o := in.OneOf; o.Type {
 	case siteapi.SiteCreateSesInboundInputSiteCreateInboundInputSum:
@@ -96,9 +90,6 @@ func inboundCreateIn(c Inputs, in *siteapi.SiteCreateInboundInput) inbound.Setti
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteCreateMailgunInboundInput.SigningKey))}
 	case siteapi.SiteCreateTwilioInboundInputSiteCreateInboundInputSum:
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteCreateTwilioInboundInput.AuthToken))}
-	case siteapi.SiteCreateGenericInboundInputSiteCreateInboundInputSum:
-		a := o.SiteCreateGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -119,7 +110,7 @@ func sesFormCreateIn(in siteapi.SiteCreateSesFormInputSum) inbound.SESForm {
 
 // inboundUpdateIn is the settings an update names: a blank secret is carried over from the saved
 // settings when they are of the same adapter and form (inbound.Over).
-func inboundUpdateIn(c Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
+func inboundUpdateIn(_ Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
 	var settings inbound.Settings
 	switch o := in.OneOf; o.Type {
 	case siteapi.SiteSesInboundInputSiteInboundInputSum:
@@ -131,9 +122,6 @@ func inboundUpdateIn(c Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
 		settings = inbound.MailgunSettings{SigningKey: inbound.NewSecret(string(o.SiteMailgunInboundInput.SigningKey))}
 	case siteapi.SiteTwilioInboundInputSiteInboundInputSum:
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteTwilioInboundInput.AuthToken))}
-	case siteapi.SiteGenericInboundInputSiteInboundInputSum:
-		a := o.SiteGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case siteapi.SiteTelegramInboundInputSiteInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -153,7 +141,7 @@ func sesFormUpdateIn(in siteapi.SiteSesFormInputSum) inbound.SESForm {
 }
 
 // inboundPtrIn is the settings a create names, nil for none.
-func inboundPtrIn(c Inputs, o siteapi.OptNilSiteCreateInboundInput) inbound.Settings { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func inboundPtrIn(c Inputs, o siteapi.OptNilSiteCreateInboundInput) inbound.Settings {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -162,7 +150,7 @@ func inboundPtrIn(c Inputs, o siteapi.OptNilSiteCreateInboundInput) inbound.Sett
 }
 
 // inboundPatch is the settings an update names: kept when absent, cleared by null.
-func inboundPatch(c Inputs, o siteapi.OptNilSiteInboundInput) patch.Field[inbound.Settings] { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func inboundPatch(c Inputs, o siteapi.OptNilSiteInboundInput) patch.Field[inbound.Settings] {
 	if o.IsNull() {
 		return patch.Clear[inbound.Settings]()
 	}

@@ -35,6 +35,7 @@ import { Route as InvitationsTokenRouteImport } from './routes/invitations/$toke
 import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
 import { Route as LoginSecondFactorRouteImport } from './routes/login_/second-factor.tsx'
 import { Route as OauthConsentRouteImport } from './routes/oauth/consent.tsx'
+import { Route as OauthProviderRouteImport } from './routes/oauth/provider.tsx'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up/index.tsx'
 import { Route as SignUpCheckEmailRouteImport } from './routes/sign-up/check-email.tsx'
 import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './routes/workspaces/$workspaceId/route.tsx'
@@ -78,6 +79,7 @@ import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './routes
 import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './routes/workspaces/$workspaceId/settings/audit-log.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsConnectionsRouteImport } from './routes/workspaces/$workspaceId/settings/connections.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsEmailRouteImport } from './routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsPrivacyRouteImport } from './routes/workspaces/$workspaceId/settings/privacy.tsx'
@@ -297,6 +299,13 @@ const OauthConsentRoute = OauthConsentRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/oauth/consent.lazy.tsx').then((d) => d.Route),
+)
+const OauthProviderRoute = OauthProviderRouteImport.update({
+  id: '/oauth/provider',
+  path: '/oauth/provider',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/oauth/provider.lazy.tsx').then((d) => d.Route),
 )
 const SignUpIndexRoute = SignUpIndexRouteImport.update({
   id: '/',
@@ -688,6 +697,16 @@ const WorkspacesWorkspaceIdSettingsAuditLogRoute =
     getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/settings/audit-log.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdSettingsConnectionsRoute =
+  WorkspacesWorkspaceIdSettingsConnectionsRouteImport.update({
+    id: '/connections',
+    path: '/connections',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/connections.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1172,6 +1191,7 @@ export interface FileRoutesByFullPath {
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/provider': typeof OauthProviderRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
@@ -1204,6 +1224,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
+  '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1283,6 +1304,7 @@ export interface FileRoutesByTo {
   '/legal/$key': typeof LegalKeyRoute
   '/login/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/provider': typeof OauthProviderRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account': typeof AccountIndexRoute
@@ -1311,6 +1333,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
+  '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1395,6 +1418,7 @@ export interface FileRoutesById {
   '/legal/$key': typeof LegalKeyRoute
   '/login_/second-factor': typeof LoginSecondFactorRoute
   '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/provider': typeof OauthProviderRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
@@ -1428,6 +1452,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
+  '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/email': typeof WorkspacesWorkspaceIdSettingsEmailRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1512,6 +1537,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
+    | '/oauth/provider'
     | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account/'
@@ -1544,6 +1570,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
+    | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1623,6 +1650,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login/second-factor'
     | '/oauth/consent'
+    | '/oauth/provider'
     | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account'
@@ -1651,6 +1679,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
+    | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1734,6 +1763,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/login_/second-factor'
     | '/oauth/consent'
+    | '/oauth/provider'
     | '/sign-up/check-email'
     | '/workspaces/new'
     | '/account/'
@@ -1767,6 +1797,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
     | '/workspaces/$workspaceId/settings/audit-log'
+    | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/email'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1847,6 +1878,7 @@ export interface RootRouteChildren {
   LegalKeyRoute: typeof LegalKeyRoute
   LoginSecondFactorRoute: typeof LoginSecondFactorRoute
   OauthConsentRoute: typeof OauthConsentRoute
+  OauthProviderRoute: typeof OauthProviderRoute
   WorkspacesNewRoute: typeof WorkspacesNewRoute
 }
 
@@ -2032,6 +2064,13 @@ declare module '@tanstack/react-router' {
       path: '/oauth/consent'
       fullPath: '/oauth/consent'
       preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth/provider': {
+      id: '/oauth/provider'
+      path: '/oauth/provider'
+      fullPath: '/oauth/provider'
+      preLoaderRoute: typeof OauthProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-up/': {
@@ -2333,6 +2372,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-log'
       fullPath: '/workspaces/$workspaceId/settings/audit-log'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAuditLogRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/connections': {
+      id: '/workspaces/$workspaceId/settings/connections'
+      path: '/connections'
+      fullPath: '/workspaces/$workspaceId/settings/connections'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsConnectionsRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
     '/workspaces/$workspaceId/settings/domains': {
@@ -2791,6 +2837,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsAiAgentsRoute: typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   WorkspacesWorkspaceIdSettingsApiKeysRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
   WorkspacesWorkspaceIdSettingsAuditLogRoute: typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
+  WorkspacesWorkspaceIdSettingsConnectionsRoute: typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   WorkspacesWorkspaceIdSettingsDomainsRoute: typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   WorkspacesWorkspaceIdSettingsEmailRoute: typeof WorkspacesWorkspaceIdSettingsEmailRoute
   WorkspacesWorkspaceIdSettingsPrivacyRoute: typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -2815,6 +2862,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsApiKeysRoute,
     WorkspacesWorkspaceIdSettingsAuditLogRoute:
       WorkspacesWorkspaceIdSettingsAuditLogRoute,
+    WorkspacesWorkspaceIdSettingsConnectionsRoute:
+      WorkspacesWorkspaceIdSettingsConnectionsRoute,
     WorkspacesWorkspaceIdSettingsDomainsRoute:
       WorkspacesWorkspaceIdSettingsDomainsRoute,
     WorkspacesWorkspaceIdSettingsEmailRoute:
@@ -3024,6 +3073,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalKeyRoute: LegalKeyRoute,
   LoginSecondFactorRoute: LoginSecondFactorRoute,
   OauthConsentRoute: OauthConsentRoute,
+  OauthProviderRoute: OauthProviderRoute,
   WorkspacesNewRoute: WorkspacesNewRoute,
 }
 export const routeTree = rootRouteImport

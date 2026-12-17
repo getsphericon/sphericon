@@ -226,7 +226,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if err != nil {
 		return failedContent(err)
 	}
-	msg.TestSendAdapter = testSendAdapter(route.Integration)
+	msg.FeedbackAdapter = testSendAdapter(route.Integration)
 	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	if res.Outcome == Sent {

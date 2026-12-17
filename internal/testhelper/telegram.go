@@ -17,6 +17,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// LinkTelegramSender authorizes a bot and attaches the Connection to an existing sender.
+func LinkTelegramSender(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	// test writes: the sender uses newly authorized credentials.
+	connection, err := c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		Name: "Telegram bot", ProviderId: siteapi.NewOptString("telegram"),
+		Authorization: siteapi.ConnectionSettings{"token": token},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	if err != nil {
+		return nil, err
+	}
+	// test writes: attaching the Connection is the recovery or migration under test.
+	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewConnectedTelegramConfigInputSiteIntegrationConfigInputSum(
+			siteapi.ConnectedTelegramConfigInput{ConnectionId: connection.ID},
+		)},
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, ID: sender})
+}
+
 // TelegramBot is a fixture Telegram Integration and its bot, as the fake Bot API
 // (env.Telegram) knows it.
 type TelegramBot struct {

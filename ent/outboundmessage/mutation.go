@@ -61,6 +61,9 @@ type Mutation struct {
 	automation_version_number    *int
 	addautomation_version_number *int
 	automation_step_id           *automationstep.ID
+	accepted_connection_id       *int64
+	addaccepted_connection_id    *int64
+	accepted_connection_managed  *bool
 	subject                      *string
 	app_origin                   *string
 	clearedFields                map[string]struct{}
@@ -1480,6 +1483,78 @@ func (m *Mutation) ResetIntegrationID() {
 	delete(m.clearedFields, FieldIntegrationID)
 }
 
+// SetAcceptedConnectionID sets the "accepted_connection_id" field.
+func (m *Mutation) SetAcceptedConnectionID(i int64) {
+	m.accepted_connection_id = &i
+	m.addaccepted_connection_id = nil
+}
+
+// AcceptedConnectionID returns the value of the "accepted_connection_id" field in the mutation.
+func (m *Mutation) AcceptedConnectionID() (r int64, exists bool) {
+	v := m.accepted_connection_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddAcceptedConnectionID adds i to the "accepted_connection_id" field.
+func (m *Mutation) AddAcceptedConnectionID(i int64) {
+	if m.addaccepted_connection_id != nil {
+		*m.addaccepted_connection_id += i
+	} else {
+		m.addaccepted_connection_id = &i
+	}
+}
+
+// AddedAcceptedConnectionID returns the value that was added to the "accepted_connection_id" field in this mutation.
+func (m *Mutation) AddedAcceptedConnectionID() (r int64, exists bool) {
+	v := m.addaccepted_connection_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAcceptedConnectionID clears the value of the "accepted_connection_id" field.
+func (m *Mutation) ClearAcceptedConnectionID() {
+	m.accepted_connection_id = nil
+	m.addaccepted_connection_id = nil
+	m.clearedFields[FieldAcceptedConnectionID] = struct{}{}
+}
+
+// AcceptedConnectionIDCleared returns if the "accepted_connection_id" field was cleared in this mutation.
+func (m *Mutation) AcceptedConnectionIDCleared() bool {
+	_, ok := m.clearedFields[FieldAcceptedConnectionID]
+	return ok
+}
+
+// ResetAcceptedConnectionID resets all changes to the "accepted_connection_id" field.
+func (m *Mutation) ResetAcceptedConnectionID() {
+	m.accepted_connection_id = nil
+	m.addaccepted_connection_id = nil
+	delete(m.clearedFields, FieldAcceptedConnectionID)
+}
+
+// SetAcceptedConnectionManaged sets the "accepted_connection_managed" field.
+func (m *Mutation) SetAcceptedConnectionManaged(b bool) {
+	m.accepted_connection_managed = &b
+}
+
+// AcceptedConnectionManaged returns the value of the "accepted_connection_managed" field in the mutation.
+func (m *Mutation) AcceptedConnectionManaged() (r bool, exists bool) {
+	v := m.accepted_connection_managed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAcceptedConnectionManaged resets all changes to the "accepted_connection_managed" field.
+func (m *Mutation) ResetAcceptedConnectionManaged() {
+	m.accepted_connection_managed = nil
+}
+
 // SetTemplateID sets the "template_id" field.
 func (m *Mutation) SetTemplateID(i int64) {
 	m.template = &i
@@ -1988,7 +2063,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 49)
+	fields := make([]string, 0, 51)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -2127,6 +2202,12 @@ func (m *Mutation) Fields() []string {
 	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
 	}
+	if m.accepted_connection_id != nil {
+		fields = append(fields, FieldAcceptedConnectionID)
+	}
+	if m.accepted_connection_managed != nil {
+		fields = append(fields, FieldAcceptedConnectionManaged)
+	}
 	if m.template != nil {
 		fields = append(fields, FieldTemplateID)
 	}
@@ -2236,6 +2317,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AutomationStepID()
 	case FieldIntegrationID:
 		return m.IntegrationID()
+	case FieldAcceptedConnectionID:
+		return m.AcceptedConnectionID()
+	case FieldAcceptedConnectionManaged:
+		return m.AcceptedConnectionManaged()
 	case FieldTemplateID:
 		return m.TemplateID()
 	case FieldSubject:
@@ -2580,6 +2665,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIntegrationID(v)
 		return nil
+	case FieldAcceptedConnectionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcceptedConnectionID(v)
+		return nil
+	case FieldAcceptedConnectionManaged:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcceptedConnectionManaged(v)
+		return nil
 	case FieldTemplateID:
 		v, ok := value.(int64)
 		if !ok {
@@ -2615,6 +2714,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addautomation_version_number != nil {
 		fields = append(fields, FieldAutomationVersionNumber)
 	}
+	if m.addaccepted_connection_id != nil {
+		fields = append(fields, FieldAcceptedConnectionID)
+	}
 	return fields
 }
 
@@ -2627,6 +2729,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedAttempt()
 	case FieldAutomationVersionNumber:
 		return m.AddedAutomationVersionNumber()
+	case FieldAcceptedConnectionID:
+		return m.AddedAcceptedConnectionID()
 	}
 	return nil, false
 }
@@ -2649,6 +2753,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddAutomationVersionNumber(v)
+		return nil
+	case FieldAcceptedConnectionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAcceptedConnectionID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage numeric field %s", name)
@@ -2759,6 +2870,9 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldIntegrationID) {
 		fields = append(fields, FieldIntegrationID)
+	}
+	if m.FieldCleared(FieldAcceptedConnectionID) {
+		fields = append(fields, FieldAcceptedConnectionID)
 	}
 	if m.FieldCleared(FieldTemplateID) {
 		fields = append(fields, FieldTemplateID)
@@ -2884,6 +2998,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldIntegrationID:
 		m.ClearIntegrationID()
+		return nil
+	case FieldAcceptedConnectionID:
+		m.ClearAcceptedConnectionID()
 		return nil
 	case FieldTemplateID:
 		m.ClearTemplateID()
@@ -3039,6 +3156,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldIntegrationID:
 		m.ResetIntegrationID()
+		return nil
+	case FieldAcceptedConnectionID:
+		m.ResetAcceptedConnectionID()
+		return nil
+	case FieldAcceptedConnectionManaged:
+		m.ResetAcceptedConnectionManaged()
 		return nil
 	case FieldTemplateID:
 		m.ResetTemplateID()

@@ -1,0 +1,87 @@
+import { Button, EmptyState } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
+
+import { CursorTable } from '../../../components/CursorTable.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RelativeTime } from '../../../components/RelativeTime.tsx'
+import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import {
+  siteConnectionsListStoreOrderEventsInfiniteOptions,
+  siteConnectionsRetryStoreOrderEventMutation,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { suspenseInfinite } from '../../../utils/suspenseInfinite.ts'
+
+export function StoreOrderEvents({
+  workspaceId,
+  connectionId,
+}: {
+  workspaceId: string
+  connectionId: string
+}) {
+  const { t } = useTranslation()
+  const path = { workspaceId, id: connectionId }
+  const history = suspenseInfinite(siteConnectionsListStoreOrderEventsInfiniteOptions({ path }))
+  const retry = useResourceMutation({
+    mutation: siteConnectionsRetryStoreOrderEventMutation(),
+    errorTitle: t(($) => $.settings.orderEvents.retryError),
+  })
+  const errorTitle = t(($) => $.settings.orderEvents.retryHistory)
+
+  return (
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={errorTitle}>
+      <CursorTable
+        options={{
+          queryKey: history.queryKey,
+          queryFn: async (context) => {
+            const page = await history.queryFn({
+              ...context,
+              pageParam: context.pageParam || context.queryKey[0],
+            })
+            return { items: page.items, nextCursor: page.nextBefore ?? null }
+          },
+        }}
+        refetchInterval={(pages) =>
+          pages.some((event) => event.outcome === 'pending') ? 5000 : false
+        }
+        loadMoreLabel={t(($) => $.settings.orderEvents.older)}
+        loadErrorTitle={errorTitle}
+        getRowId={(event) => event.id}
+        rowClick="none"
+        search={false}
+        emptyState={<EmptyState title={t(($) => $.settings.orderEvents.empty)} />}
+        columns={[
+          {
+            accessorKey: 'receivedAt',
+            header: t(($) => $.settings.orderEvents.receivedAt),
+            cell: ({ row }) => <RelativeTime value={row.original.receivedAt} />,
+          },
+          { accessorKey: 'kind', header: t(($) => $.settings.orderEvents.kind) },
+          {
+            accessorKey: 'outcome',
+            header: t(($) => $.settings.orderEvents.outcome),
+            cell: ({ row: { original: event } }) =>
+              t(($) => $.settings.orderEvents.outcomes[event.outcome]),
+          },
+          {
+            id: 'actions',
+            header: '',
+            meta: { align: 'end' },
+            cell: ({ row: { original: event } }) =>
+              event.outcome === 'failed' && (
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  loading={retry.isPending && retry.variables.path.eventId === event.id}
+                  disabled={retry.isPending}
+                  onClick={() => retry.mutate({ path: { ...path, eventId: event.id } })}
+                >
+                  {t(($) => $.settings.orderEvents.retry)}
+                </Button>
+              ),
+          },
+        ]}
+      />
+    </QueryBoundary>
+  )
+}

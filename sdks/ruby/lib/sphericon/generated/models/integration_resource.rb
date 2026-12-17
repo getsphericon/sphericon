@@ -6,7 +6,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+      # A Sending integration. Provider authorization for a connected sender is managed on its Connection.
       class IntegrationResource
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -210,7 +210,7 @@ module Sphericon
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "provider" => ->(n) { @backing_store.set("provider", n.get_enum_value(Sphericon::Generated::Models::IntegrationProvider)) },
+            "provider" => ->(n) { @backing_store.set("provider", n.get_string_value) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
@@ -236,7 +236,7 @@ module Sphericon
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_enum_value("provider", @backing_store.get("provider"))
+          writer.write_string_value("provider", @backing_store.get("provider"))
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))

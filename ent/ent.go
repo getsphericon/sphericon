@@ -31,6 +31,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -83,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -107,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -205,6 +209,8 @@ func checkColumn(t, c string) error {
 			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
 			capturedmessage.Table:               capturedmessage.ValidColumn,
 			confirmation.Table:                  confirmation.ValidColumn,
+			connection.Table:                    connection.ValidColumn,
+			connectionlimiter.Table:             connectionlimiter.ValidColumn,
 			consentrecord.Table:                 consentrecord.ValidColumn,
 			consentstamp.Table:                  consentstamp.ValidColumn,
 			contact.Table:                       contact.ValidColumn,
@@ -257,6 +263,7 @@ func checkColumn(t, c string) error {
 			pendingsignup.Table:                 pendingsignup.ValidColumn,
 			privaterelayrange.Table:             privaterelayrange.ValidColumn,
 			providerlimiter.Table:               providerlimiter.ValidColumn,
+			provideroauthattempt.Table:          provideroauthattempt.ValidColumn,
 			recipientdomain.Table:               recipientdomain.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,
 			rule.Table:                          rule.ValidColumn,
@@ -281,6 +288,7 @@ func checkColumn(t, c string) error {
 			staffinvitation.Table:               staffinvitation.ValidColumn,
 			staffmember.Table:                   staffmember.ValidColumn,
 			starttoken.Table:                    starttoken.ValidColumn,
+			storeorderevent.Table:               storeorderevent.ValidColumn,
 			suppression.Table:                   suppression.ValidColumn,
 			tag.Table:                           tag.ValidColumn,
 			testsendreceipt.Table:               testsendreceipt.ValidColumn,

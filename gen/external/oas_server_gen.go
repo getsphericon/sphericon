@@ -359,6 +359,121 @@ type Handler interface {
 	//
 	// GET /confirmations
 	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
+	// ConnectionsCatalog implements Connections_catalog operation.
+	//
+	// Discover the effective Provider implementations on this Instance. Connections that require browser
+	// authorization are set up in the console.
+	//
+	// GET /provider-catalog
+	ConnectionsCatalog(ctx context.Context) (*ProviderCatalogList, error)
+	// ConnectionsCheck implements Connections_check operation.
+	//
+	// Test saved account access without sending a message or changing settings.
+	//
+	// POST /connections/{id}/check
+	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error)
+	// ConnectionsCreate implements Connections_create operation.
+	//
+	// Save an account's authorization.
+	//
+	// POST /connections
+	ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
+	// ConnectionsDelete implements Connections_delete operation.
+	//
+	// Remove an unused Connection and its authorization.
+	//
+	// DELETE /connections/{id}
+	ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error
+	// ConnectionsDependencies implements Connections_dependencies operation.
+	//
+	// List uses that must be moved or removed before deleting the Connection.
+	//
+	// GET /connections/{id}/dependencies
+	ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams) (*ConnectionDependencies, error)
+	// ConnectionsGet implements Connections_get operation.
+	//
+	// Read a Connection's metadata.
+	//
+	// GET /connections/{id}
+	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
+	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
+	//
+	// Read the saved progress of this store's historical order import.
+	//
+	// GET /connections/{id}/order-import
+	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	// ConnectionsList implements Connections_list operation.
+	//
+	// List the Workspace's Connections, newest first. Credentials are write-only.
+	//
+	// GET /connections
+	ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionList, error)
+	// ConnectionsListStoreOrderEvents implements Connections_listStoreOrderEvents operation.
+	//
+	// Read a page of verified order deliveries for this Connection, newest first.
+	//
+	// GET /connections/{id}/order-events
+	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// ConnectionsPreviewCustomerImport implements Connections_previewCustomerImport operation.
+	//
+	// Preview the fields in a page from the connected store.
+	//
+	// POST /connections/{id}/preview-customer-import
+	ConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsPreviewCustomerImportParams) (*CustomerImportPreview, error)
+	// ConnectionsRetryStoreOrderEvent implements Connections_retryStoreOrderEvent operation.
+	//
+	// Requeue a store order delivery that exhausted its processing retries.
+	//
+	// POST /connections/{id}/order-events/{eventId}/retry
+	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error
+	// ConnectionsRevokeOAuth implements Connections_revokeOAuth operation.
+	//
+	// Revoke the Provider authorization for a Connection after releasing its live subscription.
+	//
+	// POST /connections/{id}/revoke-oauth
+	ConnectionsRevokeOAuth(ctx context.Context, params ConnectionsRevokeOAuthParams) error
+	// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
+	//
+	// Import one page of customers using the saved configuration.
+	//
+	// POST /connections/{id}/run-customer-import
+	ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
+	//
+	// Import the next page of historical orders, resuming at the saved checkpoint.
+	//
+	// POST /connections/{id}/order-import
+	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	// ConnectionsSenderOptions implements Connections_senderOptions operation.
+	//
+	// Read the sender choices authorized for this Connection and the selected use settings.
+	//
+	// POST /connections/{id}/sender-options
+	ConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
+	// ConnectionsSetCustomerImport implements Connections_setCustomerImport operation.
+	//
+	// Save the import mode and the fields selected for manual import.
+	//
+	// POST /connections/{id}/set-customer-import
+	ConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsSetCustomerImportParams) error
+	// ConnectionsSetOrderSubscription implements Connections_setOrderSubscription operation.
+	//
+	// Register or release this Connection's live paid order subscription.
+	//
+	// POST /connections/{id}/set-order-subscription
+	ConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params ConnectionsSetOrderSubscriptionParams) (*ConnectionResource, error)
+	// ConnectionsSetPause implements Connections_setPause operation.
+	//
+	// Pause or resume all attached uses.
+	//
+	// POST /connections/{id}/set-pause
+	ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (*ConnectionResource, error)
+	// ConnectionsUpdate implements Connections_update operation.
+	//
+	// Update a Connection.
+	//
+	// PUT /connections/{id}
+	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and

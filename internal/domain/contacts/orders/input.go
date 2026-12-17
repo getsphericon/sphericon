@@ -13,6 +13,7 @@ import (
 type FinancialInput struct {
 	Action    string `json:"action"`
 	OrderID   string `json:"orderId"`
+	OriginKey string `json:"originKey,omitempty"`
 	EventKey  string `json:"eventKey"`
 	RefundKey string `json:"refundKey,omitempty"`
 	// Decimal text survives the queue driver's JSON round trip without rounding a held amount.
@@ -36,14 +37,19 @@ func FinancialInputOf(p events.Published) (FinancialInput, error) {
 	if err != nil {
 		return FinancialInput{}, err
 	}
+	origin, err := originOf(p.Projection.Properties)
+	if err != nil {
+		return FinancialInput{}, err
+	}
 	ws := p.Envelope.WorkspaceID
+	originID := originKey(ws, origin)
 	in := FinancialInput{
-		Action: action, OrderID: parsed.OrderID, Currency: parsed.Currency, Total: parsed.Decimal,
-		RefundKey: parsed.refundKey(ws), OccurredAt: p.Envelope.OccurredAt, Lines: parsed.Lines,
+		Action: action, OrderID: parsed.OrderID, OriginKey: originID, Currency: parsed.Currency, Total: parsed.Decimal,
+		RefundKey: parsed.refundKey(ws, originID), OccurredAt: p.Envelope.OccurredAt, Lines: parsed.Lines,
 	}
 	switch {
 	case action == ActionCompleted:
-		in.EventKey = financialKey(ws, "order", parsed.OrderID)
+		in.EventKey = orderKey(ws, parsed.OrderID, originID)
 	case in.RefundKey != "":
 		in.EventKey = in.RefundKey
 	default:
@@ -81,5 +87,5 @@ func (in FinancialInput) OrderEvent() events.OrderEvent {
 	if in.Lines != nil {
 		props[propProducts] = productsOf(in.Lines)
 	}
-	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey, Anonymous: in.Anonymous}
+	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey, OriginKey: in.OriginKey, Anonymous: in.Anonymous}
 }

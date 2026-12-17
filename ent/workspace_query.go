@@ -31,6 +31,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -70,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -84,6 +87,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -135,6 +139,9 @@ type WorkspaceQuery struct {
 	withIdempotencyKeys                *IdempotencyKeyQuery
 	withOauthCodes                     *OAuthCodeQuery
 	withIntegrations                   *IntegrationQuery
+	withConnections                    *ConnectionQuery
+	withStoreOrderEvents               *StoreOrderEventQuery
+	withProviderOauthAttempts          *ProviderOAuthAttemptQuery
 	withTestSendReceipts               *TestSendReceiptQuery
 	withSendingDomains                 *SendingDomainQuery
 	withJoinDomains                    *JoinDomainQuery
@@ -142,6 +149,7 @@ type WorkspaceQuery struct {
 	withEventSources                   *EventSourceQuery
 	withKnownHosts                     *KnownHostQuery
 	withProviderLimiters               *ProviderLimiterQuery
+	withConnectionLimiters             *ConnectionLimiterQuery
 	withSendCapLimiters                *SendCapLimiterQuery
 	withHolds                          *HoldQuery
 	withFrequencyCaps                  *FrequencyCapQuery
@@ -803,6 +811,72 @@ func (_q *WorkspaceQuery) QueryIntegrations() *IntegrationQuery {
 	return query
 }
 
+// QueryConnections chains the current query on the "connections" edge.
+func (_q *WorkspaceQuery) QueryConnections() *ConnectionQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionsTable, workspace.ConnectionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryStoreOrderEvents chains the current query on the "store_order_events" edge.
+func (_q *WorkspaceQuery) QueryStoreOrderEvents() *StoreOrderEventQuery {
+	query := (&StoreOrderEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.StoreOrderEventsTable, workspace.StoreOrderEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryProviderOauthAttempts chains the current query on the "provider_oauth_attempts" edge.
+func (_q *WorkspaceQuery) QueryProviderOauthAttempts() *ProviderOAuthAttemptQuery {
+	query := (&ProviderOAuthAttemptClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(provideroauthattempt.Table, provideroauthattempt.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ProviderOauthAttemptsTable, workspace.ProviderOauthAttemptsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryTestSendReceipts chains the current query on the "test_send_receipts" edge.
 func (_q *WorkspaceQuery) QueryTestSendReceipts() *TestSendReceiptQuery {
 	query := (&TestSendReceiptClient{config: _q.config}).Query()
@@ -950,6 +1024,28 @@ func (_q *WorkspaceQuery) QueryProviderLimiters() *ProviderLimiterQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(providerlimiter.Table, providerlimiter.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ProviderLimitersTable, workspace.ProviderLimitersColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryConnectionLimiters chains the current query on the "connection_limiters" edge.
+func (_q *WorkspaceQuery) QueryConnectionLimiters() *ConnectionLimiterQuery {
+	query := (&ConnectionLimiterClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connectionlimiter.Table, connectionlimiter.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionLimitersTable, workspace.ConnectionLimitersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2319,6 +2415,9 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withIdempotencyKeys:                _q.withIdempotencyKeys.Clone(),
 		withOauthCodes:                     _q.withOauthCodes.Clone(),
 		withIntegrations:                   _q.withIntegrations.Clone(),
+		withConnections:                    _q.withConnections.Clone(),
+		withStoreOrderEvents:               _q.withStoreOrderEvents.Clone(),
+		withProviderOauthAttempts:          _q.withProviderOauthAttempts.Clone(),
 		withTestSendReceipts:               _q.withTestSendReceipts.Clone(),
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
@@ -2326,6 +2425,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEventSources:                   _q.withEventSources.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withProviderLimiters:               _q.withProviderLimiters.Clone(),
+		withConnectionLimiters:             _q.withConnectionLimiters.Clone(),
 		withSendCapLimiters:                _q.withSendCapLimiters.Clone(),
 		withHolds:                          _q.withHolds.Clone(),
 		withFrequencyCaps:                  _q.withFrequencyCaps.Clone(),
@@ -2671,6 +2771,39 @@ func (_q *WorkspaceQuery) WithIntegrations(opts ...func(*IntegrationQuery)) *Wor
 	return _q
 }
 
+// WithConnections tells the query-builder to eager-load the nodes that are connected to
+// the "connections" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnections(opts ...func(*ConnectionQuery)) *WorkspaceQuery {
+	query := (&ConnectionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnections = query
+	return _q
+}
+
+// WithStoreOrderEvents tells the query-builder to eager-load the nodes that are connected to
+// the "store_order_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithStoreOrderEvents(opts ...func(*StoreOrderEventQuery)) *WorkspaceQuery {
+	query := (&StoreOrderEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withStoreOrderEvents = query
+	return _q
+}
+
+// WithProviderOauthAttempts tells the query-builder to eager-load the nodes that are connected to
+// the "provider_oauth_attempts" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithProviderOauthAttempts(opts ...func(*ProviderOAuthAttemptQuery)) *WorkspaceQuery {
+	query := (&ProviderOAuthAttemptClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withProviderOauthAttempts = query
+	return _q
+}
+
 // WithTestSendReceipts tells the query-builder to eager-load the nodes that are connected to
 // the "test_send_receipts" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithTestSendReceipts(opts ...func(*TestSendReceiptQuery)) *WorkspaceQuery {
@@ -2745,6 +2878,17 @@ func (_q *WorkspaceQuery) WithProviderLimiters(opts ...func(*ProviderLimiterQuer
 		opt(query)
 	}
 	_q.withProviderLimiters = query
+	return _q
+}
+
+// WithConnectionLimiters tells the query-builder to eager-load the nodes that are connected to
+// the "connection_limiters" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnectionLimiters(opts ...func(*ConnectionLimiterQuery)) *WorkspaceQuery {
+	query := (&ConnectionLimiterClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnectionLimiters = query
 	return _q
 }
 
@@ -3398,7 +3542,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [85]bool{
+		loadedTypes = [89]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3425,6 +3569,9 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withIdempotencyKeys != nil,
 			_q.withOauthCodes != nil,
 			_q.withIntegrations != nil,
+			_q.withConnections != nil,
+			_q.withStoreOrderEvents != nil,
+			_q.withProviderOauthAttempts != nil,
 			_q.withTestSendReceipts != nil,
 			_q.withSendingDomains != nil,
 			_q.withJoinDomains != nil,
@@ -3432,6 +3579,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEventSources != nil,
 			_q.withKnownHosts != nil,
 			_q.withProviderLimiters != nil,
+			_q.withConnectionLimiters != nil,
 			_q.withSendCapLimiters != nil,
 			_q.withHolds != nil,
 			_q.withFrequencyCaps != nil,
@@ -3695,6 +3843,29 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withConnections; query != nil {
+		if err := _q.loadConnections(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.Connections = []*Connection{} },
+			func(n *Workspace, e *Connection) { n.Edges.Connections = append(n.Edges.Connections, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withStoreOrderEvents; query != nil {
+		if err := _q.loadStoreOrderEvents(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.StoreOrderEvents = []*StoreOrderEvent{} },
+			func(n *Workspace, e *StoreOrderEvent) { n.Edges.StoreOrderEvents = append(n.Edges.StoreOrderEvents, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withProviderOauthAttempts; query != nil {
+		if err := _q.loadProviderOauthAttempts(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ProviderOauthAttempts = []*ProviderOAuthAttempt{} },
+			func(n *Workspace, e *ProviderOAuthAttempt) {
+				n.Edges.ProviderOauthAttempts = append(n.Edges.ProviderOauthAttempts, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTestSendReceipts; query != nil {
 		if err := _q.loadTestSendReceipts(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TestSendReceipts = []*TestSendReceipt{} },
@@ -3741,6 +3912,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadProviderLimiters(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.ProviderLimiters = []*ProviderLimiter{} },
 			func(n *Workspace, e *ProviderLimiter) { n.Edges.ProviderLimiters = append(n.Edges.ProviderLimiters, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnectionLimiters; query != nil {
+		if err := _q.loadConnectionLimiters(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ConnectionLimiters = []*ConnectionLimiter{} },
+			func(n *Workspace, e *ConnectionLimiter) {
+				n.Edges.ConnectionLimiters = append(n.Edges.ConnectionLimiters, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -4926,6 +5106,96 @@ func (_q *WorkspaceQuery) loadIntegrations(ctx context.Context, query *Integrati
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadConnections(ctx context.Context, query *ConnectionQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Connection)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connection.FieldWorkspaceID)
+	}
+	query.Where(predicate.Connection(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadStoreOrderEvents(ctx context.Context, query *StoreOrderEventQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *StoreOrderEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(storeorderevent.FieldWorkspaceID)
+	}
+	query.Where(predicate.StoreOrderEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.StoreOrderEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadProviderOauthAttempts(ctx context.Context, query *ProviderOAuthAttemptQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ProviderOAuthAttempt)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(provideroauthattempt.FieldWorkspaceID)
+	}
+	query.Where(predicate.ProviderOAuthAttempt(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ProviderOauthAttemptsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadTestSendReceipts(ctx context.Context, query *TestSendReceiptQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *TestSendReceipt)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -5121,6 +5391,36 @@ func (_q *WorkspaceQuery) loadProviderLimiters(ctx context.Context, query *Provi
 	}
 	query.Where(predicate.ProviderLimiter(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ProviderLimitersColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadConnectionLimiters(ctx context.Context, query *ConnectionLimiterQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ConnectionLimiter)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionlimiter.FieldWorkspaceID)
+	}
+	query.Where(predicate.ConnectionLimiter(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionLimitersColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -91,6 +91,9 @@
       "name": "Site Integrations"
     },
     {
+      "name": "Site Connections"
+    },
+    {
       "name": "Site Broadcasts"
     },
     {
@@ -9924,6 +9927,1325 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
+    "/workspaces/{workspaceId}/connection-oauth/complete": {
+      "post": {
+        "operationId": "SiteConnections_completeOAuth",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCompleteConnectionOAuthInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connection-oauth/start": {
+      "post": {
+        "operationId": "SiteConnections_startOAuth",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteConnectionOAuthRedirect"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteStartConnectionOAuthInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections": {
+      "get": {
+        "operationId": "SiteConnections_list",
+        "description": "List the Workspace's Connections.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceParentKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnectionResource"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": []
+      },
+      "post": {
+        "operationId": "SiteConnections_create",
+        "description": "Save an account's authorization.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConnectionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}": {
+      "get": {
+        "operationId": "SiteConnections_get",
+        "description": "Read a Connection's metadata.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteConnections_update",
+        "description": "Update a Connection.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConnectionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      },
+      "delete": {
+        "operationId": "SiteConnections_delete",
+        "description": "Remove an unused Connection and its authorization.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/check": {
+      "post": {
+        "operationId": "SiteConnections_check",
+        "description": "Test saved account access without sending a message or changing settings.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionCheck"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/dependencies": {
+      "get": {
+        "operationId": "SiteConnections_dependencies",
+        "description": "List uses that must be moved or removed before deleting the Connection.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionDependencies"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/order-events": {
+      "get": {
+        "operationId": "SiteConnections_listStoreOrderEvents",
+        "description": "Read a page of verified order deliveries for this Connection, newest first.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreOrderEventHistory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry": {
+      "post": {
+        "operationId": "SiteConnections_retryStoreOrderEvent",
+        "description": "Requeue a store order delivery that exhausted its processing retries.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/order-import": {
+      "get": {
+        "operationId": "SiteConnections_getOrderImport",
+        "description": "Read the saved progress of this store's historical order import.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderImportProgress"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      },
+      "post": {
+        "operationId": "SiteConnections_runOrderImport",
+        "description": "Import the next page of historical orders, resuming at the saved checkpoint.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderImportProgress"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/preview-customer-import": {
+      "post": {
+        "operationId": "SiteConnections_previewCustomerImport",
+        "description": "Preview the fields in a page from the connected store.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerImportPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerImportPageInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage", "contacts:import"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/revoke-oauth": {
+      "post": {
+        "operationId": "SiteConnections_revokeOAuth",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/run-customer-import": {
+      "post": {
+        "operationId": "SiteConnections_runCustomerImport",
+        "description": "Import one page of customers using the saved configuration.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerImportPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerImportPageInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage", "contacts:import"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/sender-options": {
+      "post": {
+        "operationId": "SiteConnections_senderOptions",
+        "description": "Read the sender choices authorized for this Connection and the selected use settings.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOptionsPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionOptionsInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/set-customer-import": {
+      "post": {
+        "operationId": "SiteConnections_setCustomerImport",
+        "description": "Save the import mode and the fields selected for manual import.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCustomerImportInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage", "contacts:import"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/set-order-subscription": {
+      "post": {
+        "operationId": "SiteConnections_setOrderSubscription",
+        "description": "Register or release this Connection's live paid order subscription.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOrderSubscriptionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{id}/set-pause": {
+      "post": {
+        "operationId": "SiteConnections_setPause",
+        "description": "Pause or resume all attached uses.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetConnectionPauseInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/consent-statement": {
       "put": {
         "operationId": "SiteWorkspaces_stateConsent",
@@ -14290,7 +15612,7 @@
     "/workspaces/{workspaceId}/integrations/{id}/credentials": {
       "put": {
         "operationId": "SiteIntegrations_saveCredentials",
-        "description": "Save the integration's credentials: new ones, or the stored ones again, which the provider checks anew; a provider that refused them at a send holds the integration until it accepts them here. A config of another kind is refused; a deleted integration answers 404. Owners and admins only.",
+        "description": "Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
@@ -15648,6 +16970,73 @@
           }
         },
         "tags": ["Site Personal Tokens"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/provider-catalog": {
+      "get": {
+        "operationId": "SiteConnections_catalog",
+        "description": "Discover the effective Provider implementations on this Instance.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProviderCatalogEntry"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
         "x-required-permissions": []
       }
     },
@@ -20828,6 +22217,32 @@
         },
         "explode": false
       },
+      "ConnectionResourceKey.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "ConnectionResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "ConnectionResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "PageQuery.page": {
         "name": "page",
         "in": "query",
@@ -21690,6 +23105,7 @@
           "automations:publish",
           "confirmations:send",
           "mcp:send",
+          "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
           "integrations:write",
@@ -21955,6 +23371,10 @@
       "AuditAction": {
         "type": "string",
         "enum": [
+          "connection.configure",
+          "connection.setup_failed",
+          "connection.order_event_retry",
+          "connection.authorization_update",
           "membership.update",
           "membership.delete",
           "membership.domain_join",
@@ -25253,6 +26673,466 @@
         "enum": ["accepted", "confirmed"],
         "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
       },
+      "ConnectedSesConfig": {
+        "type": "object",
+        "required": [
+          "kind",
+          "connectionId",
+          "from",
+          "fromName",
+          "configurationSet",
+          "configurationSetMissing",
+          "compatible"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configurationSetMissing": {
+            "type": "boolean"
+          },
+          "compatible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConnectedSesConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SesConfigurationSetName"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Sender settings for an Amazon SES or SES-compatible Connection."
+      },
+      "ConnectedSmsConfig": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "callbacksSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsSender"
+          },
+          "dependencies": {
+            "$ref": "#/components/schemas/IntegrationOptionDependencies"
+          },
+          "callbacksSet": {
+            "type": "boolean"
+          }
+        },
+        "description": "The settings and callback setup outcome for a Connection-backed SMS sender."
+      },
+      "ConnectedSmsConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSms"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsSender"
+          },
+          "dependencies": {
+            "$ref": "#/components/schemas/IntegrationOptionDependencies"
+          }
+        },
+        "description": "The Connection and sender selected for an SMS integration.",
+        "additionalProperties": false
+      },
+      "ConnectedSmtpConfig": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
+      },
+      "ConnectedSmtpConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
+      },
+      "ConnectedTelegramConfig": {
+        "type": "object",
+        "required": ["kind", "connectionId", "botId", "username"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "botId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "description": "The bot's public profile and its Connection."
+      },
+      "ConnectedTelegramConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedTelegram"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Attach a Telegram Connection to a sending route.",
+        "additionalProperties": false
+      },
+      "ConnectionAccountBalance": {
+        "type": "object",
+        "required": ["amount", "currency"],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "ConnectionCheck": {
+        "type": "object",
+        "required": ["access", "issue", "permissions", "features"],
+        "properties": {
+          "access": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionPermissionCheck"
+            }
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionFeatureCheck"
+            }
+          },
+          "accountBalance": {
+            "$ref": "#/components/schemas/ConnectionAccountBalance"
+          }
+        },
+        "description": "Account checks are independent of stored activation state.",
+        "examples": [
+          {
+            "access": "available",
+            "issue": "",
+            "permissions": [],
+            "features": []
+          }
+        ]
+      },
+      "ConnectionDependencies": {
+        "type": "object",
+        "required": ["senders", "orderSubscription"],
+        "properties": {
+          "senders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionSender"
+            }
+          },
+          "orderSubscription": {
+            "type": "boolean",
+            "description": "An order subscription must be released before the Connection can be removed."
+          }
+        },
+        "description": "Dependencies that prevent removal of the Connection.",
+        "examples": [
+          {
+            "senders": [
+              {
+                "id": "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
+                "name": "Support"
+              }
+            ],
+            "orderSubscription": false
+          }
+        ]
+      },
+      "ConnectionFeatureCheck": {
+        "type": "object",
+        "required": ["capability", "availability", "issue", "hookState"],
+        "properties": {
+          "capability": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "hookState": {
+            "type": "string"
+          }
+        }
+      },
+      "ConnectionOption": {
+        "type": "object",
+        "required": ["value", "label"],
+        "properties": {
+          "value": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "label": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        }
+      },
+      "ConnectionOptionsInput": {
+        "type": "object",
+        "properties": {
+          "dependencies": {
+            "$ref": "#/components/schemas/IntegrationOptionDependencies"
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "pageToken": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "description": "Search the available sender resources on this account.",
+        "examples": [
+          {
+            "search": "Support"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionOptionsPage": {
+        "type": "object",
+        "required": ["options", "nextPageToken"],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionOption"
+            }
+          },
+          "nextPageToken": {
+            "type": "string"
+          }
+        },
+        "examples": [
+          {
+            "options": [
+              {
+                "value": "+12025550123",
+                "label": "Support"
+              }
+            ],
+            "nextPageToken": ""
+          }
+        ]
+      },
+      "ConnectionPermissionCheck": {
+        "type": "object",
+        "required": ["permission", "availability"],
+        "properties": {
+          "permission": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          }
+        }
+      },
+      "ConnectionResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "providerId",
+          "settingsVersion",
+          "paused",
+          "managed",
+          "canChangeAuthorization",
+          "canSetPause",
+          "canDelete",
+          "orderSubscriptionState"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "x-untrusted": true
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The stable Provider identifier."
+          },
+          "settingsVersion": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The version of the stored account settings."
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Whether this Connection suspends every attached use."
+          },
+          "managed": {
+            "type": "boolean",
+            "description": "Whether the Instance operator provisioned this Connection."
+          },
+          "canChangeAuthorization": {
+            "type": "boolean",
+            "description": "Whether Workspace managers may replace its credentials."
+          },
+          "canSetPause": {
+            "type": "boolean",
+            "description": "Whether Workspace managers may pause or resume it."
+          },
+          "canDelete": {
+            "type": "boolean",
+            "description": "Whether Workspace managers may remove it when it has no uses."
+          },
+          "orderSubscriptionState": {
+            "$ref": "#/components/schemas/OrderSubscriptionState",
+            "description": "Registration or release may require a retry if the provider call was interrupted."
+          },
+          "lastOrderConflictAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When a verified order most recently conflicted with an accepted financial fact."
+          }
+        },
+        "description": "A named authorization to use a Provider account in this Workspace.",
+        "examples": [
+          {
+            "id": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
+            "name": "SMS account",
+            "providerId": "vonage",
+            "settingsVersion": 1,
+            "paused": false,
+            "managed": false,
+            "canChangeAuthorization": true,
+            "canSetPause": true,
+            "canDelete": true,
+            "orderSubscriptionState": "inactive"
+          }
+        ]
+      },
+      "ConnectionSender": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "x-untrusted": true
+          }
+        },
+        "description": "A sending route that still depends on the Connection."
+      },
+      "ConnectionSettings": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Write-only account settings. Field names come from the installed Provider manifest."
+      },
       "ConsentAutomation": {
         "type": "object",
         "required": ["id", "name"],
@@ -27901,6 +29781,33 @@
         ],
         "additionalProperties": false
       },
+      "CreateConnectionInput": {
+        "type": "object",
+        "required": ["name", "authorization"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          }
+        },
+        "description": "Authorize a Provider account without enabling a sender.",
+        "examples": [
+          {
+            "name": "SMS account",
+            "providerId": "vonage",
+            "authorization": {
+              "apiKey": "example-key",
+              "apiSecret": "example-secret"
+            }
+          }
+        ],
+        "additionalProperties": false
+      },
       "CreateContactInput": {
         "type": "object",
         "properties": {
@@ -28048,32 +29955,6 @@
           }
         ]
       },
-      "CreateGenericInboundInput": {
-        "type": "object",
-        "required": ["adapter", "secret", "reports"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
-          }
-        },
-        "description": "The `generic` Inbound adapter as a create writes it"
-      },
       "CreateInboundInput": {
         "type": "object",
         "oneOf": [
@@ -28090,9 +29971,6 @@
             "$ref": "#/components/schemas/CreateTwilioInboundInput"
           },
           {
-            "$ref": "#/components/schemas/CreateGenericInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundInput"
           }
         ],
@@ -28103,7 +29981,6 @@
             "postmark": "#/components/schemas/CreatePostmarkInboundInput",
             "mailgun": "#/components/schemas/CreateMailgunInboundInput",
             "twilio": "#/components/schemas/CreateTwilioInboundInput",
-            "generic": "#/components/schemas/CreateGenericInboundInput",
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
@@ -28113,44 +29990,32 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SmtpConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
           },
           {
-            "$ref": "#/components/schemas/CreateSesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreateSesCompatibleConfigInput"
+            "$ref": "#/components/schemas/ConnectedSesConfigInput"
           },
           {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
-            "$ref": "#/components/schemas/CreateTelegramConfigInput"
+            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/CreateTwilioApiKeyConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/CreateSmsHttpConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "smtp": "#/components/schemas/SmtpConfigInput",
-            "ses": "#/components/schemas/CreateSesConfigInput",
-            "sesCompatible": "#/components/schemas/CreateSesCompatibleConfigInput",
+            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
+            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
-            "telegram": "#/components/schemas/CreateTelegramConfigInput",
-            "twilioApiKey": "#/components/schemas/CreateTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput",
-            "smsHttp": "#/components/schemas/CreateSmsHttpConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
+            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
         },
-        "description": "Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
+        "description": "Sender settings submitted on creation, discriminated by `kind`."
       },
       "CreateIntegrationInput": {
         "type": "object",
@@ -28204,7 +30069,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400",
+        "description": "Create a Sending integration. Authorize the Provider in a Connection first when the sender\nconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.\nA Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.",
         "examples": [
           {
             "name": "Primary SMTP",
@@ -28212,11 +30077,8 @@
             "isDefault": true,
             "maxPerSecond": 10,
             "config": {
-              "kind": "smtp",
-              "host": "smtp.example.com",
-              "port": 587,
-              "username": "mailer",
-              "password": "<smtp password>",
+              "kind": "connectedSmtp",
+              "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
               "from": "hello@example.com",
               "fromName": "Example"
             }
@@ -28362,106 +30224,6 @@
         ],
         "additionalProperties": false
       },
-      "CreateSesCompatibleConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "$ref": "#/components/schemas/SesEndpoint",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          }
-        },
-        "description": "An SES-compatible service's credentials as a create writes them: its secrets are required"
-      },
-      "CreateSesConfigInput": {
-        "type": "object",
-        "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          }
-        },
-        "description": "Amazon SES credentials as a create writes them: its secrets are required"
-      },
       "CreateSesEventPublishingFormInput": {
         "type": "object",
         "required": ["form", "user", "secret"],
@@ -28513,48 +30275,6 @@
           }
         },
         "description": "Amazon SES's Inbound adapter as a create writes it"
-      },
-      "CreateSmsHttpConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from", "secret"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint without user information or a fragment"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier, without a colon"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
-          }
-        },
-        "description": "SMS over HTTP credentials as a create writes them"
-      },
-      "CreateTelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "token"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "token": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The bot token"
-          }
-        },
-        "description": "A Telegram bot as a create writes it: its token is required"
       },
       "CreateTemplateInput": {
         "type": "object",
@@ -28614,61 +30334,6 @@
           }
         ],
         "additionalProperties": false
-      },
-      "CreateTwilioApiKeyConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The API key's SID (`SK…`) to send with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          }
-        },
-        "description": "A Twilio account sending with an API key as a create writes it: its secret is required"
-      },
-      "CreateTwilioAuthTokenConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          }
-        },
-        "description": "A Twilio account sending with its Auth Token as a create writes it: its secret is required"
       },
       "CreateTwilioInboundInput": {
         "type": "object",
@@ -28912,6 +30577,113 @@
             "count": 12
           }
         ]
+      },
+      "CustomerImportField": {
+        "type": "object",
+        "required": ["key", "example"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "example": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        }
+      },
+      "CustomerImportMode": {
+        "type": "string",
+        "enum": ["disabled", "all", "manual"]
+      },
+      "CustomerImportPage": {
+        "type": "object",
+        "required": ["created", "updated", "skipped", "nextPageToken"],
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextPageToken": {
+            "type": "string"
+          }
+        },
+        "description": "Counts returned for one page of imported contacts.",
+        "examples": [
+          {
+            "created": 10,
+            "updated": 2,
+            "skipped": 1,
+            "nextPageToken": ""
+          }
+        ]
+      },
+      "CustomerImportPageInput": {
+        "type": "object",
+        "properties": {
+          "pageToken": {
+            "type": "string"
+          }
+        },
+        "examples": [{}],
+        "additionalProperties": false
+      },
+      "CustomerImportPreview": {
+        "type": "object",
+        "required": ["settings", "fields", "nextPageToken"],
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/CustomerImportSettings"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerImportField"
+            }
+          },
+          "nextPageToken": {
+            "type": "string"
+          }
+        },
+        "examples": [
+          {
+            "settings": {
+              "mode": "manual",
+              "fields": ["country"]
+            },
+            "fields": [
+              {
+                "key": "country",
+                "example": "US"
+              }
+            ],
+            "nextPageToken": ""
+          }
+        ]
+      },
+      "CustomerImportSettings": {
+        "type": "object",
+        "required": ["mode", "fields"],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/CustomerImportMode"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The saved customer import configuration for a store Connection."
       },
       "DateField": {
         "type": "object",
@@ -30803,78 +32575,6 @@
         "maximum": 10080,
         "description": "A Frequency cap's rolling period in minutes: one minute to seven days"
       },
-      "GenericInboundInput": {
-        "type": "object",
-        "required": ["adapter", "secret", "reports"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
-          }
-        },
-        "description": "The `generic` Inbound adapter as an update writes it"
-      },
-      "GenericInboundResource": {
-        "type": "object",
-        "required": ["adapter", "receivesReplies", "reports", "secretsSet", "secretsRetiring"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages."
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "What the sender reports besides bounces, delays and drops"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericSecret"
-            },
-            "description": "The secret settings that have a stored value, which no read shows"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "The `generic` Inbound adapter as saved"
-      },
-      "GenericReport": {
-        "type": "string",
-        "enum": ["complaint", "delivery"],
-        "description": "A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send"
-      },
-      "GenericSecret": {
-        "type": "string",
-        "enum": ["secret"],
-        "description": "The name of a secret setting of the `generic` adapter"
-      },
       "GrantableScope": {
         "type": "string",
         "enum": [
@@ -31235,7 +32935,7 @@
       },
       "InboundAdapterName": {
         "type": "string",
-        "enum": ["ses", "postmark", "mailgun", "twilio", "generic", "telegram"],
+        "enum": ["ses", "postmark", "mailgun", "twilio", "telegram"],
         "description": "The Inbound adapter names, as an Integration's provider lists the ones it takes"
       },
       "InboundInput": {
@@ -31254,9 +32954,6 @@
             "$ref": "#/components/schemas/TwilioInboundInput"
           },
           {
-            "$ref": "#/components/schemas/GenericInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundInput"
           }
         ],
@@ -31267,11 +32964,10 @@
             "postmark": "#/components/schemas/PostmarkInboundInput",
             "mailgun": "#/components/schemas/MailgunInboundInput",
             "twilio": "#/components/schemas/TwilioInboundInput",
-            "generic": "#/components/schemas/GenericInboundInput",
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
-        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
+        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
       },
       "InboundResource": {
         "type": "object",
@@ -31289,9 +32985,6 @@
             "$ref": "#/components/schemas/TwilioInboundResource"
           },
           {
-            "$ref": "#/components/schemas/GenericInboundResource"
-          },
-          {
             "$ref": "#/components/schemas/TelegramInboundResource"
           }
         ],
@@ -31302,7 +32995,6 @@
             "postmark": "#/components/schemas/PostmarkInboundResource",
             "mailgun": "#/components/schemas/MailgunInboundResource",
             "twilio": "#/components/schemas/TwilioInboundResource",
-            "generic": "#/components/schemas/GenericInboundResource",
             "telegram": "#/components/schemas/TelegramInboundResource"
           }
         },
@@ -31354,6 +33046,12 @@
         "type": "object",
         "oneOf": [
           {
+            "$ref": "#/components/schemas/ConnectedSmtpConfig"
+          },
+          {
+            "$ref": "#/components/schemas/ConnectedSesConfig"
+          },
+          {
             "$ref": "#/components/schemas/SmtpConfig"
           },
           {
@@ -31369,26 +33067,32 @@
             "$ref": "#/components/schemas/TelegramConfig"
           },
           {
+            "$ref": "#/components/schemas/ConnectedTelegramConfig"
+          },
+          {
             "$ref": "#/components/schemas/TwilioApiKeyConfig"
           },
           {
             "$ref": "#/components/schemas/TwilioAuthTokenConfig"
           },
           {
-            "$ref": "#/components/schemas/SmsHttpConfig"
+            "$ref": "#/components/schemas/ConnectedSmsConfig"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
+            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfig",
+            "connectedSes": "#/components/schemas/ConnectedSesConfig",
             "smtp": "#/components/schemas/SmtpConfig",
             "ses": "#/components/schemas/SesConfig",
             "sesCompatible": "#/components/schemas/SesCompatibleConfig",
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "twilioApiKey": "#/components/schemas/TwilioApiKeyConfig",
             "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig",
-            "smsHttp": "#/components/schemas/SmsHttpConfig"
+            "connectedSms": "#/components/schemas/ConnectedSmsConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -31397,48 +33101,43 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SmtpConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmtpConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SesCompatibleConfigInput"
+            "$ref": "#/components/schemas/ConnectedSesConfigInput"
           },
           {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramConfigInput"
+            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/TwilioApiKeyConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/TwilioAuthTokenConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsHttpConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "smtp": "#/components/schemas/SmtpConfigInput",
-            "ses": "#/components/schemas/SesConfigInput",
-            "sesCompatible": "#/components/schemas/SesCompatibleConfigInput",
+            "connectedSmtp": "#/components/schemas/ConnectedSmtpConfigInput",
+            "connectedSes": "#/components/schemas/ConnectedSesConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
-            "telegram": "#/components/schemas/TelegramConfigInput",
-            "twilioApiKey": "#/components/schemas/TwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput",
-            "smsHttp": "#/components/schemas/SmsHttpConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
+            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
       },
+      "IntegrationOptionDependencies": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The upstream settings that determine the available resources."
+      },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "smsHttp"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "vonage"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -32511,6 +34210,35 @@
         "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162).",
         "additionalProperties": false
       },
+      "OrderFeed": {
+        "type": "string",
+        "enum": ["direct", "forwarded"],
+        "description": "The intake a Workspace chooses for financial facts from one store."
+      },
+      "OrderImportProgress": {
+        "type": "object",
+        "required": ["started", "complete", "processed"],
+        "properties": {
+          "started": {
+            "type": "boolean"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "processed": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "Saved progress for a Connection's historical order import.",
+        "examples": [
+          {
+            "started": true,
+            "complete": false,
+            "processed": 100
+          }
+        ]
+      },
       "OrderLastTest": {
         "type": "object",
         "required": ["measure", "when"],
@@ -32689,6 +34417,10 @@
         },
         "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162).",
         "additionalProperties": false
+      },
+      "OrderSubscriptionState": {
+        "type": "string",
+        "enum": ["inactive", "registering", "active", "releasing"]
       },
       "OrderTest": {
         "type": "object",
@@ -33156,6 +34888,7 @@
           "automations:publish",
           "confirmations:send",
           "mcp:send",
+          "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
           "integrations:write",
@@ -33769,6 +35502,60 @@
           }
         },
         "description": "What a property test asks of the property's value, by `kind`. A key the Event lacks fails\nevery test; a text test fails on a value that is not text; set holds for a text value and notSet\nfor an explicit null."
+      },
+      "ProviderCatalogEntry": {
+        "type": "object",
+        "required": [
+          "providerId",
+          "displayName",
+          "description",
+          "documentationUrl",
+          "maturity",
+          "categories",
+          "capabilities",
+          "setup",
+          "accountSchema",
+          "smsSendSchema"
+        ],
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "documentationUrl": {
+            "type": "string"
+          },
+          "maturity": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "setup": {
+            "type": "string"
+          },
+          "accountSchema": {
+            "type": "string"
+          },
+          "smsSendSchema": {
+            "type": "string"
+          }
+        },
+        "description": "Installed Provider metadata independent of any connected account."
       },
       "ProviderLimitSource": {
         "type": "string",
@@ -35618,58 +37405,6 @@
         },
         "description": "An SES-compatible service's config without the secret access key"
       },
-      "SesCompatibleConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "region", "accessKeyId", "secretAccessKey", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "$ref": "#/components/schemas/SesEndpoint",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          }
-        },
-        "description": "An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay"
-      },
       "SesConfig": {
         "type": "object",
         "required": [
@@ -35730,54 +37465,6 @@
           }
         },
         "description": "Amazon SES config without the secret access key"
-      },
-      "SesConfigInput": {
-        "type": "object",
-        "required": ["kind", "region", "accessKeyId", "secretAccessKey", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The access key ID; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The secret access key; an update takes blank as keeping the stored one, a create requires it"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "configurationSet": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SesConfigurationSetName"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          }
-        },
-        "description": "Amazon SES credentials as an update writes them: a blank secret keeps the stored one"
       },
       "SesConfigurationSetName": {
         "type": "string",
@@ -35940,6 +37627,44 @@
           }
         },
         "description": "SES's SNS form as saved"
+      },
+      "SetConnectionPauseInput": {
+        "type": "object",
+        "required": ["paused"],
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "description": "Change whether the Connection permits attached uses to run.",
+        "examples": [
+          {
+            "paused": true
+          }
+        ],
+        "additionalProperties": false
+      },
+      "SetCustomerImportInput": {
+        "type": "object",
+        "required": ["mode", "fields"],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/CustomerImportMode"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "examples": [
+          {
+            "mode": "manual",
+            "fields": ["country"]
+          }
+        ],
+        "additionalProperties": false
       },
       "SetFieldAction": {
         "type": "object",
@@ -36253,6 +37978,22 @@
         "enum": ["literal", "clear", "property"],
         "description": "How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated"
       },
+      "SetOrderSubscriptionInput": {
+        "type": "object",
+        "required": ["active"],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "description": "Register or release live paid order delivery.",
+        "examples": [
+          {
+            "active": true
+          }
+        ],
+        "additionalProperties": false
+      },
       "SetTrackingDomainInput": {
         "type": "object",
         "required": ["host"],
@@ -36274,6 +38015,7 @@
       "SetupScope": {
         "type": "string",
         "enum": [
+          "contacts:import",
           "sending_domains:write",
           "tracking_domains:write",
           "integrations:write",
@@ -36281,6 +38023,10 @@
         ],
         "description": "Setup scopes (ADR 0016): they change how the Workspace sends (the Sending domains it\nauthenticates, the Tracking domain its links are on, the Integrations and the provider\ncredentials they hold) or open a standing way out for its data (a Webhook endpoint's URL and\nthe Events it receives, ADR 0132). An OAuth client\ngets them only when it asked for them and the user ticks a box of their own for them,\napart from the send class: they are no send-class scope and bring no mcp:send.",
         "x-grant-permissions": [
+          {
+            "scope": "contacts:import",
+            "permission": "contacts:import"
+          },
           {
             "scope": "sending_domains:write",
             "permission": "sending_domains:manage"
@@ -39081,6 +40827,17 @@
         },
         "description": "A Captured message as the list shows it: without the content"
       },
+      "SiteCompleteConnectionOAuthInput": {
+        "type": "object",
+        "required": ["callbackQuery"],
+        "properties": {
+          "callbackQuery": {
+            "type": "string",
+            "description": "The original query string from the Provider redirect, including its signature."
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteConfirmEmailChangeInput": {
         "type": "object",
         "required": ["token"],
@@ -39160,6 +40917,116 @@
           }
         },
         "description": "What the confirmation page of a link shows"
+      },
+      "SiteConnectedSesConfig": {
+        "type": "object",
+        "required": [
+          "kind",
+          "connectionId",
+          "from",
+          "fromName",
+          "configurationSet",
+          "configurationSetMissing",
+          "compatible"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          },
+          "configurationSetMissing": {
+            "type": "boolean"
+          },
+          "compatible": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SiteConnectedSesConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName", "configurationSet"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSes"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          },
+          "configurationSet": {
+            "$ref": "#/components/schemas/SiteSesConfigurationSet"
+          }
+        },
+        "description": "The app-owned settings of a sender using an SES Connection.",
+        "additionalProperties": false
+      },
+      "SiteConnectedSmtpConfig": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection."
+      },
+      "SiteConnectedSmtpConfigInput": {
+        "type": "object",
+        "required": ["kind", "connectionId", "from", "fromName"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["connectedSmtp"]
+          },
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "from": {
+            "$ref": "#/components/schemas/EmailAddress"
+          },
+          "fromName": {
+            "type": "string"
+          }
+        },
+        "description": "The sender settings of an SMTP, Mailgun or Postmark Connection.",
+        "additionalProperties": false
+      },
+      "SiteConnectionOAuthRedirect": {
+        "type": "object",
+        "required": ["authorizationUrl"],
+        "properties": {
+          "authorizationUrl": {
+            "type": "string"
+          }
+        }
       },
       "SiteConsentStatement": {
         "type": "object",
@@ -40196,35 +42063,6 @@
         "description": "Request body for creating an email broadcast: an omitted field takes its default",
         "additionalProperties": false
       },
-      "SiteCreateGenericInboundInput": {
-        "type": "object",
-        "required": ["adapter", "secret", "reports"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "The `generic` Inbound adapter as a create writes it: its secret is required",
-        "additionalProperties": false
-      },
       "SiteCreateInboundInput": {
         "type": "object",
         "oneOf": [
@@ -40241,9 +42079,6 @@
             "$ref": "#/components/schemas/SiteCreateTwilioInboundInput"
           },
           {
-            "$ref": "#/components/schemas/SiteCreateGenericInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInboundInput"
           }
         ],
@@ -40254,7 +42089,6 @@
             "postmark": "#/components/schemas/SiteCreatePostmarkInboundInput",
             "mailgun": "#/components/schemas/SiteCreateMailgunInboundInput",
             "twilio": "#/components/schemas/SiteCreateTwilioInboundInput",
-            "generic": "#/components/schemas/SiteCreateGenericInboundInput",
             "telegram": "#/components/schemas/SiteTelegramInboundInput"
           }
         },
@@ -40264,44 +42098,32 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreateSesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreateSesCompatibleConfigInput"
+            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
           },
           {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteCreateTelegramConfigInput"
+            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteCreateTwilioApiKeyConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteCreateTwilioAuthTokenConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteCreateSmsHttpConfigInput"
+            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "smtp": "#/components/schemas/SiteSmtpConfigInput",
-            "ses": "#/components/schemas/SiteCreateSesConfigInput",
-            "sesCompatible": "#/components/schemas/SiteCreateSesCompatibleConfigInput",
+            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
-            "telegram": "#/components/schemas/SiteCreateTelegramConfigInput",
-            "twilioApiKey": "#/components/schemas/SiteCreateTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/SiteCreateTwilioAuthTokenConfigInput",
-            "smsHttp": "#/components/schemas/SiteCreateSmsHttpConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
+            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
           }
         },
-        "description": "An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)"
+        "description": "The Connection and sender settings used to create an Integration"
       },
       "SiteCreateIntegrationInput": {
         "type": "object",
@@ -40356,7 +42178,7 @@
             "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
-        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400",
+        "description": "Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save",
         "additionalProperties": false
       },
       "SiteCreateInvitationInput": {
@@ -40503,105 +42325,6 @@
         "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
         "additionalProperties": false
       },
-      "SiteCreateSesCompatibleConfigInput": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "$ref": "#/components/schemas/SesEndpoint",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; blank for none"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          },
-          "accessKeyIdLast4": {},
-          "configurationSetMissing": {}
-        },
-        "description": "An SES-compatible service's settings as a create writes them: its secrets are required",
-        "additionalProperties": false
-      },
-      "SiteCreateSesConfigInput": {
-        "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; blank for none"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          },
-          "accessKeyIdLast4": {},
-          "configurationSetMissing": {}
-        },
-        "description": "An Amazon SES account's settings as a create writes them: its secrets are required",
-        "additionalProperties": false
-      },
       "SiteCreateSesEventPublishingFormInput": {
         "type": "object",
         "required": ["form", "user", "secret"],
@@ -40700,34 +42423,6 @@
         "description": "Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.",
         "additionalProperties": false
       },
-      "SiteCreateSmsHttpConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from", "secret"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint without user information or a fragment"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier, without a colon"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
-          }
-        },
-        "description": "SMS over HTTP credentials as a create writes them",
-        "additionalProperties": false
-      },
       "SiteCreateSuppressionInput": {
         "type": "object",
         "required": ["destination"],
@@ -40785,24 +42480,6 @@
           }
         },
         "description": "Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.",
-        "additionalProperties": false
-      },
-      "SiteCreateTelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "token"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "token": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The bot token"
-          },
-          "botId": {},
-          "username": {}
-        },
-        "description": "A Telegram bot as a create writes it: its token is required",
         "additionalProperties": false
       },
       "SiteCreateTemplateInput": {
@@ -40886,67 +42563,6 @@
           }
         },
         "description": "Token creation result — `token` is the full secret, shown only once"
-      },
-      "SiteCreateTwilioApiKeyConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The API key's SID (`SK…`) to send with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {},
-          "callbacksSet": {}
-        },
-        "description": "A Twilio account sending with an API key as a create writes it: its secret is required",
-        "additionalProperties": false
-      },
-      "SiteCreateTwilioAuthTokenConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/NewSecret",
-            "description": "The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {},
-          "callbacksSet": {}
-        },
-        "description": "A Twilio account sending with its Auth Token as a create writes it: its secret is required",
-        "additionalProperties": false
       },
       "SiteCreateTwilioInboundInput": {
         "type": "object",
@@ -42017,82 +43633,6 @@
         "description": "Request a password-reset link (always accepted; no account enumeration)",
         "additionalProperties": false
       },
-      "SiteGenericInbound": {
-        "type": "object",
-        "required": [
-          "adapter",
-          "secret",
-          "reports",
-          "receivesReplies",
-          "secretsSet",
-          "secretsRetiring"
-        ],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always `''`"
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "What the sender reports besides bounces, delays and drops"
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages"
-          },
-          "secretsSet": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericSecret"
-            },
-            "description": "The secret settings that have a stored value"
-          },
-          "secretsRetiring": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericSecret"
-            },
-            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
-          }
-        },
-        "description": "The `generic` Inbound adapter as the console reads it"
-      },
-      "SiteGenericInboundInput": {
-        "type": "object",
-        "required": ["adapter", "secret", "reports"],
-        "properties": {
-          "adapter": {
-            "type": "string",
-            "enum": ["generic"]
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
-          },
-          "reports": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GenericReport"
-            },
-            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
-          },
-          "receivesReplies": {
-            "type": "boolean",
-            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
-          },
-          "secretsSet": {},
-          "secretsRetiring": {}
-        },
-        "description": "The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one",
-        "additionalProperties": false
-      },
       "SiteHeldOptOut": {
         "type": "object",
         "required": [
@@ -42270,9 +43810,6 @@
             "$ref": "#/components/schemas/SiteTwilioInbound"
           },
           {
-            "$ref": "#/components/schemas/SiteGenericInbound"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInbound"
           }
         ],
@@ -42283,7 +43820,6 @@
             "postmark": "#/components/schemas/SitePostmarkInbound",
             "mailgun": "#/components/schemas/SiteMailgunInbound",
             "twilio": "#/components/schemas/SiteTwilioInbound",
-            "generic": "#/components/schemas/SiteGenericInbound",
             "telegram": "#/components/schemas/SiteTelegramInbound"
           }
         },
@@ -42305,9 +43841,6 @@
             "$ref": "#/components/schemas/SiteTwilioInboundInput"
           },
           {
-            "$ref": "#/components/schemas/SiteGenericInboundInput"
-          },
-          {
             "$ref": "#/components/schemas/SiteTelegramInboundInput"
           }
         ],
@@ -42318,7 +43851,6 @@
             "postmark": "#/components/schemas/SitePostmarkInboundInput",
             "mailgun": "#/components/schemas/SiteMailgunInboundInput",
             "twilio": "#/components/schemas/SiteTwilioInboundInput",
-            "generic": "#/components/schemas/SiteGenericInboundInput",
             "telegram": "#/components/schemas/SiteTelegramInboundInput"
           }
         },
@@ -42338,6 +43870,9 @@
         "type": "object",
         "oneOf": [
           {
+            "$ref": "#/components/schemas/SiteConnectedSmtpConfig"
+          },
+          {
             "$ref": "#/components/schemas/SiteSmtpConfig"
           },
           {
@@ -42353,26 +43888,35 @@
             "$ref": "#/components/schemas/SiteTelegramConfig"
           },
           {
+            "$ref": "#/components/schemas/ConnectedTelegramConfig"
+          },
+          {
             "$ref": "#/components/schemas/SiteTwilioApiKeyConfig"
           },
           {
             "$ref": "#/components/schemas/SiteTwilioAuthTokenConfig"
           },
           {
-            "$ref": "#/components/schemas/SiteSmsHttpConfig"
+            "$ref": "#/components/schemas/ConnectedSmsConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SiteConnectedSesConfig"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
+            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfig",
             "smtp": "#/components/schemas/SiteSmtpConfig",
             "ses": "#/components/schemas/SiteSesConfig",
             "sesCompatible": "#/components/schemas/SiteSesCompatibleConfig",
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfig",
             "twilioApiKey": "#/components/schemas/SiteTwilioApiKeyConfig",
             "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfig",
-            "smsHttp": "#/components/schemas/SiteSmsHttpConfig"
+            "connectedSms": "#/components/schemas/ConnectedSmsConfig",
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfig"
           }
         },
         "description": "An Integration's config as the console reads it, discriminated by `kind`"
@@ -42381,41 +43925,29 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SiteSmtpConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSesCompatibleConfigInput"
+            "$ref": "#/components/schemas/SiteConnectedSmtpConfigInput"
           },
           {
             "$ref": "#/components/schemas/InboxConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteTelegramConfigInput"
+            "$ref": "#/components/schemas/ConnectedTelegramConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteTwilioApiKeyConfigInput"
+            "$ref": "#/components/schemas/ConnectedSmsConfigInput"
           },
           {
-            "$ref": "#/components/schemas/SiteTwilioAuthTokenConfigInput"
-          },
-          {
-            "$ref": "#/components/schemas/SiteSmsHttpConfigInput"
+            "$ref": "#/components/schemas/SiteConnectedSesConfigInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "smtp": "#/components/schemas/SiteSmtpConfigInput",
-            "ses": "#/components/schemas/SiteSesConfigInput",
-            "sesCompatible": "#/components/schemas/SiteSesCompatibleConfigInput",
+            "connectedSmtp": "#/components/schemas/SiteConnectedSmtpConfigInput",
             "inbox": "#/components/schemas/InboxConfigInput",
-            "telegram": "#/components/schemas/SiteTelegramConfigInput",
-            "twilioApiKey": "#/components/schemas/SiteTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfigInput",
-            "smsHttp": "#/components/schemas/SiteSmsHttpConfigInput"
+            "connectedTelegram": "#/components/schemas/ConnectedTelegramConfigInput",
+            "connectedSms": "#/components/schemas/ConnectedSmsConfigInput",
+            "connectedSes": "#/components/schemas/SiteConnectedSesConfigInput"
           }
         },
         "description": "An Integration's config as the console writes it, discriminated by `kind`"
@@ -42456,7 +43988,7 @@
             "description": "Delivery channel"
           },
           "provider": {
-            "$ref": "#/components/schemas/IntegrationProvider",
+            "type": "string",
             "description": "Concrete provider"
           },
           "enabled": {
@@ -43141,6 +44673,42 @@
           }
         },
         "description": "The optional consents in effect, in the order of the sign-up form"
+      },
+      "SiteOrderFeedRule": {
+        "type": "object",
+        "required": ["system", "store", "feed"],
+        "properties": {
+          "system": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "store": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "feed": {
+            "$ref": "#/components/schemas/OrderFeed"
+          }
+        },
+        "description": "Select the authoritative feed for one external system and its stable store or account."
+      },
+      "SiteOrderFeedRuleInput": {
+        "type": "object",
+        "required": ["system", "store", "feed"],
+        "properties": {
+          "system": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "store": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "feed": {
+            "$ref": "#/components/schemas/OrderFeed"
+          }
+        },
+        "additionalProperties": false
       },
       "SiteOrdersInCurrency": {
         "type": "object",
@@ -44312,7 +45880,12 @@
       },
       "SiteRevenueSettingsResource": {
         "type": "object",
-        "required": ["reportingCurrency", "attributionWindowDays", "revision"],
+        "required": [
+          "reportingCurrency",
+          "attributionWindowDays",
+          "authoritativeOrderFeeds",
+          "revision"
+        ],
         "properties": {
           "reportingCurrency": {
             "anyOf": [
@@ -44329,6 +45902,13 @@
             "$ref": "#/components/schemas/AttributionWindowDays",
             "description": "The Attribution window in whole days; its default is a new Workspace's, until set. A change\naffects only Orders that arrive afterwards.",
             "default": 5
+          },
+          "authoritativeOrderFeeds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrderFeedRule"
+            },
+            "description": "The authoritative feeds for new order facts. An empty list lets both feeds submit facts."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -45217,60 +46797,9 @@
           "config": {
             "$ref": "#/components/schemas/SiteIntegrationConfigInput",
             "description": "The config, of the Integration's own kind"
-          },
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "channel": {
-            "description": "The resource's `channel` as read: taken and ignored"
-          },
-          "provider": {
-            "description": "The resource's `provider` as read: taken and ignored"
-          },
-          "enabled": {
-            "description": "The resource's `enabled` as read: taken and ignored"
-          },
-          "isDefault": {
-            "description": "The resource's `isDefault` as read: taken and ignored"
-          },
-          "maxPerSecond": {
-            "description": "The resource's `maxPerSecond` as read: taken and ignored"
-          },
-          "maxPerDay": {
-            "description": "The resource's `maxPerDay` as read: taken and ignored"
-          },
-          "providerLimit": {
-            "description": "The resource's `providerLimit` as read: taken and ignored"
-          },
-          "inbound": {
-            "description": "The resource's `inbound` as read: taken and ignored"
-          },
-          "inboundAdapters": {
-            "description": "The resource's `inboundAdapters` as read: taken and ignored"
-          },
-          "hookUrl": {
-            "description": "The resource's `hookUrl` as read: taken and ignored"
-          },
-          "lastDeliveryNoticeAt": {
-            "description": "The resource's `lastDeliveryNoticeAt` as read: taken and ignored"
-          },
-          "discardedAt": {
-            "description": "The resource's `discardedAt` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
-          "updatedAt": {
-            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew",
+        "description": "Save the Connection and settings of an existing sender",
         "additionalProperties": false
       },
       "SiteScheduleBroadcastInput": {
@@ -45813,58 +47342,6 @@
         },
         "description": "An SES-compatible service's settings, at its own endpoint"
       },
-      "SiteSesCompatibleConfigInput": {
-        "type": "object",
-        "required": [
-          "kind",
-          "endpoint",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sesCompatible"]
-          },
-          "endpoint": {
-            "$ref": "#/components/schemas/SesEndpoint",
-            "description": "The service's API endpoint, an https URL"
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; blank for none"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          },
-          "accessKeyIdLast4": {},
-          "configurationSetMissing": {}
-        },
-        "description": "An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay",
-        "additionalProperties": false
-      },
       "SiteSesConfig": {
         "type": "object",
         "required": [
@@ -45917,53 +47394,6 @@
           }
         },
         "description": "An Amazon SES account's settings"
-      },
-      "SiteSesConfigInput": {
-        "type": "object",
-        "required": [
-          "kind",
-          "region",
-          "accessKeyId",
-          "secretAccessKey",
-          "from",
-          "fromName",
-          "configurationSet"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["ses"]
-          },
-          "region": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The region it sends from"
-          },
-          "accessKeyId": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The access key ID; a save takes blank as keeping the stored one, a create requires it"
-          },
-          "secretAccessKey": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; blank for none"
-          },
-          "configurationSet": {
-            "$ref": "#/components/schemas/SiteSesConfigurationSet",
-            "description": "The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused"
-          },
-          "accessKeyIdLast4": {},
-          "configurationSetMissing": {}
-        },
-        "description": "An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one",
-        "additionalProperties": false
       },
       "SiteSesConfigurationSet": {
         "type": "string",
@@ -47118,61 +48548,6 @@
         },
         "description": "An SMS broadcast as its editor and its report read it (ADR 0210)"
       },
-      "SiteSmsHttpConfig": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from", "secret"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          },
-          "secret": {
-            "type": "string",
-            "description": "Never read back: always an empty string"
-          }
-        },
-        "description": "SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication."
-      },
-      "SiteSmsHttpConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from", "secret"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint without user information or a fragment"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier, without a colon"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
-          }
-        },
-        "description": "SMS over HTTP credentials as an update writes them",
-        "additionalProperties": false
-      },
       "SiteSmsLengthLimit": {
         "type": "object",
         "required": ["gsm7", "ucs2"],
@@ -47226,42 +48601,24 @@
         },
         "description": "An SMTP server's settings"
       },
-      "SiteSmtpConfigInput": {
+      "SiteStartConnectionOAuthInput": {
         "type": "object",
-        "required": ["kind", "host", "port", "username", "password", "from", "fromName"],
+        "required": ["providerId", "name", "account"],
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
+          "providerId": {
+            "type": "string"
           },
-          "host": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The server's host name"
+          "name": {
+            "type": "string"
           },
-          "port": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The server's port"
+          "account": {
+            "type": "string"
           },
-          "username": {
-            "type": "string",
-            "description": "The user name it signs in with; blank for a server that takes none"
-          },
-          "password": {
-            "type": "string",
-            "description": "The password; blank keeps the stored one while the host, the port and the user name stay"
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address"
-          },
-          "fromName": {
-            "type": "string",
-            "description": "The From name; blank for none"
+          "connectionId": {
+            "$ref": "#/components/schemas/EntityId"
           }
         },
-        "description": "An SMTP server's settings as the console writes them",
+        "description": "Start a new Provider authorization or reauthorize a Connection.",
         "additionalProperties": false
       },
       "SiteStartSegmentErasureInput": {
@@ -47760,24 +49117,6 @@
         },
         "description": "A Telegram bot of the Workspace's own"
       },
-      "SiteTelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "token"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "token": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The bot token"
-          },
-          "botId": {},
-          "username": {}
-        },
-        "description": "A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one",
-        "additionalProperties": false
-      },
       "SiteTelegramInbound": {
         "type": "object",
         "required": ["adapter"],
@@ -48128,39 +49467,6 @@
         },
         "description": "A Workspace's own Twilio account on the `sms` channel, sending with an API key"
       },
-      "SiteTwilioApiKeyConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The API key's SID (`SK…`) to send with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {},
-          "callbacksSet": {}
-        },
-        "description": "A Twilio account sending with an API key as a save of the credentials writes it: a blank secret keeps the stored one",
-        "additionalProperties": false
-      },
       "SiteTwilioAuthTokenConfig": {
         "type": "object",
         "required": ["kind", "accountSid", "secret", "from", "fromKind", "callbacksSet"],
@@ -48191,34 +49497,6 @@
           }
         },
         "description": "A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token"
-      },
-      "SiteTwilioAuthTokenConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          },
-          "fromKind": {},
-          "callbacksSet": {}
-        },
-        "description": "A Twilio account sending with its Auth Token as a save of the credentials writes it: a blank secret keeps the stored one",
-        "additionalProperties": false
       },
       "SiteTwilioInbound": {
         "type": "object",
@@ -48757,7 +50035,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the credentials are saved with (`saveCredentials`), and with its own `inbound`",
+        "description": "Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`",
         "additionalProperties": false
       },
       "SiteUpdateMeInput": {
@@ -48862,6 +50140,13 @@
           "attributionWindowDays": {
             "$ref": "#/components/schemas/AttributionWindowDays",
             "description": "The Attribution window in whole days"
+          },
+          "authoritativeOrderFeeds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrderFeedRuleInput"
+            },
+            "description": "Replace the authoritative feeds. For these stores, only the chosen feed records new facts.\nThis does not rewrite accepted orders. An empty list clears all choices."
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
@@ -50254,67 +51539,6 @@
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
       },
-      "SmsHttpAccountId": {
-        "type": "string",
-        "minLength": 1,
-        "pattern": "^[^:]+$",
-        "description": "Non-empty HTTP Basic account identifier without a colon."
-      },
-      "SmsHttpConfig": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          }
-        },
-        "description": "SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication."
-      },
-      "SmsHttpConfigInput": {
-        "type": "object",
-        "required": ["kind", "endpoint", "accountId", "from", "secret"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smsHttp"]
-          },
-          "endpoint": {
-            "type": "string",
-            "description": "HTTPS translator endpoint without user information or a fragment"
-          },
-          "accountId": {
-            "$ref": "#/components/schemas/SmsHttpAccountId",
-            "description": "HTTP Basic account identifier, without a colon"
-          },
-          "from": {
-            "$ref": "#/components/schemas/SmsHttpSender",
-            "description": "Configured sender"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
-          }
-        },
-        "description": "SMS over HTTP credentials as an update writes them"
-      },
-      "SmsHttpSender": {
-        "type": "string",
-        "minLength": 1,
-        "description": "The configured sender of an SMS over HTTP Integration."
-      },
       "SmsOptOut": {
         "type": "object",
         "required": ["via", "optedOutAt"],
@@ -50329,6 +51553,12 @@
           }
         },
         "description": "The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped"
+      },
+      "SmsSender": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "description": "The sender identifier declared by the SMS Provider."
       },
       "SmsStep": {
         "type": "object",
@@ -50440,59 +51670,6 @@
           }
         },
         "description": "SMTP config without the password"
-      },
-      "SmtpConfigInput": {
-        "type": "object",
-        "required": ["kind", "host", "port", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["smtp"]
-          },
-          "host": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The server's host name"
-          },
-          "port": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "password": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "from": {
-            "$ref": "#/components/schemas/EmailAddress"
-          },
-          "fromName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "description": "SMTP credentials"
       },
       "SnsTopicArn": {
         "type": "string",
@@ -50915,6 +52092,57 @@
         },
         "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one\nan earlier Wait for event arrived on, or the body an earlier HTTP step answered with"
       },
+      "StoreOrderEvent": {
+        "type": "object",
+        "required": ["id", "kind", "outcome", "receivedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/StoreOrderEventOutcome"
+          },
+          "receivedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "description": "Safe processing details for a verified store order delivery."
+      },
+      "StoreOrderEventHistory": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreOrderEvent"
+            }
+          },
+          "nextBefore": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
+                "kind": "order.paid",
+                "outcome": "applied",
+                "receivedAt": "2026-03-14T09:30:00Z"
+              }
+            ]
+          }
+        ]
+      },
+      "StoreOrderEventOutcome": {
+        "type": "string",
+        "enum": ["pending", "applied", "conflict", "invalid", "failed"],
+        "description": "Outcome of one verified store order delivery."
+      },
       "SuppressionChannel": {
         "type": "string",
         "enum": ["email", "telegram", "sms"],
@@ -51156,21 +52384,6 @@
           }
         },
         "description": "A Telegram bot without its token: who it is, as Telegram said when it was connected"
-      },
-      "TelegramConfigInput": {
-        "type": "object",
-        "required": ["kind", "token"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "token": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The bot token"
-          }
-        },
-        "description": "A Telegram bot as an update writes it: a blank token keeps the stored one"
       },
       "TelegramInboundInput": {
         "type": "object",
@@ -51624,36 +52837,6 @@
         },
         "description": "A Twilio account that sends with an API key, without its secret"
       },
-      "TwilioApiKeyConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioApiKey"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "apiKeySid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The API key's SID (`SK…`) to send with"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          }
-        },
-        "description": "A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one"
-      },
       "TwilioAuthTokenConfig": {
         "type": "object",
         "required": ["kind", "accountSid", "from", "fromKind", "callbacksSet"],
@@ -51680,31 +52863,6 @@
           }
         },
         "description": "A Twilio account that sends with its Auth Token, without it"
-      },
-      "TwilioAuthTokenConfigInput": {
-        "type": "object",
-        "required": ["kind", "accountSid", "secret", "from"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["twilioAuthToken"]
-          },
-          "accountSid": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The Account SID (`AC…`)"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/KeptSecret",
-            "description": "The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it"
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1,
-            "description": "What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)"
-          }
-        },
-        "description": "A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one"
       },
       "TwilioInboundInput": {
         "type": "object",
@@ -51812,6 +52970,25 @@
             "name": "Welcome series"
           }
         ]
+      },
+      "UpdateConnectionInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          }
+        },
+        "description": "Update the Connection's name. Supplied settings are verified for the same Provider account before saving.",
+        "examples": [
+          {
+            "name": "Production SMS"
+          }
+        ],
+        "additionalProperties": false
       },
       "UpdateContactInput": {
         "type": "object",

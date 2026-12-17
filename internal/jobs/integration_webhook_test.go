@@ -21,6 +21,7 @@ var release = integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.GoneID, Inte
 func goneBot(env *testhelper.TestEnv) string {
 	const token = "910403:AAfixturetokengonebot00000000000000"
 	env.Telegram.AddBotToken(fixtures.IntegrationGoneTelegramID, "gone_fixture_bot", token)
+	env.Telegram.SetWebhookURL(fixtures.IntegrationGoneTelegramID, env.AppURL+"/hooks/"+fixtures.IntegrationGoneTelegramIngestKey)
 	return token
 }
 

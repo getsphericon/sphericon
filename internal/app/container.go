@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
@@ -103,6 +104,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
@@ -116,6 +118,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -149,6 +152,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
@@ -160,6 +164,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
@@ -213,7 +218,6 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, Version(buildinfo.Current().Version))
 	do.ProvideValue(injector, SigninEndpoints{})
 	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
-	do.ProvideValue[inbound.Certificates](injector, inbound.NewSNSCertificates())
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
 }
@@ -232,7 +236,7 @@ type SecretReencryption func(ctx context.Context) ([]secrets.Count, error)
 // order SecretReencryption sweeps them before the Enterprise Edition's.
 func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 	return slices.Concat(
-		integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
+		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
 		secondfactors.SecretSweeps(client), staffmembers.SecretSweeps(client), automations.SecretSweeps(u), rules.SecretSweeps(u),
 	)
 }
@@ -407,16 +411,41 @@ var infraPackage = do.Package(
 	// The catalog of sending providers.
 	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return registry.New(cfg.SMTPAllowPrivateHosts, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, cfg.OutboundAllow), nil
+		executor := do.MustInvoke[providerexec.Executor](i)
+		telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
+		emailExecutor, _ := executor.(providerexec.EmailExecutor)
+		return registry.New(cfg.SMTPAllowPrivateHosts, executor, telegramExecutor, emailExecutor), nil
 	}),
 	// The Tink cipher (credential encryption); fails fast at boot on a bad key.
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
+	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
+		compatibility := connections.NewCompatibility(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i), integrations.SenderSettingsWriter())
+		return newProviderExecutor(do.MustInvoke[*config.Config](i), compatibility)
+	}),
 	// The workspace→sender resolver.
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
 		captured := do.MustInvoke[*capturedmessages.Module](i)
-		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), messaging.WithCapturers(captured.Capturer)), nil
+		accounts := do.MustInvoke[*connections.Module](i)
+		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.SMSAuthorization, error) {
+			auth, err := accounts.AuthorizeSMS(ctx, s, id, true)
+			if errors.Is(err, connections.ErrNotFound) {
+				return messaging.SMSAuthorization{}, messaging.ErrNoProvider
+			}
+			if err != nil {
+				return messaging.SMSAuthorization{}, err
+			}
+			return messaging.SMSAuthorization{Provider: auth.Provider, SettingsVersion: auth.Version, Credentials: auth.SendCredentials(), DeliveryReports: len(auth.CallbackCredentials()) != 0}, nil
+		}
+		executor, err := do.Invoke[providerexec.Executor](i)
+		if err != nil {
+			return nil, err
+		}
+		senders := do.MustInvoke[*integrations.Module](i)
+		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
+			messaging.WithCapturers(captured.Capturer), messaging.WithEmailAuthorization(senders.AuthorizeEmail),
+			messaging.WithTelegramAuthorization(senders.Bot), messaging.WithProviderExecutor(executor, authorize)), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		// The platform's own SMTP relay is self-hoster-configured, not tenant input, so it may
@@ -526,6 +555,8 @@ var infraPackage = do.Package(
 			Notices:               do.MustInvoke[*noticedelivery.Module](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
+			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
+			OrderImport:           do.MustInvoke[*orderimport.UseCase](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
@@ -960,7 +991,13 @@ var sendingPackage = do.Package(
 	// The Inbound adapters built into the binary, over the certificates an SNS signature is checked
 	// against (ADR 0254).
 	do.Lazy(func(i do.Injector) (*inbound.Registry, error) {
-		return inboundbuiltin.Registry(do.MustInvoke[inbound.Certificates](i)), nil
+		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		// Only the offline SNS fixture overrides the executor's certificate verifier.
+		certs, err := do.Invoke[inbound.Certificates](i)
+		if err != nil {
+			certs = nil
+		}
+		return inboundbuiltin.Registry(certs, callbacks), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
 	// Integration, and the site API reads it.
@@ -1093,10 +1130,29 @@ var sendingPackage = do.Package(
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
 			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*providercatalog.Module, error) {
+		executor, err := do.Invoke[providerexec.Executor](i)
+		if err != nil {
+			return nil, err
+		}
+		catalog := providercatalog.New(executor)
+		cfg := do.MustInvoke[*config.Config](i)
+		catalog.ConfigureOAuth(map[string]providercatalog.OAuthApp{
+			"shopify": {ClientID: cfg.ShopifyClientID, ClientSecret: cfg.ShopifyClientSecret, RedirectURI: pagelinks.OauthProvider().On(cfg.AppURL)},
+		})
+		return catalog, nil
+	}),
+	do.Lazy(func(i do.Injector) (*connections.Withdrawal, error) {
+		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*connections.Module, error) {
+		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
+		smsCallbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.SMSCallbackConfigurer)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), smsCallbacks), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.
@@ -1110,8 +1166,15 @@ var sendingPackage = do.Package(
 	// an ingest key to its Integration and Workspace before any scope exists, so it holds the raw
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
+		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
 		return callbackinterpretation.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
-			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i),
+			callbacks), nil
+	}),
+	do.Lazy(func(i do.Injector) (*callbackinterpretation.OrderHooks, error) {
+		callbacks, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.CallbackExecutor)
+		return callbackinterpretation.NewOrderHooks(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks, do.MustInvoke[Clock](i)), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.
@@ -1278,6 +1341,12 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*orderimport.UseCase, error) {
+		return orderimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[providerexec.Executor](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
+		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[providerexec.Executor](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationemailsaving.UseCase, error) {
 		return confirmationemailsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
@@ -1453,7 +1522,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Links:    linksSurface(i),
-				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
 				Sources:  eventSourcesSurface(i),
 				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
 				External: do.MustInvoke[*externalAPI](i).Handler,
@@ -1527,6 +1596,12 @@ func eventSourcesSurface(i do.Injector) http.Handler {
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
+		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
+		OrderImport:          do.MustInvoke[*orderimport.UseCase](i),
+		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
+		Connections:          do.MustInvoke[*connections.Module](i),
+		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
+		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 		Clock:                do.MustInvoke[Clock](i),
 		Bus:                  do.MustInvoke[*events.Bus](i),
@@ -1624,7 +1699,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		EventSources:    do.MustInvoke[*eventsources.Module](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
 		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
-		AppURL:          cfg.AppURL,
 		SecondFactor:    do.MustInvoke[*secondfactors.Module](i),
 		Admission:       do.MustInvoke[*admission.Module](i),
 		UserLogin:       do.MustInvoke[*userlogin.Module](i),

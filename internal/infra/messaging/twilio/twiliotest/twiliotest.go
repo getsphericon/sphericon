@@ -219,7 +219,7 @@ func (s *Server) RevokeAPIKey(key APIKey) {
 func (s *Server) AddNumber(account Account, number string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	n := &sender{account: account.SID, sid: sid("ON"), number: number}
+	n := &sender{account: account.SID, sid: sid("PN"), number: number}
 	s.numbers[n.sid] = n
 	return n.sid
 }
@@ -229,7 +229,7 @@ func (s *Server) AddNumber(account Account, number string) string {
 func (s *Server) AddNumberWired(account Account, number, inboundURL string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	n := &sender{account: account.SID, sid: sid("ON"), number: number}
+	n := &sender{account: account.SID, sid: sid("PN"), number: number}
 	n.webhooks.Inbound = inboundURL
 	s.numbers[n.sid] = n
 	return n.sid
@@ -451,7 +451,7 @@ func (s *Server) createMessage(w http.ResponseWriter, account string, form url.V
 
 func numberJSON(n *sender) map[string]any {
 	return map[string]any{
-		"sid": n.sid, "account_sid": n.account, "phone_number": n.number,
+		"sid": n.sid, "account_sid": n.account, "phone_number": n.number, "capabilities": map[string]bool{"sms": true},
 		"sms_url": n.webhooks.Inbound, "sms_method": "POST",
 	}
 }

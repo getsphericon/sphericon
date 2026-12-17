@@ -118,14 +118,20 @@ export function TextareaField(props: Bound<TextareaProps>) {
 
 // The app's password input (src/components/PasswordField.tsx), which marks a refused password
 // invalid for a screen reader.
-export function PasswordField(props: Bound<PasswordInputProps>) {
-  const { field, error } = useBoundField<string>()
+export function PasswordField({
+  emptyAsUndefined,
+  ...props
+}: Bound<PasswordInputProps> & { emptyAsUndefined?: boolean }) {
+  const { field, error } = useBoundField<string | undefined>()
   return (
     <PasswordInput
       {...props}
       name={field.name}
-      value={field.state.value}
-      onChange={(event) => field.handleChange(event.currentTarget.value)}
+      value={field.state.value ?? ''}
+      onChange={(event) => {
+        const value = event.currentTarget.value
+        field.handleChange(emptyAsUndefined && value === '' ? undefined : value)
+      }}
       error={error}
     />
   )

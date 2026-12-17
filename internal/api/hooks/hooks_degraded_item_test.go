@@ -3,14 +3,11 @@ package hooks_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/samber/lo"
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -43,33 +40,23 @@ func addressesAt(domain, prefix string, n int) []string {
 	return lo.Times(n, func(i int) string { return fmt.Sprintf("%s%d@%s", prefix, i, domain) })
 }
 
-// reject reports a Sender rejection of each address through the generic source.
-func reject(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, addresses []string, code, reason string) {
+// reject reports a Sender rejection of each address through SES event publishing.
+func reject(t *testing.T, env *testhelper.TestEnv, addresses []string, code, reason string) {
 	t.Helper()
-	rejectFrom(t, env, clock, fixtures.SendingDomainCodebasicsDomain, addresses, code, reason)
+	rejectFrom(t, env, fixtures.SendingDomainCodebasicsDomain, addresses, code, reason)
 }
 
 // rejectFrom reports a Sender rejection of mail from the Sending domain, one per address.
-func rejectFrom(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, domain string, addresses []string, code, reason string) {
+func rejectFrom(t *testing.T, env *testhelper.TestEnv, domain string, addresses []string, code, reason string) {
 	t.Helper()
 	for i, address := range addresses {
-		postGeneric(t, env, clock, strings.Replace(genericBounce(fmt.Sprintf("rej-%s-%d", code, i), address, code, reason, true), "codebasics.dev", domain, 1))
+		postNativeFeedback(t, env, strings.ReplaceAll(feedbackBounce(fmt.Sprintf("rej-%s-%d", code, i), address, code, reason, true), "codebasics.dev", domain))
 	}
 }
 
-// postGeneric posts body to the generic source, signed at the clock's instant, and requires it accepted.
-func postGeneric(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, body string) {
+func postNativeFeedback(t *testing.T, env *testhelper.TestEnv, body string) {
 	t.Helper()
-	wh, err := standardwebhooks.NewWebhook(secretA)
-	require.NoError(t, err)
-	now := clock.Now()
-	sig, err := wh.Sign("msg", now, []byte(body))
-	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey, strings.NewReader(body))
-	req.Header.Set("Webhook-Id", "msg")
-	req.Header.Set("Webhook-Timestamp", strconv.FormatInt(now.Unix(), 10))
-	req.Header.Set("Webhook-Signature", sig)
-	rec := env.Serve(req)
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
@@ -103,12 +90,12 @@ func degradedItems(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentio
 func TestTheItemAppearsAtTwentyRejectionsOfTenPercentAndNotAtNineteen(t *testing.T) {
 	env, clock := setupRejections(t)
 	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, clock, addresses[:19], "5.7.26", "550 5.7.26 unauthenticated")
+	reject(t, env, addresses[:19], "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 	atNineteen := degradedItems(t, env)
 
-	reject(t, env, clock, addresses[19:20], "5.7.26", "550 5.7.26 unauthenticated")
+	reject(t, env, addresses[19:20], "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	atTwenty := degradedItems(t, env)
 
@@ -118,7 +105,7 @@ func TestTheItemAppearsAtTwentyRejectionsOfTenPercentAndNotAtNineteen(t *testing
 
 func TestTwentyRejectionsUnderTenPercentOfTheSendsAreNoItem(t *testing.T) {
 	env, clock := setupRejections(t)
-	rejectFrom(t, env, clock, fixtures.SendingDomainVerifiedDomain, addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated")
+	rejectFrom(t, env, fixtures.SendingDomainVerifiedDomain, addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 
@@ -152,12 +139,12 @@ func TestTheItemNamesTheProviderTheCodeAndTheCountAndAnApiItemHasNoAnswer(t *tes
 	env, clock := setupRejections(t)
 	gmail := addressesAt("gmail-hosted.test", "g", 21)
 	yahoo := addressesAt("yahoo-hosted.test", "y", 20)
-	reject(t, env, clock, gmail[:15], "5.7.26", "550 5.7.26 g-first@gmail-hosted.test unauthenticated")
-	reject(t, env, clock, gmail[15:20], "5.7.1", "550 5.7.1 older")
+	reject(t, env, gmail[:15], "5.7.26", "550 5.7.26 g-first@gmail-hosted.test unauthenticated")
+	reject(t, env, gmail[15:20], "5.7.1", "550 5.7.1 older")
 	clock.Advance(time.Hour)
-	reject(t, env, clock, yahoo, "5.7.1", "554 5.7.1 y-late@yahoo-hosted.test refused")
+	reject(t, env, yahoo, "5.7.1", "554 5.7.1 y-late@yahoo-hosted.test refused")
 	clock.Advance(time.Hour)
-	reject(t, env, clock, gmail[20:21], "5.7.26", "550 5.7.26 latest@gmail-hosted.test unauthenticated")
+	reject(t, env, gmail[20:21], "5.7.26", "550 5.7.26 latest@gmail-hosted.test unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 
@@ -194,7 +181,7 @@ func TestTheItemNamesTheProviderTheCodeAndTheCountAndAnApiItemHasNoAnswer(t *tes
 func TestTheItemEndsOnceTheRejectionsAreOlderThanSevenDays(t *testing.T) {
 	env, clock := setupRejections(t)
 	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, clock, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 	before := degradedItems(t, env)
@@ -210,7 +197,7 @@ func TestTheItemEndsOnceTheRejectionsAreOlderThanSevenDays(t *testing.T) {
 func TestARecipientDomainNotLookedUpMakesNoItemUntilTheJobHasRun(t *testing.T) {
 	env, clock := setupRejections(t)
 	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, clock, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	before := degradedItems(t, env)
 
@@ -226,8 +213,8 @@ func TestARecipientDomainNotLookedUpMakesNoItemUntilTheJobHasRun(t *testing.T) {
 func TestAnArchivedSendingDomainMakesNoItem(t *testing.T) {
 	env, clock := setupRejections(t)
 	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	rejectFrom(t, env, clock, fixtures.SendingDomainCodebasicsDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
-	rejectFrom(t, env, clock, fixtures.SendingDomainArchivedDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	rejectFrom(t, env, fixtures.SendingDomainCodebasicsDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	rejectFrom(t, env, fixtures.SendingDomainArchivedDomain, addresses, "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 
@@ -244,7 +231,7 @@ func TestAnArchivedSendingDomainMakesNoItem(t *testing.T) {
 func TestTheItemIsPublishedToNoWebhookEndpoint(t *testing.T) {
 	env, clock := setupRejections(t)
 	addresses := addressesAt("gmail-hosted.test", "u", 20)
-	reject(t, env, clock, addresses, "5.7.26", "550 5.7.26 unauthenticated")
+	reject(t, env, addresses, "5.7.26", "550 5.7.26 unauthenticated")
 	clock.Advance(time.Minute)
 	env.LookUpMailboxProviders(t)
 	before := degradedItems(t, env)

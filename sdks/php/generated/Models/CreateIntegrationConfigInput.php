@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateSmsHttpConfigInput, CreateTelegramConfigInput, CreateTwilioApiKeyConfigInput, CreateTwilioAuthTokenConfigInput, InboxConfigInput, SmtpConfigInput
+ * Composed type wrapper for classes ConnectedSesConfigInput, ConnectedSmsConfigInput, ConnectedSmtpConfigInput, ConnectedTelegramConfigInput, InboxConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,22 +37,16 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('sesCompatible' === $mappingValue) {
-                $result->setCreateSesCompatibleConfigInput(new CreateSesCompatibleConfigInput());
-            } else if ('ses' === $mappingValue) {
-                $result->setCreateSesConfigInput(new CreateSesConfigInput());
-            } else if ('smsHttp' === $mappingValue) {
-                $result->setCreateSmsHttpConfigInput(new CreateSmsHttpConfigInput());
-            } else if ('telegram' === $mappingValue) {
-                $result->setCreateTelegramConfigInput(new CreateTelegramConfigInput());
-            } else if ('twilioApiKey' === $mappingValue) {
-                $result->setCreateTwilioApiKeyConfigInput(new CreateTwilioApiKeyConfigInput());
-            } else if ('twilioAuthToken' === $mappingValue) {
-                $result->setCreateTwilioAuthTokenConfigInput(new CreateTwilioAuthTokenConfigInput());
+            if ('connectedSes' === $mappingValue) {
+                $result->setConnectedSesConfigInput(new ConnectedSesConfigInput());
+            } else if ('connectedSms' === $mappingValue) {
+                $result->setConnectedSmsConfigInput(new ConnectedSmsConfigInput());
+            } else if ('connectedSmtp' === $mappingValue) {
+                $result->setConnectedSmtpConfigInput(new ConnectedSmtpConfigInput());
+            } else if ('connectedTelegram' === $mappingValue) {
+                $result->setConnectedTelegramConfigInput(new ConnectedTelegramConfigInput());
             } else if ('inbox' === $mappingValue) {
                 $result->setInboxConfigInput(new InboxConfigInput());
-            } else if ('smtp' === $mappingValue) {
-                $result->setSmtpConfigInput(new SmtpConfigInput());
             }
         }
         return $result;
@@ -67,75 +61,51 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Gets the CreateSesCompatibleConfigInput property value. Composed type representation for type CreateSesCompatibleConfigInput
-     * @return CreateSesCompatibleConfigInput|null
+     * Gets the ConnectedSesConfigInput property value. Composed type representation for type ConnectedSesConfigInput
+     * @return ConnectedSesConfigInput|null
     */
-    public function getCreateSesCompatibleConfigInput(): ?CreateSesCompatibleConfigInput {
-        $val = $this->getBackingStore()->get('createSesCompatibleConfigInput');
-        if (is_null($val) || $val instanceof CreateSesCompatibleConfigInput) {
+    public function getConnectedSesConfigInput(): ?ConnectedSesConfigInput {
+        $val = $this->getBackingStore()->get('connectedSesConfigInput');
+        if (is_null($val) || $val instanceof ConnectedSesConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createSesCompatibleConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSesConfigInput'");
     }
 
     /**
-     * Gets the CreateSesConfigInput property value. Composed type representation for type CreateSesConfigInput
-     * @return CreateSesConfigInput|null
+     * Gets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
+     * @return ConnectedSmsConfigInput|null
     */
-    public function getCreateSesConfigInput(): ?CreateSesConfigInput {
-        $val = $this->getBackingStore()->get('createSesConfigInput');
-        if (is_null($val) || $val instanceof CreateSesConfigInput) {
+    public function getConnectedSmsConfigInput(): ?ConnectedSmsConfigInput {
+        $val = $this->getBackingStore()->get('connectedSmsConfigInput');
+        if (is_null($val) || $val instanceof ConnectedSmsConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createSesConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfigInput'");
     }
 
     /**
-     * Gets the CreateSmsHttpConfigInput property value. Composed type representation for type CreateSmsHttpConfigInput
-     * @return CreateSmsHttpConfigInput|null
+     * Gets the ConnectedSmtpConfigInput property value. Composed type representation for type ConnectedSmtpConfigInput
+     * @return ConnectedSmtpConfigInput|null
     */
-    public function getCreateSmsHttpConfigInput(): ?CreateSmsHttpConfigInput {
-        $val = $this->getBackingStore()->get('createSmsHttpConfigInput');
-        if (is_null($val) || $val instanceof CreateSmsHttpConfigInput) {
+    public function getConnectedSmtpConfigInput(): ?ConnectedSmtpConfigInput {
+        $val = $this->getBackingStore()->get('connectedSmtpConfigInput');
+        if (is_null($val) || $val instanceof ConnectedSmtpConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createSmsHttpConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmtpConfigInput'");
     }
 
     /**
-     * Gets the CreateTelegramConfigInput property value. Composed type representation for type CreateTelegramConfigInput
-     * @return CreateTelegramConfigInput|null
+     * Gets the ConnectedTelegramConfigInput property value. Composed type representation for type ConnectedTelegramConfigInput
+     * @return ConnectedTelegramConfigInput|null
     */
-    public function getCreateTelegramConfigInput(): ?CreateTelegramConfigInput {
-        $val = $this->getBackingStore()->get('createTelegramConfigInput');
-        if (is_null($val) || $val instanceof CreateTelegramConfigInput) {
+    public function getConnectedTelegramConfigInput(): ?ConnectedTelegramConfigInput {
+        $val = $this->getBackingStore()->get('connectedTelegramConfigInput');
+        if (is_null($val) || $val instanceof ConnectedTelegramConfigInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTelegramConfigInput'");
-    }
-
-    /**
-     * Gets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type CreateTwilioApiKeyConfigInput
-     * @return CreateTwilioApiKeyConfigInput|null
-    */
-    public function getCreateTwilioApiKeyConfigInput(): ?CreateTwilioApiKeyConfigInput {
-        $val = $this->getBackingStore()->get('createTwilioApiKeyConfigInput');
-        if (is_null($val) || $val instanceof CreateTwilioApiKeyConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTwilioApiKeyConfigInput'");
-    }
-
-    /**
-     * Gets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type CreateTwilioAuthTokenConfigInput
-     * @return CreateTwilioAuthTokenConfigInput|null
-    */
-    public function getCreateTwilioAuthTokenConfigInput(): ?CreateTwilioAuthTokenConfigInput {
-        $val = $this->getBackingStore()->get('createTwilioAuthTokenConfigInput');
-        if (is_null($val) || $val instanceof CreateTwilioAuthTokenConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'createTwilioAuthTokenConfigInput'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedTelegramConfigInput'");
     }
 
     /**
@@ -143,22 +113,16 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getCreateSesCompatibleConfigInput() !== null) {
-            return $this->getCreateSesCompatibleConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateSesConfigInput() !== null) {
-            return $this->getCreateSesConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateSmsHttpConfigInput() !== null) {
-            return $this->getCreateSmsHttpConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateTelegramConfigInput() !== null) {
-            return $this->getCreateTelegramConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
-            return $this->getCreateTwilioApiKeyConfigInput()->getFieldDeserializers();
-        } else if ($this->getCreateTwilioAuthTokenConfigInput() !== null) {
-            return $this->getCreateTwilioAuthTokenConfigInput()->getFieldDeserializers();
+        if ($this->getConnectedSesConfigInput() !== null) {
+            return $this->getConnectedSesConfigInput()->getFieldDeserializers();
+        } else if ($this->getConnectedSmsConfigInput() !== null) {
+            return $this->getConnectedSmsConfigInput()->getFieldDeserializers();
+        } else if ($this->getConnectedSmtpConfigInput() !== null) {
+            return $this->getConnectedSmtpConfigInput()->getFieldDeserializers();
+        } else if ($this->getConnectedTelegramConfigInput() !== null) {
+            return $this->getConnectedTelegramConfigInput()->getFieldDeserializers();
         } else if ($this->getInboxConfigInput() !== null) {
             return $this->getInboxConfigInput()->getFieldDeserializers();
-        } else if ($this->getSmtpConfigInput() !== null) {
-            return $this->getSmtpConfigInput()->getFieldDeserializers();
         }
         return [];
     }
@@ -176,38 +140,20 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Gets the SmtpConfigInput property value. Composed type representation for type SmtpConfigInput
-     * @return SmtpConfigInput|null
-    */
-    public function getSmtpConfigInput(): ?SmtpConfigInput {
-        $val = $this->getBackingStore()->get('smtpConfigInput');
-        if (is_null($val) || $val instanceof SmtpConfigInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'smtpConfigInput'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getCreateSesCompatibleConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateSesCompatibleConfigInput());
-        } else if ($this->getCreateSesConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateSesConfigInput());
-        } else if ($this->getCreateSmsHttpConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateSmsHttpConfigInput());
-        } else if ($this->getCreateTelegramConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateTelegramConfigInput());
-        } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateTwilioApiKeyConfigInput());
-        } else if ($this->getCreateTwilioAuthTokenConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getCreateTwilioAuthTokenConfigInput());
+        if ($this->getConnectedSesConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSesConfigInput());
+        } else if ($this->getConnectedSmsConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSmsConfigInput());
+        } else if ($this->getConnectedSmtpConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSmtpConfigInput());
+        } else if ($this->getConnectedTelegramConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedTelegramConfigInput());
         } else if ($this->getInboxConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getInboxConfigInput());
-        } else if ($this->getSmtpConfigInput() !== null) {
-            $writer->writeObjectValue(null, $this->getSmtpConfigInput());
         }
     }
 
@@ -220,51 +166,35 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
-     * Sets the CreateSesCompatibleConfigInput property value. Composed type representation for type CreateSesCompatibleConfigInput
-     * @param CreateSesCompatibleConfigInput|null $value Value to set for the CreateSesCompatibleConfigInput property.
+     * Sets the ConnectedSesConfigInput property value. Composed type representation for type ConnectedSesConfigInput
+     * @param ConnectedSesConfigInput|null $value Value to set for the ConnectedSesConfigInput property.
     */
-    public function setCreateSesCompatibleConfigInput(?CreateSesCompatibleConfigInput $value): void {
-        $this->getBackingStore()->set('createSesCompatibleConfigInput', $value);
+    public function setConnectedSesConfigInput(?ConnectedSesConfigInput $value): void {
+        $this->getBackingStore()->set('connectedSesConfigInput', $value);
     }
 
     /**
-     * Sets the CreateSesConfigInput property value. Composed type representation for type CreateSesConfigInput
-     * @param CreateSesConfigInput|null $value Value to set for the CreateSesConfigInput property.
+     * Sets the ConnectedSmsConfigInput property value. Composed type representation for type ConnectedSmsConfigInput
+     * @param ConnectedSmsConfigInput|null $value Value to set for the ConnectedSmsConfigInput property.
     */
-    public function setCreateSesConfigInput(?CreateSesConfigInput $value): void {
-        $this->getBackingStore()->set('createSesConfigInput', $value);
+    public function setConnectedSmsConfigInput(?ConnectedSmsConfigInput $value): void {
+        $this->getBackingStore()->set('connectedSmsConfigInput', $value);
     }
 
     /**
-     * Sets the CreateSmsHttpConfigInput property value. Composed type representation for type CreateSmsHttpConfigInput
-     * @param CreateSmsHttpConfigInput|null $value Value to set for the CreateSmsHttpConfigInput property.
+     * Sets the ConnectedSmtpConfigInput property value. Composed type representation for type ConnectedSmtpConfigInput
+     * @param ConnectedSmtpConfigInput|null $value Value to set for the ConnectedSmtpConfigInput property.
     */
-    public function setCreateSmsHttpConfigInput(?CreateSmsHttpConfigInput $value): void {
-        $this->getBackingStore()->set('createSmsHttpConfigInput', $value);
+    public function setConnectedSmtpConfigInput(?ConnectedSmtpConfigInput $value): void {
+        $this->getBackingStore()->set('connectedSmtpConfigInput', $value);
     }
 
     /**
-     * Sets the CreateTelegramConfigInput property value. Composed type representation for type CreateTelegramConfigInput
-     * @param CreateTelegramConfigInput|null $value Value to set for the CreateTelegramConfigInput property.
+     * Sets the ConnectedTelegramConfigInput property value. Composed type representation for type ConnectedTelegramConfigInput
+     * @param ConnectedTelegramConfigInput|null $value Value to set for the ConnectedTelegramConfigInput property.
     */
-    public function setCreateTelegramConfigInput(?CreateTelegramConfigInput $value): void {
-        $this->getBackingStore()->set('createTelegramConfigInput', $value);
-    }
-
-    /**
-     * Sets the CreateTwilioApiKeyConfigInput property value. Composed type representation for type CreateTwilioApiKeyConfigInput
-     * @param CreateTwilioApiKeyConfigInput|null $value Value to set for the CreateTwilioApiKeyConfigInput property.
-    */
-    public function setCreateTwilioApiKeyConfigInput(?CreateTwilioApiKeyConfigInput $value): void {
-        $this->getBackingStore()->set('createTwilioApiKeyConfigInput', $value);
-    }
-
-    /**
-     * Sets the CreateTwilioAuthTokenConfigInput property value. Composed type representation for type CreateTwilioAuthTokenConfigInput
-     * @param CreateTwilioAuthTokenConfigInput|null $value Value to set for the CreateTwilioAuthTokenConfigInput property.
-    */
-    public function setCreateTwilioAuthTokenConfigInput(?CreateTwilioAuthTokenConfigInput $value): void {
-        $this->getBackingStore()->set('createTwilioAuthTokenConfigInput', $value);
+    public function setConnectedTelegramConfigInput(?ConnectedTelegramConfigInput $value): void {
+        $this->getBackingStore()->set('connectedTelegramConfigInput', $value);
     }
 
     /**
@@ -273,14 +203,6 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function setInboxConfigInput(?InboxConfigInput $value): void {
         $this->getBackingStore()->set('inboxConfigInput', $value);
-    }
-
-    /**
-     * Sets the SmtpConfigInput property value. Composed type representation for type SmtpConfigInput
-     * @param SmtpConfigInput|null $value Value to set for the SmtpConfigInput property.
-    */
-    public function setSmtpConfigInput(?SmtpConfigInput $value): void {
-        $this->getBackingStore()->set('smtpConfigInput', $value);
     }
 
 }

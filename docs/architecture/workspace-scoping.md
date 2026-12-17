@@ -156,7 +156,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0037), where the key belongs to one
    Integration, so the Callback interpretation (`callbackinterpretation.Module.Receive`) finds
    the Integration by key (`integrations.Module.ByIngestKey`, on an `*ent.Unscoped`) and then
-   scopes to its Workspace (`row.WorkspaceID`); the tracked links (driver `internal/api/tracking`), where an
+   scopes to its Workspace (`row.WorkspaceID`); the paid-order hook
+   (`callbackinterpretation.OrderHooks.Receive`) finds the Connection by ID and its private subscription URL,
+   verifies the delivery for its account, then scopes to the Connection's Workspace; the tracked links (driver `internal/api/tracking`), where an
    open or click token names an outbound message that the Outbound message's engagement
    (`internal/domain/sending/outboundmessages/engagement`) loads with an `*ent.Unscoped` and scopes
    to its Workspace, and the short link `GET /c/{token}` there,
@@ -172,7 +174,10 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `*ent.Unscoped`, checks the client, the redirect URI and the PKCE verifier first and marks it used
    through the scope of the Workspace the code names (`tx.Scoped(grant.WorkspaceID)`), or reads its
    own refresh token, and scopes the Agent connection's writes to the Workspace that row names;
-7. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console
+7. the Instance operator: `sphericon providers provision-vonage` builds a System scope in the
+   command app and checks that the named Workspace is live before provisioning its Managed Connection
+   and sender (ADR 0292);
+8. the platform Staff member (ADR 0026): `ee/domain/insights/workspaceoversight` scopes over the one Workspace the console
    is looking at, in three reads, each after the Workspace row is loaded and each through
    the module that already serves `/site`: its Audit log (`Module.AuditEntries`, via
    `auditentries.Log.Entries`), its deliverability rates (`Module.WorkspaceDeliverability`, via
@@ -239,9 +244,9 @@ there), so the grants that were once "only this function of the package" are now
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
 Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
-`Module.DueForQuotaRefresh`, `ByIngestKey` and `ReleaseWebhook` of `integrations` (an ingest key
+`Module.DueForQuotaRefresh` and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,
-`rules`, `webhookendpoints`, `sendingdomains`, `integrations` and `erasures` (the Secret
+`rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret
 re-encryption), `Module.DateDue` of `automations`, `Module.AttentionDue` of `webhookendpoints`,
 `Module.RemindDeadlines` of `secondfactors`, and the `...In` lookups that run in a use case's
 transaction before a scope exists: `OfUserIn` (`contacts.InternalContacts`, `memberships`),
@@ -250,7 +255,9 @@ transaction before a scope exists: `OfUserIn` (`contacts.InternalContacts`, `mem
 a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`, `idempotencykeys`,
 `holds`, `providerlimit`, `mailboxproviders`, `sendingdomains`,
 `trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
-over an `*ent.Unscoped` through its constructor. A job that loads the row naming a Workspace takes
+over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
+Connections across Workspaces for the operator’s withdrawal preview. `connections.Compatibility` reads the
+Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes. A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

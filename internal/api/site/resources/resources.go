@@ -13,9 +13,12 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -29,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
@@ -42,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -80,12 +85,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -266,6 +272,7 @@ import (
 // goverter:extend automationOwnerKind
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
+// goverter:extend connectionAccountBalance
 type Converter interface {
 	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry
 	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
@@ -344,8 +351,10 @@ type Converter interface {
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
-	// The revenue settings are two columns of the Workspace (ADR 0064).
+	// The revenue settings are columns of the Workspace (ADRs 0064 and 0294).
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
+	// goverter:enum:transform value
+	OrderFeedToResource(source orderorigin.Feed) siteapi.OrderFeed
 	// The Workspace's Control group (ADR 0163) with the revision it was read at.
 	ControlGroupToResource(source workspaces.ControlGroup) siteapi.SiteControlGroupResource
 	// The periods of the Control group report, the running one first (ADR 0163).
@@ -358,11 +367,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:useEmptyOnNil:slice
 	InboundAdapterNameToResource(source inboundadapter.Adapter) siteapi.InboundAdapterName
-	// A kind of notice a generic sender declares, as the contract words it.
-	// goverter:enum:transform value
-	GenericReportToResource(source inbound.Report) siteapi.GenericReport
-	// goverter:useEmptyOnNil:slice
-	GenericReportsToResource(source []inbound.Report) []siteapi.GenericReport
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
@@ -793,10 +797,38 @@ type Converter interface {
 	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHttpHeader
 	TelegramButtonToResource(source telegram.Button) siteapi.TelegramButton
 
+	// goverter:map ProviderID ProviderId
+	// goverter:map LastOrderConflictAt | optTimestamp
+	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
+	// goverter:map AccountBalance | connectionAccountBalance
+	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
+	// goverter:useEmptyOnNil:slice
+	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
+	// goverter:enum:transform value
+	CustomerImportModeToResource(source connection.CustomerImportMode) siteapi.CustomerImportMode
+	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
+	CustomerImportPageToResource(source customerimport.Page) siteapi.CustomerImportPage
+	OrderImportProgressToResource(source orderimport.Progress) siteapi.OrderImportProgress
+	// goverter:map . Kind | storeOrderEventKind
+	// goverter:map ProcessingState Outcome
+	// goverter:map CreatedAt ReceivedAt
+	StoreOrderEventToResource(source *ent.StoreOrderEvent) siteapi.StoreOrderEvent
+	// goverter:enum:transform value
+	StoreOrderEventOutcomeToResource(source storeorderevent.ProcessingState) siteapi.StoreOrderEventOutcome
+	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
+	ConnectionsToResources(source []*ent.Connection) []siteapi.ConnectionResource
+	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
+	// goverter:useEmptyOnNil:slice
+	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.ConnectionDependencies
+	// goverter:enum:transform value
+	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
+	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.ProviderCatalogEntry
+
 	// The Integration's View: the row by name, and beside it what the integrations module built
 	// (the Inbound adapter, the hook URL and the Provider limit). The config is a oneOf,
 	// which integrationConfig wraps.
 	// goverter:autoMap Row
+	// goverter:map ProviderID Provider
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
@@ -805,6 +837,9 @@ type Converter interface {
 	// The redacted provider configs: the handler only wraps the one that is set in the
 	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
 	// as a write that keeps it sends it (ADR 0206).
+	// goverter:map . Kind | connectedSMTPConfigKind
+	// goverter:map ConnectionID ConnectionId
+	ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfig
 	// goverter:map . Kind | smtpConfigKind
 	// goverter:map Password | blank
 	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteSmtpConfig
@@ -814,6 +849,11 @@ type Converter interface {
 	// goverter:map AccessKeyId | blank
 	// goverter:map SecretAccessKey | blank
 	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
+	// goverter:map . Kind | connectedSesConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map ConfigurationSet | siteSesConfigurationSet
+	// goverter:map . Compatible | isCompatibleSES
+	ConnectedSesConfigToResource(source integrations.RedactedSES) siteapi.SiteConnectedSesConfig
 	// goverter:map . Kind | sesCompatibleConfigKind
 	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
@@ -824,6 +864,10 @@ type Converter interface {
 	// goverter:map BotID BotId
 	// goverter:map Token | blank
 	TelegramConfigToResource(source integrations.RedactedTelegram) siteapi.SiteTelegramConfig
+	// goverter:map . Kind | connectedTelegramConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map BotID BotId
+	ConnectedTelegramConfigToResource(source integrations.RedactedTelegram) siteapi.ConnectedTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source automationversion.EntryPolicy) siteapi.EntryPolicy
 	// goverter:enum:transform value
@@ -835,10 +879,14 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
-	// goverter:map . Kind | smsHttpConfigKind
-	// goverter:map AccountID AccountId
-	// goverter:map Secret | blank
-	SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) siteapi.SiteSmsHttpConfig
+	// goverter:map . Kind | vonageConfigKind
+	// goverter:map ConnectionID ConnectionId
+	// goverter:map Dependencies Dependencies | vonageDependencies
+	VonageConfigToResource(source integrations.VonageConfig) siteapi.ConnectedSmsConfig
+
+	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
+	OptionToResource(source providercatalog.ResourceOption) siteapi.ConnectionOption
+
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
@@ -2495,9 +2543,19 @@ func omitEmpty(s string) siteapi.NilString {
 	return convert.NilNonZero[siteapi.NilString](s)
 }
 
+func connectedSMTPConfigKind(integrations.RedactedSMTP) siteapi.SiteConnectedSmtpConfigKind {
+	return siteapi.SiteConnectedSmtpConfigKindConnectedSmtp
+}
+
 func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
 	return siteapi.SiteSmtpConfigKindSMTP
 }
+
+func connectedSesConfigKind(integrations.RedactedSES) siteapi.SiteConnectedSesConfigKind {
+	return siteapi.SiteConnectedSesConfigKindConnectedSes
+}
+
+func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
 
 func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
 	return siteapi.SiteSesConfigKindSes
@@ -2512,8 +2570,15 @@ func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
 	return siteapi.SiteSesConfigurationSet(s)
 }
 
-func smsHttpConfigKind(integrations.RedactedSMSHTTP) siteapi.SiteSmsHttpConfigKind {
-	return siteapi.SiteSmsHttpConfigKindSmsHttp
+func vonageDependencies(values map[string]string) siteapi.OptIntegrationOptionDependencies {
+	if len(values) == 0 {
+		return siteapi.OptIntegrationOptionDependencies{}
+	}
+	return siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies(values))
+}
+
+func vonageConfigKind(integrations.VonageConfig) siteapi.ConnectedSmsConfigKind {
+	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
 
 func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfigKind {
@@ -2522,6 +2587,10 @@ func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKe
 
 func twilioAuthTokenConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfigKind {
 	return siteapi.SiteTwilioAuthTokenConfigKindTwilioAuthToken
+}
+
+func connectedTelegramConfigKind(integrations.RedactedTelegram) siteapi.ConnectedTelegramConfigKind {
+	return siteapi.ConnectedTelegramConfigKindConnectedTelegram
 }
 
 func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfigKind {
@@ -2991,8 +3060,14 @@ func blank() string { return "" }
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
 func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
+	if cfg.SES != nil && cfg.SES.ConnectionID != 0 {
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSesConfigSiteIntegrationConfigSum(c.ConnectedSesConfigToResource(*cfg.SES))}, nil
+	}
 	switch cfg.Kind() {
 	case integrations.KindSMTP:
+		if cfg.SMTP.ConnectionID != 0 {
+			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteConnectedSmtpConfigSiteIntegrationConfigSum(c.ConnectedSmtpConfigToResource(*cfg.SMTP))}, nil
+		}
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
 	case integrations.KindSESCompatible:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
@@ -3001,9 +3076,12 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 	case integrations.KindInbox:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
+		if cfg.Telegram.ConnectionID != 0 {
+			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
+		}
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
-	case integrations.KindSMSHTTP:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmsHttpConfigSiteIntegrationConfigSum(c.SmsHttpConfigToResource(*cfg.SMSHTTP))}, nil
+	case integrations.KindVonage:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.VonageConfigToResource(*cfg.Vonage))}, nil
 	case integrations.KindTwilioAPIKey:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:
@@ -3279,3 +3357,14 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathP
 func timelineHTTPStatus(v *int32) siteapi.OptInt32 {
 	return siteapi.NewOptInt32FromPtr(v)
 }
+
+func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptConnectionAccountBalance {
+	if balance == nil {
+		return siteapi.OptConnectionAccountBalance{}
+	}
+	return siteapi.NewOptConnectionAccountBalance(siteapi.ConnectionAccountBalance{
+		Amount: balance.Amount, Currency: balance.Currency,
+	})
+}
+
+func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }

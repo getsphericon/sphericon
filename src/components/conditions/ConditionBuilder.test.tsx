@@ -532,7 +532,12 @@ test('the last Order is tested by a day before or after, or by a window in days'
 function serveReportingCurrency(reportingCurrency: 'EUR' | null) {
   worker.use(
     handleSiteWorkspacesGetRevenueSettings({
-      body: { reportingCurrency, attributionWindowDays: 5, revision: 1 },
+      body: {
+        reportingCurrency,
+        attributionWindowDays: 5,
+        revision: 1,
+        authoritativeOrderFeeds: [],
+      },
     }),
   )
 }

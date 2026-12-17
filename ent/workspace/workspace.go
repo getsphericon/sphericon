@@ -63,6 +63,8 @@ const (
 	FieldTimezone = "timezone"
 	// FieldEngagementTrackingDefault holds the string denoting the engagement_tracking_default field in the database.
 	FieldEngagementTrackingDefault = "engagement_tracking_default"
+	// FieldAuthoritativeOrderFeeds holds the string denoting the authoritative_order_feeds field in the database.
+	FieldAuthoritativeOrderFeeds = "authoritative_order_feeds"
 	// FieldReportingCurrency holds the string denoting the reporting_currency field in the database.
 	FieldReportingCurrency = "reporting_currency"
 	// FieldAttributionWindowDays holds the string denoting the attribution_window_days field in the database.
@@ -145,6 +147,12 @@ const (
 	EdgeOauthCodes = "oauth_codes"
 	// EdgeIntegrations holds the string denoting the integrations edge name in mutations.
 	EdgeIntegrations = "integrations"
+	// EdgeConnections holds the string denoting the connections edge name in mutations.
+	EdgeConnections = "connections"
+	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
+	EdgeStoreOrderEvents = "store_order_events"
+	// EdgeProviderOauthAttempts holds the string denoting the provider_oauth_attempts edge name in mutations.
+	EdgeProviderOauthAttempts = "provider_oauth_attempts"
 	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
 	EdgeTestSendReceipts = "test_send_receipts"
 	// EdgeSendingDomains holds the string denoting the sending_domains edge name in mutations.
@@ -159,6 +167,8 @@ const (
 	EdgeKnownHosts = "known_hosts"
 	// EdgeProviderLimiters holds the string denoting the provider_limiters edge name in mutations.
 	EdgeProviderLimiters = "provider_limiters"
+	// EdgeConnectionLimiters holds the string denoting the connection_limiters edge name in mutations.
+	EdgeConnectionLimiters = "connection_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
 	EdgeSendCapLimiters = "send_cap_limiters"
 	// EdgeHolds holds the string denoting the holds edge name in mutations.
@@ -447,6 +457,27 @@ const (
 	IntegrationsInverseTable = "integrations"
 	// IntegrationsColumn is the table column denoting the integrations relation/edge.
 	IntegrationsColumn = "workspace_id"
+	// ConnectionsTable is the table that holds the connections relation/edge.
+	ConnectionsTable = "connections"
+	// ConnectionsInverseTable is the table name for the Connection entity.
+	// It exists in this package in order to avoid circular dependency with the "connection" package.
+	ConnectionsInverseTable = "connections"
+	// ConnectionsColumn is the table column denoting the connections relation/edge.
+	ConnectionsColumn = "workspace_id"
+	// StoreOrderEventsTable is the table that holds the store_order_events relation/edge.
+	StoreOrderEventsTable = "store_order_events"
+	// StoreOrderEventsInverseTable is the table name for the StoreOrderEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "storeorderevent" package.
+	StoreOrderEventsInverseTable = "store_order_events"
+	// StoreOrderEventsColumn is the table column denoting the store_order_events relation/edge.
+	StoreOrderEventsColumn = "workspace_id"
+	// ProviderOauthAttemptsTable is the table that holds the provider_oauth_attempts relation/edge.
+	ProviderOauthAttemptsTable = "provider_oauth_attempts"
+	// ProviderOauthAttemptsInverseTable is the table name for the ProviderOAuthAttempt entity.
+	// It exists in this package in order to avoid circular dependency with the "provideroauthattempt" package.
+	ProviderOauthAttemptsInverseTable = "provider_oauth_attempts"
+	// ProviderOauthAttemptsColumn is the table column denoting the provider_oauth_attempts relation/edge.
+	ProviderOauthAttemptsColumn = "workspace_id"
 	// TestSendReceiptsTable is the table that holds the test_send_receipts relation/edge.
 	TestSendReceiptsTable = "test_send_receipts"
 	// TestSendReceiptsInverseTable is the table name for the TestSendReceipt entity.
@@ -496,6 +527,13 @@ const (
 	ProviderLimitersInverseTable = "provider_limiters"
 	// ProviderLimitersColumn is the table column denoting the provider_limiters relation/edge.
 	ProviderLimitersColumn = "workspace_id"
+	// ConnectionLimitersTable is the table that holds the connection_limiters relation/edge.
+	ConnectionLimitersTable = "connection_limiters"
+	// ConnectionLimitersInverseTable is the table name for the ConnectionLimiter entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionlimiter" package.
+	ConnectionLimitersInverseTable = "connection_limiters"
+	// ConnectionLimitersColumn is the table column denoting the connection_limiters relation/edge.
+	ConnectionLimitersColumn = "workspace_id"
 	// SendCapLimitersTable is the table that holds the send_cap_limiters relation/edge.
 	SendCapLimitersTable = "send_cap_limiters"
 	// SendCapLimitersInverseTable is the table name for the SendCapLimiter entity.
@@ -889,6 +927,7 @@ var Columns = []string{
 	FieldRetentionDays,
 	FieldTimezone,
 	FieldEngagementTrackingDefault,
+	FieldAuthoritativeOrderFeeds,
 	FieldReportingCurrency,
 	FieldAttributionWindowDays,
 	FieldSendCap,
@@ -1584,6 +1623,48 @@ func ByIntegrations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByConnectionsCount orders the results by connections count.
+func ByConnectionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionsStep(), opts...)
+	}
+}
+
+// ByConnections orders the results by connections terms.
+func ByConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByStoreOrderEventsCount orders the results by store_order_events count.
+func ByStoreOrderEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newStoreOrderEventsStep(), opts...)
+	}
+}
+
+// ByStoreOrderEvents orders the results by store_order_events terms.
+func ByStoreOrderEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStoreOrderEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByProviderOauthAttemptsCount orders the results by provider_oauth_attempts count.
+func ByProviderOauthAttemptsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newProviderOauthAttemptsStep(), opts...)
+	}
+}
+
+// ByProviderOauthAttempts orders the results by provider_oauth_attempts terms.
+func ByProviderOauthAttempts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProviderOauthAttemptsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTestSendReceiptsCount orders the results by test_send_receipts count.
 func ByTestSendReceiptsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1679,6 +1760,20 @@ func ByProviderLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 func ByProviderLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newProviderLimitersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByConnectionLimitersCount orders the results by connection_limiters count.
+func ByConnectionLimitersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionLimitersStep(), opts...)
+	}
+}
+
+// ByConnectionLimiters orders the results by connection_limiters terms.
+func ByConnectionLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionLimitersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2577,6 +2672,27 @@ func newIntegrationsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationsTable, IntegrationsColumn),
 	)
 }
+func newConnectionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
+	)
+}
+func newStoreOrderEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StoreOrderEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, StoreOrderEventsTable, StoreOrderEventsColumn),
+	)
+}
+func newProviderOauthAttemptsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProviderOauthAttemptsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ProviderOauthAttemptsTable, ProviderOauthAttemptsColumn),
+	)
+}
 func newTestSendReceiptsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2624,6 +2740,13 @@ func newProviderLimitersStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProviderLimitersInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ProviderLimitersTable, ProviderLimitersColumn),
+	)
+}
+func newConnectionLimitersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionLimitersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionLimitersTable, ConnectionLimitersColumn),
 	)
 }
 func newSendCapLimitersStep() *sqlgraph.Step {
@@ -3098,6 +3221,18 @@ const (
 	ReadsOf_HasIntegrationsWith                   = "Integration"
 	ReadsOf_ByIntegrationsCount                   = "Integration"
 	ReadsOf_ByIntegrations                        = "Integration"
+	ReadsOf_HasConnections                        = "Connection"
+	ReadsOf_HasConnectionsWith                    = "Connection"
+	ReadsOf_ByConnectionsCount                    = "Connection"
+	ReadsOf_ByConnections                         = "Connection"
+	ReadsOf_HasStoreOrderEvents                   = "StoreOrderEvent"
+	ReadsOf_HasStoreOrderEventsWith               = "StoreOrderEvent"
+	ReadsOf_ByStoreOrderEventsCount               = "StoreOrderEvent"
+	ReadsOf_ByStoreOrderEvents                    = "StoreOrderEvent"
+	ReadsOf_HasProviderOauthAttempts              = "ProviderOAuthAttempt"
+	ReadsOf_HasProviderOauthAttemptsWith          = "ProviderOAuthAttempt"
+	ReadsOf_ByProviderOauthAttemptsCount          = "ProviderOAuthAttempt"
+	ReadsOf_ByProviderOauthAttempts               = "ProviderOAuthAttempt"
 	ReadsOf_HasTestSendReceipts                   = "TestSendReceipt"
 	ReadsOf_HasTestSendReceiptsWith               = "TestSendReceipt"
 	ReadsOf_ByTestSendReceiptsCount               = "TestSendReceipt"
@@ -3126,6 +3261,10 @@ const (
 	ReadsOf_HasProviderLimitersWith               = "ProviderLimiter"
 	ReadsOf_ByProviderLimitersCount               = "ProviderLimiter"
 	ReadsOf_ByProviderLimiters                    = "ProviderLimiter"
+	ReadsOf_HasConnectionLimiters                 = "ConnectionLimiter"
+	ReadsOf_HasConnectionLimitersWith             = "ConnectionLimiter"
+	ReadsOf_ByConnectionLimitersCount             = "ConnectionLimiter"
+	ReadsOf_ByConnectionLimiters                  = "ConnectionLimiter"
 	ReadsOf_HasSendCapLimiters                    = "SendCapLimiter"
 	ReadsOf_HasSendCapLimitersWith                = "SendCapLimiter"
 	ReadsOf_BySendCapLimitersCount                = "SendCapLimiter"

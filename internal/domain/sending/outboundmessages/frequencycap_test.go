@@ -262,8 +262,8 @@ func TestAPlaceCountedByAWorkerAheadHoldsForOneBehind(t *testing.T) {
 }
 
 // The claim of the second message counted Tia's other chat only, her first being at its cap. The
-// provider fails once and the retry takes the claim over: it goes to the chat its claim counted, not
-// to the one the cap dropped.
+// provider refuses the send once, then the retry takes the claim over and sends to the single
+// chat counted by that claim.
 func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -271,7 +271,7 @@ func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 	tia := func(key string) outboundmessages.Request {
 		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
 	}
-	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
+	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
 	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:retry"))
 	require.Error(t, err)
 
@@ -294,7 +294,7 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	tia := func(key string) outboundmessages.Request {
 		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
 	}
-	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
+	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
 	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:gone"))
 	require.Error(t, err)
 	stopTia(t, env, tiaOtherChat)
@@ -307,4 +307,29 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	assert.Equal(t, []string{tiaOtherChat}, chats, "only the failed send reached a chat: the retry reaches neither")
 	n := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaChat)
 	assert.Equal(t, 1, n)
+}
+
+func TestTelegramServerFailureLeavesTheSendUnconfirmed(t *testing.T) {
+	for _, mode := range []struct {
+		name string
+		opts []testhelper.Option
+	}{
+		{name: "embedded"},
+		{name: "gRPC", opts: []testhelper.Option{testhelper.RemoteProviderExecution()}},
+	} {
+		t.Run(mode.name, func(t *testing.T) {
+			env := testhelper.Setup(t, mode.opts...)
+			bot := env.DomTelegram(t)
+			req := telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, "cap:unknown")
+			env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
+
+			first := sendTextIn(t, env, fixtures.DomTelegramID, req)
+			require.Equal(t, outboundmessages.Unconfirmed, first.Outcome)
+			retry := sendTextIn(t, env, fixtures.DomTelegramID, req)
+			assert.Equal(t, outboundmessages.Unconfirmed, retry.Outcome)
+			assert.True(t, retry.Replayed)
+			chats := lo.Map(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
+			assert.Equal(t, []string{tiaOtherChat}, chats)
+		})
+	}
 }

@@ -8,11 +8,12 @@ import (
 	"strings"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -60,8 +61,8 @@ func twilioStored(c *TwilioConfig) twilio.Config {
 // validTwilio refuses a config of the wrong shape on the field it is about.
 func validTwilio(c twilio.Config) error {
 	if err := cmp.Or(
-		requiredField(fieldname.AccountSid, c.AccountSID, integrationbounds.TwilioAccountSidMinLength),
-		requiredField(fieldname.From, c.From, integrationbounds.TwilioFromMinLength)); err != nil {
+		requiredField("accountSid", c.AccountSID, 1),
+		requiredField(fieldname.From, c.From, 1)); err != nil {
 		return err
 	}
 	err := twilio.Validate(c)
@@ -100,35 +101,47 @@ func (m *Module) connectTwilio(ctx context.Context, c twilio.Config, key string)
 	if err := validTwilio(c); err != nil {
 		return nil, err
 	}
-	raw, err := json.Marshal(c)
+	var err error
+	c.CallbacksSet, err = m.configureTwilioCallback(ctx, 1, c.Credentials(), c.Settings(), key)
 	if err != nil {
-		return nil, err
-	}
-	sender, err := m.catalog.BuildSMS(providers.Twilio, raw)
-	if err != nil {
-		return nil, configError(err)
-	}
-	ctx, cancel := context.WithTimeout(ctx, twilioTimeout)
-	defer cancel()
-	account, ok := sender.(messaging.SMSAccount)
-	if !ok {
-		return nil, messaging.ErrNoProvider
-	}
-	from, err := account.Sender(ctx)
-	if err != nil {
-		return nil, twilioRefusal(err, c.From)
-	}
-	if c.CallbacksSet, err = account.PointCallbacks(ctx, from, m.hookURL(key)); err != nil {
 		return nil, twilioRefusal(err, c.From)
 	}
 	return json.Marshal(c)
 }
 
+func (m *Module) configureTwilioCallback(ctx context.Context, version uint32, credentials, settings map[string]string, key string) (bool, error) {
+	if m.smsCallbacks == nil {
+		return false, messaging.ErrNoProvider
+	}
+	ctx, cancel := context.WithTimeout(ctx, twilioTimeout)
+	defer cancel()
+	reply, err := m.smsCallbacks.ConfigureSMSCallback(ctx, &v1.ConfigureSMSCallbackRequest{
+		ProviderId: string(providers.Twilio), SettingsVersion: version, Credentials: credentials,
+		Settings: settings, Url: m.hookURL(key),
+	})
+	if err != nil {
+		return false, err
+	}
+	switch reply.GetIssue() {
+	case v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+		return reply.GetRegistered(), nil
+	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
+		return false, messaging.ErrSMSUnauthorized
+	case v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+		return false, messaging.ErrSMSSenderNotFound
+	default:
+		return false, messaging.ErrNoProvider
+	}
+}
+
 // connectNewTwilio checks the account of a new Twilio Integration and points its sender at the
 // hook (connectTwilio): there is nothing to undo when the save then fails.
-func (m *Module) connectNewTwilio(ctx context.Context, c connection) (plaintext []byte, undo func(), err error) {
+func (m *Module) connectNewTwilio(ctx context.Context, s *ent.Scoped, c connection) (plaintext []byte, undo func(), err error) {
 	var stored twilio.Config
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
+		return nil, nil, err
+	}
+	if err := m.claimSMS(ctx, s, 0, string(providers.Twilio), stored.From, false); err != nil {
 		return nil, nil, err
 	}
 	plaintext, err = m.connectTwilio(ctx, stored, c.key)
@@ -155,7 +168,7 @@ func twilioRefusal(err error, from string) error {
 // sender, connects them before the save commits. A blank secret keeps the stored one only while the
 // Account SID and the API key stay the same. It leaves the sealed config to store, nil when the
 // edit leaves it.
-func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in UpdateInput) (configEdit, error) {
+func (m *Module) editTwilio(ctx context.Context, s *ent.Scoped, row *ent.Integration, in UpdateInput) (configEdit, error) {
 	cfg, ok := in.Config.Get()
 	if !ok {
 		return configEdit{}, nil
@@ -180,6 +193,9 @@ func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in Update
 	if next == stored && providerlimit.Refused(row) == nil {
 		return configEdit{}, nil
 	}
+	if err := m.claimSMS(ctx, s, row.ID, string(providers.Twilio), next.From, false); err != nil {
+		return configEdit{}, err
+	}
 	plaintext, err := m.connectTwilio(ctx, next, row.IngestKey)
 	if err != nil {
 		return configEdit{}, err
@@ -193,7 +209,7 @@ func (m *Module) editTwilio(ctx context.Context, row *ent.Integration, in Update
 
 // repointTwilio points a stored Twilio Integration's sender at the hook of key, as a new key asks,
 // enabled or not, and returns the sealed config to store.
-func (m *Module) repointTwilio(ctx context.Context, row *ent.Integration, key string) (*string, error) {
+func (m *Module) repointTwilio(ctx context.Context, _ *ent.Scoped, row *ent.Integration, key string) (*string, error) {
 	stored, err := m.twilioConfigOf(row)
 	if err != nil {
 		return nil, err

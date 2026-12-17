@@ -13,6 +13,7 @@ require_relative "./brand_kit/brand_kit_request_builder"
 require_relative "./broadcasts/broadcasts_request_builder"
 require_relative "./captured_messages/captured_messages_request_builder"
 require_relative "./confirmations/confirmations_request_builder"
+require_relative "./connections/connections_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
 require_relative "./destinations/destinations_request_builder"
@@ -22,6 +23,7 @@ require_relative "./events/events_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
+require_relative "./provider_catalog/provider_catalog_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
@@ -79,6 +81,11 @@ module Sphericon
         Sphericon::Generated::Confirmations::ConfirmationsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The connections property
+      def connections
+        Sphericon::Generated::Connections::ConnectionsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The contacts property
       def contacts
         Sphericon::Generated::Contacts::ContactsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -122,6 +129,11 @@ module Sphericon
       # The preferenceLinks property
       def preference_links
         Sphericon::Generated::PreferenceLinks::PreferenceLinksRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The providerCatalog property
+      def provider_catalog
+        Sphericon::Generated::ProviderCatalog::ProviderCatalogRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The rules property

@@ -24,6 +24,7 @@ import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
+import { Route as connectionsRoute } from '../routes/workspaces/$workspaceId/settings/connections.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as credentialsRoute } from '../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
@@ -151,6 +152,14 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
           )
         })}
       </NavLink>
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: connectionsRoute,
+          label: t(($) => $.settings.connections.title),
+          icon: <IconPlugConnected size={18} />,
+        }}
+      />
       <WorkspaceNavLink workspaceId={workspaceId} page={domainsPage} />
       <NavLink
         key={`tracking-${currentPage}`}

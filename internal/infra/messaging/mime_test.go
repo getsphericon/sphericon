@@ -123,7 +123,7 @@ func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
 		t.Run(string(source), func(t *testing.T) {
 			raw := render(t, messaging.EmailMessage{
 				From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
-				Origin: &messaging.Origin{Surface: messaging.SurfaceTest}, TestSendAdapter: source,
+				Origin: &messaging.Origin{Surface: messaging.SurfaceTest}, FeedbackAdapter: source,
 			})
 			require.Contains(t, raw, "X-Sphericon-Origin: test")
 			require.Contains(t, raw, want)
@@ -139,4 +139,13 @@ func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
 		require.NotContains(t, raw, "Mailgun")
 		require.NotContains(t, raw, "Message-Tags")
 	})
+}
+
+func TestBuildMIMEAddsPostmarkCorrelationMetadata(t *testing.T) {
+	raw := render(t, messaging.EmailMessage{
+		From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
+		Origin: &messaging.Origin{OutboundMessageID: 42}, FeedbackAdapter: inboundadapter.Postmark,
+	})
+	require.Contains(t, raw, "Message-ID: <om-42@example.com>")
+	require.Contains(t, raw, "X-PM-Metadata-Sphericon-Message-Id: <om-42@example.com>")
 }

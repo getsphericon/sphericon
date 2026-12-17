@@ -24,6 +24,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -75,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -100,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -551,6 +555,58 @@ func init() {
 	confirmationDescDestination := confirmationFields[2].Descriptor()
 	// confirmation.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	confirmation.DestinationValidator = confirmationDescDestination.Validators[0].(func(string) error)
+	connectionMixin := schema.Connection{}.Mixin()
+	connectionMixinFields0 := connectionMixin[0].Fields()
+	_ = connectionMixinFields0
+	connectionFields := schema.Connection{}.Fields()
+	_ = connectionFields
+	// connectionDescCreatedAt is the schema descriptor for created_at field.
+	connectionDescCreatedAt := connectionMixinFields0[0].Descriptor()
+	// connection.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connection.DefaultCreatedAt = connectionDescCreatedAt.Default.(func() time.Time)
+	// connectionDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionDescUpdatedAt := connectionMixinFields0[1].Descriptor()
+	// connection.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connection.DefaultUpdatedAt = connectionDescUpdatedAt.Default.(func() time.Time)
+	// connection.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connection.UpdateDefaultUpdatedAt = connectionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionDescName is the schema descriptor for name field.
+	connectionDescName := connectionFields[1].Descriptor()
+	// connection.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	connection.NameValidator = connectionDescName.Validators[0].(func(string) error)
+	// connectionDescProviderID is the schema descriptor for provider_id field.
+	connectionDescProviderID := connectionFields[2].Descriptor()
+	// connection.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
+	connection.ProviderIDValidator = connectionDescProviderID.Validators[0].(func(string) error)
+	// connectionDescSettingsVersion is the schema descriptor for settings_version field.
+	connectionDescSettingsVersion := connectionFields[3].Descriptor()
+	// connection.SettingsVersionValidator is a validator for the "settings_version" field. It is called by the builders before save.
+	connection.SettingsVersionValidator = connectionDescSettingsVersion.Validators[0].(func(int32) error)
+	// connectionDescPaused is the schema descriptor for paused field.
+	connectionDescPaused := connectionFields[4].Descriptor()
+	// connection.DefaultPaused holds the default value on creation for the paused field.
+	connection.DefaultPaused = connectionDescPaused.Default.(bool)
+	// connectionDescOrderImportProcessed is the schema descriptor for order_import_processed field.
+	connectionDescOrderImportProcessed := connectionFields[19].Descriptor()
+	// connection.DefaultOrderImportProcessed holds the default value on creation for the order_import_processed field.
+	connection.DefaultOrderImportProcessed = connectionDescOrderImportProcessed.Default.(int64)
+	// connection.OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.
+	connection.OrderImportProcessedValidator = connectionDescOrderImportProcessed.Validators[0].(func(int64) error)
+	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
+	connectionlimiterMixinFields0 := connectionlimiterMixin[0].Fields()
+	_ = connectionlimiterMixinFields0
+	connectionlimiterFields := schema.ConnectionLimiter{}.Fields()
+	_ = connectionlimiterFields
+	// connectionlimiterDescCreatedAt is the schema descriptor for created_at field.
+	connectionlimiterDescCreatedAt := connectionlimiterMixinFields0[0].Descriptor()
+	// connectionlimiter.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionlimiter.DefaultCreatedAt = connectionlimiterDescCreatedAt.Default.(func() time.Time)
+	// connectionlimiterDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionlimiterDescUpdatedAt := connectionlimiterMixinFields0[1].Descriptor()
+	// connectionlimiter.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionlimiter.DefaultUpdatedAt = connectionlimiterDescUpdatedAt.Default.(func() time.Time)
+	// connectionlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionlimiter.UpdateDefaultUpdatedAt = connectionlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0
@@ -1088,12 +1144,16 @@ func init() {
 	heldordereventDescOrderID := heldordereventFields[1].Descriptor()
 	// heldorderevent.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	heldorderevent.OrderIDValidator = heldordereventDescOrderID.Validators[0].(func(string) error)
+	// heldordereventDescOriginKey is the schema descriptor for origin_key field.
+	heldordereventDescOriginKey := heldordereventFields[2].Descriptor()
+	// heldorderevent.DefaultOriginKey holds the default value on creation for the origin_key field.
+	heldorderevent.DefaultOriginKey = heldordereventDescOriginKey.Default.(string)
 	// heldordereventDescEventID is the schema descriptor for event_id field.
-	heldordereventDescEventID := heldordereventFields[4].Descriptor()
+	heldordereventDescEventID := heldordereventFields[5].Descriptor()
 	// heldorderevent.EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
 	heldorderevent.EventIDValidator = heldordereventDescEventID.Validators[0].(func(string) error)
 	// heldordereventDescSubmicroNanos is the schema descriptor for submicro_nanos field.
-	heldordereventDescSubmicroNanos := heldordereventFields[6].Descriptor()
+	heldordereventDescSubmicroNanos := heldordereventFields[7].Descriptor()
 	// heldorderevent.DefaultSubmicroNanos holds the default value on creation for the submicro_nanos field.
 	heldorderevent.DefaultSubmicroNanos = heldordereventDescSubmicroNanos.Default.(int16)
 	holdMixin := schema.Hold{}.Mixin()
@@ -1256,19 +1316,19 @@ func init() {
 	// integration.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	integration.NameValidator = integrationDescName.Validators[0].(func(string) error)
 	// integrationDescIngestKey is the schema descriptor for ingest_key field.
-	integrationDescIngestKey := integrationFields[8].Descriptor()
+	integrationDescIngestKey := integrationFields[9].Descriptor()
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[10].Descriptor()
+	integrationDescIsDefault := integrationFields[11].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
 	// integrationDescMaxPerSecond is the schema descriptor for max_per_second field.
-	integrationDescMaxPerSecond := integrationFields[11].Descriptor()
+	integrationDescMaxPerSecond := integrationFields[12].Descriptor()
 	// integration.MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
 	integration.MaxPerSecondValidator = integrationDescMaxPerSecond.Validators[0].(func(int) error)
 	// integrationDescMaxPerDay is the schema descriptor for max_per_day field.
-	integrationDescMaxPerDay := integrationFields[12].Descriptor()
+	integrationDescMaxPerDay := integrationFields[13].Descriptor()
 	// integration.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	integration.MaxPerDayValidator = integrationDescMaxPerDay.Validators[0].(func(int) error)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
@@ -1525,8 +1585,12 @@ func init() {
 	orderDescOrderID := orderFields[1].Descriptor()
 	// order.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	order.OrderIDValidator = orderDescOrderID.Validators[0].(func(string) error)
+	// orderDescOriginKey is the schema descriptor for origin_key field.
+	orderDescOriginKey := orderFields[2].Descriptor()
+	// order.DefaultOriginKey holds the default value on creation for the origin_key field.
+	order.DefaultOriginKey = orderDescOriginKey.Default.(string)
 	// orderDescCurrency is the schema descriptor for currency field.
-	orderDescCurrency := orderFields[3].Descriptor()
+	orderDescCurrency := orderFields[4].Descriptor()
 	// order.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	order.CurrencyValidator = orderDescCurrency.Validators[0].(func(string) error)
 	orderfactMixin := schema.OrderFact{}.Mixin()
@@ -1651,6 +1715,10 @@ func init() {
 	outboundmessageDescTracked := outboundmessageFields[32].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
+	// outboundmessageDescAcceptedConnectionManaged is the schema descriptor for accepted_connection_managed field.
+	outboundmessageDescAcceptedConnectionManaged := outboundmessageFields[45].Descriptor()
+	// outboundmessage.DefaultAcceptedConnectionManaged holds the default value on creation for the accepted_connection_managed field.
+	outboundmessage.DefaultAcceptedConnectionManaged = outboundmessageDescAcceptedConnectionManaged.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()
 	passkeyMixinFields0 := passkeyMixin[0].Fields()
 	_ = passkeyMixinFields0
@@ -1766,6 +1834,33 @@ func init() {
 	providerlimiter.DefaultUpdatedAt = providerlimiterDescUpdatedAt.Default.(func() time.Time)
 	// providerlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	providerlimiter.UpdateDefaultUpdatedAt = providerlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
+	provideroauthattemptMixin := schema.ProviderOAuthAttempt{}.Mixin()
+	provideroauthattemptMixinFields0 := provideroauthattemptMixin[0].Fields()
+	_ = provideroauthattemptMixinFields0
+	provideroauthattemptFields := schema.ProviderOAuthAttempt{}.Fields()
+	_ = provideroauthattemptFields
+	// provideroauthattemptDescCreatedAt is the schema descriptor for created_at field.
+	provideroauthattemptDescCreatedAt := provideroauthattemptMixinFields0[0].Descriptor()
+	// provideroauthattempt.DefaultCreatedAt holds the default value on creation for the created_at field.
+	provideroauthattempt.DefaultCreatedAt = provideroauthattemptDescCreatedAt.Default.(func() time.Time)
+	// provideroauthattemptDescUpdatedAt is the schema descriptor for updated_at field.
+	provideroauthattemptDescUpdatedAt := provideroauthattemptMixinFields0[1].Descriptor()
+	// provideroauthattempt.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	provideroauthattempt.DefaultUpdatedAt = provideroauthattemptDescUpdatedAt.Default.(func() time.Time)
+	// provideroauthattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	provideroauthattempt.UpdateDefaultUpdatedAt = provideroauthattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// provideroauthattemptDescStateHash is the schema descriptor for state_hash field.
+	provideroauthattemptDescStateHash := provideroauthattemptFields[1].Descriptor()
+	// provideroauthattempt.StateHashValidator is a validator for the "state_hash" field. It is called by the builders before save.
+	provideroauthattempt.StateHashValidator = provideroauthattemptDescStateHash.Validators[0].(func(string) error)
+	// provideroauthattemptDescActorID is the schema descriptor for actor_id field.
+	provideroauthattemptDescActorID := provideroauthattemptFields[2].Descriptor()
+	// provideroauthattempt.ActorIDValidator is a validator for the "actor_id" field. It is called by the builders before save.
+	provideroauthattempt.ActorIDValidator = provideroauthattemptDescActorID.Validators[0].(func(string) error)
+	// provideroauthattemptDescPayloadEncrypted is the schema descriptor for payload_encrypted field.
+	provideroauthattemptDescPayloadEncrypted := provideroauthattemptFields[3].Descriptor()
+	// provideroauthattempt.PayloadEncryptedValidator is a validator for the "payload_encrypted" field. It is called by the builders before save.
+	provideroauthattempt.PayloadEncryptedValidator = provideroauthattemptDescPayloadEncrypted.Validators[0].(func(string) error)
 	recipientdomainMixin := schema.RecipientDomain{}.Mixin()
 	recipientdomainMixinFields0 := recipientdomainMixin[0].Fields()
 	_ = recipientdomainMixinFields0
@@ -2334,6 +2429,21 @@ func init() {
 	starttokenDescTokenHash := starttokenFields[4].Descriptor()
 	// starttoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	starttoken.TokenHashValidator = starttokenDescTokenHash.Validators[0].(func(string) error)
+	storeordereventMixin := schema.StoreOrderEvent{}.Mixin()
+	storeordereventMixinFields0 := storeordereventMixin[0].Fields()
+	_ = storeordereventMixinFields0
+	storeordereventFields := schema.StoreOrderEvent{}.Fields()
+	_ = storeordereventFields
+	// storeordereventDescCreatedAt is the schema descriptor for created_at field.
+	storeordereventDescCreatedAt := storeordereventMixinFields0[0].Descriptor()
+	// storeorderevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	storeorderevent.DefaultCreatedAt = storeordereventDescCreatedAt.Default.(func() time.Time)
+	// storeordereventDescUpdatedAt is the schema descriptor for updated_at field.
+	storeordereventDescUpdatedAt := storeordereventMixinFields0[1].Descriptor()
+	// storeorderevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	storeorderevent.DefaultUpdatedAt = storeordereventDescUpdatedAt.Default.(func() time.Time)
+	// storeorderevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	storeorderevent.UpdateDefaultUpdatedAt = storeordereventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	suppressionMixin := schema.Suppression{}.Mixin()
 	suppressionMixinFields0 := suppressionMixin[0].Fields()
 	_ = suppressionMixinFields0
@@ -2807,31 +2917,31 @@ func init() {
 	// workspace.TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
 	workspace.TimezoneValidator = workspaceDescTimezone.Validators[0].(func(string) error)
 	// workspaceDescReportingCurrency is the schema descriptor for reporting_currency field.
-	workspaceDescReportingCurrency := workspaceFields[21].Descriptor()
+	workspaceDescReportingCurrency := workspaceFields[22].Descriptor()
 	// workspace.ReportingCurrencyValidator is a validator for the "reporting_currency" field. It is called by the builders before save.
 	workspace.ReportingCurrencyValidator = workspaceDescReportingCurrency.Validators[0].(func(string) error)
 	// workspaceDescAttributionWindowDays is the schema descriptor for attribution_window_days field.
-	workspaceDescAttributionWindowDays := workspaceFields[22].Descriptor()
+	workspaceDescAttributionWindowDays := workspaceFields[23].Descriptor()
 	// workspace.AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	workspace.AttributionWindowDaysValidator = workspaceDescAttributionWindowDays.Validators[0].(func(int) error)
 	// workspaceDescSendCap is the schema descriptor for send_cap field.
-	workspaceDescSendCap := workspaceFields[23].Descriptor()
+	workspaceDescSendCap := workspaceFields[24].Descriptor()
 	// workspace.SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
 	workspace.SendCapValidator = workspaceDescSendCap.Validators[0].(func(int) error)
 	// workspaceDescDomainJoinEnabled is the schema descriptor for domain_join_enabled field.
-	workspaceDescDomainJoinEnabled := workspaceFields[24].Descriptor()
+	workspaceDescDomainJoinEnabled := workspaceFields[25].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[25].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[26].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[26].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[27].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[35].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[36].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()

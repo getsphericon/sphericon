@@ -1,4 +1,5 @@
 import {
+  Badge,
   Box,
   EmptyState,
   Button,
@@ -21,7 +22,7 @@ import {
   IconKey,
   IconMailOpened,
   IconMessage,
-  IconPlugConnected,
+  IconPower,
   IconServer,
   IconStar,
   IconTrash,
@@ -46,12 +47,11 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   IntegrationChannel,
-  IntegrationConfig,
-  IntegrationProvider,
+  SiteIntegrationConfig,
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { zIntegrationChannel, zIntegrationProvider } from '../../generated/site/zod.gen.ts'
+import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -60,50 +60,32 @@ import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
+import type { ConnectTile } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 
-// What the first step offers: SES-compatible services speak the SES API at an endpoint of their own.
-type Tile = IntegrationProvider | 'sesCompatible'
+type Tile = ConnectTile | 'inbox'
 
-// The place of each tile in the first step: keyed by every tile, so a provider the contract adds
-// fails to compile until it has one.
-const TILE_RANK: Record<Tile, number> = {
-  ses: 0,
-  sesCompatible: 1,
-  smtp: 2,
-  inbox: 3,
-  telegram: 4,
-  twilio: 5,
-  smsHttp: 6,
-}
+const TILES: Tile[] = [
+  'connectedSes',
+  'connectedSmtp',
+  'inbox',
+  'connectedTelegram',
+  'connectedSms',
+]
 
-// The tiles in display order: every provider of the contract, and the SES-compatible one.
-const TILES: Tile[] = [...zIntegrationProvider.options, 'sesCompatible' as const].toSorted(
-  (a, b) => TILE_RANK[a] - TILE_RANK[b],
-)
-
-// The provider a tile connects.
-function providerOf(tile: Tile): IntegrationProvider {
-  return tile === 'sesCompatible' ? 'ses' : tile
-}
-
-// The Channel each provider sends on (an Integration serves one Channel, ADR 0074). The API reads
-// it back on each Integration as `channel`; a form for a provider not connected yet has none to read.
-const CHANNEL_OF: Record<IntegrationProvider, IntegrationChannel> = {
-  ses: 'email',
-  smtp: 'email',
+const CHANNEL_OF: Record<Tile, IntegrationChannel> = {
+  connectedSes: 'email',
+  connectedSmtp: 'email',
   inbox: 'email',
-  telegram: 'telegram',
-  twilio: 'sms',
-  smsHttp: 'sms',
+  connectedTelegram: 'telegram',
+  connectedSms: 'sms',
 }
 
-// The Channel a tile's provider sends on; email before a tile is picked.
 function channelOf(tile: Tile | null): IntegrationChannel {
-  return tile === null ? 'email' : CHANNEL_OF[providerOf(tile)]
+  return tile === null ? 'email' : CHANNEL_OF[tile]
 }
 
 // The order of the list's Channel groups and whether a lone group has a heading.
@@ -118,15 +100,18 @@ const CHANNELS = zIntegrationChannel.options.toSorted(
   (a, b) => CHANNEL_GROUPS[a].rank - CHANNEL_GROUPS[b].rank,
 )
 
-const HAS_CREDENTIALS: Record<IntegrationConfig['kind'], boolean> = {
+const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   smtp: true,
+  connectedSmtp: true,
   ses: true,
   sesCompatible: true,
-  smsHttp: true,
+  connectedSes: true,
+  connectedSms: true,
   inbox: false,
   telegram: true,
-  twilioApiKey: true,
-  twilioAuthToken: true,
+  connectedTelegram: true,
+  twilioApiKey: false,
+  twilioAuthToken: false,
 }
 
 // The Workspace's providers, read by the list and by the create form. A deleted one is not listed.
@@ -140,6 +125,7 @@ function IntegrationsList({
   canManage,
   channelFilter,
   onMakeDefault,
+  onToggleSender,
   onEditLimits,
   onInbound,
   onDelete,
@@ -148,6 +134,7 @@ function IntegrationsList({
   channelFilter?: IntegrationChannel | undefined
   canManage: boolean
   onMakeDefault: (record: SiteIntegrationResource) => void
+  onToggleSender: (record: SiteIntegrationResource) => void
   onEditLimits: (record: SiteIntegrationResource) => void
   onInbound: (record: SiteIntegrationResource) => void
   onDelete: (record: SiteIntegrationResource) => void
@@ -198,6 +185,13 @@ function IntegrationsList({
                     <RowLink link={credentials(record)}>
                       <span>{record.name}</span>
                     </RowLink>
+                    {record.config.kind === 'connectedSms' && (
+                      <Badge variant="light" color={record.enabled ? 'green' : 'gray'} size="xs">
+                        {record.enabled
+                          ? t(($) => $.settings.integrations.senderStatus.enabled)
+                          : t(($) => $.settings.integrations.senderStatus.disabled)}
+                      </Badge>
+                    )}
                     <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
                   </Stack>
                 ),
@@ -208,14 +202,18 @@ function IntegrationsList({
                 accessorFn: (record) => {
                   switch (record.config.kind) {
                     case 'telegram':
+                    case 'connectedTelegram':
                       return `@${record.config.username}`
                     case 'twilioApiKey':
                     case 'twilioAuthToken':
-                    case 'smsHttp':
+                      return record.config.from
+                    case 'connectedSms':
                       return record.config.from
                     case 'smtp':
+                    case 'connectedSmtp':
                     case 'ses':
                     case 'sesCompatible':
+                    case 'connectedSes':
                     case 'inbox':
                       break
                   }
@@ -265,7 +263,7 @@ function IntegrationsList({
                               to={credentialsRoute.to}
                               params={{ workspaceId, integrationId: record.id }}
                             >
-                              {t(($) => $.settings.integrations.credentials.open)}
+                              {t(($) => $.settings.integrations.credentials.editSender)}
                             </MenuItemLink>
                           ) : null}
                           <Menu.Item
@@ -274,12 +272,23 @@ function IntegrationsList({
                           >
                             {t(($) => $.settings.integrations.providerLimit.edit)}
                           </Menu.Item>
-                          <Menu.Item
-                            leftSection={<IconInbox size={16} />}
-                            onClick={() => onInbound(record)}
-                          >
-                            {t(($) => $.settings.integrations.inbound.open)}
-                          </Menu.Item>
+                          {record.config.kind === 'connectedSms' ? (
+                            <Menu.Item
+                              leftSection={<IconPower size={16} />}
+                              onClick={() => onToggleSender(record)}
+                            >
+                              {record.enabled
+                                ? t(($) => $.settings.integrations.senderStatus.disable)
+                                : t(($) => $.settings.integrations.senderStatus.enable)}
+                            </Menu.Item>
+                          ) : (
+                            <Menu.Item
+                              leftSection={<IconInbox size={16} />}
+                              onClick={() => onInbound(record)}
+                            >
+                              {t(($) => $.settings.integrations.inbound.open)}
+                            </Menu.Item>
+                          )}
                           <Menu.Item
                             leftSection={<IconTrash size={16} />}
                             onClick={() => onDelete(record)}
@@ -370,40 +379,35 @@ export function IntegrationsSection({
     errorTitle: t(($) => $.settings.integrations.defaultError),
   })
 
+  const senderMutation = useResourceMutation({
+    mutation: siteIntegrationsUpdateMutation(),
+    errorTitle: t(($) => $.settings.integrations.senderStatus.updateError),
+  })
+
   const providerLabels = {
-    ses: {
-      title: 'Amazon SES',
-      hint: t(($) => $.settings.integrations.providers.sesHint),
+    connectedSes: {
+      title: t(($) => $.settings.integrations.providers.connectedSes),
+      hint: t(($) => $.settings.integrations.providers.connectedSesHint),
       icon: <IconBrandAws size={22} />,
-    },
-    sesCompatible: {
-      title: t(($) => $.settings.integrations.providers.sesCompatible),
-      hint: t(($) => $.settings.integrations.providers.sesCompatibleHint),
-      icon: <IconPlugConnected size={22} />,
     },
     inbox: {
       title: t(($) => $.settings.integrations.providers.inbox),
       hint: t(($) => $.settings.integrations.providers.inboxHint),
       icon: <IconMailOpened size={22} />,
     },
-    smtp: {
-      title: 'SMTP',
-      hint: t(($) => $.settings.integrations.providers.smtpHint),
+    connectedSmtp: {
+      title: t(($) => $.settings.integrations.providers.connectedSmtp),
+      hint: t(($) => $.settings.integrations.providers.connectedSmtpHint),
       icon: <IconServer size={22} />,
     },
-    telegram: {
-      title: t(($) => $.settings.integrations.providers.telegram),
-      hint: t(($) => $.settings.integrations.providers.telegramHint),
+    connectedTelegram: {
+      title: t(($) => $.settings.integrations.providers.connectedTelegram),
+      hint: t(($) => $.settings.integrations.providers.connectedTelegramHint),
       icon: <IconBrandTelegram size={22} />,
     },
-    smsHttp: {
-      title: t(($) => $.settings.integrations.providers.smsHttp),
-      hint: t(($) => $.settings.integrations.providers.smsHttpHint),
-      icon: <IconPlugConnected size={22} />,
-    },
-    twilio: {
-      title: t(($) => $.settings.integrations.providers.twilio),
-      hint: t(($) => $.settings.integrations.providers.twilioHint),
+    connectedSms: {
+      title: t(($) => $.settings.integrations.providers.connectedSms),
+      hint: t(($) => $.settings.integrations.providers.connectedSmsHint),
       icon: <IconMessage size={22} />,
     },
   }
@@ -437,6 +441,12 @@ export function IntegrationsSection({
             defaultMutation.mutate({
               path: { workspaceId, id: record.id },
               body: { isDefault: true },
+            })
+          }
+          onToggleSender={(record) =>
+            senderMutation.mutate({
+              path: { workspaceId, id: record.id },
+              body: { enabled: !record.enabled },
             })
           }
           onEditLimits={setEditing}

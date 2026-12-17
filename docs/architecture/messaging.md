@@ -2,14 +2,22 @@
 
 [Architecture](../architecture.md) → Outbound calls and email rendering
 
+The Instance selects embedded or gRPC execution for each Provider. When the local executor
+has no free slot, the worker defers the send before handing it off. This consumes no provider
+quota and says nothing about the provider's rate limit. After handoff, an ambiguous result
+cannot safely trigger a second send through another executor.
+
 Email via `internal/infra/messaging`
 (per-workspace providers: smtp/ses). Both providers send the bytes of
 `messaging.BuildSignedMessage`: wneessen/go-mail builds the MIME message unsigned, and
 emersion/go-msgauth DKIM-signs its bytes with the key the Outbound send obtained from
 `sendingdomains` for its effective From
 (ADR 0010), relaxed header and body canonicalization, the one-click headers in the signed set
-on marketing mail (ADR 0012). smtp sends them through the SMTP client go-mail dials, ses as
-the raw content of SES v2 `SendEmail`. The Instance explicitly marks its own mail unsigned.
+on marketing mail (ADR 0012). The selected Workspace executor sends those bytes through the shared SMTP or SES adapter.
+Plain SMTP supplies no delivery, bounce or complaint feedback. SES sends raw MIME through SES v2
+and reads quota, configuration sets, domain identity settings and verified feedback through the
+same executor. An SES Connection holds the authorization shared by its sending integrations.
+The Instance marks its own mail unsigned and uses the embedded adapter for SMTP and SES. The Test inbox captures messages locally.
 
 ## Retry decisions
 

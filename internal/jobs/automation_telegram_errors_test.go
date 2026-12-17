@@ -74,13 +74,9 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	askedAfter := chatsSentTo(env)
 	assert.Equal(t, asked, askedAfter)
 
-	// test writes: the Owner saving the bot's credentials again is the change under test: it lifts the Hold the provider refusal put on
-	// the Integration, which only a save can do.
-	_, err = env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(rotated),
-		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), ID: bot.Integration.ID})
+	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
+	// test writes: attaching the bot Connection lifts the provider refusal hold.
+	_, err = testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, rotated)
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
@@ -142,7 +138,7 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	_, err := saveTelegramToken(t, env, bot)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/token")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/connectionId")
 	hold := holdOf(t, env, bot)
 	assert.Equal(t, holdreason.ProviderRefused, hold)
 	stepped := env.RunNextStep(t, mod)
@@ -151,22 +147,6 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	assert.Equal(t, automationrun.ProgressStateActive, waiting.ProgressState)
 	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
 	assert.Empty(t, sent)
-}
-
-// Saving an Integration that is not held with its same token changes nothing and does not ask
-// Telegram: the save succeeds even while Telegram would refuse the token.
-func TestATelegramIntegrationNotHeldSavedWithTheSameTokenChangesNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.JtTelegram(t)
-	env.Telegram.Fail(telegramtest.GetMe, telegramtest.Unauthorized)
-
-	// test writes: saving the bot's credentials again is the change under test: only a save lifts the Hold.
-	saved, err := saveTelegramToken(t, env, bot)
-
-	require.NoError(t, err)
-	assert.Equal(t, bot.Integration.Config, saved.Config, "the bot is the one connected")
-	hold := holdOf(t, env, bot)
-	assert.Empty(t, hold)
 }
 
 // heldTelegram connects a bot whose Enrollment waits at a step held by Telegram's 401 on the send:
@@ -197,25 +177,31 @@ func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) h
 // does once the bot works again, and returns the answer.
 func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	// test writes: saving the Integration with its same token through the Site API is the operation under test: the callers assert the hold lifts, or a refused token keeps it
-	return env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: siteapi.KeptSecret(bot.Token),
-		}),
-	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), ID: bot.Integration.ID})
+	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
+	// test writes: callers verify that attaching the Connection lifts the hold or that a refused token keeps it.
+	return testhelper.LinkTelegramSender(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, bot.Token)
 }
 
-// saveTelegramTokenExternal is saveTelegramToken through the External API.
+// saveTelegramTokenExternal links a Connection to a sender whose inline token was refused.
 func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.IntegrationsGetOKHeaders, error) {
 	t.Helper()
-	// test writes: saving the Integration with its same token through the External API is the operation under test: the test asserts the hold lifts
-	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite)).IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite))
+	ctx := t.Context()
+	// test writes: move the bot token to the Connection used to recover the held delivery.
+	account, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
+		Name: "Recovery bot", ProviderId: externalapi.NewOptString("telegram"),
+		Authorization: externalapi.ConnectionSettings{"token": bot.Token},
+	}, externalapi.ConnectionsCreateParams{})
+	require.NoError(t, err)
+	id := externalapi.EntityId(bot.Integration.ID)
+	// test writes: saving the sender with the authorized Connection must lift its credential hold.
+	return c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewTelegramConfigInputIntegrationConfigInputSum(externalapi.TelegramConfigInput{
-				Kind: externalapi.TelegramConfigInputKindTelegram, Token: externalapi.KeptSecret(bot.Token),
+			OneOf: externalapi.NewConnectedTelegramConfigInputIntegrationConfigInputSum(externalapi.ConnectedTelegramConfigInput{
+				ConnectionId: account.Response.ID,
 			}),
 		}),
-	}, externalapi.IntegrationsUpdateParams{ID: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(externalapi.EntityId(bot.Integration.ID))))})
+	}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
 }
 
 // A 429 is a Deferral of at least retry_after: the message is not failed, the step is asked again
@@ -271,7 +257,7 @@ func TestATelegramContentRefusalFailsThatMessageWithTelegramsReason(t *testing.T
 }
 
 // Any other 403 (the bot may not start the conversation) will recur on every attempt: it fails that
-// message with Telegram's description instead of being retried for good.
+// message with a safe provider refusal code.
 func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -282,10 +268,10 @@ func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *t
 
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
-	require.ErrorContains(t, err, "can't initiate conversation")
+	require.ErrorContains(t, err, "provider_refused")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
-	assert.Contains(t, *msg.Failure, "can't initiate conversation")
+	assert.Contains(t, *msg.Failure, "provider_refused")
 	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555011")).Only(ctx)
 	require.NoError(t, err, "the Binding stays")
 	assert.Equal(t, int64(fixtures.ContactJtTelegramBobID), lo.FromPtr(stays.ContactID))
@@ -323,10 +309,10 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
-	require.ErrorContains(t, err, "can't initiate conversation")
+	require.ErrorContains(t, err, "provider_refused")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
-	assert.Contains(t, *msg.Failure, "can't initiate conversation")
+	assert.Contains(t, *msg.Failure, "provider_refused")
 	chats := chatsSentTo(env)
 	assert.ElementsMatch(t, []string{"555151", "555152"}, chats, "each chat was tried")
 }

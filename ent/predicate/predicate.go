@@ -63,6 +63,12 @@ type CapturedMessage func(*sql.Selector)
 // Confirmation is the predicate function for confirmation builders.
 type Confirmation func(*sql.Selector)
 
+// Connection is the predicate function for connection builders.
+type Connection func(*sql.Selector)
+
+// ConnectionLimiter is the predicate function for connectionlimiter builders.
+type ConnectionLimiter func(*sql.Selector)
+
 // ConsentRecord is the predicate function for consentrecord builders.
 type ConsentRecord func(*sql.Selector)
 
@@ -219,6 +225,9 @@ type PrivateRelayRange func(*sql.Selector)
 // ProviderLimiter is the predicate function for providerlimiter builders.
 type ProviderLimiter func(*sql.Selector)
 
+// ProviderOAuthAttempt is the predicate function for provideroauthattempt builders.
+type ProviderOAuthAttempt func(*sql.Selector)
+
 // RecipientDomain is the predicate function for recipientdomain builders.
 type RecipientDomain func(*sql.Selector)
 
@@ -290,6 +299,9 @@ type StaffMember func(*sql.Selector)
 
 // StartToken is the predicate function for starttoken builders.
 type StartToken func(*sql.Selector)
+
+// StoreOrderEvent is the predicate function for storeorderevent builders.
+type StoreOrderEvent func(*sql.Selector)
 
 // Suppression is the predicate function for suppression builders.
 type Suppression func(*sql.Selector)

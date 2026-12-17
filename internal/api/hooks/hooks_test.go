@@ -5,13 +5,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/samber/lo"
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -26,18 +24,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// The hook over HTTP, on the committed Integrations of Acme that read their callbacks with
-// the generic adapter (ADR 0254). Every case posts a signed request to a hook URL and asserts
-// what it left behind: the response, the published events, Suppression.
-
 // hookClock is the instant the hook believes it is, and the one requests are signed at.
 var hookClock = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
-// The secrets of the two generic Integrations in fixtures/integrations.yml: whsec_ and the
-// base64 of a plain string, which is how the fixture spells them.
-var (
-	secretA = testhelper.SigningSecret("secret-A0123456789")
-	secretB = testhelper.SigningSecret("secret-B0123456789")
+const (
+	secretA = "secret-A0123456789"
+	secretB = "secret-B0123456789"
 )
 
 func setupHooks(t *testing.T) *testhelper.TestEnv {
@@ -45,27 +37,13 @@ func setupHooks(t *testing.T) *testhelper.TestEnv {
 	return testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }))
 }
 
-// signedPost posts body to the hook of key, signed with secret as Standard Webhooks does.
-func signedPost(t *testing.T, env *testhelper.TestEnv, key, secret, id, body string) *httptest.ResponseRecorder {
+func postFeedback(t *testing.T, env *testhelper.TestEnv, key, secret, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	return signedPostAt(t, env, hookClock, key, secret, id, body)
-}
-
-func signedPostAt(t *testing.T, env *testhelper.TestEnv, at time.Time, key, secret, id, body string) *httptest.ResponseRecorder {
-	t.Helper()
-	wh, err := standardwebhooks.NewWebhook(secret)
-	require.NoError(t, err)
-	sig, err := wh.Sign(id, at, []byte(body))
-	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
-	req.Header.Set("Webhook-Id", id)
-	req.Header.Set("Webhook-Timestamp", strconv.FormatInt(at.Unix(), 10))
-	req.Header.Set("Webhook-Signature", sig)
-	return env.Serve(req)
+	return postEvent(t, env, key, "hook", secret, body)
 }
 
 func failureBody(id, destination string, hard bool) string {
-	return `{"id":"` + id + `","destination":"` + destination + `","kind":"bounce","hard":` + strconv.FormatBool(hard) + `,"sending_domain":"Codebasics.dev"}`
+	return feedbackBounce(id, destination, "", "", hard)
 }
 
 func suppressed(t *testing.T, env *testhelper.TestEnv, email string) bool {
@@ -80,7 +58,7 @@ func suppressed(t *testing.T, env *testhelper.TestEnv, email string) bool {
 func TestHookOfAnUnknownKeyIsNotFound(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := signedPost(t, env, "omik_does_not_exist", secretA, "msg_1", failureBody("evt_1", "a@example.com", true))
+	rec := postFeedback(t, env, "omik_does_not_exist", secretA, failureBody("evt_1", "a@example.com", true))
 
 	assert.Equal(t, http.StatusNotFound, rec.Code)
 	failures := failuresFor(t, env, "a@example.com")
@@ -92,15 +70,15 @@ func TestHookOfAnUnknownKeyIsNotFound(t *testing.T) {
 func TestHookOfADeletedWorkspaceIsNotFound(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationDoomedGenericIngestKey
-	body := `{"id":"evt_1","destination":"` + fixtures.ContactDoomedEmail + `","kind":"bounce","hard":true,"sending_domain":"` + fixtures.SendingDomainDoomedDomain + `"}`
+	body := failureBody("evt_1", fixtures.ContactDoomedEmail, true)
 
-	deleted := signedPost(t, env, key, secretA, "msg_1", body)
+	deleted := postFeedback(t, env, key, secretA, body)
 	assert.Equal(t, http.StatusNotFound, deleted.Code)
 	failures := failuresFor(t, env, fixtures.ContactDoomedEmail)
 	assert.Empty(t, failures)
 
 	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
-	restored := signedPost(t, env, key, secretA, "msg_1", body)
+	restored := postFeedback(t, env, key, secretA, body)
 	assert.Equal(t, http.StatusOK, restored.Code)
 }
 
@@ -110,17 +88,17 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 	env := setupHooks(t)
 	body := failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true)
 
-	aAtB := signedPost(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretA, "msg_1", body)
+	aAtB := postFeedback(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretA, body)
 	assert.Equal(t, http.StatusForbidden, aAtB.Code)
-	bAtA := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, "msg_1", body)
+	bAtA := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretB, body)
 	assert.Equal(t, http.StatusForbidden, bAtA.Code)
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
 	assert.Empty(t, failures)
 
-	acceptedA := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", body)
+	acceptedA := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 	require.Equal(t, http.StatusOK, acceptedA.Code)
 	// Independent Integrations can receive the same provider event id.
-	acceptedB := signedPost(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, "msg_2", body)
+	acceptedB := postFeedback(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, body)
 	require.Equal(t, http.StatusOK, acceptedB.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	dedupIDs := lo.Map(got, func(event sendingevents.EmailDelivery, _ int) string { return event.DedupID })
@@ -132,7 +110,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 		assert.Equal(t, systemevent.EmailBounced, f.Action)
 		assert.Equal(t, systemevent.BounceKindHard, f.BounceKind)
 		assert.EqualValues(t, fixtures.ContactAliceID, f.ContactID)
-		assert.Equal(t, "generic", f.Provider, "the adapter's name is the provider")
+		assert.Equal(t, "ses", f.Provider, "the adapter's name is the provider")
 		assert.Equal(t, "codebasics.dev", f.SendingDomain)
 	}
 }
@@ -146,7 +124,7 @@ func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 
 	// Correctly signed, but not JSON: the provider's to fix, not retried.
-	malformed := signedPost(t, env, key, secretA, "msg_1", "not json")
+	malformed := postFeedback(t, env, key, secretA, "not json")
 	assert.Equal(t, http.StatusBadRequest, malformed.Code)
 
 	failures := failuresFor(t, env, "a@example.com")
@@ -158,7 +136,7 @@ func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
 func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", `[]`)
+	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, sesEvent("Open", "ignored", ""))
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	queued := env.QueuedEvents(t, deliveryNames...)
@@ -168,47 +146,17 @@ func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 // A Delivery notice its adapter says is about a message of another Channel is the adapter's mistake
 // on an email Integration: it is accepted and records nothing, while the email notice beside it
 // still counts.
-func TestAnEmailIntegrationRecordsNothingOfADeliveryNoticeOnAnotherChannel(t *testing.T) {
-	env := setupHooks(t)
-	body := `[{"id":"evt_1","channel":"sms","destination":"+14155552671","kind":"bounce","hard":true,"status":"undelivered","error_code":"30003"},` +
-		failureBody("evt_2", fixtures.ContactAliceEmail, true) + `]`
-
-	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", body)
-
-	assert.Equal(t, http.StatusOK, rec.Code)
-	deliveries := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
-	recipients := lo.Map(deliveries, func(event *sendingevents.EmailDelivery, _ int) string { return event.Email })
-	require.Equal(t, []string{fixtures.ContactAliceEmail}, recipients)
-	assert.Equal(t, systemevent.EmailBounced, deliveries[0].Action)
-}
-
 // A malformed Delivery notice fails the adapter: the request is verified, so the fault is the
 // adapter's, and nothing of it is recorded.
-func TestAMalformedDeliveryNoticeIsRefusedAndRecordsNothing(t *testing.T) {
-	env := setupHooks(t)
-	bodies := map[string]string{
-		"an invalid enhanced status code":         `[{"id":"evt_1","destination":"a@example.com","kind":"bounce","status_code":"452"}]`,
-		"a Delivery notice that names no address": `[{"id":"evt_1","destination":"not an address","kind":"bounce"}]`,
-		"a valid notice beside a malformed one":   `[{"id":"evt_4","destination":"a@example.com","kind":"bounce"},{"id":"evt_5","destination":"","kind":"bounce"}]`,
-	}
-	for name, body := range bodies {
-		rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_"+name, body)
-
-		assert.Equal(t, http.StatusInternalServerError, rec.Code, name)
-	}
-	queued := env.QueuedEvents(t)
-	assert.Empty(t, queued)
-}
-
 // A hard bounce suppresses; a soft one is still published (the deliverability rates read
 // it) and never suppresses.
 func TestHookSuppressesAHardBounceAndOnlyRecordsASoftOne(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 
-	hardBounce := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_hard", "hard@example.com", true))
+	hardBounce := postFeedback(t, env, key, secretA, failureBody("evt_hard", "hard@example.com", true))
 	require.Equal(t, http.StatusOK, hardBounce.Code)
-	softBounce := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_soft", "soft@example.com", false))
+	softBounce := postFeedback(t, env, key, secretA, failureBody("evt_soft", "soft@example.com", false))
 	require.Equal(t, http.StatusOK, softBounce.Code)
 
 	soft := failuresFor(t, env, "soft@example.com")
@@ -222,28 +170,12 @@ func TestHookSuppressesAHardBounceAndOnlyRecordsASoftOne(t *testing.T) {
 	assert.False(t, softSuppressed)
 }
 
-func TestGenericBounceUsesFirstEnhancedStatusCodeUnlessTheAdapterSuppliesOne(t *testing.T) {
-	env := setupHooks(t)
-	body := `[
-        {"id":"first","kind":"bounce","destination":"first@example.com","reason":"host [4.2.2.1]: 452 4.7.10 then 4.2.2"},
-        {"id":"explicit","kind":"bounce","destination":"explicit@example.com","status_code":"4.1.0","reason":"452 4.2.2"}
-    ]`
-	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_codes", body)
-	require.Equal(t, http.StatusOK, rec.Code)
-	for address, want := range map[string]string{"first@example.com": "4.7.10", "explicit@example.com": "4.1.0"} {
-		got := failuresFor(t, env, address)
-		actions := deliveryActions(got)
-		require.Equal(t, []string{systemevent.EmailBounced}, actions)
-		assert.Equal(t, want, got[0].StatusCode)
-	}
-}
-
 // A hard bounce for a destination whose Suppression was lifted suppresses it anew.
 func TestHookSuppressesALiftedDestinationAgain(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 
-	bounce := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_again", fixtures.ContactLiftedEmail, true))
+	bounce := postFeedback(t, env, key, secretA, failureBody("evt_again", fixtures.ContactLiftedEmail, true))
 	require.Equal(t, http.StatusOK, bounce.Code)
 
 	active, err := env.Unscoped.Suppression.Query().
@@ -262,9 +194,9 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 	body := failureBody("evt_1", fixtures.ContactAliceEmail, true)
 
-	initial := signedPost(t, env, key, secretA, "msg_1", body)
+	initial := postFeedback(t, env, key, secretA, body)
 	require.Equal(t, http.StatusOK, initial.Code)
-	repeated := signedPost(t, env, key, secretA, "msg_1", body)
+	repeated := postFeedback(t, env, key, secretA, body)
 	require.Equal(t, http.StatusOK, repeated.Code)
 
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
@@ -273,7 +205,7 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 	addressSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
 	assert.True(t, addressSuppressed)
 	scrape := metricstest.ScrapeMetrics(t)
-	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "generic", "status": "bounce"})
+	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
 	assert.InDelta(t, 1, bounces, 0)
 }
 
@@ -288,19 +220,21 @@ func updateIntegration(t *testing.T, c *externalapi.Client, id int64, update *ex
 	return &out.Response
 }
 
-// genericInput is the generic adapter with this signing secret, declaring no extra kind of notice.
-func genericInput(secret string) externalapi.OptNilInboundInput {
-	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewGenericInboundInputInboundInputSum(externalapi.GenericInboundInput{
-		Adapter: externalapi.GenericInboundInputAdapterGeneric, Secret: externalapi.KeptSecret(secret), Reports: []externalapi.GenericReport{},
+func feedbackInput(secret string) externalapi.OptNilInboundInput {
+	form := externalapi.SesEventPublishingFormInput{Form: externalapi.SesEventPublishingFormInputFormEventPublishing, User: "hook", Secret: externalapi.KeptSecret(secret)}
+	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewSesInboundInputInboundInputSum(externalapi.SesInboundInput{
+		Adapter: externalapi.SesInboundInputAdapterSes,
+		Form:    externalapi.SesFormInput{OneOf: externalapi.NewSesEventPublishingFormInputSesFormInputSum(form)},
 	})})
 }
 
-// retiringOf is the secrets of the Integration's generic adapter that are rotating.
-func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []externalapi.GenericSecret {
+func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []externalapi.SesEventPublishingSecret {
 	t.Helper()
-	generic, ok := r.Inbound.Value.OneOf.GetGenericInboundResource()
-	require.True(t, ok, "the Integration reads with the generic adapter")
-	return generic.SecretsRetiring
+	adapter, ok := r.Inbound.Value.OneOf.GetSesInboundResource()
+	require.True(t, ok)
+	form, ok := adapter.Form.OneOf.GetSesEventPublishingFormResource()
+	require.True(t, ok)
+	return form.SecretsRetiring
 }
 
 // Rotating a secret keeps the old value valid until it is retired, then refuses it; no read
@@ -310,27 +244,27 @@ func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	key := fixtures.IntegrationAcmeGenericAIngestKey
-	rotated := testhelper.SigningSecret("rotated-0123456789")
+	rotated := "rotated-0123456789"
 
-	read := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(rotated)})
+	read := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)})
 	retiring := retiringOf(t, read)
-	assert.Equal(t, []externalapi.GenericSecret{externalapi.GenericSecretSecret}, retiring)
+	assert.Equal(t, []externalapi.SesEventPublishingSecret{externalapi.SesEventPublishingSecretSecret}, retiring)
 	raw, err := json.Marshal(read)
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), rotated)
 	assert.NotContains(t, string(raw), secretA)
 
-	newSecret := signedPost(t, env, key, rotated, "msg_1", failureBody("evt_new", "new@example.com", true))
+	newSecret := postFeedback(t, env, key, rotated, failureBody("evt_new", "new@example.com", true))
 	assert.Equal(t, http.StatusOK, newSecret.Code)
-	oldSecret := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_old", "old@example.com", true))
+	oldSecret := postFeedback(t, env, key, secretA, failureBody("evt_old", "old@example.com", true))
 	assert.Equal(t, http.StatusOK, oldSecret.Code)
 
 	retired := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
 	retiringAfter := retiringOf(t, retired)
 	assert.Empty(t, retiringAfter)
-	current := signedPost(t, env, key, rotated, "msg_3", failureBody("evt_new2", "new2@example.com", true))
+	current := postFeedback(t, env, key, rotated, failureBody("evt_new2", "new2@example.com", true))
 	assert.Equal(t, http.StatusOK, current.Code)
-	expired := signedPost(t, env, key, secretA, "msg_4", failureBody("evt_old2", "old2@example.com", true))
+	expired := postFeedback(t, env, key, secretA, failureBody("evt_old2", "old2@example.com", true))
 	assert.Equal(t, http.StatusForbidden, expired.Code)
 	failures := failuresFor(t, env, "old2@example.com")
 	assert.Empty(t, failures)
@@ -351,9 +285,9 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 	newKey := hookURL[strings.LastIndex(hookURL, "/")+1:]
 
 	body := failureBody("evt_1", "a@example.com", true)
-	oldURL := signedPost(t, env, old, secretA, "msg_1", body)
+	oldURL := postFeedback(t, env, old, secretA, body)
 	assert.Equal(t, http.StatusNotFound, oldURL.Code)
-	newURL := signedPost(t, env, newKey, secretA, "msg_1", body)
+	newURL := postFeedback(t, env, newKey, secretA, body)
 	assert.Equal(t, http.StatusOK, newURL.Code)
 }
 
@@ -364,7 +298,6 @@ func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 	id := testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 
 	for name, in := range map[string]externalapi.UpdateIntegrationInput{
-		"a secret that is not a signing secret": {Inbound: genericInput("not-a-signing-secret")},
 		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTwilioInboundInputInboundInputSum(externalapi.TwilioInboundInput{
 			Adapter: externalapi.TwilioInboundInputAdapterTwilio, AuthToken: externalapi.KeptSecret("mine"),
 		})})},
@@ -385,17 +318,17 @@ func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
 
 	removed := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}})
 	assert.True(t, removed.Inbound.Null)
-	withoutAdapter := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_1", "a@example.com", true))
+	withoutAdapter := postFeedback(t, env, key, secretA, failureBody("evt_1", "a@example.com", true))
 	assert.Equal(t, http.StatusNotFound, withoutAdapter.Code,
 		"an SMTP Integration with no Inbound adapter receives nothing")
 
 	// test writes: choosing the removed adapter again without its secret is refused with 400
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: genericInput("")},
+	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: feedbackInput("")},
 		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(secretA)})
-	withAdapter := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_1", "a@example.com", true))
+	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(secretA)})
+	withAdapter := postFeedback(t, env, key, secretA, failureBody("evt_1", "a@example.com", true))
 	assert.Equal(t, http.StatusOK, withAdapter.Code)
 
 	// Both changes of the adapter are in the Audit log, the secret in neither.
@@ -407,7 +340,7 @@ func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
 	})
 	adapterChanges := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Diff["inbound_adapter"] != nil })
 	diffs := lo.Map(adapterChanges, func(e *events.AuditEntry, _ int) any { return e.Diff["inbound_adapter"] })
-	assert.Equal(t, []any{map[string]any{"from": "generic", "to": nil}, map[string]any{"from": nil, "to": "generic"}}, diffs)
+	assert.Equal(t, []any{map[string]any{"from": "ses", "to": nil}, map[string]any{"from": nil, "to": "ses"}}, diffs)
 }
 
 // Rotating a secret is audited, and the secret never reaches the log.
@@ -415,9 +348,9 @@ func TestRotatingASecretIsAuditedWithoutTheSecret(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
-	rotated := testhelper.SigningSecret("audited-0123456789")
+	rotated := "audited-0123456789"
 
-	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(rotated)})
+	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: feedbackInput(rotated)})
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	require.NotEmpty(t, entries)
@@ -439,8 +372,8 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
-	_, generic := got.Response.Inbound.Value.OneOf.GetGenericInboundResource()
-	assert.True(t, generic, "the Integration reads with the generic adapter")
+	_, generic := got.Response.Inbound.Value.OneOf.GetSesInboundResource()
+	assert.True(t, generic, "the Integration reads with SES event publishing")
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 	require.NoError(t, err)

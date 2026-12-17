@@ -1,0 +1,474 @@
+// Package providerexecutor routes every operation of a Provider to the same executor.
+package providerexecutor
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"maps"
+	"net/http"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/telegram"
+	"google.golang.org/protobuf/proto"
+
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+)
+
+const (
+	Embedded = "embedded"
+
+	Unavailable           = "executorUnavailable"
+	Restricted            = "restricted"
+	Retired               = "retired"
+	Unrouted              = "executorUnconfigured"
+	UpgradeRequired       = "upgradeRequired"
+	AuthorizationRequired = "authorizationRequired"
+	SettingsIncompatible  = "settingsIncompatible"
+
+	refreshTimeout  = 3 * time.Second
+	refreshInterval = time.Minute
+)
+
+var errUnavailable = errors.New("provider executor unavailable")
+
+// Policy selects the named executor for each Provider. Unlisted Providers run embedded.
+// A nil allowlist allows every Provider. An empty allowlist allows none.
+type Policy struct {
+	Routes             map[string]string
+	Allowed            []string
+	Experimental       []string
+	CachePath          string
+	CheckCompatibility CompatibilityCheck
+}
+
+// CompatibilityCheck returns a catalog status when a selected candidate cannot be activated.
+// previous is the last accepted manifest, if known. The check may persist validated settings.
+type CompatibilityCheck func(ctx context.Context, executor providerexec.Executor, previous, candidate *integrationv1.ProviderManifest) string
+
+// Observation pairs a manifest with its current execution restriction, if any.
+type Observation struct {
+	Manifest *integrationv1.ProviderManifest
+	Status   string
+}
+
+type entry struct {
+	manifest *integrationv1.ProviderManifest
+	source   string
+	status   string
+}
+
+type Router struct {
+	sources map[string]providerexec.Executor
+	policy  Policy
+	history map[string]cachedEntry
+
+	refreshMu  sync.Mutex
+	current    atomic.Pointer[map[string]entry]
+	cacheDirty bool
+	admission  admission
+}
+
+func New(embedded providerexec.Executor, remote map[string]providerexec.Executor, policy Policy) (*Router, error) {
+	sources := make(map[string]providerexec.Executor, len(remote)+1)
+	maps.Copy(sources, remote)
+	sources[Embedded] = embedded
+	for id, source := range policy.Routes {
+		if id == "" || sources[source] == nil {
+			return nil, fmt.Errorf("invalid executor route for Provider %q", id)
+		}
+	}
+	return &Router{sources: sources, policy: policy, history: readCache(policy.CachePath)}, nil
+}
+
+// Shutdown closes the installed executor connections.
+func (r *Router) Shutdown() error {
+	var errs []error
+	for _, source := range r.sources {
+		if closer, ok := source.(io.Closer); ok {
+			errs = append(errs, closer.Close())
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// Poll refreshes the catalog until the process stops.
+func (r *Router) Poll(ctx context.Context) {
+	ticker := time.NewTicker(refreshInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			_, err := r.Refresh(ctx)
+			cleanup.Report("refresh provider catalog", err)
+		}
+	}
+}
+
+// Refresh discovers the current catalog. The returned manifests are suitable for inspection;
+// execution also requires positive discovery from the exact selected executor.
+func (r *Router) Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
+	r.refreshMu.Lock()
+	defer r.refreshMu.Unlock()
+
+	discoveryCtx, cancel := context.WithTimeout(ctx, refreshTimeout)
+	discovered := r.discover(discoveryCtx)
+	cancel()
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+
+	var current map[string]entry
+	if snapshot := r.current.Load(); snapshot != nil {
+		current = *snapshot
+	}
+	next := make(map[string]entry, len(r.history))
+	for id, old := range r.history {
+		source := r.selected(id)
+		status := Retired
+		if source == "" {
+			status = Retired
+		} else if discovered[source] == nil {
+			status = Unavailable
+		}
+		next[id] = entry{manifest: old.Manifest, source: old.Source, status: status}
+	}
+
+	for _, source := range slices.Sorted(maps.Keys(discovered)) {
+		for id, manifest := range discovered[source] {
+			if r.selected(id) != source {
+				// Keep known effective installations ahead of entries found on
+				// unselected services. Show those other entries for inspection.
+				if _, exists := next[id]; !exists && r.policy.Routes[id] == "" {
+					next[id] = entry{manifest: manifest, source: source, status: Unrouted}
+				}
+				continue
+			}
+			next[id] = r.activate(ctx, current, source, manifest)
+		}
+	}
+	for id, observed := range next {
+		if !r.permitted(id, observed.manifest) {
+			observed.status = Restricted
+			next[id] = observed
+		}
+	}
+
+	r.current.Store(&next)
+	if r.cacheDirty {
+		if err := writeCache(r.policy.CachePath, r.history); err != nil {
+			slog.WarnContext(ctx, "cannot persist the provider catalog", "err", err)
+		} else {
+			r.cacheDirty = false
+		}
+	}
+	return manifests(next), nil
+}
+
+func (r *Router) activate(ctx context.Context, current map[string]entry, source string, manifest *integrationv1.ProviderManifest) entry {
+	id := manifest.GetProviderId()
+	candidate := entry{manifest: manifest, source: source}
+	if !r.permitted(id, manifest) {
+		candidate.status = Restricted
+		return candidate
+	}
+	old := r.history[id]
+	changed := old.Source != source || !proto.Equal(old.Manifest, manifest)
+	if check := r.policy.CheckCompatibility; check != nil && (changed || current == nil || current[id].status != "") {
+		// Stop admitting new work on the old snapshot before changing stored settings.
+		blocked := make(map[string]entry)
+		if live := r.current.Load(); live != nil {
+			blocked = maps.Clone(*live)
+		}
+		candidate.status = Unavailable
+		blocked[id] = candidate
+		r.current.Store(&blocked)
+		candidate.status = check(ctx, r.sources[source], old.Manifest, manifest)
+		if candidate.status != "" {
+			return candidate
+		}
+	}
+	if changed {
+		r.history[id] = cachedEntry{Source: source, Manifest: manifest}
+		r.cacheDirty = true
+	}
+	return candidate
+}
+
+func (r *Router) selected(id string) string {
+	if source, explicit := r.policy.Routes[id]; explicit {
+		return source
+	}
+	// Removing a remote route never moves stored accounts to the embedded adapter.
+	if former := r.history[id]; former.Source != "" && former.Source != Embedded {
+		return ""
+	}
+	return Embedded
+}
+
+func (r *Router) permitted(id string, manifest *integrationv1.ProviderManifest) bool {
+	if r.policy.Allowed != nil && !slices.Contains(r.policy.Allowed, id) {
+		return false
+	}
+	return manifest.GetMaturity() != integrationv1.Maturity_MATURITY_EXPERIMENTAL ||
+		slices.Contains(r.policy.Experimental, id)
+}
+
+func (r *Router) discover(ctx context.Context) map[string]map[string]*integrationv1.ProviderManifest {
+	type result struct {
+		source string
+		items  map[string]*integrationv1.ProviderManifest
+	}
+	results := make(chan result, len(r.sources))
+	for name, executor := range r.sources {
+		go func() {
+			items, err := executor.ListProviders(ctx)
+			observation := result{source: name}
+			if err == nil {
+				observation.items = indexed(items)
+			}
+			results <- observation
+		}()
+	}
+	discovered := make(map[string]map[string]*integrationv1.ProviderManifest, len(r.sources))
+	for range r.sources {
+		result := <-results
+		discovered[result.source] = result.items
+	}
+	return discovered
+}
+
+func indexed(manifests []*integrationv1.ProviderManifest) map[string]*integrationv1.ProviderManifest {
+	byID := make(map[string]*integrationv1.ProviderManifest, len(manifests))
+	for _, manifest := range manifests {
+		id := manifest.GetProviderId()
+		if id == "" || manifest.GetDisplayName() == "" || byID[id] != nil {
+			return nil
+		}
+		byID[id] = proto.CloneOf(manifest)
+	}
+	return byID
+}
+
+func (r *Router) snapshot(ctx context.Context) map[string]entry {
+	if r.current.Load() == nil {
+		_, err := r.Refresh(ctx)
+		cleanup.Report("discover providers", err)
+	}
+	if snapshot := r.current.Load(); snapshot != nil {
+		return *snapshot
+	}
+	return nil
+}
+
+// Observations returns catalog entries from one snapshot.
+func (r *Router) Observations(ctx context.Context) ([]Observation, error) {
+	snapshot := r.snapshot(ctx)
+	out := make([]Observation, 0, len(snapshot))
+	for _, id := range slices.Sorted(maps.Keys(snapshot)) {
+		item := snapshot[id]
+		out = append(out, Observation{Manifest: proto.CloneOf(item.manifest), Status: item.status})
+	}
+	return out, nil
+}
+
+func (r *Router) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
+	return manifests(r.snapshot(ctx)), nil
+}
+
+func manifests(snapshot map[string]entry) []*integrationv1.ProviderManifest {
+	out := make([]*integrationv1.ProviderManifest, 0, len(snapshot))
+	for _, id := range slices.Sorted(maps.Keys(snapshot)) {
+		out = append(out, proto.CloneOf(snapshot[id].manifest))
+	}
+	return out
+}
+
+func (r *Router) Availability(id string) string {
+	if snapshot := r.current.Load(); snapshot != nil {
+		if item, ok := (*snapshot)[id]; ok {
+			return item.status
+		}
+	}
+	return Unavailable
+}
+
+func (r *Router) resolve(ctx context.Context, providerID string) (executor providerexec.Executor, status string) {
+	item, known := r.snapshot(ctx)[providerID]
+	if !known {
+		// An explicitly routed remote Provider may be down on first discovery, before
+		// there is a cached manifest.
+		source := r.policy.Routes[providerID]
+		if source != "" && source != Embedded {
+			return nil, Unavailable
+		}
+	}
+	if item.status != "" {
+		return nil, item.status
+	}
+	return r.sources[item.source], ""
+}
+
+func (r *Router) executor(ctx context.Context, providerID string) providerexec.Executor {
+	executor, _ := r.resolve(ctx, providerID)
+	return executor
+}
+
+func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	executor, status := r.resolve(ctx, request.GetProviderId())
+	if executor != nil {
+		var account any = request.GetCredentials()
+		if len(request.GetCredentials()) == 0 {
+			account = request.GetApiKey()
+		}
+		out, err := execute(ctx, &r.admission, request.GetProviderId(), account, executor.SendSMS, request)
+		if errors.Is(err, errSaturated) {
+			return &integrationv1.SendSMSResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: saturationCode,
+				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+			}, nil
+		}
+		return out, err
+	}
+	if status == Unavailable {
+		return &integrationv1.SendSMSResponse{
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: "executor_unavailable",
+			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+		}, nil
+	}
+	return &integrationv1.SendSMSResponse{
+		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
+		Code:        "provider_unavailable",
+		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
+	}, nil
+}
+
+// SendEmail uses the configured provider executor without falling back during an outage.
+func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
+	selected, status := r.resolve(ctx, request.GetProviderId())
+	if executor, ok := selected.(providerexec.EmailExecutor); ok {
+		out, err := execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), executor.SendEmail, request)
+		if errors.Is(err, errSaturated) {
+			return &integrationv1.SendEmailResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: saturationCode,
+				FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+			}, nil
+		}
+		return out, err
+	}
+	if status == Unavailable {
+		return &integrationv1.SendEmailResponse{
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Code: "executor_unavailable",
+			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
+		}, nil
+	}
+	return &integrationv1.SendEmailResponse{
+		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
+		Code:        "provider_unavailable",
+		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
+	}, nil
+}
+
+func (r *Router) Telegram(ctx context.Context, request *integrationv1.TelegramRequest) (*integrationv1.TelegramResponse, error) {
+	selected, status := r.resolve(ctx, telegram.ID)
+	if executor, ok := selected.(providerexec.TelegramExecutor); ok {
+		out, err := execute(ctx, &r.admission, telegram.ID, request.GetToken(), executor.Telegram, request)
+		if errors.Is(err, errSaturated) {
+			return &integrationv1.TelegramResponse{
+				Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
+				Reason: saturationCode,
+			}, nil
+		}
+		return out, err
+	}
+	if status == Unavailable {
+		return &integrationv1.TelegramResponse{
+			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
+			Reason: "executor_unavailable",
+		}, nil
+	}
+	return &integrationv1.TelegramResponse{
+		Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
+		Reason:  "provider_unavailable",
+	}, nil
+}
+
+func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
+	if executor := r.executor(ctx, request.GetProviderId()); executor != nil {
+		if callbacks, ok := executor.(providerexec.CallbackExecutor); ok {
+			return execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), callbacks.VerifyCallback, request)
+		}
+	}
+	// An unavailable verifier is retryable by the callback sender.
+	return nil, errUnavailable
+}
+
+// ValidName checks an operator-assigned executor name.
+func ValidName(name string) bool {
+	return name != "" && name != Embedded && strings.TrimSpace(name) == name
+}
+
+// ListOptions reads resources through the same executor selected for the provider's uses.
+func (r *Router) ListOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.OptionLister); ok {
+		return execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), executor.ListOptions, request)
+	}
+	return nil, errUnavailable
+}
+
+// CheckConnection uses the selected executor and its current routing policy.
+func (r *Router) CheckConnection(ctx context.Context, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	if executor := r.executor(ctx, request.GetProviderId()); executor != nil {
+		if checker, ok := executor.(providerexec.ConnectionChecker); ok {
+			return execute(ctx, &r.admission, request.GetProviderId(), request.GetCredentials(), checker.CheckConnection, request)
+		}
+	}
+	return nil, errUnavailable
+}
+
+func (r *Router) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OAuthExecutor); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.OAuth, req)
+	}
+	return nil, errUnavailable
+}
+
+func (r *Router) ConfigureSMSCallback(ctx context.Context, req *integrationv1.ConfigureSMSCallbackRequest) (*integrationv1.ConfigureSMSCallbackResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.SMSCallbackConfigurer); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetCredentials(), executor.ConfigureSMSCallback, req)
+	}
+	return nil, errUnavailable
+}
+
+func (r *Router) SetOrderSubscription(ctx context.Context, req *integrationv1.OrderSubscriptionRequest) (*integrationv1.OrderSubscriptionResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderSubscriber); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.SetOrderSubscription, req)
+	}
+	return nil, errUnavailable
+}
+
+// ListCustomers reads through the executor selected for the Provider account.
+func (r *Router) ListCustomers(ctx context.Context, request *integrationv1.ListCustomersRequest) (*integrationv1.ListCustomersResponse, error) {
+	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.CustomerReader); ok {
+		return execute(ctx, &r.admission, request.GetProviderId(), request.GetAccount(), executor.ListCustomers, request)
+	}
+	return nil, errUnavailable
+}
+
+// ListOrders reads through the executor selected for the Provider account.
+func (r *Router) ListOrders(ctx context.Context, req *integrationv1.ListOrdersRequest) (*integrationv1.ListOrdersResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderReader); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.ListOrders, req)
+	}
+	return nil, errUnavailable
+}

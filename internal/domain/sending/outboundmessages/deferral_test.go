@@ -47,6 +47,19 @@ func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 	assert.Equal(t, []int64{retry.MessageID}, outboundIDs(sent), "idempotency still holds after deferral and retry")
 }
 
+func TestExecutorCapacityDefersUntilTheNextQueueInterval(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := newModule(env)
+	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
+	res := send(t, m, env, "bc:capacity")
+	require.Equal(t, outboundmessages.Deferral, res.Outcome)
+	assert.Equal(t, time.Second, res.Wait)
+	env.CustomerMail.SetErr(nil)
+	sent := send(t, m, env, "bc:capacity")
+	require.Equal(t, outboundmessages.Sent, sent.Outcome)
+	assert.Equal(t, []int64{sent.MessageID}, outboundIDs(env.CustomerMail.Messages()))
+}
+
 func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)

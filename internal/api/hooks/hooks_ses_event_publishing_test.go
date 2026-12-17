@@ -111,16 +111,22 @@ func TestSESEventPublishingHookRefusesBadCredentialsAndBodies(t *testing.T) {
 }
 
 func TestSESEventPublishingHookRecordsARedeliveredEventOnce(t *testing.T) {
-	env := setupHooks(t)
-	body := sesEvent("Bounce", "same", bounceExtra)
+	for mode, options := range map[string][]testhelper.Option{
+		"embedded": nil, "remote": {testhelper.RemoteProviderExecution()},
+	} {
+		t.Run(mode, func(t *testing.T) {
+			env := testhelper.Setup(t, options...)
+			body := sesEvent("Bounce", "same", bounceExtra)
 
-	first := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
-	second := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+			first := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
+			second := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 
-	assert.Equal(t, http.StatusOK, first.Code)
-	assert.Equal(t, http.StatusOK, second.Code)
-	bounced := deliveryActions(failuresFor(t, env, "alice@example.com"))
-	assert.Equal(t, []string{systemevent.EmailBounced}, bounced)
+			assert.Equal(t, http.StatusOK, first.Code)
+			assert.Equal(t, http.StatusOK, second.Code)
+			bounced := deliveryActions(failuresFor(t, env, "alice@example.com"))
+			assert.Equal(t, []string{systemevent.EmailBounced}, bounced)
+		})
+	}
 }
 
 func TestSESEventPublishingHookAcceptsBothPasswordsWhileRotating(t *testing.T) {
@@ -180,8 +186,8 @@ func TestSESEventPublishingHookRecordsTheSameNoticesAsTheSNSFormForTheSameEvent(
 			// Each form runs in an environment of its own, one after the other: two open
 			// transactions would wait on each other's lock of the same Destination.
 			var fromSNS, fromEventPublishing []notice
-			t.Run("sns", func(t *testing.T) {
-				env := setupHooks(t)
+			t.Run("sns through remote executor", func(t *testing.T) {
+				env := testhelper.Setup(t, testhelper.RemoteProviderExecution())
 				rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, sample))
 				require.Equal(t, http.StatusOK, rec.Code)
 				fromSNS = noticesOf(t, env)

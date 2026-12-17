@@ -36,6 +36,8 @@ styl = "styl"
 OT = "OT"
 optin = "optin"
 Optin = "Optin"
+# Twilio Incoming Phone Number SID prefix.
+PN = "PN"
 Maily = "Maily"
 maily = "maily"
 RTO = "RTO"

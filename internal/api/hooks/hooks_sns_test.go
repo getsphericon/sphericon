@@ -321,26 +321,26 @@ func TestSESHookRefusesACertificateOnAnotherHost(t *testing.T) {
 	assert.Empty(t, failures)
 }
 
-// A callback authentic for the `ses` adapter is refused at a `generic` Integration, and the other way.
-func TestSESAndGenericIntegrationsRefuseEachOthersCallbacks(t *testing.T) {
+// A callback authenticated for either SES form is refused by the other form.
+func TestSESFormsRefuseEachOthersCallbacks(t *testing.T) {
 	env := setupHooks(t)
-	generic := fixtures.IntegrationAcmeGenericAIngestKey
+	eventPublishing := fixtures.IntegrationAcmeGenericAIngestKey
 	ses := fixtures.IntegrationAcmeSesIngestKey
 
-	snsAtGeneric := postSNS(t, env, generic, snsNotification(t, "hard-bounce"))
-	assert.Equal(t, http.StatusForbidden, snsAtGeneric.Code)
-	genericAtSES := signedPost(t, env, ses, secretA, "msg_1", failureBody("evt_1", fixtures.ContactAliceEmail, true))
-	assert.Equal(t, http.StatusForbidden, genericAtSES.Code)
+	snsAtEventPublishing := postSNS(t, env, eventPublishing, snsNotification(t, "hard-bounce"))
+	assert.Equal(t, http.StatusForbidden, snsAtEventPublishing.Code)
+	eventPublishingAtSNS := postFeedback(t, env, ses, secretA, failureBody("evt_1", fixtures.ContactAliceEmail, true))
+	assert.Equal(t, http.StatusForbidden, eventPublishingAtSNS.Code)
 	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
 	assert.Empty(t, failures)
 
 	snsAtSES := postSNS(t, env, ses, snsNotification(t, "hard-bounce"))
 	require.Equal(t, http.StatusOK, snsAtSES.Code)
-	genericAtGeneric := signedPost(t, env, generic, secretA, "msg_2", failureBody("evt_2", fixtures.ContactAliceEmail, true))
-	require.Equal(t, http.StatusOK, genericAtGeneric.Code)
+	eventPublishingAtEventPublishing := postFeedback(t, env, eventPublishing, secretA, failureBody("evt_2", fixtures.ContactAliceEmail, true))
+	require.Equal(t, http.StatusOK, eventPublishingAtEventPublishing.Code)
 	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
 	providers := lo.Map(accepted, func(e sendingevents.EmailDelivery, _ int) string { return e.Provider })
-	assert.ElementsMatch(t, []string{"ses", "generic"}, providers)
+	assert.ElementsMatch(t, []string{"ses", "ses"}, providers)
 }
 
 // Real sends use the clock the fixture Workspace's Staff holds have already lapsed at.

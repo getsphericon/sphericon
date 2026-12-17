@@ -76,7 +76,7 @@ func TestAnIntegrationWithoutAnInboundAdapterNeedsAttentionUntilAMemberSetsOne(t
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
 
 	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Inbound: genericInboundUpdate("whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LTAxMjM0NTY3ODk=", siteapi.GenericReportDelivery),
+		Inbound: postmarkInboundUpdate("hook", "feedback-secret"),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 

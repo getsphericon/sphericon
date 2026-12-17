@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -88,12 +87,20 @@ func (smsChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publis
 
 // smsMessage is a rendered text, as the provider takes it.
 type smsMessage struct {
-	body             string
-	hasUnsubscribe   bool
-	latestDeliveryAt *time.Time
+	body           string
+	hasUnsubscribe bool
 }
 
-// ErrSMSUnsubscribeRequired refuses marketing SMS when the translator does not receive replies
+func (r Route) needsSMSUnsubscribe() bool {
+	adapter, ok := r.Sender.(smsAdapter)
+	if !ok {
+		return false
+	}
+	policy, ok := adapter.sender.(interface{ RequiresUnsubscribeLink() bool })
+	return ok && policy.RequiresUnsubscribeLink()
+}
+
+// ErrSMSUnsubscribeRequired refuses marketing SMS when the sender does not receive replies
 // and the text lacks an unsubscribe link.
 var ErrSMSUnsubscribeRequired = validation.Refuse("outbound: SMS unsubscribe link required", i18n.ErrorsSmsUnsubscribeRequired).
 	Args(map[string]any{"Tag": "{{ " + emailrender.UnsubscribeURLTag + " }}"})
@@ -104,7 +111,7 @@ func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integra
 	if err != nil {
 		return err
 	}
-	if route.sms.NeedsUnsubscribe && !hasSMSUnsubscribeTag(text) {
+	if route.needsSMSUnsubscribe() && !hasSMSUnsubscribeTag(text) {
 		return ErrSMSUnsubscribeRequired
 	}
 	return nil
@@ -174,8 +181,8 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 }
 
 // smsAtHandOver rechecks the effective route after taking the source's fence, then
-// reserves capacity and reads the window against the clock after any bucket contention.
-func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, eligible []target, sms *smsMessage) (*Result, error) {
+// reserves capacity on that route.
+func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, sms smsMessage) (*Result, error) {
 	route, err := m.route(ctx, s, channels.SMS, req.IntegrationID, true)
 	if err != nil {
 		return nil, err
@@ -184,7 +191,7 @@ func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, 
 		return &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
 	g.route = route
-	if !req.source().IsZero() && route.sms.NeedsUnsubscribe && !sms.hasUnsubscribe {
+	if !req.source().IsZero() && route.needsSMSUnsubscribe() && !sms.hasUnsubscribe {
 		return &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
 	}
 	short, err := m.reserve(ctx, s, req, route, ws)
@@ -194,19 +201,6 @@ func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, 
 	if short.Wait > 0 {
 		return &Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
-	if !route.sms.DeliveryDeadline {
-		return nil, nil
-	}
-	judged, err := m.judgeWindow(ctx, s, req, eligible, m.now())
-	switch {
-	case err != nil:
-		return nil, err
-	case judged.NoLocalTime:
-		return &Result{Outcome: Skipped, SkippedReason: skipreason.NoLocalTime}, nil
-	case !judged.Open:
-		return &Result{Outcome: Deferral, Cause: deferralcause.SendingWindow, Until: judged.Opens}, nil
-	}
-	sms.latestDeliveryAt = judged.Closes
 	return nil, nil
 }
 
@@ -239,7 +233,7 @@ func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, orig
 	if origin.Surface == messaging.SurfaceTest {
 		callback = ""
 	}
-	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback, OutboundMessageID: origin.OutboundMessageID, LatestDeliveryAt: m.latestDeliveryAt})
+	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback})
 	if err != nil {
 		return messaging.Receipt{}, err
 	}
@@ -256,9 +250,6 @@ func (smsAdapter) classify(err error) error { return classifySMS(err) }
 // that tells nothing fails this message alone (ReasonMessageRefused), with the provider's words and
 // code. A failure of the provider itself or of the network is left as it came: a retryable error.
 func classifySMS(err error) error {
-	if errors.Is(err, messaging.ErrSMSUnavailable) {
-		return chatRefusedError{description: ReasonMessageRefused + ": " + err.Error()}
-	}
 	e, ok := errors.AsType[*messaging.SMSError](err)
 	if !ok {
 		return err
@@ -371,7 +362,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
 			return Result{}, ErrTestRefused.With(refused.Reason())
 		}
-		if errors.Is(err, messaging.ErrSMSUnavailable) || errors.Is(err, messaging.ErrAmbiguous) {
+		if errors.Is(err, messaging.ErrAmbiguous) {
 			return Result{}, ErrTestRefused.With(err.Error())
 		}
 		return Result{}, fmt.Errorf("outbound: sms test send: %w", err)

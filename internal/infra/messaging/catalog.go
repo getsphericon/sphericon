@@ -4,7 +4,10 @@ import (
 	"context"
 	"fmt"
 
+	providerexec "github.com/getsphericon/integrations"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -29,9 +32,21 @@ type ProviderDescriptor struct {
 // scoped handle (zero fields when a sender is built outside a send, e.g. for a quota
 // lookup).
 type Deps struct {
+	InboundAdapter inboundadapter.Adapter
 	// Capturer keeps the messages of a provider that delivers nowhere outside (the
 	// Test inbox); may be nil, and a provider that delivers outside ignores it.
 	Capturer Capturer
+	// SMSAuthorization is the authorized account for this Connection-backed sender.
+	SMSAuthorization SMSAuthorization
+	ProviderExecutor providerexec.Executor
+}
+
+// SMSAuthorization holds the credentials of the selected Connection.
+type SMSAuthorization struct {
+	Provider        string
+	SettingsVersion uint32
+	Credentials     map[string]string
+	DeliveryReports bool
 }
 
 // Capturer keeps a message a provider accepted instead of sending it out. It is bound to

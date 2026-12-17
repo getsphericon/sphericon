@@ -15,6 +15,7 @@ using Sphericon.Generated.BrandKit;
 using Sphericon.Generated.Broadcasts;
 using Sphericon.Generated.CapturedMessages;
 using Sphericon.Generated.Confirmations;
+using Sphericon.Generated.Connections;
 using Sphericon.Generated.Contacts;
 using Sphericon.Generated.CustomFields;
 using Sphericon.Generated.Destinations;
@@ -24,6 +25,7 @@ using Sphericon.Generated.Events;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
 using Sphericon.Generated.PreferenceLinks;
+using Sphericon.Generated.ProviderCatalog;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
@@ -87,6 +89,11 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.Confirmations.ConfirmationsRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The connections property</summary>
+        public global::Sphericon.Generated.Connections.ConnectionsRequestBuilder Connections
+        {
+            get => new global::Sphericon.Generated.Connections.ConnectionsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The contacts property</summary>
         public global::Sphericon.Generated.Contacts.ContactsRequestBuilder Contacts
         {
@@ -131,6 +138,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks
         {
             get => new global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The providerCatalog property</summary>
+        public global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder ProviderCatalog
+        {
+            get => new global::Sphericon.Generated.ProviderCatalog.ProviderCatalogRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The rules property</summary>
         public global::Sphericon.Generated.Rules.RulesRequestBuilder Rules

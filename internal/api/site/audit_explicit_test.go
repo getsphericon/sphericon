@@ -251,7 +251,7 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 // which records it through that transaction's publisher), and the call-site scan catches such a
 // call in a file this list does not know about.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
-	env, fake := signinEnv(t)
+	env, fake := signinEnv(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -349,6 +349,24 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = server.UnsubscribesLift(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesLiftParams{}) // unsubscribe.lift
 	require.NoError(t, err)
 
+	connectionWorkspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	connectionID := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
+	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+	require.NoError(t, err) // connection.setup_failed
+	// test writes: pausing a Connection records the changed setting.
+	_, err = owner.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true},
+		siteapi.SiteConnectionsSetPauseParams{WorkspaceId: connectionWorkspace, ID: connectionID})
+	require.NoError(t, err) // connection.configure
+
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+		Name:          "Acme Vonage account",
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
+	}, siteapi.SiteConnectionsUpdateParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ID:          testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+	})
+	require.NoError(t, err)
+
 	_, err = owner.SiteAuditExport(ctx, siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // audit_log.export
 	require.NoError(t, err)
 
@@ -378,6 +396,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	for _, ev := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		seen = append(seen, ev.Action)
 	}
+	seen = append(seen, exerciseStoreOrderRecovery(t)...)
 	slices.Sort(seen)
 	seen = slices.Compact(seen)
 	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update.
@@ -386,7 +405,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	assert.Equal(t, want, seen)
 
 	callSites := recordAuditCallSites(t)
-	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/unsubscriberecording/intake.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/domain/sending/callbackinterpretation/order_events.go", "internal/domain/sending/connections/activity.go", "internal/domain/sending/connections/connections.go", "internal/domain/sending/connections/oauth.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/unsubscriberecording/intake.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

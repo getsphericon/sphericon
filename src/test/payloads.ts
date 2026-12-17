@@ -382,7 +382,6 @@ export function emailIntegration(
       InboundAdapterName.SES,
       InboundAdapterName.POSTMARK,
       InboundAdapterName.MAILGUN,
-      InboundAdapterName.GENERIC,
     ],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,

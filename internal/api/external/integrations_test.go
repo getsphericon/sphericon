@@ -134,15 +134,13 @@ func TestExternalIntegrationsListRedactsSecrets(t *testing.T) {
 // An SES-compatible service needs both Provider limit values on /api too (ADR 0067).
 func TestExternalIntegrationsSesCompatibleRequiresTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	// test writes: the SES-compatible sender must carry its local provider limits.
+	_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
 		Name:         "Custom SES",
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
 		Config: externalapi.CreateIntegrationConfigInput{
-			OneOf: externalapi.NewCreateSesCompatibleConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesCompatibleConfigInput{
-				Kind: externalapi.CreateSesCompatibleConfigInputKindSesCompatible, Region: "ru-central1", AccessKeyId: "AKIA1234",
-				SecretAccessKey: "secret", From: "noreply@acme.test",
-				Endpoint: "https://email.example.com",
-			}),
+			OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sesSender(sesAccount(t, c, "https://email.example.com"))),
 		},
 	}, externalapi.IntegrationsCreateParams{})
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

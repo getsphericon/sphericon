@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 // Mutation represents an operation that mutates the Workspace nodes in the graph.
@@ -42,6 +43,8 @@ type Mutation struct {
 	addretention_days                        *int
 	timezone                                 *string
 	engagement_tracking_default              *EngagementTrackingDefault
+	authoritative_order_feeds                *[]orderorigin.Rule
+	appendauthoritative_order_feeds          []orderorigin.Rule
 	reporting_currency                       *string
 	attribution_window_days                  *int
 	addattribution_window_days               *int
@@ -136,6 +139,15 @@ type Mutation struct {
 	integrations                             map[int64]struct{}
 	removedintegrations                      map[int64]struct{}
 	clearedintegrations                      bool
+	connections                              map[int64]struct{}
+	removedconnections                       map[int64]struct{}
+	clearedconnections                       bool
+	store_order_events                       map[int64]struct{}
+	removedstore_order_events                map[int64]struct{}
+	clearedstore_order_events                bool
+	provider_oauth_attempts                  map[int64]struct{}
+	removedprovider_oauth_attempts           map[int64]struct{}
+	clearedprovider_oauth_attempts           bool
 	test_send_receipts                       map[int64]struct{}
 	removedtest_send_receipts                map[int64]struct{}
 	clearedtest_send_receipts                bool
@@ -157,6 +169,9 @@ type Mutation struct {
 	provider_limiters                        map[int64]struct{}
 	removedprovider_limiters                 map[int64]struct{}
 	clearedprovider_limiters                 bool
+	connection_limiters                      map[int64]struct{}
+	removedconnection_limiters               map[int64]struct{}
+	clearedconnection_limiters               bool
 	send_cap_limiters                        map[int64]struct{}
 	removedsend_cap_limiters                 map[int64]struct{}
 	clearedsend_cap_limiters                 bool
@@ -1044,6 +1059,54 @@ func (m *Mutation) EngagementTrackingDefault() (r EngagementTrackingDefault, exi
 // ResetEngagementTrackingDefault resets all changes to the "engagement_tracking_default" field.
 func (m *Mutation) ResetEngagementTrackingDefault() {
 	m.engagement_tracking_default = nil
+}
+
+// SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
+func (m *Mutation) SetAuthoritativeOrderFeeds(o []orderorigin.Rule) {
+	m.authoritative_order_feeds = &o
+	m.appendauthoritative_order_feeds = nil
+}
+
+// AuthoritativeOrderFeeds returns the value of the "authoritative_order_feeds" field in the mutation.
+func (m *Mutation) AuthoritativeOrderFeeds() (r []orderorigin.Rule, exists bool) {
+	v := m.authoritative_order_feeds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendAuthoritativeOrderFeeds adds o to the "authoritative_order_feeds" field.
+func (m *Mutation) AppendAuthoritativeOrderFeeds(o []orderorigin.Rule) {
+	m.appendauthoritative_order_feeds = append(m.appendauthoritative_order_feeds, o...)
+}
+
+// AppendedAuthoritativeOrderFeeds returns the list of values that were appended to the "authoritative_order_feeds" field in this mutation.
+func (m *Mutation) AppendedAuthoritativeOrderFeeds() ([]orderorigin.Rule, bool) {
+	if len(m.appendauthoritative_order_feeds) == 0 {
+		return nil, false
+	}
+	return m.appendauthoritative_order_feeds, true
+}
+
+// ClearAuthoritativeOrderFeeds clears the value of the "authoritative_order_feeds" field.
+func (m *Mutation) ClearAuthoritativeOrderFeeds() {
+	m.authoritative_order_feeds = nil
+	m.appendauthoritative_order_feeds = nil
+	m.clearedFields[FieldAuthoritativeOrderFeeds] = struct{}{}
+}
+
+// AuthoritativeOrderFeedsCleared returns if the "authoritative_order_feeds" field was cleared in this mutation.
+func (m *Mutation) AuthoritativeOrderFeedsCleared() bool {
+	_, ok := m.clearedFields[FieldAuthoritativeOrderFeeds]
+	return ok
+}
+
+// ResetAuthoritativeOrderFeeds resets all changes to the "authoritative_order_feeds" field.
+func (m *Mutation) ResetAuthoritativeOrderFeeds() {
+	m.authoritative_order_feeds = nil
+	m.appendauthoritative_order_feeds = nil
+	delete(m.clearedFields, FieldAuthoritativeOrderFeeds)
 }
 
 // SetReportingCurrency sets the "reporting_currency" field.
@@ -2867,6 +2930,168 @@ func (m *Mutation) ResetIntegrations() {
 	m.removedintegrations = nil
 }
 
+// AddConnectionIDs adds the "connections" edge to the Connection entity by ids.
+func (m *Mutation) AddConnectionIDs(ids ...int64) {
+	if m.connections == nil {
+		m.connections = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connections[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnections clears the "connections" edge to the Connection entity.
+func (m *Mutation) ClearConnections() {
+	m.clearedconnections = true
+}
+
+// ConnectionsCleared reports if the "connections" edge to the Connection entity was cleared.
+func (m *Mutation) ConnectionsCleared() bool {
+	return m.clearedconnections
+}
+
+// RemoveConnectionIDs removes the "connections" edge to the Connection entity by IDs.
+func (m *Mutation) RemoveConnectionIDs(ids ...int64) {
+	if m.removedconnections == nil {
+		m.removedconnections = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connections, ids[i])
+		m.removedconnections[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnections returns the removed IDs of the "connections" edge to the Connection entity.
+func (m *Mutation) RemovedConnectionsIDs() (ids []int64) {
+	for id := range m.removedconnections {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionsIDs returns the "connections" edge IDs in the mutation.
+func (m *Mutation) ConnectionsIDs() (ids []int64) {
+	for id := range m.connections {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnections resets all changes to the "connections" edge.
+func (m *Mutation) ResetConnections() {
+	m.connections = nil
+	m.clearedconnections = false
+	m.removedconnections = nil
+}
+
+// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by ids.
+func (m *Mutation) AddStoreOrderEventIDs(ids ...int64) {
+	if m.store_order_events == nil {
+		m.store_order_events = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.store_order_events[ids[i]] = struct{}{}
+	}
+}
+
+// ClearStoreOrderEvents clears the "store_order_events" edge to the StoreOrderEvent entity.
+func (m *Mutation) ClearStoreOrderEvents() {
+	m.clearedstore_order_events = true
+}
+
+// StoreOrderEventsCleared reports if the "store_order_events" edge to the StoreOrderEvent entity was cleared.
+func (m *Mutation) StoreOrderEventsCleared() bool {
+	return m.clearedstore_order_events
+}
+
+// RemoveStoreOrderEventIDs removes the "store_order_events" edge to the StoreOrderEvent entity by IDs.
+func (m *Mutation) RemoveStoreOrderEventIDs(ids ...int64) {
+	if m.removedstore_order_events == nil {
+		m.removedstore_order_events = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.store_order_events, ids[i])
+		m.removedstore_order_events[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedStoreOrderEvents returns the removed IDs of the "store_order_events" edge to the StoreOrderEvent entity.
+func (m *Mutation) RemovedStoreOrderEventsIDs() (ids []int64) {
+	for id := range m.removedstore_order_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// StoreOrderEventsIDs returns the "store_order_events" edge IDs in the mutation.
+func (m *Mutation) StoreOrderEventsIDs() (ids []int64) {
+	for id := range m.store_order_events {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetStoreOrderEvents resets all changes to the "store_order_events" edge.
+func (m *Mutation) ResetStoreOrderEvents() {
+	m.store_order_events = nil
+	m.clearedstore_order_events = false
+	m.removedstore_order_events = nil
+}
+
+// AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by ids.
+func (m *Mutation) AddProviderOauthAttemptIDs(ids ...int64) {
+	if m.provider_oauth_attempts == nil {
+		m.provider_oauth_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.provider_oauth_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// ClearProviderOauthAttempts clears the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity.
+func (m *Mutation) ClearProviderOauthAttempts() {
+	m.clearedprovider_oauth_attempts = true
+}
+
+// ProviderOauthAttemptsCleared reports if the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity was cleared.
+func (m *Mutation) ProviderOauthAttemptsCleared() bool {
+	return m.clearedprovider_oauth_attempts
+}
+
+// RemoveProviderOauthAttemptIDs removes the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
+func (m *Mutation) RemoveProviderOauthAttemptIDs(ids ...int64) {
+	if m.removedprovider_oauth_attempts == nil {
+		m.removedprovider_oauth_attempts = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.provider_oauth_attempts, ids[i])
+		m.removedprovider_oauth_attempts[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedProviderOauthAttempts returns the removed IDs of the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity.
+func (m *Mutation) RemovedProviderOauthAttemptsIDs() (ids []int64) {
+	for id := range m.removedprovider_oauth_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ProviderOauthAttemptsIDs returns the "provider_oauth_attempts" edge IDs in the mutation.
+func (m *Mutation) ProviderOauthAttemptsIDs() (ids []int64) {
+	for id := range m.provider_oauth_attempts {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetProviderOauthAttempts resets all changes to the "provider_oauth_attempts" edge.
+func (m *Mutation) ResetProviderOauthAttempts() {
+	m.provider_oauth_attempts = nil
+	m.clearedprovider_oauth_attempts = false
+	m.removedprovider_oauth_attempts = nil
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by ids.
 func (m *Mutation) AddTestSendReceiptIDs(ids ...int64) {
 	if m.test_send_receipts == nil {
@@ -3243,6 +3468,60 @@ func (m *Mutation) ResetProviderLimiters() {
 	m.provider_limiters = nil
 	m.clearedprovider_limiters = false
 	m.removedprovider_limiters = nil
+}
+
+// AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by ids.
+func (m *Mutation) AddConnectionLimiterIDs(ids ...int64) {
+	if m.connection_limiters == nil {
+		m.connection_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connection_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnectionLimiters clears the "connection_limiters" edge to the ConnectionLimiter entity.
+func (m *Mutation) ClearConnectionLimiters() {
+	m.clearedconnection_limiters = true
+}
+
+// ConnectionLimitersCleared reports if the "connection_limiters" edge to the ConnectionLimiter entity was cleared.
+func (m *Mutation) ConnectionLimitersCleared() bool {
+	return m.clearedconnection_limiters
+}
+
+// RemoveConnectionLimiterIDs removes the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
+func (m *Mutation) RemoveConnectionLimiterIDs(ids ...int64) {
+	if m.removedconnection_limiters == nil {
+		m.removedconnection_limiters = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connection_limiters, ids[i])
+		m.removedconnection_limiters[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnectionLimiters returns the removed IDs of the "connection_limiters" edge to the ConnectionLimiter entity.
+func (m *Mutation) RemovedConnectionLimitersIDs() (ids []int64) {
+	for id := range m.removedconnection_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionLimitersIDs returns the "connection_limiters" edge IDs in the mutation.
+func (m *Mutation) ConnectionLimitersIDs() (ids []int64) {
+	for id := range m.connection_limiters {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnectionLimiters resets all changes to the "connection_limiters" edge.
+func (m *Mutation) ResetConnectionLimiters() {
+	m.connection_limiters = nil
+	m.clearedconnection_limiters = false
+	m.removedconnection_limiters = nil
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by ids.
@@ -6058,7 +6337,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 39)
+	fields := make([]string, 0, 40)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -6130,6 +6409,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.engagement_tracking_default != nil {
 		fields = append(fields, FieldEngagementTrackingDefault)
+	}
+	if m.authoritative_order_feeds != nil {
+		fields = append(fields, FieldAuthoritativeOrderFeeds)
 	}
 	if m.reporting_currency != nil {
 		fields = append(fields, FieldReportingCurrency)
@@ -6232,6 +6514,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Timezone()
 	case FieldEngagementTrackingDefault:
 		return m.EngagementTrackingDefault()
+	case FieldAuthoritativeOrderFeeds:
+		return m.AuthoritativeOrderFeeds()
 	case FieldReportingCurrency:
 		return m.ReportingCurrency()
 	case FieldAttributionWindowDays:
@@ -6445,6 +6729,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEngagementTrackingDefault(v)
+		return nil
+	case FieldAuthoritativeOrderFeeds:
+		v, ok := value.([]orderorigin.Rule)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuthoritativeOrderFeeds(v)
 		return nil
 	case FieldReportingCurrency:
 		v, ok := value.(string)
@@ -6683,6 +6974,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTimezone) {
 		fields = append(fields, FieldTimezone)
 	}
+	if m.FieldCleared(FieldAuthoritativeOrderFeeds) {
+		fields = append(fields, FieldAuthoritativeOrderFeeds)
+	}
 	if m.FieldCleared(FieldReportingCurrency) {
 		fields = append(fields, FieldReportingCurrency)
 	}
@@ -6777,6 +7071,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldTimezone:
 		m.ClearTimezone()
+		return nil
+	case FieldAuthoritativeOrderFeeds:
+		m.ClearAuthoritativeOrderFeeds()
 		return nil
 	case FieldReportingCurrency:
 		m.ClearReportingCurrency()
@@ -6888,6 +7185,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldEngagementTrackingDefault:
 		m.ResetEngagementTrackingDefault()
 		return nil
+	case FieldAuthoritativeOrderFeeds:
+		m.ResetAuthoritativeOrderFeeds()
+		return nil
 	case FieldReportingCurrency:
 		m.ResetReportingCurrency()
 		return nil
@@ -6939,7 +7239,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 84)
+	edges := make([]string, 0, 88)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7015,6 +7315,15 @@ func (m *Mutation) AddedEdges() []string {
 	if m.integrations != nil {
 		edges = append(edges, EdgeIntegrations)
 	}
+	if m.connections != nil {
+		edges = append(edges, EdgeConnections)
+	}
+	if m.store_order_events != nil {
+		edges = append(edges, EdgeStoreOrderEvents)
+	}
+	if m.provider_oauth_attempts != nil {
+		edges = append(edges, EdgeProviderOauthAttempts)
+	}
 	if m.test_send_receipts != nil {
 		edges = append(edges, EdgeTestSendReceipts)
 	}
@@ -7035,6 +7344,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.provider_limiters != nil {
 		edges = append(edges, EdgeProviderLimiters)
+	}
+	if m.connection_limiters != nil {
+		edges = append(edges, EdgeConnectionLimiters)
 	}
 	if m.send_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -7349,6 +7661,24 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnections:
+		ids := make([]ent.Value, 0, len(m.connections))
+		for id := range m.connections {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeStoreOrderEvents:
+		ids := make([]ent.Value, 0, len(m.store_order_events))
+		for id := range m.store_order_events {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeProviderOauthAttempts:
+		ids := make([]ent.Value, 0, len(m.provider_oauth_attempts))
+		for id := range m.provider_oauth_attempts {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTestSendReceipts:
 		ids := make([]ent.Value, 0, len(m.test_send_receipts))
 		for id := range m.test_send_receipts {
@@ -7388,6 +7718,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeProviderLimiters:
 		ids := make([]ent.Value, 0, len(m.provider_limiters))
 		for id := range m.provider_limiters {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeConnectionLimiters:
+		ids := make([]ent.Value, 0, len(m.connection_limiters))
+		for id := range m.connection_limiters {
 			ids = append(ids, id)
 		}
 		return ids
@@ -7705,7 +8041,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 84)
+	edges := make([]string, 0, 88)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7781,6 +8117,15 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedintegrations != nil {
 		edges = append(edges, EdgeIntegrations)
 	}
+	if m.removedconnections != nil {
+		edges = append(edges, EdgeConnections)
+	}
+	if m.removedstore_order_events != nil {
+		edges = append(edges, EdgeStoreOrderEvents)
+	}
+	if m.removedprovider_oauth_attempts != nil {
+		edges = append(edges, EdgeProviderOauthAttempts)
+	}
 	if m.removedtest_send_receipts != nil {
 		edges = append(edges, EdgeTestSendReceipts)
 	}
@@ -7801,6 +8146,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedprovider_limiters != nil {
 		edges = append(edges, EdgeProviderLimiters)
+	}
+	if m.removedconnection_limiters != nil {
+		edges = append(edges, EdgeConnectionLimiters)
 	}
 	if m.removedsend_cap_limiters != nil {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -8109,6 +8457,24 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnections:
+		ids := make([]ent.Value, 0, len(m.removedconnections))
+		for id := range m.removedconnections {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeStoreOrderEvents:
+		ids := make([]ent.Value, 0, len(m.removedstore_order_events))
+		for id := range m.removedstore_order_events {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeProviderOauthAttempts:
+		ids := make([]ent.Value, 0, len(m.removedprovider_oauth_attempts))
+		for id := range m.removedprovider_oauth_attempts {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTestSendReceipts:
 		ids := make([]ent.Value, 0, len(m.removedtest_send_receipts))
 		for id := range m.removedtest_send_receipts {
@@ -8148,6 +8514,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeProviderLimiters:
 		ids := make([]ent.Value, 0, len(m.removedprovider_limiters))
 		for id := range m.removedprovider_limiters {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeConnectionLimiters:
+		ids := make([]ent.Value, 0, len(m.removedconnection_limiters))
+		for id := range m.removedconnection_limiters {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8457,7 +8829,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 84)
+	edges := make([]string, 0, 88)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8533,6 +8905,15 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedintegrations {
 		edges = append(edges, EdgeIntegrations)
 	}
+	if m.clearedconnections {
+		edges = append(edges, EdgeConnections)
+	}
+	if m.clearedstore_order_events {
+		edges = append(edges, EdgeStoreOrderEvents)
+	}
+	if m.clearedprovider_oauth_attempts {
+		edges = append(edges, EdgeProviderOauthAttempts)
+	}
 	if m.clearedtest_send_receipts {
 		edges = append(edges, EdgeTestSendReceipts)
 	}
@@ -8553,6 +8934,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedprovider_limiters {
 		edges = append(edges, EdgeProviderLimiters)
+	}
+	if m.clearedconnection_limiters {
+		edges = append(edges, EdgeConnectionLimiters)
 	}
 	if m.clearedsend_cap_limiters {
 		edges = append(edges, EdgeSendCapLimiters)
@@ -8767,6 +9151,12 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedoauth_codes
 	case EdgeIntegrations:
 		return m.clearedintegrations
+	case EdgeConnections:
+		return m.clearedconnections
+	case EdgeStoreOrderEvents:
+		return m.clearedstore_order_events
+	case EdgeProviderOauthAttempts:
+		return m.clearedprovider_oauth_attempts
 	case EdgeTestSendReceipts:
 		return m.clearedtest_send_receipts
 	case EdgeSendingDomains:
@@ -8781,6 +9171,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedknown_hosts
 	case EdgeProviderLimiters:
 		return m.clearedprovider_limiters
+	case EdgeConnectionLimiters:
+		return m.clearedconnection_limiters
 	case EdgeSendCapLimiters:
 		return m.clearedsend_cap_limiters
 	case EdgeHolds:
@@ -8982,6 +9374,15 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeIntegrations:
 		m.ResetIntegrations()
 		return nil
+	case EdgeConnections:
+		m.ResetConnections()
+		return nil
+	case EdgeStoreOrderEvents:
+		m.ResetStoreOrderEvents()
+		return nil
+	case EdgeProviderOauthAttempts:
+		m.ResetProviderOauthAttempts()
+		return nil
 	case EdgeTestSendReceipts:
 		m.ResetTestSendReceipts()
 		return nil
@@ -9002,6 +9403,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeProviderLimiters:
 		m.ResetProviderLimiters()
+		return nil
+	case EdgeConnectionLimiters:
+		m.ResetConnectionLimiters()
 		return nil
 	case EdgeSendCapLimiters:
 		m.ResetSendCapLimiters()

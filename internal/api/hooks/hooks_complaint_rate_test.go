@@ -185,28 +185,3 @@ func TestUnderTheFloorOfCountedDeliveriesTheComplaintRateIsUndefined(t *testing.
 	assert.EqualValues(t, 2, rates.ComplaintRate.Denominator)
 	assert.False(t, rates.ComplaintCoverage.Rate.Null, "the share has no floor")
 }
-
-// An adapter that declares no complaint leaves its mail out of the rate (ADR 0185, ADR 0186): the
-// generic adapter declares bounces only, so a delivery and a complaint posted through it at a Yahoo
-// domain are in neither side of the rate, while the delivery is among those the share is over.
-func TestMailThroughAnAdapterThatDeclaresNoComplaintIsNotInTheRate(t *testing.T) {
-	env, clock := setupComplaintRate(t, 1)
-	delivery := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_dlv",
-		`{"id":"evt_dlv","destination":"pat@yahoo-family.test","kind":"delivery","sending_domain":"codebasics.dev"}`)
-	require.Equal(t, http.StatusOK, delivery.Code, delivery.Body.String())
-	complaint := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_cmp",
-		`{"id":"evt_cmp","destination":"pat@yahoo-family.test","kind":"complaint","sending_domain":"codebasics.dev"}`)
-	require.Equal(t, http.StatusOK, complaint.Code, complaint.Body.String())
-	clock.Advance(time.Minute)
-	env.LookUpMailboxProviders(t)
-
-	complained := suppressed(t, env, "pat@yahoo-family.test")
-	rates := apiCodebasicsRates(t, env)
-
-	assert.True(t, complained, "the complaint came in and suppressed its address")
-	assert.EqualValues(t, 0, rates.ComplaintRate.Numerator)
-	assert.EqualValues(t, 0, rates.ComplaintRate.Denominator)
-	assert.True(t, rates.ComplaintRate.Rate.Null)
-	assert.EqualValues(t, 0, rates.ComplaintCoverage.Numerator)
-	assert.EqualValues(t, 1, rates.ComplaintCoverage.Denominator)
-}

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteAuditList,
+  handleSiteConnectionsList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
@@ -79,11 +80,11 @@ const telegramBot: SiteIntegrationResource = {
   ...TIMESTAMPS,
 }
 
-test('a link to an Integration opens the form that saves its credentials', async () => {
+test('a link to an Integration offers to connect a Telegram bot when none is available', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
     handleSiteIntegrationsList({ body: [telegramBot] }),
-    // The credentials form opens on the Integration as stored.
+    handleSiteConnectionsList({ body: [] }),
     handleSiteIntegrationsGet({ body: telegramBot }),
     handleSiteSendingDomainsList({
       body: page([]),
@@ -94,8 +95,10 @@ test('a link to an Integration opens the form that saves its credentials', async
 
   const { screen, router } = await renderWithRouter(<IntegrationCredentialsPage />, mount)
 
-  const dialog = screen.getByRole('dialog', { name: 'Credentials: News bot' })
-  await expect.element(dialog.getByLabelText(/^Bot token/)).toBeInTheDocument()
+  const dialog = screen.getByRole('dialog', { name: 'Sender settings for News bot' })
+  await expect
+    .element(dialog.getByRole('link', { name: 'Connect a Telegram bot' }))
+    .toBeInTheDocument()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
 

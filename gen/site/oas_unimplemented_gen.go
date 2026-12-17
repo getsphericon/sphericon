@@ -788,6 +788,189 @@ func (UnimplementedHandler) SiteConfirmationRequestsCreate(ctx context.Context, 
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsCatalog implements SiteConnections_catalog operation.
+//
+// Discover the effective Provider implementations on this Instance.
+//
+// GET /workspaces/{workspaceId}/provider-catalog
+func (UnimplementedHandler) SiteConnectionsCatalog(ctx context.Context, params SiteConnectionsCatalogParams) (r []ProviderCatalogEntry, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsCheck implements SiteConnections_check operation.
+//
+// Test saved account access without sending a message or changing settings.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/check
+func (UnimplementedHandler) SiteConnectionsCheck(ctx context.Context, params SiteConnectionsCheckParams) (r *ConnectionCheck, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsCompleteOAuth implements SiteConnections_completeOAuth operation.
+//
+// POST /workspaces/{workspaceId}/connection-oauth/complete
+func (UnimplementedHandler) SiteConnectionsCompleteOAuth(ctx context.Context, req *SiteCompleteConnectionOAuthInput, params SiteConnectionsCompleteOAuthParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsCreate implements SiteConnections_create operation.
+//
+// Save an account's authorization.
+//
+// POST /workspaces/{workspaceId}/connections
+func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params SiteConnectionsCreateParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsDelete implements SiteConnections_delete operation.
+//
+// Remove an unused Connection and its authorization.
+//
+// DELETE /workspaces/{workspaceId}/connections/{id}
+func (UnimplementedHandler) SiteConnectionsDelete(ctx context.Context, params SiteConnectionsDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
+//
+// List uses that must be moved or removed before deleting the Connection.
+//
+// GET /workspaces/{workspaceId}/connections/{id}/dependencies
+func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (r *ConnectionDependencies, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsGet implements SiteConnections_get operation.
+//
+// Read a Connection's metadata.
+//
+// GET /workspaces/{workspaceId}/connections/{id}
+func (UnimplementedHandler) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
+//
+// Read the saved progress of this store's historical order import.
+//
+// GET /workspaces/{workspaceId}/connections/{id}/order-import
+func (UnimplementedHandler) SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsList implements SiteConnections_list operation.
+//
+// List the Workspace's Connections.
+//
+// GET /workspaces/{workspaceId}/connections
+func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) (r []ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
+//
+// Read a page of verified order deliveries for this Connection, newest first.
+//
+// GET /workspaces/{workspaceId}/connections/{id}/order-events
+func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsPreviewCustomerImport implements SiteConnections_previewCustomerImport operation.
+//
+// Preview the fields in a page from the connected store.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/preview-customer-import
+func (UnimplementedHandler) SiteConnectionsPreviewCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsPreviewCustomerImportParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
+//
+// Requeue a store order delivery that exhausted its processing retries.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry
+func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsRevokeOAuth implements SiteConnections_revokeOAuth operation.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/revoke-oauth
+func (UnimplementedHandler) SiteConnectionsRevokeOAuth(ctx context.Context, params SiteConnectionsRevokeOAuthParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
+//
+// Import one page of customers using the saved configuration.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/run-customer-import
+func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
+//
+// Import the next page of historical orders, resuming at the saved checkpoint.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/order-import
+func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
+//
+// Read the sender choices authorized for this Connection and the selected use settings.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/sender-options
+func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, req *ConnectionOptionsInput, params SiteConnectionsSenderOptionsParams) (r *ConnectionOptionsPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsSetCustomerImport implements SiteConnections_setCustomerImport operation.
+//
+// Save the import mode and the fields selected for manual import.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/set-customer-import
+func (UnimplementedHandler) SiteConnectionsSetCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsSetCustomerImportParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteConnectionsSetOrderSubscription implements SiteConnections_setOrderSubscription operation.
+//
+// Register or release this Connection's live paid order subscription.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/set-order-subscription
+func (UnimplementedHandler) SiteConnectionsSetOrderSubscription(ctx context.Context, req *SetOrderSubscriptionInput, params SiteConnectionsSetOrderSubscriptionParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsSetPause implements SiteConnections_setPause operation.
+//
+// Pause or resume all attached uses.
+//
+// POST /workspaces/{workspaceId}/connections/{id}/set-pause
+func (UnimplementedHandler) SiteConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params SiteConnectionsSetPauseParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsStartOAuth implements SiteConnections_startOAuth operation.
+//
+// POST /workspaces/{workspaceId}/connection-oauth/start
+func (UnimplementedHandler) SiteConnectionsStartOAuth(ctx context.Context, req *SiteStartConnectionOAuthInput, params SiteConnectionsStartOAuthParams) (r *SiteConnectionOAuthRedirect, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsUpdate implements SiteConnections_update operation.
+//
+// Update a Connection.
+//
+// PUT /workspaces/{workspaceId}/connections/{id}
+func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactConsentsGet implements SiteContactConsents_get operation.
 //
 // Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -1371,9 +1554,9 @@ func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, p
 
 // SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 //
-// Save the integration's credentials: new ones, or the stored ones again, which the provider checks
-// anew; a provider that refused them at a send holds the integration until it accepts them here. A
-// config of another kind is refused; a deleted integration answers 404. Owners and admins only.
+// Save the integration's Connection and sender settings. A provider that refused a send holds the
+// integration until its settings work again. The Connection must support the same kind of sender. A
+// deleted integration answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{id}/credentials
 func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (r *SiteIntegrationResource, _ error) {

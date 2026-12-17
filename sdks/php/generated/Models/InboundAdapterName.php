@@ -9,6 +9,5 @@ class InboundAdapterName extends Enum {
     public const POSTMARK = "postmark";
     public const MAILGUN = "mailgun";
     public const TWILIO = "twilio";
-    public const GENERIC = "generic";
     public const TELEGRAM = "telegram";
 }

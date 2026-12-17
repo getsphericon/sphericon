@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	account "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -60,6 +61,19 @@ func (r *Routes) forSend(ctx context.Context, s *ent.Scoped, channel channels.Ch
 	}
 	if !row.Enabled {
 		return nil, messaging.ErrNoProvider
+	}
+	if row.ConnectionID != nil {
+		q := s.Connection().Query().Where(account.ID(*row.ConnectionID), account.Paused(false))
+		if lock {
+			q.ForShare()
+		}
+		connectionRow, err := q.Select(account.FieldID, account.FieldManaged).Only(ctx)
+		if ent.IsNotFound(err) {
+			return nil, messaging.ErrNoProvider
+		} else if err != nil {
+			return nil, err
+		}
+		row.Edges.Connection = connectionRow
 	}
 	return row, nil
 }

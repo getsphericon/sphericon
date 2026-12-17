@@ -35,5 +35,5 @@ func (w *ReleaseWebhookWorker) Work(ctx context.Context, job *river.Job[integrat
 	if err != nil {
 		return err
 	}
-	return w.integrations.ReleaseWebhook(ctx, w.ent, row)
+	return w.integrations.ReleaseWebhook(ctx, w.ent.Scoped(row.WorkspaceID), row)
 }

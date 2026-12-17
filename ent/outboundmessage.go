@@ -125,6 +125,10 @@ type OutboundMessage struct {
 	AutomationStepID *automationstep.ID `json:"automation_step_id,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
+	// AcceptedConnectionID holds the value of the "accepted_connection_id" field.
+	AcceptedConnectionID *int64 `json:"accepted_connection_id,omitempty"`
+	// AcceptedConnectionManaged holds the value of the "accepted_connection_managed" field.
+	AcceptedConnectionManaged bool `json:"accepted_connection_managed,omitempty"`
 	// TemplateID holds the value of the "template_id" field.
 	TemplateID *int64 `json:"template_id,omitempty"`
 	// Subject holds the value of the "subject" field.
@@ -305,9 +309,9 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case outboundmessage.FieldDestinations:
 			values[i] = new([]byte)
-		case outboundmessage.FieldCaptured, outboundmessage.FieldTracked:
+		case outboundmessage.FieldCaptured, outboundmessage.FieldTracked, outboundmessage.FieldAcceptedConnectionManaged:
 			values[i] = new(sql.NullBool)
-		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldTopicID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
+		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldTopicID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldAcceptedConnectionID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
 		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
 			values[i] = new(sql.NullString)
@@ -644,6 +648,19 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 				_m.IntegrationID = new(int64)
 				*_m.IntegrationID = value.Int64
 			}
+		case outboundmessage.FieldAcceptedConnectionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field accepted_connection_id", values[i])
+			} else if value.Valid {
+				_m.AcceptedConnectionID = new(int64)
+				*_m.AcceptedConnectionID = value.Int64
+			}
+		case outboundmessage.FieldAcceptedConnectionManaged:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field accepted_connection_managed", values[i])
+			} else if value.Valid {
+				_m.AcceptedConnectionManaged = value.Bool
+			}
 		case outboundmessage.FieldTemplateID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field template_id", values[i])
@@ -962,6 +979,14 @@ func (_m *OutboundMessage) String() string {
 		builder.WriteString("integration_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	if v := _m.AcceptedConnectionID; v != nil {
+		builder.WriteString("accepted_connection_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("accepted_connection_managed=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AcceptedConnectionManaged))
 	builder.WriteString(", ")
 	if v := _m.TemplateID; v != nil {
 		builder.WriteString("template_id=")

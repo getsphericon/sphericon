@@ -26,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -63,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -77,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -92,6 +96,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 // writeWorkspace runs a write of Workspace rows: run builds it on the client of the scope it is
@@ -429,6 +434,45 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.ConnectionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.Connection.Query().Where(connection.IDIn(ids...), connection.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("connections: Connection: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.StoreOrderEventsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.StoreOrderEvent.Query().Where(storeorderevent.IDIn(ids...), storeorderevent.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("store_order_events: StoreOrderEvent: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.ProviderOauthAttemptsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ProviderOAuthAttempt.Query().Where(provideroauthattempt.IDIn(ids...), provideroauthattempt.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("provider_oauth_attempts: ProviderOAuthAttempt: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.TestSendReceiptsIDs()...)
 		}
 		slices.Sort(ids)
@@ -514,6 +558,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.ProviderLimiter.Query().Where(providerlimiter.IDIn(ids...), providerlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("provider_limiters: ProviderLimiter: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.ConnectionLimitersIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ConnectionLimiter.Query().Where(connectionlimiter.IDIn(ids...), connectionlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("connection_limiters: ConnectionLimiter: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -1834,6 +1891,30 @@ func (x *WorkspaceScopedUpdateOne) SetNillableEngagementTrackingDefault(v *works
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableEngagementTrackingDefault = RoleStep
+
+// SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
+func (x *WorkspaceScopedUpdateOne) SetAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetAuthoritativeOrderFeeds(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetAuthoritativeOrderFeeds = RoleStep
+
+// AppendAuthoritativeOrderFeeds appends value to the "authoritative_order_feeds" field.
+func (x *WorkspaceScopedUpdateOne) AppendAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AppendAuthoritativeOrderFeeds(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_AppendAuthoritativeOrderFeeds = RoleStep
+
+// ClearAuthoritativeOrderFeeds clears the value of the "authoritative_order_feeds" field.
+func (x *WorkspaceScopedUpdateOne) ClearAuthoritativeOrderFeeds() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearAuthoritativeOrderFeeds() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearAuthoritativeOrderFeeds = RoleStep
 
 // SetReportingCurrency sets the "reporting_currency" field.
 func (x *WorkspaceScopedUpdateOne) SetReportingCurrency(v string) *WorkspaceScopedUpdateOne {

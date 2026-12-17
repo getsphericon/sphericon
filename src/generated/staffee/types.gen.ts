@@ -85,6 +85,10 @@ export type AttentionContentRefusals = {
  * own, or the create, update or delete of an audited object
  */
 export const AuditAction = {
+  CONNECTION_CONFIGURE: 'connection.configure',
+  CONNECTION_SETUP_FAILED: 'connection.setup_failed',
+  CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DELETE: 'membership.delete',
   MEMBERSHIP_DOMAIN_JOIN: 'membership.domain_join',

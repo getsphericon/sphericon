@@ -76,6 +76,14 @@ func recorded(t *testing.T) recording {
 	return recording{bot: b, chatID: chatID, botID: me.ID, botUsername: me.Username, transport: rec}
 }
 
+// releaseRecordedWebhook cleans up the webhook when recording against the Bot API.
+func releaseRecordedWebhook(t *testing.T, bot *telegram.Bot, url string) {
+	t.Helper()
+	if os.Getenv("SPHERICON_TELEGRAM_RECORD") == "1" {
+		require.NoError(t, bot.DeleteWebhook(t.Context(), url))
+	}
+}
+
 // secret is a value of the recording that identifies the bot or the person, and its fake.
 type secret struct {
 	pattern *regexp.Regexp

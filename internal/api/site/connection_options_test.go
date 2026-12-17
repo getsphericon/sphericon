@@ -1,0 +1,77 @@
+package site_test
+
+import (
+	"context"
+	"net/http"
+	"testing"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/vonage"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+type senderOptionProvider struct{}
+
+func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
+	manifest := vonage.New(nil, "").Manifest()
+	manifest.UseSchemasJson[integrationv1.Capability_CAPABILITY_SMS_SEND.String()] = `{
+		"type": "object", "additionalProperties": false, "required": ["region", "from"],
+		"properties": {
+			"region": {"type": "string", "enum": ["east", "west"]},
+			"from": {"type": "string", "x-options": {"source": "senders", "dependsOn": ["region"]}}
+		}
+	}`
+	return manifest
+}
+
+func (senderOptionProvider) ListOptions(_ context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	if req.GetSource() != "senders" || req.GetCredentials()["apiKey"] != "fixture-key" ||
+		req.GetCredentials()["apiSecret"] != "fixture-secret" || len(req.GetCredentials()) != 2 ||
+		req.GetDependencies()["region"] != "east" || (req.GetSelectedValue() != "" && req.GetSelectedValue() != "EastShop") {
+		return &integrationv1.ListOptionsResponse{}, nil
+	}
+	return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: "EastShop", Label: "East shop"}}}, nil
+}
+
+func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(senderOptionProvider{}))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: configure an account for the dependent sender setup.
+	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		Name:          "Options fixture",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ID: account.ID}
+	east := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "east"})
+	west := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "west"})
+	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: east}, params)
+	require.NoError(t, err)
+	require.Equal(t, []siteapi.ConnectionOption{{Value: "EastShop", Label: "East shop"}}, page.Options)
+	page, err = actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: west}, params)
+	require.NoError(t, err)
+	require.Empty(t, page.Options)
+
+	create := func(dependencies siteapi.OptIntegrationOptionDependencies) (*siteapi.SiteIntegrationResource, error) {
+		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum(
+				siteapi.ConnectedSmsConfigInput{ConnectionId: account.ID, From: "EastShop", Dependencies: dependencies},
+			)},
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}
+	_, err = create(west)
+	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	// test writes: save the sender once the account and dependency authorize it.
+	sender, err := create(east)
+	require.NoError(t, err)
+	require.Equal(t, east, sender.Config.OneOf.ConnectedSmsConfig.Dependencies)
+}

@@ -21,6 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 )
@@ -29,6 +31,8 @@ import (
 // the command app builds, each built only when a command asks for it. The app implements it
 // (internal/app).
 type core interface {
+	ConnectionWithdrawal() (*connections.Withdrawal, error)
+	ProvisionManagedVonage(ctx context.Context, workspaceID int64, input integrations.ManagedVonageInput) (integrations.View, error)
 	Suspender() (*suspension.Suspender, error)
 	SecondFactors() (*secondfactors.Module, error)
 	SignUp() (*signup.Module, error)
@@ -63,6 +67,7 @@ func newRoot(env string) *cli.Command {
 			upgradeCommand(),
 			upgradeNotesCommand(),
 			workspaceCommand(env),
+			providersCommand(env),
 			userCommand(env),
 			staffCommand(env),
 			serviceCredentialCommand(env),

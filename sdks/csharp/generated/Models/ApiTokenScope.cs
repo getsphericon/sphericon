@@ -135,6 +135,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         McpSend,
         #pragma warning restore CS1591
+        [EnumMember(Value = "contacts:import")]
+        #pragma warning disable CS1591
+        ContactsImport,
+        #pragma warning restore CS1591
         [EnumMember(Value = "sending_domains:write")]
         #pragma warning disable CS1591
         Sending_domainsWrite,

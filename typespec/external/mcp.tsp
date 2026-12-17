@@ -50,3 +50,4 @@ namespace Sphericon;
 @@mcp(SendingDomains.list, #{ name: "sending_domains_list" });
 @@mcp(Integrations.list, #{ name: "integrations_list" });
 @@mcp(SendingDomainRates.list, #{ name: "sending_domains_rates" });
+@@mcp(Connections.revokeOAuth, #{ name: "connections_revoke_oauth" });

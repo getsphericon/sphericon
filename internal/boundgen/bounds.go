@@ -12,32 +12,26 @@ const (
 
 // The names the lists repeat: a bound's, an owner's, a parameter's and a schema's.
 const (
-	contactCity          = "ContactCity"
-	city                 = "city"
-	contactOwner         = "Contact"
-	brandKitOwner        = "BrandKit"
-	styleOwner           = "internal/kernel/emailblocksrender"
-	limit                = "limit"
-	telemetryReport      = "TelemetryReport"
-	httpcallOwner        = "internal/infra/httpcall"
-	notifyOwner          = "internal/domain/orchestration/notifies"
-	consentDest          = "ConsentDestination"
-	destination          = "destination"
-	automationVersion    = "AutomationVersion"
-	workspaceOwner       = "Workspace"
-	conditionOwner       = "internal/domain/contacts/condition"
-	contactImportOwner   = "ContactImport"
-	emailAddress         = "EmailAddress"
-	email                = "email"
-	sendingWindowOwner   = "SendingWindow"
-	region               = "region"
-	integrationsOwner    = "Integration"
-	twilioAccountSid     = "accountSid"
-	twilioFrom           = "from"
-	sesRegionName        = "SesRegion"
-	twilioAccountSidName = "TwilioAccountSid"
-	twilioFromName       = "TwilioFrom"
-	secondFactorCode     = "code"
+	contactCity        = "ContactCity"
+	city               = "city"
+	contactOwner       = "Contact"
+	brandKitOwner      = "BrandKit"
+	styleOwner         = "internal/kernel/emailblocksrender"
+	limit              = "limit"
+	telemetryReport    = "TelemetryReport"
+	httpcallOwner      = "internal/infra/httpcall"
+	notifyOwner        = "internal/domain/orchestration/notifies"
+	consentDest        = "ConsentDestination"
+	destination        = "destination"
+	automationVersion  = "AutomationVersion"
+	workspaceOwner     = "Workspace"
+	conditionOwner     = "internal/domain/contacts/condition"
+	contactImportOwner = "ContactImport"
+	emailAddress       = "EmailAddress"
+	email              = "email"
+	sendingWindowOwner = "SendingWindow"
+	integrationsOwner  = "Integration"
+	secondFactorCode   = "code"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -49,16 +43,8 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ElementPropertyLeafInput", Property: "key", Owners: []string{conditionOwner},
 	},
 	{
-		Name: "SmsHttpAccountId", Doc: "is the nonempty colon-free account id of an SMS translator.",
-		Spec: site, Schema: "SmsHttpAccountId", Owners: []string{"internal/infra/messaging/smshttp"},
-	},
-	{
-		Name: "SmsHttpSender", Doc: "is the nonempty configured sender of an SMS translator.",
-		Spec: site, Schema: "SmsHttpSender", Owners: []string{"internal/infra/messaging/smshttp"},
-	},
-	{
-		Name: "SmsTranslatorProviderId", Doc: "bounds identifiers reported by an SMS translator.",
-		Spec: external, Schema: "SmsTranslatorProviderId", Owners: []string{"internal/infra/messaging/smshttp", "internal/domain/sending/inbound"},
+		Name: "VonageSender", Doc: "is the sender on a Vonage SMS route.",
+		Spec: site, Schema: "SmsSender", Owners: []string{"internal/infra/messaging/vonagesms"},
 	},
 	{
 		Name: "Name", Doc: "is what a person calls a named row (a Tag, a Segment, a Template, ...), trimmed.",
@@ -503,44 +489,6 @@ var Bounds = []Bound{
 		Spec: site, Schema: "NewSecret", Owners: []string{integrationsOwner},
 	},
 	{
-		Name: sesRegionName, Doc: "is the region an SES Integration sends from: never blank.",
-		Spec: site, Schema: "SiteSesConfigInput", Property: region, Owners: []string{integrationsOwner},
-	},
-	{Name: sesRegionName, Spec: site, Schema: "SiteCreateSesConfigInput", Property: region},
-	{Name: sesRegionName, Spec: site, Schema: "SiteSesCompatibleConfigInput", Property: region},
-	{Name: sesRegionName, Spec: site, Schema: "SiteCreateSesCompatibleConfigInput", Property: region},
-	{Name: sesRegionName, Spec: external, Schema: "SesConfigInput", Property: region},
-	{Name: sesRegionName, Spec: external, Schema: "CreateSesConfigInput", Property: region},
-	{Name: sesRegionName, Spec: external, Schema: "SesCompatibleConfigInput", Property: region},
-	{Name: sesRegionName, Spec: external, Schema: "CreateSesCompatibleConfigInput", Property: region},
-	{
-		Name: "SmtpHost", Doc: "is the host of an SMTP Integration's server: never blank.",
-		Spec: site, Schema: "SiteSmtpConfigInput", Property: "host", Owners: []string{integrationsOwner},
-	},
-	{Name: "SmtpHost", Spec: external, Schema: "SmtpConfigInput", Property: "host"},
-	{
-		Name: twilioAccountSidName, Doc: "is the Account SID of a Twilio Integration: never blank.",
-		Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioAccountSid, Owners: []string{integrationsOwner},
-	},
-	{Name: twilioAccountSidName, Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioAccountSid},
-	{Name: twilioAccountSidName, Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioAccountSid},
-	{
-		Name: twilioFromName, Doc: "is the sender of a Twilio Integration's messages: never blank.",
-		Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: twilioFrom, Owners: []string{integrationsOwner},
-	},
-	{Name: twilioFromName, Spec: site, Schema: "SiteTwilioAuthTokenConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: site, Schema: "SiteCreateTwilioAuthTokenConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: external, Schema: "TwilioApiKeyConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: external, Schema: "TwilioAuthTokenConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: twilioFrom},
-	{Name: twilioFromName, Spec: external, Schema: "CreateTwilioAuthTokenConfigInput", Property: twilioFrom},
-	{
 		Name: "SesEndpoint", Doc: "is the https URL of an SES-compatible service's API.",
 		Spec: site, Schema: "SesEndpoint", Owners: []string{integrationsOwner},
 	},
@@ -548,6 +496,8 @@ var Bounds = []Bound{
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
 var TransportOnly = []TransportBound{
+	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},
+	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
 	{
@@ -575,6 +525,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "CustomFields_list", Parameter: limit, Doc: "is the size of a page of the Custom fields a read returns."},
 	{Spec: external, Operation: "Enrollments_list", Parameter: limit, Doc: "is the size of a page of the Enrollments of an Automation a read returns."},
 	{Spec: external, Operation: "EventActions_list", Parameter: limit, Doc: "is the size of a page of the event actions a read returns."},
+	{Spec: external, Operation: "Connections_list", Parameter: limit, Doc: "is the size of a page of the Connections a read returns."},
 	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},
 	{Spec: external, Operation: "RuleFirings_list", Parameter: limit, Doc: "is the size of a page of the Firings of a Rule a read returns."},
 	{Spec: external, Operation: "Rules_list", Parameter: limit, Doc: "is the size of a page of the Rules a read returns."},
@@ -610,10 +561,6 @@ var TransportOnly = []TransportBound{
 		Spec: collect, Schema: "CollectLinkIdentityInput", Property: "token",
 		Doc: "is a Link identity token, which the use case verifies and never stores: its length caps only what the transport reads.",
 	},
-	{Spec: external, Schema: "CreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
-	{Spec: external, Schema: "TwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
-	{Spec: site, Schema: "SiteCreateTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
-	{Spec: site, Schema: "SiteTwilioApiKeyConfigInput", Property: "apiKeySid", Doc: apiKeySidDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "appVersion", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "arch", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "instanceAgeDays", Doc: telemetryDoc},
@@ -636,11 +583,6 @@ var TransportOnly = []TransportBound{
 	{Spec: staff, Schema: "StaffReplaceAuthenticatorInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffReplaceAuthenticatorInput", Property: "newCode", Doc: signInBlankDoc},
 }
-
-// apiKeySidDoc is why only the transport checks that a Twilio API key's SID is not empty: the
-// module's config names its kind by whether it has the SID, so a blank one is the Auth Token kind
-// there and no write breaks the bound; the contract refuses it on the twilioApiKey kind (ADR 0234).
-const apiKeySidDoc = "is the API key SID of a twilioApiKey config, which the module takes as the Auth Token kind when blank."
 
 // telemetryDoc is why only the transport checks a field of the Telemetry report: the Instance sends
 // the report and never receives one, and the report's tests hold what it sends to the published

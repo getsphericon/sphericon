@@ -3,6 +3,7 @@ import type { FileRoutesByTo } from '../routeTree.gen.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
+  '/workspaces/$workspaceId/settings/connections': i18n.t(($) => $.settings.connections.title),
   '/workspaces/$workspaceId/settings/email': i18n.t(($) => $.settings.integrations.channels.email),
   '/workspaces/$workspaceId/settings/sms': i18n.t(($) => $.settings.integrations.channels.sms),
   '/workspaces/$workspaceId/settings/telegram': i18n.t(
@@ -38,6 +39,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/legal/$key': i18n.t(($) => $.pageTitles.legal),
   '/login': i18n.t(($) => $.login.title),
   '/oauth/consent': i18n.t(($) => $.pageTitles.oauth),
+  '/oauth/provider': i18n.t(($) => $.settings.connectionOAuth.title),
   '/reset-password': i18n.t(($) => $.resetPassword.title),
   '/sign-up/check-email': i18n.t(($) => $.signUp.checkEmailTitle),
   '/sign-up': i18n.t(($) => $.signUp.title),

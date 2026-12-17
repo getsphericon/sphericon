@@ -98,6 +98,7 @@ export const ApiTokenScope = {
   AUTOMATIONS_PUBLISH: 'automations:publish',
   CONFIRMATIONS_SEND: 'confirmations:send',
   MCP_SEND: 'mcp:send',
+  CONTACTS_IMPORT: 'contacts:import',
   SENDING_DOMAINS_WRITE: 'sending_domains:write',
   TRACKING_DOMAINS_WRITE: 'tracking_domains:write',
   INTEGRATIONS_WRITE: 'integrations:write',
@@ -323,6 +324,10 @@ export type AttributionWindowDays = number;
  * own, or the create, update or delete of an audited object
  */
 export const AuditAction = {
+  CONNECTION_CONFIGURE: 'connection.configure',
+  CONNECTION_SETUP_FAILED: 'connection.setup_failed',
+  CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DELETE: 'membership.delete',
   MEMBERSHIP_DOMAIN_JOIN: 'membership.domain_join',
@@ -2743,6 +2748,203 @@ export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'con
  */
 export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
+export type ConnectedSesConfig = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SesConfigurationSetName | null;
+  configurationSetMissing: boolean;
+  compatible: boolean;
+};
+
+/**
+ * Sender settings for an Amazon SES or SES-compatible Connection.
+ */
+export type ConnectedSesConfigInput = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * The settings and callback setup outcome for a Connection-backed SMS sender.
+ */
+export type ConnectedSmsConfig = {
+  kind: 'connectedSms';
+  connectionId: EntityId;
+  from: SmsSender;
+  dependencies?: IntegrationOptionDependencies;
+  callbacksSet: boolean;
+};
+
+/**
+ * The Connection and sender selected for an SMS integration.
+ */
+export type ConnectedSmsConfigInput = {
+  kind: 'connectedSms';
+  connectionId: EntityId;
+  from: SmsSender;
+  dependencies?: IntegrationOptionDependencies;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type ConnectedSmtpConfig = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type ConnectedSmtpConfigInput = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The bot's public profile and its Connection.
+ */
+export type ConnectedTelegramConfig = {
+  kind: 'connectedTelegram';
+  connectionId: EntityId;
+  botId: number;
+  username: string;
+};
+
+/**
+ * Attach a Telegram Connection to a sending route.
+ */
+export type ConnectedTelegramConfigInput = {
+  kind: 'connectedTelegram';
+  connectionId: EntityId;
+};
+
+export type ConnectionAccountBalance = {
+  amount: number;
+  currency: string;
+};
+
+/**
+ * Account checks are independent of stored activation state.
+ */
+export type ConnectionCheck = {
+  access: string;
+  issue: string;
+  permissions: Array<ConnectionPermissionCheck>;
+  features: Array<ConnectionFeatureCheck>;
+  accountBalance?: ConnectionAccountBalance;
+};
+
+/**
+ * Dependencies that prevent removal of the Connection.
+ */
+export type ConnectionDependencies = {
+  senders: Array<ConnectionSender>;
+  /**
+   * An order subscription must be released before the Connection can be removed.
+   */
+  orderSubscription: boolean;
+};
+
+export type ConnectionFeatureCheck = {
+  capability: string;
+  availability: string;
+  issue: string;
+  hookState: string;
+};
+
+export type ConnectionOption = {
+  value: string;
+  label: string;
+};
+
+/**
+ * Search the available sender resources on this account.
+ */
+export type ConnectionOptionsInput = {
+  dependencies?: IntegrationOptionDependencies;
+  search?: string;
+  pageToken?: string;
+};
+
+export type ConnectionOptionsPage = {
+  options: Array<ConnectionOption>;
+  nextPageToken: string;
+};
+
+export type ConnectionPermissionCheck = {
+  permission: string;
+  availability: string;
+};
+
+/**
+ * A named authorization to use a Provider account in this Workspace.
+ */
+export type ConnectionResource = {
+  id: EntityId;
+  name: Name;
+  /**
+   * The stable Provider identifier.
+   */
+  providerId: string;
+  /**
+   * The version of the stored account settings.
+   */
+  settingsVersion: number;
+  /**
+   * Whether this Connection suspends every attached use.
+   */
+  paused: boolean;
+  /**
+   * Whether the Instance operator provisioned this Connection.
+   */
+  managed: boolean;
+  /**
+   * Whether Workspace managers may replace its credentials.
+   */
+  canChangeAuthorization: boolean;
+  /**
+   * Whether Workspace managers may pause or resume it.
+   */
+  canSetPause: boolean;
+  /**
+   * Whether Workspace managers may remove it when it has no uses.
+   */
+  canDelete: boolean;
+  /**
+   * Registration or release may require a retry if the provider call was interrupted.
+   */
+  orderSubscriptionState: OrderSubscriptionState;
+  /**
+   * When a verified order most recently conflicted with an accepted financial fact.
+   */
+  lastOrderConflictAt?: Timestamp;
+};
+
+/**
+ * A sending route that still depends on the Connection.
+ */
+export type ConnectionSender = {
+  id: EntityId;
+  name: Name;
+};
+
+/**
+ * Write-only account settings. Field names come from the installed Provider manifest.
+ */
+export type ConnectionSettings = {
+  [key: string]: string;
+};
+
 /**
  * An Automation the consent read names, archived or not
  */
@@ -4374,6 +4576,15 @@ export type CreateAutomationInput = {
 };
 
 /**
+ * Authorize a Provider account without enabling a sender.
+ */
+export type CreateConnectionInput = {
+  name: Name;
+  providerId?: string;
+  authorization: ConnectionSettings;
+};
+
+/**
  * Request body for creating a contact
  */
 export type CreateContactInput = {
@@ -4433,25 +4644,6 @@ export type CreateContactInput = {
 };
 
 /**
- * The `generic` Inbound adapter as a create writes it
- */
-export type CreateGenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-};
-
-/**
  * The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type CreateInboundInput = ({
@@ -4463,34 +4655,28 @@ export type CreateInboundInput = ({
 } & CreateMailgunInboundInput) | ({
   adapter: 'twilio';
 } & CreateTwilioInboundInput) | ({
-  adapter: 'generic';
-} & CreateGenericInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
 /**
- * Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ * Sender settings submitted on creation, discriminated by `kind`.
  */
 export type CreateIntegrationConfigInput = ({
-  kind: 'smtp';
-} & SmtpConfigInput) | ({
-  kind: 'ses';
-} & CreateSesConfigInput) | ({
-  kind: 'sesCompatible';
-} & CreateSesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfigInput) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & CreateTelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & CreateTwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & CreateTwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & CreateSmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput);
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Create a Sending integration. Authorize the Provider in a Connection first when the sender
+ * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
+ * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
  */
 export type CreateIntegrationInput = {
   /**
@@ -4592,60 +4778,6 @@ export type CreateSendingDomainInput = {
 };
 
 /**
- * An SES-compatible service's credentials as a create writes them: its secrets are required
- */
-export type CreateSesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: NewSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
- * Amazon SES credentials as a create writes them: its secrets are required
- */
-export type CreateSesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: NewSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
  * SES's event-publishing form as a create writes it
  */
 export type CreateSesEventPublishingFormInput = {
@@ -4675,40 +4807,6 @@ export type CreateSesFormInput = ({
 export type CreateSesInboundInput = {
   adapter: 'ses';
   form: CreateSesFormInput;
-};
-
-/**
- * SMS over HTTP credentials as a create writes them
- */
-export type CreateSmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: NewSecret;
-};
-
-/**
- * A Telegram bot as a create writes it: its token is required
- */
-export type CreateTelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: NewSecret;
 };
 
 /**
@@ -4749,48 +4847,6 @@ export type CreateTopicInput = {
    * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
    */
   name: Name;
-};
-
-/**
- * A Twilio account sending with an API key as a create writes it: its secret is required
- */
-export type CreateTwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-};
-
-/**
- * A Twilio account sending with its Auth Token as a create writes it: its secret is required
- */
-export type CreateTwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
 };
 
 /**
@@ -4969,6 +5025,47 @@ export type CustomFieldUnreadCount = {
    * The Workspace's Contacts whose stored value for the field the candidate type does not read: a number is read by a JSON number only, a boolean by a JSON boolean, text by a string, a datetime by a string in an ISO form. A missing key and a JSON null are no value and are not counted
    */
   count: number;
+};
+
+export type CustomerImportField = {
+  key: string;
+  example: string;
+};
+
+export const CustomerImportMode = {
+  DISABLED: 'disabled',
+  ALL: 'all',
+  MANUAL: 'manual'
+} as const;
+
+export type CustomerImportMode = typeof CustomerImportMode[keyof typeof CustomerImportMode];
+
+/**
+ * Counts returned for one page of imported contacts.
+ */
+export type CustomerImportPage = {
+  created: number;
+  updated: number;
+  skipped: number;
+  nextPageToken: string;
+};
+
+export type CustomerImportPageInput = {
+  pageToken?: string;
+};
+
+export type CustomerImportPreview = {
+  settings: CustomerImportSettings;
+  fields: Array<CustomerImportField>;
+  nextPageToken: string;
+};
+
+/**
+ * The saved customer import configuration for a store Connection.
+ */
+export type CustomerImportSettings = {
+  mode: CustomerImportMode;
+  fields: Array<string>;
 };
 
 /**
@@ -6463,68 +6560,6 @@ export type FrequencyCapMaxMessages = number;
 export type FrequencyCapPeriodMinutes = number;
 
 /**
- * The `generic` Inbound adapter as an update writes it
- */
-export type GenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-};
-
-/**
- * The `generic` Inbound adapter as saved
- */
-export type GenericInboundResource = {
-  adapter: 'generic';
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages.
-   */
-  receivesReplies: boolean;
-  /**
-   * What the sender reports besides bounces, delays and drops
-   */
-  reports: Array<GenericReport>;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<GenericSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<GenericSecret>;
-};
-
-/**
- * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
- */
-export const GenericReport = { COMPLAINT: 'complaint', DELIVERY: 'delivery' } as const;
-
-/**
- * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
- */
-export type GenericReport = typeof GenericReport[keyof typeof GenericReport];
-
-/**
- * The name of a secret setting of the `generic` adapter
- */
-export const GenericSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the `generic` adapter
- */
-export type GenericSecret = typeof GenericSecret[keyof typeof GenericSecret];
-
-/**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
  * API's read/write vocabulary. Token management scopes are deliberately absent,
  * so a connector can never mint further credentials.
@@ -6827,7 +6862,6 @@ export const InboundAdapterName = {
   POSTMARK: 'postmark',
   MAILGUN: 'mailgun',
   TWILIO: 'twilio',
-  GENERIC: 'generic',
   TELEGRAM: 'telegram'
 } as const;
 
@@ -6837,7 +6871,7 @@ export const InboundAdapterName = {
 export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -6848,8 +6882,6 @@ export type InboundInput = ({
 } & MailgunInboundInput) | ({
   adapter: 'twilio';
 } & TwilioInboundInput) | ({
-  adapter: 'generic';
-} & GenericInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -6865,8 +6897,6 @@ export type InboundResource = ({
 } & MailgunInboundResource) | ({
   adapter: 'twilio';
 } & TwilioInboundResource) | ({
-  adapter: 'generic';
-} & GenericInboundResource) | ({
   adapter: 'telegram';
 } & TelegramInboundResource);
 
@@ -6925,6 +6955,10 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
 export type IntegrationConfig = ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfig) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfig) | ({
   kind: 'smtp';
 } & SmtpConfig) | ({
   kind: 'ses';
@@ -6935,33 +6969,36 @@ export type IntegrationConfig = ({
 } & InboxConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfig) | ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
 } & TwilioAuthTokenConfig) | ({
-  kind: 'smsHttp';
-} & SmsHttpConfig);
+  kind: 'connectedSms';
+} & ConnectedSmsConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
 export type IntegrationConfigInput = ({
-  kind: 'smtp';
-} & SmtpConfigInput) | ({
-  kind: 'ses';
-} & SesConfigInput) | ({
-  kind: 'sesCompatible';
-} & SesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfigInput) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & TelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & TwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & SmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput);
+
+/**
+ * The upstream settings that determine the available resources.
+ */
+export type IntegrationOptionDependencies = {
+  [key: string]: string;
+};
 
 /**
  * Concrete sending provider
@@ -6972,7 +7009,7 @@ export const IntegrationProvider = {
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
   TWILIO: 'twilio',
-  SMS_HTTP: 'smsHttp'
+  VONAGE: 'vonage'
 } as const;
 
 /**
@@ -7899,6 +7936,25 @@ export type OrderCountTestInput = {
 };
 
 /**
+ * The intake a Workspace chooses for financial facts from one store.
+ */
+export const OrderFeed = { DIRECT: 'direct', FORWARDED: 'forwarded' } as const;
+
+/**
+ * The intake a Workspace chooses for financial facts from one store.
+ */
+export type OrderFeed = typeof OrderFeed[keyof typeof OrderFeed];
+
+/**
+ * Saved progress for a Connection's historical order import.
+ */
+export type OrderImportProgress = {
+  started: boolean;
+  complete: boolean;
+  processed: number;
+};
+
+/**
  * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
  * ones, matches none of them (ADR 0162)
  */
@@ -8040,6 +8096,15 @@ export type OrderRevenueTestInput = {
    */
   line?: LineFilterInput;
 };
+
+export const OrderSubscriptionState = {
+  INACTIVE: 'inactive',
+  REGISTERING: 'registering',
+  ACTIVE: 'active',
+  RELEASING: 'releasing'
+} as const;
+
+export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
 
 /**
  * What an `order` test measures, by `measure`
@@ -8319,6 +8384,7 @@ export const PersonalScope = {
   AUTOMATIONS_PUBLISH: 'automations:publish',
   CONFIRMATIONS_SEND: 'confirmations:send',
   MCP_SEND: 'mcp:send',
+  CONTACTS_IMPORT: 'contacts:import',
   SENDING_DOMAINS_WRITE: 'sending_domains:write',
   TRACKING_DOMAINS_WRITE: 'tracking_domains:write',
   INTEGRATIONS_WRITE: 'integrations:write',
@@ -8758,6 +8824,22 @@ export type PropertyTestInput = ({
 } & NumberTestInput) | ({
   kind: 'presence';
 } & PresenceTestInput);
+
+/**
+ * Installed Provider metadata independent of any connected account.
+ */
+export type ProviderCatalogEntry = {
+  providerId: string;
+  displayName: string;
+  description: string;
+  documentationUrl: string;
+  maturity: string;
+  categories: Array<string>;
+  capabilities: Array<string>;
+  setup: string;
+  accountSchema: string;
+  smsSendSchema: string;
+};
 
 /**
  * Where an effective Provider limit comes from
@@ -10049,35 +10131,6 @@ export type SesCompatibleConfig = {
 };
 
 /**
- * An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
- */
-export type SesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: KeptSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
  * Amazon SES config without the secret access key
  */
 export type SesConfig = {
@@ -10097,31 +10150,6 @@ export type SesConfig = {
    * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
    */
   configurationSetMissing: boolean;
-};
-
-/**
- * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
- */
-export type SesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: KeptSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
 };
 
 /**
@@ -10232,6 +10260,18 @@ export type SesSnsFormResource = {
    * The topic the notifications are read from
    */
   topic: string;
+};
+
+/**
+ * Change whether the Connection permits attached uses to run.
+ */
+export type SetConnectionPauseInput = {
+  paused: boolean;
+};
+
+export type SetCustomerImportInput = {
+  mode: CustomerImportMode;
+  fields: Array<string>;
 };
 
 /**
@@ -10466,6 +10506,13 @@ export const SetFieldValueKind = {
 export type SetFieldValueKind = typeof SetFieldValueKind[keyof typeof SetFieldValueKind];
 
 /**
+ * Register or release live paid order delivery.
+ */
+export type SetOrderSubscriptionInput = {
+  active: boolean;
+};
+
+/**
  * Set the Workspace's Tracking domain
  */
 export type SetTrackingDomainInput = {
@@ -10485,6 +10532,7 @@ export type SetTrackingDomainInput = {
  * apart from the send class: they are no send-class scope and bring no mcp:send.
  */
 export const SetupScope = {
+  CONTACTS_IMPORT: 'contacts:import',
   SENDING_DOMAINS_WRITE: 'sending_domains:write',
   TRACKING_DOMAINS_WRITE: 'tracking_domains:write',
   INTEGRATIONS_WRITE: 'integrations:write',
@@ -12529,6 +12577,13 @@ export type SiteCapturedMessageSummary = {
   createdAt: Timestamp;
 };
 
+export type SiteCompleteConnectionOAuthInput = {
+  /**
+   * The original query string from the Provider redirect, including its signature.
+   */
+  callbackQuery: string;
+};
+
 /**
  * Confirm a requested email change using the token sent to the new address
  */
@@ -12605,6 +12660,51 @@ export type SiteConfirmationPage = {
    * The Workspace's Brand kit, read now
    */
   brand: SitePublicBrand;
+};
+
+export type SiteConnectedSesConfig = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+  configurationSetMissing: boolean;
+  compatible: boolean;
+};
+
+/**
+ * The app-owned settings of a sender using an SES Connection.
+ */
+export type SiteConnectedSesConfigInput = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SiteSesConfigurationSet;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type SiteConnectedSmtpConfig = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type SiteConnectedSmtpConfigInput = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+export type SiteConnectionOAuthRedirect = {
+  authorizationUrl: string;
 };
 
 /**
@@ -13197,27 +13297,6 @@ export type SiteCreateEmailBroadcastInput = {
 };
 
 /**
- * The `generic` Inbound adapter as a create writes it: its secret is required
- */
-export type SiteCreateGenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
  * An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type SiteCreateInboundInput = ({
@@ -13229,34 +13308,26 @@ export type SiteCreateInboundInput = ({
 } & SiteCreateMailgunInboundInput) | ({
   adapter: 'twilio';
 } & SiteCreateTwilioInboundInput) | ({
-  adapter: 'generic';
-} & SiteCreateGenericInboundInput) | ({
   adapter: 'telegram';
 } & SiteTelegramInboundInput);
 
 /**
- * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
+ * The Connection and sender settings used to create an Integration
  */
 export type SiteCreateIntegrationConfigInput = ({
-  kind: 'smtp';
-} & SiteSmtpConfigInput) | ({
-  kind: 'ses';
-} & SiteCreateSesConfigInput) | ({
-  kind: 'sesCompatible';
-} & SiteCreateSesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & SiteConnectedSmtpConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & SiteCreateTelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & SiteCreateTwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & SiteCreateTwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & SiteCreateSmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput) | ({
+  kind: 'connectedSes';
+} & SiteConnectedSesConfigInput);
 
 /**
- * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Connection-backed SMS sender is checked against the provider before the save
  */
 export type SiteCreateIntegrationInput = {
   /**
@@ -13384,76 +13455,6 @@ export type SiteCreateRuleInput = {
 };
 
 /**
- * An SES-compatible service's settings as a create writes them: its secrets are required
- */
-export type SiteCreateSesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; a save takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
-   */
-  secretAccessKey: NewSecret;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; blank for none
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet: SiteSesConfigurationSet;
-  accessKeyIdLast4?: unknown;
-  configurationSetMissing?: unknown;
-};
-
-/**
- * An Amazon SES account's settings as a create writes them: its secrets are required
- */
-export type SiteCreateSesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; a save takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
-   */
-  secretAccessKey: NewSecret;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; blank for none
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet: SiteSesConfigurationSet;
-  accessKeyIdLast4?: unknown;
-  configurationSetMissing?: unknown;
-};
-
-/**
  * SES's event-publishing form as a create writes it: its secret is required
  */
 export type SiteCreateSesEventPublishingFormInput = {
@@ -13514,29 +13515,6 @@ export type SiteCreateSmsBroadcastInput = {
 };
 
 /**
- * SMS over HTTP credentials as a create writes them
- */
-export type SiteCreateSmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: NewSecret;
-};
-
-/**
  * Site request body for manually suppressing a destination
  */
 export type SiteCreateSuppressionInput = {
@@ -13574,19 +13552,6 @@ export type SiteCreateTelegramBroadcastInput = {
    * What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
    */
   content?: TelegramBroadcastContentInput;
-};
-
-/**
- * A Telegram bot as a create writes it: its token is required
- */
-export type SiteCreateTelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: NewSecret;
-  botId?: unknown;
-  username?: unknown;
 };
 
 /**
@@ -13636,52 +13601,6 @@ export type SiteCreateTokenInput = {
 export type SiteCreateTokenResponse = {
   token: string;
   resource: SiteApiTokenResource;
-};
-
-/**
- * A Twilio account sending with an API key as a create writes it: its secret is required
- */
-export type SiteCreateTwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  fromKind?: unknown;
-  callbacksSet?: unknown;
-};
-
-/**
- * A Twilio account sending with its Auth Token as a create writes it: its secret is required
- */
-export type SiteCreateTwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  fromKind?: unknown;
-  callbacksSet?: unknown;
 };
 
 /**
@@ -14378,54 +14297,6 @@ export type SiteForgotPasswordInput = {
 };
 
 /**
- * The `generic` Inbound adapter as the console reads it
- */
-export type SiteGenericInbound = {
-  adapter: 'generic';
-  /**
-   * Never read back: always `''`
-   */
-  secret: string;
-  /**
-   * What the sender reports besides bounces, delays and drops
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages
-   */
-  receivesReplies: boolean;
-  /**
-   * The secret settings that have a stored value
-   */
-  secretsSet: Array<GenericSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<GenericSecret>;
-};
-
-/**
- * The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one
- */
-export type SiteGenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-  secretsSet?: unknown;
-  secretsRetiring?: unknown;
-};
-
-/**
  * An opt-out that stands for a looked-up address or number: what it is of, how and when the person stopped
  */
 export type SiteHeldOptOut = {
@@ -14569,8 +14440,6 @@ export type SiteInbound = ({
 } & SiteMailgunInbound) | ({
   adapter: 'twilio';
 } & SiteTwilioInbound) | ({
-  adapter: 'generic';
-} & SiteGenericInbound) | ({
   adapter: 'telegram';
 } & SiteTelegramInbound);
 
@@ -14586,8 +14455,6 @@ export type SiteInboundInput = ({
 } & SiteMailgunInboundInput) | ({
   adapter: 'twilio';
 } & SiteTwilioInboundInput) | ({
-  adapter: 'generic';
-} & SiteGenericInboundInput) | ({
   adapter: 'telegram';
 } & SiteTelegramInboundInput);
 
@@ -14608,6 +14475,8 @@ export type SiteInstanceRelease = {
  * An Integration's config as the console reads it, discriminated by `kind`
  */
 export type SiteIntegrationConfig = ({
+  kind: 'connectedSmtp';
+} & SiteConnectedSmtpConfig) | ({
   kind: 'smtp';
 } & SiteSmtpConfig) | ({
   kind: 'ses';
@@ -14618,33 +14487,31 @@ export type SiteIntegrationConfig = ({
 } & InboxConfig) | ({
   kind: 'telegram';
 } & SiteTelegramConfig) | ({
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfig) | ({
   kind: 'twilioApiKey';
 } & SiteTwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
 } & SiteTwilioAuthTokenConfig) | ({
-  kind: 'smsHttp';
-} & SiteSmsHttpConfig);
+  kind: 'connectedSms';
+} & ConnectedSmsConfig) | ({
+  kind: 'connectedSes';
+} & SiteConnectedSesConfig);
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
  */
 export type SiteIntegrationConfigInput = ({
-  kind: 'smtp';
-} & SiteSmtpConfigInput) | ({
-  kind: 'ses';
-} & SiteSesConfigInput) | ({
-  kind: 'sesCompatible';
-} & SiteSesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & SiteConnectedSmtpConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & SiteTelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & SiteTwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & SiteTwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & SiteSmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput) | ({
+  kind: 'connectedSes';
+} & SiteConnectedSesConfigInput);
 
 /**
  * A workspace sending-provider integration
@@ -14665,7 +14532,7 @@ export type SiteIntegrationResource = {
   /**
    * Concrete provider
    */
-  provider: IntegrationProvider;
+  provider: string;
   /**
    * Whether this integration may be used for sending
    */
@@ -15226,6 +15093,21 @@ export type SiteOptionalConsentDecision = typeof SiteOptionalConsentDecision[key
  */
 export type SiteOptionalConsentList = {
   items: Array<SiteOptionalConsent>;
+};
+
+/**
+ * Select the authoritative feed for one external system and its stable store or account.
+ */
+export type SiteOrderFeedRule = {
+  system: string;
+  store: string;
+  feed: OrderFeed;
+};
+
+export type SiteOrderFeedRuleInput = {
+  system: string;
+  store: string;
+  feed: OrderFeed;
 };
 
 /**
@@ -16195,6 +16077,10 @@ export type SiteRevenueSettingsResource = {
    */
   attributionWindowDays: AttributionWindowDays;
   /**
+   * The authoritative feeds for new order facts. An empty list lets both feeds submit facts.
+   */
+  authoritativeOrderFeeds: Array<SiteOrderFeedRule>;
+  /**
    * The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
@@ -16771,81 +16657,13 @@ export type SiteSaveBrandKitInput = {
 };
 
 /**
- * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew
+ * Save the Connection and settings of an existing sender
  */
 export type SiteSaveIntegrationCredentialsInput = {
   /**
    * The config, of the Integration's own kind
    */
   config: SiteIntegrationConfigInput;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `channel` as read: taken and ignored
-   */
-  channel?: unknown;
-  /**
-   * The resource's `provider` as read: taken and ignored
-   */
-  provider?: unknown;
-  /**
-   * The resource's `enabled` as read: taken and ignored
-   */
-  enabled?: unknown;
-  /**
-   * The resource's `isDefault` as read: taken and ignored
-   */
-  isDefault?: unknown;
-  /**
-   * The resource's `maxPerSecond` as read: taken and ignored
-   */
-  maxPerSecond?: unknown;
-  /**
-   * The resource's `maxPerDay` as read: taken and ignored
-   */
-  maxPerDay?: unknown;
-  /**
-   * The resource's `providerLimit` as read: taken and ignored
-   */
-  providerLimit?: unknown;
-  /**
-   * The resource's `inbound` as read: taken and ignored
-   */
-  inbound?: unknown;
-  /**
-   * The resource's `inboundAdapters` as read: taken and ignored
-   */
-  inboundAdapters?: unknown;
-  /**
-   * The resource's `hookUrl` as read: taken and ignored
-   */
-  hookUrl?: unknown;
-  /**
-   * The resource's `lastDeliveryNoticeAt` as read: taken and ignored
-   */
-  lastDeliveryNoticeAt?: unknown;
-  /**
-   * The resource's `discardedAt` as read: taken and ignored
-   */
-  discardedAt?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `updatedAt` as read: taken and ignored
-   */
-  updatedAt?: unknown;
 };
 
 /**
@@ -17234,43 +17052,6 @@ export type SiteSesCompatibleConfig = {
 };
 
 /**
- * An SES-compatible service's settings as a save of the credentials writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
- */
-export type SiteSesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; a save takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
-   */
-  secretAccessKey: KeptSecret;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; blank for none
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet: SiteSesConfigurationSet;
-  accessKeyIdLast4?: unknown;
-  configurationSetMissing?: unknown;
-};
-
-/**
  * An Amazon SES account's settings
  */
 export type SiteSesConfig = {
@@ -17307,39 +17088,6 @@ export type SiteSesConfig = {
    * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
    */
   configurationSetMissing: boolean;
-};
-
-/**
- * An Amazon SES account's settings as a save of the credentials writes them: a blank secret keeps the stored one
- */
-export type SiteSesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; a save takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; a save takes blank as keeping the stored one while the region, the endpoint and the access key ID stay
-   */
-  secretAccessKey: KeptSecret;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; blank for none
-   */
-  fromName: string;
-  /**
-   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet: SiteSesConfigurationSet;
-  accessKeyIdLast4?: unknown;
-  configurationSetMissing?: unknown;
 };
 
 /**
@@ -18355,52 +18103,6 @@ export type SiteSmsBroadcastResource = {
 };
 
 /**
- * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
- */
-export type SiteSmsHttpConfig = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Never read back: always an empty string
-   */
-  secret: string;
-};
-
-/**
- * SMS over HTTP credentials as an update writes them
- */
-export type SiteSmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: KeptSecret;
-};
-
-/**
  * The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)
  */
 export type SiteSmsLengthLimit = {
@@ -18446,34 +18148,13 @@ export type SiteSmtpConfig = {
 };
 
 /**
- * An SMTP server's settings as the console writes them
+ * Start a new Provider authorization or reauthorize a Connection.
  */
-export type SiteSmtpConfigInput = {
-  kind: 'smtp';
-  /**
-   * The server's host name
-   */
-  host: string;
-  /**
-   * The server's port
-   */
-  port: number;
-  /**
-   * The user name it signs in with; blank for a server that takes none
-   */
-  username: string;
-  /**
-   * The password; blank keeps the stored one while the host, the port and the user name stay
-   */
-  password: string;
-  /**
-   * The From address
-   */
-  from: EmailAddress;
-  /**
-   * The From name; blank for none
-   */
-  fromName: string;
+export type SiteStartConnectionOAuthInput = {
+  providerId: string;
+  name: string;
+  account: string;
+  connectionId?: EntityId;
 };
 
 export type SiteStartSegmentErasureInput = {
@@ -18784,19 +18465,6 @@ export type SiteTelegramConfig = {
 };
 
 /**
- * A Telegram bot as a save of the credentials writes it: a blank token keeps the stored one
- */
-export type SiteTelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: KeptSecret;
-  botId?: unknown;
-  username?: unknown;
-};
-
-/**
  * Telegram's Inbound adapter as the console reads it: it has no setting
  */
 export type SiteTelegramInbound = {
@@ -19060,31 +18728,6 @@ export type SiteTwilioApiKeyConfig = {
 };
 
 /**
- * A Twilio account sending with an API key as a save of the credentials writes it: a blank secret keeps the stored one
- */
-export type SiteTwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. A save takes blank as keeping the stored one while a create requires it, and the Account SID and the API key stay
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  fromKind?: unknown;
-  callbacksSet?: unknown;
-};
-
-/**
  * A Workspace's own Twilio account on the `sms` channel, sending with the account's Auth Token
  */
 export type SiteTwilioAuthTokenConfig = {
@@ -19109,27 +18752,6 @@ export type SiteTwilioAuthTokenConfig = {
    * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
    */
   callbacksSet: boolean;
-};
-
-/**
- * A Twilio account sending with its Auth Token as a save of the credentials writes it: a blank secret keeps the stored one
- */
-export type SiteTwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-  fromKind?: unknown;
-  callbacksSet?: unknown;
 };
 
 /**
@@ -19512,7 +19134,7 @@ export type SiteUpdateEventSourceInput = {
 };
 
 /**
- * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the credentials are saved with (`saveCredentials`), and with its own `inbound`
+ * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the console saves with `saveCredentials`, and with its own `inbound`
  */
 export type SiteUpdateIntegrationInput = {
   name?: Name;
@@ -19677,6 +19299,11 @@ export type SiteUpdateRevenueSettingsInput = {
    * The Attribution window in whole days
    */
   attributionWindowDays?: AttributionWindowDays;
+  /**
+   * Replace the authoritative feeds. For these stores, only the chosen feed records new facts.
+   * This does not rewrite accepted orders. An empty list clears all choices.
+   */
+  authoritativeOrderFeeds?: Array<SiteOrderFeedRuleInput>;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -20997,58 +20624,6 @@ export const SmsFromKind = {
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
 
 /**
- * Non-empty HTTP Basic account identifier without a colon.
- */
-export type SmsHttpAccountId = string;
-
-/**
- * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
- */
-export type SmsHttpConfig = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-};
-
-/**
- * SMS over HTTP credentials as an update writes them
- */
-export type SmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: KeptSecret;
-};
-
-/**
- * The configured sender of an SMS over HTTP Integration.
- */
-export type SmsHttpSender = string;
-
-/**
  * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped
  */
 export type SmsOptOut = {
@@ -21061,6 +20636,11 @@ export type SmsOptOut = {
    */
   optedOutAt: Timestamp;
 };
+
+/**
+ * The sender identifier declared by the SMS Provider.
+ */
+export type SmsSender = string;
 
 /**
  * A Step that sends an SMS through the Integration it names
@@ -21118,22 +20698,6 @@ export type SmtpConfig = {
   username: string | null;
   from: EmailAddress;
   fromName: string | null;
-};
-
-/**
- * SMTP credentials
- */
-export type SmtpConfigInput = {
-  kind: 'smtp';
-  /**
-   * The server's host name
-   */
-  host: string;
-  port: number;
-  username?: string | null;
-  password?: string | null;
-  from: EmailAddress;
-  fromName?: string | null;
 };
 
 /**
@@ -21440,6 +21004,37 @@ export type StepPropertySourceInput = ({
 } & HttpSourceInput);
 
 /**
+ * Safe processing details for a verified store order delivery.
+ */
+export type StoreOrderEvent = {
+  id: EntityId;
+  kind: string;
+  outcome: StoreOrderEventOutcome;
+  receivedAt: Timestamp;
+};
+
+export type StoreOrderEventHistory = {
+  items: Array<StoreOrderEvent>;
+  nextBefore?: EntityId;
+};
+
+/**
+ * Outcome of one verified store order delivery.
+ */
+export const StoreOrderEventOutcome = {
+  PENDING: 'pending',
+  APPLIED: 'applied',
+  CONFLICT: 'conflict',
+  INVALID: 'invalid',
+  FAILED: 'failed'
+} as const;
+
+/**
+ * Outcome of one verified store order delivery.
+ */
+export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof StoreOrderEventOutcome];
+
+/**
  * A Channel a destination can be suppressed on
  */
 export const SuppressionChannel = {
@@ -21662,17 +21257,6 @@ export type TelegramConfig = {
    * The bot's
    */
   username: string;
-};
-
-/**
- * A Telegram bot as an update writes it: a blank token keeps the stored one
- */
-export type TelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: KeptSecret;
 };
 
 /**
@@ -22033,29 +21617,6 @@ export type TwilioApiKeyConfig = {
 };
 
 /**
- * A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one
- */
-export type TwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-};
-
-/**
  * A Twilio account that sends with its Auth Token, without it
  */
 export type TwilioAuthTokenConfig = {
@@ -22076,25 +21637,6 @@ export type TwilioAuthTokenConfig = {
    * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
    */
   callbacksSet: boolean;
-};
-
-/**
- * A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one
- */
-export type TwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
 };
 
 /**
@@ -22166,6 +21708,14 @@ export type UpdateAutomationInput = {
    * The version's Steps: its root path
    */
   steps?: AutomationPathInput;
+};
+
+/**
+ * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ */
+export type UpdateConnectionInput = {
+  name: Name;
+  authorization?: ConnectionSettings;
 };
 
 /**
@@ -23036,6 +22586,20 @@ export type AuditFilterTargetType = string;
  * Only entries strictly before this time
  */
 export type AuditFilterTo = Timestamp;
+
+export type ConnectionResourceKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type ConnectionResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type ConnectionResourceParentKey = EntityId;
 
 /**
  * Page number (1-based)
@@ -28420,6 +27984,737 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
 
+export type SiteConnectionsCompleteOAuthData = {
+  body: SiteCompleteConnectionOAuthInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connection-oauth/complete';
+};
+
+export type SiteConnectionsCompleteOAuthErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsCompleteOAuthError = SiteConnectionsCompleteOAuthErrors[keyof SiteConnectionsCompleteOAuthErrors];
+
+export type SiteConnectionsCompleteOAuthResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionResource;
+};
+
+export type SiteConnectionsCompleteOAuthResponse = SiteConnectionsCompleteOAuthResponses[keyof SiteConnectionsCompleteOAuthResponses];
+
+export type SiteConnectionsStartOAuthData = {
+  body: SiteStartConnectionOAuthInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connection-oauth/start';
+};
+
+export type SiteConnectionsStartOAuthErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsStartOAuthError = SiteConnectionsStartOAuthErrors[keyof SiteConnectionsStartOAuthErrors];
+
+export type SiteConnectionsStartOAuthResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteConnectionOAuthRedirect;
+};
+
+export type SiteConnectionsStartOAuthResponse = SiteConnectionsStartOAuthResponses[keyof SiteConnectionsStartOAuthResponses];
+
+export type SiteConnectionsListData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections';
+};
+
+export type SiteConnectionsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsListError = SiteConnectionsListErrors[keyof SiteConnectionsListErrors];
+
+export type SiteConnectionsListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<ConnectionResource>;
+};
+
+export type SiteConnectionsListResponse = SiteConnectionsListResponses[keyof SiteConnectionsListResponses];
+
+export type SiteConnectionsCreateData = {
+  body: CreateConnectionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections';
+};
+
+export type SiteConnectionsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsCreateError = SiteConnectionsCreateErrors[keyof SiteConnectionsCreateErrors];
+
+export type SiteConnectionsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: ConnectionResource;
+};
+
+export type SiteConnectionsCreateResponse = SiteConnectionsCreateResponses[keyof SiteConnectionsCreateResponses];
+
+export type SiteConnectionsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}';
+};
+
+export type SiteConnectionsDeleteErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsDeleteError = SiteConnectionsDeleteErrors[keyof SiteConnectionsDeleteErrors];
+
+export type SiteConnectionsDeleteResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsDeleteResponse = SiteConnectionsDeleteResponses[keyof SiteConnectionsDeleteResponses];
+
+export type SiteConnectionsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}';
+};
+
+export type SiteConnectionsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsGetError = SiteConnectionsGetErrors[keyof SiteConnectionsGetErrors];
+
+export type SiteConnectionsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionResource;
+};
+
+export type SiteConnectionsGetResponse = SiteConnectionsGetResponses[keyof SiteConnectionsGetResponses];
+
+export type SiteConnectionsUpdateData = {
+  body: UpdateConnectionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}';
+};
+
+export type SiteConnectionsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsUpdateError = SiteConnectionsUpdateErrors[keyof SiteConnectionsUpdateErrors];
+
+export type SiteConnectionsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionResource;
+};
+
+export type SiteConnectionsUpdateResponse = SiteConnectionsUpdateResponses[keyof SiteConnectionsUpdateResponses];
+
+export type SiteConnectionsCheckData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/check';
+};
+
+export type SiteConnectionsCheckErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsCheckError = SiteConnectionsCheckErrors[keyof SiteConnectionsCheckErrors];
+
+export type SiteConnectionsCheckResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionCheck;
+};
+
+export type SiteConnectionsCheckResponse = SiteConnectionsCheckResponses[keyof SiteConnectionsCheckResponses];
+
+export type SiteConnectionsDependenciesData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/dependencies';
+};
+
+export type SiteConnectionsDependenciesErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsDependenciesError = SiteConnectionsDependenciesErrors[keyof SiteConnectionsDependenciesErrors];
+
+export type SiteConnectionsDependenciesResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionDependencies;
+};
+
+export type SiteConnectionsDependenciesResponse = SiteConnectionsDependenciesResponses[keyof SiteConnectionsDependenciesResponses];
+
+export type SiteConnectionsListStoreOrderEventsData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: {
+    before?: EntityId;
+  };
+  url: '/workspaces/{workspaceId}/connections/{id}/order-events';
+};
+
+export type SiteConnectionsListStoreOrderEventsErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsListStoreOrderEventsError = SiteConnectionsListStoreOrderEventsErrors[keyof SiteConnectionsListStoreOrderEventsErrors];
+
+export type SiteConnectionsListStoreOrderEventsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StoreOrderEventHistory;
+};
+
+export type SiteConnectionsListStoreOrderEventsResponse = SiteConnectionsListStoreOrderEventsResponses[keyof SiteConnectionsListStoreOrderEventsResponses];
+
+export type SiteConnectionsRetryStoreOrderEventData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+    eventId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/order-events/{eventId}/retry';
+};
+
+export type SiteConnectionsRetryStoreOrderEventErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsRetryStoreOrderEventError = SiteConnectionsRetryStoreOrderEventErrors[keyof SiteConnectionsRetryStoreOrderEventErrors];
+
+export type SiteConnectionsRetryStoreOrderEventResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsRetryStoreOrderEventResponse = SiteConnectionsRetryStoreOrderEventResponses[keyof SiteConnectionsRetryStoreOrderEventResponses];
+
+export type SiteConnectionsGetOrderImportData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/order-import';
+};
+
+export type SiteConnectionsGetOrderImportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsGetOrderImportError = SiteConnectionsGetOrderImportErrors[keyof SiteConnectionsGetOrderImportErrors];
+
+export type SiteConnectionsGetOrderImportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: OrderImportProgress;
+};
+
+export type SiteConnectionsGetOrderImportResponse = SiteConnectionsGetOrderImportResponses[keyof SiteConnectionsGetOrderImportResponses];
+
+export type SiteConnectionsRunOrderImportData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/order-import';
+};
+
+export type SiteConnectionsRunOrderImportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsRunOrderImportError = SiteConnectionsRunOrderImportErrors[keyof SiteConnectionsRunOrderImportErrors];
+
+export type SiteConnectionsRunOrderImportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: OrderImportProgress;
+};
+
+export type SiteConnectionsRunOrderImportResponse = SiteConnectionsRunOrderImportResponses[keyof SiteConnectionsRunOrderImportResponses];
+
+export type SiteConnectionsPreviewCustomerImportData = {
+  body: CustomerImportPageInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/preview-customer-import';
+};
+
+export type SiteConnectionsPreviewCustomerImportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsPreviewCustomerImportError = SiteConnectionsPreviewCustomerImportErrors[keyof SiteConnectionsPreviewCustomerImportErrors];
+
+export type SiteConnectionsPreviewCustomerImportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: CustomerImportPreview;
+};
+
+export type SiteConnectionsPreviewCustomerImportResponse = SiteConnectionsPreviewCustomerImportResponses[keyof SiteConnectionsPreviewCustomerImportResponses];
+
+export type SiteConnectionsRevokeOAuthData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/revoke-oauth';
+};
+
+export type SiteConnectionsRevokeOAuthErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsRevokeOAuthError = SiteConnectionsRevokeOAuthErrors[keyof SiteConnectionsRevokeOAuthErrors];
+
+export type SiteConnectionsRevokeOAuthResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsRevokeOAuthResponse = SiteConnectionsRevokeOAuthResponses[keyof SiteConnectionsRevokeOAuthResponses];
+
+export type SiteConnectionsRunCustomerImportData = {
+  body: CustomerImportPageInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/run-customer-import';
+};
+
+export type SiteConnectionsRunCustomerImportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsRunCustomerImportError = SiteConnectionsRunCustomerImportErrors[keyof SiteConnectionsRunCustomerImportErrors];
+
+export type SiteConnectionsRunCustomerImportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: CustomerImportPage;
+};
+
+export type SiteConnectionsRunCustomerImportResponse = SiteConnectionsRunCustomerImportResponses[keyof SiteConnectionsRunCustomerImportResponses];
+
+export type SiteConnectionsSenderOptionsData = {
+  body: ConnectionOptionsInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/sender-options';
+};
+
+export type SiteConnectionsSenderOptionsErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsSenderOptionsError = SiteConnectionsSenderOptionsErrors[keyof SiteConnectionsSenderOptionsErrors];
+
+export type SiteConnectionsSenderOptionsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionOptionsPage;
+};
+
+export type SiteConnectionsSenderOptionsResponse = SiteConnectionsSenderOptionsResponses[keyof SiteConnectionsSenderOptionsResponses];
+
+export type SiteConnectionsSetCustomerImportData = {
+  body: SetCustomerImportInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/set-customer-import';
+};
+
+export type SiteConnectionsSetCustomerImportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsSetCustomerImportError = SiteConnectionsSetCustomerImportErrors[keyof SiteConnectionsSetCustomerImportErrors];
+
+export type SiteConnectionsSetCustomerImportResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsSetCustomerImportResponse = SiteConnectionsSetCustomerImportResponses[keyof SiteConnectionsSetCustomerImportResponses];
+
+export type SiteConnectionsSetOrderSubscriptionData = {
+  body: SetOrderSubscriptionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/set-order-subscription';
+};
+
+export type SiteConnectionsSetOrderSubscriptionErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsSetOrderSubscriptionError = SiteConnectionsSetOrderSubscriptionErrors[keyof SiteConnectionsSetOrderSubscriptionErrors];
+
+export type SiteConnectionsSetOrderSubscriptionResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionResource;
+};
+
+export type SiteConnectionsSetOrderSubscriptionResponse = SiteConnectionsSetOrderSubscriptionResponses[keyof SiteConnectionsSetOrderSubscriptionResponses];
+
+export type SiteConnectionsSetPauseData = {
+  body: SetConnectionPauseInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/connections/{id}/set-pause';
+};
+
+export type SiteConnectionsSetPauseErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsSetPauseError = SiteConnectionsSetPauseErrors[keyof SiteConnectionsSetPauseErrors];
+
+export type SiteConnectionsSetPauseResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ConnectionResource;
+};
+
+export type SiteConnectionsSetPauseResponse = SiteConnectionsSetPauseResponses[keyof SiteConnectionsSetPauseResponses];
+
 export type SiteWorkspacesStateConsentData = {
   body?: never;
   path: {
@@ -31437,6 +31732,38 @@ export type SitePersonalTokensDeleteResponses = {
 };
 
 export type SitePersonalTokensDeleteResponse = SitePersonalTokensDeleteResponses[keyof SitePersonalTokensDeleteResponses];
+
+export type SiteConnectionsCatalogData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/provider-catalog';
+};
+
+export type SiteConnectionsCatalogErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsCatalogError = SiteConnectionsCatalogErrors[keyof SiteConnectionsCatalogErrors];
+
+export type SiteConnectionsCatalogResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<ProviderCatalogEntry>;
+};
+
+export type SiteConnectionsCatalogResponse = SiteConnectionsCatalogResponses[keyof SiteConnectionsCatalogResponses];
 
 export type SiteWorkspacesGetRevenueSettingsData = {
   body?: never;

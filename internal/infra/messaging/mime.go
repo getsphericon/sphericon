@@ -48,16 +48,20 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	} else {
 		m.SetMessageID()
 	}
+	// Postmark assigns a different provider ID. Its webhook echoes this SMTP Message-ID in metadata.
+	if msg.FeedbackAdapter == inboundadapter.Postmark {
+		m.SetGenHeader("X-PM-Metadata-Sphericon-Message-Id", m.GetMessageID())
+	}
 	if msg.Origin != nil && msg.Origin.Surface == SurfaceTest {
 		m.SetGenHeader("X-Sphericon-Origin", string(SurfaceTest))
-		switch msg.TestSendAdapter {
+		switch msg.FeedbackAdapter {
 		case inboundadapter.Postmark:
 			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(SurfaceTest))
 		case inboundadapter.Mailgun:
 			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
 		case inboundadapter.SES:
 			m.SetGenHeader("X-SES-MESSAGE-TAGS", "sphericon-origin=test")
-		case inboundadapter.Telegram, inboundadapter.Twilio, inboundadapter.Generic, "":
+		case inboundadapter.Telegram, inboundadapter.Twilio, "":
 			// Their callbacks echo no origin of the message (the generic sender's own, if it echoes one, is its own).
 		}
 	}

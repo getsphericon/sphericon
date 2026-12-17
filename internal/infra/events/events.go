@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -293,6 +294,8 @@ type CollectedEvent struct {
 	// DedupID is the upstream identity when the client gave it a clientEventId
 	// (DedupKey: the source, the Workspace and that id). Empty for an event without one.
 	DedupID string `json:"dedupId,omitempty"`
+	// OrderFeed is attached by the trusted intake and used only during financial acceptance.
+	OrderFeed orderorigin.Feed `json:"-"`
 }
 
 func (*CollectedEvent) EventName() string  { return NameCollected }

@@ -76,21 +76,17 @@ func (t telegram) pressed(ctx context.Context, tx Tx, m inbound.InboundMessage) 
 			return err
 		}
 	}
-	tx.After(func(ctx context.Context) { t.answer(ctx, tx, m.CallbackID) })
-	return nil
-}
-
-// answer acknowledges a button press, best effort: the press is recorded and Telegram stops
-// waiting for an answer by itself after a while.
-func (t telegram) answer(ctx context.Context, tx Tx, callbackID string) {
-	bot, err := t.integ.Bot(tx.Integration)
+	bot, err := t.integ.Bot(ctx, tx.Scoped, tx.Integration)
 	if err != nil {
 		slog.WarnContext(ctx, "ingest: cannot open the bot to answer a button press", "integration_id", tx.Integration.ID, "err", err)
-		return
+		return nil
 	}
-	if err := bot.AnswerCallbackQuery(ctx, callbackID); err != nil {
-		slog.WarnContext(ctx, "ingest: answering a button press failed", "integration_id", tx.Integration.ID, "err", err)
-	}
+	tx.After(func(ctx context.Context) {
+		if err := bot.AnswerCallbackQuery(ctx, m.CallbackID); err != nil {
+			slog.WarnContext(ctx, "ingest: answering a button press failed", "integration_id", tx.Integration.ID, "err", err)
+		}
+	})
+	return nil
 }
 
 func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via string, msg *ent.OutboundMessage) error {

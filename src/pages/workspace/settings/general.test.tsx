@@ -114,7 +114,12 @@ const formats = handleSitePostalAddressFormatsGet(({ params }) =>
 )
 
 const revenueSettings = handleSiteWorkspacesGetRevenueSettings({
-  body: { reportingCurrency: null, attributionWindowDays: 5, revision: 1 },
+  body: {
+    reportingCurrency: null,
+    attributionWindowDays: 5,
+    revision: 1,
+    authoritativeOrderFeeds: [],
+  },
 })
 
 const sendingRules = handleSiteWorkspacesGetSendingRules({

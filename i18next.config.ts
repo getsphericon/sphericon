@@ -48,6 +48,7 @@ export default defineConfig({
       'rules.dryRunOutcome.*',
       'rules.firingStatus.*',
       'settings.members.source.*',
+      'settings.orderEvents.outcomes.*',
       'settings.postalAddressFields.*',
       'setupChecklist.steps.*.action',
       'signin.errors.*',

@@ -4934,9 +4934,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   attribution_window_days: 5
-# Declared: a Workspace whose five generic-adapter Integrations each declare the report kinds of their source as a
-# member sets them on the adapter form (callbackinterpretation declared_reports_test.go). It also
-# has sent traffic for the Ingest hook health report, including a disabled relay and an SMS integration.
+# Declared: sent traffic for the Ingest hook health report, including a disabled relay and an SMS integration.
 - id: 1070010 # fixture: Declared
   revision: 1
   name: Declared
@@ -5312,21 +5310,6 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  engagement_tracking_default: track
-  attribution_window_days: 5
-
-# Translator: a sending SMS Broadcast and its independent content-refusal figures.
-- id: 1315000 # fixture: Translator
-  revision: 1
-  name: Translator
-  collect_key: omck_test_translator_collect_key
-  postal_country: US
-  postal_line1: 100 Market Street
-  postal_locality: Springfield
-  postal_region: IL
-  postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

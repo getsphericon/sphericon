@@ -9,107 +9,75 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSmsHttpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ConnectedSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSesConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput? CreateSesCompatibleConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSesConfigInput? ConnectedSesConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput?>("CreateSesCompatibleConfigInput"); }
-            set { BackingStore?.Set("CreateSesCompatibleConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSesConfigInput?>("ConnectedSesConfigInput"); }
+            set { BackingStore?.Set("ConnectedSesConfigInput", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput CreateSesCompatibleConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSesConfigInput ConnectedSesConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput>("CreateSesCompatibleConfigInput"); }
-            set { BackingStore?.Set("CreateSesCompatibleConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSesConfigInput>("ConnectedSesConfigInput"); }
+            set { BackingStore?.Set("ConnectedSesConfigInput", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmsConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateSesConfigInput? CreateSesConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSmsConfigInput? ConnectedSmsConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesConfigInput?>("CreateSesConfigInput"); }
-            set { BackingStore?.Set("CreateSesConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfigInput?>("ConnectedSmsConfigInput"); }
+            set { BackingStore?.Set("ConnectedSmsConfigInput", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateSesConfigInput CreateSesConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSmsConfigInput ConnectedSmsConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesConfigInput>("CreateSesConfigInput"); }
-            set { BackingStore?.Set("CreateSesConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmsConfigInput>("ConnectedSmsConfigInput"); }
+            set { BackingStore?.Set("ConnectedSmsConfigInput", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSmsHttpConfigInput"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedSmtpConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateSmsHttpConfigInput? CreateSmsHttpConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSmtpConfigInput? ConnectedSmtpConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput?>("CreateSmsHttpConfigInput"); }
-            set { BackingStore?.Set("CreateSmsHttpConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmtpConfigInput?>("ConnectedSmtpConfigInput"); }
+            set { BackingStore?.Set("ConnectedSmtpConfigInput", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateSmsHttpConfigInput CreateSmsHttpConfigInput
+        public global::Sphericon.Generated.Models.ConnectedSmtpConfigInput ConnectedSmtpConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput>("CreateSmsHttpConfigInput"); }
-            set { BackingStore?.Set("CreateSmsHttpConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedSmtpConfigInput>("ConnectedSmtpConfigInput"); }
+            set { BackingStore?.Set("ConnectedSmtpConfigInput", value); }
         }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ConnectedTelegramConfigInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.CreateTelegramConfigInput? CreateTelegramConfigInput
+        public global::Sphericon.Generated.Models.ConnectedTelegramConfigInput? ConnectedTelegramConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTelegramConfigInput?>("CreateTelegramConfigInput"); }
-            set { BackingStore?.Set("CreateTelegramConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedTelegramConfigInput?>("ConnectedTelegramConfigInput"); }
+            set { BackingStore?.Set("ConnectedTelegramConfigInput", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.CreateTelegramConfigInput CreateTelegramConfigInput
+        public global::Sphericon.Generated.Models.ConnectedTelegramConfigInput ConnectedTelegramConfigInput
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTelegramConfigInput>("CreateTelegramConfigInput"); }
-            set { BackingStore?.Set("CreateTelegramConfigInput", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput? CreateTwilioApiKeyConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput?>("CreateTwilioApiKeyConfigInput"); }
-            set { BackingStore?.Set("CreateTwilioApiKeyConfigInput", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput CreateTwilioApiKeyConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput>("CreateTwilioApiKeyConfigInput"); }
-            set { BackingStore?.Set("CreateTwilioApiKeyConfigInput", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput? CreateTwilioAuthTokenConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput?>("CreateTwilioAuthTokenConfigInput"); }
-            set { BackingStore?.Set("CreateTwilioAuthTokenConfigInput", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput CreateTwilioAuthTokenConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput>("CreateTwilioAuthTokenConfigInput"); }
-            set { BackingStore?.Set("CreateTwilioAuthTokenConfigInput", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectedTelegramConfigInput>("ConnectedTelegramConfigInput"); }
+            set { BackingStore?.Set("ConnectedTelegramConfigInput", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/></summary>
@@ -126,22 +94,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboxConfigInput>("InboxConfigInput"); }
             set { BackingStore?.Set("InboxConfigInput", value); }
-        }
-#endif
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SmtpConfigInput? SmtpConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput?>("SmtpConfigInput"); }
-            set { BackingStore?.Set("SmtpConfigInput", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SmtpConfigInput SmtpConfigInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmtpConfigInput>("SmtpConfigInput"); }
-            set { BackingStore?.Set("SmtpConfigInput", value); }
         }
 #endif
         /// <summary>
@@ -161,37 +113,25 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.CreateIntegrationConfigInput();
-            if("sesCompatible".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("connectedSes".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.CreateSesCompatibleConfigInput = new global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput();
+                result.ConnectedSesConfigInput = new global::Sphericon.Generated.Models.ConnectedSesConfigInput();
             }
-            else if("ses".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            else if("connectedSms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.CreateSesConfigInput = new global::Sphericon.Generated.Models.CreateSesConfigInput();
+                result.ConnectedSmsConfigInput = new global::Sphericon.Generated.Models.ConnectedSmsConfigInput();
             }
-            else if("smsHttp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            else if("connectedSmtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.CreateSmsHttpConfigInput = new global::Sphericon.Generated.Models.CreateSmsHttpConfigInput();
+                result.ConnectedSmtpConfigInput = new global::Sphericon.Generated.Models.ConnectedSmtpConfigInput();
             }
-            else if("telegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            else if("connectedTelegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.CreateTelegramConfigInput = new global::Sphericon.Generated.Models.CreateTelegramConfigInput();
-            }
-            else if("twilioApiKey".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.CreateTwilioApiKeyConfigInput = new global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput();
-            }
-            else if("twilioAuthToken".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.CreateTwilioAuthTokenConfigInput = new global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput();
+                result.ConnectedTelegramConfigInput = new global::Sphericon.Generated.Models.ConnectedTelegramConfigInput();
             }
             else if("inbox".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.InboxConfigInput = new global::Sphericon.Generated.Models.InboxConfigInput();
-            }
-            else if("smtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.SmtpConfigInput = new global::Sphericon.Generated.Models.SmtpConfigInput();
             }
             return result;
         }
@@ -201,37 +141,25 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(CreateSesCompatibleConfigInput != null)
+            if(ConnectedSesConfigInput != null)
             {
-                return CreateSesCompatibleConfigInput.GetFieldDeserializers();
+                return ConnectedSesConfigInput.GetFieldDeserializers();
             }
-            else if(CreateSesConfigInput != null)
+            else if(ConnectedSmsConfigInput != null)
             {
-                return CreateSesConfigInput.GetFieldDeserializers();
+                return ConnectedSmsConfigInput.GetFieldDeserializers();
             }
-            else if(CreateSmsHttpConfigInput != null)
+            else if(ConnectedSmtpConfigInput != null)
             {
-                return CreateSmsHttpConfigInput.GetFieldDeserializers();
+                return ConnectedSmtpConfigInput.GetFieldDeserializers();
             }
-            else if(CreateTelegramConfigInput != null)
+            else if(ConnectedTelegramConfigInput != null)
             {
-                return CreateTelegramConfigInput.GetFieldDeserializers();
-            }
-            else if(CreateTwilioApiKeyConfigInput != null)
-            {
-                return CreateTwilioApiKeyConfigInput.GetFieldDeserializers();
-            }
-            else if(CreateTwilioAuthTokenConfigInput != null)
-            {
-                return CreateTwilioAuthTokenConfigInput.GetFieldDeserializers();
+                return ConnectedTelegramConfigInput.GetFieldDeserializers();
             }
             else if(InboxConfigInput != null)
             {
                 return InboxConfigInput.GetFieldDeserializers();
-            }
-            else if(SmtpConfigInput != null)
-            {
-                return SmtpConfigInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -242,37 +170,25 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(CreateSesCompatibleConfigInput != null)
+            if(ConnectedSesConfigInput != null)
             {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput>(null, CreateSesCompatibleConfigInput);
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSesConfigInput>(null, ConnectedSesConfigInput);
             }
-            else if(CreateSesConfigInput != null)
+            else if(ConnectedSmsConfigInput != null)
             {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesConfigInput>(null, CreateSesConfigInput);
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmsConfigInput>(null, ConnectedSmsConfigInput);
             }
-            else if(CreateSmsHttpConfigInput != null)
+            else if(ConnectedSmtpConfigInput != null)
             {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput>(null, CreateSmsHttpConfigInput);
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedSmtpConfigInput>(null, ConnectedSmtpConfigInput);
             }
-            else if(CreateTelegramConfigInput != null)
+            else if(ConnectedTelegramConfigInput != null)
             {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateTelegramConfigInput>(null, CreateTelegramConfigInput);
-            }
-            else if(CreateTwilioApiKeyConfigInput != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput>(null, CreateTwilioApiKeyConfigInput);
-            }
-            else if(CreateTwilioAuthTokenConfigInput != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput>(null, CreateTwilioAuthTokenConfigInput);
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectedTelegramConfigInput>(null, ConnectedTelegramConfigInput);
             }
             else if(InboxConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.InboxConfigInput>(null, InboxConfigInput);
-            }
-            else if(SmtpConfigInput != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.SmtpConfigInput>(null, SmtpConfigInput);
             }
         }
     }

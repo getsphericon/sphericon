@@ -22,11 +22,14 @@ func financialKey(workspaceID int64, namespace, id string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (p Parsed) refundKey(workspaceID int64) string {
+func (p Parsed) refundKey(workspaceID int64, origin string) string {
 	if p.RefundID == "" {
 		return ""
 	}
-	return financialKey(workspaceID, "refund:"+p.OrderID, p.RefundID)
+	if origin == "" {
+		return financialKey(workspaceID, "refund:"+p.OrderID, p.RefundID)
+	}
+	return financialKey(workspaceID, "scoped-refund:"+orderKey(workspaceID, p.OrderID, origin), p.RefundID)
 }
 
 // A purchase correction replaces the purchase amount. Each refund remains in force and a
@@ -113,7 +116,7 @@ func (r *restatement) run(ctx context.Context, s *ent.Scoped) error {
 }
 
 func orderKeyOf(s *ent.Scoped, ord *ent.Order) string {
-	return financialKey(s.WorkspaceID(), "order", ord.OrderID)
+	return orderKey(s.WorkspaceID(), ord.OrderID, ord.OriginKey)
 }
 
 // restate runs inside the worker's Order transaction. Only movements at or after the new

@@ -24,6 +24,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldOrderID holds the string denoting the order_id field in the database.
 	FieldOrderID = "order_id"
+	// FieldOriginKey holds the string denoting the origin_key field in the database.
+	FieldOriginKey = "origin_key"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
 	// FieldCurrency holds the string denoting the currency field in the database.
@@ -111,6 +113,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldOrderID,
+	FieldOriginKey,
 	FieldContactID,
 	FieldCurrency,
 	FieldLines,
@@ -143,6 +146,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	OrderIDValidator func(string) error
+	// DefaultOriginKey holds the default value on creation for the "origin_key" field.
+	DefaultOriginKey string
 	// CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	CurrencyValidator func(string) error
 )
@@ -183,6 +188,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByOrderID orders the results by the order_id field.
 func ByOrderID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrderID, opts...).ToFunc()
+}
+
+// ByOriginKey orders the results by the origin_key field.
+func ByOriginKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOriginKey, opts...).ToFunc()
 }
 
 // ByContactID orders the results by the contact_id field.

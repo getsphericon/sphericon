@@ -237,6 +237,30 @@ func (f ConfirmationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConfirmationMutation", m)
 }
 
+// The ConnectionFunc type is an adapter to allow the use of ordinary
+// function as Connection mutator.
+type ConnectionFunc func(context.Context, *ent.ConnectionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionMutation", m)
+}
+
+// The ConnectionLimiterFunc type is an adapter to allow the use of ordinary
+// function as ConnectionLimiter mutator.
+type ConnectionLimiterFunc func(context.Context, *ent.ConnectionLimiterMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionLimiterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionLimiterMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionLimiterMutation", m)
+}
+
 // The ConsentRecordFunc type is an adapter to allow the use of ordinary
 // function as ConsentRecord mutator.
 type ConsentRecordFunc func(context.Context, *ent.ConsentRecordMutation) (ent.Value, error)
@@ -861,6 +885,18 @@ func (f ProviderLimiterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProviderLimiterMutation", m)
 }
 
+// The ProviderOAuthAttemptFunc type is an adapter to allow the use of ordinary
+// function as ProviderOAuthAttempt mutator.
+type ProviderOAuthAttemptFunc func(context.Context, *ent.ProviderOAuthAttemptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ProviderOAuthAttemptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ProviderOAuthAttemptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProviderOAuthAttemptMutation", m)
+}
+
 // The RecipientDomainFunc type is an adapter to allow the use of ordinary
 // function as RecipientDomain mutator.
 type RecipientDomainFunc func(context.Context, *ent.RecipientDomainMutation) (ent.Value, error)
@@ -1147,6 +1183,18 @@ func (f StartTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StartTokenMutation", m)
+}
+
+// The StoreOrderEventFunc type is an adapter to allow the use of ordinary
+// function as StoreOrderEvent mutator.
+type StoreOrderEventFunc func(context.Context, *ent.StoreOrderEventMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StoreOrderEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StoreOrderEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StoreOrderEventMutation", m)
 }
 
 // The SuppressionFunc type is an adapter to allow the use of ordinary

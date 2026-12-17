@@ -30,6 +30,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -68,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -82,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -99,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
 // WorkspaceUpdate is the builder for updating Workspace entities.
@@ -542,6 +547,24 @@ func (_u *WorkspaceUpdate) SetNillableEngagementTrackingDefault(v *workspace.Eng
 	if v != nil {
 		_u.SetEngagementTrackingDefault(*v)
 	}
+	return _u
+}
+
+// SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdate) SetAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceUpdate {
+	_u.mutation.SetAuthoritativeOrderFeeds(v)
+	return _u
+}
+
+// AppendAuthoritativeOrderFeeds appends value to the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdate) AppendAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceUpdate {
+	_u.mutation.AppendAuthoritativeOrderFeeds(v)
+	return _u
+}
+
+// ClearAuthoritativeOrderFeeds clears the value of the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdate) ClearAuthoritativeOrderFeeds() *WorkspaceUpdate {
+	_u.mutation.ClearAuthoritativeOrderFeeds()
 	return _u
 }
 
@@ -1202,6 +1225,51 @@ func (_u *WorkspaceUpdate) AddIntegrations(v ...*Integration) *WorkspaceUpdate {
 	return _u.AddIntegrationIDs(ids...)
 }
 
+// AddConnectionIDs adds the "connections" edge to the Connection entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionIDs(ids...)
+	return _u
+}
+
+// AddConnections adds the "connections" edges to the Connection entity.
+func (_u *WorkspaceUpdate) AddConnections(v ...*Connection) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionIDs(ids...)
+}
+
+// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
+func (_u *WorkspaceUpdate) AddStoreOrderEventIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddStoreOrderEventIDs(ids...)
+	return _u
+}
+
+// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
+func (_u *WorkspaceUpdate) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStoreOrderEventIDs(ids...)
+}
+
+// AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
+func (_u *WorkspaceUpdate) AddProviderOauthAttemptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddProviderOauthAttemptIDs(ids...)
+	return _u
+}
+
+// AddProviderOauthAttempts adds the "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
+func (_u *WorkspaceUpdate) AddProviderOauthAttempts(v ...*ProviderOAuthAttempt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddProviderOauthAttemptIDs(ids...)
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *WorkspaceUpdate) AddTestSendReceiptIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -1305,6 +1373,21 @@ func (_u *WorkspaceUpdate) AddProviderLimiters(v ...*ProviderLimiter) *Workspace
 		ids[i] = v[i].ID
 	}
 	return _u.AddProviderLimiterIDs(ids...)
+}
+
+// AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionLimiterIDs(ids...)
+	return _u
+}
+
+// AddConnectionLimiters adds the "connection_limiters" edges to the ConnectionLimiter entity.
+func (_u *WorkspaceUpdate) AddConnectionLimiters(v ...*ConnectionLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionLimiterIDs(ids...)
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
@@ -2625,6 +2708,69 @@ func (_u *WorkspaceUpdate) RemoveIntegrations(v ...*Integration) *WorkspaceUpdat
 	return _u.RemoveIntegrationIDs(ids...)
 }
 
+// ClearConnections clears all "connections" edges to the Connection entity.
+func (_u *WorkspaceUpdate) ClearConnections() *WorkspaceUpdate {
+	_u.mutation.ClearConnections()
+	return _u
+}
+
+// RemoveConnectionIDs removes the "connections" edge to Connection entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionIDs(ids...)
+	return _u
+}
+
+// RemoveConnections removes "connections" edges to Connection entities.
+func (_u *WorkspaceUpdate) RemoveConnections(v ...*Connection) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionIDs(ids...)
+}
+
+// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
+func (_u *WorkspaceUpdate) ClearStoreOrderEvents() *WorkspaceUpdate {
+	_u.mutation.ClearStoreOrderEvents()
+	return _u
+}
+
+// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
+func (_u *WorkspaceUpdate) RemoveStoreOrderEventIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+	return _u
+}
+
+// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
+func (_u *WorkspaceUpdate) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStoreOrderEventIDs(ids...)
+}
+
+// ClearProviderOauthAttempts clears all "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
+func (_u *WorkspaceUpdate) ClearProviderOauthAttempts() *WorkspaceUpdate {
+	_u.mutation.ClearProviderOauthAttempts()
+	return _u
+}
+
+// RemoveProviderOauthAttemptIDs removes the "provider_oauth_attempts" edge to ProviderOAuthAttempt entities by IDs.
+func (_u *WorkspaceUpdate) RemoveProviderOauthAttemptIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveProviderOauthAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveProviderOauthAttempts removes "provider_oauth_attempts" edges to ProviderOAuthAttempt entities.
+func (_u *WorkspaceUpdate) RemoveProviderOauthAttempts(v ...*ProviderOAuthAttempt) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveProviderOauthAttemptIDs(ids...)
+}
+
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
 func (_u *WorkspaceUpdate) ClearTestSendReceipts() *WorkspaceUpdate {
 	_u.mutation.ClearTestSendReceipts()
@@ -2770,6 +2916,27 @@ func (_u *WorkspaceUpdate) RemoveProviderLimiters(v ...*ProviderLimiter) *Worksp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveProviderLimiterIDs(ids...)
+}
+
+// ClearConnectionLimiters clears all "connection_limiters" edges to the ConnectionLimiter entity.
+func (_u *WorkspaceUpdate) ClearConnectionLimiters() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionLimiters()
+	return _u
+}
+
+// RemoveConnectionLimiterIDs removes the "connection_limiters" edge to ConnectionLimiter entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionLimiterIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionLimiters removes "connection_limiters" edges to ConnectionLimiter entities.
+func (_u *WorkspaceUpdate) RemoveConnectionLimiters(v ...*ConnectionLimiter) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionLimiterIDs(ids...)
 }
 
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
@@ -4118,6 +4285,17 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.EngagementTrackingDefault(); ok {
 		_spec.SetField(workspace.FieldEngagementTrackingDefault, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.AuthoritativeOrderFeeds(); ok {
+		_spec.SetField(workspace.FieldAuthoritativeOrderFeeds, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAuthoritativeOrderFeeds(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, workspace.FieldAuthoritativeOrderFeeds, value)
+		})
+	}
+	if _u.mutation.AuthoritativeOrderFeedsCleared() {
+		_spec.ClearField(workspace.FieldAuthoritativeOrderFeeds, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.ReportingCurrency(); ok {
 		_spec.SetField(workspace.FieldReportingCurrency, field.TypeString, value)
 	}
@@ -5329,6 +5507,141 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StoreOrderEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProviderOauthAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedProviderOauthAttemptsIDs(); len(nodes) > 0 && !_u.mutation.ProviderOauthAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProviderOauthAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -5637,6 +5950,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionLimitersIDs(); len(nodes) > 0 && !_u.mutation.ConnectionLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -8404,6 +8762,24 @@ func (_u *WorkspaceUpdateOne) SetNillableEngagementTrackingDefault(v *workspace.
 	return _u
 }
 
+// SetAuthoritativeOrderFeeds sets the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdateOne) SetAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceUpdateOne {
+	_u.mutation.SetAuthoritativeOrderFeeds(v)
+	return _u
+}
+
+// AppendAuthoritativeOrderFeeds appends value to the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdateOne) AppendAuthoritativeOrderFeeds(v []orderorigin.Rule) *WorkspaceUpdateOne {
+	_u.mutation.AppendAuthoritativeOrderFeeds(v)
+	return _u
+}
+
+// ClearAuthoritativeOrderFeeds clears the value of the "authoritative_order_feeds" field.
+func (_u *WorkspaceUpdateOne) ClearAuthoritativeOrderFeeds() *WorkspaceUpdateOne {
+	_u.mutation.ClearAuthoritativeOrderFeeds()
+	return _u
+}
+
 // SetReportingCurrency sets the "reporting_currency" field.
 func (_u *WorkspaceUpdateOne) SetReportingCurrency(v string) *WorkspaceUpdateOne {
 	_u.mutation.SetReportingCurrency(v)
@@ -9061,6 +9437,51 @@ func (_u *WorkspaceUpdateOne) AddIntegrations(v ...*Integration) *WorkspaceUpdat
 	return _u.AddIntegrationIDs(ids...)
 }
 
+// AddConnectionIDs adds the "connections" edge to the Connection entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionIDs(ids...)
+	return _u
+}
+
+// AddConnections adds the "connections" edges to the Connection entity.
+func (_u *WorkspaceUpdateOne) AddConnections(v ...*Connection) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionIDs(ids...)
+}
+
+// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
+func (_u *WorkspaceUpdateOne) AddStoreOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddStoreOrderEventIDs(ids...)
+	return _u
+}
+
+// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
+func (_u *WorkspaceUpdateOne) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStoreOrderEventIDs(ids...)
+}
+
+// AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
+func (_u *WorkspaceUpdateOne) AddProviderOauthAttemptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddProviderOauthAttemptIDs(ids...)
+	return _u
+}
+
+// AddProviderOauthAttempts adds the "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
+func (_u *WorkspaceUpdateOne) AddProviderOauthAttempts(v ...*ProviderOAuthAttempt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddProviderOauthAttemptIDs(ids...)
+}
+
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
 func (_u *WorkspaceUpdateOne) AddTestSendReceiptIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddTestSendReceiptIDs(ids...)
@@ -9164,6 +9585,21 @@ func (_u *WorkspaceUpdateOne) AddProviderLimiters(v ...*ProviderLimiter) *Worksp
 		ids[i] = v[i].ID
 	}
 	return _u.AddProviderLimiterIDs(ids...)
+}
+
+// AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionLimiterIDs(ids...)
+	return _u
+}
+
+// AddConnectionLimiters adds the "connection_limiters" edges to the ConnectionLimiter entity.
+func (_u *WorkspaceUpdateOne) AddConnectionLimiters(v ...*ConnectionLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionLimiterIDs(ids...)
 }
 
 // AddSendCapLimiterIDs adds the "send_cap_limiters" edge to the SendCapLimiter entity by IDs.
@@ -10484,6 +10920,69 @@ func (_u *WorkspaceUpdateOne) RemoveIntegrations(v ...*Integration) *WorkspaceUp
 	return _u.RemoveIntegrationIDs(ids...)
 }
 
+// ClearConnections clears all "connections" edges to the Connection entity.
+func (_u *WorkspaceUpdateOne) ClearConnections() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnections()
+	return _u
+}
+
+// RemoveConnectionIDs removes the "connections" edge to Connection entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionIDs(ids...)
+	return _u
+}
+
+// RemoveConnections removes "connections" edges to Connection entities.
+func (_u *WorkspaceUpdateOne) RemoveConnections(v ...*Connection) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionIDs(ids...)
+}
+
+// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
+func (_u *WorkspaceUpdateOne) ClearStoreOrderEvents() *WorkspaceUpdateOne {
+	_u.mutation.ClearStoreOrderEvents()
+	return _u
+}
+
+// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveStoreOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+	return _u
+}
+
+// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
+func (_u *WorkspaceUpdateOne) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStoreOrderEventIDs(ids...)
+}
+
+// ClearProviderOauthAttempts clears all "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
+func (_u *WorkspaceUpdateOne) ClearProviderOauthAttempts() *WorkspaceUpdateOne {
+	_u.mutation.ClearProviderOauthAttempts()
+	return _u
+}
+
+// RemoveProviderOauthAttemptIDs removes the "provider_oauth_attempts" edge to ProviderOAuthAttempt entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveProviderOauthAttemptIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveProviderOauthAttemptIDs(ids...)
+	return _u
+}
+
+// RemoveProviderOauthAttempts removes "provider_oauth_attempts" edges to ProviderOAuthAttempt entities.
+func (_u *WorkspaceUpdateOne) RemoveProviderOauthAttempts(v ...*ProviderOAuthAttempt) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveProviderOauthAttemptIDs(ids...)
+}
+
 // ClearTestSendReceipts clears all "test_send_receipts" edges to the TestSendReceipt entity.
 func (_u *WorkspaceUpdateOne) ClearTestSendReceipts() *WorkspaceUpdateOne {
 	_u.mutation.ClearTestSendReceipts()
@@ -10629,6 +11128,27 @@ func (_u *WorkspaceUpdateOne) RemoveProviderLimiters(v ...*ProviderLimiter) *Wor
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveProviderLimiterIDs(ids...)
+}
+
+// ClearConnectionLimiters clears all "connection_limiters" edges to the ConnectionLimiter entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionLimiters() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionLimiters()
+	return _u
+}
+
+// RemoveConnectionLimiterIDs removes the "connection_limiters" edge to ConnectionLimiter entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionLimiterIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionLimiters removes "connection_limiters" edges to ConnectionLimiter entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionLimiters(v ...*ConnectionLimiter) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionLimiterIDs(ids...)
 }
 
 // ClearSendCapLimiters clears all "send_cap_limiters" edges to the SendCapLimiter entity.
@@ -12007,6 +12527,17 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	if value, ok := _u.mutation.EngagementTrackingDefault(); ok {
 		_spec.SetField(workspace.FieldEngagementTrackingDefault, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.AuthoritativeOrderFeeds(); ok {
+		_spec.SetField(workspace.FieldAuthoritativeOrderFeeds, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAuthoritativeOrderFeeds(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, workspace.FieldAuthoritativeOrderFeeds, value)
+		})
+	}
+	if _u.mutation.AuthoritativeOrderFeedsCleared() {
+		_spec.ClearField(workspace.FieldAuthoritativeOrderFeeds, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.ReportingCurrency(); ok {
 		_spec.SetField(workspace.FieldReportingCurrency, field.TypeString, value)
 	}
@@ -13218,6 +13749,141 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionsTable,
+			Columns: []string{workspace.ConnectionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StoreOrderEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.StoreOrderEventsTable,
+			Columns: []string{workspace.StoreOrderEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProviderOauthAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedProviderOauthAttemptsIDs(); len(nodes) > 0 && !_u.mutation.ProviderOauthAttemptsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProviderOauthAttemptsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ProviderOauthAttemptsTable,
+			Columns: []string{workspace.ProviderOauthAttemptsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(provideroauthattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.TestSendReceiptsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -13526,6 +14192,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionLimitersIDs(); len(nodes) > 0 && !_u.mutation.ConnectionLimitersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionLimitersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionLimitersTable,
+			Columns: []string{workspace.ConnectionLimitersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

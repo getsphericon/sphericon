@@ -67,9 +67,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	return &res, nil
 }
 
-// SiteIntegrationsSaveCredentials saves an integration's credentials: a config of its own kind,
-// whose blank secrets keep the stored ones (they are never read back), which the provider checks
-// anew. It takes the integration as read (ADR 0206).
+// SiteIntegrationsSaveCredentials updates the Connection and settings of an existing sender.
 func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *siteapi.SiteSaveIntegrationCredentialsInput, params siteapi.SiteIntegrationsSaveCredentialsParams) (*siteapi.SiteIntegrationResource, error) {
 	in, err := inputs.IntegrationCredentials(req)
 	if err != nil {

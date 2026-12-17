@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
-// The stored settings of every adapter the vocabulary names decode, SES with each of its forms.
-func TestEveryAdapterTheVocabularyNamesIsBuilt(t *testing.T) {
-	registry := builtin.Registry(inbound.NewTestCertificates())
+// The stored settings of every adapter the vocabulary names decode, including both SES forms.
+func TestStoredAdapterSettingsDecode(t *testing.T) {
+	registry := builtin.Registry(inbound.NewTestCertificates(), nil)
 	sns, eventPublishing := inboundadapter.SNS, inboundadapter.EventPublishing
 	stored := map[inboundadapter.Adapter][]*inboundadapter.Form{
 		inboundadapter.SES:      {&sns, &eventPublishing},
@@ -21,7 +21,6 @@ func TestEveryAdapterTheVocabularyNamesIsBuilt(t *testing.T) {
 		inboundadapter.Mailgun:  {nil},
 		inboundadapter.Telegram: {nil},
 		inboundadapter.Twilio:   {nil},
-		inboundadapter.Generic:  {nil},
 	}
 
 	for _, name := range inboundadapter.Adapter("").Values() {
@@ -34,7 +33,7 @@ func TestEveryAdapterTheVocabularyNamesIsBuilt(t *testing.T) {
 			require.NoError(t, err, name)
 			assert.Equal(t, adapter, settings.Adapter())
 			_, err = registry.Reporting(settings)
-			require.NoError(t, err, name)
+			assert.Equal(t, adapter != inboundadapter.Twilio, err == nil, "Twilio SMS callbacks run through the provider executor")
 		}
 	}
 }

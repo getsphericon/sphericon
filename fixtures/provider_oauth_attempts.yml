@@ -1,0 +1,24 @@
+- id: 1 # fixture: ProviderOAuthAttemptAcme
+  workspace_id: 1
+  state_hash: expired-Acme
+  actor_id: '1'
+  payload_encrypted: '{{ encrypt "{}" }}'
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 900 # fixture: ProviderOAuthAttemptGlobex
+  workspace_id: 2
+  state_hash: expired-Globex
+  actor_id: '1'
+  payload_encrypted: '{{ encrypt "{}" }}'
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 985000 # fixture: ProviderOAuthAttemptInRazedAll
+  workspace_id: 985000
+  state_hash: expired-InRazedAll
+  actor_id: '1'
+  payload_encrypted: '{{ encrypt "{}" }}'
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

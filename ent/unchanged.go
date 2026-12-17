@@ -291,6 +291,7 @@ func (m *IntegrationMutation) ifChanged() (func(context.Context) (Value, error),
 	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
 		switch e {
 		case "workspace":
+		case "connection":
 		default:
 			return nil, false
 		}
@@ -434,6 +435,9 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	if v, ok := m.AddedRetentionDays(); ok && v != 0 {
 		return nil, false
 	}
+	if v, ok := m.AppendedAuthoritativeOrderFeeds(); ok && len(v) > 0 {
+		return nil, false
+	}
 	if v, ok := m.AddedAttributionWindowDays(); ok && v != 0 {
 		return nil, false
 	}
@@ -444,7 +448,7 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 		return nil, false
 	}
 	noise := []string{workspace.FieldUpdatedAt, workspace.FieldRevision}
-	differ, ok := differs(m, noise, workspace.FieldLinkIdentityHosts)
+	differ, ok := differs(m, noise, workspace.FieldAuthoritativeOrderFeeds, workspace.FieldLinkIdentityHosts)
 	if !ok {
 		return nil, false
 	}

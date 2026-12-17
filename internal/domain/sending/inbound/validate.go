@@ -7,18 +7,16 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/smshttpbounds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Byte bounds of provider payload fields.
 const (
-	maxIDBytes     = smshttpbounds.SmsTranslatorProviderIdMaxLength
+	maxIDBytes     = 255
 	maxAddrBytes   = 254
 	maxDomainBytes = 253
 )
@@ -185,21 +183,9 @@ func NormalizeReachability(c ReachabilityChange) (ReachabilityChange, error) {
 	return c, nil
 }
 
-// ParseTime reads an occurred_at: an RFC 3339 time, zero when absent.
-func ParseTime(v string) (time.Time, error) {
-	if v == "" {
-		return time.Time{}, nil
-	}
-	t, err := time.Parse(time.RFC3339Nano, v)
-	if err != nil {
-		return time.Time{}, errors.New("occurred_at is not an RFC 3339 time")
-	}
-	return t.UTC(), nil
-}
-
 // validID checks a fact's provider event id.
 func validID(id string) error {
-	if len(id) < smshttpbounds.SmsTranslatorProviderIdMinLength || len(id) > maxIDBytes || !utf8.ValidString(id) {
+	if id == "" || len(id) > maxIDBytes || !utf8.ValidString(id) {
 		return fmt.Errorf("id must be a non-empty string of at most %d bytes", maxIDBytes)
 	}
 	return nil

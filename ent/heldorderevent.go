@@ -27,6 +27,8 @@ type HeldOrderEvent struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// OrderID holds the value of the "order_id" field.
 	OrderID string `json:"order_id,omitempty"`
+	// OriginKey holds the value of the "origin_key" field.
+	OriginKey string `json:"origin_key,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind heldorderevent.Kind `json:"kind,omitempty"`
 	// Properties holds the value of the "properties" field.
@@ -72,7 +74,7 @@ func (*HeldOrderEvent) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case heldorderevent.FieldID, heldorderevent.FieldWorkspaceID, heldorderevent.FieldSubmicroNanos:
 			values[i] = new(sql.NullInt64)
-		case heldorderevent.FieldOrderID, heldorderevent.FieldKind, heldorderevent.FieldEventID:
+		case heldorderevent.FieldOrderID, heldorderevent.FieldOriginKey, heldorderevent.FieldKind, heldorderevent.FieldEventID:
 			values[i] = new(sql.NullString)
 		case heldorderevent.FieldCreatedAt, heldorderevent.FieldUpdatedAt, heldorderevent.FieldOccurredAt:
 			values[i] = new(sql.NullTime)
@@ -120,6 +122,12 @@ func (_m *HeldOrderEvent) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field order_id", values[i])
 			} else if value.Valid {
 				_m.OrderID = value.String
+			}
+		case heldorderevent.FieldOriginKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin_key", values[i])
+			} else if value.Valid {
+				_m.OriginKey = value.String
 			}
 		case heldorderevent.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -205,6 +213,9 @@ func (_m *HeldOrderEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("order_id=")
 	builder.WriteString(_m.OrderID)
+	builder.WriteString(", ")
+	builder.WriteString("origin_key=")
+	builder.WriteString(_m.OriginKey)
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Kind))

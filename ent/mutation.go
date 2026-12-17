@@ -30,6 +30,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -82,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -106,6 +109,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -141,6 +145,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -179,6 +184,8 @@ const (
 	TypeBroadcastRecipient            = "BroadcastRecipient"
 	TypeCapturedMessage               = "CapturedMessage"
 	TypeConfirmation                  = "Confirmation"
+	TypeConnection                    = "Connection"
+	TypeConnectionLimiter             = "ConnectionLimiter"
 	TypeConsentRecord                 = "ConsentRecord"
 	TypeConsentStamp                  = "ConsentStamp"
 	TypeContact                       = "Contact"
@@ -231,6 +238,7 @@ const (
 	TypePendingSignup                 = "PendingSignup"
 	TypePrivateRelayRange             = "PrivateRelayRange"
 	TypeProviderLimiter               = "ProviderLimiter"
+	TypeProviderOAuthAttempt          = "ProviderOAuthAttempt"
 	TypeRecipientDomain               = "RecipientDomain"
 	TypeRecoveryCode                  = "RecoveryCode"
 	TypeRule                          = "Rule"
@@ -255,6 +263,7 @@ const (
 	TypeStaffInvitation               = "StaffInvitation"
 	TypeStaffMember                   = "StaffMember"
 	TypeStartToken                    = "StartToken"
+	TypeStoreOrderEvent               = "StoreOrderEvent"
 	TypeSuppression                   = "Suppression"
 	TypeTag                           = "Tag"
 	TypeTestSendReceipt               = "TestSendReceipt"
@@ -7686,6 +7695,873 @@ func (m *ConfirmationMutation) OldField(ctx context.Context, name string) (ent.V
 	return nil, fmt.Errorf("unknown Confirmation field %s", name)
 }
 
+// ConnectionMutation represents an operation that mutates the Connection nodes in the graph.
+type ConnectionMutation struct {
+	connection.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*Connection, error)
+}
+
+var _ ent.Mutation = (*ConnectionMutation)(nil)
+
+// connectionOption allows management of the mutation configuration using functional options.
+type connectionOption func(*ConnectionMutation)
+
+// newConnectionMutation creates new mutation for the Connection entity.
+func newConnectionMutation(c config, op Op, opts ...connectionOption) *ConnectionMutation {
+	m := &ConnectionMutation{
+		Mutation: *connection.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Connection entities.
+func (m *ConnectionMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ConnectionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withConnectionID sets the ID field of the mutation.
+func withConnectionID(id int64) connectionOption {
+	return func(m *ConnectionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Connection
+		)
+		m.oldValue = func(ctx context.Context) (*Connection, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Connection.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withConnection sets the old Connection of the mutation.
+func withConnection(node *Connection) connectionOption {
+	return func(m *ConnectionMutation) {
+		m.oldValue = func(context.Context) (*Connection, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ConnectionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ConnectionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ConnectionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().Connection.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldDiscardedAt returns the old "discarded_at" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldDiscardedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDiscardedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDiscardedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDiscardedAt: %w", err)
+	}
+	return oldValue.DiscardedAt, nil
+}
+
+// OldName returns the old "name" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// OldProviderID returns the old "provider_id" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldProviderID(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
+	}
+	return oldValue.ProviderID, nil
+}
+
+// OldSettingsVersion returns the old "settings_version" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldSettingsVersion(ctx context.Context) (v int32, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSettingsVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSettingsVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettingsVersion: %w", err)
+	}
+	return oldValue.SettingsVersion, nil
+}
+
+// OldPaused returns the old "paused" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldPaused(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPaused is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaused: %w", err)
+	}
+	return oldValue.Paused, nil
+}
+
+// OldManaged returns the old "managed" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldManaged(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldManaged is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldManaged requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManaged: %w", err)
+	}
+	return oldValue.Managed, nil
+}
+
+// OldCanChangeAuthorization returns the old "can_change_authorization" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCanChangeAuthorization(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCanChangeAuthorization is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCanChangeAuthorization requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCanChangeAuthorization: %w", err)
+	}
+	return oldValue.CanChangeAuthorization, nil
+}
+
+// OldCanSetPause returns the old "can_set_pause" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCanSetPause(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCanSetPause is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCanSetPause requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCanSetPause: %w", err)
+	}
+	return oldValue.CanSetPause, nil
+}
+
+// OldCanDelete returns the old "can_delete" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCanDelete(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCanDelete is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCanDelete requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCanDelete: %w", err)
+	}
+	return oldValue.CanDelete, nil
+}
+
+// OldExternalAccount returns the old "external_account" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldExternalAccount(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExternalAccount is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExternalAccount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExternalAccount: %w", err)
+	}
+	return oldValue.ExternalAccount, nil
+}
+
+// OldOrderSubscriptionURL returns the old "order_subscription_url" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderSubscriptionURL(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderSubscriptionURL is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderSubscriptionURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderSubscriptionURL: %w", err)
+	}
+	return oldValue.OrderSubscriptionURL, nil
+}
+
+// OldOrderSubscriptionState returns the old "order_subscription_state" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderSubscriptionState(ctx context.Context) (v connection.OrderSubscriptionState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderSubscriptionState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderSubscriptionState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderSubscriptionState: %w", err)
+	}
+	return oldValue.OrderSubscriptionState, nil
+}
+
+// OldOrderSubscriptionSince returns the old "order_subscription_since" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderSubscriptionSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderSubscriptionSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderSubscriptionSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderSubscriptionSince: %w", err)
+	}
+	return oldValue.OrderSubscriptionSince, nil
+}
+
+// OldLastOrderConflictAt returns the old "last_order_conflict_at" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldLastOrderConflictAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastOrderConflictAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastOrderConflictAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastOrderConflictAt: %w", err)
+	}
+	return oldValue.LastOrderConflictAt, nil
+}
+
+// OldAuthorizationEncrypted returns the old "authorization_encrypted" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldAuthorizationEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAuthorizationEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAuthorizationEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuthorizationEncrypted: %w", err)
+	}
+	return oldValue.AuthorizationEncrypted, nil
+}
+
+// OldCustomerImportMode returns the old "customer_import_mode" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCustomerImportMode(ctx context.Context) (v connection.CustomerImportMode, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCustomerImportMode is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCustomerImportMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCustomerImportMode: %w", err)
+	}
+	return oldValue.CustomerImportMode, nil
+}
+
+// OldCustomerImportFields returns the old "customer_import_fields" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldCustomerImportFields(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCustomerImportFields is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCustomerImportFields requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCustomerImportFields: %w", err)
+	}
+	return oldValue.CustomerImportFields, nil
+}
+
+// OldOrderImportBefore returns the old "order_import_before" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderImportBefore(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderImportBefore is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderImportBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderImportBefore: %w", err)
+	}
+	return oldValue.OrderImportBefore, nil
+}
+
+// OldOrderImportCursor returns the old "order_import_cursor" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderImportCursor(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderImportCursor is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderImportCursor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderImportCursor: %w", err)
+	}
+	return oldValue.OrderImportCursor, nil
+}
+
+// OldOrderImportProcessed returns the old "order_import_processed" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderImportProcessed(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderImportProcessed is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderImportProcessed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderImportProcessed: %w", err)
+	}
+	return oldValue.OrderImportProcessed, nil
+}
+
+// OldOrderReconcileFrom returns the old "order_reconcile_from" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderReconcileFrom(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderReconcileFrom is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderReconcileFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderReconcileFrom: %w", err)
+	}
+	return oldValue.OrderReconcileFrom, nil
+}
+
+// OldOrderReconcileUntil returns the old "order_reconcile_until" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderReconcileUntil(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderReconcileUntil is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderReconcileUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderReconcileUntil: %w", err)
+	}
+	return oldValue.OrderReconcileUntil, nil
+}
+
+// OldOrderReconcileCursor returns the old "order_reconcile_cursor" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldOrderReconcileCursor(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrderReconcileCursor is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrderReconcileCursor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrderReconcileCursor: %w", err)
+	}
+	return oldValue.OrderReconcileCursor, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ConnectionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case connection.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case connection.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case connection.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case connection.FieldDiscardedAt:
+		return m.OldDiscardedAt(ctx)
+	case connection.FieldName:
+		return m.OldName(ctx)
+	case connection.FieldProviderID:
+		return m.OldProviderID(ctx)
+	case connection.FieldSettingsVersion:
+		return m.OldSettingsVersion(ctx)
+	case connection.FieldPaused:
+		return m.OldPaused(ctx)
+	case connection.FieldManaged:
+		return m.OldManaged(ctx)
+	case connection.FieldCanChangeAuthorization:
+		return m.OldCanChangeAuthorization(ctx)
+	case connection.FieldCanSetPause:
+		return m.OldCanSetPause(ctx)
+	case connection.FieldCanDelete:
+		return m.OldCanDelete(ctx)
+	case connection.FieldExternalAccount:
+		return m.OldExternalAccount(ctx)
+	case connection.FieldOrderSubscriptionURL:
+		return m.OldOrderSubscriptionURL(ctx)
+	case connection.FieldOrderSubscriptionState:
+		return m.OldOrderSubscriptionState(ctx)
+	case connection.FieldOrderSubscriptionSince:
+		return m.OldOrderSubscriptionSince(ctx)
+	case connection.FieldLastOrderConflictAt:
+		return m.OldLastOrderConflictAt(ctx)
+	case connection.FieldAuthorizationEncrypted:
+		return m.OldAuthorizationEncrypted(ctx)
+	case connection.FieldCustomerImportMode:
+		return m.OldCustomerImportMode(ctx)
+	case connection.FieldCustomerImportFields:
+		return m.OldCustomerImportFields(ctx)
+	case connection.FieldOrderImportBefore:
+		return m.OldOrderImportBefore(ctx)
+	case connection.FieldOrderImportCursor:
+		return m.OldOrderImportCursor(ctx)
+	case connection.FieldOrderImportProcessed:
+		return m.OldOrderImportProcessed(ctx)
+	case connection.FieldOrderReconcileFrom:
+		return m.OldOrderReconcileFrom(ctx)
+	case connection.FieldOrderReconcileUntil:
+		return m.OldOrderReconcileUntil(ctx)
+	case connection.FieldOrderReconcileCursor:
+		return m.OldOrderReconcileCursor(ctx)
+	}
+	return nil, fmt.Errorf("unknown Connection field %s", name)
+}
+
+// ConnectionLimiterMutation represents an operation that mutates the ConnectionLimiter nodes in the graph.
+type ConnectionLimiterMutation struct {
+	connectionlimiter.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*ConnectionLimiter, error)
+}
+
+var _ ent.Mutation = (*ConnectionLimiterMutation)(nil)
+
+// connectionlimiterOption allows management of the mutation configuration using functional options.
+type connectionlimiterOption func(*ConnectionLimiterMutation)
+
+// newConnectionLimiterMutation creates new mutation for the ConnectionLimiter entity.
+func newConnectionLimiterMutation(c config, op Op, opts ...connectionlimiterOption) *ConnectionLimiterMutation {
+	m := &ConnectionLimiterMutation{
+		Mutation: *connectionlimiter.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ConnectionLimiter entities.
+func (m *ConnectionLimiterMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ConnectionLimiterMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withConnectionLimiterID sets the ID field of the mutation.
+func withConnectionLimiterID(id int64) connectionlimiterOption {
+	return func(m *ConnectionLimiterMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ConnectionLimiter
+		)
+		m.oldValue = func(ctx context.Context) (*ConnectionLimiter, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ConnectionLimiter.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withConnectionLimiter sets the old ConnectionLimiter of the mutation.
+func withConnectionLimiter(node *ConnectionLimiter) connectionlimiterOption {
+	return func(m *ConnectionLimiterMutation) {
+		m.oldValue = func(context.Context) (*ConnectionLimiter, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ConnectionLimiterMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ConnectionLimiterMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ConnectionLimiterMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().ConnectionLimiter.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldConnectionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldSecondTokens returns the old "second_tokens" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldSecondTokens(ctx context.Context) (v *float64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSecondTokens is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSecondTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecondTokens: %w", err)
+	}
+	return oldValue.SecondTokens, nil
+}
+
+// OldDayTokens returns the old "day_tokens" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldDayTokens(ctx context.Context) (v *float64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDayTokens is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDayTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDayTokens: %w", err)
+	}
+	return oldValue.DayTokens, nil
+}
+
+// OldRefilledAt returns the old "refilled_at" field's value of the ConnectionLimiter entity.
+// If the ConnectionLimiter object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionLimiterMutation) OldRefilledAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRefilledAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRefilledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefilledAt: %w", err)
+	}
+	return oldValue.RefilledAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ConnectionLimiterMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case connectionlimiter.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case connectionlimiter.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case connectionlimiter.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case connectionlimiter.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case connectionlimiter.FieldSecondTokens:
+		return m.OldSecondTokens(ctx)
+	case connectionlimiter.FieldDayTokens:
+		return m.OldDayTokens(ctx)
+	case connectionlimiter.FieldRefilledAt:
+		return m.OldRefilledAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ConnectionLimiter field %s", name)
+}
+
 // ConsentRecordMutation represents an operation that mutates the ConsentRecord nodes in the graph.
 type ConsentRecordMutation struct {
 	consentrecord.Mutation
@@ -14622,6 +15498,23 @@ func (m *HeldOrderEventMutation) OldOrderID(ctx context.Context) (v string, err 
 	return oldValue.OrderID, nil
 }
 
+// OldOriginKey returns the old "origin_key" field's value of the HeldOrderEvent entity.
+// If the HeldOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeldOrderEventMutation) OldOriginKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOriginKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOriginKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginKey: %w", err)
+	}
+	return oldValue.OriginKey, nil
+}
+
 // OldKind returns the old "kind" field's value of the HeldOrderEvent entity.
 // If the HeldOrderEvent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14720,6 +15613,8 @@ func (m *HeldOrderEventMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldWorkspaceID(ctx)
 	case heldorderevent.FieldOrderID:
 		return m.OldOrderID(ctx)
+	case heldorderevent.FieldOriginKey:
+		return m.OldOriginKey(ctx)
 	case heldorderevent.FieldKind:
 		return m.OldKind(ctx)
 	case heldorderevent.FieldProperties:
@@ -16649,6 +17544,23 @@ func (m *IntegrationMutation) OldConfigEncrypted(ctx context.Context) (v string,
 	return oldValue.ConfigEncrypted, nil
 }
 
+// OldConnectionID returns the old "connection_id" field's value of the Integration entity.
+// If the Integration object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationMutation) OldConnectionID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
 // OldInboundAdapter returns the old "inbound_adapter" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -16808,6 +17720,8 @@ func (m *IntegrationMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldProvider(ctx)
 	case integration.FieldConfigEncrypted:
 		return m.OldConfigEncrypted(ctx)
+	case integration.FieldConnectionID:
+		return m.OldConnectionID(ctx)
 	case integration.FieldInboundAdapter:
 		return m.OldInboundAdapter(ctx)
 	case integration.FieldInboundForm:
@@ -19923,6 +20837,23 @@ func (m *OrderMutation) OldOrderID(ctx context.Context) (v string, err error) {
 	return oldValue.OrderID, nil
 }
 
+// OldOriginKey returns the old "origin_key" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldOriginKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOriginKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOriginKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOriginKey: %w", err)
+	}
+	return oldValue.OriginKey, nil
+}
+
 // OldContactID returns the old "contact_id" field's value of the Order entity.
 // If the Order object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -20123,6 +21054,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldWorkspaceID(ctx)
 	case order.FieldOrderID:
 		return m.OldOrderID(ctx)
+	case order.FieldOriginKey:
+		return m.OldOriginKey(ctx)
 	case order.FieldContactID:
 		return m.OldContactID(ctx)
 	case order.FieldCurrency:
@@ -21953,6 +22886,40 @@ func (m *OutboundMessageMutation) OldIntegrationID(ctx context.Context) (v *int6
 	return oldValue.IntegrationID, nil
 }
 
+// OldAcceptedConnectionID returns the old "accepted_connection_id" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldAcceptedConnectionID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAcceptedConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAcceptedConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcceptedConnectionID: %w", err)
+	}
+	return oldValue.AcceptedConnectionID, nil
+}
+
+// OldAcceptedConnectionManaged returns the old "accepted_connection_managed" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldAcceptedConnectionManaged(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAcceptedConnectionManaged is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAcceptedConnectionManaged requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcceptedConnectionManaged: %w", err)
+	}
+	return oldValue.AcceptedConnectionManaged, nil
+}
+
 // OldTemplateID returns the old "template_id" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -22101,6 +23068,10 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldAutomationStepID(ctx)
 	case outboundmessage.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
+	case outboundmessage.FieldAcceptedConnectionID:
+		return m.OldAcceptedConnectionID(ctx)
+	case outboundmessage.FieldAcceptedConnectionManaged:
+		return m.OldAcceptedConnectionManaged(ctx)
 	case outboundmessage.FieldTemplateID:
 		return m.OldTemplateID(ctx)
 	case outboundmessage.FieldSubject:
@@ -23355,6 +24326,259 @@ func (m *ProviderLimiterMutation) OldField(ctx context.Context, name string) (en
 		return m.OldRefilledAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown ProviderLimiter field %s", name)
+}
+
+// ProviderOAuthAttemptMutation represents an operation that mutates the ProviderOAuthAttempt nodes in the graph.
+type ProviderOAuthAttemptMutation struct {
+	provideroauthattempt.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*ProviderOAuthAttempt, error)
+}
+
+var _ ent.Mutation = (*ProviderOAuthAttemptMutation)(nil)
+
+// provideroauthattemptOption allows management of the mutation configuration using functional options.
+type provideroauthattemptOption func(*ProviderOAuthAttemptMutation)
+
+// newProviderOAuthAttemptMutation creates new mutation for the ProviderOAuthAttempt entity.
+func newProviderOAuthAttemptMutation(c config, op Op, opts ...provideroauthattemptOption) *ProviderOAuthAttemptMutation {
+	m := &ProviderOAuthAttemptMutation{
+		Mutation: *provideroauthattempt.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ProviderOAuthAttempt entities.
+func (m *ProviderOAuthAttemptMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ProviderOAuthAttemptMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withProviderOAuthAttemptID sets the ID field of the mutation.
+func withProviderOAuthAttemptID(id int64) provideroauthattemptOption {
+	return func(m *ProviderOAuthAttemptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ProviderOAuthAttempt
+		)
+		m.oldValue = func(ctx context.Context) (*ProviderOAuthAttempt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ProviderOAuthAttempt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withProviderOAuthAttempt sets the old ProviderOAuthAttempt of the mutation.
+func withProviderOAuthAttempt(node *ProviderOAuthAttempt) provideroauthattemptOption {
+	return func(m *ProviderOAuthAttemptMutation) {
+		m.oldValue = func(context.Context) (*ProviderOAuthAttempt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ProviderOAuthAttemptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ProviderOAuthAttemptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ProviderOAuthAttemptMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().ProviderOAuthAttempt.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldStateHash returns the old "state_hash" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldStateHash(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStateHash is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStateHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStateHash: %w", err)
+	}
+	return oldValue.StateHash, nil
+}
+
+// OldActorID returns the old "actor_id" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldActorID(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActorID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActorID: %w", err)
+	}
+	return oldValue.ActorID, nil
+}
+
+// OldPayloadEncrypted returns the old "payload_encrypted" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldPayloadEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPayloadEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPayloadEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayloadEncrypted: %w", err)
+	}
+	return oldValue.PayloadEncrypted, nil
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the ProviderOAuthAttempt entity.
+// If the ProviderOAuthAttempt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProviderOAuthAttemptMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ProviderOAuthAttemptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case provideroauthattempt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case provideroauthattempt.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case provideroauthattempt.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case provideroauthattempt.FieldStateHash:
+		return m.OldStateHash(ctx)
+	case provideroauthattempt.FieldActorID:
+		return m.OldActorID(ctx)
+	case provideroauthattempt.FieldPayloadEncrypted:
+		return m.OldPayloadEncrypted(ctx)
+	case provideroauthattempt.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ProviderOAuthAttempt field %s", name)
 }
 
 // RecipientDomainMutation represents an operation that mutates the RecipientDomain nodes in the graph.
@@ -30379,6 +31603,259 @@ func (m *StartTokenMutation) OldField(ctx context.Context, name string) (ent.Val
 	return nil, fmt.Errorf("unknown StartToken field %s", name)
 }
 
+// StoreOrderEventMutation represents an operation that mutates the StoreOrderEvent nodes in the graph.
+type StoreOrderEventMutation struct {
+	storeorderevent.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*StoreOrderEvent, error)
+}
+
+var _ ent.Mutation = (*StoreOrderEventMutation)(nil)
+
+// storeordereventOption allows management of the mutation configuration using functional options.
+type storeordereventOption func(*StoreOrderEventMutation)
+
+// newStoreOrderEventMutation creates new mutation for the StoreOrderEvent entity.
+func newStoreOrderEventMutation(c config, op Op, opts ...storeordereventOption) *StoreOrderEventMutation {
+	m := &StoreOrderEventMutation{
+		Mutation: *storeorderevent.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StoreOrderEvent entities.
+func (m *StoreOrderEventMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StoreOrderEventMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withStoreOrderEventID sets the ID field of the mutation.
+func withStoreOrderEventID(id int64) storeordereventOption {
+	return func(m *StoreOrderEventMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StoreOrderEvent
+		)
+		m.oldValue = func(ctx context.Context) (*StoreOrderEvent, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StoreOrderEvent.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStoreOrderEvent sets the old StoreOrderEvent of the mutation.
+func withStoreOrderEvent(node *StoreOrderEvent) storeordereventOption {
+	return func(m *StoreOrderEventMutation) {
+		m.oldValue = func(context.Context) (*StoreOrderEvent, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StoreOrderEventMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StoreOrderEventMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StoreOrderEventMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().StoreOrderEvent.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldConnectionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldDeliveryKey returns the old "delivery_key" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldDeliveryKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDeliveryKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryKey: %w", err)
+	}
+	return oldValue.DeliveryKey, nil
+}
+
+// OldNormalizedOrder returns the old "normalized_order" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldNormalizedOrder(ctx context.Context) (v []byte, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNormalizedOrder is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNormalizedOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNormalizedOrder: %w", err)
+	}
+	return oldValue.NormalizedOrder, nil
+}
+
+// OldProcessingState returns the old "processing_state" field's value of the StoreOrderEvent entity.
+// If the StoreOrderEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StoreOrderEventMutation) OldProcessingState(ctx context.Context) (v storeorderevent.ProcessingState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProcessingState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProcessingState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProcessingState: %w", err)
+	}
+	return oldValue.ProcessingState, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StoreOrderEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case storeorderevent.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case storeorderevent.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case storeorderevent.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case storeorderevent.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case storeorderevent.FieldDeliveryKey:
+		return m.OldDeliveryKey(ctx)
+	case storeorderevent.FieldNormalizedOrder:
+		return m.OldNormalizedOrder(ctx)
+	case storeorderevent.FieldProcessingState:
+		return m.OldProcessingState(ctx)
+	}
+	return nil, fmt.Errorf("unknown StoreOrderEvent field %s", name)
+}
+
 // SuppressionMutation represents an operation that mutates the Suppression nodes in the graph.
 type SuppressionMutation struct {
 	suppression.Mutation
@@ -35598,6 +37075,23 @@ func (m *WorkspaceMutation) OldEngagementTrackingDefault(ctx context.Context) (v
 	return oldValue.EngagementTrackingDefault, nil
 }
 
+// OldAuthoritativeOrderFeeds returns the old "authoritative_order_feeds" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldAuthoritativeOrderFeeds(ctx context.Context) (v []orderorigin.Rule, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAuthoritativeOrderFeeds is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAuthoritativeOrderFeeds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuthoritativeOrderFeeds: %w", err)
+	}
+	return oldValue.AuthoritativeOrderFeeds, nil
+}
+
 // OldReportingCurrency returns the old "reporting_currency" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -35906,6 +37400,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldTimezone(ctx)
 	case workspace.FieldEngagementTrackingDefault:
 		return m.OldEngagementTrackingDefault(ctx)
+	case workspace.FieldAuthoritativeOrderFeeds:
+		return m.OldAuthoritativeOrderFeeds(ctx)
 	case workspace.FieldReportingCurrency:
 		return m.OldReportingCurrency(ctx)
 	case workspace.FieldAttributionWindowDays:

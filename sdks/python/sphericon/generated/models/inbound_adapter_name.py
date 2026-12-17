@@ -5,6 +5,5 @@ class InboundAdapterName(str, Enum):
     Postmark = "postmark",
     Mailgun = "mailgun",
     Twilio = "twilio",
-    Generic = "generic",
     Telegram = "telegram",
 

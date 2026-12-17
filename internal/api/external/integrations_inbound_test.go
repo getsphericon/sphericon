@@ -33,10 +33,11 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsSnsForm(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	const topic = "arn:aws:sns:eu-west-1:123456789012:ses-events"
+	sender := sesSender(sesAccount(t, c, ""))
 	create := func(inbound externalapi.OptNilCreateInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES inbound"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(sesConfig())},
+			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
 			Inbound: inbound,
 		}, externalapi.IntegrationsCreateParams{})
 	}
@@ -63,6 +64,7 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsEventPublishingForm(t *te
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	sender := sesSender(sesAccount(t, c, ""))
 	create := func(user, secret string) (*externalapi.IntegrationResourceHeaders, error) {
 		in := externalapi.CreateSesInboundInput{
 			Adapter: externalapi.CreateSesInboundInputAdapterSes,
@@ -72,7 +74,7 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsEventPublishingForm(t *te
 		}
 		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 			Name:    externalapi.Name("SES event publishing"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(sesConfig())},
+			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewConnectedSesConfigInputCreateIntegrationConfigInputSum(sender)},
 			Inbound: createWith(externalapi.NewCreateSesInboundInputCreateInboundInputSum(in)),
 		}, externalapi.IntegrationsCreateParams{})
 	}
@@ -94,47 +96,12 @@ func TestExternalIntegrationsSESTakesTheSesAdapterInItsEventPublishingForm(t *te
 	assert.Equal(t, []externalapi.SesEventPublishingSecret{externalapi.SesEventPublishingSecretSecret}, ep.SecretsSet)
 }
 
-func TestExternalIntegrationsSMTPTakesTheGenericAdapter(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	secret := testhelper.SigningSecret("generic-0123456789")
-	generic := func(secret string, reports ...externalapi.GenericReport) externalapi.OptNilCreateInboundInput {
-		if reports == nil {
-			reports = []externalapi.GenericReport{}
-		}
-		return createWith(externalapi.NewCreateGenericInboundInputCreateInboundInputSum(externalapi.CreateGenericInboundInput{
-			Adapter: externalapi.CreateGenericInboundInputAdapterGeneric, Secret: externalapi.NewSecret(secret), Reports: reports,
-		}))
-	}
-	create := func(inbound externalapi.OptNilCreateInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
-		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("Generic inbound"), Config: smtpInput("relay.example.com"), Inbound: inbound,
-		}, externalapi.IntegrationsCreateParams{})
-	}
-
-	_, noSecret := create(generic("", externalapi.GenericReportComplaint))
-	noSecretFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noSecret, http.StatusBadRequest).Errors)
-	assert.Contains(t, noSecretFields, "/inbound/secret")
-	_, repeated := create(generic(secret, externalapi.GenericReportDelivery, externalapi.GenericReportDelivery))
-	repeatedFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, repeated, http.StatusBadRequest).Errors)
-	assert.Contains(t, repeatedFields, "/inbound/reports")
-
-	created, err := create(generic(secret, externalapi.GenericReportDelivery))
-	require.NoError(t, err)
-	got, ok := created.Response.Inbound.Value.OneOf.GetGenericInboundResource()
-	require.True(t, ok, "the inbound object is the generic variant")
-	assert.Equal(t, []externalapi.GenericReport{externalapi.GenericReportDelivery}, got.Reports)
-	assert.Equal(t, []externalapi.GenericSecret{externalapi.GenericSecretSecret}, got.SecretsSet)
-}
-
 func TestExternalIntegrationsSMTPTakesThePostmarkAndMailgunAdapters(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	create := func(inbound externalapi.CreateInboundInputSum) (*externalapi.IntegrationResourceHeaders, error) {
-		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("Relay"), Config: smtpInput("smtp.relay.test"), Inbound: createWith(inbound),
+	create := func(provider string, inbound externalapi.CreateInboundInputSum) (*externalapi.IntegrationResourceHeaders, error) {
+		return c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
+			Name: externalapi.Name("Relay"), Config: smtpInput(smtpAccount(t, c, provider)), Inbound: createWith(inbound),
 		}, externalapi.IntegrationsCreateParams{})
 	}
 	postmarkIn := func(secret string) externalapi.CreateInboundInputSum {
@@ -143,10 +110,10 @@ func TestExternalIntegrationsSMTPTakesThePostmarkAndMailgunAdapters(t *testing.T
 		})
 	}
 
-	_, noPassword := create(postmarkIn(""))
-	postmark, err := create(postmarkIn("pm-password"))
+	_, noPassword := create("postmark", postmarkIn(""))
+	postmark, err := create("postmark", postmarkIn("pm-password"))
 	require.NoError(t, err)
-	mailgun, err := create(externalapi.NewCreateMailgunInboundInputCreateInboundInputSum(externalapi.CreateMailgunInboundInput{
+	mailgun, err := create("mailgun", externalapi.NewCreateMailgunInboundInputCreateInboundInputSum(externalapi.CreateMailgunInboundInput{
 		Adapter: externalapi.CreateMailgunInboundInputAdapterMailgun, SigningKey: externalapi.NewSecret("key-0123456789"),
 	}))
 	require.NoError(t, err)

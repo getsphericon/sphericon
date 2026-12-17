@@ -397,6 +397,27 @@ model SiteWorkspaceTimezoneInput {
 @maxValue(90)
 scalar AttributionWindowDays extends int32;
 
+/** The intake a Workspace chooses for financial facts from one store. */
+enum OrderFeed {
+  direct,
+  forwarded,
+}
+
+/** Select the authoritative feed for one external system and its stable store or account. */
+model SiteOrderFeedRule {
+  @untrusted
+  system: string;
+
+  @untrusted
+  store: string;
+
+  feed: OrderFeed;
+}
+
+model SiteOrderFeedRuleInput {
+  ...SiteOrderFeedRule;
+}
+
 /** The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is
  * in, and the Attribution window an Order may follow a click by. Every member reads them. */
 model SiteRevenueSettingsResource {
@@ -407,6 +428,9 @@ model SiteRevenueSettingsResource {
   /** The Attribution window in whole days; its default is a new Workspace's, until set. A change
    * affects only Orders that arrive afterwards. */
   attributionWindowDays: AttributionWindowDays = 5;
+
+  /** The authoritative feeds for new order facts. An empty list lets both feeds submit facts. */
+  authoritativeOrderFeeds: SiteOrderFeedRule[];
 
   /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
@@ -421,6 +445,12 @@ model SiteUpdateRevenueSettingsInput {
 
   /** The Attribution window in whole days */
   attributionWindowDays?: AttributionWindowDays;
+
+  /**
+   * Replace the authoritative feeds. For these stores, only the chosen feed records new facts.
+   * This does not rewrite accepted orders. An empty list clears all choices.
+   */
+  authoritativeOrderFeeds?: SiteOrderFeedRuleInput[];
 }
 
 /** The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the

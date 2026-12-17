@@ -9,10 +9,9 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
-use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
 */
 class InboundInput implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -93,8 +92,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
             'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getEnumValue(InboundInput_adapter::class)),
             'authToken' => fn(ParseNode $n) => $o->setAuthToken($n->getStringValue()),
             'form' => fn(ParseNode $n) => $o->setForm($n->getObjectValue([SesFormInput::class, 'createFromDiscriminatorValue'])),
-            'receivesReplies' => fn(ParseNode $n) => $o->setReceivesReplies($n->getBooleanValue()),
-            'reports' => fn(ParseNode $n) => $o->setReports($n->getCollectionOfEnumValues(GenericReport::class)),
             'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
             'signingKey' => fn(ParseNode $n) => $o->setSigningKey($n->getStringValue()),
             'user' => fn(ParseNode $n) => $o->setUser($n->getStringValue()),
@@ -111,32 +108,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'form'");
-    }
-
-    /**
-     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @return bool|null
-    */
-    public function getReceivesReplies(): ?bool {
-        $val = $this->getBackingStore()->get('receivesReplies');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'receivesReplies'");
-    }
-
-    /**
-     * Gets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @return array<GenericReport>|null
-    */
-    public function getReports(): ?array {
-        $val = $this->getBackingStore()->get('reports');
-        if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, GenericReport::class);
-            /** @var array<GenericReport>|null $val */
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'reports'");
     }
 
     /**
@@ -183,8 +154,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeEnumValue('adapter', $this->getAdapter());
         $writer->writeStringValue('authToken', $this->getAuthToken());
         $writer->writeObjectValue('form', $this->getForm());
-        $writer->writeBooleanValue('receivesReplies', $this->getReceivesReplies());
-        $writer->writeCollectionOfEnumValues('reports', $this->getReports());
         $writer->writeStringValue('secret', $this->getSecret());
         $writer->writeStringValue('signingKey', $this->getSigningKey());
         $writer->writeStringValue('user', $this->getUser());
@@ -229,22 +198,6 @@ class InboundInput implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setForm(?SesFormInput $value): void {
         $this->getBackingStore()->set('form', $value);
-    }
-
-    /**
-     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-     * @param bool|null $value Value to set for the receivesReplies property.
-    */
-    public function setReceivesReplies(?bool $value): void {
-        $this->getBackingStore()->set('receivesReplies', $value);
-    }
-
-    /**
-     * Sets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-     * @param array<GenericReport>|null $value Value to set for the reports property.
-    */
-    public function setReports(?array $value): void {
-        $this->getBackingStore()->set('reports', $value);
     }
 
     /**

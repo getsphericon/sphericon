@@ -8,6 +8,10 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AuditAction implements ValuedEnum {
+    ConnectionConfigure("connection.configure"),
+    ConnectionSetup_failed("connection.setup_failed"),
+    ConnectionOrder_event_retry("connection.order_event_retry"),
+    ConnectionAuthorization_update("connection.authorization_update"),
     MembershipUpdate("membership.update"),
     MembershipDelete("membership.delete"),
     MembershipDomain_join("membership.domain_join"),
@@ -127,6 +131,10 @@ public enum AuditAction implements ValuedEnum {
     public static AuditAction forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
+            case "connection.configure": return ConnectionConfigure;
+            case "connection.setup_failed": return ConnectionSetup_failed;
+            case "connection.order_event_retry": return ConnectionOrder_event_retry;
+            case "connection.authorization_update": return ConnectionAuthorization_update;
             case "membership.update": return MembershipUpdate;
             case "membership.delete": return MembershipDelete;
             case "membership.domain_join": return MembershipDomain_join;

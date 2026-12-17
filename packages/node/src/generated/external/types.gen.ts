@@ -133,6 +133,7 @@ export const ApiTokenScope = {
   AUTOMATIONS_PUBLISH: 'automations:publish',
   CONFIRMATIONS_SEND: 'confirmations:send',
   MCP_SEND: 'mcp:send',
+  CONTACTS_IMPORT: 'contacts:import',
   SENDING_DOMAINS_WRITE: 'sending_domains:write',
   TRACKING_DOMAINS_WRITE: 'tracking_domains:write',
   INTEGRATIONS_WRITE: 'integrations:write',
@@ -678,6 +679,10 @@ export type AttributeTestInput = ({
  * own, or the create, update or delete of an audited object
  */
 export const AuditAction = {
+  CONNECTION_CONFIGURE: 'connection.configure',
+  CONNECTION_SETUP_FAILED: 'connection.setup_failed',
+  CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DELETE: 'membership.delete',
   MEMBERSHIP_DOMAIN_JOIN: 'membership.domain_join',
@@ -3834,6 +3839,216 @@ export type ConfirmationResource = {
   createdAt: Timestamp;
 };
 
+export type ConnectedSesConfig = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet: SesConfigurationSetName | null;
+  configurationSetMissing: boolean;
+  compatible: boolean;
+};
+
+/**
+ * Sender settings for an Amazon SES or SES-compatible Connection.
+ */
+export type ConnectedSesConfigInput = {
+  kind: 'connectedSes';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+  configurationSet?: SesConfigurationSetName | null;
+};
+
+/**
+ * The settings and callback setup outcome for a Connection-backed SMS sender.
+ */
+export type ConnectedSmsConfig = {
+  kind: 'connectedSms';
+  connectionId: EntityId;
+  from: SmsSender;
+  dependencies?: IntegrationOptionDependencies;
+  callbacksSet: boolean;
+};
+
+/**
+ * The Connection and sender selected for an SMS integration.
+ */
+export type ConnectedSmsConfigInput = {
+  kind: 'connectedSms';
+  connectionId: EntityId;
+  from: SmsSender;
+  dependencies?: IntegrationOptionDependencies;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type ConnectedSmtpConfig = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The sender settings of an SMTP, Mailgun or Postmark Connection.
+ */
+export type ConnectedSmtpConfigInput = {
+  kind: 'connectedSmtp';
+  connectionId: EntityId;
+  from: EmailAddress;
+  fromName: string;
+};
+
+/**
+ * The bot's public profile and its Connection.
+ */
+export type ConnectedTelegramConfig = {
+  kind: 'connectedTelegram';
+  connectionId: EntityId;
+  botId: number;
+  username: string;
+};
+
+/**
+ * Attach a Telegram Connection to a sending route.
+ */
+export type ConnectedTelegramConfigInput = {
+  kind: 'connectedTelegram';
+  connectionId: EntityId;
+};
+
+export type ConnectionAccountBalance = {
+  amount: number;
+  currency: string;
+};
+
+/**
+ * Account checks are independent of stored activation state.
+ */
+export type ConnectionCheck = {
+  access: string;
+  issue: string;
+  permissions: Array<ConnectionPermissionCheck>;
+  features: Array<ConnectionFeatureCheck>;
+  accountBalance?: ConnectionAccountBalance;
+};
+
+/**
+ * Dependencies that prevent removal of the Connection.
+ */
+export type ConnectionDependencies = {
+  senders: Array<ConnectionSender>;
+  /**
+   * An order subscription must be released before the Connection can be removed.
+   */
+  orderSubscription: boolean;
+};
+
+export type ConnectionFeatureCheck = {
+  capability: string;
+  availability: string;
+  issue: string;
+  hookState: string;
+};
+
+/**
+ * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
+ * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
+ * spreads `CursorQuery` is one an SDK generator can page through.
+ */
+export type ConnectionList = {
+  items: Array<ConnectionResource>;
+  /**
+   * Pass as `cursor` for the next page; null on the last page
+   */
+  nextCursor: string | null;
+};
+
+export type ConnectionOption = {
+  value: string;
+  label: string;
+};
+
+/**
+ * Search the available sender resources on this account.
+ */
+export type ConnectionOptionsInput = {
+  dependencies?: IntegrationOptionDependencies;
+  search?: string;
+  pageToken?: string;
+};
+
+export type ConnectionOptionsPage = {
+  options: Array<ConnectionOption>;
+  nextPageToken: string;
+};
+
+export type ConnectionPermissionCheck = {
+  permission: string;
+  availability: string;
+};
+
+/**
+ * A named authorization to use a Provider account in this Workspace.
+ */
+export type ConnectionResource = {
+  id: EntityId;
+  name: Name;
+  /**
+   * The stable Provider identifier.
+   */
+  providerId: string;
+  /**
+   * The version of the stored account settings.
+   */
+  settingsVersion: number;
+  /**
+   * Whether this Connection suspends every attached use.
+   */
+  paused: boolean;
+  /**
+   * Whether the Instance operator provisioned this Connection.
+   */
+  managed: boolean;
+  /**
+   * Whether Workspace managers may replace its credentials.
+   */
+  canChangeAuthorization: boolean;
+  /**
+   * Whether Workspace managers may pause or resume it.
+   */
+  canSetPause: boolean;
+  /**
+   * Whether Workspace managers may remove it when it has no uses.
+   */
+  canDelete: boolean;
+  /**
+   * Registration or release may require a retry if the provider call was interrupted.
+   */
+  orderSubscriptionState: OrderSubscriptionState;
+  /**
+   * When a verified order most recently conflicted with an accepted financial fact.
+   */
+  lastOrderConflictAt?: Timestamp;
+};
+
+/**
+ * A sending route that still depends on the Connection.
+ */
+export type ConnectionSender = {
+  id: EntityId;
+  name: Name;
+};
+
+/**
+ * Write-only account settings. Field names come from the installed Provider manifest.
+ */
+export type ConnectionSettings = {
+  [key: string]: string;
+};
+
 /**
  * An Automation the consent read names, archived or not
  */
@@ -5281,6 +5496,15 @@ export type CreateConfirmationInput = {
 };
 
 /**
+ * Authorize a Provider account without enabling a sender.
+ */
+export type CreateConnectionInput = {
+  name: Name;
+  providerId?: string;
+  authorization: ConnectionSettings;
+};
+
+/**
  * Request body for creating a contact
  */
 export type CreateContactInput = {
@@ -5370,25 +5594,6 @@ export type CreateEmailBroadcastInput = {
 };
 
 /**
- * The `generic` Inbound adapter as a create writes it
- */
-export type CreateGenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: NewSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-};
-
-/**
  * The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type CreateInboundInput = ({
@@ -5400,34 +5605,28 @@ export type CreateInboundInput = ({
 } & CreateMailgunInboundInput) | ({
   adapter: 'twilio';
 } & CreateTwilioInboundInput) | ({
-  adapter: 'generic';
-} & CreateGenericInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
 /**
- * Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)
+ * Sender settings submitted on creation, discriminated by `kind`.
  */
 export type CreateIntegrationConfigInput = ({
-  kind: 'smtp';
-} & SmtpConfigInput) | ({
-  kind: 'ses';
-} & CreateSesConfigInput) | ({
-  kind: 'sesCompatible';
-} & CreateSesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfigInput) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & CreateTelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & CreateTwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & CreateTwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & CreateSmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput);
 
 /**
- * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
+ * Create a Sending integration. Authorize the Provider in a Connection first when the sender
+ * configuration takes a `connectionId`. The configuration kind determines the Channel and Provider.
+ * A Test inbox (`inbox`) needs no credentials. A second Test inbox is refused with 409.
  */
 export type CreateIntegrationInput = {
   /**
@@ -5539,60 +5738,6 @@ export type CreateSendingDomainInput = {
 };
 
 /**
- * An SES-compatible service's credentials as a create writes them: its secrets are required
- */
-export type CreateSesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: NewSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
- * Amazon SES credentials as a create writes them: its secrets are required
- */
-export type CreateSesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: NewSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: NewSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
  * SES's event-publishing form as a create writes it
  */
 export type CreateSesEventPublishingFormInput = {
@@ -5655,29 +5800,6 @@ export type CreateSmsBroadcastInput = {
 };
 
 /**
- * SMS over HTTP credentials as a create writes them
- */
-export type CreateSmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: NewSecret;
-};
-
-/**
  * Request body for suppressing a destination
  */
 export type CreateSuppressionInput = {
@@ -5722,17 +5844,6 @@ export type CreateTelegramBroadcastInput = {
 };
 
 /**
- * A Telegram bot as a create writes it: its token is required
- */
-export type CreateTelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: NewSecret;
-};
-
-/**
  * Request body for creating a template
  */
 export type CreateTemplateInput = {
@@ -5770,48 +5881,6 @@ export type CreateTopicInput = {
    * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
    */
   name: Name;
-};
-
-/**
- * A Twilio account sending with an API key as a create writes it: its secret is required
- */
-export type CreateTwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-};
-
-/**
- * A Twilio account sending with its Auth Token as a create writes it: its secret is required
- */
-export type CreateTwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
-   */
-  secret: NewSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
 };
 
 /**
@@ -6085,6 +6154,47 @@ export type CustomerEventWebhookData = {
    * The Event's properties, as they were sent
    */
   properties: JsonObject;
+};
+
+export type CustomerImportField = {
+  key: string;
+  example: string;
+};
+
+export const CustomerImportMode = {
+  DISABLED: 'disabled',
+  ALL: 'all',
+  MANUAL: 'manual'
+} as const;
+
+export type CustomerImportMode = typeof CustomerImportMode[keyof typeof CustomerImportMode];
+
+/**
+ * Counts returned for one page of imported contacts.
+ */
+export type CustomerImportPage = {
+  created: number;
+  updated: number;
+  skipped: number;
+  nextPageToken: string;
+};
+
+export type CustomerImportPageInput = {
+  pageToken?: string;
+};
+
+export type CustomerImportPreview = {
+  settings: CustomerImportSettings;
+  fields: Array<CustomerImportField>;
+  nextPageToken: string;
+};
+
+/**
+ * The saved customer import configuration for a store Connection.
+ */
+export type CustomerImportSettings = {
+  mode: CustomerImportMode;
+  fields: Array<string>;
 };
 
 /**
@@ -8138,7 +8248,10 @@ export type EventInput = {
    */
   phone?: string | null;
   /**
-   * Event properties
+   * Event properties. Supply both `order_system` and `order_store` as stable external text
+   * identifiers on order events when the Workspace receives orders from several stores.
+   * Forwarded copies of the same order must use the same identifiers. The Workspace's
+   * authoritative feed, when set for that origin, determines which copies are recorded.
    */
   properties?: JsonObject | null;
   /**
@@ -8147,8 +8260,8 @@ export type EventInput = {
   occurredAt?: Timestamp | null;
   /**
    * Generate one ID per Event and reuse it on retries to this intake in the same Workspace.
-   * A repeat of an Order Completed also matches by order_id, and an Order Refunded with a
-   * refund_id matches by order_id and refund_id, even without a clientEventId. A repeated
+   * A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with a
+   * refund_id also matches that refund within its order, even without a clientEventId. A repeated
    * financial identity must agree on the Order, action, amount, currency, any refund_id and,
    * when both send a products list, the products (a repeat without products agrees with any).
    * An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.
@@ -8531,68 +8644,6 @@ export type FrequencyCapMaxMessages = number;
 export type FrequencyCapPeriodMinutes = number;
 
 /**
- * The `generic` Inbound adapter as an update writes it
- */
-export type GenericInboundInput = {
-  adapter: 'generic';
-  /**
-   * The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does
-   */
-  secret: KeptSecret;
-  /**
-   * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
-   */
-  reports: Array<GenericReport>;
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
-   */
-  receivesReplies?: boolean;
-};
-
-/**
- * The `generic` Inbound adapter as saved
- */
-export type GenericInboundResource = {
-  adapter: 'generic';
-  /**
-   * Whether the SMS over HTTP translator forwards Inbound messages.
-   */
-  receivesReplies: boolean;
-  /**
-   * What the sender reports besides bounces, delays and drops
-   */
-  reports: Array<GenericReport>;
-  /**
-   * The secret settings that have a stored value, which no read shows
-   */
-  secretsSet: Array<GenericSecret>;
-  /**
-   * The secret settings that are rotating: a retiring value is still accepted beside the current one
-   */
-  secretsRetiring: Array<GenericSecret>;
-};
-
-/**
- * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
- */
-export const GenericReport = { COMPLAINT: 'complaint', DELIVERY: 'delivery' } as const;
-
-/**
- * A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send
- */
-export type GenericReport = typeof GenericReport[keyof typeof GenericReport];
-
-/**
- * The name of a secret setting of the `generic` adapter
- */
-export const GenericSecret = { SECRET: 'secret' } as const;
-
-/**
- * The name of a secret setting of the `generic` adapter
- */
-export type GenericSecret = typeof GenericSecret[keyof typeof GenericSecret];
-
-/**
  * Scopes an OAuth client may be granted without any extra opt-in: the external
  * API's read/write vocabulary. Token management scopes are deliberately absent,
  * so a connector can never mint further credentials.
@@ -8903,7 +8954,6 @@ export const InboundAdapterName = {
   POSTMARK: 'postmark',
   MAILGUN: 'mailgun',
   TWILIO: 'twilio',
-  GENERIC: 'generic',
   TELEGRAM: 'telegram'
 } as const;
 
@@ -8913,7 +8963,7 @@ export const InboundAdapterName = {
 export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark` or `mailgun`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -8924,8 +8974,6 @@ export type InboundInput = ({
 } & MailgunInboundInput) | ({
   adapter: 'twilio';
 } & TwilioInboundInput) | ({
-  adapter: 'generic';
-} & GenericInboundInput) | ({
   adapter: 'telegram';
 } & TelegramInboundInput);
 
@@ -8941,8 +8989,6 @@ export type InboundResource = ({
 } & MailgunInboundResource) | ({
   adapter: 'twilio';
 } & TwilioInboundResource) | ({
-  adapter: 'generic';
-} & GenericInboundResource) | ({
   adapter: 'telegram';
 } & TelegramInboundResource);
 
@@ -9001,6 +9047,10 @@ export type IntegrationChannel = typeof IntegrationChannel[keyof typeof Integrat
  * Provider config as returned, discriminated by `kind`. Secrets are omitted.
  */
 export type IntegrationConfig = ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfig) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfig) | ({
   kind: 'smtp';
 } & SmtpConfig) | ({
   kind: 'ses';
@@ -9011,33 +9061,29 @@ export type IntegrationConfig = ({
 } & InboxConfig) | ({
   kind: 'telegram';
 } & TelegramConfig) | ({
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfig) | ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
 } & TwilioAuthTokenConfig) | ({
-  kind: 'smsHttp';
-} & SmsHttpConfig);
+  kind: 'connectedSms';
+} & ConnectedSmsConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
  */
 export type IntegrationConfigInput = ({
-  kind: 'smtp';
-} & SmtpConfigInput) | ({
-  kind: 'ses';
-} & SesConfigInput) | ({
-  kind: 'sesCompatible';
-} & SesCompatibleConfigInput) | ({
+  kind: 'connectedSmtp';
+} & ConnectedSmtpConfigInput) | ({
+  kind: 'connectedSes';
+} & ConnectedSesConfigInput) | ({
   kind: 'inbox';
 } & InboxConfigInput) | ({
-  kind: 'telegram';
-} & TelegramConfigInput) | ({
-  kind: 'twilioApiKey';
-} & TwilioApiKeyConfigInput) | ({
-  kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfigInput) | ({
-  kind: 'smsHttp';
-} & SmsHttpConfigInput);
+  kind: 'connectedTelegram';
+} & ConnectedTelegramConfigInput) | ({
+  kind: 'connectedSms';
+} & ConnectedSmsConfigInput);
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -9051,6 +9097,13 @@ export type IntegrationList = {
 };
 
 /**
+ * The upstream settings that determine the available resources.
+ */
+export type IntegrationOptionDependencies = {
+  [key: string]: string;
+};
+
+/**
  * Concrete sending provider
  */
 export const IntegrationProvider = {
@@ -9059,7 +9112,7 @@ export const IntegrationProvider = {
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
   TWILIO: 'twilio',
-  SMS_HTTP: 'smsHttp'
+  VONAGE: 'vonage'
 } as const;
 
 /**
@@ -9068,7 +9121,7 @@ export const IntegrationProvider = {
 export type IntegrationProvider = typeof IntegrationProvider[keyof typeof IntegrationProvider];
 
 /**
- * A sending-provider Integration. Credentials are write-only: the config is returned with secrets redacted.
+ * A Sending integration. Provider authorization for a connected sender is managed on its Connection.
  */
 export type IntegrationResource = {
   /**
@@ -9086,7 +9139,7 @@ export type IntegrationResource = {
   /**
    * Concrete provider
    */
-  provider: IntegrationProvider;
+  provider: string;
   /**
    * Whether this integration may be used for sending
    */
@@ -10317,6 +10370,15 @@ export type OrderCountTestInput = {
 };
 
 /**
+ * Saved progress for a Connection's historical order import.
+ */
+export type OrderImportProgress = {
+  started: boolean;
+  complete: boolean;
+  processed: number;
+};
+
+/**
  * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
  * ones, matches none of them (ADR 0162)
  */
@@ -10458,6 +10520,15 @@ export type OrderRevenueTestInput = {
    */
   line?: LineFilterInput;
 };
+
+export const OrderSubscriptionState = {
+  INACTIVE: 'inactive',
+  REGISTERING: 'registering',
+  ACTIVE: 'active',
+  RELEASING: 'releasing'
+} as const;
+
+export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
 
 /**
  * What an `order` test measures, by `measure`
@@ -11086,6 +11157,33 @@ export type PropertyTestInput = ({
 } & NumberTestInput) | ({
   kind: 'presence';
 } & PresenceTestInput);
+
+/**
+ * Installed Provider metadata independent of any connected account.
+ */
+export type ProviderCatalogEntry = {
+  providerId: string;
+  displayName: string;
+  description: string;
+  documentationUrl: string;
+  maturity: string;
+  categories: Array<string>;
+  capabilities: Array<string>;
+  setup: string;
+  accountSchema: string;
+  smsSendSchema: string;
+};
+
+/**
+ * The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per
+ * Sending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+ */
+export type ProviderCatalogList = {
+  /**
+   * Every item of the set
+   */
+  items: Array<ProviderCatalogEntry>;
+};
 
 /**
  * Where an effective Provider limit comes from
@@ -12560,35 +12658,6 @@ export type SesCompatibleConfig = {
 };
 
 /**
- * An SES-compatible service's credentials as an update writes them: a blank secret keeps the stored one while the region, the endpoint and the access key ID stay
- */
-export type SesCompatibleConfigInput = {
-  kind: 'sesCompatible';
-  /**
-   * The service's API endpoint, an https URL
-   */
-  endpoint: SesEndpoint;
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: KeptSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
-};
-
-/**
  * Amazon SES config without the secret access key
  */
 export type SesConfig = {
@@ -12608,31 +12677,6 @@ export type SesConfig = {
    * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
    */
   configurationSetMissing: boolean;
-};
-
-/**
- * Amazon SES credentials as an update writes them: a blank secret keeps the stored one
- */
-export type SesConfigInput = {
-  kind: 'ses';
-  /**
-   * The region it sends from
-   */
-  region: string;
-  /**
-   * The access key ID; an update takes blank as keeping the stored one, a create requires it
-   */
-  accessKeyId: KeptSecret;
-  /**
-   * The secret access key; an update takes blank as keeping the stored one, a create requires it
-   */
-  secretAccessKey: KeptSecret;
-  from: EmailAddress;
-  fromName?: string | null;
-  /**
-   * The SES configuration set every send through the Integration names, to route it to a dedicated IP pool. Omit or null to send through the account's default pool; an update that omits it clears it. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
-   */
-  configurationSet?: SesConfigurationSetName | null;
 };
 
 /**
@@ -12753,6 +12797,18 @@ export type SetBroadcastSegmentInput = {
    * The Segment to send to
    */
   segmentId: EntityId;
+};
+
+/**
+ * Change whether the Connection permits attached uses to run.
+ */
+export type SetConnectionPauseInput = {
+  paused: boolean;
+};
+
+export type SetCustomerImportInput = {
+  mode: CustomerImportMode;
+  fields: Array<string>;
 };
 
 /**
@@ -12973,6 +13029,13 @@ export type SetFieldValueInput = ({
 } & SetFieldPropertyInput);
 
 /**
+ * Register or release live paid order delivery.
+ */
+export type SetOrderSubscriptionInput = {
+  active: boolean;
+};
+
+/**
  * Set the Workspace's Tracking domain
  */
 export type SetTrackingDomainInput = {
@@ -12992,6 +13055,7 @@ export type SetTrackingDomainInput = {
  * apart from the send class: they are no send-class scope and bring no mcp:send.
  */
 export const SetupScope = {
+  CONTACTS_IMPORT: 'contacts:import',
   SENDING_DOMAINS_WRITE: 'sending_domains:write',
   TRACKING_DOMAINS_WRITE: 'tracking_domains:write',
   INTEGRATIONS_WRITE: 'integrations:write',
@@ -13482,58 +13546,6 @@ export const SmsFromKind = {
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
 
 /**
- * Non-empty HTTP Basic account identifier without a colon.
- */
-export type SmsHttpAccountId = string;
-
-/**
- * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
- */
-export type SmsHttpConfig = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-};
-
-/**
- * SMS over HTTP credentials as an update writes them
- */
-export type SmsHttpConfigInput = {
-  kind: 'smsHttp';
-  /**
-   * HTTPS translator endpoint without user information or a fragment
-   */
-  endpoint: string;
-  /**
-   * HTTP Basic account identifier, without a colon
-   */
-  accountId: SmsHttpAccountId;
-  /**
-   * Configured sender
-   */
-  from: SmsHttpSender;
-  /**
-   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
-   */
-  secret: KeptSecret;
-};
-
-/**
- * The configured sender of an SMS over HTTP Integration.
- */
-export type SmsHttpSender = string;
-
-/**
  * The data of `sms.received`
  */
 export type SmsReceivedWebhookData = {
@@ -13583,6 +13595,11 @@ export type SmsReceivedWebhookEvent = {
    */
   data: SmsReceivedWebhookData;
 };
+
+/**
+ * The sender identifier declared by the SMS Provider.
+ */
+export type SmsSender = string;
 
 /**
  * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
@@ -13662,157 +13679,6 @@ export type SmsStepInput = {
    * The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default
    */
   integrationId?: EntityId | null;
-};
-
-/**
- * The provider accepted the message. Reply with a 2xx status to confirm hand-over.
- */
-export type SmsTranslatorAccepted = {
-  status: 'accepted';
-  /**
-   * Non-empty provider message id. Use it in later delivery reports.
-   */
-  providerMessageId: SmsTranslatorProviderId;
-};
-
-/**
- * A definite answer. An absent or unusable answer after hand-over leaves a production message Unconfirmed.
- */
-export type SmsTranslatorAnswer = ({
-  status: 'accepted';
-} & SmsTranslatorAccepted) | ({
-  status: 'refused';
-} & SmsTranslatorRefused);
-
-/**
- * Final report for a previously accepted SMS. Sign the JSON using Standard Webhooks.
- */
-export type SmsTranslatorDeliveryNotice = {
-  channel: 'sms';
-  kind: 'delivery' | 'undelivered';
-  /**
-   * Unique provider event id.
-   */
-  id: SmsTranslatorProviderId;
-  /**
-   * The previously returned providerMessageId. The recipient number is read from the matched message.
-   */
-  message_id: SmsTranslatorProviderId;
-  /**
-   * Original provider code when reporting an undelivered SMS.
-   */
-  error_code?: string;
-  /**
-   * Provider explanation when reporting an undelivered SMS.
-   */
-  reason?: string;
-  /**
-   * Normalized refusal reason for an undelivered SMS. An unknown value is treated as ambiguous. Content counts toward the Broadcast Hold while the original send remains Sent.
-   */
-  sms_refusal?: SmsTranslatorRefusalReason;
-};
-
-/**
- * An SMS reply for an Integration that declares receivesReplies. Sign the JSON using Standard Webhooks.
- */
-export type SmsTranslatorInboundMessage = {
-  channel: 'sms';
-  kind: 'inbound_message';
-  /**
-   * Unique provider event id, kept the same on retries.
-   */
-  id: SmsTranslatorProviderId;
-  /**
-   * The sender's phone number in E.164.
-   */
-  destination: string;
-  /**
-   * The received text.
-   */
-  text: string;
-  /**
-   * The provider id of the inbound SMS.
-   */
-  message_id: SmsTranslatorProviderId;
-  /**
-   * When the reply occurred.
-   */
-  occurred_at?: Timestamp;
-};
-
-/**
- * A non-empty provider identifier of at most 255 UTF-8 bytes.
- */
-export type SmsTranslatorProviderId = string;
-
-/**
- * Normalized SMS refusal reason. Only rate and transient permit retries of a send.
- */
-export const SmsTranslatorRefusalReason = {
-  ACCOUNT: 'account',
-  RATE: 'rate',
-  TRANSIENT: 'transient',
-  DESTINATION: 'destination',
-  OPTED_OUT: 'opted_out',
-  DEAD_NUMBER: 'dead_number',
-  AMBIGUOUS: 'ambiguous',
-  CONTENT: 'content'
-} as const;
-
-/**
- * Normalized SMS refusal reason. Only rate and transient permit retries of a send.
- */
-export type SmsTranslatorRefusalReason = typeof SmsTranslatorRefusalReason[keyof typeof SmsTranslatorRefusalReason];
-
-/**
- * Definitive refusal. Reply with a 2xx, 4xx or 5xx status and this body only when the provider definitively refused the message.
- */
-export type SmsTranslatorRefused = {
-  status: 'refused';
-  /**
-   * An unknown refusal reason is treated as ambiguous. A content refusal fails the send.
-   */
-  reason: SmsTranslatorRefusalReason;
-  /**
-   * Original provider code as a string. Use an empty string when the provider gave no code.
-   */
-  code: string;
-  /**
-   * Provider explanation suitable for the Workspace to read
-   */
-  explanation: string;
-};
-
-/**
- * One JSON POST to the configured SMS over HTTP translator, authenticated with the configured account id and secret via HTTP Basic authentication. The request's `Sphericon-Version` header identifies the external API version defining this body and the answer. Reply with JSON as defined by `SmsTranslatorAnswer`. This operation is served by the translator.
- */
-export type SmsTranslatorRequest = {
-  /**
-   * Stable opaque Outbound message id, the same on a retry. Null for a Test send, which records no Outbound message.
-   */
-  outboundMessageId: EntityId | null;
-  /**
-   * Configured sender
-   */
-  sender: SmsHttpSender;
-  /**
-   * Destination phone number in E.164
-   */
-  destination: string;
-  /**
-   * Rendered text to forward
-   */
-  text: string;
-  /**
-   * The Integration's current generic Ingest URL. Use it to post an SmsTranslatorDeliveryNotice or an array of notices signed using Standard Webhooks. Null for a Test send, which requests no report.
-   *
-   * An Integration that declares `receivesReplies` also accepts signed SmsTranslatorInboundMessage items on this URL, alone or in an array with Delivery notices.
-   */
-  reportUrl: string | null;
-  /**
-   * Latest permissible delivery time (RFC 3339). Null for an unrestricted Sending window and for a Test send. Pass the deadline to the provider when present.
-   */
-  latestDeliveryAt: Timestamp | null;
 };
 
 /**
@@ -13908,22 +13774,6 @@ export type SmtpConfig = {
   username: string | null;
   from: EmailAddress;
   fromName: string | null;
-};
-
-/**
- * SMTP credentials
- */
-export type SmtpConfigInput = {
-  kind: 'smtp';
-  /**
-   * The server's host name
-   */
-  host: string;
-  port: number;
-  username?: string | null;
-  password?: string | null;
-  from: EmailAddress;
-  fromName?: string | null;
 };
 
 /**
@@ -14216,6 +14066,37 @@ export type StepPropertySourceInput = ({
 } & AwaitedSourceInput) | ({
   kind: 'http';
 } & HttpSourceInput);
+
+/**
+ * Safe processing details for a verified store order delivery.
+ */
+export type StoreOrderEvent = {
+  id: EntityId;
+  kind: string;
+  outcome: StoreOrderEventOutcome;
+  receivedAt: Timestamp;
+};
+
+export type StoreOrderEventHistory = {
+  items: Array<StoreOrderEvent>;
+  nextBefore?: EntityId;
+};
+
+/**
+ * Outcome of one verified store order delivery.
+ */
+export const StoreOrderEventOutcome = {
+  PENDING: 'pending',
+  APPLIED: 'applied',
+  CONFLICT: 'conflict',
+  INVALID: 'invalid',
+  FAILED: 'failed'
+} as const;
+
+/**
+ * Outcome of one verified store order delivery.
+ */
+export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof StoreOrderEventOutcome];
 
 /**
  * A Channel a destination can be suppressed on
@@ -14645,17 +14526,6 @@ export type TelegramConfig = {
    * The bot's
    */
   username: string;
-};
-
-/**
- * A Telegram bot as an update writes it: a blank token keeps the stored one
- */
-export type TelegramConfigInput = {
-  kind: 'telegram';
-  /**
-   * The bot token
-   */
-  token: KeptSecret;
 };
 
 /**
@@ -15468,29 +15338,6 @@ export type TwilioApiKeyConfig = {
 };
 
 /**
- * A Twilio account sending with an API key as an update writes it: a blank secret keeps the stored one
- */
-export type TwilioApiKeyConfigInput = {
-  kind: 'twilioApiKey';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The API key's SID (`SK…`) to send with
-   */
-  apiKeySid: string;
-  /**
-   * The API key's secret. Write-only: blank on an update keeps the stored one while the Account SID and the API key stay the same, a create requires it
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
-};
-
-/**
  * A Twilio account that sends with its Auth Token, without it
  */
 export type TwilioAuthTokenConfig = {
@@ -15511,25 +15358,6 @@ export type TwilioAuthTokenConfig = {
    * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
    */
   callbacksSet: boolean;
-};
-
-/**
- * A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one
- */
-export type TwilioAuthTokenConfigInput = {
-  kind: 'twilioAuthToken';
-  /**
-   * The Account SID (`AC…`)
-   */
-  accountSid: string;
-  /**
-   * The account's Auth Token. Write-only: blank on an update keeps the stored one while the Account SID stays the same, a create requires it
-   */
-  secret: KeptSecret;
-  /**
-   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
-   */
-  from: string;
 };
 
 /**
@@ -15672,6 +15500,14 @@ export type UpdateBroadcastInput = ({
 } & UpdateSmsBroadcastInput) | ({
   channel: 'telegram';
 } & UpdateTelegramBroadcastInput);
+
+/**
+ * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ */
+export type UpdateConnectionInput = {
+  name: Name;
+  authorization?: ConnectionSettings;
+};
 
 /**
  * Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps
@@ -18734,6 +18570,620 @@ export type ConfirmationsGetResponses = {
 
 export type ConfirmationsGetResponse = ConfirmationsGetResponses[keyof ConfirmationsGetResponses];
 
+export type ConnectionsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * The `nextCursor` of the page before, opaque; absent for the first page
+     */
+    cursor?: string;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     */
+    limit?: number;
+  };
+  url: '/connections';
+};
+
+export type ConnectionsListErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsListError = ConnectionsListErrors[keyof ConnectionsListErrors];
+
+export type ConnectionsListResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionList;
+};
+
+export type ConnectionsListResponse = ConnectionsListResponses[keyof ConnectionsListResponses];
+
+export type ConnectionsCreateData = {
+  body: CreateConnectionInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/connections';
+};
+
+export type ConnectionsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsCreateError = ConnectionsCreateErrors[keyof ConnectionsCreateErrors];
+
+export type ConnectionsCreateResponses = {
+  /**
+   * The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.
+   */
+  201: ConnectionResource;
+};
+
+export type ConnectionsCreateResponse = ConnectionsCreateResponses[keyof ConnectionsCreateResponses];
+
+export type ConnectionsDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}';
+};
+
+export type ConnectionsDeleteErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsDeleteError = ConnectionsDeleteErrors[keyof ConnectionsDeleteErrors];
+
+export type ConnectionsDeleteResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsDeleteResponse = ConnectionsDeleteResponses[keyof ConnectionsDeleteResponses];
+
+export type ConnectionsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}';
+};
+
+export type ConnectionsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsGetError = ConnectionsGetErrors[keyof ConnectionsGetErrors];
+
+export type ConnectionsGetResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionResource;
+};
+
+export type ConnectionsGetResponse = ConnectionsGetResponses[keyof ConnectionsGetResponses];
+
+export type ConnectionsUpdateData = {
+  body: UpdateConnectionInput;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}';
+};
+
+export type ConnectionsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsUpdateError = ConnectionsUpdateErrors[keyof ConnectionsUpdateErrors];
+
+export type ConnectionsUpdateResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionResource;
+};
+
+export type ConnectionsUpdateResponse = ConnectionsUpdateResponses[keyof ConnectionsUpdateResponses];
+
+export type ConnectionsCheckData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/check';
+};
+
+export type ConnectionsCheckErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsCheckError = ConnectionsCheckErrors[keyof ConnectionsCheckErrors];
+
+export type ConnectionsCheckResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionCheck;
+};
+
+export type ConnectionsCheckResponse = ConnectionsCheckResponses[keyof ConnectionsCheckResponses];
+
+export type ConnectionsDependenciesData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/dependencies';
+};
+
+export type ConnectionsDependenciesErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsDependenciesError = ConnectionsDependenciesErrors[keyof ConnectionsDependenciesErrors];
+
+export type ConnectionsDependenciesResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionDependencies;
+};
+
+export type ConnectionsDependenciesResponse = ConnectionsDependenciesResponses[keyof ConnectionsDependenciesResponses];
+
+export type ConnectionsListStoreOrderEventsData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: {
+    /**
+     * The cursor from the previous page, omitted for the first page.
+     */
+    before?: EntityId;
+  };
+  url: '/connections/{id}/order-events';
+};
+
+export type ConnectionsListStoreOrderEventsErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsListStoreOrderEventsError = ConnectionsListStoreOrderEventsErrors[keyof ConnectionsListStoreOrderEventsErrors];
+
+export type ConnectionsListStoreOrderEventsResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: StoreOrderEventHistory;
+};
+
+export type ConnectionsListStoreOrderEventsResponse = ConnectionsListStoreOrderEventsResponses[keyof ConnectionsListStoreOrderEventsResponses];
+
+export type ConnectionsRetryStoreOrderEventData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+    /**
+     * The failed order delivery ID.
+     */
+    eventId: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/order-events/{eventId}/retry';
+};
+
+export type ConnectionsRetryStoreOrderEventErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRetryStoreOrderEventError = ConnectionsRetryStoreOrderEventErrors[keyof ConnectionsRetryStoreOrderEventErrors];
+
+export type ConnectionsRetryStoreOrderEventResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsRetryStoreOrderEventResponse = ConnectionsRetryStoreOrderEventResponses[keyof ConnectionsRetryStoreOrderEventResponses];
+
+export type ConnectionsGetOrderImportData = {
+  body?: never;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/order-import';
+};
+
+export type ConnectionsGetOrderImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsGetOrderImportError = ConnectionsGetOrderImportErrors[keyof ConnectionsGetOrderImportErrors];
+
+export type ConnectionsGetOrderImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: OrderImportProgress;
+};
+
+export type ConnectionsGetOrderImportResponse = ConnectionsGetOrderImportResponses[keyof ConnectionsGetOrderImportResponses];
+
+export type ConnectionsRunOrderImportData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/order-import';
+};
+
+export type ConnectionsRunOrderImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRunOrderImportError = ConnectionsRunOrderImportErrors[keyof ConnectionsRunOrderImportErrors];
+
+export type ConnectionsRunOrderImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: OrderImportProgress;
+};
+
+export type ConnectionsRunOrderImportResponse = ConnectionsRunOrderImportResponses[keyof ConnectionsRunOrderImportResponses];
+
+export type ConnectionsPreviewCustomerImportData = {
+  body: CustomerImportPageInput;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/preview-customer-import';
+};
+
+export type ConnectionsPreviewCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsPreviewCustomerImportError = ConnectionsPreviewCustomerImportErrors[keyof ConnectionsPreviewCustomerImportErrors];
+
+export type ConnectionsPreviewCustomerImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportPreview;
+};
+
+export type ConnectionsPreviewCustomerImportResponse = ConnectionsPreviewCustomerImportResponses[keyof ConnectionsPreviewCustomerImportResponses];
+
+export type ConnectionsRevokeOAuthData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/revoke-oauth';
+};
+
+export type ConnectionsRevokeOAuthErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRevokeOAuthError = ConnectionsRevokeOAuthErrors[keyof ConnectionsRevokeOAuthErrors];
+
+export type ConnectionsRevokeOAuthResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsRevokeOAuthResponse = ConnectionsRevokeOAuthResponses[keyof ConnectionsRevokeOAuthResponses];
+
+export type ConnectionsRunCustomerImportData = {
+  body: CustomerImportPageInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/run-customer-import';
+};
+
+export type ConnectionsRunCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsRunCustomerImportError = ConnectionsRunCustomerImportErrors[keyof ConnectionsRunCustomerImportErrors];
+
+export type ConnectionsRunCustomerImportResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: CustomerImportPage;
+};
+
+export type ConnectionsRunCustomerImportResponse = ConnectionsRunCustomerImportResponses[keyof ConnectionsRunCustomerImportResponses];
+
+export type ConnectionsSenderOptionsData = {
+  body: ConnectionOptionsInput;
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/sender-options';
+};
+
+export type ConnectionsSenderOptionsErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsSenderOptionsError = ConnectionsSenderOptionsErrors[keyof ConnectionsSenderOptionsErrors];
+
+export type ConnectionsSenderOptionsResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionOptionsPage;
+};
+
+export type ConnectionsSenderOptionsResponse = ConnectionsSenderOptionsResponses[keyof ConnectionsSenderOptionsResponses];
+
+export type ConnectionsSetCustomerImportData = {
+  body: SetCustomerImportInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/set-customer-import';
+};
+
+export type ConnectionsSetCustomerImportErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsSetCustomerImportError = ConnectionsSetCustomerImportErrors[keyof ConnectionsSetCustomerImportErrors];
+
+export type ConnectionsSetCustomerImportResponses = {
+  /**
+   * A `204` that declares the API's headers
+   */
+  204: void;
+};
+
+export type ConnectionsSetCustomerImportResponse = ConnectionsSetCustomerImportResponses[keyof ConnectionsSetCustomerImportResponses];
+
+export type ConnectionsSetOrderSubscriptionData = {
+  body: SetOrderSubscriptionInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/set-order-subscription';
+};
+
+export type ConnectionsSetOrderSubscriptionErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsSetOrderSubscriptionError = ConnectionsSetOrderSubscriptionErrors[keyof ConnectionsSetOrderSubscriptionErrors];
+
+export type ConnectionsSetOrderSubscriptionResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionResource;
+};
+
+export type ConnectionsSetOrderSubscriptionResponse = ConnectionsSetOrderSubscriptionResponses[keyof ConnectionsSetOrderSubscriptionResponses];
+
+export type ConnectionsSetPauseData = {
+  body: SetConnectionPauseInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * The Connection ID.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/connections/{id}/set-pause';
+};
+
+export type ConnectionsSetPauseErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsSetPauseError = ConnectionsSetPauseErrors[keyof ConnectionsSetPauseErrors];
+
+export type ConnectionsSetPauseResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ConnectionResource;
+};
+
+export type ConnectionsSetPauseResponse = ConnectionsSetPauseResponses[keyof ConnectionsSetPauseResponses];
+
 export type ContactsListData = {
   body?: never;
   path?: never;
@@ -19905,6 +20355,32 @@ export type PreferenceLinksCreateResponses = {
 };
 
 export type PreferenceLinksCreateResponse = PreferenceLinksCreateResponses[keyof PreferenceLinksCreateResponses];
+
+export type ConnectionsCatalogData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/provider-catalog';
+};
+
+export type ConnectionsCatalogErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type ConnectionsCatalogError = ConnectionsCatalogErrors[keyof ConnectionsCatalogErrors];
+
+export type ConnectionsCatalogResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: ProviderCatalogList;
+};
+
+export type ConnectionsCatalogResponse = ConnectionsCatalogResponses[keyof ConnectionsCatalogResponses];
 
 export type RulesListData = {
   body?: never;

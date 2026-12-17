@@ -1,0 +1,22 @@
+# InRazedAll has a completed store event whose accepted customer data is already cleared.
+- id: 985000
+  workspace_id: 985000
+  connection_id: 985001
+  delivery_key: fixture-delivery-erased
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 985002
+  workspace_id: 1
+  connection_id: 985002
+  delivery_key: fixture-delivery-acme
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 985003
+  workspace_id: 2
+  connection_id: 985003
+  delivery_key: fixture-delivery-globex
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

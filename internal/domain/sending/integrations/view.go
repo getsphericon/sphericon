@@ -7,11 +7,13 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	accountrow "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // View is an Integration as its Workspace's members and agents read it, built once for every
@@ -19,7 +21,8 @@ import (
 // its provider posts callbacks to and its Provider limit with the last 24 hours of sends. Each
 // surface maps it to its own resource.
 type View struct {
-	Row *ent.Integration
+	Row        *ent.Integration
+	ProviderID string
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
@@ -101,6 +104,10 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	if err != nil {
 		return nil, err
 	}
+	providerIDs, err := smsProviderIDs(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]View, len(rows))
 	for i, row := range rows {
 		cfg, err := m.Redact(row)
@@ -115,10 +122,21 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
+		adapters := kind.adapters.choices()
+		if cfg.SMTP != nil && cfg.SMTP.ConnectionID != 0 {
+			adapters = slices.DeleteFunc(slices.Clone(adapters), func(adapter inboundadapter.Adapter) bool {
+				return string(adapter) != cfg.SMTP.ExecutorProvider
+			})
+		}
+		providerID := string(row.Provider)
+		if row.Provider == providers.Vonage && row.ConnectionID != nil {
+			providerID = providerIDs[*row.ConnectionID]
+		}
 		out[i] = View{
+			ProviderID:      providerID,
 			Row:             row,
 			Inbound:         inb,
-			InboundAdapters: kind.adapters.choices(),
+			InboundAdapters: adapters,
 			Config:          cfg,
 			HookURL:         m.HookURL(row),
 			ProviderLimit:   limits[row.ID],
@@ -152,4 +170,26 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 		byID[state.IntegrationID].Edges.ProviderState = state
 	}
 	return nil
+}
+
+func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]string, error) {
+	var ids []int64
+	for _, row := range rows {
+		if row.Provider == providers.Vonage && row.ConnectionID != nil {
+			ids = append(ids, *row.ConnectionID)
+		}
+	}
+	providerIDs := make(map[int64]string, len(ids))
+	if len(ids) == 0 {
+		return providerIDs, nil
+	}
+	accounts, err := s.Connection().Query().Where(accountrow.IDIn(ids...)).
+		Select(accountrow.FieldID, accountrow.FieldProviderID).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, account := range accounts {
+		providerIDs[account.ID] = account.ProviderID
+	}
+	return providerIDs, nil
 }

@@ -34,10 +34,8 @@ func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {
 	env := setupHooks(t)
 	env.RefuseEventWrites(t)
 
-	generic := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", failureBody("evt_1", fixtures.ContactAliceEmail, true))
 	published := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", sesEvent("Bounce", "e1", bounceExtra))
 
-	assert.Equal(t, http.StatusInternalServerError, generic.Code)
 	assert.Equal(t, http.StatusInternalServerError, published.Code)
 	queued := env.QueuedEvents(t, deliveryNames...)
 	assert.Empty(t, queued)
@@ -49,11 +47,9 @@ func TestABodyOverTheCapIsRefusedUnreadByEveryKindOfAdapter(t *testing.T) {
 	env := setupHooks(t)
 	big := strings.Repeat("x", inbound.MaxBodyBytes+1)
 
-	generic := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", big)
 	published := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", big)
 	sns := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, big)
 
-	assert.Equal(t, http.StatusRequestEntityTooLarge, generic.Code)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, published.Code)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, sns.Code)
 	queued := env.QueuedEvents(t, deliveryNames...)

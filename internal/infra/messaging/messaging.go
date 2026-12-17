@@ -43,10 +43,9 @@ type EmailMessage struct {
 	// Origin says which send the message belongs to. A provider that delivers outside ignores
 	// it; the Test inbox records it on the Captured message. Nil for a message with no send behind it.
 	Origin *Origin
-	// TestSendAdapter is the Inbound adapter the Integration reads its callbacks with, for a Test
-	// send; the zero value for an Integration that reads none. SMTP relays each have their own
-	// header for the metadata they return in a notification.
-	TestSendAdapter inboundadapter.Adapter
+	// FeedbackAdapter names the Inbound adapter that receives this message’s delivery reports.
+	// SMTP relays echo their own metadata headers in those reports.
+	FeedbackAdapter inboundadapter.Adapter
 }
 
 // Origin is where a message came from: the Outbound message of its send (zero for a

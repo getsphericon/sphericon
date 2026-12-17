@@ -1,7 +1,10 @@
 package site_test
 
 import (
+	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,6 +15,7 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -153,4 +157,71 @@ func TestRefundInAnotherCurrencyCanBeCorrectedUnderTheSameIdentity(t *testing.T)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
 	assert.EqualValues(t, 3000, total)
+}
+
+func TestTwoStoresCanReportTheSameOrderNumber(t *testing.T) {
+	env, shop := setup(t)
+	a := orderProps("42", "35", "order_system", `"storefront"`, "order_store", `"alpine"`)
+	b := orderProps("42", "55", "order_system", `"storefront"`, "order_store", `"coast"`)
+	shop.send(externalFact("first-store", "Order Completed", a))
+	shop.send(externalFact("second-store", "Order Completed", b))
+	shop.send(externalFact("after-reconnection", "Order Completed", a))
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	total, _ := byDay(t, env)
+	assert.EqualValues(t, 9000, total)
+}
+
+func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
+	env, shop := setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the key enables a forwarded copy of the order whose revenue the test asserts
+	key, err := owner.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{
+		WorkspaceId: acme(), Platform: siteapi.EventSourcePlatformSegment,
+	})
+	require.NoError(t, err)
+	direct := siteapi.SiteOrderFeedRuleInput{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect}
+	forwarded := siteapi.SiteOrderFeedRuleInput{System: "storefront", Store: "coast", Feed: siteapi.OrderFeedForwarded}
+	_, err = updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{
+		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{direct, forwarded},
+	})
+	require.NoError(t, err)
+	settings := revenueSettings(t, owner)
+	require.Equal(t, []siteapi.SiteOrderFeedRule{
+		{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect},
+		{System: "storefront", Store: "coast", Feed: siteapi.OrderFeedForwarded},
+	}, settings.AuthoritativeOrderFeeds)
+
+	post := func(store, eventID, action, amount string) {
+		t.Helper()
+		body := fmt.Sprintf(`{"channel":"server","type":"track","event":%q,"messageId":%q,"userId":"alice",
+			"properties":{"order_system":"storefront","order_store":%q,"order_id":"42","currency":"USD","total":%s,"refund_id":"return"}}`,
+			action, eventID, store, amount)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+key.Key)
+		rec := env.Serve(req)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	}
+	props := func(store, total string) map[string]string {
+		return orderProps("42", total, "order_system", `"storefront"`, "order_store", fmt.Sprintf("%q", store), "refund_id", `"return"`)
+	}
+	post("alpine", "forwarded-first", "Order Completed", "100")
+	shop.send(externalFact("direct-alpine", "Order Completed", props("alpine", "35")))
+	post("alpine", "forwarded-refund", "Order Refunded", "20")
+	shop.send(externalFact("direct-refund", "Order Refunded", props("alpine", "5")))
+	// test writes: the chosen feed's conflicting refund is refused against its retained financial identity
+	err = testhelper.RecordEvents(t.Context(), shop.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
+		externalFact("different-refund", "Order Refunded", props("alpine", "6")),
+	}})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	shop.send(externalFact("direct-coast", "Order Completed", props("coast", "65")))
+	post("coast", "coast-refund", "Order Refunded", "3")
+	post("coast", "coast-completion", "Order Completed", "55")
+	// The legacy order with the same number still belongs to the single-store history.
+	shop.completed("42", "7", "USD")
+
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	got := revenueOf(t, owner, acme(), siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	assert.EqualValues(t, 8900, got.Current.Total)
+	assert.EqualValues(t, 3, got.Current.Orders)
 }

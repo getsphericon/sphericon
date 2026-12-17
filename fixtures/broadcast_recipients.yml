@@ -3279,32 +3279,6 @@
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
 
-- id: 1315100 # fixture: BroadcastRecipientTranslatorImmediate
-  broadcast_id: 1315000
-  contact_id: 1315100
-  workspace_id: 1315000
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
-# {{range $i := seq 101 110}}
-- id: '1315{{$i}}'
-  broadcast_id: 1315000
-  contact_id: '1315{{$i}}'
-  workspace_id: 1315000
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
-# {{end}}
-- id: 1315111 # fixture: BroadcastRecipientTranslatorWaiting
-  broadcast_id: 1315000
-  contact_id: 1315111
-  workspace_id: 1315000
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
-- id: 1315112 # fixture: BroadcastRecipientTranslatorLast
-  broadcast_id: 1315000
-  contact_id: 1315112
-  workspace_id: 1315000
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
 # BcTopic: the recipients of its sending Broadcasts. Alice left the Topic after the plan placed her.
 - id: 971001 # fixture: BroadcastRecipientBcTopicSendingInTopicAlice
   broadcast_id: 971006

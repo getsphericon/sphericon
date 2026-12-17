@@ -70,6 +70,20 @@ func (_c *OrderCreate) SetOrderID(v string) *OrderCreate {
 	return _c
 }
 
+// SetOriginKey sets the "origin_key" field.
+func (_c *OrderCreate) SetOriginKey(v string) *OrderCreate {
+	_c.mutation.SetOriginKey(v)
+	return _c
+}
+
+// SetNillableOriginKey sets the "origin_key" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableOriginKey(v *string) *OrderCreate {
+	if v != nil {
+		_c.SetOriginKey(*v)
+	}
+	return _c
+}
+
 // SetContactID sets the "contact_id" field.
 func (_c *OrderCreate) SetContactID(v int64) *OrderCreate {
 	_c.mutation.SetContactID(v)
@@ -297,6 +311,10 @@ func (_c *OrderCreate) defaults() {
 		v := order.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.OriginKey(); !ok {
+		v := order.DefaultOriginKey
+		_c.mutation.SetOriginKey(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -317,6 +335,9 @@ func (_c *OrderCreate) check() error {
 		if err := order.OrderIDValidator(v); err != nil {
 			return &ValidationError{Name: "order_id", err: fmt.Errorf(`ent: validator failed for field "Order.order_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.OriginKey(); !ok {
+		return &ValidationError{Name: "origin_key", err: errors.New(`ent: missing required field "Order.origin_key"`)}
 	}
 	if _, ok := _c.mutation.Currency(); !ok {
 		return &ValidationError{Name: "currency", err: errors.New(`ent: missing required field "Order.currency"`)}
@@ -378,6 +399,10 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.OrderID(); ok {
 		_spec.SetField(order.FieldOrderID, field.TypeString, value)
 		_node.OrderID = value
+	}
+	if value, ok := _c.mutation.OriginKey(); ok {
+		_spec.SetField(order.FieldOriginKey, field.TypeString, value)
+		_node.OriginKey = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
 		_spec.SetField(order.FieldCurrency, field.TypeString, value)
@@ -783,6 +808,9 @@ func (u *OrderUpsertOne) UpdateNewValues() *OrderUpsertOne {
 		}
 		if _, exists := u.create.mutation.OrderID(); exists {
 			s.SetIgnore(order.FieldOrderID)
+		}
+		if _, exists := u.create.mutation.OriginKey(); exists {
+			s.SetIgnore(order.FieldOriginKey)
 		}
 		if _, exists := u.create.mutation.Currency(); exists {
 			s.SetIgnore(order.FieldCurrency)
@@ -1239,6 +1267,9 @@ func (u *OrderUpsertBulk) UpdateNewValues() *OrderUpsertBulk {
 			}
 			if _, exists := b.mutation.OrderID(); exists {
 				s.SetIgnore(order.FieldOrderID)
+			}
+			if _, exists := b.mutation.OriginKey(); exists {
+				s.SetIgnore(order.FieldOriginKey)
 			}
 			if _, exists := b.mutation.Currency(); exists {
 				s.SetIgnore(order.FieldCurrency)

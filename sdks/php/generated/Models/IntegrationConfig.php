@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes InboxConfig, SesCompatibleConfig, SesConfig, SmsHttpConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
+ * Composed type wrapper for classes ConnectedSesConfig, ConnectedSmsConfig, ConnectedSmtpConfig, ConnectedTelegramConfig, InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
 */
 class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,14 +37,20 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('inbox' === $mappingValue) {
+            if ('connectedSes' === $mappingValue) {
+                $result->setConnectedSesConfig(new ConnectedSesConfig());
+            } else if ('connectedSms' === $mappingValue) {
+                $result->setConnectedSmsConfig(new ConnectedSmsConfig());
+            } else if ('connectedSmtp' === $mappingValue) {
+                $result->setConnectedSmtpConfig(new ConnectedSmtpConfig());
+            } else if ('connectedTelegram' === $mappingValue) {
+                $result->setConnectedTelegramConfig(new ConnectedTelegramConfig());
+            } else if ('inbox' === $mappingValue) {
                 $result->setInboxConfig(new InboxConfig());
             } else if ('sesCompatible' === $mappingValue) {
                 $result->setSesCompatibleConfig(new SesCompatibleConfig());
             } else if ('ses' === $mappingValue) {
                 $result->setSesConfig(new SesConfig());
-            } else if ('smsHttp' === $mappingValue) {
-                $result->setSmsHttpConfig(new SmsHttpConfig());
             } else if ('smtp' === $mappingValue) {
                 $result->setSmtpConfig(new SmtpConfig());
             } else if ('telegram' === $mappingValue) {
@@ -67,18 +73,72 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the ConnectedSesConfig property value. Composed type representation for type ConnectedSesConfig
+     * @return ConnectedSesConfig|null
+    */
+    public function getConnectedSesConfig(): ?ConnectedSesConfig {
+        $val = $this->getBackingStore()->get('connectedSesConfig');
+        if (is_null($val) || $val instanceof ConnectedSesConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSesConfig'");
+    }
+
+    /**
+     * Gets the ConnectedSmsConfig property value. Composed type representation for type ConnectedSmsConfig
+     * @return ConnectedSmsConfig|null
+    */
+    public function getConnectedSmsConfig(): ?ConnectedSmsConfig {
+        $val = $this->getBackingStore()->get('connectedSmsConfig');
+        if (is_null($val) || $val instanceof ConnectedSmsConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmsConfig'");
+    }
+
+    /**
+     * Gets the ConnectedSmtpConfig property value. Composed type representation for type ConnectedSmtpConfig
+     * @return ConnectedSmtpConfig|null
+    */
+    public function getConnectedSmtpConfig(): ?ConnectedSmtpConfig {
+        $val = $this->getBackingStore()->get('connectedSmtpConfig');
+        if (is_null($val) || $val instanceof ConnectedSmtpConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedSmtpConfig'");
+    }
+
+    /**
+     * Gets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
+     * @return ConnectedTelegramConfig|null
+    */
+    public function getConnectedTelegramConfig(): ?ConnectedTelegramConfig {
+        $val = $this->getBackingStore()->get('connectedTelegramConfig');
+        if (is_null($val) || $val instanceof ConnectedTelegramConfig) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectedTelegramConfig'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getInboxConfig() !== null) {
+        if ($this->getConnectedSesConfig() !== null) {
+            return $this->getConnectedSesConfig()->getFieldDeserializers();
+        } else if ($this->getConnectedSmsConfig() !== null) {
+            return $this->getConnectedSmsConfig()->getFieldDeserializers();
+        } else if ($this->getConnectedSmtpConfig() !== null) {
+            return $this->getConnectedSmtpConfig()->getFieldDeserializers();
+        } else if ($this->getConnectedTelegramConfig() !== null) {
+            return $this->getConnectedTelegramConfig()->getFieldDeserializers();
+        } else if ($this->getInboxConfig() !== null) {
             return $this->getInboxConfig()->getFieldDeserializers();
         } else if ($this->getSesCompatibleConfig() !== null) {
             return $this->getSesCompatibleConfig()->getFieldDeserializers();
         } else if ($this->getSesConfig() !== null) {
             return $this->getSesConfig()->getFieldDeserializers();
-        } else if ($this->getSmsHttpConfig() !== null) {
-            return $this->getSmsHttpConfig()->getFieldDeserializers();
         } else if ($this->getSmtpConfig() !== null) {
             return $this->getSmtpConfig()->getFieldDeserializers();
         } else if ($this->getTelegramConfig() !== null) {
@@ -125,18 +185,6 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'sesConfig'");
-    }
-
-    /**
-     * Gets the SmsHttpConfig property value. Composed type representation for type SmsHttpConfig
-     * @return SmsHttpConfig|null
-    */
-    public function getSmsHttpConfig(): ?SmsHttpConfig {
-        $val = $this->getBackingStore()->get('smsHttpConfig');
-        if (is_null($val) || $val instanceof SmsHttpConfig) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'smsHttpConfig'");
     }
 
     /**
@@ -192,14 +240,20 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getInboxConfig() !== null) {
+        if ($this->getConnectedSesConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSesConfig());
+        } else if ($this->getConnectedSmsConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSmsConfig());
+        } else if ($this->getConnectedSmtpConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedSmtpConfig());
+        } else if ($this->getConnectedTelegramConfig() !== null) {
+            $writer->writeObjectValue(null, $this->getConnectedTelegramConfig());
+        } else if ($this->getInboxConfig() !== null) {
             $writer->writeObjectValue(null, $this->getInboxConfig());
         } else if ($this->getSesCompatibleConfig() !== null) {
             $writer->writeObjectValue(null, $this->getSesCompatibleConfig());
         } else if ($this->getSesConfig() !== null) {
             $writer->writeObjectValue(null, $this->getSesConfig());
-        } else if ($this->getSmsHttpConfig() !== null) {
-            $writer->writeObjectValue(null, $this->getSmsHttpConfig());
         } else if ($this->getSmtpConfig() !== null) {
             $writer->writeObjectValue(null, $this->getSmtpConfig());
         } else if ($this->getTelegramConfig() !== null) {
@@ -217,6 +271,38 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the ConnectedSesConfig property value. Composed type representation for type ConnectedSesConfig
+     * @param ConnectedSesConfig|null $value Value to set for the ConnectedSesConfig property.
+    */
+    public function setConnectedSesConfig(?ConnectedSesConfig $value): void {
+        $this->getBackingStore()->set('connectedSesConfig', $value);
+    }
+
+    /**
+     * Sets the ConnectedSmsConfig property value. Composed type representation for type ConnectedSmsConfig
+     * @param ConnectedSmsConfig|null $value Value to set for the ConnectedSmsConfig property.
+    */
+    public function setConnectedSmsConfig(?ConnectedSmsConfig $value): void {
+        $this->getBackingStore()->set('connectedSmsConfig', $value);
+    }
+
+    /**
+     * Sets the ConnectedSmtpConfig property value. Composed type representation for type ConnectedSmtpConfig
+     * @param ConnectedSmtpConfig|null $value Value to set for the ConnectedSmtpConfig property.
+    */
+    public function setConnectedSmtpConfig(?ConnectedSmtpConfig $value): void {
+        $this->getBackingStore()->set('connectedSmtpConfig', $value);
+    }
+
+    /**
+     * Sets the ConnectedTelegramConfig property value. Composed type representation for type ConnectedTelegramConfig
+     * @param ConnectedTelegramConfig|null $value Value to set for the ConnectedTelegramConfig property.
+    */
+    public function setConnectedTelegramConfig(?ConnectedTelegramConfig $value): void {
+        $this->getBackingStore()->set('connectedTelegramConfig', $value);
     }
 
     /**
@@ -241,14 +327,6 @@ class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setSesConfig(?SesConfig $value): void {
         $this->getBackingStore()->set('sesConfig', $value);
-    }
-
-    /**
-     * Sets the SmsHttpConfig property value. Composed type representation for type SmsHttpConfig
-     * @param SmsHttpConfig|null $value Value to set for the SmsHttpConfig property.
-    */
-    public function setSmsHttpConfig(?SmsHttpConfig $value): void {
-        $this->getBackingStore()->set('smsHttpConfig', $value);
     }
 
     /**

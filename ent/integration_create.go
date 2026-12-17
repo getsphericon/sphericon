@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
@@ -114,6 +115,20 @@ func (_c *IntegrationCreate) SetProvider(v providers.Provider) *IntegrationCreat
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (_c *IntegrationCreate) SetConfigEncrypted(v string) *IntegrationCreate {
 	_c.mutation.SetConfigEncrypted(v)
+	return _c
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (_c *IntegrationCreate) SetConnectionID(v int64) *IntegrationCreate {
+	_c.mutation.SetConnectionID(v)
+	return _c
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableConnectionID(v *int64) *IntegrationCreate {
+	if v != nil {
+		_c.SetConnectionID(*v)
+	}
 	return _c
 }
 
@@ -222,6 +237,11 @@ func (_c *IntegrationCreate) SetID(v int64) *IntegrationCreate {
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *IntegrationCreate) SetWorkspace(v *Workspace) *IntegrationCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_c *IntegrationCreate) SetConnection(v *Connection) *IntegrationCreate {
+	return _c.SetConnectionID(v.ID)
 }
 
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by IDs.
@@ -584,6 +604,23 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   integration.ConnectionTable,
+			Columns: []string{integration.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ConnectionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.TestSendReceiptsIDs(); len(nodes) > 0 {

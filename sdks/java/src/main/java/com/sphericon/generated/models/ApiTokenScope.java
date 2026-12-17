@@ -40,6 +40,7 @@ public enum ApiTokenScope implements ValuedEnum {
     AutomationsPublish("automations:publish"),
     ConfirmationsSend("confirmations:send"),
     McpSend("mcp:send"),
+    ContactsImport("contacts:import"),
     Sending_domainsWrite("sending_domains:write"),
     Tracking_domainsWrite("tracking_domains:write"),
     IntegrationsWrite("integrations:write"),
@@ -92,6 +93,7 @@ public enum ApiTokenScope implements ValuedEnum {
             case "automations:publish": return AutomationsPublish;
             case "confirmations:send": return ConfirmationsSend;
             case "mcp:send": return McpSend;
+            case "contacts:import": return ContactsImport;
             case "sending_domains:write": return Sending_domainsWrite;
             case "tracking_domains:write": return Tracking_domainsWrite;
             case "integrations:write": return IntegrationsWrite;

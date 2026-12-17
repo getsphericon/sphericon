@@ -54,7 +54,7 @@ public class EventInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
+     * Gets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with arefund_id also matches that refund within its order, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
      * @return a {@link ClientEventId}
      */
     @jakarta.annotation.Nullable
@@ -102,7 +102,7 @@ public class EventInput implements BackedModel, Parsable {
         return this.backingStore.get("phone");
     }
     /**
-     * Gets the properties property value. Event properties
+     * Gets the properties property value. Event properties. Supply both `order_system` and `order_store` as stable external textidentifiers on order events when the Workspace receives orders from several stores.Forwarded copies of the same order must use the same identifiers. The Workspace&apos;sauthoritative feed, when set for that origin, determines which copies are recorded.
      * @return a {@link JsonObject}
      */
     @jakarta.annotation.Nullable
@@ -147,7 +147,7 @@ public class EventInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
+     * Sets the clientEventId property value. Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with arefund_id also matches that refund within its order, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
      * @param value Value to set for the clientEventId property.
      */
     public void setClientEventId(@jakarta.annotation.Nullable final ClientEventId value) {
@@ -175,7 +175,7 @@ public class EventInput implements BackedModel, Parsable {
         this.backingStore.set("phone", value);
     }
     /**
-     * Sets the properties property value. Event properties
+     * Sets the properties property value. Event properties. Supply both `order_system` and `order_store` as stable external textidentifiers on order events when the Workspace receives orders from several stores.Forwarded copies of the same order must use the same identifiers. The Workspace&apos;sauthoritative feed, when set for that origin, determines which copies are recorded.
      * @param value Value to set for the properties property.
      */
     public void setProperties(@jakarta.annotation.Nullable final JsonObject value) {

@@ -202,6 +202,16 @@ var (
 	ErrorsConfirmationNotFound                            = ID{key: "errors.confirmation_not_found"}
 	ErrorsConfirmationRequestSuppressed                   = ID{key: "errors.confirmation_request_suppressed"}
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
+	ErrorsConnectionDifferentAccount                      = ID{key: "errors.connection_different_account"}
+	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
+	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}
+	ErrorsConnectionNotFound                              = ID{key: "errors.connection_not_found"}
+	ErrorsConnectionOauthAccountTaken                     = ID{key: "errors.connection_oauth_account_taken"}
+	ErrorsConnectionOauthCallback                         = ID{key: "errors.connection_oauth_callback"}
+	ErrorsConnectionOauthRequired                         = ID{key: "errors.connection_oauth_required"}
+	ErrorsConnectionReplacementRejected                   = ID{key: "errors.connection_replacement_rejected"}
+	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}
+	ErrorsConnectionVerificationUnavailable               = ID{key: "errors.connection_verification_unavailable"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
 	ErrorsConsentStatementRequired                        = ID{key: "errors.consent_statement_required"}
@@ -253,6 +263,7 @@ var (
 	ErrorsCustomFieldRevisionChanged                      = ID{key: "errors.custom_field_revision_changed"}
 	ErrorsCustomFieldTypeMismatch                         = ID{key: "errors.custom_field_type_mismatch"}
 	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
+	ErrorsCustomerImportDisabled                          = ID{key: "errors.customer_import_disabled"}
 	ErrorsDeleteUserEmailMismatch                         = ID{key: "errors.delete_user_email_mismatch"}
 	ErrorsDeleteUserOnlyOwner                             = ID{key: "errors.delete_user_only_owner"}
 	ErrorsDeleteUserProofStale                            = ID{key: "errors.delete_user_proof_stale"}
@@ -310,9 +321,7 @@ var (
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSecretRequired                       = ID{key: "errors.integration_secret_required"}
-	ErrorsIntegrationSmsHttpAccount                       = ID{key: "errors.integration_sms_http_account"}
-	ErrorsIntegrationSmsHttpEndpoint                      = ID{key: "errors.integration_sms_http_endpoint"}
-	ErrorsIntegrationSmsHttpSecretRequired                = ID{key: "errors.integration_sms_http_secret_required"}
+	ErrorsIntegrationTelegramClaimed                      = ID{key: "errors.integration_telegram_claimed"}
 	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
 	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
 	ErrorsIntegrationTelegramTokenFormat                  = ID{key: "errors.integration_telegram_token_format"}
@@ -328,6 +337,7 @@ var (
 	ErrorsIntegrationTwilioSecretRequired                 = ID{key: "errors.integration_twilio_secret_required"}
 	ErrorsIntegrationTwilioSenderNotFound                 = ID{key: "errors.integration_twilio_sender_not_found"}
 	ErrorsIntegrationTwilioUnreachable                    = ID{key: "errors.integration_twilio_unreachable"}
+	ErrorsIntegrationVonageFrom                           = ID{key: "errors.integration_vonage_from"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}
 	ErrorsInvitationNotFound                              = ID{key: "errors.invitation_not_found"}
@@ -379,6 +389,8 @@ var (
 	ErrorsOptionalConsentNotOptional                      = ID{key: "errors.optional_consent_not_optional"}
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}
 	ErrorsOrderEventInvalid                               = ID{key: "errors.order_event_invalid"}
+	ErrorsOrderImportAccess                               = ID{key: "errors.order_import_access"}
+	ErrorsOrderImportUnavailable                          = ID{key: "errors.order_import_unavailable"}
 	ErrorsOutOfRange                                      = ID{key: "errors.out_of_range"}
 	ErrorsPasskeyCheckFailed                              = ID{key: "errors.passkey_check_failed"}
 	ErrorsPasskeyLastSignIn                               = ID{key: "errors.passkey_last_sign_in"}
@@ -429,6 +441,9 @@ var (
 	ErrorsPreferenceFreshLinkRequired                     = ID{key: "errors.preference_fresh_link_required"}
 	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
+	ErrorsProviderCatalogUnavailable                      = ID{key: "errors.provider_catalog_unavailable"}
+	ErrorsProviderSettingsInvalid                         = ID{key: "errors.provider_settings_invalid"}
+	ErrorsProviderSetupUnsupported                        = ID{key: "errors.provider_setup_unsupported"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}

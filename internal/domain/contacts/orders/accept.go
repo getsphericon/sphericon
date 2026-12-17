@@ -2,6 +2,7 @@ package orders
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -16,6 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
+
+// ErrConflictingFact marks an order refusal caused by an already accepted financial fact.
+var ErrConflictingFact = errors.New("order fact conflicts with an accepted financial fact")
 
 var _ = db.Declare(db.Fault("orderfactidentity_workspace_id_identity_key", "financial identity bindings are inserted under the Workspace's Orders lock"))
 
@@ -52,8 +56,12 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	if err != nil {
 		return err
 	}
+	if input.ignored {
+		trackingintake.Ignore(ctx, "A different feed is authoritative for this order origin")
+		return nil
+	}
 	if input.conflict != "" {
-		return eventintake.Reject(input.conflict)
+		return errors.Join(eventintake.Reject(input.conflict), ErrConflictingFact)
 	}
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {

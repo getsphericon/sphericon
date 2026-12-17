@@ -32,9 +32,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
+	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
 
@@ -57,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
@@ -241,8 +244,9 @@ type setup struct {
 	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
 	certs inbound.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
-	oauthFetcher  webhook.Doer
-	smsHTTPClient webhook.Doer
+	oauthFetcher            webhook.Doer
+	providerExecutor        providerexec.Executor
+	remoteProviderExecution bool
 	// receiver is the base URL every Webhook delivery goes to; empty is the production client.
 	receiver string
 	// noSystemFrom gives the System sender no default From (it is not a DefaultFromer).
@@ -277,6 +281,12 @@ func WithMXLookup(lookup domainname.MXLookup) Option { return func(s *setup) { s
 func WithTXTLookup(lookup domainname.TXTLookup) Option { return func(s *setup) { s.txt = lookup } }
 
 // provideDNS installs the test zone or a definite negative answer for each record type.
+func (s *setup) provideEnvironment(injector do.Injector) {
+	do.OverrideValue(injector, app.Clock(s.now))
+	do.OverrideValue(injector, app.Version(s.version))
+	do.OverrideValue(injector, s.mailResolver())
+}
+
 func (s *setup) provideDNS(injector do.Injector) {
 	if s.txt == nil {
 		s.txt = func(context.Context, string) ([]string, error) { return nil, &net.DNSError{IsNotFound: true} }
@@ -360,9 +370,9 @@ func (d redirectedDoer) Do(req *http.Request) (*http.Response, error) {
 	return d.next.Do(moved)
 }
 
-// WithSMSHTTPClient lets a Test send reach an HTTPS translator with the test server's trusted certificate.
-func WithSMSHTTPClient(client webhook.Doer) Option {
-	return func(s *setup) { s.smsHTTPClient = client }
+// WithProviderExecutor routes provider execution to a fixture.
+func WithProviderExecutor(executor providerexec.Executor) Option {
+	return func(s *setup) { s.providerExecutor = executor }
 }
 
 // WithOAuthFetcher replaces the client that downloads OAuth Client ID Metadata Documents, so a
@@ -654,20 +664,13 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	confirmations := &Confirmations{}
 
 	injector := app.Container(&cfg)
-	do.OverrideValue(injector, app.Clock(st.now))
-	do.OverrideValue(injector, app.Version(st.version))
+	st.provideEnvironment(injector)
 	do.OverrideValue(injector, app.Database{DB: txDB})
 	do.OverrideValue(injector, lic)
 	do.OverrideValue(injector, Passwords())
 	do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
-	// SES's quota lookup is answered by a fake instead of the AWS API.
-	smsClient := st.smsHTTPClient
-	if smsClient == nil {
-		smsClient = webhook.NewClientAllowing(webhook.DeliveryTimeout, cfg.OutboundAllow)
-	}
-	do.OverrideValue(injector, catalogWith(fakeSES, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, smsClient))
+	st.wireProviderCatalog(t, injector, &cfg, fakeSES, certs)
 	st.provideDNS(injector)
-	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
 	do.Override(injector, fixtureStorage)
 	do.OverrideValue(injector, migrated)
@@ -680,7 +683,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	if st.turnstileURL != "" {
 		do.OverrideValue(injector, st.turnstileURL)
 	}
-	do.OverrideValue(injector, certs)
+	if !st.remoteProviderExecution {
+		do.OverrideValue(injector, certs)
+	}
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
 	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox.
 	do.Override(injector, func(i do.Injector) (outboundmessages.Senders, error) {
@@ -716,6 +721,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
+		unscoped := do.MustInvoke[*ent.Unscoped](injector)
+		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped))
+		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*orderimport.UseCase](injector)))
+
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))

@@ -4,6 +4,13 @@
 package surface
 
 import (
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/orderimport"
+
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -48,6 +55,13 @@ import (
 // Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
+	CustomerImport  *customerimport.UseCase
+	OrderImport     *orderimport.UseCase
+	OrderHooks      *callbackinterpretation.OrderHooks
+	Connections     *connections.Module
+	ProviderCatalog *providercatalog.Module
+	AppURL          origin.Origin
+
 	// Attention reads the current Needs attention report.
 	Attention *needsattentionreport.UseCase
 	// Clock is the Instance clock (app.Clock) the handlers read: on /site the session's expiry and a

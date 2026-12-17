@@ -37,7 +37,7 @@ func TestSiteIntegrationsSaveDiscoversTheSESQuota(t *testing.T) {
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""),
 		MaxPerDay: siteapi.NewOptNilMaxPerDay(1000),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -59,8 +59,9 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	ctx := t.Context()
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 
+	config := sesInput(t, c, "")
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: config,
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
@@ -83,7 +84,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// The permission is granted and the Integration is saved again: the warning clears.
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	_, err = saveCredentials(t, c, res.ID, new(saveSesInput("eu-west-1", "AKIA1234", "")))
+	_, err = saveCredentials(t, c, res.ID, new(saveEmailInput(config)))
 	require.NoError(t, err)
 	status = reread(t, env, c, res.ID)
 	assert.Empty(t, status.Warnings)
@@ -93,7 +94,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// A later failed lookup keeps the last known provider values and only warns.
 	env.SES.SetQuotaErr(errors.New("timeout"))
-	_, err = saveCredentials(t, c, res.ID, new(saveSesInput("eu-west-1", "AKIA1234", "")))
+	_, err = saveCredentials(t, c, res.ID, new(saveEmailInput(config)))
 	require.NoError(t, err)
 	status = reread(t, env, c, res.ID)
 	assert.Equal(t, int32(50000), status.PerDay.Limit.Or(0), "a blip must not lift a ceiling that was known")
@@ -108,7 +109,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(1), Enforcement: providers.EnforcementShutdown, Sandbox: true})
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput("eu-west-1", "AKIA1234", "secret"),
+		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
@@ -121,7 +122,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 	// New credentials may name another account: what the old ones read goes with them, so a
 	// read that then fails holds nothing.
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetAccount"))
-	_, err = saveCredentials(t, c, id, new(saveSesInput("eu-west-1", "AKIA5678", "other")))
+	_, err = saveCredentials(t, c, id, new(saveEmailInput(sesInput(t, c, ""))))
 	require.NoError(t, err)
 	unavailable := reread(t, env, c, id)
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningProviderQuotaUnavailable},
@@ -135,7 +136,7 @@ func TestSiteIntegrationsSMTPSaveDoesNotLookUpAQuota(t *testing.T) {
 	env.SES.SetQuotaErr(errors.New("must not be asked"))
 
 	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.example.com", "pw"),
+		Name: siteapi.NewOptName("SMTP"), Config: smtpInput(t, c, "smtp.example.com", "pw"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited},

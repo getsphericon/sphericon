@@ -41,6 +41,8 @@ type Mutation struct {
 	clearedFields              map[string]struct{}
 	workspace                  *int64
 	clearedworkspace           bool
+	connection                 *int64
+	clearedconnection          bool
 	test_send_receipts         map[int64]struct{}
 	removedtest_send_receipts  map[int64]struct{}
 	clearedtest_send_receipts  bool
@@ -279,6 +281,38 @@ func (m *Mutation) ConfigEncrypted() (r string, exists bool) {
 // ResetConfigEncrypted resets all changes to the "config_encrypted" field.
 func (m *Mutation) ResetConfigEncrypted() {
 	m.config_encrypted = nil
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (m *Mutation) SetConnectionID(i int64) {
+	m.connection = &i
+}
+
+// ConnectionID returns the value of the "connection_id" field in the mutation.
+func (m *Mutation) ConnectionID() (r int64, exists bool) {
+	v := m.connection
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (m *Mutation) ClearConnectionID() {
+	m.connection = nil
+	m.clearedFields[FieldConnectionID] = struct{}{}
+}
+
+// ConnectionIDCleared returns if the "connection_id" field was cleared in this mutation.
+func (m *Mutation) ConnectionIDCleared() bool {
+	_, ok := m.clearedFields[FieldConnectionID]
+	return ok
+}
+
+// ResetConnectionID resets all changes to the "connection_id" field.
+func (m *Mutation) ResetConnectionID() {
+	m.connection = nil
+	delete(m.clearedFields, FieldConnectionID)
 }
 
 // SetInboundAdapter sets the "inbound_adapter" field.
@@ -565,6 +599,33 @@ func (m *Mutation) WorkspaceIDs() (ids []int64) {
 func (m *Mutation) ResetWorkspace() {
 	m.workspace = nil
 	m.clearedworkspace = false
+}
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (m *Mutation) ClearConnection() {
+	m.clearedconnection = true
+	m.clearedFields[FieldConnectionID] = struct{}{}
+}
+
+// ConnectionCleared reports if the "connection" edge to the Connection entity was cleared.
+func (m *Mutation) ConnectionCleared() bool {
+	return m.ConnectionIDCleared() || m.clearedconnection
+}
+
+// ConnectionIDs returns the "connection" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ConnectionID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ConnectionIDs() (ids []int64) {
+	if id := m.connection; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetConnection resets all changes to the "connection" edge.
+func (m *Mutation) ResetConnection() {
+	m.connection = nil
+	m.clearedconnection = false
 }
 
 // AddTestSendReceiptIDs adds the "test_send_receipts" edge to the TestSendReceipt entity by ids.
@@ -949,7 +1010,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -976,6 +1037,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.config_encrypted != nil {
 		fields = append(fields, FieldConfigEncrypted)
+	}
+	if m.connection != nil {
+		fields = append(fields, FieldConnectionID)
 	}
 	if m.inbound_adapter != nil {
 		fields = append(fields, FieldInboundAdapter)
@@ -1027,6 +1091,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Provider()
 	case FieldConfigEncrypted:
 		return m.ConfigEncrypted()
+	case FieldConnectionID:
+		return m.ConnectionID()
 	case FieldInboundAdapter:
 		return m.InboundAdapter()
 	case FieldInboundForm:
@@ -1121,6 +1187,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetConfigEncrypted(v)
+		return nil
+	case FieldConnectionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectionID(v)
 		return nil
 	case FieldInboundAdapter:
 		v, ok := value.(inboundadapter.Adapter)
@@ -1250,6 +1323,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
+	if m.FieldCleared(FieldConnectionID) {
+		fields = append(fields, FieldConnectionID)
+	}
 	if m.FieldCleared(FieldInboundAdapter) {
 		fields = append(fields, FieldInboundAdapter)
 	}
@@ -1281,6 +1357,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
+		return nil
+	case FieldConnectionID:
+		m.ClearConnectionID()
 		return nil
 	case FieldInboundAdapter:
 		m.ClearInboundAdapter()
@@ -1332,6 +1411,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldConfigEncrypted:
 		m.ResetConfigEncrypted()
 		return nil
+	case FieldConnectionID:
+		m.ResetConnectionID()
+		return nil
 	case FieldInboundAdapter:
 		m.ResetInboundAdapter()
 		return nil
@@ -1362,9 +1444,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.connection != nil {
+		edges = append(edges, EdgeConnection)
 	}
 	if m.test_send_receipts != nil {
 		edges = append(edges, EdgeTestSendReceipts)
@@ -1396,6 +1481,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	switch name {
 	case EdgeWorkspace:
 		if id := m.workspace; id != nil {
+			return []ent.Value{*id}
+		}
+	case EdgeConnection:
+		if id := m.connection; id != nil {
 			return []ent.Value{*id}
 		}
 	case EdgeTestSendReceipts:
@@ -1442,7 +1531,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedtest_send_receipts != nil {
 		edges = append(edges, EdgeTestSendReceipts)
 	}
@@ -1501,9 +1590,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearedconnection {
+		edges = append(edges, EdgeConnection)
 	}
 	if m.clearedtest_send_receipts {
 		edges = append(edges, EdgeTestSendReceipts)
@@ -1535,6 +1627,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeConnection:
+		return m.clearedconnection
 	case EdgeTestSendReceipts:
 		return m.clearedtest_send_receipts
 	case EdgeProviderLimiter:
@@ -1560,6 +1654,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
+	case EdgeConnection:
+		m.ClearConnection()
+		return nil
 	case EdgeProviderLimiter:
 		m.ClearProviderLimiter()
 		return nil
@@ -1576,6 +1673,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeConnection:
+		m.ResetConnection()
 		return nil
 	case EdgeTestSendReceipts:
 		m.ResetTestSendReceipts()

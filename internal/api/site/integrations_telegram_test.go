@@ -22,31 +22,27 @@ const (
 	acmeBotUsername = "acme_news_bot"
 )
 
-func telegramInput(token string) siteapi.SiteCreateIntegrationConfigInput {
-	return siteapi.SiteCreateIntegrationConfigInput{
-		OneOf: siteapi.NewSiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum(siteapi.SiteCreateTelegramConfigInput{
-			Kind:  siteapi.SiteCreateTelegramConfigInputKindTelegram,
-			Token: siteapi.NewSecret(token),
-		}),
-	}
+func telegramInput(id siteapi.EntityId) siteapi.SiteCreateIntegrationConfigInput {
+	return siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum(
+		siteapi.ConnectedTelegramConfigInput{ConnectionId: id},
+	)}
 }
 
-// saveTelegramInput is the config a save of a bot's credentials writes: a blank token keeps the stored one.
-func saveTelegramInput(token string) siteapi.SiteIntegrationConfigInput {
-	return siteapi.SiteIntegrationConfigInput{
-		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
-			Kind:  siteapi.SiteTelegramConfigInputKindTelegram,
-			Token: siteapi.KeptSecret(token),
-		}),
-	}
-}
-
-func createTelegram(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteIntegrationResource, error) {
+func telegramAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, token string) (*siteapi.ConnectionResource, error) {
 	t.Helper()
-	// test writes: connecting a Telegram bot is the operation under test: every caller asserts the webhook it sets or the refusal it relays
+	// test writes: authorize the bot that this test connects, rotates or refuses.
+	return c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		Name: "Acme bot", ProviderId: siteapi.NewOptString("telegram"),
+		Authorization: siteapi.ConnectionSettings{"token": token},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+}
+
+func createTelegram(t *testing.T, c *siteapi.Client, workspace, connection siteapi.EntityId) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	// test writes: attach the bot or surface the provider's setup refusal.
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Acme bot"), Config: telegramInput(token),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		Name: siteapi.NewOptName("Acme bot"), Config: telegramInput(connection),
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 }
 
 // saveCredentials saves an Integration of Acme with new credentials, as its credentials form does.
@@ -68,7 +64,10 @@ func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *si
 func connectedTelegram(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client) (row *siteapi.SiteIntegrationResource, token string) {
 	t.Helper()
 	token = env.Telegram.AddBot(acmeBotID, acmeBotUsername)
-	row, err := createTelegram(t, c, token)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	account, err := telegramAccount(t, c, workspace, token)
+	require.NoError(t, err)
+	row, err = createTelegram(t, c, workspace, account.ID)
 	require.NoError(t, err)
 	return row, token
 }
@@ -89,18 +88,56 @@ func requestTokens(calls []telegramtest.Request) []string {
 	return lo.Map(calls, func(r telegramtest.Request, _ int) string { return r.Token })
 }
 
+func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	token := env.Telegram.AddBot(acmeBotID, acmeBotUsername)
+	// test writes: connect a bot and verify the attached route follows its credential rotation.
+	account, err := c.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		Name: "News bot", ProviderId: siteapi.NewOptString("telegram"),
+		Authorization: siteapi.ConnectionSettings{"token": token},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: the bot route holds the Connection's webhook and blocks its removal.
+	route, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewConnectedTelegramConfigInputSiteCreateIntegrationConfigInputSum(
+			siteapi.ConnectedTelegramConfigInput{ConnectionId: account.ID},
+		)},
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	cfg, ok := route.Config.OneOf.GetConnectedTelegramConfig()
+	require.True(t, ok)
+	assert.Equal(t, account.ID, cfg.ConnectionId)
+	assert.Equal(t, acmeBotUsername, cfg.Username)
+	rotated := env.Telegram.Rotate(acmeBotID)
+	// test writes: rotating the Connection updates its route without rewriting the sender's bot settings.
+	_, err = c.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": rotated}),
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ID: account.ID})
+	require.NoError(t, err)
+	// test writes: the bot moves to the regenerated hook using the Connection's new token.
+	repointed, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: workspace, ID: route.ID})
+	require.NoError(t, err)
+	assert.NotEqual(t, route.HookUrl, repointed.HookUrl)
+	calls := env.Telegram.Requests()
+	assert.Equal(t, rotated, calls[len(calls)-1].Token)
+	assert.Equal(t, repointed.HookUrl, calls[len(calls)-1].String("url"))
+}
+
 func TestSiteTelegramConnectsABot(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	row, token := connectedTelegram(t, env, c)
 
-	cfg, ok := row.Config.OneOf.GetSiteTelegramConfig()
+	cfg, ok := row.Config.OneOf.GetConnectedTelegramConfig()
 	require.Truef(t, ok, "config is telegram, got %v", row.Config.OneOf.Type)
 	assert.Equal(t, acmeBotUsername, cfg.Username)
 	assert.Equal(t, int64(acmeBotID), cfg.BotId)
 	assert.Equal(t, siteapi.IntegrationChannelTelegram, row.Channel)
-	assert.Equal(t, siteapi.IntegrationProviderTelegram, row.Provider)
+	assert.Equal(t, "telegram", row.Provider)
 	_, ok = row.Inbound.Value.OneOf.GetSiteTelegramInbound()
 	require.True(t, ok, "inbound is the telegram adapter, got %v", row.Inbound.Value.OneOf.Type)
 	assert.Equal(t, siteapi.NewNilInt32(30), row.ProviderLimit.PerSecond.Limit)
@@ -149,81 +186,49 @@ func TestSiteTelegramHookTakesTheSecretItRegisteredWithTheWebhook(t *testing.T) 
 func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	create := func(t *testing.T, token string) error {
+		t.Helper()
+		account, err := telegramAccount(t, c, workspace, token)
+		require.NoError(t, err)
+		_, err = createTelegram(t, c, workspace, account.ID)
+		return err
+	}
 
 	t.Run("a token Telegram does not accept", func(t *testing.T) {
-		_, err := createTelegram(t, c, env.Telegram.UnknownToken(acmeBotID))
+		err := create(t, env.Telegram.UnknownToken(acmeBotID))
 
 		errs := problemOf(t, err)
-		assert.Contains(t, errs, "/config/token")
+		assert.Contains(t, errs, "/config/connectionId")
 	})
 
 	t.Run("a token that is not shaped like one", func(t *testing.T) {
-		_, err := createTelegram(t, c, "not-a-token")
-
-		errs := problemOf(t, err)
-		assert.Contains(t, errs, "/config/token")
+		_, err := telegramAccount(t, c, workspace, "not-a-token")
+		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	})
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {
 		token := env.Telegram.AddBot(acmeBotID+1, "other_bot")
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
-		_, err := createTelegram(t, c, token)
+		err := create(t, token)
 
 		errs := problemOf(t, err)
 		require.Contains(t, errs, "/config")
-		assert.Contains(t, errs["/config"][0], "An HTTPS URL must be provided for webhook")
+		assert.Contains(t, errs["/config"][0], "bad webhook")
 	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	bots := lo.FilterMap(list, func(row siteapi.SiteIntegrationResource, _ int) (int64, bool) {
-		return testhelper.Key(row.ID), row.Provider == siteapi.IntegrationProviderTelegram
+		return testhelper.Key(row.ID), row.Provider == "telegram"
 	})
 	assert.ElementsMatch(t, []int64{fixtures.IntegrationAcmeTelegramID, fixtures.IntegrationAcmeSecondTelegramID}, bots,
 		"a refused connect saved nothing: only the fixture bots are there")
 }
 
-func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	row, _ := connectedTelegram(t, env, c)
-
-	t.Run("a token of another bot is refused", func(t *testing.T) {
-		other := env.Telegram.AddBot(acmeBotID+1, "other_bot")
-
-		_, err := saveCredentials(t, c, row.ID, new(saveTelegramInput(other)))
-
-		errs := problemOf(t, err)
-		assert.Equal(t, []string{"this token belongs to another bot; add a new Integration"}, errs["/config/token"])
-	})
-
-	t.Run("a new token of the same bot re-registers the webhook", func(t *testing.T) {
-		rotated := env.Telegram.Rotate(acmeBotID)
-
-		updated, err := saveCredentials(t, c, row.ID, new(saveTelegramInput(rotated)))
-
-		require.NoError(t, err)
-		hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
-		require.True(t, ok)
-		assert.Equal(t, rotated, hook.Token)
-		assert.Equal(t, updated.HookUrl, hook.String("url"))
-		assert.False(t, hook.Bool("drop_pending_updates"), "a later registration keeps the pending updates")
-	})
-
-	t.Run("a blank token keeps the stored one and calls nothing", func(t *testing.T) {
-		before := env.Telegram.Requests()
-
-		_, err := saveCredentials(t, c, row.ID, new(saveTelegramInput("")))
-
-		require.NoError(t, err)
-		after := env.Telegram.Requests()
-		assert.Equal(t, before, after)
-	})
-}
-
-// A deleted Telegram Integration is read-only (ADR 0100): enabling it, giving it a new token of its
-// bot or a new hook key answers 404, and nothing reaches Telegram after the delete.
+// A deleted Telegram Integration is read-only. Repointing the hook and enabling a discarded
+// sender both return 404 without sending a provider request.
 func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -233,8 +238,6 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	require.NoError(t, err)
 	before := env.Telegram.Requests()
 
-	_, err = saveCredentials(t, c, row.ID, new(saveTelegramInput(env.Telegram.Rotate(acmeBotID))))
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
@@ -246,13 +249,20 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 }
 
 func TestSiteTelegramWebhookFollowsTheIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
+	t.Run("embedded", func(t *testing.T) { telegramWebhookFollowsTheIntegration(t) })
+	t.Run("remote", func(t *testing.T) { telegramWebhookFollowsTheIntegration(t, testhelper.RemoteProviderExecution()) })
+}
+
+func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Option) {
+	t.Helper()
+	env := testhelper.Setup(t, opts...)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	row, token := connectedTelegram(t, env, c)
 	path := siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID}
 
 	t.Run("regenerating the key re-registers the webhook", func(t *testing.T) {
+		// test writes: regenerating the key must repoint the bot to the new URL
 		regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, path)
 		require.NoError(t, err)
 
@@ -266,6 +276,7 @@ func TestSiteTelegramWebhookFollowsTheIntegration(t *testing.T) {
 	t.Run("a webhook Telegram refuses keeps the old key", func(t *testing.T) {
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
+		// test writes: a provider refusal must keep the existing key
 		_, err := c.SiteIntegrationsRegenerateKey(ctx, path)
 
 		problemOf(t, err)
@@ -297,6 +308,7 @@ func TestSiteTelegramWebhookFollowsTheIntegration(t *testing.T) {
 		env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
 		before := requestTokens(env.Telegram.RequestsOf(telegramtest.DeleteWebhook))
 
+		// test writes: archiving must release the bot after the save commits
 		err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
 		require.NoError(t, err)
 		env.PerformEnqueuedJobs(t, integrations.ReleaseWebhookArgs{})
@@ -309,12 +321,23 @@ func TestSiteTelegramWebhookFollowsTheIntegration(t *testing.T) {
 // A bot connected again before the release of its deleted Integration's webhook runs keeps the
 // webhook of the new Integration: the release leaves a bot that a kept Integration holds.
 func TestSiteTelegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T) {
-	env := testhelper.Setup(t)
+	t.Run("embedded", func(t *testing.T) { telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t) })
+	t.Run("remote", func(t *testing.T) {
+		telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t, testhelper.RemoteProviderExecution())
+	})
+}
+
+func telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T, opts ...testhelper.Option) {
+	t.Helper()
+	env := testhelper.Setup(t, opts...)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	row, token := connectedTelegram(t, env, c)
+	row, _ := connectedTelegram(t, env, c)
+	// test writes: the release queued by this delete must preserve the bot after reconnection
 	err := c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: row.ID})
 	require.NoError(t, err)
-	_, err = createTelegram(t, c, token)
+	cfg, ok := row.Config.OneOf.GetConnectedTelegramConfig()
+	require.True(t, ok)
+	_, err = createTelegram(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), cfg.ConnectionId)
 	require.NoError(t, err)
 
 	env.PerformEnqueuedJobs(t, integrations.ReleaseWebhookArgs{})
@@ -340,7 +363,6 @@ func TestSiteTelegramHookChecksTheSecret(t *testing.T) {
 func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
 	id := testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeTelegramID)
 	telegram := siteapi.SiteTelegramInboundInput{Adapter: siteapi.SiteTelegramInboundInputAdapterTelegram}
 
@@ -367,12 +389,34 @@ func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	})
 
 	t.Run("no other integration takes the telegram adapter", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.acme.test", "pw"),
+		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+			Name: siteapi.NewOptName("SMTP"), Config: smtpInput(t, c, "smtp.acme.test", "pw"),
 			Inbound: createWith(siteapi.NewSiteTelegramInboundInputSiteCreateInboundInputSum(telegram)),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 
 		problem := problemOf(t, err)
 		assert.Contains(t, problem, "/inbound/adapter")
 	})
+}
+
+func TestSiteTelegramRefusesAnotherWorkspacesBotClaim(t *testing.T) {
+	for mode, options := range map[string][]testhelper.Option{
+		"embedded": nil,
+		"remote":   {testhelper.RemoteProviderExecution()},
+	} {
+		t.Run(mode, func(t *testing.T) {
+			env := testhelper.Setup(t, options...)
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
+			row, token := connectedTelegram(t, env, owner)
+
+			workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+			account, err := telegramAccount(t, other, workspace, token)
+			require.NoError(t, err)
+			_, err = createTelegram(t, other, workspace, account.ID)
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+
+			assert.Equal(t, []string{row.HookUrl}, webhookURLs(env.Telegram.RequestsOf(telegramtest.SetWebhook)))
+		})
+	}
 }

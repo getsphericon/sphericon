@@ -6,7 +6,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -49,15 +48,21 @@ func (r *bounceRun) complaintRate(t *testing.T) rateCounts {
 // complaintRateAt is the Complaint rate's counts of news.acme.com in the hour around at.
 func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) rateCounts {
 	t.Helper()
+	figure := r.complaintFigureAt(t, at)
+	return rateCounts{Complaints: figure.Numerator, Counted: figure.Denominator}
+}
+
+func (r *bounceRun) complaintFigureAt(t *testing.T, at time.Time) reputation.Rate {
+	t.Helper()
 	rates, err := testhelper.Module[*reputation.Module](r.env).Rates(t.Context(), r.scope, reputation.Window{Since: at.Add(-time.Hour), Until: at.Add(time.Hour)})
 	require.NoError(t, err)
 	for _, d := range rates {
 		if d.Domain.Domain == r.domain {
-			return rateCounts{Complaints: d.Complaint.Numerator, Counted: d.Complaint.Denominator}
+			return d.Complaint
 		}
 	}
 	require.FailNow(t, r.domain+" is not listed")
-	return rateCounts{}
+	return reputation.Rate{}
 }
 
 func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived(t *testing.T) {
@@ -68,29 +73,21 @@ func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived
 	require.Equal(t, rateCounts{Complaints: 1, Counted: 1}, got)
 }
 
-func TestComplaintRateKeepsTheFigureOfANoticeWhenItsSourceStopsReporting(t *testing.T) {
-	r := newGenericRun(t, "someone@yahoo-hosted.test")
-	r.declare(t, siteapi.GenericReportComplaint, siteapi.GenericReportDelivery)
-	arrived := r.clock.Now()
-	r.reportMail(t, "before")
-
-	// The same Integration's source now declares nothing: notices arriving afterwards are left
-	// out, and the window of the notice that arrived before keeps its figure.
-	r.declare(t)
-	later := arrived.Add(3 * day)
-	r.clock.Set(later)
-	r.reportMail(t, "after")
-
-	atArrival := r.complaintRateAt(t, arrived)
-	afterwards := r.complaintRateAt(t, later)
-	require.Equal(t, rateCounts{Complaints: 1, Counted: 1}, atArrival)
-	require.Zero(t, afterwards)
-}
-
-func TestComplaintRateLeavesOutMailOfAnIntegrationWithNoInboundAdapter(t *testing.T) {
+func TestComplaintRateDistinguishesNoReportingFromZeroComplaints(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
+	reported := r.clock.Now()
+	r.reportKinds(t, "ses", inbound.Delivery)
+
+	zero := r.complaintFigureAt(t, reported)
+	require.Equal(t, 1, zero.Denominator)
+	require.NotNil(t, zero.Rate)
+	require.Zero(t, *zero.Rate)
+
+	unreported := reported.Add(2 * time.Hour)
+	r.clock.Set(unreported)
 	r.source = ""
 	r.reportMail(t, "none")
-	got := r.complaintRate(t)
-	require.Zero(t, got)
+	missing := r.complaintFigureAt(t, unreported)
+	require.Zero(t, missing.Denominator)
+	require.Nil(t, missing.Rate)
 }

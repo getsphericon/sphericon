@@ -56,6 +56,14 @@ func (s *AbuseWarning) Validate() error {
 
 func (s AuditAction) Validate() error {
 	switch s {
+	case "connection.configure":
+		return nil
+	case "connection.setup_failed":
+		return nil
+	case "connection.order_event_retry":
+		return nil
+	case "connection.authorization_update":
+		return nil
 	case "membership.update":
 		return nil
 	case "membership.delete":

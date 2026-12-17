@@ -272,6 +272,60 @@ export function confirmationRequestResultExample() {
   };
 }
 
+export function connectionCheckExample() {
+  return {
+    access: 'available',
+    issue: '',
+    permissions: [],
+    features: []
+  };
+}
+
+export function connectionDependenciesExample() {
+  return {
+    senders: [
+      {
+        id: 'int_01HZXC1D2E3F4G5H6J7K8M9N0P',
+        name: 'Support'
+      }
+    ],
+    orderSubscription: false
+  };
+}
+
+export function connectionOptionsInputExample() {
+  return {
+    search: 'Support'
+  };
+}
+
+export function connectionOptionsPageExample() {
+  return {
+    options: [
+      {
+        value: '+12025550123',
+        label: 'Support'
+      }
+    ],
+    nextPageToken: ''
+  };
+}
+
+export function connectionResourceExample() {
+  return {
+    id: 'con_01HZXC1D2E3F4G5H6J7K8M9N0P',
+    name: 'SMS account',
+    providerId: 'vonage',
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    canSetPause: true,
+    canDelete: true,
+    orderSubscriptionState: 'inactive'
+  };
+}
+
 export function contactConsentExample() {
   return {
     channels: [
@@ -390,6 +444,17 @@ export function createAutomationInputExample() {
   };
 }
 
+export function createConnectionInputExample() {
+  return {
+    name: 'SMS account',
+    providerId: 'vonage',
+    authorization: {
+      apiKey: 'example-key',
+      apiSecret: 'example-secret'
+    }
+  };
+}
+
 export function createContactInputExample() {
   return {
     email: 'ann@example.com',
@@ -406,11 +471,8 @@ export function createIntegrationInputExample() {
     isDefault: true,
     maxPerSecond: 10,
     config: {
-      kind: 'smtp',
-      host: 'smtp.example.com',
-      port: 587,
-      username: 'mailer',
-      password: '<smtp password>',
+      kind: 'connectedSmtp',
+      connectionId: 'con_01HZXC1D2E3F4G5H6J7K8M9N0P',
       from: 'hello@example.com',
       fromName: 'Example'
     }
@@ -487,6 +549,37 @@ export function customFieldUnreadCountExample() {
   };
 }
 
+export function customerImportPageExample() {
+  return {
+    created: 10,
+    updated: 2,
+    skipped: 1,
+    nextPageToken: ''
+  };
+}
+
+export function customerImportPageInputExample() {
+  return {};
+}
+
+export function customerImportPreviewExample() {
+  return {
+    settings: {
+      mode: 'manual',
+      fields: [
+        'country'
+      ]
+    },
+    fields: [
+      {
+        key: 'country',
+        example: 'US'
+      }
+    ],
+    nextPageToken: ''
+  };
+}
+
 export function dryRunHttpStepInputExample() {
   return {
     body: '{"email": "{{ contact.email }}"}',
@@ -531,6 +624,14 @@ export function enrollmentTimelineExample() {
 export function issueTelegramStartLinkInputExample() {
   return {
     integrationId: '4410'
+  };
+}
+
+export function orderImportProgressExample() {
+  return {
+    started: true,
+    complete: false,
+    processed: 100
   };
 }
 
@@ -669,9 +770,43 @@ export function sendingRulesExample() {
   };
 }
 
+export function setConnectionPauseInputExample() {
+  return {
+    paused: true
+  };
+}
+
+export function setCustomerImportInputExample() {
+  return {
+    mode: 'manual',
+    fields: [
+      'country'
+    ]
+  };
+}
+
+export function setOrderSubscriptionInputExample() {
+  return {
+    active: true
+  };
+}
+
 export function setTrackingDomainInputExample() {
   return {
     host: 't.example.com'
+  };
+}
+
+export function storeOrderEventHistoryExample() {
+  return {
+    items: [
+      {
+        id: 'soe_01HZXC1D2E3F4G5H6J7K8M9N0P',
+        kind: 'order.paid',
+        outcome: 'applied',
+        receivedAt: '2026-03-14T09:30:00Z'
+      }
+    ]
   };
 }
 
@@ -723,6 +858,12 @@ export function trackingDomainResourceExample() {
 export function updateAutomationInputExample() {
   return {
     name: 'Welcome series'
+  };
+}
+
+export function updateConnectionInputExample() {
+  return {
+    name: 'Production SMS'
   };
 }
 

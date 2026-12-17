@@ -405,7 +405,8 @@ its live **Rule version**; an edit writes a draft, and only **Publish** makes it
 _Avoid_: Workflow, flow, hook, automation (an Automation is sequential and stateful)
 
 **Order**:
-One purchase a Workspace's shop reported through order Events, identified by its `order_id`: its
+One purchase a Workspace's shop reported through order Events, identified by its `order_id` within
+its originating system and stable store or account when the sender names them. An Order records its
 purchase amount before refunds, currency, refunds, cancellation and its lines (the products of its
 latest Completed or Updated Event). A Condition tests a Contact's Orders: how many, how much, how
 recent, and which products. It holds no catalogue or payment state.

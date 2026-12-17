@@ -3,6 +3,14 @@ package main
 // The names of the flags and arguments the commands read back, each declared and looked up by
 // its constant so a misspelt lookup fails to compile instead of reading a zero value.
 const (
+	flagWorkspaceID    = "workspace-id"
+	flagConnectionName = "connection-name"
+	flagSender         = "sender"
+	flagDefault        = "default"
+	flagAllowRotation  = "allow-rotation"
+	flagAllowPause     = "allow-pause"
+	flagAllowDelete    = "allow-delete"
+
 	flagBefore    = "before"
 	flagCheck     = "check"
 	flagConsumer  = "consumer"

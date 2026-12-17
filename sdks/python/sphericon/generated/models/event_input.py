@@ -22,7 +22,7 @@ class EventInput(BackedModel, Parsable):
 
     # Customer Event action. System events and Instance activity actions are reserved.
     action: Optional[str] = None
-    # Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by order_id, and an Order Refunded with arefund_id matches by order_id and refund_id, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
+    # Generate one ID per Event and reuse it on retries to this intake in the same Workspace.A repeat of an Order Completed also matches by originating system, store and order_id. An Order Refunded with arefund_id also matches that refund within its order, even without a clientEventId. A repeatedfinancial identity must agree on the Order, action, amount, currency, any refund_id and,when both send a products list, the products (a repeat without products agrees with any).An explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.Conflicting financial input is refused. Other Events without an ID are recorded individually.
     client_event_id: Optional[ClientEventId] = None
     # Email address associated with the event
     email: Optional[EmailAddress] = None
@@ -30,7 +30,7 @@ class EventInput(BackedModel, Parsable):
     occurred_at: Optional[Timestamp] = None
     # Phone number associated with the event
     phone: Optional[EventInput_phone] = None
-    # Event properties
+    # Event properties. Supply both `order_system` and `order_store` as stable external textidentifiers on order events when the Workspace receives orders from several stores.Forwarded copies of the same order must use the same identifiers. The Workspace'sauthoritative feed, when set for that origin, determines which copies are recorded.
     properties: Optional[JsonObject] = None
     # Canonical subject identifier
     subject_id: Optional[str] = None
