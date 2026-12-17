@@ -5,6 +5,7 @@ import {
   handleSiteAuditList,
   handleSiteWebhooksDelete,
   handleSiteWebhooksGet,
+  handleSiteWebhooksTest,
 } from '../../../generated/site/msw.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -51,11 +52,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   await expect.element(screen.getByText('Timed out')).toBeVisible()
 })
 
-// The page's menu holds the endpoint's row actions, the destructive ones last
-// (docs/standards/ui.md, "Page header"); a deleted endpoint's page leaves for the list.
-test('copies the selected endpoint’s secret and returns to the list after deletion', async () => {
-  const id = testId(1)
-  const deleted: string[] = []
+async function openEndpoint(id: string) {
   worker.use(
     handleSiteAuditList(() => problem(402)),
     handleSiteWebhooksGet({
@@ -70,15 +67,42 @@ test('copies the selected endpoint’s secret and returns to the list after dele
         recentAttempts: [],
       },
     }),
+  )
+  return renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: '101', webhookId: id }),
+  )
+}
+
+test('sends a test event to the open endpoint only after confirming the event type', async () => {
+  const id = testId(1)
+  const sent: string[] = []
+  worker.use(
+    handleSiteWebhooksTest(({ params }) => {
+      sent.push(params.id)
+      return HttpResponse.json({ delivered: true, status: 204 })
+    }),
+  )
+  const { screen } = await openEndpoint(id)
+  await screen.getByRole('button', { name: 'Send test event' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByRole('combobox', { name: 'Event type' })).toBeVisible()
+  await expectAccessible()
+  expect(sent).toEqual([])
+  await dialog.getByRole('button', { name: 'Send' }).click()
+  await expect.poll(() => sent).toEqual([id])
+})
+
+test('copies the selected endpoint’s secret and returns to the list after deletion', async () => {
+  const id = testId(1)
+  const deleted: string[] = []
+  worker.use(
     handleSiteWebhooksDelete(({ params }) => {
       deleted.push(params.id)
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen, router } = await renderWithRouter(
-    <WebhookDetailPage />,
-    routeMount(Route, { workspaceId: '101', webhookId: id }),
-  )
+  const { screen, router } = await openEndpoint(id)
 
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
   try {
@@ -89,7 +113,6 @@ test('copies the selected endpoint’s secret and returns to the list after dele
   }
 
   await screen.getByRole('button', { name: 'Webhook actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Send test event' })).toBeVisible()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable' })).toBeVisible()
   await expect.element(screen.getByRole('menuitem', { name: 'Regenerate secret' })).toBeVisible()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()

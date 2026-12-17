@@ -16,7 +16,7 @@ import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
-import { WebhookActionsMenu, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
+import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   const { t } = useTranslation()
@@ -63,10 +63,8 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.kinds.webhook)}>
-        {/* The page's menu holds the actions of the endpoint's row (docs/standards/ui.md, "Page
-            header"); a deleted endpoint leaves for the list. */}
-        <WebhookActionsMenu
+      <PageHeader title={t(($) => $.kinds.webhook)} wrapActions>
+        <WebhookActions
           onPage
           workspaceId={workspaceId}
           record={data}

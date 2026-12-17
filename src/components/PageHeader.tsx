@@ -25,6 +25,7 @@ export function PageHeader({
   headingProps,
   order = 1,
   kind,
+  wrapActions,
   leftSection,
   rightSection,
   children,
@@ -33,6 +34,7 @@ export function PageHeader({
   headingProps?: Pick<ComponentProps<typeof Title>, 'id' | 'ref' | 'tabIndex'>
   order?: TitleOrder
   kind?: PageKind
+  wrapActions?: boolean
   leftSection?: ReactNode
   rightSection?: ReactNode
   children?: ReactNode
@@ -41,7 +43,7 @@ export function PageHeader({
     <Group
       justify="space-between"
       align="center"
-      wrap={kind ? 'wrap' : 'nowrap'}
+      wrap={kind || wrapActions ? 'wrap' : 'nowrap'}
       mb={order === 1 ? 'md' : 'sm'}
     >
       <Group gap="sm" wrap="nowrap">

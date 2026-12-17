@@ -19,9 +19,10 @@ import type * as z from 'zod'
 
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { EventActionName, EventActionOption } from '../../components/EventActionName.tsx'
+import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -328,11 +329,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
           header: '',
           meta: { type: 'actions' },
           cell: ({ row: { original: record } }) => (
-            <WebhookActionsMenu
-              workspaceId={workspaceId}
-              record={record}
-              history={historyOffered}
-            />
+            <WebhookActions workspaceId={workspaceId} record={record} history={historyOffered} />
           ),
         },
       ]}
@@ -340,12 +337,8 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// The actions of a webhook endpoint, the same in its row's menu and its page's (docs/standards/ui.md,
-// "Page header"): History, Send test, Disable or Enable, then the destructive ones, last
-// behind a divider: Regenerate secret (the old secret stops working) and Delete. On the page the
-// menu is the header's only control and shows its label; a deleted endpoint's page leaves for the
-// list (`onDeleted`).
-export function WebhookActionsMenu({
+// The row keeps Send test event in its menu. The endpoint page puts it beside the menu.
+export function WebhookActions({
   workspaceId,
   record,
   history,
@@ -360,6 +353,8 @@ export function WebhookActionsMenu({
 }) {
   const { t } = useTranslation()
   const [testing, setTesting] = useState(false)
+  const sendTest = t(($) => $.settings.webhooks.sendTest)
+  const openTest = () => setTesting(true)
   const confirm = useConfirmation()
   const path = { workspaceId, id: record.id }
 
@@ -392,9 +387,11 @@ export function WebhookActionsMenu({
           targetId={record.id}
         />
       ) : null}
-      <Menu.Item leftSection={<IconSend size={16} />} onClick={() => setTesting(true)}>
-        {t(($) => $.settings.webhooks.sendTest)}
-      </Menu.Item>
+      {onPage ? null : (
+        <Menu.Item leftSection={<IconSend size={16} />} onClick={openTest}>
+          {sendTest}
+        </Menu.Item>
+      )}
       {/* Turning an endpoint on or off writes that alone, and the last write wins (ADR 0205). */}
       <Menu.Item
         leftSection={<IconPower size={16} />}
@@ -430,9 +427,18 @@ export function WebhookActionsMenu({
   return (
     <>
       {onPage ? (
-        <ResourceActionsMenu label={t(($) => $.settings.webhooks.actions)}>
-          {items}
-        </ResourceActionsMenu>
+        <Button.Group>
+          <Button
+            {...headerControl}
+            leftSection={<IconSend size={14} aria-hidden />}
+            onClick={openTest}
+          >
+            {sendTest}
+          </Button>
+          <ResourceActionsChevron label={t(($) => $.settings.webhooks.actions)}>
+            {items}
+          </ResourceActionsChevron>
+        </Button.Group>
       ) : (
         <RowActionsMenu>{items}</RowActionsMenu>
       )}
