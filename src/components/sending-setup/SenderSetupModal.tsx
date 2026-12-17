@@ -1,0 +1,261 @@
+import { Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { useSuspenseQueries } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
+  siteIntegrationsCreateMutation,
+  siteIntegrationsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  ConnectionResource,
+  IntegrationChannel,
+  SiteIntegrationResource,
+  SiteProviderCatalogEntry,
+} from '../../generated/site/types.gen.ts'
+import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { QueryBoundary } from '../QueryBoundary.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
+import { ConnectionForm } from './ConnectionForm.tsx'
+import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
+import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
+
+interface SenderSetupProps {
+  workspaceId: string
+  channel?: IntegrationChannel
+  connection?: ConnectionResource
+  includeInbox?: boolean
+  onClose: () => void
+  onDone?: (sender: SiteIntegrationResource) => void
+}
+
+// Mount once per setup visit. The Connection and sender are saved independently, so the account
+// can be reused even if the person cancels before saving a sender.
+export function SenderSetupModal(props: SenderSetupProps) {
+  const { t } = useTranslation()
+  const { connection } = props
+  return (
+    <Modal
+      opened
+      onClose={props.onClose}
+      title={
+        connection
+          ? t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
+          : t(($) => $.settings.integrations.create)
+      }
+    >
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.integrations.loadError)}
+      >
+        <SenderSetup {...props} />
+      </QueryBoundary>
+    </Modal>
+  )
+}
+
+function SenderSetup({
+  workspaceId,
+  channel,
+  connection,
+  includeInbox,
+  onClose,
+  onDone = onClose,
+}: SenderSetupProps) {
+  const { t } = useTranslation()
+  const path = { workspaceId }
+  const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
+    queries: [
+      siteConnectionsCatalogOptions({ path }),
+      siteConnectionsListOptions({ path }),
+      siteIntegrationsListOptions({ path }),
+    ],
+  })
+  const [providerId, setProviderId] = useState(connection?.providerId)
+  const [accountId, setAccountId] = useState(connection?.id)
+  const [newAccount, setNewAccount] = useState(false)
+  const [inbox, setInbox] = useState(false)
+
+  const providers = catalog.flatMap((provider) => {
+    const tile = sendingProviderTile(provider)
+    return tile ? [{ provider, tile, channel: CONNECTED_SENDER_CHANNEL[tile] }] : []
+  })
+  const selected = providers.find(({ provider }) => provider.providerId === providerId)
+  const account = connections.find((record) => record.id === accountId && !record.paused)
+  const backToProviders = () => {
+    setProviderId(undefined)
+    setAccountId(undefined)
+    setNewAccount(false)
+  }
+
+  if (inbox) {
+    return (
+      <TestInboxForm workspaceId={workspaceId} onBack={() => setInbox(false)} onDone={onDone} />
+    )
+  }
+
+  if (account && selected) {
+    return (
+      <CreateIntegrationForm
+        workspaceId={workspaceId}
+        tile={selected.tile}
+        connectionId={account.id}
+        hasActive={senders.some(
+          (sender) => sender.channel === selected.channel && sender.isDefault,
+        )}
+        onBack={onClose}
+        onDone={onDone}
+      />
+    )
+  }
+
+  if (selected && !connection) {
+    const compatible = connections.filter(
+      (record) => record.providerId === selected.provider.providerId && !record.paused,
+    )
+    if (newAccount || compatible.length === 0) {
+      return (
+        <ConnectionForm
+          workspaceId={workspaceId}
+          accountSchema={selected.provider.accountSchema}
+          providerId={selected.provider.providerId}
+          onBack={compatible.length === 0 ? backToProviders : () => setNewAccount(false)}
+          onDone={(record) => setAccountId(record.id)}
+        />
+      )
+    }
+    return (
+      <AccountChoices
+        provider={selected.provider}
+        accounts={compatible}
+        onSelect={setAccountId}
+        onNew={() => setNewAccount(true)}
+        onBack={backToProviders}
+      />
+    )
+  }
+
+  const channelLabels: Record<IntegrationChannel, string> = {
+    email: t(($) => $.settings.integrations.channels.email),
+    sms: t(($) => $.settings.integrations.channels.sms),
+    telegram: t(($) => $.settings.integrations.channels.telegram),
+  }
+  const channels = channel ? [channel] : zIntegrationChannel.options
+  const inboxByChannel: Record<IntegrationChannel, boolean> = {
+    email: includeInbox ?? false,
+    sms: false,
+    telegram: false,
+  }
+
+  const groups = connection
+    ? []
+    : channels
+        .map((kind) => ({
+          kind,
+          offers: providers.filter((entry) => entry.channel === kind),
+          showInbox: inboxByChannel[kind],
+        }))
+        .filter(({ offers, showInbox }) => showInbox || offers.length > 0)
+
+  if (groups.length === 0) {
+    return <Text>{t(($) => $.settings.sendingProviders.noAvailableProviders)}</Text>
+  }
+
+  return (
+    <Stack>
+      {groups.map(({ kind, offers, showInbox }) => (
+        <Stack key={kind} gap="xs" align="start">
+          <Title order={3}>{channelLabels[kind]}</Title>
+          {offers.map(({ provider }) => (
+            <Button
+              key={provider.providerId}
+              variant="default"
+              onClick={() => setProviderId(provider.providerId)}
+            >
+              {provider.displayName}
+            </Button>
+          ))}
+          {showInbox && (
+            <Button variant="default" onClick={() => setInbox(true)}>
+              {t(($) => $.settings.integrations.providers.inbox)}
+            </Button>
+          )}
+        </Stack>
+      ))}
+    </Stack>
+  )
+}
+
+function AccountChoices({
+  provider,
+  accounts,
+  onSelect,
+  onNew,
+  onBack,
+}: {
+  provider: SiteProviderCatalogEntry
+  accounts: ConnectionResource[]
+  onSelect: (id: string) => void
+  onNew: () => void
+  onBack: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Stack align="start">
+      <Title order={3}>{provider.displayName}</Title>
+      <Text>{t(($) => $.settings.sendingProviders.chooseAccount)}</Text>
+      {accounts.map((account) => (
+        <Button key={account.id} variant="default" onClick={() => onSelect(account.id)}>
+          {account.name}
+        </Button>
+      ))}
+      <Group>
+        <Button variant="default" onClick={onBack}>
+          {t(($) => $.settings.integrations.back)}
+        </Button>
+        <Button onClick={onNew}>{t(($) => $.settings.sendingProviders.connectAccount)}</Button>
+      </Group>
+    </Stack>
+  )
+}
+
+export function TestInboxForm({
+  workspaceId,
+  onBack,
+  onDone,
+}: {
+  workspaceId: string
+  onBack: () => void
+  onDone: (sender: SiteIntegrationResource) => void
+}) {
+  const { t } = useTranslation()
+  const create = useResourceMutation({
+    mutation: siteIntegrationsCreateMutation(),
+    successMessage: t(($) => $.settings.integrations.saved),
+    errorTitle: t(($) => $.settings.integrations.createError),
+    onDone,
+  })
+  return (
+    <Stack>
+      <Text variant="description" size="sm">
+        {t(($) => $.settings.integrations.inboxExplanation)}
+      </Text>
+      <Group justify="space-between">
+        <Button variant="default" disabled={create.isPending} onClick={onBack}>
+          {t(($) => $.settings.integrations.back)}
+        </Button>
+        <Button
+          loading={create.isPending}
+          onClick={() =>
+            create.mutate({ path: { workspaceId }, body: { config: { kind: 'inbox' } } })
+          }
+        >
+          {t(($) => $.settings.integrations.create)}
+        </Button>
+      </Group>
+    </Stack>
+  )
+}

@@ -2,7 +2,6 @@ import {
   Badge,
   Box,
   EmptyState,
-  Button,
   Group,
   Menu,
   Modal,
@@ -39,9 +38,12 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
+import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
+import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
+import { TestInboxForm } from '../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteIntegrationsCreateMutation,
   siteIntegrationsDeleteMutation,
   siteIntegrationsListOptions,
   siteIntegrationsUpdateMutation,
@@ -61,13 +63,10 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
-import { CONNECTED_SENDER_CHANNEL } from './providerSetup.ts'
-import type { ConnectTile } from './providerSetup.ts'
 
 type Tile = ConnectTile | 'inbox'
 
@@ -428,13 +427,6 @@ export function IntegrationsSection({
     closeCreate()
   }
 
-  const createMutation = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    onDone: dismissCreate,
-  })
-
   // A deleted provider is never restored: the person types its name to confirm.
   const deleteIntegration = useDeleteResource({
     mutation: siteIntegrationsDeleteMutation(),
@@ -489,7 +481,7 @@ export function IntegrationsSection({
 
   return (
     <Box>
-      {create ? null : (
+      {create || sendingAccounts ? null : (
         <PageHeader order={4} title={t(($) => $.settings.integrations.title)}>
           {canManageIntegrations ? (
             <AddButton label={t(($) => $.settings.integrations.add)} onClick={openCreate} />
@@ -528,7 +520,7 @@ export function IntegrationsSection({
           onDelete={(record) => deleteIntegration(record.id, record.name)}
         />
       </QueryBoundary>
-      {canManageIntegrations ? (
+      {canManageIntegrations && !sendingAccounts ? (
         <Modal
           opened={createOpened}
           onClose={dismissCreate}
@@ -536,27 +528,11 @@ export function IntegrationsSection({
           title={t(($) => $.settings.integrations.create)}
         >
           {tile === 'inbox' ? (
-            <Stack>
-              <Text variant="description" size="sm">
-                {t(($) => $.settings.integrations.inboxExplanation)}
-              </Text>
-              <Group justify="space-between">
-                <Button variant="default" onClick={() => setTile(null)}>
-                  {t(($) => $.settings.integrations.back)}
-                </Button>
-                <Button
-                  loading={createMutation.isPending}
-                  onClick={() =>
-                    createMutation.mutate({
-                      path: { workspaceId },
-                      body: { config: { kind: 'inbox' } },
-                    })
-                  }
-                >
-                  {t(($) => $.settings.integrations.create)}
-                </Button>
-              </Group>
-            </Stack>
+            <TestInboxForm
+              workspaceId={workspaceId}
+              onBack={() => setTile(null)}
+              onDone={dismissCreate}
+            />
           ) : null}
           {tile !== null && tile !== 'inbox' ? (
             <CreateIntegrationForm

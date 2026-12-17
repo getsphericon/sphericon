@@ -29,6 +29,10 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../../components/RouterLink.tsx'
+import {
+  setupGuide,
+  usesConnectionSettings,
+} from '../../../components/sending-setup/providerSetup.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
@@ -37,7 +41,6 @@ import { Route as emailRoute } from '../../../routes/workspaces/$workspaceId/set
 import { Route as sourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { docsLink } from '../../../utils/docs.ts'
-import { setupGuide, usesConnectionSettings } from '../providerSetup.ts'
 import { ProviderLogo } from './ProviderLogo.tsx'
 
 type CardEntry = SiteProviderCatalogEntry & {

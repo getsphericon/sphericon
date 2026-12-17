@@ -7,10 +7,11 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as connectionsRoute } from '../../../routes/workspaces/$workspaceId/settings/connections.tsx'
+import { Route as connectStoreRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as eventSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { docsLink } from '../../../utils/docs.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 
 export function DataSourceCatalog({
   workspaceId,
@@ -57,10 +58,7 @@ function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClos
   const params = { workspaceId }
   const { data } = useSuspenseQuery(siteConnectionsCatalogOptions({ path: params }))
   const platforms = data.filter((entry) => entry.capabilities.includes('eventSource'))
-  const stores = data.filter(
-    (entry) =>
-      entry.capabilities.includes('commerceSync') || entry.capabilities.includes('businessEvents'),
-  )
+  const stores = data.filter((entry) => isStoreProvider(entry))
 
   return (
     <>
@@ -85,8 +83,8 @@ function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClos
           {stores.map((entry) => (
             <AnchorLink
               key={entry.providerId}
-              to={connectionsRoute.to}
-              params={params}
+              to={connectStoreRoute.to}
+              params={{ ...params, providerId: entry.providerId }}
               onClick={onClose}
             >
               {entry.displayName}

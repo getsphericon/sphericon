@@ -3,10 +3,10 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
+import { QueryBoundary } from '../QueryBoundary.tsx'
+import { BlockSkeleton } from '../Skeletons.tsx'
 import { setupChoices, setupText } from './providerSetup.ts'
 import type { SetupField } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
@@ -277,8 +277,7 @@ const HAS_FROM_NAME: Record<ConfigValues['kind'], boolean> = {
   connectedTelegram: false,
 }
 
-// FromNameField is an email provider's From name, which the connect form keeps in its advanced
-// settings and the credentials form shows last.
+// FromNameField renders the From name of an email sender.
 export const FromNameField = withFieldGroup({
   defaultValues: noConfig,
   render: function Render({ group }) {

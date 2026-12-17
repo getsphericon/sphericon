@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteConnectionsCatalog,
+  handleSiteConnectionsList,
   handleSiteLiveEventsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -17,6 +18,7 @@ test('a new Workspace can find Website before its first event', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
   )
   const { screen } = await renderWithRouter(
     <DataSourcesPage />,
@@ -37,6 +39,7 @@ test('groups the available ways to add a data source', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({
       body: [
         {
@@ -82,7 +85,9 @@ test('groups the available ways to add a data source', async () => {
   await expect.element(catalog.getByRole('heading', { name: 'Ecommerce' })).toBeVisible()
   await expect.element(catalog.getByRole('heading', { name: 'Custom sources' })).toBeVisible()
   await expect.element(catalog.getByRole('link', { name: 'Segment' })).toBeVisible()
-  await expect.element(catalog.getByRole('link', { name: 'Shopify' })).toBeVisible()
+  await expect
+    .element(catalog.getByRole('link', { name: 'Shopify' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
   await expect.element(catalog.getByRole('link', { name: 'HTTP API' })).toBeVisible()
   await expectAccessible()
 })

@@ -1,6 +1,5 @@
 import {
   Alert,
-  Box,
   Button,
   EmptyState,
   Group,
@@ -25,63 +24,43 @@ import {
   IconRefresh,
   IconUsers,
 } from '@tabler/icons-react'
-import { useSelector } from '@tanstack/react-form'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Activity, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { headerControl } from '../../../components/headerControl.ts'
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
+import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
+import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import { AutocompleteField, PasswordField, SelectField, TextField } from '../../../forms/fields.tsx'
-import { refusedBy } from '../../../forms/refusals.ts'
-import type { Refused } from '../../../forms/refusals.ts'
-import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsCheckMutation,
-  siteConnectionsCreateMutation,
   siteConnectionsDeleteMutation,
   siteConnectionsDependenciesOptions,
   siteConnectionsSetOrderSubscriptionMutation,
   siteConnectionsSetPauseMutation,
   siteConnectionsListOptions,
-  siteConnectionsUpdateMutation,
   siteConnectionsStartOAuthMutation,
   siteConnectionsRevokeOAuthMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ConnectionCheck,
   ConnectionResource,
-  CreateConnectionInput,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
-import {
-  zCreateConnectionInput,
-  zSiteStartConnectionOAuthInput,
-} from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/connections.tsx'
 import { can } from '../../../utils/permissions.ts'
-import {
-  readSetup,
-  setupChoice,
-  setupChoices,
-  setupText,
-  usesConnectionSettings,
-  validSetupValue,
-} from '../providerSetup.ts'
-import type { SetupField } from '../providerSetup.ts'
-import { SetupGuideLink } from '../SetupGuideLink.tsx'
+import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
+import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { ProviderCatalog } from './ProviderCatalog.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -526,79 +505,6 @@ export function ConnectionCheckModal({
   )
 }
 
-function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
-  const { t, i18n } = useTranslation()
-  const states: Record<string, string> = {
-    available: t(($) => $.settings.connectionCheck.available),
-    unavailable: t(($) => $.settings.connectionCheck.unavailable),
-    unknown: t(($) => $.settings.connectionCheck.unknown),
-  }
-  const state = (value: string) => states[value] ?? states.unknown
-  const issues: Record<string, string> = {
-    invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
-    permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
-    setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
-    temporarilyUnavailable: t(($) => $.settings.connections.checkError),
-    unsupported: t(($) => $.settings.connectionCheck.unsupported),
-  }
-  const capabilities: Record<string, string> = {
-    smsSend: t(($) => $.settings.providerCatalog.smsSend),
-    telegramBot: t(($) => $.settings.integrations.providers.telegram),
-    emailSend: t(($) => $.settings.providerCatalog.emailSend),
-    deliveryCallbacks: t(($) => $.settings.providerCatalog.deliveryCallbacks),
-  }
-  const hooks: Record<string, string> = {
-    configured: t(($) => $.settings.connectionCheck.hookConfigured),
-    setupRequired: t(($) => $.settings.connectionCheck.hookSetupRequired),
-    verified: t(($) => $.settings.connectionCheck.hookVerified),
-  }
-  const balance =
-    report.accountBalance &&
-    new Intl.NumberFormat(i18n.resolvedLanguage, {
-      style: 'currency',
-      currency: report.accountBalance.currency,
-    }).format(report.accountBalance.amount)
-
-  return (
-    <Stack gap="sm" aria-live="polite">
-      <Group justify="space-between">
-        <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
-        <Text fw={500}>{state(report.access)}</Text>
-      </Group>
-      {issues[report.issue] && <Alert color="yellow">{issues[report.issue]}</Alert>}
-      {report.permissions.map((permission) => (
-        <Group key={permission.permission} justify="space-between">
-          <Text>
-            {permission.permission === 'accountBalanceRead'
-              ? t(($) => $.settings.connectionCheck.balancePermission)
-              : permission.permission}
-          </Text>
-          <Text fw={500}>{state(permission.availability)}</Text>
-        </Group>
-      ))}
-      {balance && (
-        <Group justify="space-between">
-          <Text>{t(($) => $.settings.connectionCheck.balance)}</Text>
-          <Text fw={500}>{balance}</Text>
-        </Group>
-      )}
-      {report.features.map(
-        (feature) =>
-          capabilities[feature.capability] && (
-            <Stack key={feature.capability} gap={4}>
-              <Group justify="space-between">
-                <Text>{capabilities[feature.capability]}</Text>
-                <Text fw={500}>{state(feature.availability)}</Text>
-              </Group>
-              {hooks[feature.hookState] && <Text size="sm">{hooks[feature.hookState]}</Text>}
-              {issues[feature.issue] && <Text size="sm">{issues[feature.issue]}</Text>}
-            </Stack>
-          ),
-      )}
-    </Stack>
-  )
-}
-
 export function ConnectionUsesDialog({
   workspaceId,
   connection,
@@ -699,346 +605,5 @@ export function EditConnectionForm({
       }
       onDone={onDone}
     />
-  )
-}
-
-function ConnectionForm({
-  workspaceId,
-  accountSchema,
-  providerId,
-  record,
-  onBack,
-  onDone,
-}: {
-  onBack?: () => void
-  workspaceId: string
-  accountSchema: string | undefined
-  providerId?: string
-  record?: ConnectionResource
-  onDone: () => void
-}) {
-  const { i18n, t } = useTranslation()
-  const [reviewing, setReviewing] = useState(false)
-  const schema = readSetup(accountSchema)
-  const language = i18n.resolvedLanguage ?? i18n.language
-  const fields = Object.entries(schema?.properties ?? {})
-  const defaultValues: CreateConnectionInput = {
-    name: record?.name ?? '',
-    authorization: record ? {} : setupDefaults(fields),
-  }
-  const form = useAppForm({
-    defaultValues,
-    validators: {
-      onDynamic: zCreateConnectionInput.superRefine((value, ctx) => {
-        for (const [name, field] of fields) {
-          const required = !record && (schema?.required.includes(name) ?? false)
-          if (!validSetupValue(field, value.authorization[name] ?? '', required)) {
-            ctx.addIssue({
-              code: 'custom',
-              path: ['authorization', name],
-              message: t(($) => $.settings.connections.invalidSetting),
-            })
-          }
-        }
-      }),
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        if (!reviewing) {
-          setReviewing(true)
-          return undefined
-        }
-        const refusal = await refusedBy(formApi, save(value))
-        if (refusal) {
-          setReviewing(false)
-        }
-        return refusal
-      },
-    },
-  })
-  const create = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
-    errorTitle: t(($) => $.settings.connections.createError),
-    form,
-    onDone,
-  })
-  const update = useResourceMutation({
-    mutation: siteConnectionsUpdateMutation(),
-    errorTitle: t(($) => $.settings.connections.updateError),
-    form,
-    onDone,
-  })
-  const pending = create.isPending || update.isPending
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const saveLabel = t(($) => $.settings.connections[record ? 'save' : 'add'])
-  async function save(body: CreateConnectionInput) {
-    const authorization = Object.fromEntries(
-      Object.entries(body.authorization).filter(([, value]) => value !== ''),
-    )
-    const settings = { ...body, authorization }
-    if (record) {
-      await update.mutateAsync({ path: { workspaceId, id: record.id }, body: settings })
-    } else {
-      await create.mutateAsync({
-        path: { workspaceId },
-        body: { ...settings, ...(providerId ? { providerId } : {}) },
-      })
-    }
-  }
-  if (!record && !schema) {
-    return <Alert>{t(($) => $.settings.providerCatalog.upgradeRequired)}</Alert>
-  }
-
-  return (
-    <>
-      <SaveForm form={form} pending={pending}>
-        <Stack>
-          {reviewing && (
-            <form.Subscribe selector={(state) => state.values}>
-              {(values) => <ConnectionReview values={values} fields={fields} language={language} />}
-            </form.Subscribe>
-          )}
-          <Box hidden={reviewing}>
-            <Stack>
-              <ConnectionIntro
-                workspaceId={workspaceId}
-                providerId={providerId ?? record?.providerId}
-                schema={schema}
-                language={language}
-              />
-              <form.AppField name="name">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.connections.name)}
-                    required
-                    data-autofocus
-                  />
-                )}
-              </form.AppField>
-              {record && fields.length > 0 && (
-                <Text size="sm" c="dimmed">
-                  {t(($) => $.settings.connections.rotationHelp)}
-                </Text>
-              )}
-              {fields.map(([name, definition]) => {
-                const text = setupText(definition, language)
-                const props = {
-                  label: text.title ?? name,
-                  description:
-                    record && definition.writeOnly
-                      ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
-                          .filter(Boolean)
-                          .join(' ')
-                      : text.description,
-                  withAsterisk: !record && (schema?.required.includes(name) ?? false),
-                }
-                return (
-                  <form.AppField key={name} name={`authorization.${name}`}>
-                    {() => <AccountFieldInput definition={definition} {...props} />}
-                  </form.AppField>
-                )
-              })}
-            </Stack>
-          </Box>
-          <Group justify="end">
-            {(reviewing || onBack) && (
-              <Button
-                type="button"
-                variant="default"
-                disabled={pending}
-                onClick={reviewing ? () => setReviewing(false) : onBack}
-              >
-                {t(($) => $.settings.connections.back)}
-              </Button>
-            )}
-            <Button type="submit" loading={pending}>
-              {reviewing ? saveLabel : t(($) => $.settings.connections.review)}
-            </Button>
-          </Group>
-        </Stack>
-      </SaveForm>
-      <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
-    </>
-  )
-}
-
-// A new account starts from the values its manifest suggests.
-function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
-  return Object.fromEntries(
-    fields.flatMap(([name, field]) => (field.default ? [[name, field.default]] : [])),
-  )
-}
-
-// The input of an account field, by what its manifest says the field takes.
-function AccountFieldInput({
-  definition,
-  ...props
-}: {
-  definition: SetupField
-  label: string
-  description: string | undefined
-  withAsterisk: boolean
-}) {
-  if (definition.writeOnly) {
-    return <PasswordField {...props} />
-  }
-  if (definition.enum?.length) {
-    return <SelectField {...props} data={setupChoices(definition)} allowDeselect={false} />
-  }
-  if (definition.examples?.length) {
-    return (
-      <AutocompleteField
-        {...props}
-        clearable
-        data={definition.examples}
-        // Mantine matches the value the field holds, and people look a region up by its name.
-        filter={({ options, search }) =>
-          options.filter(
-            (option) =>
-              'value' in option &&
-              `${option.value} ${setupChoice(definition, option.value)}`
-                .toLowerCase()
-                .includes(search.trim().toLowerCase()),
-          )
-        }
-        renderOption={({ option }) => (
-          <div>
-            <Text size="sm">{setupChoice(definition, option.value)}</Text>
-            <Text size="xs" c="dimmed">
-              {option.value}
-            </Text>
-          </div>
-        )}
-      />
-    )
-  }
-  return <TextField {...props} />
-}
-
-function ConnectionIntro({
-  workspaceId,
-  providerId,
-  schema,
-  language,
-}: {
-  workspaceId: string
-  providerId: string | undefined
-  schema: ReturnType<typeof readSetup>
-  language: string
-}) {
-  const intro = schema ? setupText(schema, language) : undefined
-  return (
-    <>
-      {intro?.title && <Text fw={500}>{intro.title}</Text>}
-      {intro?.description && (
-        <Text size="sm" c="dimmed">
-          {intro.description}
-        </Text>
-      )}
-      {schema && providerId && <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />}
-    </>
-  )
-}
-
-function ConnectionReview({
-  values,
-  fields,
-  language,
-}: {
-  values: CreateConnectionInput
-  fields: [string, SetupField][]
-  language: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <Stack gap="xs">
-      <Text fw={500}>{values.name}</Text>
-      {fields.map(([name, field]) => {
-        const value = values.authorization[name]
-        if (!value) {
-          return null
-        }
-        return (
-          <Group key={name} justify="space-between">
-            <Text>{setupText(field, language).title ?? name}</Text>
-            <Text>
-              {field.writeOnly
-                ? t(($) => $.settings.connections.hiddenSetting)
-                : setupChoice(field, value)}
-            </Text>
-          </Group>
-        )
-      })}
-    </Stack>
-  )
-}
-
-function OAuthConnectionForm({
-  onBack,
-  workspaceId,
-  providerId,
-  accountSchema,
-}: {
-  onBack: () => void
-  workspaceId: string
-  providerId: string
-  accountSchema: string
-}) {
-  const { i18n, t } = useTranslation()
-  const shop = readSetup(accountSchema)?.properties.shop
-  const form = useAppForm({
-    defaultValues: { name: '', account: '', providerId },
-    validators: {
-      onDynamic: zSiteStartConnectionOAuthInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, submit(value)),
-    },
-  })
-  const start = useResourceMutation({
-    mutation: siteConnectionsStartOAuthMutation(),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    form,
-    onDone: (redirect) => window.location.assign(redirect.authorizationUrl),
-  })
-  async function submit(body: { name: string; account: string; providerId: string }) {
-    await start.mutateAsync({ path: { workspaceId }, body })
-  }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  return (
-    <>
-      <SaveForm form={form} pending={start.isPending}>
-        <Stack>
-          <SetupGuideLink workspaceId={workspaceId} providerId={providerId} />
-          <form.AppField name="name">
-            {(field) => (
-              <field.TextField
-                data-autofocus
-                required
-                label={t(($) => $.settings.connections.name)}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="account">
-            {(field) => (
-              <field.TextField
-                required
-                label={t(($) => $.settings.connectionOAuth.account)}
-                description={
-                  shop && setupText(shop, i18n.resolvedLanguage ?? i18n.language).description
-                }
-                placeholder="example.myshopify.com"
-              />
-            )}
-          </form.AppField>
-          <Group justify="end">
-            <Button type="button" variant="default" disabled={start.isPending} onClick={onBack}>
-              {t(($) => $.settings.connections.back)}
-            </Button>
-            <Button type="submit" loading={start.isPending}>
-              {t(($) => $.settings.connectionOAuth.authorize)}
-            </Button>
-          </Group>
-        </Stack>
-      </SaveForm>
-      <LeaveDialog dirty={changed && !start.isPending} message={t(($) => $.leave.message)} />
-    </>
   )
 }
