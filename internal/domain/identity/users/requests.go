@@ -11,6 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -41,19 +43,21 @@ func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification, sy
 	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender, botCheck: botCheck}
 }
 
-// PasswordReset asks for a reset link to the address typed. Every address takes a slot of its
-// budget and is looked up; only one that holds a User and was granted the slot is mailed, and its
-// link, bound to the password as it is then, works once. A blank address asks for nothing. With the
-// bot check on, botToken is verified before anything else (ADR 0237); once it has passed, the
-// request answers silently as before (ADR 0031).
+// PasswordReset asks for a reset link to the address typed. What no account can be mailed at
+// (validation.AccountEmail) is refused on its field, which tells nothing of who has an account.
+// Every other address takes a slot of its budget and is looked up; only one that holds a User and
+// was granted the slot is mailed, and its link, bound to the password as it is then, works once.
+// With the bot check on, botToken is verified before anything else (ADR 0237); once it has passed,
+// a well-formed address is answered silently as before (ADR 0031).
 func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) error {
 	if err := r.botCheck.Check(ctx, botcheck.ActionPasswordRecovery, botToken); err != nil {
 		return err
 	}
-	email := strings.TrimSpace(typed)
-	if email == "" {
-		return nil
+	address, err := validation.AccountEmail(fieldname.Email, typed)
+	if err != nil {
+		return err
 	}
+	email := address.String()
 	// Unknown addresses spend their budget exactly like known ones.
 	granted, err := r.attempts.Take(ctx, throttle.KindPasswordReset, email)
 	if err != nil {

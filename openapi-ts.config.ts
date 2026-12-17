@@ -101,12 +101,22 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
           }
           return z.attr('string').call().attr('regex').call(ctx.$.regexp('^[0-9]+$'))
         },
-        // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
-        // output reads it as a string.
-        string: (ctx) =>
-          ctx.schema.format === 'binary'
-            ? ctx.$(ctx.plugin.imports.z).attr('instanceof').call(ctx.$.id('Blob'))
-            : undefined,
+        string: (ctx) => {
+          const z = ctx.$(ctx.plugin.imports.z)
+          // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
+          // output reads it as a string.
+          if (ctx.schema.format === 'binary') {
+            return z.attr('instanceof').call(ctx.$.id('Blob'))
+          }
+          // The stock `z.email()` refuses an internationalized domain, which the server takes
+          // (ADR 0244). Zod's own loose rule for such addresses catches a typo, and the server
+          // judges the rest. The contract's other bounds stay stock.
+          if (ctx.schema.format === 'email') {
+            const pattern = z.attr('regexes').attr('unicodeEmail')
+            ctx.nodes.format = () => z.attr('email').call(ctx.$.fromValue({ pattern }))
+          }
+          return undefined
+        },
         object: (ctx) =>
           ctx.nodes.base({
             ...ctx,

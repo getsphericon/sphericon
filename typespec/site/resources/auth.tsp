@@ -64,7 +64,7 @@ model SiteLoginSecondFactorInput {
   code: string;
 }
 
-/** Request a password-reset link (always accepted; no account enumeration) */
+/** Request a password-reset link (every well-formed address is accepted; no account enumeration) */
 model SiteForgotPasswordInput {
   email: EmailAddress;
 
@@ -432,10 +432,10 @@ namespace SiteAuth {
       }
     | Problem;
 
-  /** Request a password-reset link. Always returns 202 regardless of whether
-   * the email matches an account and even when the address has used its hourly
-   * mail budget, to avoid leaking which addresses exist. Answers 429 over the
-   * per-IP limit. */
+  /** Request a password-reset link. An address no account can be mailed at answers 400 with
+   * the field error. Any other answers 202 regardless of whether the email matches an account
+   * and even when the address has used its hourly mail budget, to avoid leaking which addresses
+   * exist. Answers 429 over the per-IP limit. */
   @useAuth(NoAuth)
   @post
   @route("/forgot-password")

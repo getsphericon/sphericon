@@ -1353,7 +1353,7 @@ export const zDryRunHttpStepResult = z.object({
   detail: z.string().exactOptional()
 });
 
-export const zEmailAddress = z.email().max(320);
+export const zEmailAddress = z.email({ pattern: z.regexes.unicodeEmail }).max(320);
 
 /**
  * Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
@@ -4341,7 +4341,7 @@ export const zSiteEventReference = z.object({
 });
 
 /**
- * Request a password-reset link (always accepted; no account enumeration)
+ * Request a password-reset link (every well-formed address is accepted; no account enumeration)
  */
 export const zSiteForgotPasswordInput = z.strictObject({
   email: zEmailAddress,

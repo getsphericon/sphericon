@@ -14351,7 +14351,7 @@ export type SiteEventSourceResource = {
 };
 
 /**
- * Request a password-reset link (always accepted; no account enumeration)
+ * Request a password-reset link (every well-formed address is accepted; no account enumeration)
  */
 export type SiteForgotPasswordInput = {
   email: EmailAddress;

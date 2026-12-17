@@ -44,10 +44,10 @@ export const siteAuthConfirmEmailChange = <ThrowOnError extends boolean = false>
 });
 
 /**
- * Request a password-reset link. Always returns 202 regardless of whether
- * the email matches an account and even when the address has used its hourly
- * mail budget, to avoid leaking which addresses exist. Answers 429 over the
- * per-IP limit.
+ * Request a password-reset link. An address no account can be mailed at answers 400 with
+ * the field error. Any other answers 202 regardless of whether the email matches an account
+ * and even when the address has used its hourly mail budget, to avoid leaking which addresses
+ * exist. Answers 429 over the per-IP limit.
  */
 export const siteAuthForgotPassword = <ThrowOnError extends boolean = false>(options: Options<SiteAuthForgotPasswordData, ThrowOnError>): RequestResult<SiteAuthForgotPasswordResponses, SiteAuthForgotPasswordErrors, ThrowOnError> => (options.client ?? client).post<SiteAuthForgotPasswordResponses, SiteAuthForgotPasswordErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

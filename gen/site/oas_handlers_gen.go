@@ -4467,9 +4467,10 @@ func (s *Server) handleSiteAuthConfirmEmailChangeRequest(args [0]string, argsEsc
 
 // handleSiteAuthForgotPasswordRequest handles SiteAuth_forgotPassword operation.
 //
-// Request a password-reset link. Always returns 202 regardless of whether the email matches an account
-// and even when the address has used its hourly mail budget, to avoid leaking which addresses exist.
-// Answers 429 over the per-IP limit.
+// Request a password-reset link. An address no account can be mailed at answers 400 with the field
+// error. Any other answers 202 regardless of whether the email matches an account and even when the
+// address has used its hourly mail budget, to avoid leaking which addresses exist. Answers 429 over
+// the per-IP limit.
 //
 // POST /auth/forgot-password
 func (s *Server) handleSiteAuthForgotPasswordRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

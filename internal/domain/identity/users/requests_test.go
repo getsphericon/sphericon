@@ -42,14 +42,13 @@ func TestAPasswordResetIsPublishedForEveryAddressAndDeliveredOnlyToAUser(t *test
 	require.NoError(t, r.PasswordReset(t.Context(), "  "+fixtures.OwnerJohnEmail+" ", ""))
 	require.NoError(t, r.PasswordReset(t.Context(), "nobody@example.com", ""))
 	require.NoError(t, r.PasswordReset(t.Context(), fixtures.OwnerJohnEmail, ""))
-	require.NoError(t, r.PasswordReset(t.Context(), "   ", ""))
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
 		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true},
 		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "nobody@example.com"},
 		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail},
-	}, queued, "the second request of the address is past its budget; a blank address asks for nothing")
+	}, queued, "the second request of the address is past its budget")
 }
 
 // The verification link is sent again only to an Unverified User, trusting the Sign-up browser of
