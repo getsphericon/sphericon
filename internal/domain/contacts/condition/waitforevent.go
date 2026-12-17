@@ -2,7 +2,6 @@ package condition
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -20,17 +19,7 @@ import (
 // the place's tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom
 // field of the Workspace of s, by a test its type takes. A property test may name any key.
 func (m *Module) CheckWaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) error {
-	return invalid(m.checkWaitForEvent(ctx, s, g))
-}
-
-// checkWaitForEvent is CheckWaitForEvent, its refusals not yet marked ErrInvalid.
-func (m *Module) checkWaitForEvent(ctx context.Context, s *ent.Scoped, g conditiontree.WaitForEvent) error {
-	tree, err := decode(g.Group, waitPlace)
-	if err != nil {
-		return err
-	}
-	_, err = (&compiler{s: s, now: m.now(), trigger: json.RawMessage(`{}`)}).group(ctx, tree)
-	return err
+	return m.check(ctx, s, g.Group, waitPlace)
 }
 
 // WaitForEventInput is what Holds reads: the Contact, the Wait for event's Condition, the

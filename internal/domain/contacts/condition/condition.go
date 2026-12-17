@@ -140,17 +140,12 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
-	v, err := m.compileSegment(ctx, s, g)
-	return v, invalid(err)
-}
-
-// compileSegment is Compile, its refusals not yet marked ErrInvalid.
-func (m *Module) compileSegment(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
-		return nil, err
+		return nil, invalid(err)
 	}
-	return (&compiler{s: s, now: m.now()}).group(ctx, tree)
+	p, err := (&compiler{s: s, now: m.now()}).group(ctx, tree)
+	return p, invalid(err)
 }
 
 // RulePredicate compiles a Rule's Condition for the Workspace of s, with tests of the triggering
@@ -160,17 +155,12 @@ func (m *Module) compileSegment(ctx context.Context, s *ent.Scoped, g conditiont
 // value of another type, makes the leaf false. Any key is valid, so props may be nil to only
 // validate.
 func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
-	v, err := m.rulePredicate(ctx, s, g, props)
-	return v, invalid(err)
-}
-
-// rulePredicate is RulePredicate, its refusals not yet marked ErrInvalid.
-func (m *Module) rulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
 	trigger, err := propertiesDocument(props)
 	if err != nil {
-		return nil, fmt.Errorf("encode the triggering Event's properties: %w", err)
+		return nil, invalid(fmt.Errorf("encode the triggering Event's properties: %w", err))
 	}
-	return ruleGroup(ctx, &compiler{s: s, now: m.now(), trigger: trigger}, g)
+	p, err := ruleGroup(ctx, &compiler{s: s, now: m.now(), trigger: trigger}, g)
+	return p, invalid(err)
 }
 
 // LeftOut narrows a Contact query to the Contacts a Segment's Condition leaves out because an

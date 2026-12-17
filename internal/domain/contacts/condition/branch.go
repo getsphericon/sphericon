@@ -23,17 +23,17 @@ import (
 // tree, and every leaf names a Contact attribute, a Tag, an Event action or a Custom field of the
 // Workspace of s, by a test its type takes. A property test may name any key.
 func (m *Module) CheckBranch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) error {
-	return invalid(m.checkBranch(ctx, s, g))
+	return m.check(ctx, s, g.Group, branchPlace)
 }
 
-// checkBranch is CheckBranch, its refusals not yet marked ErrInvalid.
-func (m *Module) checkBranch(ctx context.Context, s *ent.Scoped, g conditiontree.Branch) error {
-	tree, err := decode(g.Group, branchPlace)
+// check checks the Condition g of an Automation's Step, of the place at: it decodes and compiles.
+func (m *Module) check(ctx context.Context, s *ent.Scoped, g conditiontree.Group, at place) error {
+	tree, err := decode(g, at)
 	if err != nil {
-		return err
+		return invalid(err)
 	}
 	_, err = (&compiler{s: s, now: m.now(), trigger: json.RawMessage(`{}`)}).group(ctx, tree)
-	return err
+	return invalid(err)
 }
 
 // OutcomesInput is what Outcomes reads: the Contact, the Conditions in order, the properties of
@@ -95,7 +95,6 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 		}
 	}
 	counted := read.counting()
-	type judged struct{ held, asCounted predicate.Contact }
 	preds := make([]judged, len(conds))
 	for i, g := range conds {
 		tree, err := decode(g.Group, branchPlace)
@@ -111,10 +110,27 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 			}
 		}
 	}
+	truths, err := readTruths(ctx, s, contactID, preds)
+	if err != nil {
+		return nil, fmt.Errorf("%w: read the Branch's Conditions: %w", errStorage, err)
+	}
+	if len(truths) == 0 {
+		return nil, fmt.Errorf("%w: contact %d is gone", errStorage, contactID)
+	}
+	return truths, nil
+}
+
+// judged is a compiled Condition whose truth is read (truth): asCounted is the Condition with every
+// engagement count read as it stands, nil for one whose NULL is no match.
+type judged struct{ held, asCounted predicate.Contact }
+
+// readTruths reads the truth of each of preds for the Contact, in their order, in one statement; none
+// when the Contact is gone.
+func readTruths(ctx context.Context, s *ent.Scoped, contactID int64, preds []judged) ([]conditiontree.Truth, error) {
 	var rows []struct {
 		Truths string `sql:"truths"`
 	}
-	err = s.Contact().Query().
+	err := s.Contact().Query().
 		Where(contact.ID(contactID)).
 		Modify(func(sel *sql.Selector) {
 			// raw sql: ent has no CASE and no select expression of a predicate. Each Condition
@@ -131,13 +147,10 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 			}), "truths")
 		}).
 		Scan(ctx, &rows)
-	if err != nil {
-		return nil, fmt.Errorf("%w: read the Branch's Conditions: %w", errStorage, err)
+	if err != nil || len(rows) == 0 {
+		return nil, err
 	}
-	if len(rows) == 0 {
-		return nil, fmt.Errorf("%w: contact %d is gone", errStorage, contactID)
-	}
-	return truthsOf(rows[0].Truths, len(conds))
+	return truthsOf(rows[0].Truths, len(preds))
 }
 
 // truth writes the letter of p's truth for the row of sel: t when it holds, f when it fails, u when
@@ -168,10 +181,10 @@ func predicateOf(sel *sql.Selector, p predicate.Contact) *sql.Predicate {
 	})
 }
 
-// truthsOf reads the letters Outcomes selected, one per Condition.
+// truthsOf reads the letters readTruths selected, one per Condition.
 func truthsOf(letters string, n int) ([]conditiontree.Truth, error) {
 	if len(letters) != n {
-		return nil, fmt.Errorf("%w: read %d truths for %d Conditions", errStorage, len(letters), n)
+		return nil, fmt.Errorf("read %d truths for %d Conditions", len(letters), n)
 	}
 	out := make([]conditiontree.Truth, n)
 	for i := range letters {

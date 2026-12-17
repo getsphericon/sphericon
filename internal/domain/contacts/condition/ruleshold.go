@@ -5,10 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
-
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -47,13 +44,13 @@ func (m *Module) RulesHold(ctx context.Context, s *ent.Scoped, in RulesHoldInput
 		return nil, fmt.Errorf("encode the triggering Event's properties: %w", err)
 	}
 	read := &compiler{s: s, now: m.now(), trigger: trigger}
-	var preds []predicate.Contact
+	var preds []judged
 	var at []int
 	for i, g := range conds {
 		p, err := ruleGroup(ctx, read, g)
 		switch {
 		case err == nil:
-			preds, at = append(preds, p), append(at, i)
+			preds, at = append(preds, judged{held: p}), append(at, i)
 		case errors.Is(err, errStorage):
 			out[i].Err = err
 		}
@@ -61,35 +58,12 @@ func (m *Module) RulesHold(ctx context.Context, s *ent.Scoped, in RulesHoldInput
 	if len(preds) == 0 {
 		return out, nil
 	}
-	var rows []struct {
-		Truths string `sql:"truths"`
-	}
-	err = s.Contact().Query().
-		Where(contact.ID(in.ContactID)).
-		Modify(func(sel *sql.Selector) {
-			// raw sql: ent has no CASE and no select expression of a predicate, as Outcomes reads a
-			// Branch's. Each Condition is one letter of the column: t or f.
-			sel.Select().AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
-				b.WriteString("CONCAT(")
-				for i, p := range preds {
-					if i > 0 {
-						b.WriteString(", ")
-					}
-					truth(b, sel, p, nil)
-				}
-				b.WriteString(")")
-			}), "truths")
-		}).
-		Scan(ctx, &rows)
+	truths, err := readTruths(ctx, s, in.ContactID, preds)
 	if err != nil {
 		return nil, fmt.Errorf("%w: read the Rules' Conditions: %w", errStorage, err)
 	}
-	if len(rows) == 0 {
+	if len(truths) == 0 {
 		return out, nil
-	}
-	truths, err := truthsOf(rows[0].Truths, len(preds))
-	if err != nil {
-		return nil, err
 	}
 	for k, i := range at {
 		out[i].Held = truths[k] == conditiontree.TruthTrue
