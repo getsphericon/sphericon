@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useFormat } from '../../hooks/useFormat.ts'
-import { stepKindLabel } from './stepLabel.ts'
+import { useStepKindLabel } from './stepKinds.ts'
 
 interface PathStep {
   stepId: string
@@ -24,6 +24,7 @@ export function PathSteps<S extends PathStep>({
 }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const kindLabel = useStepKindLabel()
   if (steps.length === 0) {
     return <Text c="dimmed">{t(($) => $.automations.timelineEmpty)}</Text>
   }
@@ -33,7 +34,7 @@ export function PathSteps<S extends PathStep>({
         <List.Item key={step.stepId}>
           <Stack gap={4}>
             <Text fw={500} size="sm">
-              {stepKindLabel(t, step.kind)}
+              {kindLabel(step.kind)}
             </Text>
             <Text size="sm" c="dimmed">
               {formatDateTime(step.reachedAt)}

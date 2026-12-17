@@ -34,10 +34,10 @@ export interface NodeError {
   message: string
 }
 
-// useNodeErrors is the check of every node of a flow, the Trigger first, then the Steps in the
+// useNodeErrors are the errors of every node of the flow, the Trigger's first, then the Steps' in the
 // canvas's order. The Workspace's catalogue, which a date's Custom field must be a datetime field
 // of, is read while `flow` names a date.
-export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
+export function useNodeErrors(flow: Flow): NodeError[] {
   const { t } = useTranslation()
   const dateSchema = useDateSchema(useDatetimeFields(namesDate(flow)))
   const waitForEventSchema = useWaitForEventSchema()
@@ -140,20 +140,14 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
           waitForEventLabels,
         )
       case 'http':
-        return draftError(stepSchemas.http, step.draft, stepLabels)
       case 'wait':
-        return draftError(stepSchemas.wait, step.draft, stepLabels)
       case 'apply_tag':
       case 'remove_tag':
-        return draftError(stepSchemas[step.kind], step.draft, stepLabels)
       case 'enroll':
-        return draftError(stepSchemas.enroll, step.draft, stepLabels)
       case 'set_field':
-        return draftError(stepSchemas.set_field, step.draft, stepLabels)
       case 'notify':
-        return draftError(stepSchemas.notify, step.draft, stepLabels)
       case 'record_opt_out':
-        return draftError(stepSchemas.record_opt_out, step.draft, stepLabels)
+        return draftError(stepSchemas[step.kind], step.draft, stepLabels)
       case 'branch':
       case 'split': {
         const error = forkError(step)
@@ -175,20 +169,16 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     return null
   }
 
-  return (current) => {
-    // A filter of the Trigger, an exit or the goal still being typed is the Trigger node's: its
-    // controls say which test lacks what (useFilterErrors).
-    const triggerError =
-      (current.trigger.kind === 'date' ? momentError(dateSchema, current.trigger.date) : null) ??
-      (definitionOf(current).filterIncomplete
-        ? t(($) => $.automations.triggerFilterIncomplete)
-        : null)
-    return [
-      ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),
-      ...allSteps(current.path).flatMap((step) => {
-        const message = stepError(current.path, step)
-        return message === null ? [] : [{ id: step.id, message }]
-      }),
-    ]
-  }
+  // A filter of the Trigger, an exit or the goal still being typed is the Trigger node's: its
+  // controls say which test lacks what (useFilterErrors).
+  const triggerError =
+    (flow.trigger.kind === 'date' ? momentError(dateSchema, flow.trigger.date) : null) ??
+    (definitionOf(flow).filterIncomplete ? t(($) => $.automations.triggerFilterIncomplete) : null)
+  return [
+    ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),
+    ...allSteps(flow.path).flatMap((step) => {
+      const message = stepError(flow.path, step)
+      return message === null ? [] : [{ id: step.id, message }]
+    }),
+  ]
 }

@@ -189,13 +189,14 @@ test("a Branch's path is added before otherwise, moved and removed", () => {
   const flow = flowOf(version(BRANCHING))
 
   const added = addPath(flow, stepId(20))
-  const [, second] = branchOf(added.flow).paths
-  const moved = movePath(added.flow, stepId(20), { pathId: added.id, by: -1 })
+  const [, second] = branchOf(added).paths
+  const addedId = second?.id ?? ''
+  const moved = movePath(added, stepId(20), { pathId: addedId, by: -1 })
   const removed = removePath(moved, stepId(20), stepId(21))
 
-  expect(second).toEqual({ id: added.id, condition: emptyGroup, steps: [] })
-  expect(branchOf(moved).paths.map((path) => path.id)).toEqual([added.id, stepId(21)])
-  expect(branchOf(removed).paths.map((path) => path.id)).toEqual([added.id])
+  expect(second).toEqual({ id: expect.stringMatching(UUID), condition: emptyGroup, steps: [] })
+  expect(branchOf(moved).paths.map((path) => path.id)).toEqual([addedId, stepId(21)])
+  expect(branchOf(removed).paths.map((path) => path.id)).toEqual([addedId])
   expect(branchOf(removed).otherwise.id).toBe(stepId(23))
 })
 

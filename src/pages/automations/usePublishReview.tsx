@@ -4,20 +4,17 @@ import {
   siteAutomationsGetOptions,
   siteAutomationsReviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import type { Flow } from './definition.ts'
 import { PublishReview } from './PublishReview.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 
-// What a Publish asks to confirm: the Automation, the lint's warnings of the email steps of the
-// version it arms with the flow that names them (where the page has them; a list row does not, and
-// the Automation is read for them with the review), and the publish to run once confirmed, at the
-// revision the review was read on.
+// What a Publish asks to confirm: the Automation, and the publish to run once confirmed, at the
+// revision the review was read on. A page of the Automation holds it with the lint's warnings of its
+// email steps; a list row holds no warnings (`fromList`), so the Automation is read with the review.
 interface PublishRequest {
   automationId: string
-  checks?: { flow: Flow; warnings: AutomationStepWarnings[] }
+  fromList?: boolean
   publish: (revision: number) => void
 }
 
@@ -35,7 +32,7 @@ export function usePublishReview() {
     review: (request: PublishRequest) =>
       siteAutomationsReviewOptions({ path: { workspaceId, id: request.automationId } }),
     also: async (request, read) => {
-      if (request.checks === undefined) {
+      if (request.fromList) {
         await read(siteAutomationsGetOptions({ path: { workspaceId, id: request.automationId } }))
       }
     },
@@ -44,7 +41,6 @@ export function usePublishReview() {
     render: (request, revision, close) => (
       <PublishReview
         automationId={request.automationId}
-        {...(request.checks && { checks: request.checks })}
         onCancel={close}
         onConfirm={() => {
           close()

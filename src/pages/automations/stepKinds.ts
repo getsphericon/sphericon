@@ -26,94 +26,77 @@ import type { FlowStep, InsertedKind } from './definition.ts'
 
 export interface StepKindInfo {
   label: string
-  description: string
   icon: Icon
 }
 
-// useStepKinds names each kind a person puts on the canvas, says what it does and gives it an icon,
-// in the order the insertion menu offers them. It is the same object until the language changes.
+// useStepKinds names each kind a person puts on the canvas and gives it an icon, in the order the
+// insertion menu offers them. It is the same object until the language changes.
 export function useStepKinds(): Record<InsertedKind, StepKindInfo> {
   const { t } = useTranslation()
   return useMemo(
     () => ({
       email: {
         label: t(($) => $.automations.stepEmail),
-        description: t(($) => $.automations.emailNodeDescription),
         icon: IconMail,
       },
       telegram: {
         label: t(($) => $.automations.stepTelegram),
-        description: t(($) => $.automations.telegramNodeDescription),
         icon: IconBrandTelegram,
       },
       sms: {
         label: t(($) => $.automations.stepSms),
-        description: t(($) => $.automations.smsNodeDescription),
         icon: IconMessage,
       },
       wait: {
         label: t(($) => $.automations.stepWait),
-        description: t(($) => $.automations.waitNodeDescription),
         icon: IconClock,
       },
       wait_until: {
         label: t(($) => $.automations.stepWaitUntil),
-        description: t(($) => $.automations.waitUntilNodeDescription),
         icon: IconCalendarTime,
       },
       wait_for_event: {
         label: t(($) => $.automations.stepWaitForEvent),
-        description: t(($) => $.automations.waitForEventNodeDescription),
         icon: IconHourglass,
       },
       apply_tag: {
         label: t(($) => $.automations.stepApplyTag),
-        description: t(($) => $.automations.applyTagNodeDescription),
         icon: IconTag,
       },
       remove_tag: {
         label: t(($) => $.automations.stepRemoveTag),
-        description: t(($) => $.automations.removeTagNodeDescription),
         icon: IconTagOff,
       },
       set_field: {
         label: t(($) => $.automations.stepSetField),
-        description: t(($) => $.automations.setFieldNodeDescription),
         icon: IconDatabaseEdit,
       },
       enroll: {
         label: t(($) => $.automations.stepEnroll),
-        description: t(($) => $.automations.enrollNodeDescription),
         icon: IconUserPlus,
       },
       notify: {
         label: t(($) => $.automations.stepNotify),
-        description: t(($) => $.automations.notifyNodeDescription),
         icon: IconBellRinging,
       },
       record_opt_out: {
         label: t(($) => $.automations.stepRecordOptOut),
-        description: t(($) => $.automations.recordOptOutNodeDescription),
         icon: IconMailOff,
       },
       http: {
         label: t(($) => $.automations.stepHttp),
-        description: t(($) => $.automations.httpNodeDescription),
         icon: IconWebhook,
       },
       branch: {
         label: t(($) => $.automations.stepBranch),
-        description: t(($) => $.automations.branchNodeDescription),
         icon: IconGitBranch,
       },
       split: {
         label: t(($) => $.automations.stepSplit),
-        description: t(($) => $.automations.splitNodeDescription),
         icon: IconArrowsSplit,
       },
       end: {
         label: t(($) => $.automations.stepEnd),
-        description: t(($) => $.automations.endNodeDescription),
         icon: IconFlag,
       },
     }),
@@ -131,6 +114,13 @@ export function insertableKinds(kinds: Record<InsertedKind, StepKindInfo>, pathE
 
 function isKind(kinds: Record<InsertedKind, StepKindInfo>, kind: string): kind is InsertedKind {
   return Object.hasOwn(kinds, kind)
+}
+
+// useStepKindLabel names a Step's kind by its type as stored: a kind newer than the editor is named by
+// that type.
+export function useStepKindLabel(): (type: string) => string {
+  const kinds = useStepKinds()
+  return (type) => (isKind(kinds, type) ? kinds[type].label : type)
 }
 
 export const TRIGGER_ICON = IconBolt

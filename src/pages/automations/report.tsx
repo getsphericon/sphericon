@@ -26,8 +26,7 @@ import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { automationDraftActions } from './draftActions.ts'
-import { stepLabel } from './stepLabel.ts'
-import { editedFlow } from './submission.ts'
+import { useStepLabel } from './stepLabel.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
@@ -56,6 +55,7 @@ function AutomationVersionSummary({
   version: AutomationVersion
 }) {
   const { t } = useTranslation()
+  const stepLabel = useStepLabel()
   return (
     <Stack gap="xs">
       <Group gap="xs">
@@ -115,7 +115,7 @@ function AutomationVersionSummary({
         </Text>
         {version.steps.steps.map((step) => (
           <Badge key={step.id} variant="light">
-            {stepLabel(t, step)}
+            {stepLabel(step)}
             {'integrationId' in step && step.integrationId ? (
               <>
                 {' · '}
@@ -129,7 +129,6 @@ function AutomationVersionSummary({
   )
 }
 
-// An event on the status line, in the text's colour among the dimmed words around it.
 export function AutomationReportPage() {
   const { t } = useTranslation()
   return (
@@ -158,7 +157,6 @@ function AutomationReportContent() {
   // armed version's email steps (ADR 0188).
   const publishReview = usePublishReview()
   const publishRefusal = usePublishRefusal(workspaceId)
-  const flow = editedFlow(automation)
   const enrollments = (
     <PagedTable
       onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
@@ -227,13 +225,7 @@ function AutomationReportContent() {
             resource={automation}
             {...automationDraftActions(t)}
             handlePublishError={publishRefusal}
-            beforePublish={(publish) =>
-              publishReview.review({
-                automationId,
-                checks: { flow, warnings: automation.warnings ?? [] },
-                publish,
-              })
-            }
+            beforePublish={(publish) => publishReview.review({ automationId, publish })}
             reviewing={publishReview.reading}
           >
             <EditLink

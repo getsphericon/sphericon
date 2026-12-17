@@ -18,6 +18,7 @@ import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { EnrollForm, NotifyForm, RecordOptOutForm, SetFieldForm } from './EffectForms.tsx'
+import type { EffectFormProps } from './EffectForms.tsx'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
@@ -25,19 +26,8 @@ import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
 import { PanelNode, usePanelForm } from './stepValidator.ts'
 
-type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
-
-interface StepFormProps<K extends EditedKind> {
-  step: StepOf<K>
-  // Every edit of the panel, as the Step with its new draft: the flow holds what is saved.
-  onEdit: (step: StepOf<K>) => void
+interface StepFormProps<K extends EditedKind> extends EffectFormProps<K> {
   bound: BoundTags
-}
-
-// draftEdit writes a part of a panel's draft into the flow as it changes, as the Trigger's controls
-// do: the panel of a Step whose controls are no form's (a Wait until's) edits through it.
-function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => void) {
-  return (patch: Partial<S['draft']>) => onEdit({ ...step, draft: { ...step.draft, ...patch } })
 }
 
 // An email step's panel holds its message, written in Email blocks (ADR 0218).
@@ -250,7 +240,9 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
   const { t } = useTranslation()
   const { draft } = step
   const { edited } = useContext(PanelNode)
-  const edit = draftEdit(step, onEdit)
+  // Its controls are no form's: each writes its part of the draft into the flow as it changes, as the
+  // Trigger's do.
+  const edit = (patch: Partial<typeof draft>) => onEdit({ ...step, draft: { ...draft, ...patch } })
   const forms: Record<WaitUntilMomentInput['form'], string> = {
     time_of_day: t(($) => $.automations.waitUntilForm.time_of_day),
     date: t(($) => $.automations.waitUntilForm.date),

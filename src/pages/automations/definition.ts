@@ -739,11 +739,6 @@ function triggerOf(draft: TriggerDraft): {
   return { trigger, incomplete }
 }
 
-// The Trigger a flow saves; null while its date is not one to save (triggerOf).
-export function triggerInputOf(flow: Flow): AutomationTriggerInput | null {
-  return triggerOf(flow.trigger).trigger
-}
-
 // The Step a draft saves, with its id: the draft as its form holds it (ADR 0206). The server
 // trims what is typed, reads a blank text as none, keeps an HTTP step's stored secret left blank,
 // and renders an email's body from its content when it has a document. Null for a Wait until whose
@@ -960,7 +955,7 @@ type Sendable<Input, Draft> = { sends: Input } | { holds: Draft }
 
 // A flow's definition: the Trigger, its exit and goal events and the root path, each Step and path
 // with its id. `filterIncomplete` says a filter of the Trigger, an exit or the goal is still being
-// typed, and is left out. The Trigger is held while its date is not set (triggerInputOf), the root
+// typed, and is left out. The Trigger is held while its date is not set (triggerOf), the root
 // path while it holds a kept Step, a Branch path's Condition missing or being typed, a Wait until
 // not set, or a Wait for event not one to save (pathInputOf).
 export interface FlowDefinition {

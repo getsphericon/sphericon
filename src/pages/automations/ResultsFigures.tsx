@@ -24,41 +24,34 @@ function endedIn(results: AutomationPeriodResults): number {
 // The entries a period's entry checks refused, by reason, labelled.
 function useRefusedReasons() {
   const { t } = useTranslation()
-  return (skipped: AutomationPeriodResults['skipped']) =>
-    [
-      { key: 'cycle', label: t(($) => $.automations.results.skippedCycle), count: skipped.cycle },
-      {
-        key: 'activeEnrollment',
-        label: t(($) => $.automations.results.skippedActiveEnrollment),
-        count: skipped.activeEnrollment,
-      },
-      { key: 'once', label: t(($) => $.automations.results.skippedOnce), count: skipped.once },
-      {
-        key: 'cooldown',
-        label: t(($) => $.automations.results.skippedCooldown),
-        count: skipped.cooldown,
-      },
-      {
-        key: 'noEnrollmentKey',
-        label: t(($) => $.automations.results.skippedNoEnrollmentKey),
-        count: skipped.noEnrollmentKey,
-      },
-      {
-        key: 'enrollmentCeiling',
-        label: t(($) => $.automations.results.skippedEnrollmentCeiling),
-        count: skipped.enrollmentCeiling,
-      },
-      {
-        key: 'missed',
-        label: t(($) => $.automations.results.skippedMissed),
-        count: skipped.missed,
-      },
-      {
-        key: 'sendLocked',
-        label: t(($) => $.automations.results.skippedSendLocked),
-        count: skipped.sendLocked,
-      },
-    ] as const
+  return (skipped: AutomationPeriodResults['skipped']) => [
+    { label: t(($) => $.automations.results.skippedCycle), count: skipped.cycle },
+    {
+      label: t(($) => $.automations.results.skippedActiveEnrollment),
+      count: skipped.activeEnrollment,
+    },
+    { label: t(($) => $.automations.results.skippedOnce), count: skipped.once },
+    {
+      label: t(($) => $.automations.results.skippedCooldown),
+      count: skipped.cooldown,
+    },
+    {
+      label: t(($) => $.automations.results.skippedNoEnrollmentKey),
+      count: skipped.noEnrollmentKey,
+    },
+    {
+      label: t(($) => $.automations.results.skippedEnrollmentCeiling),
+      count: skipped.enrollmentCeiling,
+    },
+    {
+      label: t(($) => $.automations.results.skippedMissed),
+      count: skipped.missed,
+    },
+    {
+      label: t(($) => $.automations.results.skippedSendLocked),
+      count: skipped.sendLocked,
+    },
+  ]
 }
 
 interface ResultsProps {

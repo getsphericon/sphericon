@@ -2,7 +2,7 @@ import type {
   SiteAutomationResource,
   SiteAutomationsUpdateData,
 } from '../../generated/site/types.gen.ts'
-import { definitionOf, flowOf, holdsKept, pathInputOf, triggerInputOf } from './definition.ts'
+import { definitionOf, flowOf } from './definition.ts'
 import type { Flow } from './definition.ts'
 
 // What Save would send of the flow, as text: the canvas holds unsaved changes while this differs from
@@ -41,16 +41,19 @@ export function automationSubmission(
   flow: Flow,
   topicId?: string | null,
 ): (SiteAutomationsUpdateData['body'] & { name: string }) | null {
-  const steps = pathInputOf(flow)
-  const trigger = triggerInputOf(flow)
-  const { filterIncomplete, exitEvents, goalEvent } = definitionOf(flow)
-  if (steps === null || trigger === null || filterIncomplete || holdsKept(flow)) {
+  const { trigger, filterIncomplete, exitEvents, goalEvent, steps } = definitionOf(flow)
+  if ('holds' in trigger || 'holds' in steps || filterIncomplete) {
     return null
   }
   // An absent Topic leaves it as stored; null removes it.
-  return topicId === undefined
-    ? { name, trigger, exitEvents, goalEvent, steps }
-    : { name, topicId, trigger, exitEvents, goalEvent, steps }
+  return {
+    name,
+    ...(topicId !== undefined && { topicId }),
+    trigger: trigger.sends,
+    exitEvents,
+    goalEvent,
+    steps: steps.sends,
+  }
 }
 
 // The flow of the version the editor edits: the draft, else the live one (ADR 0065). A new
