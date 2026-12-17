@@ -212,8 +212,7 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 		return args.Action
 	})
 	require.ElementsMatch(t, []string{orders.ActionCompleted, orders.ActionRefunded}, listedActions)
-	w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(),
-		river.Worker[jobs.OrderEventArgs](jobs.NewOrderEventWorker(client, bus, testhelper.Module[*orderrecording.UseCase](env))))
+	worker := jobs.NewOrderEventWorker(client, bus, testhelper.Module[*orderrecording.UseCase](env))
 
 	// Each job is worked in a transaction of its own, opened before either starts.
 	txs := make([]*sql.Tx, len(listed.Jobs))
@@ -226,6 +225,8 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make([]error, len(listed.Jobs))
 	for i, job := range listed.Jobs {
+		// WorkJob initializes middleware on each call, so concurrent calls need separate configs.
+		w := rivertest.NewWorker(t, riverdatabasesql.New(sqlDB), jobs.BaseConfig(), river.Worker[jobs.OrderEventArgs](worker))
 		wg.Go(func() { _, errs[i] = w.WorkJob(ctx, t, txs[i], job) })
 	}
 	wg.Wait()
