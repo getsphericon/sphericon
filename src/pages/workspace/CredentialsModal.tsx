@@ -29,27 +29,43 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 
 function senderSettings(config: SiteIntegrationResource['config']): CredentialsValues['config'] {
-  if (config.kind === 'smtp') {
-    const { from, fromName } = config
-    return { kind: 'connectedSmtp', connectionId: '', from, fromName }
-  }
-  if (config.kind === 'ses' || config.kind === 'sesCompatible') {
-    const { from, fromName, configurationSet } = config
-    return { kind: 'connectedSes', connectionId: '', from, fromName, configurationSet }
-  }
+  // Each case names the input's fields one by one: the read model also carries keys the input
+  // refuses (`callbacksSet`, `configurationSetMissing`, `compatible`, `botId`, `username`).
   switch (config.kind) {
+    case 'smtp': {
+      const { from, fromName } = config
+      return { kind: 'connectedSmtp', connectionId: '', from, fromName }
+    }
+    case 'ses':
+    case 'sesCompatible': {
+      const { from, fromName, configurationSet } = config
+      return { kind: 'connectedSes', connectionId: '', from, fromName, configurationSet }
+    }
     case 'telegram':
       return { kind: 'connectedTelegram', connectionId: '' }
     case 'twilioApiKey':
     case 'twilioAuthToken':
-      return { kind: 'inbox' }
-    case 'connectedSmtp':
-    case 'connectedSms':
-    case 'connectedSes':
-    case 'connectedTelegram':
     case 'inbox':
-      return config
+      return { kind: 'inbox' }
+    case 'connectedSmtp': {
+      const { connectionId, from, fromName } = config
+      return { kind: 'connectedSmtp', connectionId, from, fromName }
+    }
+    case 'connectedSes': {
+      const { connectionId, from, fromName, configurationSet } = config
+      return { kind: 'connectedSes', connectionId, from, fromName, configurationSet }
+    }
+    case 'connectedSms': {
+      const { connectionId, from, dependencies } = config
+      // The input's `dependencies` is exact-optional: an absent one is left out, not set to undefined.
+      return { kind: 'connectedSms', connectionId, from, ...(dependencies && { dependencies }) }
+    }
+    case 'connectedTelegram': {
+      const { connectionId } = config
+      return { kind: 'connectedTelegram', connectionId }
+    }
   }
+  // Every kind is named above, so `config` is `never` here: a new kind fails the build.
   return config
 }
 
