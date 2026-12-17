@@ -203,7 +203,8 @@ func TestSiteSetupChecklistCompletesOnAutomationAcceptanceForAnEventSuppliedReci
 	resolver := dnstest.Resolver(t, map[string]mockdns.Zone{
 		"example.com.": {MX: []net.MX{{Host: "mail.example.com.", Pref: 10}}},
 	})
-	env := testhelper.Setup(t, testhelper.WithMailResolver(resolver))
+	// A send step holds its Enrollment fence while the provider send uses a separate transaction.
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithMailResolver(resolver))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the generated key is used to prove the Event source accepts the first recipient
 	key := issueKey(t, owner, "segment")
