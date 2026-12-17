@@ -477,9 +477,11 @@ starts a new period.
 _Avoid_: Holdout (the group of one test), global holdout, suppression list
 
 **Channel**:
-The medium a message travels by, each with its own Destinations, consent and Message content:
-`email`, `sms`, `whatsapp`, `telegram`, `web_push` and `mobile_push`. WhatsApp is not SMS though
-both reach a phone, and web push (a browser) is not mobile push (an app).
+The medium a message travels by. Each Channel has its own Destinations, consent and Message
+content. The app sends through `email`, `sms` and `telegram`. The design also covers three
+Channels the app cannot yet send through. WhatsApp (`whatsapp`) has its own consent even when
+it shares a phone number with SMS. Web push (`web_push`) reaches a browser and mobile push
+(`mobile_push`) reaches an app.
 _Avoid_: Medium, transport, provider (that is what an Integration sends through), messenger (names
 Telegram and WhatsApp together, which are two Channels)
 
@@ -2388,17 +2390,18 @@ _Avoid_: Rekey, key migration
 ### On-site forms
 
 **On-site form**:
-A popup, slide-in, bar or embedded form that the first-party tracker shows on the customer's site to
-the visitors its display rules pick: everyone, anonymous Visitors only, or a Segment. It captures
-Contacts and their consent and shows notices; one with no field is still an On-site form. It is a
-**Versioned definition**: its live version holds the content, the display rules, the audience, the
-frequency, the Placement and the schedule; the name, the Format and the status stay on the form.
-Not a Channel and not a send: it never makes an Outbound message, and what it shows is not Message
-content. The content is a linear run of steps, an optional success step and, on a popup or a
-slide-in, a teaser; one design serves every device, with per-device overrides. It carries no merge
-tags: every visitor sees the same live version.
-_Avoid_: On-site message, site message (a message shown to a known Contact by an Automation, not
-built), campaign, widget, popup (as the umbrella term)
+A popup, slide-in, bar or embedded form that the first-party tracker shows on the customer's site.
+It captures Contacts and their consent or displays a notice without asking for input. It is a
+**Versioned definition**. Its live version holds the content, Display rules, audience, frequency,
+Placement and schedule. The name, Format and status stay on the form. Display rules can select
+known Contacts or use Segment membership. Everyone who sees a given version sees the same
+content, without merge tags. An On-site form is outside the Channel model. Showing a form
+creates no Outbound message (ADR 0085).
+
+The browser can display a title, description, email and first-name fields and a permission
+checkbox. The editor design also covers a sequence of steps, an optional success step, a Teaser
+for popups and slide-ins, and per-device overrides (ADR 0094).
+_Avoid_: On-site message, site message, campaign, widget, popup (as the umbrella term)
 
 **Form submit**:
 A visitor sending the displayed version of an On-site form. Archive ends acceptance immediately.
@@ -2441,10 +2444,11 @@ Chosen when the form is created and never changed; a form in another Format is m
 _Avoid_: Type, layout, kind
 
 **Form block**:
-One piece of an On-site form's content: a heading, a text, an image, an email field, an SMS or
-WhatsApp opt-in (a prefilled START link, a QR code on a desktop), a web push button, a button
-(next, submit, close, go to a URL) or two columns of blocks. A block may hide itself on a phone or
-change some of its properties there. The author sees a block exactly as the site will.
+One piece of content in the On-site form editor design (ADR 0094). Blocks include headings,
+text, images, email fields, buttons and two columns of blocks. The design lets an author see
+what the site will show and change or hide a block on a phone. Planned opt-in blocks include
+a Telegram start button, a web push button and a prefilled START link for SMS or WhatsApp
+with a QR code on desktop (ADR 0088).
 _Avoid_: Element, widget, component
 
 **Form host**:
@@ -2465,22 +2469,21 @@ _Avoid_: Clone, copy
 
 ## Channels & future surfaces
 
-The identity spine — **Contact + Visitor + Event** — is channel-agnostic and is the stable point
-every current and future surface plugs into. Sending is modelled _per channel_: an Integration
-has a channel, Send-eligibility is keyed by (channel, Destination), and Message content is
-channel-specific. Email is the only built Channel; SMS, WhatsApp, Telegram, web push and mobile
-push are being designed.
+**Contact**, **Visitor** and **Event** are shared across Channels. An Integration sends on one
+Channel. Send-eligibility depends on the Channel and Destination. Each Channel has its own
+Message content.
 
-Deferred, additive surfaces — **not modelled until their shape is real**, and none should reshape
-the core now:
+An **On-site form** shows shared content on the customer's site. The Form host serves the
+browser SDK and accepts Form submits. A visitor can respond to a public form even when tracking
+is blocked. Checking Segment membership requires Tracker consent (ADR 0296).
 
-- **On-site form** — being designed (ADR 0084, ADR 0085; see "On-site forms" above); it feeds
-  Identify, Confirmations on every Channel and the web push permission prompt. Until it exists, the
-  tracker offers the calls a site's own button needs (subscribe to web push, a Telegram start link).
-  A message shown on the site to a known Contact as an Automation or Broadcast step (a site message)
-  is not built.
-- **On-site chatbot** — a separate, two-way conversational context; shares only the identity
-  spine. Explicitly out of the send/eligibility/sequence model.
+**Site Message** and **Inbox** are working names for a separate design. A Broadcast or
+Automation would address a message to a known Contact on the customer's site. The Contact
+could return to messages in the Inbox. Workspace members use the **Test inbox** to inspect
+Captured messages before sending anything to a real recipient (ADR 0058).
+
+An **On-site chatbot** would share the same identity model. Two-way conversations remain
+outside the sending, eligibility and sequence model.
 
 ## Anti-vocabulary (rejected concepts)
 
