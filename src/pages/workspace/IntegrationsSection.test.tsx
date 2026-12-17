@@ -78,10 +78,13 @@ async function openProviders(screen: Screen, tab: 'Email' | 'SMS' | 'Messengers'
   return dialog
 }
 
-// Opens the form of a new sender on the Connection, from the Providers shown.
-async function openSenderForm(dialog: Locator, connection: ConnectionResource) {
-  await dialog.getByRole('button', { name: connection.providerId.toUpperCase() }).click()
-  await dialog.getByRole('button', { name: connection.name }).click()
+// Opens the form of a new sender on the Connection, from its account in the list.
+async function openSenderForm(screen: Screen, connection: ConnectionResource) {
+  await screen
+    .getByRole('region', { name: connection.name })
+    .getByRole('button', { name: 'Add sender' })
+    .click()
+  return screen.getByRole('dialog')
 }
 
 // Adds a sender of email to the Connection: `fill` types into its form before it is sent. The dialog is
@@ -91,8 +94,7 @@ async function addSender(
   connection: ConnectionResource,
   fill?: (dialog: Locator) => Promise<void>,
 ) {
-  const dialog = await openProviders(screen, 'Email')
-  await openSenderForm(dialog, connection)
+  const dialog = await openSenderForm(screen, connection)
   await fill?.(dialog)
   await dialog.getByRole('button', { name: 'Add sender' }).click()
   return dialog
@@ -289,6 +291,7 @@ test('creates a sender from an SES Connection without accepting credentials', as
     await expect.element(dialog.getByLabelText(/^Custom endpoint/)).not.toBeInTheDocument()
     await expect.element(dialog.getByLabelText(/^Secret access key/)).not.toBeInTheDocument()
     await typeFrom(dialog)
+    await dialog.getByRole('button', { name: 'Advanced settings' }).click()
     await dialog.getByLabelText(/^From name/).fill('Acme')
   })
   await expect
@@ -307,6 +310,7 @@ test('checks an SES configuration set name at the submit', async () => {
 
   const dialog = await addSender(screen, sesConnection, async (form) => {
     await typeFrom(form)
+    await form.getByRole('button', { name: 'Advanced settings' }).click()
     await form.getByLabelText(/^Configuration set/).fill('my set')
     await form.getByLabelText(/^From address/).click()
     await expect.element(form.getByLabelText(/^Configuration set/)).toBeValid()
@@ -330,7 +334,7 @@ test('choosing the Test inbox in the picker opens its page', async () => {
   })
   const dialog = await openProviders(screen, 'Email')
 
-  await dialog.getByRole('button', { name: /^Test inbox/ }).click()
+  await dialog.getByRole('link', { name: /^Test inbox/ }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
@@ -1212,8 +1216,7 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
   )
   const screen = await render()
 
-  const dialog = await openProviders(screen, 'Messengers')
-  await openSenderForm(dialog, botConnection)
+  const dialog = await openSenderForm(screen, botConnection)
   await expect
     .element(dialog.getByText("Connecting replaces the bot's webhook"))
     .toBeInTheDocument()
@@ -1318,8 +1321,7 @@ test('creates a Twilio sender using the Connection and no account credentials', 
   worker.use(...list([smtp]), create(bodies))
   const screen = await render()
 
-  const dialog = await openProviders(screen, 'SMS')
-  await openSenderForm(dialog, twilioConnection)
+  const dialog = await openSenderForm(screen, twilioConnection)
   await expect.element(dialog.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
   await dialog.getByLabelText(/^Send from/).fill('+15017250604')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
@@ -1550,8 +1552,7 @@ test('replaces the available sender choices when the region changes', async () =
     }),
   )
   const screen = await render()
-  const dialog = await openProviders(screen, 'SMS')
-  await openSenderForm(dialog, account)
+  const dialog = await openSenderForm(screen, account)
   const region = dialog.getByLabelText(/^Region/)
   await region.click()
   await screen.getByRole('option', { name: 'East' }).click()

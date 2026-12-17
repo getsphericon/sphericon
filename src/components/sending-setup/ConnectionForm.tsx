@@ -2,7 +2,6 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { AutocompleteField, PasswordField, SelectField, TextField } from '../../forms/fields.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -15,15 +14,9 @@ import type { ConnectionResource, CreateConnectionInput } from '../../generated/
 import { zCreateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
+import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
-import {
-  readSetup,
-  setupChoice,
-  setupChoices,
-  setupText,
-  validSetupValue,
-} from './providerSetup.ts'
-import type { SetupField } from './providerSetup.ts'
+import { readSetup, setupDefaults, setupText, validSetupValue } from './providerSetup.ts'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
 export function ConnectionForm({
@@ -159,59 +152,6 @@ export function ConnectionForm({
       <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
     </>
   )
-}
-
-// A new account starts from the values its manifest suggests.
-function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
-  return Object.fromEntries(
-    fields.flatMap(([name, field]) => (field.default ? [[name, field.default]] : [])),
-  )
-}
-
-// The input of an account field, by what its manifest says the field takes.
-function AccountFieldInput({
-  definition,
-  ...props
-}: {
-  definition: SetupField
-  label: string
-  description: string | undefined
-  withAsterisk: boolean
-}) {
-  if (definition.writeOnly) {
-    return <PasswordField {...props} />
-  }
-  if (definition.enum?.length) {
-    return <SelectField {...props} data={setupChoices(definition)} allowDeselect={false} />
-  }
-  if (definition.examples?.length) {
-    return (
-      <AutocompleteField
-        {...props}
-        clearable
-        data={definition.examples}
-        // Mantine matches the value the field holds, and people look a region up by its name.
-        filter={({ options, search }) =>
-          options.filter(
-            (option) =>
-              'value' in option &&
-              `${option.value} ${setupChoice(definition, option.value)}`
-                .toLowerCase()
-                .includes(search.trim().toLowerCase()),
-          )
-        }
-        renderOption={({ option }) => (
-          <div>
-            <Text size="sm">{setupChoice(definition, option.value)}</Text>
-            <Text size="xs" c="dimmed">
-              {option.value}
-            </Text>
-          </div>
-        )}
-      />
-    )
-  }
-  return <TextField {...props} />
 }
 
 function ConnectionIntro({

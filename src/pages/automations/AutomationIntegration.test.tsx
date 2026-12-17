@@ -238,6 +238,7 @@ test('returns to the same unsaved Automation send step through DNS and business 
   await dialog.getByRole('button', { name: 'SMTP' }).click()
   await dialog.getByRole('button', { name: account.name }).click()
   await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await dialog.getByRole('button', { name: 'Advanced settings' }).click()
   await dialog.getByRole('textbox', { name: 'From name' }).fill('Newsletter')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
   await dialog.getByRole('button', { name: 'Add sending domain' }).click()

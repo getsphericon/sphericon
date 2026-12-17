@@ -535,7 +535,12 @@ test('setup from an empty Workspace opens the shared sending provider picker', a
   await screen.getByRole('button', { name: 'Start setup' }).click()
   const modal = screen.getByRole('dialog')
   await expect.element(modal.getByRole('heading', { name: 'Email' })).toBeVisible()
-  await expect.element(modal.getByRole('button', { name: 'SMTP' })).toBeVisible()
+  // The picker only picks: a Provider is a link to its page.
+  const smtp = modal.getByRole('link', { name: /^SMTP/ })
+  await expect.element(smtp).toBeVisible()
+  expect(linkTarget(smtp.element()).path).toBe(
+    '/workspaces/101/settings/sending-providers/connect/smtp',
+  )
 })
 
 // Emailed and texted: a row each, linked to its report, with the totals of the counts.

@@ -134,10 +134,11 @@ function CredentialsForm({
             form={form}
             fields={{ config: 'config' }}
             workspaceId={workspaceId}
+            section="all"
             fixedConnection={false}
             smsFieldsFor={senderSetup.fieldsFor}
           />
-          <FromNameField form={form} fields={{ config: 'config' }} />
+          <FromNameField form={form} fields={{ config: 'config' }} section="all" />
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>
               {t(($) => $.settings.integrations.credentials.cancel)}

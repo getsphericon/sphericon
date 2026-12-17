@@ -21,6 +21,7 @@ import {
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as connectRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
@@ -31,6 +32,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
+import { ConnectSendingProviderPage } from './connect-sending-provider.tsx'
 import { SendingProvidersPage } from './sending-providers.tsx'
 import { StoreSourcePage } from './store-source.tsx'
 
@@ -129,23 +131,20 @@ test('validates and reviews manifest fields before adding an account without a s
       return HttpResponse.json(edited)
     }),
   )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+  const { screen, router } = await renderWithRouter(
+    <ConnectSendingProviderPage />,
+    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
+  const dialog = screen
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Vonage' })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('button', { name: 'Add integration' }).click()
-  await screen.getByRole('tab', { name: 'SMS' }).click()
-  await screen.getByRole('button', { name: /^Vonage/ }).click()
-  const dialog = screen.getByRole('dialog')
-  await expect.element(dialog).toBeVisible()
-  await expectAccessible()
-  await dialog.getByLabelText(/^Name/).fill('Test account')
+  await screen.getByRole('button', { name: 'Advanced settings' }).click()
+  await dialog.getByLabelText(/^Account name/).fill('Test account')
   const key = dialog.getByLabelText(/^API key/)
   await expect.element(key).toHaveAttribute('type', 'password')
   await key.fill(authorization.apiKey)
   await dialog.getByLabelText(/^API secret/).fill(authorization.apiSecret)
-  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect.element(dialog.getByText('Check this setting')).toBeInTheDocument()
   expect(requested).toEqual([])
 
@@ -153,12 +152,56 @@ test('validates and reviews manifest fields before adding an account without a s
   await expect.element(dialog.getByText('The region of the account.')).toBeVisible()
   await region.click()
   await screen.getByRole('option', { name: 'eu' }).click()
-  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect
     .poll(() => requested)
     .toEqual([{ name: 'Test account', providerId: 'vonage', authorization }])
-  await dialog.getByRole('button', { name: 'Close' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
+  // A Provider with no sender to pick yet is done with the account: its page is next.
+  await expect.poll(() => router.state.location.search).toEqual({ account: testId(12) })
+})
+
+test('edits an account from the list', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const account: ConnectionResource = {
+    id: testId(12),
+    name: 'Test account',
+    providerId: 'vonage',
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+    orderSubscriptionState: 'inactive' as const,
+    canSetPause: true,
+    canDelete: true,
+  }
+  const records = [account]
+  const updated: unknown[] = []
+  worker.use(
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          ...vonage,
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['apiKey'],
+            properties: { apiKey: { type: 'string', title: 'API key', writeOnly: true } },
+          }),
+        },
+      ],
+    }),
+    handleSiteConnectionsList(() => HttpResponse.json(records)),
+    handleSiteConnectionsUpdate(async ({ request }) => {
+      updated.push(await request.json())
+      const edited = { ...account, name: 'Renamed account' }
+      records.splice(0, 1, edited)
+      return HttpResponse.json(edited)
+    }),
+    handleSiteWorkspacesList({ body: [workspace] }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
   await expect.element(screen.getByText('Test account')).toBeVisible()
   await expect.element(screen.getByText('Vonage', { exact: true })).toBeVisible()
 
@@ -239,16 +282,15 @@ test('offers known values by name, takes another one and links to the setup guid
     }),
   )
   const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
+    <ConnectSendingProviderPage />,
+    routeMount(connectRoute, { workspaceId: workspace.id, providerId: 'ses' }),
   )
-  await screen.getByRole('button', { name: 'Add integration' }).click()
-  await screen.getByRole('button', { name: /^Amazon SES/ }).click()
-  const dialog = screen.getByRole('dialog')
+  const dialog = screen
   await expect
     .element(dialog.getByRole('link', { name: 'How to connect Amazon SES' }))
     .toHaveAttribute('href', docsLink('integration-ses'))
-  await dialog.getByLabelText(/^Name/).fill('Newsletters')
+  await screen.getByRole('button', { name: 'Advanced settings' }).click()
+  await dialog.getByLabelText(/^Account name/).fill('Newsletters')
   await expect.element(dialog.getByLabelText(/^Port/)).toHaveValue('587 (STARTTLS)')
 
   const region = dialog.getByLabelText(/^Region/)
@@ -258,7 +300,7 @@ test('offers known values by name, takes another one and links to the setup guid
   await expect.element(region).toHaveValue('eu-central-1')
   await expectAccessible()
   await region.fill('custom-region-9')
-  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await dialog.getByRole('button', { name: 'Connect' }).click()
   await expect
     .poll(() => requested)
     .toEqual([

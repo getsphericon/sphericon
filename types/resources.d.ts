@@ -4146,6 +4146,12 @@ export default interface Resources {
         "channelSettings": "Channel settings",
         "checkSavedSetup": "Check again",
         "chooseAccount": "Choose an existing account or connect another one.",
+        "connect": {
+          "accountName": "Account name",
+          "accountNameHint": "How this account is listed. It starts as the Provider's name.",
+          "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
+          "submit": "Connect"
+        },
         "connectAccount": "Connect a new account",
         "continueSetup": "Continue setup",
         "domainPermissionRequired": "Ask a Workspace admin to add or verify this sending domain",

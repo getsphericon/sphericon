@@ -8,6 +8,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { ProviderPickerModal } from '../../../components/sending-setup/ProviderPickerModal.tsx'
 import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
 import { SenderSetupModal } from '../../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -69,7 +70,7 @@ export function SendingProvidersPage() {
             >
               <SendingAccounts workspace={workspace} />
               {(opened || setup) && can(workspace, 'integrations:manage') && (
-                <SenderSetupModal
+                <ProviderPickerModal
                   workspaceId={workspace.id}
                   {...(setup ? { channel: setup } : { includeInbox: true })}
                   onClose={closeSetup}

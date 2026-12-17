@@ -1,7 +1,6 @@
-import { Alert, Button, Collapse, Group, Stack } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Button, Group, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
 
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -11,34 +10,18 @@ import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/r
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { ConfigFields, FromNameField } from './integrationFields.tsx'
-import { ProviderLimitFields } from './ProviderLimitFields.tsx'
+import { LeaveDialog } from '../LeaveDialog.tsx'
+import { AdvancedSettings } from './AdvancedSettings.tsx'
 import { useSmsSenderSetup } from './providerSetup.ts'
 import type { ConnectTile } from './providerSetup.ts'
+import { advancedSenderFields, blankSender, SENDER_FIELDS, SenderFields } from './SenderFields.tsx'
+import type { SenderValues } from './SenderFields.tsx'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
-// The new Integration as the form holds it.
-type CreateValues = z.input<typeof zSiteCreateIntegrationInput>
-
-const BLANK_CONFIG: Record<
-  ConnectTile,
-  Extract<CreateValues['config'], { connectionId: string }>
-> = {
-  connectedSes: {
-    kind: 'connectedSes',
-    connectionId: '',
-    from: '',
-    fromName: '',
-    configurationSet: '',
-  },
-  connectedSmtp: { kind: 'connectedSmtp', connectionId: '', from: '', fromName: '' },
-  connectedSms: { kind: 'connectedSms', connectionId: '', from: '' },
-  connectedTelegram: { kind: 'connectedTelegram', connectionId: '' },
-}
-
-// The form that adds a sender to a Connection. The server names an Integration left
-// unnamed after where it sends from, and makes the first of a Channel its default; a later one is
-// the default when asked (`hasActive` offers the choice).
+// The form that adds a sender to a Connection: the fields it requires, then the rest under Advanced
+// settings (ADR 0299). The server names an Integration left unnamed after where it sends from, and
+// makes the first of a Channel its default; a later one is the default when asked (`hasActive`
+// offers the choice).
 export function CreateIntegrationForm({
   workspaceId,
   tile,
@@ -57,17 +40,9 @@ export function CreateIntegrationForm({
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
-  const [advanced, { toggle: toggleAdvanced }] = useDisclosure(false)
-  const values: CreateValues = {
-    name: '',
-    isDefault: false,
-    maxPerSecond: null,
-    maxPerDay: null,
-    config: { ...BLANK_CONFIG[tile], connectionId },
-  }
   const senderSetup = useSmsSenderSetup(workspaceId, tile === 'connectedSms')
   const form = useAppForm({
-    defaultValues: values,
+    defaultValues: blankSender(tile, connectionId),
     validators: {
       onDynamic: zSiteCreateIntegrationInput.superRefine((value, ctx) =>
         senderSetup.refine(value.config, ctx),
@@ -85,75 +60,48 @@ export function CreateIntegrationForm({
     handleError: unconfirmedSaveHandler(onUnconfirmedSave),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  async function save(body: CreateValues) {
+  async function save(body: SenderValues) {
     await mutation.mutateAsync({ path: { workspaceId }, body })
   }
-  const showLimits = tile === 'connectedSes'
-  const limitFields = (
-    <ProviderLimitFields
-      form={form}
-      fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}
-      required={false}
-    />
-  )
+  const submitting = useSelector(form.store, (state) => state.isSubmitting)
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
-      <Stack>
-        {tile === 'connectedTelegram' ? (
-          <Alert
-            color="yellow"
-            variant="light"
-            title={t(($) => $.settings.integrations.telegramWarning.title)}
-          >
-            {t(($) => $.settings.integrations.telegramWarning.body)}
-          </Alert>
-        ) : null}
-        <ConfigFields
-          form={form}
-          fields={{ config: 'config' }}
-          workspaceId={workspaceId}
-          fixedConnection
-          smsFieldsFor={senderSetup.fieldsFor}
-        />
-        <FromNameField form={form} fields={{ config: 'config' }} />
-        {showLimits && limitFields}
+    <>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <SenderFields
+            form={form}
+            fields={SENDER_FIELDS}
+            workspaceId={workspaceId}
+            tile={tile}
+            hasActive={hasActive}
+            smsFieldsFor={senderSetup.fieldsFor}
+            section="required"
+          />
+          <AdvancedSettings form={form} fields={advancedSenderFields(tile, hasActive)}>
+            <SenderFields
+              form={form}
+              fields={SENDER_FIELDS}
+              workspaceId={workspaceId}
+              tile={tile}
+              hasActive={hasActive}
+              smsFieldsFor={senderSetup.fieldsFor}
+              section="advanced"
+            />
+          </AdvancedSettings>
 
-        <Group>
-          <Button variant="subtle" onClick={toggleAdvanced}>
-            {t(($) => $.settings.integrations.advanced)}
-          </Button>
-        </Group>
-        <Collapse expanded={advanced}>
-          <Stack>
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.nameLabel)}
-                  description={t(($) => $.settings.integrations.nameHint)}
-                />
-              )}
-            </form.AppField>
-            {showLimits ? null : limitFields}
-            {hasActive ? (
-              <form.AppField name="isDefault">
-                {(field) => (
-                  <field.CheckboxField label={t(($) => $.settings.integrations.makeDefault)} />
-                )}
-              </form.AppField>
-            ) : null}
-          </Stack>
-        </Collapse>
-
-        <Group justify="space-between">
-          <Button variant="default" disabled={mutation.isPending} onClick={onBack}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.settings.sendingProviders.addSender)}
-          </Button>
-        </Group>
-      </Stack>
-    </SaveForm>
+          <Group justify="space-between">
+            <Button variant="default" disabled={mutation.isPending} onClick={onBack}>
+              {t(($) => $.actions.cancel)}
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.settings.sendingProviders.addSender)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      <LeaveDialog dirty={changed && !submitting} message={t(($) => $.leave.message)} />
+    </>
   )
 }

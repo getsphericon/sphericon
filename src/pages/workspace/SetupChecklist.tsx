@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { ProviderPickerModal } from '../../components/sending-setup/ProviderPickerModal.tsx'
 import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
 import {
   siteIntegrationsListOptions,
@@ -232,13 +233,18 @@ export function SetupChecklist({
           <FirstMessageMenu workspaceId={workspaceId} />
         </Group>
       </Stack>
-      {setup && canManage && (
-        <SenderSetupModal
-          workspaceId={workspaceId}
-          {...setup}
-          onClose={() => setSetup(undefined)}
-        />
-      )}
+      {/* Choosing a Provider opens its page; the setup of a sender already saved goes on here. */}
+      {setup &&
+        canManage &&
+        (setup.senderId ? (
+          <SenderSetupModal
+            workspaceId={workspaceId}
+            {...setup}
+            onClose={() => setSetup(undefined)}
+          />
+        ) : (
+          <ProviderPickerModal workspaceId={workspaceId} onClose={() => setSetup(undefined)} />
+        ))}
     </Paper>
   )
 }

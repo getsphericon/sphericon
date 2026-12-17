@@ -10,6 +10,12 @@ import type {
   IntegrationChannel,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
+import {
+  zConnectedSmsConfigInput,
+  zConnectedTelegramConfigInput,
+  zSiteConnectedSesConfigInput,
+  zSiteConnectedSmtpConfigInput,
+} from '../../generated/site/zod.gen.ts'
 import { docsLink } from '../../utils/docs.ts'
 
 const text = z.object({ title: z.string().optional(), description: z.string().optional() })
@@ -62,6 +68,21 @@ const senderSetups = new Map<string, { tile: ConnectTile; capability: string }>(
   ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
   ['vonage', { tile: 'connectedSms', capability: 'smsSend' }],
 ])
+
+const senderShapes: Record<string, Record<string, z.ZodType>> = {
+  connectedSes: zSiteConnectedSesConfigInput.shape,
+  connectedSmtp: zSiteConnectedSmtpConfigInput.shape,
+  connectedSms: zConnectedSmsConfigInput.shape,
+  connectedTelegram: zConnectedTelegramConfigInput.shape,
+}
+
+// A sender field is required when the contract's schema refuses it blank, and optional when it takes
+// blank (the From name, the configuration set): the one rule that puts a field up front or under
+// Advanced settings, for every Provider.
+export function senderFieldRequired(kind: string, name: string) {
+  const schema = senderShapes[kind]?.[name]
+  return schema !== undefined && !schema.safeParse('').success
+}
 
 export function usesConnectionSettings(setup: string) {
   return senderSetups.has(setup)
@@ -171,4 +192,11 @@ export function useSmsSenderSetup(workspaceId: string, enabled: boolean) {
       }
     },
   }
+}
+
+// A new account starts from the values its manifest suggests.
+export function setupDefaults(fields: [string, SetupField][]): Record<string, string> {
+  return Object.fromEntries(
+    fields.flatMap(([name, field]) => (field.default ? [[name, field.default]] : [])),
+  )
 }
