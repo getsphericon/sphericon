@@ -41,9 +41,11 @@ func TestExternalEventActionsListRefusesACursorItDidNotHandOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 
-	_, err := c.EventActionsList(t.Context(), externalapi.EventActionsListParams{Cursor: externalapi.NewOptString("not a cursor!")})
-
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	// Invalid base64, invalid UTF-8 and an embedded NUL, respectively.
+	for _, cursor := range []string{"not a cursor!", "__main__", "YQBi"} {
+		_, err := c.EventActionsList(t.Context(), externalapi.EventActionsListParams{Cursor: externalapi.NewOptString(cursor)})
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	}
 }
 
 // An Erasure removes the Events of the erased Contact, so an action no other Event carries leaves

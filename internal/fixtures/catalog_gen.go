@@ -5393,6 +5393,10 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ConnectionAcmeShopifyID is from fixtures/connections.
+	ConnectionAcmeShopifyID = 985002
+	// ConnectionAcmeShopifyName is from fixtures/connections.
+	ConnectionAcmeShopifyName = "Acme Shopify store"
 	// ConnectionAcmeVonageID is from fixtures/connections.
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.

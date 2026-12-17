@@ -1,11 +1,13 @@
 package pagination
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -197,7 +199,7 @@ func ParseNameCursor(cursor string) (string, error) {
 		return "", nil
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(cursor)
-	if err != nil || len(raw) == 0 {
+	if err != nil || len(raw) == 0 || !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
 		return "", ErrBadCursor
 	}
 	return string(raw), nil

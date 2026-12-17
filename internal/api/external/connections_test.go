@@ -50,3 +50,13 @@ func TestExternalConnectionControlsRespectManagedRestrictions(t *testing.T) {
 	err = manager.ConnectionsDelete(t.Context(), externalapi.ConnectionsDeleteParams{ID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
+
+func TestExternalConnectionRequiresOAuthToReplaceRevokedAuthorization(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	_, err := manager.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
+		Name:          fixtures.ConnectionAcmeShopifyName,
+		Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": "replacement"}),
+	}, externalapi.ConnectionsUpdateParams{ID: entityIDString(fixtures.ConnectionAcmeShopifyID)})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+}

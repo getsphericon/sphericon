@@ -149,6 +149,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 	if !current.CanChangeAuthorization {
 		return nil, errManagedAction
 	}
+	setup, err := m.catalog.AccountSetup(ctx, current.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
+		return nil, errSettingsChanged
+	}
 	raw, err := m.cipher.Decrypt(current.AuthorizationEncrypted)
 	if err != nil {
 		return nil, fmt.Errorf("decrypt Connection %d: %w", id, err)
@@ -156,13 +163,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, input Upda
 	var authorization map[string]string
 	if err := json.Unmarshal(raw, &authorization); err != nil {
 		return nil, fmt.Errorf("decode Connection %d: %w", id, err)
-	}
-	setup, err := m.catalog.AccountSetup(ctx, current.ProviderID)
-	if err != nil {
-		return nil, err
-	}
-	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
-		return nil, errSettingsChanged
 	}
 	identity := setup.Account.Identity
 	if len(identity) == 0 && current.ProviderID == vonageProviderID {
