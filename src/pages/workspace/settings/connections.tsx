@@ -17,6 +17,7 @@ import {
   IconEye,
   IconHistory,
   IconPencil,
+  IconLayoutGrid,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlug,
@@ -30,6 +31,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { headerControl } from '../../../components/headerControl.ts'
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -94,7 +96,13 @@ export function ConnectionsPage() {
       workspaceId={workspaceId}
       title={t(($) => $.settings.connections.title)}
       renderAdd={() => (
-        <Button onClick={openCatalog}>{t(($) => $.settings.providerCatalog.title)}</Button>
+        <Button
+          {...headerControl}
+          leftSection={<IconLayoutGrid size={14} aria-hidden />}
+          onClick={openCatalog}
+        >
+          {t(($) => $.settings.providerCatalog.title)}
+        </Button>
       )}
     >
       {(workspace) => (
@@ -113,7 +121,7 @@ export function ConnectionsPage() {
           <Modal
             opened={opened}
             onClose={close}
-            size={connecting ? 'md' : 'lg'}
+            size={connecting ? 'md' : 'xl'}
             title={connecting?.displayName ?? t(($) => $.settings.providerCatalog.title)}
           >
             {opened && connecting?.setup === 'oauth' && (

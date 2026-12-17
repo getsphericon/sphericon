@@ -5,7 +5,7 @@ import {
   Card,
   EmptyState,
   Group,
-  Checkbox,
+  MultiSelect,
   SimpleGrid,
   Stack,
   Text,
@@ -82,7 +82,6 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
     externalTools: t(($) => $.settings.providerCatalog.externalTools),
   }
   const maturity: Record<string, string | undefined> = {
-    stable: t(($) => $.settings.providerCatalog.stable),
     beta: t(($) => $.settings.providerCatalog.beta),
     experimental: t(($) => $.settings.providerCatalog.experimental),
     deprecated: t(($) => $.settings.providerCatalog.deprecated),
@@ -173,22 +172,27 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
 
   return (
     <Stack>
-      <TextInput
-        label={t(($) => $.settings.providerCatalog.search)}
-        value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
-      />
-      <Checkbox.Group
-        label={t(($) => $.settings.providerCatalog.categories)}
-        value={selectedCategories}
-        onChange={setSelectedCategories}
-      >
-        <Group mt="xs">
-          {categoryOptions.map(({ value, label }) => (
-            <Checkbox key={value} value={value} label={label} />
-          ))}
-        </Group>
-      </Checkbox.Group>
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+        <TextInput
+          aria-label={t(($) => $.settings.providerCatalog.search)}
+          placeholder={t(($) => $.table.search)}
+          value={search}
+          onChange={(event) => setSearch(event.currentTarget.value)}
+        />
+        <MultiSelect
+          aria-label={t(($) => $.settings.providerCatalog.categories)}
+          placeholder={
+            selectedCategories.length > 0
+              ? undefined
+              : t(($) => $.settings.providerCatalog.categories)
+          }
+          data={categoryOptions}
+          value={selectedCategories}
+          onChange={setSelectedCategories}
+          clearable
+          clearButtonProps={{ 'aria-label': t(($) => $.table.clearFilters) }}
+        />
+      </SimpleGrid>
       {found.length === 0 && (
         <EmptyState title={t(($) => $.settings.providerCatalog.empty)}>
           <Button
@@ -209,11 +213,16 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
             withBorder
             padding="md"
           >
-            <Stack gap="sm">
+            <Stack gap="sm" h="100%">
               <Group>
                 <Title order={4}>{entry.displayName}</Title>
                 {maturity[entry.maturity] && (
-                  <Badge variant="light">{maturity[entry.maturity]}</Badge>
+                  <Badge
+                    variant="light"
+                    {...(entry.maturity === 'beta' && { size: 'xs', color: 'gray' })}
+                  >
+                    {maturity[entry.maturity]}
+                  </Badge>
                 )}
               </Group>
               {entry.description && <Text size="sm">{entry.description}</Text>}
@@ -231,7 +240,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
                   {setupStatus[entry.setup]}
                 </Text>
               )}
-              <Group>
+              <Group mt="auto">
                 {entry.documentationUrl && (
                   <Anchor href={entry.documentationUrl} size="sm" target="_blank" rel="noreferrer">
                     {t(($) => $.settings.providerCatalog.documentation)}

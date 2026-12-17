@@ -308,9 +308,11 @@ test('discovers and filters a remote provider alongside other integration flows'
     .element(dialog.getByRole('link', { name: 'Configure' }))
     .toHaveAttribute('href', `/workspaces/${workspace.id}/settings/email`)
 
+  await expect.element(dialog.getByText('Stable', { exact: true })).not.toBeInTheDocument()
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('')
-  await dialog.getByRole('checkbox', { name: 'Messaging', exact: true }).click()
-  await dialog.getByRole('checkbox', { name: 'SMS', exact: true }).click()
+  await dialog.getByLabelText('Categories').click()
+  await screen.getByRole('option', { name: 'Messaging', exact: true }).click()
+  await screen.getByRole('option', { name: 'SMS', exact: true }).click()
   await expect.element(dialog.getByRole('heading', { name: 'Fixture SMS' })).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Segment' })).not.toBeInTheDocument()
 })

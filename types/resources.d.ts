@@ -4001,7 +4001,6 @@ export default interface Resources {
         "settingsIncompatible": "The selected executor does not support the stored settings for this provider.",
         "sms": "SMS",
         "smsSend": "Send SMS",
-        "stable": "Stable",
         "title": "Browse catalog",
         "unavailable": "This provider is unavailable for new accounts.",
         "unsupportedProvider": "Account setup is unavailable for this provider.",
