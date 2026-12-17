@@ -1,6 +1,6 @@
 import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
-import { assign, assertEvent, createActor, fromPromise, setup } from 'xstate'
+import { assign, createActor, fromPromise, setup } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
@@ -202,10 +202,6 @@ function cancelScheduledFlush(): void {
   flushPending = false
 }
 
-// A fulfilled client call can mean acceptance, a final refusal, or no HTTP response. Only
-// the first two settle the batch; an unconfirmed result leaves the recoverable queue intact.
-type SubmissionOutcome = 'accepted' | 'refused' | 'unconfirmed'
-
 interface DeliveryContext {
   runtime: Runtime | null
   pendingEvents: CollectEventInput[]
@@ -228,36 +224,18 @@ const deliveryTypes: { context?: DeliveryContext; events?: DeliveryEvent } = {}
 const deliveryMachine = setup({
   types: deliveryTypes,
   actors: {
-    submitBatch: fromPromise<SubmissionOutcome, Submission>(async ({ input, signal }) => {
+    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
       // Ky owns all retry attempts for this one captured submission.
       const { response } = await collectEventsCreate({
         client: input.client,
         signal,
         body: { events: input.events },
       })
-      if (!response) {
-        return 'unconfirmed'
-      }
-      return response.ok ? 'accepted' : 'refused'
+      // Acceptance and a final HTTP refusal both settle the batch.
+      return response !== undefined
     }),
-  },
-  guards: {
-    hasPendingEvents: ({ context }) => context.pendingEvents.length > 0,
   },
   actions: {
-    initialize: assign(({ event }) => {
-      assertEvent(event, 'initialize')
-      return { runtime: event.runtime, pendingEvents: event.events }
-    }),
-    resetVisitor: assign(({ context, event }) => {
-      assertEvent(event, 'reset')
-      return { runtime: context.runtime && { ...context.runtime, visitorId: event.visitorId } }
-    }),
-    appendEvent: assign(({ context, event }) => {
-      assertEvent(event, 'track')
-      return { pendingEvents: [...context.pendingEvents, event.event].slice(-QUEUE_LIMIT) }
-    }),
-    captureBatch: assign(({ context }) => ({ batch: [...context.pendingEvents] })),
     settleBatch: assign(({ context }) => ({
       pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
       batch: [],
@@ -268,7 +246,7 @@ const deliveryMachine = setup({
         saveQueue(context.runtime.queueKey, context.pendingEvents)
       }
     },
-    scheduleFlush: () => flushSoon(),
+    scheduleFlush: flushSoon,
   },
 }).createMachine({
   id: 'analyticsDelivery',
@@ -276,19 +254,42 @@ const deliveryMachine = setup({
   context: { runtime: null, pendingEvents: [], batch: [] },
   states: {
     uninitialized: {
-      on: { initialize: { target: 'running', actions: 'initialize' } },
+      on: {
+        initialize: {
+          target: 'running',
+          actions: assign(({ event }) => ({ runtime: event.runtime, pendingEvents: event.events })),
+        },
+      },
     },
     running: {
       initial: 'idle',
       on: {
         // Targetless: appending never exits sending or restarts its invoked submission.
-        track: { actions: ['appendEvent', 'persistQueue', 'scheduleFlush'] },
+        track: {
+          actions: [
+            assign(({ context, event }) => ({
+              pendingEvents: [...context.pendingEvents, event.event].slice(-QUEUE_LIMIT),
+            })),
+            'persistQueue',
+            'scheduleFlush',
+          ],
+        },
         // Targetless as well: events queued before it keep the visitor they were made for.
-        reset: { actions: 'resetVisitor' },
+        reset: {
+          actions: assign(({ context, event }) => ({
+            runtime: context.runtime && { ...context.runtime, visitorId: event.visitorId },
+          })),
+        },
       },
       states: {
         idle: {
-          on: { flush: { guard: 'hasPendingEvents', target: 'sending', actions: 'captureBatch' } },
+          on: {
+            flush: {
+              guard: ({ context }) => context.pendingEvents.length > 0,
+              target: 'sending',
+              actions: assign(({ context }) => ({ batch: [...context.pendingEvents] })),
+            },
+          },
         },
         sending: {
           on: { flush: {} },
@@ -303,7 +304,7 @@ const deliveryMachine = setup({
             onDone: [
               {
                 // Final refusals intentionally discard this batch, unlike an unconfirmed result.
-                guard: ({ event }) => event.output === 'accepted' || event.output === 'refused',
+                guard: ({ event }) => event.output,
                 target: 'idle',
                 actions: ['settleBatch', 'persistQueue', 'scheduleFlush'],
               },
