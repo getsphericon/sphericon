@@ -4226,8 +4226,7 @@ export default interface Resources {
         "return": "Back to Data sources",
         "saved": "Store authorization saved.",
         "settings": "Store settings",
-        "setupUnavailable": "Store authorization is unavailable.",
-        "shopify": "Shopify"
+        "setupUnavailable": "Store authorization is unavailable."
       },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",
