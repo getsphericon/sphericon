@@ -6,12 +6,10 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // SetupStatus is a configured sender's readiness for marketing messages.
@@ -35,8 +33,7 @@ type SetupSender struct {
 
 // SetupSenders checks the current routes with their configured sender identities.
 func (m *Module) SetupSenders(ctx context.Context, s *ent.Scoped) ([]SetupSender, error) {
-	rows, err := s.Integration().Query().Where(integration.ProviderNEQ(providers.Inbox)).
-		Order(ent.Asc(integration.FieldID)).All(ctx)
+	rows, err := m.integrations.ExternalSenders(ctx, s)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -73,9 +70,9 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 	if err != nil {
 		return SetupSender{}, err
 	}
-	if row.Provider == providers.SES && (g.hold == "" || g.hold == holdreason.UnverifiedDomain) {
-		cfg, err := m.integrations.Redact(row)
-		if err != nil || cfg.SES.ConfigurationSetMissing {
+	if g.hold == "" || g.hold == holdreason.UnverifiedDomain {
+		missing, err := m.integrations.MissingConfigurationSet(row)
+		if err != nil || missing {
 			return sender, err
 		}
 	}

@@ -212,6 +212,7 @@ func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.IntegrationAcmePostmarkID)})
 	require.NoError(t, err)
 	const destination = "first-bounce@example.com"
+	// test writes: the accepted message completes setup before its bounce reaches the Workspace.
 	sent, err := messages.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
 		Destination: destination,

@@ -9,16 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // EnvelopeIntegrations returns the Workspace's kept email Integrations whose envelope a Sending
 // domain shows (ADR 0184), ascending by id: every one but the Test inbox, which sends nowhere.
 func (m *Module) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
-	return s.Integration().Query().
-		Where(integration.ChannelEQ(channels.Email), integration.ProviderNEQ(providers.Inbox)).
-		Order(ent.Asc(integration.FieldID)).
-		All(ctx)
+	return externalIntegrations(s).Where(integration.ChannelEQ(channels.Email)).All(ctx)
 }
 
 // ErrKeepsNoEnvelope is an Integration whose provider keeps no envelope to read
