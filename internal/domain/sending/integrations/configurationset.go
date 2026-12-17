@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"log/slog"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
@@ -16,18 +15,6 @@ import (
 
 // fieldConfigurationSet is the field a refusal of an SES configuration set's name is on.
 var fieldConfigurationSet = validation.Nested(fieldname.Config, fieldname.ConfigurationSet)
-
-// MissingConfigurationSet reports a known setup problem from the last save without calling SES.
-func (m *Module) MissingConfigurationSet(row *ent.Integration) (bool, error) {
-	if row.Provider != providers.SES {
-		return false, nil
-	}
-	cfg, err := m.Redact(row)
-	if err != nil {
-		return false, err
-	}
-	return cfg.SES.ConfigurationSetMissing, nil
-}
 
 // validConfigurationSet refuses a configuration set name the contract does not allow; an empty one
 // names no set.

@@ -8,6 +8,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteConnectionsCatalogOptions,
   siteConnectionsGetOptions,
   siteConnectionsSetOrderSubscriptionMutation,
   siteConnectionsStartOAuthMutation,
@@ -18,11 +19,13 @@ import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspace
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { CustomerImport } from './CustomerImport.tsx'
 import { OrderImport } from './OrderImport.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { StoreOrderEvents } from './StoreOrderEvents.tsx'
+import { StoreOrderStatus } from './StoreOrderStatus.tsx'
 
 export function StoreSourcePage() {
   const { t } = useTranslation()
@@ -39,8 +42,13 @@ export function StoreSourcePage() {
 function StoreSource() {
   const { t } = useTranslation()
   const { workspaceId, connectionId } = Route.useParams()
+  const path = { workspaceId }
+  const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
   const { data: store } = useSuspenseQuery(
     siteConnectionsGetOptions({ path: { workspaceId, id: connectionId } }),
+  )
+  const provider = catalog.find(
+    (entry) => entry.providerId === store.providerId && isStoreProvider(entry),
   )
   return (
     <SettingsFrame workspaceId={workspaceId} title={store.name}>
@@ -49,26 +57,31 @@ function StoreSource() {
           <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
             {t(($) => $.settings.dataSources.title)}
           </AnchorLink>
-          {store.providerId !== 'shopify' ? (
+          {!provider ? (
             <Alert>{t(($) => $.settings.store.setupUnavailable)}</Alert>
           ) : (
             <>
-              <Text>{t(($) => $.settings.store.shopify)}</Text>
+              <Text>{provider.displayName}</Text>
               {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
-              {can(workspace, 'integrations:manage') && (
+              {provider.providerId === 'shopify' && can(workspace, 'integrations:manage') && (
                 <>
-                  <StoreSync
-                    workspaceId={workspaceId}
-                    store={store}
-                    canImportCustomers={can(workspace, 'contacts:import')}
-                  />
-                  <StoreEvents workspaceId={workspaceId} store={store} />
+                  {provider.capabilities.includes('commerceSync') && (
+                    <StoreSync
+                      workspaceId={workspaceId}
+                      store={store}
+                      canImportCustomers={can(workspace, 'contacts:import')}
+                    />
+                  )}
+                  {provider.capabilities.includes('businessEvents') && (
+                    <StoreEvents workspaceId={workspaceId} store={store} />
+                  )}
                 </>
               )}
               <StoreSettings
                 workspaceId={workspaceId}
                 store={store}
                 canManage={can(workspace, 'integrations:manage')}
+                oauth={provider.setup === 'oauth'}
               />
             </>
           )}
@@ -114,12 +127,6 @@ function StoreEvents({ workspaceId, store }: { workspaceId: string; store: Conne
     mutation: siteConnectionsSetOrderSubscriptionMutation(),
     errorTitle: t(($) => $.settings.connections.liveOrdersError),
   })
-  const status = {
-    active: t(($) => $.settings.store.receivingOrders),
-    inactive: t(($) => $.settings.store.ordersInactive),
-    registering: t(($) => $.settings.store.registrationPending),
-    releasing: t(($) => $.settings.store.releasePending),
-  }
   const canStart = !store.paused && store.orderSubscriptionState !== 'active'
   const canStop = store.orderSubscriptionState !== 'inactive'
   const setActive = (active: boolean) =>
@@ -127,7 +134,7 @@ function StoreEvents({ workspaceId, store }: { workspaceId: string; store: Conne
   return (
     <Stack>
       <Title order={2}>{t(($) => $.settings.connectionOAuth.businessEvents)}</Title>
-      <Text>{status[store.orderSubscriptionState]}</Text>
+      <StoreOrderStatus state={store.orderSubscriptionState} />
       {store.canSetPause && (canStart || canStop) && (
         <Group>
           {canStart && (
@@ -167,10 +174,12 @@ function StoreSettings({
   workspaceId,
   store,
   canManage,
+  oauth,
 }: {
   workspaceId: string
   store: ConnectionResource
   canManage: boolean
+  oauth: boolean
 }) {
   const { t } = useTranslation()
   const navigate = Route.useNavigate()
@@ -203,10 +212,10 @@ function StoreSettings({
           workspaceId={workspaceId}
           connection={store}
           canManage={canManage}
-          onReauthorize={reauthorize}
+          {...(oauth && { onReauthorize: reauthorize })}
           onDelete={() => void navigate({ to: dataSourcesRoute.to, params: { workspaceId } })}
         />
-        {canManage && store.canChangeAuthorization && (
+        {canManage && oauth && store.canChangeAuthorization && (
           <Button variant="default" loading={start.isPending} onClick={reauthorize}>
             {t(($) => $.settings.connectionOAuth.reauthorize)}
           </Button>

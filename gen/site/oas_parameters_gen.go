@@ -31492,6 +31492,8 @@ type SiteSendingDomainsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Domain contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`
+	// Match one exact domain, ignoring case.
+	Domain OptString `json:",omitempty,omitzero"`
 }
 
 func unpackSiteSendingDomainsListParams(packed middleware.Parameters) (params SiteSendingDomainsListParams) {
@@ -31527,6 +31529,15 @@ func unpackSiteSendingDomainsListParams(packed middleware.Parameters) (params Si
 		}
 		if v, ok := packed[key]; ok {
 			params.Search = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "domain",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Domain = v.(OptString)
 		}
 	}
 	return params
@@ -31773,6 +31784,47 @@ func decodeSiteSendingDomainsListParams(args [1]string, argsEscaped bool, r *htt
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "search",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: domain.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "domain",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotDomainVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotDomainVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Domain.SetTo(paramsDotDomainVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "domain",
 			In:   "query",
 			Err:  err,
 		}

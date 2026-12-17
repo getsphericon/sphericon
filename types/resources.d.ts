@@ -3713,6 +3713,7 @@ export default interface Resources {
           "continue": "Continue",
           "missing": "Bounces and complaints are not configured",
           "missingBody": "If you skip this step, this sender can send email but bounces and complaints will not come back. You can set up delivery notifications from the sender in Sending providers.",
+          "noAdapterBody": "This sender can send email. It has no way to report bounces or complaints to Sphericon.",
           "registered": "Delivery callbacks registered with Twilio",
           "repair": "Set up delivery notifications",
           "save": "Save delivery notifications",
@@ -4129,6 +4130,7 @@ export default interface Resources {
         "addSenderTo": "Add sender to {{name}}",
         "authorization": "Authorization",
         "authorizationConfigured": "Configured",
+        "authorizationRefused": "Authorization refused",
         "channel": "Channel",
         "channelSettings": "Channel settings",
         "checkSavedSetup": "Check again",
@@ -4149,6 +4151,7 @@ export default interface Resources {
           "testSent": "Test email sent from {{from}}",
           "testSentSystem": "Test email sent by the System sender from {{from}}. Verify your Sending domain to test the configured sender.",
           "transactional": "Transactional email",
+          "transactionalDefaultRequired": "Set this sender as the default to send transactional email through it.",
           "transactionalReady": "Ready for transactional email"
         },
         "finishLater": "Finish later",

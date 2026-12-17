@@ -1,16 +1,21 @@
 import { Alert, Button, Container, Stack } from '@mantine/core'
+import { useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
-import { siteConnectionsCompleteOAuthMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteConnectionsCatalogOptions,
+  siteConnectionsCompleteOAuthMutation,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as connectStoreRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as storeRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
+import { isStoreProvider } from '../../utils/storeProvider.ts'
 
 export function ProviderOAuthPage() {
   const { t } = useTranslation()
@@ -32,8 +37,13 @@ export function ProviderOAuthPage() {
       }
     },
   })
+  const { data: catalog } = useQuery({
+    ...siteConnectionsCatalogOptions({ path: { workspaceId: workspaceId ?? '' } }),
+    enabled: workspaceId !== undefined && finish.data !== undefined,
+  })
+  const finishedProvider = catalog?.find(({ providerId }) => providerId === finish.data?.providerId)
   const connectionId =
-    finish.data?.providerId === 'shopify' ? finish.data.id : pending?.connectionId
+    finishedProvider && isStoreProvider(finishedProvider) ? finish.data?.id : pending?.connectionId
   const interrupted = query.has('error') || finish.isError
 
   function returnLink(id: string) {

@@ -22,7 +22,11 @@ import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  SHOPIFY_SETUP_PROVIDER,
+  testId,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -455,6 +459,7 @@ test('previews a store field selection before activating and running the custome
   const workspace = workspacePayload({ permissions: ['integrations:manage', 'contacts:import'] })
   const saved: unknown[] = []
   worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsGet({
       body: {

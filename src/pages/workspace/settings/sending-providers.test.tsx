@@ -14,12 +14,14 @@ import {
   handleSiteIntegrationsList,
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
+  handleSiteSetupChecklistGet,
   handleSiteSendingDomainsVerify,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SendingDomainResource,
+  SiteIntegrationResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { answerOf } from '../../../test/answers.ts'
@@ -99,6 +101,34 @@ const dns: SendingDomainResource = {
 
 const verifiedDns = { ...dns, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
 
+function checklist(
+  senders: SiteIntegrationResource[],
+  status: 'ready' | 'pendingDns' | 'missingBusinessDetails',
+) {
+  return {
+    dismissed: false,
+    completedAt: null,
+    senders: senders.map(({ id, name, channel, isDefault }) => ({
+      id,
+      name,
+      channel,
+      status,
+      transactionalReady: isDefault && status !== 'pendingDns',
+      routeReady: status !== 'pendingDns',
+      routeHold: status === 'pendingDns' ? ('unverified_domain' as const) : null,
+      needsPostalAddress: status === 'missingBusinessDetails',
+      needsConsent: status === 'missingBusinessDetails',
+    })),
+  }
+}
+
+function checklistFromDNS(
+  senders: SiteIntegrationResource[],
+  domain: SendingDomainResource | undefined,
+) {
+  return checklist(senders, domain?.verified ? 'ready' : 'pendingDns')
+}
+
 test('groups senders and shows an unused sending account', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
@@ -110,6 +140,7 @@ test('groups senders and shows an unused sending account', async () => {
         sender(2, 'Announcements', 'updates@example.com'),
       ],
     }),
+    handleSiteSetupChecklistGet({ body: checklist([], 'ready') }),
     handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -124,7 +155,9 @@ test('groups senders and shows an unused sending account', async () => {
   await expect.element(newsletter.getByText('news@example.com')).toBeVisible()
   await expect.element(newsletter.getByText('Email')).toBeVisible()
   await expect.element(newsletter.getByText('Default')).toBeVisible()
-  await expect.element(newsletter.getByText('Enabled')).toBeVisible()
+  await expect
+    .element(newsletter.getByRole('button', { name: 'Bounces and complaints are not configured' }))
+    .toBeVisible()
   await expect.element(marketing.getByRole('row', { name: /Announcements/ })).toBeVisible()
   const backup = screen.getByRole('region', { name: 'Backup relay' })
   await expect.element(backup.getByText('No senders use this connection.')).toBeVisible()
@@ -186,6 +219,7 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
         captured: false,
       })
     }),
+    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS(records, domains[0]))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
     handleSiteSendingDomainsCreate(async ({ request }) => {
       expect(await request.json()).toMatchObject({ domain: 'example.com' })
@@ -286,6 +320,7 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
       senders.push(second)
       return HttpResponse.json(second, { status: 201 })
     }),
+    handleSiteSetupChecklistGet(() => HttpResponse.json(checklistFromDNS(senders, record))),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([record]))),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -308,12 +343,16 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
   await dialog.getByRole('button', { name: 'Finish' }).click()
 
   record = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
-  await screen.getByRole('tab', { name: 'Channel settings' }).click()
-  await screen.getByRole('tab', { name: 'Accounts' }).click()
-  const row = group.getByRole('row', { name: /Announcements/ })
+  await screen.unmount()
+  const reopened = await renderWithRouter(
+    <SendingProvidersPage />,
+    routeMount(Route, { workspaceId: workspace.id }),
+  )
+  const row = reopened.screen.getByRole('row', { name: /Announcements/ })
   await row.getByRole('button', { name: 'Continue setup' }).click()
-  await expect.element(dialog.getByText('Verification lost')).toBeVisible()
-  await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
+  const resumed = reopened.screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(resumed.getByText('Verification lost')).toBeVisible()
+  await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
 })
 
 test('a read-only Member can see channel settings and an empty account list', async () => {
@@ -347,6 +386,7 @@ test('reviews dependencies before removing an account with senders', async () =>
       body: { senders: [{ id: newsletter.id, name: newsletter.name }], orderSubscription: false },
     }),
     handleSiteIntegrationsList({ body: [newsletter] }),
+    handleSiteSetupChecklistGet({ body: checklist([], 'ready') }),
     handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -402,6 +442,7 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
       senders.push(added)
       return HttpResponse.json(added, { status: 201 })
     }),
+    handleSiteSetupChecklistGet({ body: checklist([], 'pendingDns') }),
     handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -526,6 +567,7 @@ test('resumes a saved account and sender after both save responses are lost', as
       },
       { once: true },
     ),
+    handleSiteSetupChecklistGet({ body: checklist([], 'pendingDns') }),
     handleSiteSendingDomainsList({ body: page([]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -556,12 +598,13 @@ test('asks for business details for marketing from the sender account and skips 
     postalAddress: null,
     consentStatementRequired: true,
   })
-  const configured = sender(1, 'Newsletter', 'news@example.com')
+  const configured = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [account] }),
     handleSiteIntegrationsList({ body: [configured] }),
     handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
+    handleSiteSetupChecklistGet({ body: checklist([configured], 'missingBusinessDetails') }),
     handleSiteIntegrationsGet({ body: configured }),
     handleSiteAuditList(() => problem(402)),
     catalog,
@@ -599,8 +642,8 @@ test('offers a route test for an Amazon SES sender without a custom endpoint', a
       connectionId: connection.id,
       from: 'news@example.com',
       fromName: '',
-      configurationSet: '',
-      configurationSetMissing: false,
+      configurationSet: 'missing-configuration-set',
+      configurationSetMissing: true,
       compatible: false,
     },
   })
@@ -608,6 +651,7 @@ test('offers a route test for an Amazon SES sender without a custom endpoint', a
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsList({ body: [connection] }),
     handleSiteIntegrationsList({ body: [configured] }),
+    handleSiteSetupChecklistGet({ body: checklist([configured], 'ready') }),
     handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
     handleSiteAuditList(() => problem(402)),
     catalog,

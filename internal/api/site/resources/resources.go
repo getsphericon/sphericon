@@ -1549,6 +1549,8 @@ type Converter interface {
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) siteapi.RuleDryRunOutcome
 	// goverter:enum:transform value
 	RuleActivityStateToResource(source rule.ActivityState) siteapi.RuleActivityState
+	// goverter:map RouteHold | nilHoldReason
+	SetupSenderToResource(source outboundmessages.SetupSender) siteapi.SiteSetupSender
 	// goverter:enum:transform value
 	SetupSenderStatusToResource(source outboundmessages.SetupStatus) siteapi.SiteSetupSenderStatus
 	// goverter:enum:transform value

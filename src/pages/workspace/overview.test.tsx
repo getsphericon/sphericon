@@ -185,6 +185,10 @@ const pendingSender = {
   name: 'Newsletter',
   channel: 'email',
   status: 'pendingDns',
+  routeReady: false,
+  routeHold: 'unverified_domain',
+  needsPostalAddress: false,
+  needsConsent: false,
   transactionalReady: false,
 } as const
 
@@ -229,7 +233,16 @@ test('a Transactional route counts as ready while its marketing details are miss
     handleSiteSetupChecklistGet({
       body: {
         ...pending,
-        senders: [{ ...pendingSender, status: 'missingBusinessDetails', transactionalReady: true }],
+        senders: [
+          {
+            ...pendingSender,
+            status: 'missingBusinessDetails',
+            routeReady: true,
+            routeHold: null,
+            needsPostalAddress: true,
+            transactionalReady: true,
+          },
+        ],
       },
     }),
   )

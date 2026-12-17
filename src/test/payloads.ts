@@ -829,3 +829,17 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
     ...over,
   }
 }
+
+export const SHOPIFY_SETUP_PROVIDER: SiteProviderCatalogEntry = {
+  providerId: 'shopify',
+  displayName: 'Shopify',
+  capabilities: ['commerceSync', 'businessEvents'],
+  categories: ['commerce'],
+  setup: 'oauth',
+  description: '',
+  documentationUrl: '',
+  accountSchema: '',
+  smsSendSchema: '',
+  logoHash: '',
+  maturity: 'stable',
+}

@@ -1,9 +1,11 @@
 import { Badge, HoverCard, Modal, Stack, Text } from '@mantine/core'
 import { IconInfoCircle } from '@tabler/icons-react'
+import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { missingSenderFeedback } from '../../components/sending-setup/senderSetup.ts'
 import type {
   ProviderLimitWarning,
   SiteIntegrationResource,
@@ -17,8 +19,7 @@ interface Issue {
   color: 'red' | 'yellow'
 }
 
-// In the order a person needs to act: a stopped account or a missing configuration set
-// prevents delivery, while the remaining issues affect callbacks, reach or pacing.
+// List the delivery blocker first, then warnings about provider settings, feedback and limits.
 function useProviderIssues(record: SiteIntegrationResource) {
   const { t } = useTranslation()
   const issues: Issue[] = []
@@ -33,6 +34,13 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.badge.stopped),
     t(($) => $.settings.integrations.providerLimit.stoppedWarning),
   )
+  if (record.authorizationRefused) {
+    issues.push({
+      title: t(($) => $.settings.sendingProviders.authorizationRefused),
+      body: t(($) => $.holdReasons.provider_refused),
+      color: 'red',
+    })
+  }
   const { config } = record
   if ((isSes(config) || config.kind === 'connectedSes') && config.configurationSetMissing) {
     issues.push({
@@ -40,7 +48,7 @@ function useProviderIssues(record: SiteIntegrationResource) {
       body: t(($) => $.settings.integrations.configurationSetMissing.body, {
         set: config.configurationSet,
       }),
-      color: 'red',
+      color: 'yellow',
     })
   }
   if (
@@ -71,6 +79,16 @@ function useProviderIssues(record: SiteIntegrationResource) {
     t(($) => $.settings.integrations.providerLimit.badge.probation),
     t(($) => $.settings.integrations.providerLimit.probationWarning),
   )
+  if (missingSenderFeedback(record)) {
+    issues.push({
+      title: t(($) => $.settings.integrations.feedback.missing),
+      body:
+        record.inboundAdapters.length > 0
+          ? t(($) => $.settings.integrations.feedback.missingBody)
+          : t(($) => $.settings.integrations.feedback.noAdapterBody),
+      color: 'yellow',
+    })
+  }
   addLimit(
     'unlimited',
     t(($) => $.settings.integrations.providerLimit.badge.unlimited),
@@ -87,13 +105,15 @@ function useProviderIssues(record: SiteIntegrationResource) {
 export function ProviderIssueBadge({
   record,
   onOpen,
+  fallback,
 }: {
   record: SiteIntegrationResource
   onOpen: () => void
+  fallback?: ReactElement | false
 }) {
   const [first] = useProviderIssues(record)
   if (!first) {
-    return null
+    return fallback ?? null
   }
   return (
     <HoverCard

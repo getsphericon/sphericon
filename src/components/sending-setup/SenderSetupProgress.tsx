@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteSendingDomainsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -12,16 +12,16 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SendingDomainRecords } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from '../sending-domains/SendingDomainStatus.tsx'
-import type { EmailSendingUse } from './emailSenderReadiness.ts'
 import { EmailSenderSetupDetails } from './EmailSenderSetupDetails.tsx'
 import { senderDomainOptions } from './senderDomain.ts'
 import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
+import { missingSenderFeedback, senderSetupOptions } from './senderSetup.ts'
+import type { EmailSendingUse } from './senderSetup.ts'
 
 export function SenderSetupProgress({
   workspaceId,
   sender,
   domain,
-  connection,
   intendedUse,
   testOnly,
   onDone,
@@ -29,7 +29,6 @@ export function SenderSetupProgress({
   workspaceId: string
   sender: SiteIntegrationResource
   domain: string
-  connection: ConnectionResource | undefined
   intendedUse: EmailSendingUse | undefined
   testOnly: boolean | undefined
   onDone: (sender: SiteIntegrationResource) => void
@@ -39,8 +38,8 @@ export function SenderSetupProgress({
   const client = useQueryClient()
   const path = { workspaceId }
   const domainOptions = senderDomainOptions(workspaceId, domain)
-  const [{ data: record, isFetching }, { data: workspace }] = useSuspenseQueries({
-    queries: [domainOptions, workspaceOptions(workspaceId)],
+  const [{ data: record, isFetching }, { data: workspace }, { data: setup }] = useSuspenseQueries({
+    queries: [domainOptions, workspaceOptions(workspaceId), senderSetupOptions(workspaceId)],
   })
   const canEdit = workspace !== undefined && can(workspace, 'sending_domains:manage')
   const create = useResourceMutation({
@@ -49,14 +48,16 @@ export function SenderSetupProgress({
     errorTitle: t(($) => $.settings.sendingDomains.createError),
     // If another admin added the domain, the refused write rereads the match before this runs.
     handleError: (error) =>
-      hasErrorStatus(error, [409]) && Boolean(client.getQueryData(domainOptions.queryKey)),
+      hasErrorStatus(error, [409]) &&
+      Boolean(client.getQueryData(domainOptions.queryKey)?.items.length),
   })
   const verify = useVerifySendingDomain()
   const finish = () => onDone(sender)
 
   if (record?.verified && workspace) {
-    const needsFeedback = sender.inbound === null && sender.inboundAdapters.length > 0
-    const showFeedback = needsFeedback && !testOnly && !feedbackComplete
+    const needsFeedback = missingSenderFeedback(sender)
+    const showFeedback =
+      needsFeedback && sender.inboundAdapters.length > 0 && !testOnly && !feedbackComplete
     return (
       <Stack>
         <Group>
@@ -73,8 +74,7 @@ export function SenderSetupProgress({
           <EmailSenderSetupDetails
             workspace={workspace}
             sender={sender}
-            connection={connection}
-            domain={record}
+            readiness={setup.senders.find(({ id }) => id === sender.id)}
             intendedUse={intendedUse}
             onDone={finish}
           />

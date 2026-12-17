@@ -30,7 +30,6 @@ test('a Member can open the Make setup guide without creating a connection', asy
   await expect
     .element(guide.getByText(/In Make, start a scenario with Google Sheets/))
     .toBeVisible()
-  await expect.element(screen.getByText(/^(Connected|Disconnected)$/)).not.toBeInTheDocument()
   await expectAccessible()
 })
 

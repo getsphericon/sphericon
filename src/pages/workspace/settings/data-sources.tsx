@@ -1,16 +1,17 @@
-import { Button, Card, Group, Stack, Text, Title } from '@mantine/core'
+import { Card, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconPlus } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../../components/headerControl.ts'
+import { AddButton } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
   siteConnectionsListOptions,
+  siteConnectionsListStoreOrderEventsOptions,
   siteEventSourcesListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
@@ -18,9 +19,11 @@ import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/
 import { Route as storeSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { isStoreProvider } from '../../../utils/storeProvider.ts'
 import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { EventSourceActivity, EventSourceStatus } from './EventSourcesSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { StoreOrderStatus } from './StoreOrderStatus.tsx'
 import { WebsiteActivity } from './WebsiteTracking.tsx'
 
 export function DataSourcesPage() {
@@ -32,11 +35,7 @@ export function DataSourcesPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.dataSources.title)}
-      renderAdd={() => (
-        <Button {...headerControl} leftSection={<IconPlus size={14} aria-hidden />} onClick={open}>
-          {t(($) => $.settings.dataSources.add)}
-        </Button>
-      )}
+      renderAdd={() => <AddButton label={t(($) => $.settings.dataSources.add)} onClick={open} />}
     >
       {(workspace) => (
         <>
@@ -71,7 +70,10 @@ export function DataSourcesPage() {
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.connections.loadError)}
           >
-            <StoreSources workspaceId={workspaceId} />
+            <StoreSources
+              workspaceId={workspaceId}
+              canManage={can(workspace, 'integrations:manage')}
+            />
           </QueryBoundary>
         </>
       )}
@@ -79,14 +81,22 @@ export function DataSourcesPage() {
   )
 }
 
-function StoreSources({ workspaceId }: { workspaceId: string }) {
+function StoreSources({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
   const { t } = useTranslation()
-  const { data: connections } = useSuspenseQuery(
-    siteConnectionsListOptions({ path: { workspaceId } }),
+  const path = { workspaceId }
+  const { data: connections } = useSuspenseQuery(siteConnectionsListOptions({ path }))
+  const { data: catalog } = useSuspenseQuery(siteConnectionsCatalogOptions({ path }))
+  const providers = new Map(
+    catalog.filter((entry) => isStoreProvider(entry)).map((entry) => [entry.providerId, entry]),
   )
-  return connections
-    .filter((connection) => connection.providerId === 'shopify')
-    .map((store) => (
+  return connections.flatMap((store) => {
+    const provider = providers.get(store.providerId)
+    if (!provider) {
+      return []
+    }
+    const tracksOrders =
+      provider.providerId === 'shopify' && provider.capabilities.includes('businessEvents')
+    return (
       <Card key={store.id} withBorder>
         <Stack gap="xs">
           <Title order={2}>
@@ -99,11 +109,50 @@ function StoreSources({ workspaceId }: { workspaceId: string }) {
             </AnchorLink>
           </Title>
           <Text size="sm" c="dimmed">
-            {t(($) => $.settings.store.shopify)}
+            {provider.displayName}
           </Text>
+          {store.paused ? (
+            <Text size="sm">{t(($) => $.settings.store.connectionPaused)}</Text>
+          ) : (
+            tracksOrders && <StoreOrderStatus state={store.orderSubscriptionState} />
+          )}
+          {tracksOrders && canManage && (
+            <QueryBoundary
+              fallback={<BlockSkeleton />}
+              errorTitle={t(($) => $.settings.orderEvents.retryHistory)}
+            >
+              <StoreActivity workspaceId={workspaceId} connectionId={store.id} />
+            </QueryBoundary>
+          )}
         </Stack>
       </Card>
-    ))
+    )
+  })
+}
+
+function StoreActivity({
+  workspaceId,
+  connectionId,
+}: {
+  workspaceId: string
+  connectionId: string
+}) {
+  const { t } = useTranslation()
+  const { data } = useSuspenseQuery(
+    siteConnectionsListStoreOrderEventsOptions({
+      path: { workspaceId, id: connectionId },
+    }),
+  )
+  const latest = data.items[0]
+  return latest ? (
+    <Group gap="xs">
+      <Text size="sm" c="dimmed">
+        {t(($) => $.settings.orderEvents.receivedAt)}
+      </Text>
+      <RelativeTime value={latest.receivedAt} />
+      <Text size="sm">{t(($) => $.settings.orderEvents.outcomes[latest.outcome])}</Text>
+    </Group>
+  ) : null
 }
 
 function PlatformSources({ workspaceId }: { workspaceId: string }) {

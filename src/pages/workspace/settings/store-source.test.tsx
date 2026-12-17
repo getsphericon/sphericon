@@ -2,6 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteConnectionsCatalog,
+  handleSiteConnectionsCheck,
+  handleSiteConnectionsStartOAuth,
   handleSiteConnectionsDependencies,
   handleSiteConnectionsGet,
   handleSiteConnectionsSetPause,
@@ -14,7 +17,7 @@ import {
 import type { ConnectionResource, OrderImportProgress } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace } from '../../../test/payloads.ts'
+import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -37,6 +40,7 @@ test('starts live order delivery independently and resumes a failed historical i
   let record = store
   let progress: OrderImportProgress = { started: true, complete: false, processed: 12 }
   worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsGet(() => HttpResponse.json(record)),
     handleSiteConnectionsSetOrderSubscription(async ({ request }) => {
@@ -80,6 +84,7 @@ test('starts live order delivery independently and resumes a failed historical i
 test('pausing historical import keeps a live subscription and its event history', async () => {
   const nextPage = Promise.withResolvers<Response>()
   worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsGet({ body: { ...store, orderSubscriptionState: 'active' } }),
     handleSiteConnectionsListStoreOrderEvents({
@@ -119,6 +124,7 @@ test('pausing historical import keeps a live subscription and its event history'
 test('reviews all affected store and sending uses before pausing the account', async () => {
   let record: ConnectionResource = { ...store, orderSubscriptionState: 'active' }
   worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
     handleSiteConnectionsGet(() => HttpResponse.json(record)),
     handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
@@ -145,6 +151,7 @@ test('reviews all affected store and sending uses before pausing the account', a
     <StoreSourcePage />,
     routeMount(Route, { workspaceId: '101', connectionId: store.id }),
   )
+  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
   const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
@@ -154,6 +161,51 @@ test('reviews all affected store and sending uses before pausing the account', a
   await expect.element(impact.getByText('Secondary sender')).toBeVisible()
   await expectAccessible()
   await impact.getByRole('button', { name: 'Pause all uses' }).click()
+  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Resume uses' })).toBeVisible()
+})
+
+test('offers to reauthorize the same store when the connection check reports a missing grant', async () => {
+  const requests: unknown[] = []
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsGet({ body: store }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+    handleSiteConnectionsListStoreOrderEvents({ body: { items: [] } }),
+    handleSiteConnectionsCheck({
+      body: {
+        access: 'available',
+        issue: '',
+        features: [],
+        permissions: [
+          { permission: 'read_customers', availability: 'available' },
+          { permission: 'read_orders', availability: 'unavailable' },
+        ],
+      },
+    }),
+    handleSiteConnectionsStartOAuth(async ({ request }) => {
+      requests.push(await request.json())
+      return HttpResponse.json(
+        { detail: 'Reauthorize request stopped for this test' },
+        { status: 503 },
+      )
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <StoreSourcePage />,
+    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
+  )
+  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(dialog.getByText(/requests a fixed set of permissions/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Reauthorize' }).click()
+  await expect
+    .poll(() => requests)
+    .toEqual([{ providerId: 'shopify', connectionId: store.id, name: '', account: '' }])
 })

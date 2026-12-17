@@ -39,11 +39,14 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { CreateIntegrationForm } from '../../components/sending-setup/CreateIntegrationForm.tsx'
-import { emailSenderReadiness } from '../../components/sending-setup/emailSenderReadiness.ts'
 import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
 import { CONNECTED_SENDER_CHANNEL } from '../../components/sending-setup/providerSetup.ts'
 import type { ConnectTile } from '../../components/sending-setup/providerSetup.ts'
-import { senderDomain, senderDomainOptions } from '../../components/sending-setup/senderDomain.ts'
+import { senderDomain } from '../../components/sending-setup/senderDomain.ts'
+import {
+  missingSenderFeedback,
+  senderSetupOptions,
+} from '../../components/sending-setup/senderSetup.ts'
 import {
   SenderSetupModal,
   TestInboxForm,
@@ -68,7 +71,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
-import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
@@ -208,11 +210,10 @@ function IntegrationsList({
               <Group gap="sm">
                 <Text size="sm">{account.providerName}</Text>
                 <Text size="sm">{t(($) => $.settings.sendingProviders.authorization)}</Text>
-                <Badge variant="light" color={account.connection.paused ? 'yellow' : 'gray'}>
-                  {account.connection.paused
-                    ? t(($) => $.settings.connections.paused)
-                    : t(($) => $.settings.sendingProviders.authorizationConfigured)}
-                </Badge>
+                <AccountAuthorizationStatus
+                  refused={rows.some((record) => record.authorizationRefused)}
+                  paused={account.connection.paused}
+                />
                 {account.connection.managed && (
                   <Badge variant="light" color="gray">
                     {t(($) => $.settings.connections.managed)}
@@ -242,19 +243,32 @@ function IntegrationsList({
                       <RowLink link={credentials(record)}>
                         <span>{record.name}</span>
                       </RowLink>
-                      {(sendingAccounts !== undefined || record.config.kind === 'connectedSms') && (
-                        <Badge variant="light" color={record.enabled ? 'green' : 'gray'} size="xs">
-                          {record.enabled
-                            ? t(($) => $.settings.integrations.senderStatus.enabled)
-                            : t(($) => $.settings.integrations.senderStatus.disabled)}
-                        </Badge>
-                      )}
-                      <ProviderIssueBadge record={record} onOpen={() => setIssuesId(record.id)} />
+                      <ProviderIssueBadge
+                        record={record}
+                        onOpen={() => setIssuesId(record.id)}
+                        fallback={
+                          (sendingAccounts !== undefined ||
+                            record.config.kind === 'connectedSms') && (
+                            <Badge
+                              variant="light"
+                              color={record.enabled ? 'green' : 'gray'}
+                              size="xs"
+                            >
+                              {record.enabled
+                                ? t(($) => $.settings.integrations.senderStatus.enabled)
+                                : t(($) => $.settings.integrations.senderStatus.disabled)}
+                            </Badge>
+                          )
+                        }
+                      />
                       {sendingAccounts !== undefined &&
                         canManage &&
-                        record.provider === 'twilio' &&
-                        record.config.kind === 'connectedSms' &&
-                        !record.config.callbacksSet && (
+                        ((record.provider === 'twilio' &&
+                          record.config.kind === 'connectedSms' &&
+                          !record.config.callbacksSet) ||
+                          (record.enabled &&
+                            missingSenderFeedback(record) &&
+                            record.inboundAdapters.length > 0)) && (
                           <Button
                             size="compact-xs"
                             variant="subtle"
@@ -262,26 +276,6 @@ function IntegrationsList({
                           >
                             {t(($) => $.settings.integrations.feedback.repair)}
                           </Button>
-                        )}
-                      {sendingAccounts !== undefined &&
-                        record.enabled &&
-                        record.channel === 'email' &&
-                        record.provider !== 'inbox' &&
-                        record.inbound === null && (
-                          <>
-                            <Badge variant="light" color="yellow" size="xs">
-                              {t(($) => $.settings.integrations.feedback.missing)}
-                            </Badge>
-                            {canManage && (
-                              <Button
-                                size="compact-xs"
-                                variant="subtle"
-                                onClick={() => onInbound(record)}
-                              >
-                                {t(($) => $.settings.integrations.feedback.repair)}
-                              </Button>
-                            )}
-                          </>
                         )}
                     </Stack>
                   ),
@@ -349,7 +343,6 @@ function IntegrationsList({
                           <ContinueSenderSetupButton
                             workspaceId={workspaceId}
                             sender={record}
-                            connection={account.connection}
                             onClick={(testOnly) => setSetup({ senderId: record.id, testOnly })}
                           />
                         )}
@@ -435,45 +428,47 @@ function IntegrationsList({
   )
 }
 
+function AccountAuthorizationStatus({ refused, paused }: { refused: boolean; paused: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Badge variant="light" color={refused ? 'red' : 'gray'}>
+        {refused
+          ? t(($) => $.settings.sendingProviders.authorizationRefused)
+          : t(($) => $.settings.sendingProviders.authorizationConfigured)}
+      </Badge>
+      {paused && (
+        <Badge variant="light" color="yellow">
+          {t(($) => $.settings.connections.paused)}
+        </Badge>
+      )}
+    </>
+  )
+}
+
 function ContinueSenderSetupButton({
   workspaceId,
   sender,
-  connection,
   onClick,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
-  connection: ConnectionResource
   onClick: (testOnly: boolean) => void
 }) {
   const { t } = useTranslation()
   const domain = senderDomain(sender)
-  const { data, isPending } = useQuery({
-    ...senderDomainOptions(workspaceId, domain),
+  const { data } = useQuery({
+    ...senderSetupOptions(workspaceId),
     enabled: domain !== '',
   })
-  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  if (!domain || isPending || !workspace || data === undefined) {
+  const readiness = data?.senders.find(({ id }) => id === sender.id)
+  if (!readiness || readiness.status === 'unavailable') {
     return null
   }
-  const readiness = emailSenderReadiness({
-    workspace,
-    sender,
-    connection,
-    domain: data,
-    intendedUse: 'marketing',
-  })
-  if (
-    data?.verified &&
-    !readiness.ready &&
-    !readiness.needsPostalAddress &&
-    !readiness.needsConsent
-  ) {
-    return null
-  }
+  const ready = readiness.status === 'ready'
   return (
-    <Button size="compact-sm" variant="default" onClick={() => onClick(readiness.ready)}>
-      {readiness.ready
+    <Button size="compact-sm" variant="default" onClick={() => onClick(ready)}>
+      {ready
         ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
         : t(($) => $.settings.sendingProviders.continueSetup)}
     </Button>

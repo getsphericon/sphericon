@@ -8,6 +8,7 @@ import {
   handleSiteEventSourcesList,
   handleSiteEventSourcesRevokeKey,
   handleSiteConnectionsList,
+  handleSiteConnectionsListStoreOrderEvents,
   handleSiteLiveEventsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
@@ -19,7 +20,13 @@ import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { attentionItem, page, testId, workspace } from '../../../test/payloads.ts'
+import {
+  attentionItem,
+  page,
+  SHOPIFY_SETUP_PROVIDER,
+  testId,
+  workspace,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -48,6 +55,7 @@ test('a new Workspace can find Website before its first event', async () => {
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
+    handleSiteConnectionsCatalog({ body: [] }),
   )
   const { screen } = await renderWithRouter(
     <DataSourcesPage />,
@@ -71,22 +79,7 @@ test('groups the available ways to add a data source', async () => {
     handleSiteConnectionsList({ body: [] }),
     handleSiteEventSourcesList({ body: [] }),
     handleSiteConnectionsCatalog({
-      body: [
-        segment,
-        {
-          providerId: 'shopify',
-          displayName: 'Shopify',
-          categories: ['commerce'],
-          capabilities: ['commerceSync', 'businessEvents'],
-          logoHash: '',
-          description: '',
-          documentationUrl: '',
-          accountSchema: '',
-          smsSendSchema: '',
-          maturity: '',
-          setup: '',
-        },
-      ],
+      body: [segment, SHOPIFY_SETUP_PROVIDER],
     }),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
@@ -201,4 +194,47 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
     .toBeChecked()
   await expectAccessible()
+})
+
+test('shows the store’s live subscription and latest observed activity', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteConnectionsList({
+      body: [
+        {
+          id: testId(45),
+          name: 'Test store',
+          providerId: 'shopify',
+          settingsVersion: 1,
+          paused: false,
+          managed: false,
+          canChangeAuthorization: true,
+          canSetPause: true,
+          canDelete: true,
+          orderSubscriptionState: 'active',
+        },
+      ],
+    }),
+    handleSiteConnectionsListStoreOrderEvents({
+      body: {
+        items: [
+          {
+            id: testId(56),
+            kind: 'orderPaid',
+            outcome: 'applied',
+            receivedAt: '2026-12-17T10:00:00Z',
+          },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <DataSourcesPage />,
+    routeMount(dataSourcesRoute, { workspaceId: '101' }),
+  )
+  await expect.element(screen.getByRole('link', { name: 'Test store' })).toBeVisible()
+  await expect.element(screen.getByText('Live orders are on')).toBeVisible()
+  await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
 })

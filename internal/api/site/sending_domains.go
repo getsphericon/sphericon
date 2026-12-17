@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.SiteSendingDomainsListParams) (*siteapi.SiteSendingDomainsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.SendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
+	page, err := h.SendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""), params.Domain.Or(""))
 	if err != nil {
 		return nil, err
 	}

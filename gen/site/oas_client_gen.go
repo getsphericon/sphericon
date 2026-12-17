@@ -37322,6 +37322,23 @@ func (c *Client) sendSiteSendingDomainsList(ctx context.Context, params SiteSend
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "domain" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "domain",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Domain.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"

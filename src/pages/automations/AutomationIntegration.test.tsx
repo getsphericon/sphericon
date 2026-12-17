@@ -10,6 +10,7 @@ import {
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsList,
   handleSiteSendingDomainsVerify,
+  handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -17,6 +18,7 @@ import type {
   ConnectionResource,
   EmailStep,
   SendingDomainResource,
+  SiteSetupSender,
 } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
@@ -122,7 +124,7 @@ test('choosing the default again saves the step without an Integration', async (
   await expect.poll(saved).toEqual([[FIRST_SENT]])
 })
 
-test('returns to the same unsaved Automation send step and resumes pending DNS there', async () => {
+test('returns to the same unsaved Automation send step through DNS and business setup', async () => {
   const account: ConnectionResource = {
     id: testId(18),
     name: 'Marketing relay',
@@ -161,12 +163,29 @@ test('returns to the same unsaved Automation send step and resumes pending DNS t
     discardedAt: null,
     envelopes: [],
   }
+  const senderPending: SiteSetupSender = {
+    id: sender.id,
+    name: sender.name,
+    channel: 'email',
+    status: 'pendingDns',
+    routeReady: false,
+    routeHold: 'unverified_domain',
+    needsPostalAddress: true,
+    needsConsent: false,
+    transactionalReady: false,
+  }
+  let setupSenders: SiteSetupSender[] = []
   const senders = [...INTEGRATIONS]
   const domains: SendingDomainResource[] = []
   const { screen, saved } = await renderEditor(
     draftAutomation([FIRST, SECOND]),
     handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
+      body: [
+        workspace({
+          permissions: ['integrations:manage', 'sending_domains:manage'],
+          postalAddress: null,
+        }),
+      ],
     }),
     handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
     handleSiteConnectionsList({ body: [account] }),
@@ -177,9 +196,20 @@ test('returns to the same unsaved Automation send step and resumes pending DNS t
         config: { kind: 'connectedSmtp', from: 'news@example.com', connectionId: account.id },
       })
       senders.push(sender)
+      setupSenders = [senderPending]
       return HttpResponse.json(sender, { status: 201 })
     }),
-    handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
+    handleSiteSetupChecklistGet(() =>
+      HttpResponse.json({
+        dismissed: false,
+        completedAt: null,
+        senders: setupSenders,
+      }),
+    ),
+    handleSiteSendingDomainsList(({ request }) => {
+      expect(new URL(request.url).searchParams.get('domain')).toBe('example.com')
+      return HttpResponse.json(page(domains))
+    }),
     handleSiteSendingDomainsCreate(async ({ request }) => {
       expect(await request.json()).toMatchObject({ domain: 'example.com' })
       domains.push(pending)
@@ -189,6 +219,14 @@ test('returns to the same unsaved Automation send step and resumes pending DNS t
       expect(params).toMatchObject({ workspaceId: '101', id: pending.id })
       const verified = { ...pending, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
       domains[0] = verified
+      setupSenders = [
+        {
+          ...senderPending,
+          status: 'missingBusinessDetails',
+          routeReady: true,
+          routeHold: null,
+        },
+      ]
       return HttpResponse.json(verified)
     }),
   )
@@ -217,8 +255,13 @@ test('returns to the same unsaved Automation send step and resumes pending DNS t
   const resumed = screen.getByRole('dialog', { name: 'Continue setup' })
   await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
   await resumed.getByRole('button', { name: 'Verify now' }).click()
-  await expect.element(resumed.getByText('Ready for marketing email')).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish', exact: true }).click()
+  await expect.element(resumed.getByText('Bounces and complaints are not configured')).toBeVisible()
+  await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
+  await resumed.getByRole('button', { name: 'Finish later' }).click()
+
+  await screen.getByRole('button', { name: 'Continue setup' }).click()
+  await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
+  await resumed.getByRole('button', { name: 'Finish later' }).click()
 
   expect(saved()).toEqual([])
   await expect.element(subject).toHaveValue('Edited while DNS is pending')

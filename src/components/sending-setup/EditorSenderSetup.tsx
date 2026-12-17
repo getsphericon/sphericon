@@ -8,7 +8,8 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { InlineHint } from '../InlineHint.tsx'
-import { senderDomain, senderDomainOptions } from './senderDomain.ts'
+import { senderDomain } from './senderDomain.ts'
+import { senderSetupOptions } from './senderSetup.ts'
 import { SenderSetupModal } from './SenderSetupModal.tsx'
 
 // Keep the authoring form mounted while the sender setup saves Workspace settings.
@@ -26,11 +27,13 @@ export function EditorSenderSetup({
   const workspace = useQuery(workspaceOptions(workspaceId)).data
   const canManage = can(workspace, 'integrations:manage')
   const domain = sender ? senderDomain(sender) : ''
-  const domainQuery = useQuery({
-    ...senderDomainOptions(workspaceId, domain),
+  const { data: progress } = useQuery({
+    ...senderSetupOptions(workspaceId),
     enabled: canManage && domain !== '',
   })
-  const pending = sender && domainQuery.isSuccess && !domainQuery.data?.verified ? sender : null
+  const readiness = progress?.senders.find(({ id }) => id === sender?.id)
+  const pendingDNS = readiness?.status === 'pendingDns'
+  const canContinue = pendingDNS || readiness?.needsPostalAddress || readiness?.needsConsent
   const [setup, setSetup] = useState<{ senderId?: string } | null>(null)
 
   if (!canManage) {
@@ -39,18 +42,18 @@ export function EditorSenderSetup({
 
   return (
     <Stack gap="xs" align="start">
-      {pending && (
+      {pendingDNS && (
         <InlineHint>
           {t(($) => $.settings.sendingProviders.draftDomainPending, { domain })}
         </InlineHint>
       )}
       <Group gap="xs">
-        {pending && (
+        {sender && canContinue && (
           <Button
             type="button"
             size="compact-sm"
             variant="light"
-            onClick={() => setSetup({ senderId: pending.id })}
+            onClick={() => setSetup({ senderId: sender.id })}
           >
             {t(($) => $.settings.sendingProviders.continueSetup)}
           </Button>

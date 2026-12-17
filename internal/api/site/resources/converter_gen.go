@@ -5746,7 +5746,7 @@ func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist
 	var siteapiSiteSetupProgress site.SiteSetupProgress
 	siteapiSiteSetupProgress.Senders = make([]site.SiteSetupSender, len(source.Senders))
 	for i := 0; i < len(source.Senders); i++ {
-		siteapiSiteSetupProgress.Senders[i] = c.outboundmessagesSetupSenderToSiteapiSiteSetupSender(source.Senders[i])
+		siteapiSiteSetupProgress.Senders[i] = c.SetupSenderToResource(source.Senders[i])
 	}
 	siteapiSiteSetupProgress.Dismissed = source.Dismissed
 	siteapiSiteSetupProgress.CompletedAt = nilTimestamp(source.CompletedAt)
@@ -5767,6 +5767,19 @@ func (c *ConverterImpl) SetupSenderStatusToResource(source outboundmessages.Setu
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteSetupSenderStatus
+}
+func (c *ConverterImpl) SetupSenderToResource(source outboundmessages.SetupSender) site.SiteSetupSender {
+	var siteapiSiteSetupSender site.SiteSetupSender
+	siteapiSiteSetupSender.ID = EntityID(source.ID)
+	siteapiSiteSetupSender.Name = source.Name
+	siteapiSiteSetupSender.Channel = c.IntegrationChannelToResource(source.Channel)
+	siteapiSiteSetupSender.Status = c.SetupSenderStatusToResource(source.Status)
+	siteapiSiteSetupSender.RouteReady = source.RouteReady
+	siteapiSiteSetupSender.RouteHold = nilHoldReason(c, source.RouteHold)
+	siteapiSiteSetupSender.NeedsPostalAddress = source.NeedsPostalAddress
+	siteapiSiteSetupSender.NeedsConsent = source.NeedsConsent
+	siteapiSiteSetupSender.TransactionalReady = source.TransactionalReady
+	return siteapiSiteSetupSender
 }
 func (c *ConverterImpl) SigninProvidersListToResource(source SigninProviders) site.SiteSigninProviders {
 	var siteapiSiteSigninProviders site.SiteSigninProviders
@@ -7730,15 +7743,6 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
-}
-func (c *ConverterImpl) outboundmessagesSetupSenderToSiteapiSiteSetupSender(source outboundmessages.SetupSender) site.SiteSetupSender {
-	var siteapiSiteSetupSender site.SiteSetupSender
-	siteapiSiteSetupSender.ID = EntityID(source.ID)
-	siteapiSiteSetupSender.Name = source.Name
-	siteapiSiteSetupSender.Channel = c.IntegrationChannelToResource(source.Channel)
-	siteapiSiteSetupSender.Status = c.SetupSenderStatusToResource(source.Status)
-	siteapiSiteSetupSender.TransactionalReady = source.TransactionalReady
-	return siteapiSiteSetupSender
 }
 func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.Automation) site.SiteTopicAutomation {
 	var siteapiSiteTopicAutomation site.SiteTopicAutomation

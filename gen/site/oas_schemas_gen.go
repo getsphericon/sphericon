@@ -73717,6 +73717,14 @@ type SiteSetupSender struct {
 	Name    string                `json:"name"`
 	Channel IntegrationChannel    `json:"channel"`
 	Status  SiteSetupSenderStatus `json:"status"`
+	// Whether this named sender's route accepts outbound messages.
+	RouteReady bool `json:"routeReady"`
+	// The reason the route is held, if any.
+	RouteHold NilHoldReason `json:"routeHold"`
+	// Whether marketing email requires a postal address to be added.
+	NeedsPostalAddress bool `json:"needsPostalAddress"`
+	// Whether marketing email requires a consent statement to be added.
+	NeedsConsent bool `json:"needsConsent"`
 	// Whether the sender is the default Email Integration and can send Transactional email.
 	TransactionalReady bool `json:"transactionalReady"`
 }
@@ -73739,6 +73747,26 @@ func (s *SiteSetupSender) GetChannel() IntegrationChannel {
 // GetStatus returns the value of Status.
 func (s *SiteSetupSender) GetStatus() SiteSetupSenderStatus {
 	return s.Status
+}
+
+// GetRouteReady returns the value of RouteReady.
+func (s *SiteSetupSender) GetRouteReady() bool {
+	return s.RouteReady
+}
+
+// GetRouteHold returns the value of RouteHold.
+func (s *SiteSetupSender) GetRouteHold() NilHoldReason {
+	return s.RouteHold
+}
+
+// GetNeedsPostalAddress returns the value of NeedsPostalAddress.
+func (s *SiteSetupSender) GetNeedsPostalAddress() bool {
+	return s.NeedsPostalAddress
+}
+
+// GetNeedsConsent returns the value of NeedsConsent.
+func (s *SiteSetupSender) GetNeedsConsent() bool {
+	return s.NeedsConsent
 }
 
 // GetTransactionalReady returns the value of TransactionalReady.
@@ -73764,6 +73792,26 @@ func (s *SiteSetupSender) SetChannel(val IntegrationChannel) {
 // SetStatus sets the value of Status.
 func (s *SiteSetupSender) SetStatus(val SiteSetupSenderStatus) {
 	s.Status = val
+}
+
+// SetRouteReady sets the value of RouteReady.
+func (s *SiteSetupSender) SetRouteReady(val bool) {
+	s.RouteReady = val
+}
+
+// SetRouteHold sets the value of RouteHold.
+func (s *SiteSetupSender) SetRouteHold(val NilHoldReason) {
+	s.RouteHold = val
+}
+
+// SetNeedsPostalAddress sets the value of NeedsPostalAddress.
+func (s *SiteSetupSender) SetNeedsPostalAddress(val bool) {
+	s.NeedsPostalAddress = val
+}
+
+// SetNeedsConsent sets the value of NeedsConsent.
+func (s *SiteSetupSender) SetNeedsConsent(val bool) {
+	s.NeedsConsent = val
 }
 
 // SetTransactionalReady sets the value of TransactionalReady.

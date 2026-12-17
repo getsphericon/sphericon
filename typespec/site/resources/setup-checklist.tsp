@@ -17,6 +17,18 @@ model SiteSetupSender {
   channel: IntegrationChannel;
   status: SiteSetupSenderStatus;
 
+  /** Whether this named sender's route accepts outbound messages. */
+  routeReady: boolean;
+
+  /** The reason the route is held, if any. */
+  routeHold: HoldReason | null;
+
+  /** Whether marketing email requires a postal address to be added. */
+  needsPostalAddress: boolean;
+
+  /** Whether marketing email requires a consent statement to be added. */
+  needsConsent: boolean;
+
   /** Whether the sender is the default Email Integration and can send Transactional email */
   transactionalReady: boolean;
 }

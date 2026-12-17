@@ -384,7 +384,16 @@ const saveCredentials = (bodies: unknown[]) =>
   handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
 test('a provider warning opens details for its row, including for a read-only member', async () => {
-  worker.use(...list([smtp, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
+  const configured: SiteIntegrationResource = {
+    ...smtp,
+    inbound: {
+      adapter: 'mailgun',
+      signingKey: '',
+      secretsSet: ['signingKey'],
+      secretsRetiring: [],
+    },
+  }
+  worker.use(...list([configured, { ...limited, id: testId(2), name: 'Backup SMTP' }]))
   const screen = await render(workspaceWith([]))
 
   const row = screen.getByRole('row', { name: /Primary SMTP/ })
@@ -1345,11 +1354,9 @@ test('disables one Vonage sender without changing the other sender on its connec
   await screen.getByRole('menuitem', { name: 'Disable sender' }).click()
   await expect.poll(() => bodies).toEqual([{ enabled: false }])
   await expect.element(spare.getByText('Disabled', { exact: true })).toBeVisible()
-  await expect
-    .element(
-      screen.getByRole('row', { name: /Primary sender/ }).getByText('Enabled', { exact: true }),
-    )
-    .toBeVisible()
+  const main = screen.getByRole('row', { name: /Primary sender/ })
+  await main.getByRole('button', { name: 'More actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
 })
 
 test('replaces the available sender choices when the region changes', async () => {

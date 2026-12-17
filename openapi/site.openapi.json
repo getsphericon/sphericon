@@ -19553,6 +19553,16 @@
               "type": "string"
             },
             "explode": false
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "description": "Match one exact domain, ignoring case.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -49226,7 +49236,17 @@
       },
       "SiteSetupSender": {
         "type": "object",
-        "required": ["id", "name", "channel", "status", "transactionalReady"],
+        "required": [
+          "id",
+          "name",
+          "channel",
+          "status",
+          "routeReady",
+          "routeHold",
+          "needsPostalAddress",
+          "needsConsent",
+          "transactionalReady"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -49239,6 +49259,29 @@
           },
           "status": {
             "$ref": "#/components/schemas/SiteSetupSenderStatus"
+          },
+          "routeReady": {
+            "type": "boolean",
+            "description": "Whether this named sender's route accepts outbound messages."
+          },
+          "routeHold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the route is held, if any."
+          },
+          "needsPostalAddress": {
+            "type": "boolean",
+            "description": "Whether marketing email requires a postal address to be added."
+          },
+          "needsConsent": {
+            "type": "boolean",
+            "description": "Whether marketing email requires a consent statement to be added."
           },
           "transactionalReady": {
             "type": "boolean",

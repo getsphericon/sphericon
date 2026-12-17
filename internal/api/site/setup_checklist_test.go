@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -94,31 +95,22 @@ func TestSiteSetupChecklistStates(t *testing.T) {
 
 func TestSiteSetupChecklistStaysIncompleteWithUnverifiedEmailAndAPhoneOnlyContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, "maya@brightpath.example")
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SandboxID)
+	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	workspaceID := idStr(fixtures.GlobexID)
 	read := func() *siteapi.SiteSetupProgress {
 		t.Helper()
-		out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: workspaceID})
-		require.NoError(t, err)
-		return out
+		return readSetupChecklist(t, c, workspaceID)
 	}
 
-	sender, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Config: smtpInputAt(t, c, workspaceID, "smtp", "smtp.example.com", "test-password"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspaceID})
-	require.NoError(t, err)
-	domain, err := c.SiteSendingDomainsCreate(t.Context(), &siteapi.CreateSendingDomainInput{
-		Domain: "example.com",
-	}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
-	require.NoError(t, err)
-	require.False(t, domain.Verified)
 	before := read()
-	beforeSender := readinessOf(t, before, sender.ID)
+	beforeSender := readinessOf(t, before, idStr(fixtures.IntegrationGlobexID))
 	assert.Equal(t, siteapi.SiteSetupSenderStatusPendingDns, beforeSender.Status)
+	assert.False(t, beforeSender.RouteReady)
+	assert.Equal(t, siteapi.HoldReasonUnverifiedDomain, beforeSender.RouteHold.Value)
 	assert.False(t, beforeSender.TransactionalReady)
 	assert.True(t, before.CompletedAt.Null)
 
-	_, err = c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
+	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
 		Phone: siteapi.NewOptString("+14155550123"),
 	}, siteapi.SiteContactsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
@@ -152,6 +144,11 @@ func TestSiteSetupChecklistCompletesOnTransactionalAcceptance(t *testing.T) {
 	require.True(t, before.CompletedAt.Null)
 	defaultSender := readinessOf(t, before, idStr(fixtures.IntegrationAcmeDefaultID))
 	assert.True(t, defaultSender.TransactionalReady)
+	assert.True(t, defaultSender.RouteReady)
+	assert.True(t, defaultSender.RouteHold.Null)
+	nonDefault := readinessOf(t, before, idStr(fixtures.IntegrationAcmePostmarkID))
+	assert.True(t, nonDefault.RouteReady)
+	assert.False(t, nonDefault.TransactionalReady)
 
 	sendEmail := func(key string) *externalapi.MessageResource {
 		t.Helper()
@@ -203,34 +200,31 @@ func readinessOf(t *testing.T, checklist *siteapi.SiteSetupProgress, id siteapi.
 func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	messages := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
 	ctx := t.Context()
-
-	// test writes: the default uses the Postmark callback adapter so the accepted send can bounce.
-	_, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		IsDefault: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.IntegrationAcmePostmarkID)})
+	draft := idStr(fixtures.BroadcastDraftOnPostmarkID)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), ID: draft}
+	broadcast, err := owner.SiteEmailBroadcastsGet(ctx, params)
 	require.NoError(t, err)
-	const destination = "first-bounce@example.com"
-	// test writes: the accepted message completes setup before its bounce reaches the Workspace.
-	sent, err := messages.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
-		Destination: destination,
-	}, externalapi.EmailsSendParams{})
+	// test writes: the fixture already uses the Postmark sender. Its accepted send completes setup.
+	_, err = owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{
+		Revision: broadcast.Revision,
+	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), ID: draft})
 	require.NoError(t, err)
-	require.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
+	env.DeliverQueuedBroadcasts(t)
 	completed := readSetupChecklist(t, owner, acme()).CompletedAt
 	require.False(t, completed.Null)
 
-	const body = `{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","MessageID":"<test-1@sphericon.test>","Email":"` + destination + `"}`
+	sends := env.CustomerMail.Messages()
+	require.NotEmpty(t, sends)
+	body := fmt.Sprintf(`{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","Email":%q,"MessageID":"<test-1@sphericon.test>"}`, string(sends[0].To))
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, strings.NewReader(body))
 	req.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 	require.Equal(t, http.StatusOK, env.Serve(req).Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	bounced, err := messages.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	bounced, err := owner.SiteEmailBroadcastsGet(ctx, params)
 	require.NoError(t, err)
-	require.Equal(t, externalapi.MessageDeliveryStateBounced, bounced.DeliveryState)
+	require.EqualValues(t, 1, bounced.Stats.HardBouncedCount)
 	afterBounce := readSetupChecklist(t, owner, acme())
 	assert.Equal(t, completed, afterBounce.CompletedAt)
 }

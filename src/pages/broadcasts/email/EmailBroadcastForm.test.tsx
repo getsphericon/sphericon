@@ -11,6 +11,7 @@ import {
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
   handleSiteSendingDomainsList,
+  handleSiteSetupChecklistGet,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
   handleSiteTopicsList,
@@ -21,6 +22,7 @@ import type {
   MessageStyle,
   SegmentCondition,
   SiteEmailTemplateResource,
+  SendingDomainResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
@@ -36,6 +38,7 @@ import {
   paragraphBlocks,
   SMTP_SETUP_PROVIDER,
   testId,
+  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -334,4 +337,76 @@ test('recovers a connection after authorization denial and a lost reply, then ca
     .toHaveValue('Still drafting')
   expect(bodies).toEqual([])
   expect(accounts).toEqual([account])
+})
+
+test('resumes business setup for the sender on the same unsaved Broadcast draft', async () => {
+  const bodies = serve()
+  const sender = emailIntegration(testId(30), 'Newsletter', {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(19),
+      from: 'news@example.com',
+      fromName: 'Newsletter',
+    },
+    inboundAdapters: [],
+  })
+  const verified: SendingDomainResource = {
+    ...TIMESTAMPS,
+    id: testId(40),
+    domain: 'example.com',
+    dkimSelector: 'dk1',
+    dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
+    dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
+    defaultReplyTo: null,
+    verified: true,
+    verifiedAt: TIMESTAMPS.updatedAt,
+    verificationLostAt: null,
+    lastCheckedAt: null,
+    dmarcCheckedAt: null,
+    dmarcFoundAt: null,
+    discardedAt: null,
+    envelopes: [],
+  }
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...DRAFT, integrationId: sender.id })),
+    handleSiteIntegrationsList({ body: [sender] }),
+    handleSiteConnectionsCatalog({ body: [SMTP_SETUP_PROVIDER] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteSendingDomainsList({ body: page([verified]) }),
+    handleSiteSetupChecklistGet({
+      body: {
+        completedAt: null,
+        dismissed: false,
+        senders: [
+          {
+            id: sender.id,
+            name: sender.name,
+            channel: 'email',
+            status: 'missingBusinessDetails',
+            transactionalReady: false,
+            routeReady: true,
+            routeHold: null,
+            needsPostalAddress: true,
+            needsConsent: false,
+          },
+        ],
+      },
+    }),
+  )
+  const screen = await openEditor()
+  await openRow(screen, 'Subject')
+  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
+  await openRow(screen, 'From')
+  const resume = screen.getByRole('button', { name: 'Continue setup' })
+  await resume.click()
+  const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(dialog.getByRole('heading', { name: 'Postal address' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await expect.element(resume).toBeVisible()
+  await openRow(screen, 'Subject')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
+    .toHaveValue('Still drafting')
+  expect(bodies).toEqual([])
 })

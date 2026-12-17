@@ -21,11 +21,11 @@ import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
-import type { EmailSendingUse } from './emailSenderReadiness.ts'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
 import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
+import type { EmailSendingUse } from './senderSetup.ts'
 import { SenderSetupProgress } from './SenderSetupProgress.tsx'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
 
@@ -185,7 +185,6 @@ function SenderSetup({
       <SavedSenderSetup
         workspaceId={workspaceId}
         sender={sender}
-        connections={connections}
         intendedUse={intendedUse}
         testOnly={testOnly}
         onDone={onDone}
@@ -301,14 +300,12 @@ function SenderSetup({
 function SavedSenderSetup({
   workspaceId,
   sender,
-  connections,
   intendedUse,
   testOnly,
   onDone,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
-  connections: ConnectionResource[]
   intendedUse: EmailSendingUse | undefined
   testOnly: boolean | undefined
   onDone: (sender: SiteIntegrationResource) => void
@@ -325,9 +322,6 @@ function SavedSenderSetup({
         workspaceId={workspaceId}
         sender={sender}
         domain={domain}
-        connection={connections.find(
-          ({ id }) => 'connectionId' in sender.config && sender.config.connectionId === id,
-        )}
         intendedUse={intendedUse}
         testOnly={testOnly}
         onDone={onDone}

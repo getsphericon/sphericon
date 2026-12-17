@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { siteIntegrationsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  ConnectionResource,
-  SendingDomainResource,
+  SiteSetupSender,
   SiteIntegrationResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
@@ -15,34 +14,27 @@ import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConsentStatementSection } from '../workspace-settings/ConsentStatementSection.tsx'
 import { WorkspaceForm } from '../workspace-settings/WorkspaceForm.tsx'
-import { emailSenderReadiness } from './emailSenderReadiness.ts'
-import type { EmailSendingUse } from './emailSenderReadiness.ts'
+import { missingSenderFeedback } from './senderSetup.ts'
+import type { EmailSendingUse } from './senderSetup.ts'
 
 export function EmailSenderSetupDetails({
   workspace,
   sender,
-  connection,
-  domain,
+  readiness,
   intendedUse,
   onDone,
 }: {
   workspace: SiteWorkspaceResource
   sender: SiteIntegrationResource
-  connection: ConnectionResource | undefined
-  domain: SendingDomainResource
+  readiness: SiteSetupSender | undefined
   intendedUse: EmailSendingUse | undefined
   onDone: () => void
 }) {
   const { t } = useTranslation()
   const [selectedUse, setSelectedUse] = useState<EmailSendingUse>('marketing')
   const effectiveUse = intendedUse ?? selectedUse
-  const readiness = emailSenderReadiness({
-    workspace,
-    sender,
-    connection,
-    domain,
-    intendedUse: effectiveUse,
-  })
+  const marketing = effectiveUse === 'marketing'
+  const ready = marketing ? readiness?.status === 'ready' : readiness?.transactionalReady
   const test = useResourceMutation({
     mutation: siteIntegrationsTestSendMutation(),
     errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
@@ -71,12 +63,74 @@ export function EmailSenderSetupDetails({
           </Group>
         </Radio.Group>
       )}
-      {!readiness.routeReady && (
-        <Alert color="red">
-          {t(($) => $.settings.sendingProviders.emailSetupDetails.routeUnavailable)}
+      <ReadinessRequirements workspace={workspace} readiness={readiness} marketing={marketing} />
+      {ready && (
+        <Alert color="green">
+          {effectiveUse === 'marketing'
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.marketingReady)
+            : t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalReady)}
         </Alert>
       )}
-      {readiness.needsPostalAddress && (
+      {missingSenderFeedback(sender) && (
+        <Alert color="yellow">{t(($) => $.settings.integrations.feedback.missing)}</Alert>
+      )}
+      {result && (
+        <Alert color={result.sender === 'system' ? 'yellow' : 'green'}>
+          {result.sender === 'system'
+            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
+                from: result.from,
+              })
+            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, {
+                from: result.from,
+              })}
+        </Alert>
+      )}
+      <Group justify="flex-end">
+        {ready && can(workspace, 'integrations:manage') && (
+          <Button
+            variant="default"
+            loading={test.isPending}
+            onClick={() => test.mutate({ path: { workspaceId: workspace.id, id: sender.id } })}
+          >
+            {t(($) => $.settings.sendingProviders.emailSetupDetails.sendTest)}
+          </Button>
+        )}
+        <Button disabled={test.isPending} onClick={onDone}>
+          {ready
+            ? t(($) => $.settings.sendingProviders.finishSetup)
+            : t(($) => $.settings.sendingProviders.finishLater)}
+        </Button>
+      </Group>
+    </Stack>
+  )
+}
+
+function ReadinessRequirements({
+  workspace,
+  readiness,
+  marketing,
+}: {
+  workspace: SiteWorkspaceResource
+  readiness: SiteSetupSender | undefined
+  marketing: boolean
+}) {
+  const { t } = useTranslation()
+  const hold = readiness?.routeHold
+  return (
+    <>
+      {!readiness?.routeReady && (
+        <Alert color="red">
+          {hold
+            ? t(($) => $.holdReasons[hold])
+            : t(($) => $.settings.sendingProviders.emailSetupDetails.routeUnavailable)}
+        </Alert>
+      )}
+      {!marketing && readiness?.routeReady && !readiness.transactionalReady && (
+        <Alert color="yellow">
+          {t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalDefaultRequired)}
+        </Alert>
+      )}
+      {marketing && readiness?.needsPostalAddress && (
         <Stack>
           <Title order={4}>{t(($) => $.settings.postalAddressLabel)}</Title>
           {can(workspace, 'workspace:update') ? (
@@ -93,44 +147,7 @@ export function EmailSenderSetupDetails({
           )}
         </Stack>
       )}
-      {readiness.needsConsent && <ConsentStatementSection workspace={workspace} />}
-      {readiness.ready && (
-        <Alert color="green">
-          {effectiveUse === 'marketing'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.marketingReady)
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalReady)}
-        </Alert>
-      )}
-      {readiness.missingFeedback && (
-        <Alert color="yellow">{t(($) => $.settings.integrations.feedback.missing)}</Alert>
-      )}
-      {result && (
-        <Alert color={result.sender === 'system' ? 'yellow' : 'green'}>
-          {result.sender === 'system'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, {
-                from: result.from,
-              })
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, {
-                from: result.from,
-              })}
-        </Alert>
-      )}
-      <Group justify="flex-end">
-        {readiness.ready && can(workspace, 'integrations:manage') && (
-          <Button
-            variant="default"
-            loading={test.isPending}
-            onClick={() => test.mutate({ path: { workspaceId: workspace.id, id: sender.id } })}
-          >
-            {t(($) => $.settings.sendingProviders.emailSetupDetails.sendTest)}
-          </Button>
-        )}
-        <Button disabled={test.isPending} onClick={onDone}>
-          {readiness.ready
-            ? t(($) => $.settings.sendingProviders.finishSetup)
-            : t(($) => $.settings.sendingProviders.finishLater)}
-        </Button>
-      </Group>
-    </Stack>
+      {marketing && readiness?.needsConsent && <ConsentStatementSection workspace={workspace} />}
+    </>
   )
 }

@@ -1,9 +1,11 @@
 import { Alert, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
@@ -28,6 +30,17 @@ export function ConnectionCheckModal({
   onReauthorize?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
+  const missingPermissions = report?.permissions.some(
+    ({ availability }) => availability === 'unavailable',
+  )
+  const permissionDenied = missingPermissions || report?.issue === 'permissionDenied'
+  const invalidCredentials = report?.issue === 'invalidCredentials'
+  let repair: (() => void) | undefined
+  if (onReauthorize && (permissionDenied || invalidCredentials)) {
+    repair = onReauthorize
+  } else if (invalidCredentials && onEdit) {
+    repair = () => onEdit(record)
+  }
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.connections.test)}>
       <Stack>
@@ -39,7 +52,7 @@ export function ConnectionCheckModal({
           </Alert>
         )}
         {report && <ConnectionCheckReport report={report} />}
-        {record.providerId === 'shopify' && report?.issue === 'permissionDenied' && (
+        {record.providerId === 'shopify' && permissionDenied && (
           <Text size="sm">{t(($) => $.settings.connectionOAuth.fixedScopes)}</Text>
         )}
         {!pending && (
@@ -47,18 +60,14 @@ export function ConnectionCheckModal({
             <Button variant="default" onClick={onRetry}>
               {t(($) => $.settings.connections.testAgain)}
             </Button>
-            {onEdit && record.canChangeAuthorization && report?.issue === 'invalidCredentials' && (
+            {record.canChangeAuthorization && repair && (
               <Button
                 onClick={() => {
                   onClose()
-                  if (record.providerId === 'shopify') {
-                    onReauthorize?.()
-                  } else {
-                    onEdit(record)
-                  }
+                  repair()
                 }}
               >
-                {record.providerId === 'shopify'
+                {onReauthorize
                   ? t(($) => $.settings.connectionOAuth.reauthorize)
                   : t(($) => $.settings.connections.replaceCredentials)}
               </Button>
@@ -70,26 +79,36 @@ export function ConnectionCheckModal({
   )
 }
 
-export function EditConnectionForm({
-  workspaceId,
-  record,
-  onDone,
-}: {
+interface EditConnectionFormProps {
   workspaceId: string
   record: ConnectionResource
   onDone: () => void
-}) {
-  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
-  const entry = catalog.data?.find((provider) => provider.providerId === record.providerId)
+}
+
+export function EditConnectionForm(props: EditConnectionFormProps) {
+  const { t } = useTranslation()
+  return props.record.canChangeAuthorization ? (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.connections.loadError)}
+    >
+      <EditAuthorizedConnectionForm {...props} />
+    </QueryBoundary>
+  ) : (
+    <ConnectionForm {...props} accountSchema={undefined} />
+  )
+}
+
+function EditAuthorizedConnectionForm({ workspaceId, record, onDone }: EditConnectionFormProps) {
+  const { data: catalog } = useSuspenseQuery(
+    siteConnectionsCatalogOptions({ path: { workspaceId } }),
+  )
+  const entry = catalog.find((provider) => provider.providerId === record.providerId)
   return (
     <ConnectionForm
       workspaceId={workspaceId}
       record={record}
-      accountSchema={
-        record.canChangeAuthorization && entry && usesConnectionSettings(entry.setup)
-          ? entry.accountSchema
-          : undefined
-      }
+      accountSchema={entry && usesConnectionSettings(entry.setup) ? entry.accountSchema : undefined}
       onDone={onDone}
     />
   )

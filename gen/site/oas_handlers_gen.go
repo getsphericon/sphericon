@@ -48337,6 +48337,10 @@ func (s *Server) handleSiteSendingDomainsListRequest(args [1]string, argsEscaped
 					Name: "search",
 					In:   "query",
 				}: params.Search,
+				{
+					Name: "domain",
+					In:   "query",
+				}: params.Domain,
 			},
 			ParamsStruct: params,
 			Raw:          r,

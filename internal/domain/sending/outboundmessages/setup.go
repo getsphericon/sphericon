@@ -28,6 +28,10 @@ type SetupSender struct {
 	Name               string
 	Channel            channels.Channel
 	Status             SetupStatus
+	RouteReady         bool
+	RouteHold          *holdreason.Reason
+	NeedsPostalAddress bool
+	NeedsConsent       bool
 	TransactionalReady bool
 }
 
@@ -65,27 +69,27 @@ func (m *Module) setupSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 	}
 	g, err := m.gate(ctx, s, ws, content, &row.ID)
 	if errors.Is(err, messaging.ErrUnusableConfig) {
+		sender.RouteHold = new(holdreason.NoIntegration)
 		return sender, nil
 	}
 	if err != nil {
 		return SetupSender{}, err
 	}
-	if g.hold == "" || g.hold == holdreason.UnverifiedDomain {
-		missing, err := m.integrations.MissingConfigurationSet(row)
-		if err != nil || missing {
-			return sender, err
-		}
+	if g.hold != "" {
+		sender.RouteHold = &g.hold
 	}
+	email := row.Channel == channels.Email
+	sender.NeedsPostalAddress = email && !workspaces.HasPostalAddress(ws)
+	sender.NeedsConsent = email && m.ConsentStatementRequired(ws)
+	sender.RouteReady = g.hold == "" && !g.captured()
+	sender.TransactionalReady = sender.RouteReady && email && row.IsDefault
 	switch {
 	case g.hold == holdreason.UnverifiedDomain:
 		sender.Status = SetupPendingDNS
-	case g.hold == "" && !g.captured():
-		email := row.Channel == channels.Email
-		sender.TransactionalReady = email && row.IsDefault
+	case sender.RouteReady && (sender.NeedsPostalAddress || sender.NeedsConsent):
+		sender.Status = SetupMissingBusinessDetails
+	case sender.RouteReady:
 		sender.Status = SetupReady
-		if email && (!workspaces.HasPostalAddress(ws) || m.ConsentStatementRequired(ws)) {
-			sender.Status = SetupMissingBusinessDetails
-		}
 	}
 	return sender, nil
 }

@@ -1,10 +1,13 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteConnectionsCompleteOAuth } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteConnectionsCatalog,
+  handleSiteConnectionsCompleteOAuth,
+} from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { SHOPIFY_SETUP_PROVIDER, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -29,12 +32,15 @@ test('a successful authorization returns the member to the saved store', async (
   const id = testId(45)
   const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
   worker.use(
+    handleSiteConnectionsCatalog({
+      body: [{ ...SHOPIFY_SETUP_PROVIDER, providerId: 'store-provider' }],
+    }),
     handleSiteConnectionsCompleteOAuth(async ({ request }) => {
       expect(await request.json()).toEqual({ callbackQuery })
       return HttpResponse.json({
         id,
         name: 'Test store',
-        providerId: 'shopify',
+        providerId: 'store-provider',
         settingsVersion: 1,
         paused: false,
         managed: false,
