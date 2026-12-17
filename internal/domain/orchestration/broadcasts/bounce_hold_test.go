@@ -282,7 +282,7 @@ func TestWhileOneBroadcastIsHeldAnotherBroadcastAnAutomationAndATransactionalSen
 	// test writes: the Transactional send is the operation under test
 	tx, err := r.out.SendTransactional(ctx, r.s, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateBouncedReceiptID, Destination: "receipt@example.com"})
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.TransactionalSent, tx.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, tx.DeliveryState)
 }
 
 func TestBounceHoldDuringProviderResolutionStopsTheClaim(t *testing.T) {

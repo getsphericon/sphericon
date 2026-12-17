@@ -14,11 +14,11 @@ import (
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResource, error) {
 	in := inputs.TransactionalRequest(req)
-	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), in)
+	msg, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.MessageToResource(res.Message)
+	resource := mapper.MessageToResource(msg)
 	return &resource, nil
 }
 

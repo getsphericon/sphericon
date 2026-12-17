@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -43,13 +43,7 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 	if workspaces.HasPostalAddress(ws) {
 		return false, nil
 	}
-	return hasEmailIntegration(ctx, s)
-}
-
-// hasEmailIntegration reports whether the Workspace of s has an email Integration: the Workspaces
-// whose marketing email Needs attention reports for what arming it still lacks.
-func hasEmailIntegration(ctx context.Context, s *ent.Scoped) (bool, error) {
-	return s.Integration().Query().Where(integration.ChannelEQ(channels.Email)).Exist(ctx)
+	return integrations.NewRoutes().HasOn(ctx, s, channels.Email)
 }
 
 // Armable refuses to arm marketing sends on the Channel ch through the Integration integrationID

@@ -44,18 +44,10 @@ type shortLinks struct {
 	keep string
 }
 
-// shortLinksFor is the rewriter of the links of one Telegram message, nil when it has none to
-// track: no Tracker, or a message that is no real send (messageID 0).
+// shortLinksFor is the rewriter of the links of one tracked message, nil when there is no Tracker.
+// An SMS Test send (messageID 0) gets the same form as a real send: what the author tests is what
+// goes out.
 func (m *Module) shortLinksFor(ctx context.Context, s *ent.Scoped, messageID int64, keep string) (*shortLinks, error) {
-	if messageID == 0 {
-		return nil, nil
-	}
-	return m.smsShortLinks(ctx, s, messageID, keep)
-}
-
-// smsShortLinks is the rewriter of the links of one SMS, nil when there is no Tracker. A Test send
-// (messageID 0) gets the same form as a real send: what the author tests is what goes out.
-func (m *Module) smsShortLinks(ctx context.Context, s *ent.Scoped, messageID int64, keep string) (*shortLinks, error) {
 	if m.tracker == nil {
 		return nil, nil
 	}

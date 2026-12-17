@@ -67,9 +67,9 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	msg, err := env.Unscoped.OutboundMessage.Get(ctx, res.MessageID)
+	msg, err := env.Unscoped.OutboundMessage.Get(ctx, res.ID)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.TransactionalSent, res.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, res.DeliveryState)
 	assert.Equal(t, "receipt@example.com", res.Destination)
 	assert.Equal(t, outboundmessage.KindTransactional, msg.Kind)
 	assert.Equal(t, "receipt@example.com", msg.Destination)
@@ -88,7 +88,7 @@ func TestSendTransactionalWithoutAnOperationIsItsOwnSendEveryCall(t *testing.T) 
 	again, err := m.SendTransactional(ctx, acme, req)
 	require.NoError(t, err)
 
-	assert.NotEqual(t, first.MessageID, again.MessageID)
+	assert.NotEqual(t, first.ID, again.ID)
 	assert.Equal(t, []string{"a@example.com", "a@example.com"}, sentTo(env), "two provider calls")
 }
 
@@ -106,10 +106,10 @@ func TestSendTransactionalOfAnOperationFindsTheMessageItsFirstAttemptMade(t *tes
 	again, err := m.SendTransactional(ctx, acme, req)
 	require.NoError(t, err)
 
-	assert.Equal(t, first.MessageID, again.MessageID)
-	assert.Equal(t, outboundmessages.TransactionalSent, again.Status)
+	assert.Equal(t, first.ID, again.ID)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, again.DeliveryState)
 	assert.Equal(t, []string{"a@example.com"}, sentTo(env), "one provider call in all")
-	assert.Equal(t, "transactional:41", first.Message.IdempotencyKey)
+	assert.Equal(t, "transactional:41", first.IdempotencyKey)
 }
 
 // A retry that meets a live claim is refused as a key still in use: the first attempt is sending.

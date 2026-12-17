@@ -91,7 +91,20 @@ func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *e
 	if !ok {
 		return Result{}, ErrNoTestSend
 	}
-	return m.sendEmailBroadcastTest(ctx, s, b, content, to)
+	if to.OnlyTo != "" && to.Email != "" && destination(to.Email) != destination(to.OnlyTo) {
+		return Result{}, ErrTestOtherEmail
+	}
+	if to.Email == "" {
+		return Result{}, ErrTestEmailRequired
+	}
+	content.Subject = TestSubjectPrefix + content.Subject
+	return m.sendEmailTest(ctx, s, TestRequest{
+		To:        to.Email,
+		Content:   content,
+		Variables: testVariables(to.Email),
+		// The Integration a real send of the Broadcast would go through.
+		IntegrationID: b.IntegrationID,
+	})
 }
 
 // SMSTestAddress is where the author asks the Test send of an SMS Broadcast to go: a phone number
@@ -117,16 +130,10 @@ func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent
 	if !ok {
 		return ErrNoTestSend
 	}
-	return m.sendSMSBroadcastTest(ctx, s, b, content, to)
-}
-
-// sendSMSBroadcastTest is the Test send of the SMS Broadcast b, whose content is content.
-func (m *Module) sendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, content SMSContent, to SMSTestAddress) error {
 	if to.EmailOnly {
 		return ErrTestOtherPhone
 	}
-	_, err := m.sendSMSTest(ctx, s, content, to.Phone, b.IntegrationID)
-	return err
+	return m.sendSMSTest(ctx, s, content, to.Phone, b.IntegrationID)
 }
 
 // testSampleEmail is the sample email merge value of a Test send that goes to no address.
@@ -138,25 +145,6 @@ func testVariables(email string) map[string]any {
 		string(tagFirstName): "Alex", string(tagLastName): "Sample", string(tagEmail): email,
 		string(tagCity): "Berlin", string(tagCountry): "Germany", string(tagLocale): "de",
 	}
-}
-
-// sendEmailBroadcastTest is the Test send of the email Broadcast b, whose content is content.
-func (m *Module) sendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, content EmailContent, addr EmailTestAddress) (Result, error) {
-	if addr.OnlyTo != "" && addr.Email != "" && destination(addr.Email) != destination(addr.OnlyTo) {
-		return Result{}, ErrTestOtherEmail
-	}
-	to := addr.Email
-	if to == "" {
-		return Result{}, ErrTestEmailRequired
-	}
-	content.Subject = TestSubjectPrefix + content.Subject
-	return m.sendEmailTest(ctx, s, TestRequest{
-		To:        to,
-		Content:   content,
-		Variables: testVariables(to),
-		// The Integration a real send of the Broadcast would go through.
-		IntegrationID: b.IntegrationID,
-	})
 }
 
 // SendEmailSetupTest previews the selected email Integration with fixed content and no draft.
@@ -243,7 +231,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 		return failedContent(err)
 	}
 	msg.FeedbackAdapter = testSendAdapter(route.Integration)
-	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
+	res, err := m.sendTestMessage(ctx, s, route, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	if res.Outcome == Sent {
 		res.Sender = SenderIntegration
@@ -286,7 +274,7 @@ func failedContent(err error) (Result, error) {
 // inert, and the text part made from the final HTML. It adds no Link identity token, which names a
 // Contact it has not. The Test send and the Preview share it with the send's own render.
 func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
-	return m.renderEmail(ctx, s, Request{Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true, inertLinks{ws: ws})
+	return m.renderEmail(ctx, s, Request{inert: true, Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true)
 }
 
 // RenderForShow renders content as the mail a marketing send of a Broadcast makes, for the Preview
@@ -306,15 +294,15 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 	return msg, err
 }
 
-// sendTestMessage sends a rendered Test message through the email adapter sender, as as, to the
-// address to, and reports it Sent. No Outbound message is recorded. Its Test origin is echoed by
+// sendTestMessage sends a rendered Test message through route, as as, to the address to, and
+// reports it Sent. No Outbound message is recorded. Its Test origin is echoed by
 // providers in callbacks. The provider's refusal is not classified: only a From whose Sending domain
 // the signer found unverified holds a Test send (a race with the gate). Any other failure of the
 // Workspace's own Integration (a host that does not answer, credentials it refuses) is the author's to
 // fix, so it is ErrTestRefused, as an SMS Test send's is; the cause, which may name the network the
 // server is in, stays in the error for the log and out of the refusal's message. A failure of the
 // System sender is the Instance's and is returned as the error it is, and so is a cancelled request.
-func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, sender Adapter, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
+func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
 	if route.DeliversOutside && route.Integration != nil {
 		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
@@ -324,7 +312,7 @@ func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route
 		}
 		pending = row
 	}
-	receipt, err := sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest})
+	receipt, err := route.Sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest})
 	if pending != nil {
 		if finishErr := finishTestSend(ctx, s, pending.ID, receipt.MessageID, err == nil); finishErr != nil {
 			return Result{}, errors.Join(err, finishErr)
@@ -390,7 +378,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		}
 	}
 	msg.Unsigned = true
-	res, err := m.sendTestMessage(ctx, s, Route{}, emailAdapter{sender: m.system}, sendAs{address: from, name: name}, msg, to)
+	res, err := m.sendTestMessage(ctx, s, Route{Sender: emailAdapter{sender: m.system}}, sendAs{address: from, name: name}, msg, to)
 	if res.Outcome == Sent {
 		res.Sender = SenderSystem
 	}

@@ -5,6 +5,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -67,13 +69,8 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 	if err != nil {
 		return out, err
 	}
-	var rendered any
-	if _, email := ch.(emailChannel); email {
-		rendered, err = m.renderEmail(ctx, s, req, 0, dest, ws, false, inertLinks{ws: ws})
-	} else {
-		req.inertPreview = true
-		rendered, err = ch.render(ctx, s, req, 0, dest, ws, false)
-	}
+	req.inert = true
+	rendered, err := ch.render(ctx, s, req, 0, dest, ws, false)
 	switch {
 	case isContentError(err):
 		if out.Verdict != PreviewSkipped {
@@ -144,12 +141,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	if err != nil {
 		return PreviewSend{}, err
 	}
-	room := make([]target, 0, len(targets))
-	for _, candidate := range targets {
-		if !stands.Over(candidate.dest) {
-			room = append(room, candidate)
-		}
-	}
+	room := lo.Filter(targets, func(t target, _ int) bool { return !stands.Over(t.dest) })
 	if len(room) != 0 {
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), room)
 		return PreviewSend{places: destinationsOf(room), Verdict: PreviewSent, Tracked: tracked}, err
