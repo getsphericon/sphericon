@@ -25,6 +25,7 @@ import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
+import { storedSteps } from './definition.ts'
 import { automationDraftActions } from './draftActions.ts'
 import { useStepLabel } from './stepLabel.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
@@ -113,7 +114,7 @@ function AutomationVersionSummary({
         <Text size="sm" c="dimmed">
           {t(($) => $.automations.stepsLabel)}
         </Text>
-        {version.steps.steps.map((step) => (
+        {storedSteps(version.steps).map((step) => (
           <Badge key={step.id} variant="light">
             {stepLabel(step)}
             {'integrationId' in step && step.integrationId ? (
@@ -152,7 +153,7 @@ function AutomationReportContent() {
   ).data
   // The version Publish arms: the draft, else the live version made active again (ADR 0156).
   const armed = automation.draft ?? automation.live
-  const sendsEmail = armed?.steps.steps.some((step) => step.type === 'email')
+  const sendsEmail = armed && storedSteps(armed.steps).some((step) => step.type === 'email')
   // Publish asks first, with the review of the draft (ADR 0132) and the lint's warnings of the
   // armed version's email steps (ADR 0188).
   const publishReview = usePublishReview()
@@ -243,7 +244,7 @@ function AutomationReportContent() {
       <AutomationReport
         workspaceId={workspaceId}
         automationId={automationId}
-        liveSteps={automation.live?.steps.steps ?? []}
+        liveSteps={automation.live ? storedSteps(automation.live.steps) : []}
         hasGoal={Boolean(automation.live?.goalEvent)}
         liveNumber={automation.live?.number}
         enrollments={enrollments}

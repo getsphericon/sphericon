@@ -580,6 +580,43 @@ export function allSteps(path: FlowPath): FlowStep[] {
   ])
 }
 
+// storedSteps are the stored Steps of the path and of every path nested in it, in the order allSteps
+// gives them: the report reads a version's Steps by id and type, which the editor's drafts do not
+// keep.
+export function storedSteps(path: AutomationPath): AutomationStep[] {
+  return path.steps.flatMap((step) => [
+    step,
+    ...nestedPaths(step).flatMap((nested) => storedSteps(nested)),
+  ])
+}
+
+// nestedPaths are the paths of a stored fork, in the order forkPaths gives them.
+function nestedPaths(step: AutomationStep): AutomationPath[] {
+  switch (step.type) {
+    case 'branch':
+      return [...step.paths, step.otherwise, ...(step.unknown ? [step.unknown] : [])]
+    case 'split':
+      return step.paths
+    case 'wait_for_event':
+      return [step.arrived, step.timedOut, ...(step.unknown ? [step.unknown] : [])]
+    case 'email':
+    case 'telegram':
+    case 'sms':
+    case 'wait':
+    case 'wait_until':
+    case 'apply_tag':
+    case 'remove_tag':
+    case 'http':
+    case 'enroll':
+    case 'set_field':
+    case 'notify':
+    case 'record_opt_out':
+    case 'end':
+      break
+  }
+  return []
+}
+
 // stepsBefore are the Steps an Enrollment may have passed when it reaches the Step of the id (ADR
 // 0122), in the order allSteps gives them: those before it in its own path and in every path around
 // it, each with the Steps of its forks' paths, and the forks it stands in; never the Step itself, one

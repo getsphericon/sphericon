@@ -43,8 +43,7 @@ export function PublishReview({
 }
 
 // The review of the stored draft, read afresh just before the confirmation opens, with the warnings
-// of the stored version Publish arms: the Automation as its page holds it, or as read with the
-// review (usePublishReview).
+// of the stored version Publish arms: the Automation as read with the review (usePublishReview).
 function Review({ automationId }: { automationId: string }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
