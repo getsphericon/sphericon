@@ -208,3 +208,21 @@ test('a dry run with no contact chosen says one is needed, and a refusal of it s
     .toHaveAccessibleDescription('the contact is no longer stored')
   expect(asked).toEqual([{ body: '{}', contactId: testId(11) }])
 })
+
+test('the signing secret is typed masked', async () => {
+  let latest = NEW
+  const { screen } = await renderWithRouter(
+    <StepField
+      data={latest}
+      onChange={(next) => {
+        latest = next
+      }}
+    />,
+    AUTOMATION_EDIT,
+  )
+
+  const secret = screen.getByLabelText('Signing secret')
+  await expect.element(secret).toHaveAttribute('type', 'password')
+  await secret.fill('a-signing-secret')
+  await expect.poll(() => latest.secret).toBe('a-signing-secret')
+})

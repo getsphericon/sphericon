@@ -190,7 +190,7 @@ export function HttpForm({
       </form.AppField>
       <form.AppField name="secret">
         {(field) => (
-          <field.TextField
+          <field.PasswordField
             label={t(($) => $.automations.httpSecretLabel)}
             description={t(($) => $.automations.httpSecretHint)}
           />
