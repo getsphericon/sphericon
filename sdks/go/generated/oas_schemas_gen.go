@@ -4953,7 +4953,7 @@ const (
 	AutomationExitActionEmailEngagementTrackingGranted    AutomationExitAction = "email.engagement_tracking_granted"
 	AutomationExitActionEmailOpened                       AutomationExitAction = "email.opened"
 	AutomationExitActionEmailUnsubscribed                 AutomationExitAction = "email.unsubscribed"
-	AutomationExitActionMarketingConfirmed                AutomationExitAction = "marketing.confirmed"
+	AutomationExitActionEmailConfirmed                    AutomationExitAction = "email.confirmed"
 	AutomationExitActionOnsiteFormSubmitted               AutomationExitAction = "onsite_form.submitted"
 	AutomationExitActionSMSClicked                        AutomationExitAction = "sms.clicked"
 	AutomationExitActionSMSConfirmed                      AutomationExitAction = "sms.confirmed"
@@ -4988,7 +4988,7 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionEmailEngagementTrackingGranted,
 		AutomationExitActionEmailOpened,
 		AutomationExitActionEmailUnsubscribed,
-		AutomationExitActionMarketingConfirmed,
+		AutomationExitActionEmailConfirmed,
 		AutomationExitActionOnsiteFormSubmitted,
 		AutomationExitActionSMSClicked,
 		AutomationExitActionSMSConfirmed,
@@ -5037,7 +5037,7 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationExitActionEmailUnsubscribed:
 		return []byte(s), nil
-	case AutomationExitActionMarketingConfirmed:
+	case AutomationExitActionEmailConfirmed:
 		return []byte(s), nil
 	case AutomationExitActionOnsiteFormSubmitted:
 		return []byte(s), nil
@@ -5118,8 +5118,8 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 	case AutomationExitActionEmailUnsubscribed:
 		*s = AutomationExitActionEmailUnsubscribed
 		return nil
-	case AutomationExitActionMarketingConfirmed:
-		*s = AutomationExitActionMarketingConfirmed
+	case AutomationExitActionEmailConfirmed:
+		*s = AutomationExitActionEmailConfirmed
 		return nil
 	case AutomationExitActionOnsiteFormSubmitted:
 		*s = AutomationExitActionOnsiteFormSubmitted
@@ -5637,7 +5637,7 @@ const (
 	AutomationGoalActionEmailEngagementTrackingGranted    AutomationGoalAction = "email.engagement_tracking_granted"
 	AutomationGoalActionEmailOpened                       AutomationGoalAction = "email.opened"
 	AutomationGoalActionEmailUnsubscribed                 AutomationGoalAction = "email.unsubscribed"
-	AutomationGoalActionMarketingConfirmed                AutomationGoalAction = "marketing.confirmed"
+	AutomationGoalActionEmailConfirmed                    AutomationGoalAction = "email.confirmed"
 	AutomationGoalActionOnsiteFormSubmitted               AutomationGoalAction = "onsite_form.submitted"
 	AutomationGoalActionSMSClicked                        AutomationGoalAction = "sms.clicked"
 	AutomationGoalActionSMSConfirmed                      AutomationGoalAction = "sms.confirmed"
@@ -5672,7 +5672,7 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionEmailEngagementTrackingGranted,
 		AutomationGoalActionEmailOpened,
 		AutomationGoalActionEmailUnsubscribed,
-		AutomationGoalActionMarketingConfirmed,
+		AutomationGoalActionEmailConfirmed,
 		AutomationGoalActionOnsiteFormSubmitted,
 		AutomationGoalActionSMSClicked,
 		AutomationGoalActionSMSConfirmed,
@@ -5721,7 +5721,7 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationGoalActionEmailUnsubscribed:
 		return []byte(s), nil
-	case AutomationGoalActionMarketingConfirmed:
+	case AutomationGoalActionEmailConfirmed:
 		return []byte(s), nil
 	case AutomationGoalActionOnsiteFormSubmitted:
 		return []byte(s), nil
@@ -5802,8 +5802,8 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 	case AutomationGoalActionEmailUnsubscribed:
 		*s = AutomationGoalActionEmailUnsubscribed
 		return nil
-	case AutomationGoalActionMarketingConfirmed:
-		*s = AutomationGoalActionMarketingConfirmed
+	case AutomationGoalActionEmailConfirmed:
+		*s = AutomationGoalActionEmailConfirmed
 		return nil
 	case AutomationGoalActionOnsiteFormSubmitted:
 		*s = AutomationGoalActionOnsiteFormSubmitted
@@ -7983,7 +7983,7 @@ const (
 	AutomationStartActionEmailEngagementTrackingGranted    AutomationStartAction = "email.engagement_tracking_granted"
 	AutomationStartActionEmailOpened                       AutomationStartAction = "email.opened"
 	AutomationStartActionEmailUnsubscribed                 AutomationStartAction = "email.unsubscribed"
-	AutomationStartActionMarketingConfirmed                AutomationStartAction = "marketing.confirmed"
+	AutomationStartActionEmailConfirmed                    AutomationStartAction = "email.confirmed"
 	AutomationStartActionOnsiteFormSubmitted               AutomationStartAction = "onsite_form.submitted"
 	AutomationStartActionSMSClicked                        AutomationStartAction = "sms.clicked"
 	AutomationStartActionSMSConfirmed                      AutomationStartAction = "sms.confirmed"
@@ -8018,7 +8018,7 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionEmailEngagementTrackingGranted,
 		AutomationStartActionEmailOpened,
 		AutomationStartActionEmailUnsubscribed,
-		AutomationStartActionMarketingConfirmed,
+		AutomationStartActionEmailConfirmed,
 		AutomationStartActionOnsiteFormSubmitted,
 		AutomationStartActionSMSClicked,
 		AutomationStartActionSMSConfirmed,
@@ -8067,7 +8067,7 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStartActionEmailUnsubscribed:
 		return []byte(s), nil
-	case AutomationStartActionMarketingConfirmed:
+	case AutomationStartActionEmailConfirmed:
 		return []byte(s), nil
 	case AutomationStartActionOnsiteFormSubmitted:
 		return []byte(s), nil
@@ -8148,8 +8148,8 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 	case AutomationStartActionEmailUnsubscribed:
 		*s = AutomationStartActionEmailUnsubscribed
 		return nil
-	case AutomationStartActionMarketingConfirmed:
-		*s = AutomationStartActionMarketingConfirmed
+	case AutomationStartActionEmailConfirmed:
+		*s = AutomationStartActionEmailConfirmed
 		return nil
 	case AutomationStartActionOnsiteFormSubmitted:
 		*s = AutomationStartActionOnsiteFormSubmitted
@@ -9785,7 +9785,7 @@ func (s *AutomationTelegramFiguresChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// What enrolls a Contact in an automation, by `kind`: an Event matcher or a date.
+// What enrolls a Contact in an automation.
 // Ref: #/components/schemas/AutomationTrigger
 type AutomationTrigger struct {
 	OneOf AutomationTriggerSum
@@ -9801,7 +9801,7 @@ func (s *AutomationTrigger) SetOneOf(val AutomationTriggerSum) {
 	s.OneOf = val
 }
 
-// What enrolls a Contact in an automation, by `kind`: an Event matcher or a date.
+// What enrolls a Contact in an automation, as a request writes it.
 // Ref: #/components/schemas/AutomationTriggerInput
 type AutomationTriggerInput struct {
 	OneOf AutomationTriggerInputSum
@@ -9820,9 +9820,10 @@ func (s *AutomationTriggerInput) SetOneOf(val AutomationTriggerInputSum) {
 // AutomationTriggerInputSum represents sum type.
 type AutomationTriggerInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type              AutomationTriggerInputSumType
-	EventTriggerInput EventTriggerInput
-	DateTriggerInput  DateTriggerInput
+	Type                AutomationTriggerInputSumType
+	EventTriggerInput   EventTriggerInput
+	DateTriggerInput    DateTriggerInput
+	SegmentTriggerInput SegmentTriggerInput
 }
 
 // AutomationTriggerInputSumType is oneOf type of AutomationTriggerInputSum.
@@ -9830,8 +9831,9 @@ type AutomationTriggerInputSumType string
 
 // Possible values for AutomationTriggerInputSumType.
 const (
-	EventTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "event"
-	DateTriggerInputAutomationTriggerInputSum  AutomationTriggerInputSumType = "date"
+	EventTriggerInputAutomationTriggerInputSum   AutomationTriggerInputSumType = "event"
+	DateTriggerInputAutomationTriggerInputSum    AutomationTriggerInputSumType = "date"
+	SegmentTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "segment"
 )
 
 // IsEventTriggerInput reports whether AutomationTriggerInputSum is EventTriggerInput.
@@ -9842,6 +9844,11 @@ func (s AutomationTriggerInputSum) IsEventTriggerInput() bool {
 // IsDateTriggerInput reports whether AutomationTriggerInputSum is DateTriggerInput.
 func (s AutomationTriggerInputSum) IsDateTriggerInput() bool {
 	return s.Type == DateTriggerInputAutomationTriggerInputSum
+}
+
+// IsSegmentTriggerInput reports whether AutomationTriggerInputSum is SegmentTriggerInput.
+func (s AutomationTriggerInputSum) IsSegmentTriggerInput() bool {
+	return s.Type == SegmentTriggerInputAutomationTriggerInputSum
 }
 
 // SetEventTriggerInput sets AutomationTriggerInputSum to EventTriggerInput.
@@ -9886,12 +9893,34 @@ func NewDateTriggerInputAutomationTriggerInputSum(v DateTriggerInput) Automation
 	return s
 }
 
+// SetSegmentTriggerInput sets AutomationTriggerInputSum to SegmentTriggerInput.
+func (s *AutomationTriggerInputSum) SetSegmentTriggerInput(v SegmentTriggerInput) {
+	s.Type = SegmentTriggerInputAutomationTriggerInputSum
+	s.SegmentTriggerInput = v
+}
+
+// GetSegmentTriggerInput returns SegmentTriggerInput and true boolean if AutomationTriggerInputSum is SegmentTriggerInput.
+func (s AutomationTriggerInputSum) GetSegmentTriggerInput() (v SegmentTriggerInput, ok bool) {
+	if !s.IsSegmentTriggerInput() {
+		return v, false
+	}
+	return s.SegmentTriggerInput, true
+}
+
+// NewSegmentTriggerInputAutomationTriggerInputSum returns new AutomationTriggerInputSum from SegmentTriggerInput.
+func NewSegmentTriggerInputAutomationTriggerInputSum(v SegmentTriggerInput) AutomationTriggerInputSum {
+	var s AutomationTriggerInputSum
+	s.SetSegmentTriggerInput(v)
+	return s
+}
+
 // AutomationTriggerSum represents sum type.
 type AutomationTriggerSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type         AutomationTriggerSumType
-	EventTrigger EventTrigger
-	DateTrigger  DateTrigger
+	Type           AutomationTriggerSumType
+	EventTrigger   EventTrigger
+	DateTrigger    DateTrigger
+	SegmentTrigger SegmentTrigger
 }
 
 // AutomationTriggerSumType is oneOf type of AutomationTriggerSum.
@@ -9899,8 +9928,9 @@ type AutomationTriggerSumType string
 
 // Possible values for AutomationTriggerSumType.
 const (
-	EventTriggerAutomationTriggerSum AutomationTriggerSumType = "event"
-	DateTriggerAutomationTriggerSum  AutomationTriggerSumType = "date"
+	EventTriggerAutomationTriggerSum   AutomationTriggerSumType = "event"
+	DateTriggerAutomationTriggerSum    AutomationTriggerSumType = "date"
+	SegmentTriggerAutomationTriggerSum AutomationTriggerSumType = "segment"
 )
 
 // IsEventTrigger reports whether AutomationTriggerSum is EventTrigger.
@@ -9910,6 +9940,11 @@ func (s AutomationTriggerSum) IsEventTrigger() bool {
 
 // IsDateTrigger reports whether AutomationTriggerSum is DateTrigger.
 func (s AutomationTriggerSum) IsDateTrigger() bool { return s.Type == DateTriggerAutomationTriggerSum }
+
+// IsSegmentTrigger reports whether AutomationTriggerSum is SegmentTrigger.
+func (s AutomationTriggerSum) IsSegmentTrigger() bool {
+	return s.Type == SegmentTriggerAutomationTriggerSum
+}
 
 // SetEventTrigger sets AutomationTriggerSum to EventTrigger.
 func (s *AutomationTriggerSum) SetEventTrigger(v EventTrigger) {
@@ -9950,6 +9985,27 @@ func (s AutomationTriggerSum) GetDateTrigger() (v DateTrigger, ok bool) {
 func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	var s AutomationTriggerSum
 	s.SetDateTrigger(v)
+	return s
+}
+
+// SetSegmentTrigger sets AutomationTriggerSum to SegmentTrigger.
+func (s *AutomationTriggerSum) SetSegmentTrigger(v SegmentTrigger) {
+	s.Type = SegmentTriggerAutomationTriggerSum
+	s.SegmentTrigger = v
+}
+
+// GetSegmentTrigger returns SegmentTrigger and true boolean if AutomationTriggerSum is SegmentTrigger.
+func (s AutomationTriggerSum) GetSegmentTrigger() (v SegmentTrigger, ok bool) {
+	if !s.IsSegmentTrigger() {
+		return v, false
+	}
+	return s.SegmentTrigger, true
+}
+
+// NewSegmentTriggerAutomationTriggerSum returns new AutomationTriggerSum from SegmentTrigger.
+func NewSegmentTriggerAutomationTriggerSum(v SegmentTrigger) AutomationTriggerSum {
+	var s AutomationTriggerSum
+	s.SetSegmentTrigger(v)
 	return s
 }
 
@@ -10177,7 +10233,7 @@ const (
 	AutomationWaitActionEmailEngagementTrackingGranted    AutomationWaitAction = "email.engagement_tracking_granted"
 	AutomationWaitActionEmailOpened                       AutomationWaitAction = "email.opened"
 	AutomationWaitActionEmailUnsubscribed                 AutomationWaitAction = "email.unsubscribed"
-	AutomationWaitActionMarketingConfirmed                AutomationWaitAction = "marketing.confirmed"
+	AutomationWaitActionEmailConfirmed                    AutomationWaitAction = "email.confirmed"
 	AutomationWaitActionOnsiteFormSubmitted               AutomationWaitAction = "onsite_form.submitted"
 	AutomationWaitActionSMSClicked                        AutomationWaitAction = "sms.clicked"
 	AutomationWaitActionSMSConfirmed                      AutomationWaitAction = "sms.confirmed"
@@ -10212,7 +10268,7 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionEmailEngagementTrackingGranted,
 		AutomationWaitActionEmailOpened,
 		AutomationWaitActionEmailUnsubscribed,
-		AutomationWaitActionMarketingConfirmed,
+		AutomationWaitActionEmailConfirmed,
 		AutomationWaitActionOnsiteFormSubmitted,
 		AutomationWaitActionSMSClicked,
 		AutomationWaitActionSMSConfirmed,
@@ -10261,7 +10317,7 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationWaitActionEmailUnsubscribed:
 		return []byte(s), nil
-	case AutomationWaitActionMarketingConfirmed:
+	case AutomationWaitActionEmailConfirmed:
 		return []byte(s), nil
 	case AutomationWaitActionOnsiteFormSubmitted:
 		return []byte(s), nil
@@ -10342,8 +10398,8 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 	case AutomationWaitActionEmailUnsubscribed:
 		*s = AutomationWaitActionEmailUnsubscribed
 		return nil
-	case AutomationWaitActionMarketingConfirmed:
-		*s = AutomationWaitActionMarketingConfirmed
+	case AutomationWaitActionEmailConfirmed:
+		*s = AutomationWaitActionEmailConfirmed
 		return nil
 	case AutomationWaitActionOnsiteFormSubmitted:
 		*s = AutomationWaitActionOnsiteFormSubmitted
@@ -19373,6 +19429,8 @@ type ConsentHistoryEntry struct {
 	ChangedNothing bool `json:"changedNothing"`
 	// How a Confirmation was obtained; null on every other kind.
 	Provenance NilConfirmationProvenance `json:"provenance"`
+	// Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say.
+	LiftedRefusal NilBool `json:"liftedRefusal"`
 	// The consent wording a Confirmation's evidence carries, as an import or the API brought it; null
 	// without one.
 	Wording NilString `json:"wording"`
@@ -19386,6 +19444,8 @@ type ConsentHistoryEntry struct {
 	// How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the
 	// opt-out (ADR 0270). Null on every other kind and where the Event does not say.
 	Via NilOptOutVia `json:"via"`
+	// How the opt-out was lifted, if the Event records a return origin.
+	ReturnVia NilConsentReturnVia `json:"returnVia"`
 	// The message whose link or button an opt-out used; null when it names none.
 	Message NilOptOutMessage `json:"message"`
 	// Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind.
@@ -19414,6 +19474,11 @@ func (s *ConsentHistoryEntry) GetProvenance() NilConfirmationProvenance {
 	return s.Provenance
 }
 
+// GetLiftedRefusal returns the value of LiftedRefusal.
+func (s *ConsentHistoryEntry) GetLiftedRefusal() NilBool {
+	return s.LiftedRefusal
+}
+
 // GetWording returns the value of Wording.
 func (s *ConsentHistoryEntry) GetWording() NilString {
 	return s.Wording
@@ -19437,6 +19502,11 @@ func (s *ConsentHistoryEntry) GetSendingSource() NilSendingSource {
 // GetVia returns the value of Via.
 func (s *ConsentHistoryEntry) GetVia() NilOptOutVia {
 	return s.Via
+}
+
+// GetReturnVia returns the value of ReturnVia.
+func (s *ConsentHistoryEntry) GetReturnVia() NilConsentReturnVia {
+	return s.ReturnVia
 }
 
 // GetMessage returns the value of Message.
@@ -19474,6 +19544,11 @@ func (s *ConsentHistoryEntry) SetProvenance(val NilConfirmationProvenance) {
 	s.Provenance = val
 }
 
+// SetLiftedRefusal sets the value of LiftedRefusal.
+func (s *ConsentHistoryEntry) SetLiftedRefusal(val NilBool) {
+	s.LiftedRefusal = val
+}
+
 // SetWording sets the value of Wording.
 func (s *ConsentHistoryEntry) SetWording(val NilString) {
 	s.Wording = val
@@ -19497,6 +19572,11 @@ func (s *ConsentHistoryEntry) SetSendingSource(val NilSendingSource) {
 // SetVia sets the value of Via.
 func (s *ConsentHistoryEntry) SetVia(val NilOptOutVia) {
 	s.Via = val
+}
+
+// SetReturnVia sets the value of ReturnVia.
+func (s *ConsentHistoryEntry) SetReturnVia(val NilConsentReturnVia) {
+	s.ReturnVia = val
 }
 
 // SetMessage sets the value of Message.
@@ -19588,6 +19668,70 @@ func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
 		return nil
 	case ConsentHistoryKindTrackingDenied:
 		*s = ConsentHistoryKindTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How a person returned to a Sending source.
+// Ref: #/components/schemas/ConsentReturnVia
+type ConsentReturnVia string
+
+const (
+	ConsentReturnViaConfirmation ConsentReturnVia = "confirmation"
+	ConsentReturnViaPage         ConsentReturnVia = "page"
+	ConsentReturnViaAPI          ConsentReturnVia = "api"
+	ConsentReturnViaStart        ConsentReturnVia = "start"
+	ConsentReturnViaUnblock      ConsentReturnVia = "unblock"
+)
+
+// AllValues returns all ConsentReturnVia values.
+func (ConsentReturnVia) AllValues() []ConsentReturnVia {
+	return []ConsentReturnVia{
+		ConsentReturnViaConfirmation,
+		ConsentReturnViaPage,
+		ConsentReturnViaAPI,
+		ConsentReturnViaStart,
+		ConsentReturnViaUnblock,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsentReturnVia) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsentReturnViaConfirmation:
+		return []byte(s), nil
+	case ConsentReturnViaPage:
+		return []byte(s), nil
+	case ConsentReturnViaAPI:
+		return []byte(s), nil
+	case ConsentReturnViaStart:
+		return []byte(s), nil
+	case ConsentReturnViaUnblock:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsentReturnVia) UnmarshalText(data []byte) error {
+	switch ConsentReturnVia(data) {
+	case ConsentReturnViaConfirmation:
+		*s = ConsentReturnViaConfirmation
+		return nil
+	case ConsentReturnViaPage:
+		*s = ConsentReturnViaPage
+		return nil
+	case ConsentReturnViaAPI:
+		*s = ConsentReturnViaAPI
+		return nil
+	case ConsentReturnViaStart:
+		*s = ConsentReturnViaStart
+		return nil
+	case ConsentReturnViaUnblock:
+		*s = ConsentReturnViaUnblock
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -22478,7 +22622,7 @@ const (
 	CountSystemEventActionEmailUnsubscribed                 CountSystemEventAction = "email.unsubscribed"
 	CountSystemEventActionEmailBounced                      CountSystemEventAction = "email.bounced"
 	CountSystemEventActionEmailComplained                   CountSystemEventAction = "email.complained"
-	CountSystemEventActionMarketingConfirmed                CountSystemEventAction = "marketing.confirmed"
+	CountSystemEventActionEmailConfirmed                    CountSystemEventAction = "email.confirmed"
 	CountSystemEventActionContactTagged                     CountSystemEventAction = "contact.tagged"
 	CountSystemEventActionContactUntagged                   CountSystemEventAction = "contact.untagged"
 	CountSystemEventActionContactFieldChanged               CountSystemEventAction = "contact.field_changed"
@@ -22523,7 +22667,7 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionEmailUnsubscribed,
 		CountSystemEventActionEmailBounced,
 		CountSystemEventActionEmailComplained,
-		CountSystemEventActionMarketingConfirmed,
+		CountSystemEventActionEmailConfirmed,
 		CountSystemEventActionContactTagged,
 		CountSystemEventActionContactUntagged,
 		CountSystemEventActionContactFieldChanged,
@@ -22580,7 +22724,7 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case CountSystemEventActionEmailComplained:
 		return []byte(s), nil
-	case CountSystemEventActionMarketingConfirmed:
+	case CountSystemEventActionEmailConfirmed:
 		return []byte(s), nil
 	case CountSystemEventActionContactTagged:
 		return []byte(s), nil
@@ -22679,8 +22823,8 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 	case CountSystemEventActionEmailComplained:
 		*s = CountSystemEventActionEmailComplained
 		return nil
-	case CountSystemEventActionMarketingConfirmed:
-		*s = CountSystemEventActionMarketingConfirmed
+	case CountSystemEventActionEmailConfirmed:
+		*s = CountSystemEventActionEmailConfirmed
 		return nil
 	case CountSystemEventActionContactTagged:
 		*s = CountSystemEventActionContactTagged
@@ -32507,8 +32651,8 @@ type EventLeaf struct {
 	// Count only the Events whose properties pass these tests, as an Event matcher's filter does; absent,
 	// every Event of the action counts. On a message's sent, delivery and engagement Events it may name
 	// the Broadcast or Automation that sent the message (`sentBy`). The `tag` of contact.tagged and
-	// contact.untagged and the `key` of contact.field_changed, tested by eq or neq, name a Tag or Custom
-	// field, which is then kept from removal while the Condition names it.
+	// contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq, name a Tag
+	// or Custom field, which is then kept from removal while the Condition names it.
 	Filter OptEventFilter `json:"filter"`
 }
 
@@ -32590,8 +32734,8 @@ type EventLeafInput struct {
 	// Count only the Events whose properties pass these tests, as an Event matcher's filter does; absent,
 	// every Event of the action counts. On a message's sent, delivery and engagement Events it may name
 	// the Broadcast or Automation that sent the message (`sentBy`). The `tag` of contact.tagged and
-	// contact.untagged and the `key` of contact.field_changed, tested by eq or neq, name a Tag or Custom
-	// field, which is then kept from removal while the Condition names it.
+	// contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq, name a Tag
+	// or Custom field, which is then kept from removal while the Condition names it.
 	Filter OptEventFilterInput `json:"filter"`
 }
 
@@ -33145,10 +33289,11 @@ func (s *EventResultStatus) UnmarshalText(data []byte) error {
 type EventTrigger struct {
 	Kind      EventTriggerKind         `json:"kind"`
 	Selection AutomationStartSelection `json:"selection"`
-	// The tests of the Event's own properties it must pass; absent, every Event of the action enrolls. The
-	// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or
-	// neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and engagement
-	// Events it may name the Broadcast or Automation that sent the message (`sentBy`).
+	// The tests of the Event's own properties it must pass; absent, every Event of the action enrolls.
+	// Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of the Workspace.
+	// Equality tests of `customFieldKey` on contact.field_changed must name a Custom field of the
+	// Workspace. On a message's sent, delivery and engagement Events it may name the Broadcast or
+	// Automation that sent the message (`sentBy`).
 	Filter OptEventFilter `json:"filter"`
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action.
@@ -33231,9 +33376,10 @@ type EventTriggerInput struct {
 	Kind      EventTriggerInputKind         `json:"kind"`
 	Selection AutomationStartSelectionInput `json:"selection"`
 	// The tests of the Event's own properties it must pass; omitted, every Event of the action enrolls.
-	// The `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by
-	// eq or neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and
-	// engagement Events it may name the Broadcast or Automation that sent the message (`sentBy`).
+	// Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of the Workspace.
+	// Equality tests of `customFieldKey` on contact.field_changed must name a Custom field of the
+	// Workspace. On a message's sent, delivery and engagement Events it may name the Broadcast or
+	// Automation that sent the message (`sentBy`).
 	Filter OptEventFilterInput `json:"filter"`
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action; omitted is `once`.
@@ -40141,6 +40287,72 @@ func NewNilConfirmationResourceFromPtr(v *ConfirmationResource) NilConfirmationR
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConfirmationResource) Ptr() *ConfirmationResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilConsentReturnVia returns new NilConsentReturnVia with value set to v.
+func NewNilConsentReturnVia(v ConsentReturnVia) NilConsentReturnVia {
+	return NilConsentReturnVia{
+		Value: v,
+	}
+}
+
+// NilConsentReturnVia is nullable ConsentReturnVia.
+type NilConsentReturnVia struct {
+	Value ConsentReturnVia
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConsentReturnVia) SetTo(v ConsentReturnVia) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConsentReturnVia) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConsentReturnVia) SetToNull() {
+	o.Null = true
+	var v ConsentReturnVia
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConsentReturnVia) Get() (v ConsentReturnVia, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConsentReturnVia) Or(d ConsentReturnVia) ConsentReturnVia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConsentReturnViaFromPtr returns new NilConsentReturnVia with value set to *v.
+//
+// A nil v is null.
+func NewNilConsentReturnViaFromPtr(v *ConsentReturnVia) NilConsentReturnVia {
+	if v == nil {
+		return NilConsentReturnVia{
+			Null: true,
+		}
+	}
+	return NewNilConsentReturnVia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConsentReturnVia) Ptr() *ConsentReturnVia {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59736,7 +59948,7 @@ const (
 	RuleTriggerActionEmailOpened                       RuleTriggerAction = "email.opened"
 	RuleTriggerActionEmailResubscribed                 RuleTriggerAction = "email.resubscribed"
 	RuleTriggerActionEmailUnsubscribed                 RuleTriggerAction = "email.unsubscribed"
-	RuleTriggerActionMarketingConfirmed                RuleTriggerAction = "marketing.confirmed"
+	RuleTriggerActionEmailConfirmed                    RuleTriggerAction = "email.confirmed"
 	RuleTriggerActionOnsiteFormSubmitted               RuleTriggerAction = "onsite_form.submitted"
 	RuleTriggerActionSMSClicked                        RuleTriggerAction = "sms.clicked"
 	RuleTriggerActionSMSConfirmed                      RuleTriggerAction = "sms.confirmed"
@@ -59773,7 +59985,7 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionEmailOpened,
 		RuleTriggerActionEmailResubscribed,
 		RuleTriggerActionEmailUnsubscribed,
-		RuleTriggerActionMarketingConfirmed,
+		RuleTriggerActionEmailConfirmed,
 		RuleTriggerActionOnsiteFormSubmitted,
 		RuleTriggerActionSMSClicked,
 		RuleTriggerActionSMSConfirmed,
@@ -59825,7 +60037,7 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleTriggerActionEmailUnsubscribed:
 		return []byte(s), nil
-	case RuleTriggerActionMarketingConfirmed:
+	case RuleTriggerActionEmailConfirmed:
 		return []byte(s), nil
 	case RuleTriggerActionOnsiteFormSubmitted:
 		return []byte(s), nil
@@ -59911,8 +60123,8 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 	case RuleTriggerActionEmailUnsubscribed:
 		*s = RuleTriggerActionEmailUnsubscribed
 		return nil
-	case RuleTriggerActionMarketingConfirmed:
-		*s = RuleTriggerActionMarketingConfirmed
+	case RuleTriggerActionEmailConfirmed:
+		*s = RuleTriggerActionEmailConfirmed
 		return nil
 	case RuleTriggerActionOnsiteFormSubmitted:
 		*s = RuleTriggerActionOnsiteFormSubmitted
@@ -61218,6 +61430,217 @@ func (s *SegmentResourceHeaders) SetSphericonVersion(val OptApiVersion) {
 // SetResponse sets the value of Response.
 func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
+}
+
+// A reviewed copy of a saved Segment (ADR 0303).
+// Ref: #/components/schemas/SegmentTrigger
+type SegmentTrigger struct {
+	Kind            SegmentTriggerKind `json:"kind"`
+	SegmentId       EntityId           `json:"segmentId"`
+	SegmentName     Name               `json:"segmentName"`
+	SegmentRevision Revision           `json:"segmentRevision"`
+	Condition       SegmentCondition   `json:"condition"`
+	EntryPolicy     EntryPolicy        `json:"entryPolicy"`
+	CooldownHours   EntryCooldownHours `json:"cooldownHours"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SegmentTrigger) GetKind() SegmentTriggerKind {
+	return s.Kind
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SegmentTrigger) GetSegmentId() EntityId {
+	return s.SegmentId
+}
+
+// GetSegmentName returns the value of SegmentName.
+func (s *SegmentTrigger) GetSegmentName() Name {
+	return s.SegmentName
+}
+
+// GetSegmentRevision returns the value of SegmentRevision.
+func (s *SegmentTrigger) GetSegmentRevision() Revision {
+	return s.SegmentRevision
+}
+
+// GetCondition returns the value of Condition.
+func (s *SegmentTrigger) GetCondition() SegmentCondition {
+	return s.Condition
+}
+
+// GetEntryPolicy returns the value of EntryPolicy.
+func (s *SegmentTrigger) GetEntryPolicy() EntryPolicy {
+	return s.EntryPolicy
+}
+
+// GetCooldownHours returns the value of CooldownHours.
+func (s *SegmentTrigger) GetCooldownHours() EntryCooldownHours {
+	return s.CooldownHours
+}
+
+// SetKind sets the value of Kind.
+func (s *SegmentTrigger) SetKind(val SegmentTriggerKind) {
+	s.Kind = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SegmentTrigger) SetSegmentId(val EntityId) {
+	s.SegmentId = val
+}
+
+// SetSegmentName sets the value of SegmentName.
+func (s *SegmentTrigger) SetSegmentName(val Name) {
+	s.SegmentName = val
+}
+
+// SetSegmentRevision sets the value of SegmentRevision.
+func (s *SegmentTrigger) SetSegmentRevision(val Revision) {
+	s.SegmentRevision = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SegmentTrigger) SetCondition(val SegmentCondition) {
+	s.Condition = val
+}
+
+// SetEntryPolicy sets the value of EntryPolicy.
+func (s *SegmentTrigger) SetEntryPolicy(val EntryPolicy) {
+	s.EntryPolicy = val
+}
+
+// SetCooldownHours sets the value of CooldownHours.
+func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
+	s.CooldownHours = val
+}
+
+// Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+// Ref: #/components/schemas/SegmentTriggerInput
+type SegmentTriggerInput struct {
+	Kind      SegmentTriggerInputKind `json:"kind"`
+	SegmentId EntityId                `json:"segmentId"`
+	// Replace the reviewed audience with the Segment's current Condition and source metadata.
+	Refresh       OptBool               `json:"refresh"`
+	EntryPolicy   OptEntryPolicy        `json:"entryPolicy"`
+	CooldownHours OptEntryCooldownHours `json:"cooldownHours"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SegmentTriggerInput) GetKind() SegmentTriggerInputKind {
+	return s.Kind
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SegmentTriggerInput) GetSegmentId() EntityId {
+	return s.SegmentId
+}
+
+// GetRefresh returns the value of Refresh.
+func (s *SegmentTriggerInput) GetRefresh() OptBool {
+	return s.Refresh
+}
+
+// GetEntryPolicy returns the value of EntryPolicy.
+func (s *SegmentTriggerInput) GetEntryPolicy() OptEntryPolicy {
+	return s.EntryPolicy
+}
+
+// GetCooldownHours returns the value of CooldownHours.
+func (s *SegmentTriggerInput) GetCooldownHours() OptEntryCooldownHours {
+	return s.CooldownHours
+}
+
+// SetKind sets the value of Kind.
+func (s *SegmentTriggerInput) SetKind(val SegmentTriggerInputKind) {
+	s.Kind = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SegmentTriggerInput) SetSegmentId(val EntityId) {
+	s.SegmentId = val
+}
+
+// SetRefresh sets the value of Refresh.
+func (s *SegmentTriggerInput) SetRefresh(val OptBool) {
+	s.Refresh = val
+}
+
+// SetEntryPolicy sets the value of EntryPolicy.
+func (s *SegmentTriggerInput) SetEntryPolicy(val OptEntryPolicy) {
+	s.EntryPolicy = val
+}
+
+// SetCooldownHours sets the value of CooldownHours.
+func (s *SegmentTriggerInput) SetCooldownHours(val OptEntryCooldownHours) {
+	s.CooldownHours = val
+}
+
+type SegmentTriggerInputKind string
+
+const (
+	SegmentTriggerInputKindSegment SegmentTriggerInputKind = "segment"
+)
+
+// AllValues returns all SegmentTriggerInputKind values.
+func (SegmentTriggerInputKind) AllValues() []SegmentTriggerInputKind {
+	return []SegmentTriggerInputKind{
+		SegmentTriggerInputKindSegment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SegmentTriggerInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SegmentTriggerInputKindSegment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SegmentTriggerInputKind) UnmarshalText(data []byte) error {
+	switch SegmentTriggerInputKind(data) {
+	case SegmentTriggerInputKindSegment:
+		*s = SegmentTriggerInputKindSegment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SegmentTriggerKind string
+
+const (
+	SegmentTriggerKindSegment SegmentTriggerKind = "segment"
+)
+
+// AllValues returns all SegmentTriggerKind values.
+func (SegmentTriggerKind) AllValues() []SegmentTriggerKind {
+	return []SegmentTriggerKind{
+		SegmentTriggerKindSegment,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SegmentTriggerKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SegmentTriggerKindSegment:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SegmentTriggerKind) UnmarshalText(data []byte) error {
+	switch SegmentTriggerKind(data) {
+	case SegmentTriggerKindSegment:
+		*s = SegmentTriggerKindSegment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
@@ -68661,7 +69084,7 @@ const (
 	SystemEventActionEmailUnsubscribed                 SystemEventAction = "email.unsubscribed"
 	SystemEventActionEmailBounced                      SystemEventAction = "email.bounced"
 	SystemEventActionEmailComplained                   SystemEventAction = "email.complained"
-	SystemEventActionMarketingConfirmed                SystemEventAction = "marketing.confirmed"
+	SystemEventActionEmailConfirmed                    SystemEventAction = "email.confirmed"
 	SystemEventActionContactTagged                     SystemEventAction = "contact.tagged"
 	SystemEventActionContactUntagged                   SystemEventAction = "contact.untagged"
 	SystemEventActionContactFieldChanged               SystemEventAction = "contact.field_changed"
@@ -68709,7 +69132,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionEmailUnsubscribed,
 		SystemEventActionEmailBounced,
 		SystemEventActionEmailComplained,
-		SystemEventActionMarketingConfirmed,
+		SystemEventActionEmailConfirmed,
 		SystemEventActionContactTagged,
 		SystemEventActionContactUntagged,
 		SystemEventActionContactFieldChanged,
@@ -68769,7 +69192,7 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SystemEventActionEmailComplained:
 		return []byte(s), nil
-	case SystemEventActionMarketingConfirmed:
+	case SystemEventActionEmailConfirmed:
 		return []byte(s), nil
 	case SystemEventActionContactTagged:
 		return []byte(s), nil
@@ -68874,8 +69297,8 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	case SystemEventActionEmailComplained:
 		*s = SystemEventActionEmailComplained
 		return nil
-	case SystemEventActionMarketingConfirmed:
-		*s = SystemEventActionMarketingConfirmed
+	case SystemEventActionEmailConfirmed:
+		*s = SystemEventActionEmailConfirmed
 		return nil
 	case SystemEventActionContactTagged:
 		*s = SystemEventActionContactTagged

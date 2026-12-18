@@ -27,7 +27,7 @@ class EventTriggerInput(BackedModel, Parsable):
     entry_policy: Optional[EntryPolicy] = EntryPolicy("once")
     # The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as`order_id`, by whose value a contact may have several active enrollments at once, one pervalue; a property name, checked for form only, and trimmed. Omitted or blank, a contact has oneactive enrollment.
     enrollment_key: Optional[str] = None
-    # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+    # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
     filter: Optional[EventFilterInput] = None
     # The kind property
     kind: Optional[EventTriggerInput_kind] = None

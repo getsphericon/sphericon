@@ -60,7 +60,7 @@ class EventLeafInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     * Gets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
      * @return EventFilterInput|null
     */
     public function getFilter(): ?EventFilterInput {
@@ -153,7 +153,7 @@ class EventLeafInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     * Sets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
      * @param EventFilterInput|null $value Value to set for the filter property.
     */
     public function setFilter(?EventFilterInput $value): void {

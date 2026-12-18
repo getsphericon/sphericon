@@ -153,9 +153,9 @@ func TestAContactCreatedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *te
 }
 
 // A Confirmation recorded through an Agent connection without mcp:send carries the mark as the Contact
-// written with it does (ADR 0132, ADR 0138): its marketing.confirmed enrolls no one and fires no
+// written with it does (ADR 0132, ADR 0138): its email.confirmed enrolls no one and fires no
 // Rule, from an upsert item's emailConsent and from confirmations_create alike. Fixtures:
-// Halcyon's Automation and Rule on marketing.confirmed.
+// Halcyon's Automation and Rule on email.confirmed.
 func TestAConfirmationRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {
 	evidence := map[string]any{"wording": "Mail me the course", "source": "old platform", "brand": "Halcyon"}
 	for name, c := range sendLockCases {

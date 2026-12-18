@@ -903,7 +903,7 @@ func HoldsCustomField(g conditiontree.Group, key string, t customfield.Type) boo
 }
 
 // NamesCustomField reports whether the filter of an event test of the group, at any depth, names
-// the Custom field key (NamedDefinitions, ADR 0153): the `key` of contact.field_changed. Such a
+// the Custom field key (NamedDefinitions, ADR 0153): the `customFieldKey` of contact.field_changed. Such a
 // Condition holds the field against any retype, the change that removes the field it names. A
 // malformed entry names nothing.
 func NamesCustomField(g conditiontree.Group, key string) bool {

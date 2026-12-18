@@ -113,7 +113,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	assert.False(t, awaited.Clone().ExistX(ctx), "no copy of an awaited Event is left")
 	assert.False(t, responses.Clone().ExistX(ctx), "no response an HTTP step kept is left")
 
-	// Events: customer-tracked and marketing.confirmed are deleted ...
+	// Events: customer-tracked and email.confirmed are deleted ...
 	for _, id := range []int64{
 		fixtures.EventErasableCustomID, fixtures.EventErasableAnonymousID, fixtures.EventErasableConfirmedID,
 	} {

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toCondition } from '../../components/conditions/condition.ts'
 import type { ConditionDraft } from '../../components/conditions/condition.ts'
 import { siteSegmentsPreviewMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SegmentConditionInput } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
 // SegmentPreview counts the active Contacts the Segment's Condition being edited matches, on
@@ -15,8 +16,17 @@ export function SegmentPreview({
   workspaceId: string
   draft: ConditionDraft
 }) {
+  return <ConditionPreview workspaceId={workspaceId} condition={toCondition(draft, 'segment')} />
+}
+
+export function ConditionPreview({
+  workspaceId,
+  condition,
+}: {
+  workspaceId: string
+  condition: SegmentConditionInput | undefined
+}) {
   const { t } = useTranslation()
-  const condition = toCondition(draft, 'segment')
   // A preview changes nothing: it refreshes no query.
   const preview = useResourceMutation({
     mutation: siteSegmentsPreviewMutation(),

@@ -97,7 +97,7 @@ func recordOfStep(t *testing.T, env *testhelper.TestEnv, runID int64, pos int) *
 func fieldChangesOf(t *testing.T, env *testhelper.TestEnv, contactID int64) []any {
 	t.Helper()
 	rows := env.Unscoped.Event.Query().Where(event.ContactID(contactID), event.Action("contact.field_changed")).AllX(t.Context())
-	return lo.Map(rows, func(e *ent.Event, _ int) any { return e.Properties["key"] })
+	return lo.Map(rows, func(e *ent.Event, _ int) any { return e.Properties["customFieldKey"] })
 }
 
 // A recorded `demo.requested` with `plan: "pro"` enters an Automation that sets `plan` from `event`

@@ -1042,7 +1042,7 @@ enum AutomationStartAction {
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
-  `marketing.confirmed`,
+  `email.confirmed`,
   `onsite_form.submitted`,
   `sms.clicked`,
   `sms.confirmed`,
@@ -1095,9 +1095,10 @@ model EventTrigger {
   selection: AutomationStartSelection;
 
   /** The tests of the Event's own properties it must pass; absent, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`). */
   filter?: EventFilter;
 
@@ -1124,9 +1125,10 @@ model EventTriggerInput {
   selection: AutomationStartSelectionInput;
 
   /** The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`). */
   filter?: EventFilterInput;
 
@@ -1165,18 +1167,43 @@ model DateTriggerInput {
   ...DateOccurrenceInput;
 }
 
-/** What enrolls a Contact in an automation, by `kind`: an Event matcher or a date */
+/** A reviewed copy of a saved Segment (ADR 0303). */
+model SegmentTrigger {
+  kind: "segment";
+  segmentId: EntityId;
+  segmentName: Name;
+  segmentRevision: Revision;
+  condition: SegmentCondition;
+  entryPolicy: EntryPolicy;
+  cooldownHours: EntryCooldownHours;
+}
+
+/** Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed. */
+model SegmentTriggerInput {
+  kind: "segment";
+  segmentId: EntityId;
+
+  /** Replace the reviewed audience with the Segment's current Condition and source metadata. */
+  refresh?: boolean = false;
+
+  entryPolicy?: EntryPolicy = EntryPolicy.once;
+  cooldownHours?: EntryCooldownHours = 1;
+}
+
+/** What enrolls a Contact in an automation. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AutomationTrigger {
   event: EventTrigger,
   date: DateTrigger,
+  segment: SegmentTrigger,
 }
 
-/** What enrolls a Contact in an automation, by `kind`: an Event matcher or a date */
+/** What enrolls a Contact in an automation, as a request writes it. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AutomationTriggerInput {
   event: EventTriggerInput,
   date: DateTriggerInput,
+  segment: SegmentTriggerInput,
 }
 
 /** System Event actions eligible for Automation exit on at least one Channel. */
@@ -1194,7 +1221,7 @@ enum AutomationExitAction {
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
-  `marketing.confirmed`,
+  `email.confirmed`,
   `onsite_form.submitted`,
   `sms.clicked`,
   `sms.confirmed`,
@@ -1250,7 +1277,7 @@ enum AutomationGoalAction {
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
-  `marketing.confirmed`,
+  `email.confirmed`,
   `onsite_form.submitted`,
   `sms.clicked`,
   `sms.confirmed`,
@@ -1306,7 +1333,7 @@ enum AutomationWaitAction {
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
-  `marketing.confirmed`,
+  `email.confirmed`,
   `onsite_form.submitted`,
   `sms.clicked`,
   `sms.confirmed`,

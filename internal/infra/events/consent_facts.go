@@ -33,7 +33,7 @@ type ConsentFactKind string
 
 // The kinds of a consent Event.
 const (
-	// ConsentConfirmed is a Confirmation given: marketing.confirmed, sms.confirmed.
+	// ConsentConfirmed is a Confirmation given: email.confirmed, sms.confirmed.
 	ConsentConfirmed ConsentFactKind = "confirmed"
 	// ConsentOptedOut is an opt-out of a Sending source: `<channel>.unsubscribed`, or a stop that
 	// changed nothing.
@@ -76,6 +76,8 @@ type ConsentFact struct {
 	Via string
 	// Provenance is a Confirmation's or an Engagement tracking decision's; "" on the other kinds.
 	Provenance string
+	// LiftedRefusal records whether a keyword proof also lifted an SMS opt-out.
+	LiftedRefusal *bool
 	// Wording, EvidenceSource and Brand are a Confirmation's evidence, "" where it carries none.
 	Wording, EvidenceSource, Brand string
 	IntegrationID                  int64
@@ -91,9 +93,12 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	}
 	f := ConsentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: integerOf(e, "integrationId")}
 	switch e.Action {
-	case systemevent.MarketingConfirmed, systemevent.SmsConfirmed:
+	case systemevent.EmailConfirmed, systemevent.SmsConfirmed:
 		f.Channel, f.Kind = confirmedChannels[e.Action], ConsentConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
+		if lifted, ok := e.Properties["liftedRefusal"].(bool); ok {
+			f.LiftedRefusal = &lifted
+		}
 	case systemevent.EmailResubscribed, systemevent.TelegramResubscribed:
 		f.Channel, f.Kind = channels.Email, ConsentReturned
 		if e.Action == systemevent.TelegramResubscribed {
@@ -163,7 +168,7 @@ func (f *ConsentFact) superseded(channel, observation, scope string) bool {
 
 // confirmedChannels is the Channel of each Confirmation Event's action.
 var confirmedChannels = map[string]channels.Channel{
-	systemevent.MarketingConfirmed: channels.Email, systemevent.SmsConfirmed: channels.SMS,
+	systemevent.EmailConfirmed: channels.Email, systemevent.SmsConfirmed: channels.SMS,
 }
 
 // actionFact is the Channel and the kind of an opt-out's or an Engagement tracking decision's

@@ -14,7 +14,7 @@ const (
 // ErasurePolicy is what every Projected event declares, so Erasure never guesses (Registry.Validate
 // refuses a Projected event without it). Kept: email's and the other Channels' delivery facts,
 // which the deliverability and engagement figures count. Deleted: a customer's own (tracked, not
-// ours to keep), marketing.confirmed and sms.confirmed (consent proof for a person who is gone),
+// ours to keep), email.confirmed and sms.confirmed (consent proof for a person who is gone),
 // the returns email.resubscribed and telegram.resubscribed (proof like a Confirmation's),
 // telegram.received and sms.received (the person's own words) and the Contact's own changes and contact.opt_outs_carried (the new destination of a changed address). The
 // other telegram.* System events are kept like email's, bound and unbound included: they say a

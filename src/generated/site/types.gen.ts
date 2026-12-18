@@ -916,7 +916,7 @@ export const AutomationExitAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -1021,7 +1021,7 @@ export const AutomationGoalAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -1680,7 +1680,7 @@ export const AutomationStartAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -1929,22 +1929,26 @@ export type AutomationTelegramFigures = {
 };
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation.
  */
 export type AutomationTrigger = ({
   kind: 'event';
 } & EventTrigger) | ({
   kind: 'date';
-} & DateTrigger);
+} & DateTrigger) | ({
+  kind: 'segment';
+} & SegmentTrigger);
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation, as a request writes it.
  */
 export type AutomationTriggerInput = ({
   kind: 'event';
 } & EventTriggerInput) | ({
   kind: 'date';
-} & DateTriggerInput);
+} & DateTriggerInput) | ({
+  kind: 'segment';
+} & SegmentTriggerInput);
 
 /**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
@@ -2044,7 +2048,7 @@ export const AutomationWaitAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -3105,7 +3109,7 @@ export const ConditionCombinator = { AND: 'and', OR: 'or' } as const;
 export type ConditionCombinator = typeof ConditionCombinator[keyof typeof ConditionCombinator];
 
 export type ConfirmationEventProperties = {
-  provenance?: string;
+  provenance?: ConfirmationProvenance;
   wording?: string;
   source?: string;
   brand?: string;
@@ -3528,6 +3532,10 @@ export type ConsentHistoryEntry = {
    */
   provenance: ConfirmationProvenance | null;
   /**
+   * Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+   */
+  liftedRefusal: boolean | null;
+  /**
    * The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
    */
   wording: string | null;
@@ -3547,6 +3555,10 @@ export type ConsentHistoryEntry = {
    * How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
    */
   via: OptOutVia | null;
+  /**
+   * How the opt-out was lifted, if the Event records a return origin
+   */
+  returnVia: ConsentReturnVia | null;
   /**
    * The message whose link or button an opt-out used; null when it names none
    */
@@ -3578,6 +3590,22 @@ export const ConsentHistoryKind = {
  * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
  */
 export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
+
+/**
+ * How a person returned to a Sending source
+ */
+export const ConsentReturnVia = {
+  CONFIRMATION: 'confirmation',
+  PAGE: 'page',
+  API: 'api',
+  START: 'start',
+  UNBLOCK: 'unblock'
+} as const;
+
+/**
+ * How a person returned to a Sending source
+ */
+export type ConsentReturnVia = typeof ConsentReturnVia[keyof typeof ConsentReturnVia];
 
 /**
  * A Topic the consent read names, archived or not
@@ -3653,13 +3681,33 @@ export type ContactConsentSupersededHistoryEvent = {
   redacted?: boolean;
 };
 
+export const ContactCoreField = {
+  FIRST_NAME: 'firstName',
+  LAST_NAME: 'lastName',
+  TIME_ZONE: 'timeZone',
+  COUNTRY: 'country',
+  LOCALE: 'locale',
+  BIRTHDAY: 'birthday',
+  CITY: 'city',
+  AVATAR: 'avatar'
+} as const;
+
+export type ContactCoreField = typeof ContactCoreField[keyof typeof ContactCoreField];
+
+export type ContactCreatedEventProperties = {
+  /**
+   * How the Contact first came to exist.
+   */
+  source: ContactExportSource;
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type ContactCreatedHistoryEvent = {
   action: 'contact.created';
   channel: null;
-  properties: null;
+  properties: ContactCreatedEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -3730,6 +3778,10 @@ export type ContactErasedHistoryEvent = {
    */
   redacted?: boolean;
 };
+
+export const ContactEventFieldKind = { CORE: 'core', CUSTOM: 'custom' } as const;
+
+export type ContactEventFieldKind = typeof ContactEventFieldKind[keyof typeof ContactEventFieldKind];
 
 /**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
@@ -4229,10 +4281,23 @@ export type ContactFieldChangedHistoryEvent = {
   redacted?: boolean;
 };
 
+/**
+ * The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key.
+ */
 export type ContactFieldEventProperties = {
-  key: string;
-  value?: unknown;
+  fieldKind: ContactEventFieldKind;
+  coreField?: ContactCoreField;
+  customFieldKey?: string;
+  operation: ContactFieldOperation;
+  /**
+   * The new typed value of a set operation. Omitted for a clear.
+   */
+  newValue?: string | number | boolean;
 };
+
+export const ContactFieldOperation = { SET: 'set', CLEARED: 'cleared' } as const;
+
+export type ContactFieldOperation = typeof ContactFieldOperation[keyof typeof ContactFieldOperation];
 
 /**
  * A core attribute a column of an import writes, by the contract's name (ADR 0072)
@@ -5179,7 +5244,7 @@ export const CountSystemEventAction = {
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
@@ -6300,12 +6365,25 @@ export type EmailComplainedHistoryEvent = {
 };
 
 export type EmailConfirmationEventProperties = {
-  provenance?: string;
+  provenance?: ConfirmationProvenance;
   wording?: string;
   source?: string;
   brand?: string;
   ip?: string;
   via?: string;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type EmailConfirmedHistoryEvent = {
+  action: 'email.confirmed';
+  channel: 'email';
+  properties: EmailConfirmationEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
 };
 
 /**
@@ -6441,8 +6519,8 @@ export type EmailResubscribedHistoryEvent = {
 };
 
 export type EmailReturnEventProperties = {
-  source: string;
-  via: string;
+  source: SendingSourceKind;
+  via: ConsentReturnVia;
   topicId?: number;
   automationId?: number;
 };
@@ -7188,7 +7266,7 @@ export type EventLeaf = {
    * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it.
    */
   filter?: EventFilter;
@@ -7223,7 +7301,7 @@ export type EventLeafInput = {
    * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it.
    */
   filter?: EventFilterInput;
@@ -7283,9 +7361,10 @@ export type EventTrigger = {
   selection: AutomationStartSelection;
   /**
    * The tests of the Event's own properties it must pass; absent, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`).
    */
   filter?: EventFilter;
@@ -7318,9 +7397,10 @@ export type EventTriggerInput = {
   selection: AutomationStartSelectionInput;
   /**
    * The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`).
    */
   filter?: EventFilterInput;
@@ -8491,19 +8571,6 @@ export const MailgunSecret = { SIGNING_KEY: 'signingKey' } as const;
  * The name of a secret setting of the Mailgun adapter
  */
 export type MailgunSecret = typeof MailgunSecret[keyof typeof MailgunSecret];
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type MarketingConfirmedHistoryEvent = {
-  action: 'marketing.confirmed';
-  channel: 'email';
-  properties: EmailConfirmationEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
 
 /**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
@@ -10734,7 +10801,7 @@ export const RuleTriggerAction = {
   EMAIL_OPENED: 'email.opened',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -10892,6 +10959,33 @@ export type SegmentConditionNodeInput = ({
 } & EventLeafInput) | ({
   kind: 'order';
 } & OrderLeafInput);
+
+/**
+ * A reviewed copy of a saved Segment (ADR 0303).
+ */
+export type SegmentTrigger = {
+  kind: 'segment';
+  segmentId: EntityId;
+  segmentName: Name;
+  segmentRevision: Revision;
+  condition: SegmentCondition;
+  entryPolicy: EntryPolicy;
+  cooldownHours: EntryCooldownHours;
+};
+
+/**
+ * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ */
+export type SegmentTriggerInput = {
+  kind: 'segment';
+  segmentId: EntityId;
+  /**
+   * Replace the reviewed audience with the Segment's current Condition and source metadata.
+   */
+  refresh?: boolean;
+  entryPolicy?: EntryPolicy;
+  cooldownHours?: EntryCooldownHours;
+};
 
 /**
  * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -12668,7 +12762,7 @@ export type SiteAnalyticsSubscribedPoint = {
    */
   date: string;
   /**
-   * People who subscribed to the Channel that day: `marketing.confirmed` on email,
+   * People who subscribed to the Channel that day: `email.confirmed` on email,
    * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram
    */
   subscribed: number;
@@ -22414,13 +22508,24 @@ export type SmsConfirmation = {
   confirmedAt: Timestamp;
 };
 
+export type SmsConfirmationEventProperties = {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+  /**
+   * Whether the START that established consent also lifted an SMS opt-out
+   */
+  liftedRefusal?: boolean;
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type SmsConfirmedHistoryEvent = {
   action: 'sms.confirmed';
   channel: 'sms';
-  properties: ConfirmationEventProperties | null;
+  properties: SmsConfirmationEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -23068,7 +23173,7 @@ export const SystemEventAction = {
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
@@ -23144,8 +23249,8 @@ export type SystemHistoryEvent = ({
 } & EmailBouncedHistoryEvent) | ({
   action: 'email.complained';
 } & EmailComplainedHistoryEvent) | ({
-  action: 'marketing.confirmed';
-} & MarketingConfirmedHistoryEvent) | ({
+  action: 'email.confirmed';
+} & EmailConfirmedHistoryEvent) | ({
   action: 'contact.tagged';
 } & ContactTaggedHistoryEvent) | ({
   action: 'contact.untagged';
@@ -23453,11 +23558,12 @@ export type TelegramResubscribedHistoryEvent = {
 };
 
 export type TelegramReturnEventProperties = {
-  source: string;
-  via?: string;
+  source: SendingSourceKind;
+  via?: ConsentReturnVia;
   integrationId?: number;
   destination: string;
   topicId?: number;
+  automationId?: number;
 };
 
 /**

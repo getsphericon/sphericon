@@ -879,6 +879,18 @@ export default interface Resources {
         "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
       },
       "searchPlaceholder": "Search by name",
+      "segment": {
+        "archived": "The source segment is archived.",
+        "changed": "The source segment has changed.",
+        "label": "Segment",
+        "publishUnavailable": "Segment entry observation is unavailable. You can save and review this draft.",
+        "refresh": "Refresh reviewed segment",
+        "refreshPending": "Save to review the updated segment.",
+        "required": "Select a segment",
+        "reviewed": "Reviewed copy of {{name}} · revision {{revision}}",
+        "saveToReview": "Save to review the selected segment.",
+        "unavailable": "The source segment could not be read."
+      },
       "sendBeforeWaitWarning": {
         "message": "This Step can send before a Wait. Add a Wait before it if Contacts need time to act.",
         "reviewStep": "Review {{step}}"
@@ -971,7 +983,8 @@ export default interface Resources {
       "triggerHint": "The event that enrolls a contact into this automation",
       "triggerKind": {
         "date": "A date",
-        "event": "An event"
+        "event": "An event",
+        "segment": "Segment entry"
       },
       "triggerKindLabel": "Enroll on",
       "triggerLabel": "Trigger event",
@@ -2505,6 +2518,26 @@ export default interface Resources {
       "by": "by",
       "clicked": "Clicked",
       "completed": "Completed",
+      "contactCreated": "Created via {{source}}",
+      "contactSources": {
+        "api": "API",
+        "event_source": "Event source",
+        "import": "Import",
+        "instance": "Instance",
+        "manual": "Manual entry",
+        "onsite_form": "Onsite form",
+        "tracker": "Tracker"
+      },
+      "coreFields": {
+        "avatar": "Photo",
+        "birthday": "Birthday",
+        "city": "City",
+        "country": "Country",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "locale": "Language",
+        "timeZone": "Time zone"
+      },
       "delayed": "Delayed",
       "dropped": "Dropped",
       "entered": "Entered",

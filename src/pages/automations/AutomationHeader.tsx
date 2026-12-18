@@ -23,7 +23,9 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
             <EventActionName action={version.trigger.selection.action} />
           </StatusLineValue>
         </Text>
-      ) : (
+      ) : null}
+      {version.trigger.kind === 'segment' && <Text size="sm">{version.trigger.segmentName}</Text>}
+      {version.trigger.kind === 'date' && (
         <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
       )}
       {version.goalEvent === null ? null : (

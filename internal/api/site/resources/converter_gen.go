@@ -2077,11 +2077,13 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	siteapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
 	siteapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	siteapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	siteapiConsentHistoryEntry.LiftedRefusal = site.NewNilBoolFromPtr(source.LiftedRefusal)
 	siteapiConsentHistoryEntry.Wording = site.NewNilStringFromPtr(source.Wording)
 	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.EvidenceSource)
 	siteapiConsentHistoryEntry.Brand = site.NewNilStringFromPtr(source.Brand)
 	siteapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	siteapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	siteapiConsentHistoryEntry.ReturnVia = nilConsentReturnVia(source.ReturnVia)
 	siteapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	siteapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	siteapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)

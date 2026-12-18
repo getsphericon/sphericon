@@ -31,7 +31,7 @@ func TestSiteAutomationPublishFreezesConfirmationChannel(t *testing.T) {
 
 	// test writes: create the Trigger with the implicit all-Channels choice before Publish.
 	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "When email consent is confirmed", Trigger: testhelper.SiteTrigger(systemevent.MarketingConfirmed),
+		Name: "When email consent is confirmed", Trigger: testhelper.SiteTrigger(systemevent.EmailConfirmed),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 	draft := created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection

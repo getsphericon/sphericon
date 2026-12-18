@@ -152,7 +152,10 @@ func namesContact(ev DomainEvent) bool {
 // contactEventNames are the names of the events that name a Contact, sorted: the ones Erasure
 // purges the queued jobs of.
 func (r *Registry) contactEventNames() []string {
-	return slices.DeleteFunc(r.Names(), func(name string) bool { return !r.NamesContact(name) })
+	names := slices.AppendSeq(r.Names(), maps.Keys(r.aliases))
+	names = slices.DeleteFunc(names, func(name string) bool { return !r.NamesContact(name) })
+	slices.Sort(names)
+	return names
 }
 
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row

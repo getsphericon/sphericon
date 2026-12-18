@@ -71,7 +71,7 @@ func (m *Module) recordSMSStop(ctx context.Context, s *ent.Scoped, stop smsStop)
 	}
 	if change.Superseded {
 		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.SMS, number), contactevents.ConsentSuperseded{
-			Observation: events.ObservationStop, Via: stop.Via, DedupID: stop.DedupID, ObservedAt: stop.At,
+			Observation: events.ObservationStop, ObservedAt: stop.At, Via: stop.Via, DedupID: stop.DedupID, ObservedAt: stop.At,
 		})
 	}
 	if change.ID == 0 {

@@ -56,11 +56,13 @@ type HistoryEntry struct {
 	OccurredAt     time.Time
 	ChangedNothing bool
 	Provenance     *confirmation.Provenance
+	LiftedRefusal  *bool
 	// Wording, EvidenceSource and Brand are a Confirmation's evidence; EvidenceSource is where the
 	// evidence was gathered, not a Sending source.
 	Wording, EvidenceSource, Brand *string
 	SendingSource                  *sendingsource.Source
 	Via                            *unsubscribe.Via
+	ReturnVia                      string
 	Message                        *Message
 	SuppressionReason              *suppression.Reason
 	TrackingProvenance             *engagementtrackingconsent.Provenance
@@ -369,6 +371,7 @@ func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
 	switch f.Kind {
 	case events.ConsentConfirmed:
 		out.Provenance = known(confirmation.Provenance(f.Provenance), confirmation.ProvenanceValidator)
+		out.LiftedRefusal = f.LiftedRefusal
 		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
 	case events.ConsentOptedOut:
 		out.SendingSource = f.SendingSource
@@ -378,7 +381,8 @@ func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
 		}
 	case events.ConsentReturned:
 		out.SendingSource = f.SendingSource
-		// A return says how only where its way is an opt-out's too (`api`: the customer's server).
+		out.ReturnVia = f.Via
+		// Also keep the shared API origin in the opt-out field for existing readers.
 		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
 	case events.ConsentTrackingGranted, events.ConsentTrackingDenied:
 		out.TrackingProvenance = known(engagementtrackingconsent.Provenance(f.Provenance), engagementtrackingconsent.ProvenanceValidator)

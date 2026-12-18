@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("entryPolicy", value)
         end
 
-        # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+        # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
         def filter
           @backing_store.get("filter")
         end

@@ -166,7 +166,7 @@ func rejected(t *testing.T, err error) string {
 func TestRecordRefusesReservedActions(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	for _, action := range []string{systemevent.EmailOpened, " Email.Clicked", systemevent.MarketingConfirmed, systemevent.ContactCreated, systemevent.TelegramBound, " Telegram.Unbound"} {
+	for _, action := range []string{systemevent.EmailOpened, " Email.Clicked", systemevent.EmailConfirmed, systemevent.ContactCreated, systemevent.TelegramBound, " Telegram.Unbound"} {
 		err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{{SubjectID: "s-1", Action: action}})
 		reason := rejected(t, err)
 		assert.Contains(t, reason, "reserved", action)

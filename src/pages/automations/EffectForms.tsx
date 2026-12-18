@@ -54,7 +54,12 @@ export function EnrollForm({ step, onEdit }: EffectFormProps<'enroll'>) {
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
   const options = (automations.data?.items ?? [])
-    .filter(({ id, live }) => id !== automationId && live?.trigger.kind !== 'date')
+    .filter(
+      ({ id, live, draft }) =>
+        id !== automationId &&
+        live?.trigger.kind !== 'date' &&
+        (live ?? draft)?.trigger.kind !== 'segment',
+    )
     .map(({ id, name }) => ({ value: id, label: name }))
 
   return (

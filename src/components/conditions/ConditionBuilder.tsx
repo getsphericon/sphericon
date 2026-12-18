@@ -42,6 +42,10 @@ import {
   ChannelStateChannel,
   ChannelStateOperator,
   ContactAttribute,
+  ContactCoreField,
+  ContactEventFieldKind,
+  ContactExportSource,
+  ContactFieldOperation,
   EngagementTrackingChannel,
   EngagementTrackingState,
   EventCountOperator,
@@ -639,7 +643,7 @@ const NO_KEYS: readonly string[] = []
 // EventFilterBuilder is the builder of the filter of the Events of an action (ADR 0133, ADR 0153):
 // an Event matcher's, and an event test's in a Condition. It offers the keys seen on recent Events
 // of the action, the Workspace's Tags for the `tag` of contact.tagged and contact.untagged and its
-// Custom fields for the `key` of contact.field_changed, which the server checks, and, on a message's
+// Custom fields for the `customFieldKey` of contact.field_changed, which the server checks, and, on a message's
 // System event, the Broadcasts and Automations that may have sent it: the kept ones, and the
 // archived ones on request, marked as archived. It hands back the filter as it holds it, its
 // property tests naming no subject.
@@ -697,7 +701,13 @@ export function EventFilterBuilder({
       values.tag = (tags.data?.items ?? []).map((tag) => tag.name)
     }
     if (action === SystemEventAction.CONTACT_FIELD_CHANGED) {
-      values.key = (fields.data?.items ?? []).map((field) => field.key)
+      values.fieldKind = Object.values(ContactEventFieldKind)
+      values.coreField = Object.values(ContactCoreField)
+      values.customFieldKey = (fields.data?.items ?? []).map((field) => field.key)
+      values.operation = Object.values(ContactFieldOperation)
+    }
+    if (action === SystemEventAction.CONTACT_CREATED) {
+      values.source = Object.values(ContactExportSource)
     }
     return values
   }, [action, tags.data, fields.data])

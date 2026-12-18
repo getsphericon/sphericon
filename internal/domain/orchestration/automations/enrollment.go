@@ -136,7 +136,7 @@ type entered struct {
 // enrollmentTargetSkip checks the live target again when a queued Action or Step runs.
 func enrollmentTargetSkip(a *ent.Automation) automationstep.SkipReason {
 	live := a.LiveVersion()
-	if !active(a) || live == nil {
+	if !active(a) || live == nil || live.TriggerSegment != nil {
 		return automationstep.SkipInactiveTarget
 	}
 	if live.TriggerDate != nil {

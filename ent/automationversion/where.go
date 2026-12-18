@@ -380,6 +380,16 @@ func TriggerDateNotNil() predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerDate))
 }
 
+// TriggerSegmentIsNil applies the IsNil predicate on the "trigger_segment" field.
+func TriggerSegmentIsNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIsNull(FieldTriggerSegment))
+}
+
+// TriggerSegmentNotNil applies the NotNil predicate on the "trigger_segment" field.
+func TriggerSegmentNotNil() predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotNull(FieldTriggerSegment))
+}
+
 // GoalIsNil applies the IsNil predicate on the "goal" field.
 func GoalIsNil() predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldIsNull(FieldGoal))

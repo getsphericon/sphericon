@@ -19,7 +19,7 @@ class RuleTriggerAction extends Enum {
     public const EMAIL_OPENED = "email.opened";
     public const EMAIL_RESUBSCRIBED = "email.resubscribed";
     public const EMAIL_UNSUBSCRIBED = "email.unsubscribed";
-    public const MARKETING_CONFIRMED = "marketing.confirmed";
+    public const EMAIL_CONFIRMED = "email.confirmed";
     public const ONSITE_FORM_SUBMITTED = "onsite_form.submitted";
     public const SMS_CLICKED = "sms.clicked";
     public const SMS_CONFIRMED = "sms.confirmed";

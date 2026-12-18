@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersion is the model entity for the AutomationVersion schema.
@@ -48,6 +49,8 @@ type AutomationVersion struct {
 	TriggerFilter *conditiontree.EventFilter `json:"trigger_filter,omitempty"`
 	// TriggerDate holds the value of the "trigger_date" field.
 	TriggerDate *datetrigger.Date `json:"trigger_date,omitempty"`
+	// TriggerSegment holds the value of the "trigger_segment" field.
+	TriggerSegment *segmenttrigger.Snapshot `json:"trigger_segment,omitempty"`
 	// Exits holds the value of the "exits" field.
 	Exits []eventmatcher.Matcher `json:"exits,omitempty"`
 	// Goal holds the value of the "goal" field.
@@ -113,7 +116,7 @@ func (*AutomationVersion) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automationversion.FieldSteps, automationversion.FieldTriggerChannels, automationversion.FieldTriggerChannelSnapshot, automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate, automationversion.FieldExits, automationversion.FieldGoal:
+		case automationversion.FieldSteps, automationversion.FieldTriggerChannels, automationversion.FieldTriggerChannelSnapshot, automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate, automationversion.FieldTriggerSegment, automationversion.FieldExits, automationversion.FieldGoal:
 			values[i] = new([]byte)
 		case automationversion.FieldID, automationversion.FieldWorkspaceID, automationversion.FieldAutomationID, automationversion.FieldVersion, automationversion.FieldCooldownSeconds:
 			values[i] = new(sql.NullInt64)
@@ -222,6 +225,14 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 			} else if value != nil && len(*value) > 0 {
 				if err := json.Unmarshal(*value, &_m.TriggerDate); err != nil {
 					return fmt.Errorf("unmarshal field trigger_date: %w", err)
+				}
+			}
+		case automationversion.FieldTriggerSegment:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field trigger_segment", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.TriggerSegment); err != nil {
+					return fmt.Errorf("unmarshal field trigger_segment: %w", err)
 				}
 			}
 		case automationversion.FieldExits:
@@ -345,6 +356,9 @@ func (_m *AutomationVersion) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("trigger_date=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TriggerDate))
+	builder.WriteString(", ")
+	builder.WriteString("trigger_segment=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TriggerSegment))
 	builder.WriteString(", ")
 	builder.WriteString("exits=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Exits))

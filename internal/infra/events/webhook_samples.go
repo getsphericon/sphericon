@@ -59,7 +59,7 @@ type WebhookSampled interface {
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
 func (r *Registry) sampleEvent(ws int64, name, channel string, at time.Time) DomainEvent {
-	newEvent, known := r.lookup(name)
+	newEvent, known := r.ctors[name]
 	if !known {
 		return &CollectedEvent{
 			WorkspaceID: ws, ContactID: SampleContactID, VisitorID: "visitor-1", SubjectID: "customer-1",

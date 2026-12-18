@@ -36,6 +36,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   handlePublishError,
   beforePublish,
   reviewing,
+  publishUnavailable,
   children,
 }: {
   workspaceId: string
@@ -52,6 +53,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   handlePublishError?: (error: TPublishError) => boolean
   beforePublish: (publish: (revision: number) => void) => void
   reviewing: boolean
+  publishUnavailable?: string | undefined
   children?: ReactNode
 }) {
   const path = { workspaceId, id: resource.id }
@@ -77,6 +79,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     <DraftActions
       pending={pending}
       publishable={publishable}
+      publishUnavailable={publishUnavailable}
       publishing={publish.isPending || reviewing}
       reverting={revert.isPending}
       onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
@@ -96,6 +99,7 @@ export function DraftActions({
   publishing,
   reverting,
   disabled = false,
+  publishUnavailable,
   onPublish,
   onRevert,
   children,
@@ -105,6 +109,7 @@ export function DraftActions({
   publishing: boolean
   reverting: boolean
   disabled?: boolean
+  publishUnavailable?: string | undefined
   onPublish: () => void
   onRevert: () => void
   children?: ReactNode
@@ -130,7 +135,7 @@ export function DraftActions({
           nothing to publish it stays in view, looks disabled and says when it is available
           (docs/standards/ui.md, "Disabled actions"): `data-disabled` rather than `disabled`, so
           the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
-      {publishable || disabled ? (
+      {publishUnavailable === undefined && (publishable || disabled) ? (
         <Button
           leftSection={<IconUpload size={14} aria-hidden />}
           disabled={disabled}
@@ -141,7 +146,7 @@ export function DraftActions({
         </Button>
       ) : (
         <Tooltip
-          label={t(($) => $.draft.nothingToPublish)}
+          label={publishUnavailable ?? t(($) => $.draft.nothingToPublish)}
           events={{ hover: true, focus: true, touch: true }}
         >
           <Button

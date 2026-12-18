@@ -12,6 +12,7 @@
 package rules
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -1098,7 +1099,7 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 	if len(named) == 0 {
 		return nil
 	}
-	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).WithLiveVersion().All(ctx)
+	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).WithLiveAndDraftVersions().All(ctx)
 	if err != nil {
 		return err
 	}
@@ -1111,6 +1112,9 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		target, ok := kept[a.AutomationID]
 		if !ok {
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %d not found", a.AutomationID))
+		}
+		if version := cmp.Or(target.LiveVersion(), target.DraftVersion()); version != nil && version.TriggerSegment != nil {
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on Segment entry, and a rule cannot enroll into it", target.Name))
 		}
 		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))

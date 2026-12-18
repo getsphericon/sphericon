@@ -197,6 +197,41 @@ func TestWebhookPayloadNamesItsTypeAndIDs(t *testing.T) {
 	require.JSONEq(t, `{
 		"id": "evt_1", "type": "contact.created", "occurredAt": "2026-03-01T12:00:00Z",
 		"workspaceId": "7", "subject": "person@example.com", "contactId": "1001",
-		"data": {"contactId": "1001", "email": "person@example.com"}
+		"data": {"contactId": "1001", "email": "person@example.com", "source": "api"}
 	}`, string(body))
+}
+
+func TestContactFieldWebhookPreservesTheNewValueAndOmitsItOnClear(t *testing.T) {
+	contract := loadWebhookContract(t)
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for _, scenario := range []struct {
+		name, key, coreField string
+		newValue             any
+		want                 string
+	}{
+		{"false is still a set", "renewal_enabled", "", false, `{"contactId":"1001","email":null,"fieldKind":"custom","customFieldKey":"renewal_enabled","operation":"set","newValue":false}`},
+		{"clear a core field", "", "city", nil, `{"contactId":"1001","email":null,"fieldKind":"core","coreField":"city","operation":"cleared"}`},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			ev := &contactevents.ContactFieldChanged{
+				WorkspaceID: 7, ContactID: events.SampleContactID,
+				Key: scenario.key, CoreField: scenario.coreField, Value: scenario.newValue,
+			}
+			data, err := json.Marshal(ev)
+			require.NoError(t, err)
+			delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+				ID: "evt_1", Name: ev.EventName(), Version: ev.EventVersion(), WorkspaceID: ev.WorkspaceID,
+				OccurredAt: at, RecordedAt: at, Data: data,
+			})
+			require.NoError(t, err)
+			body, err := delivery.Body(t.Context())
+			require.NoError(t, err)
+			require.NoError(t, contract.validate(body), "%s", body)
+			var payload struct {
+				Data json.RawMessage `json:"data"`
+			}
+			require.NoError(t, json.Unmarshal(body, &payload))
+			require.JSONEq(t, scenario.want, string(payload.Data))
+		})
+	}
 }

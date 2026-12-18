@@ -179,8 +179,8 @@ test('the Trigger card sets the Entry policy and, under again, the cooldown in h
 
 test.each([
   {
-    label: 'Confirmed opt-in',
-    action: 'marketing.confirmed',
+    label: 'Email confirmed',
+    action: 'email.confirmed',
     key: 'provenance',
     value: 'double_opt_in',
   },

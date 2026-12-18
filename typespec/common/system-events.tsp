@@ -43,7 +43,7 @@ enum CountSystemEventAction {
   emailComplained: "email.complained",
 
   /** The Contact confirmed its email address for marketing */
-  marketingConfirmed: "marketing.confirmed",
+  emailConfirmed: "email.confirmed",
 
   /** A Tag was applied to the Contact */
   contactTagged: "contact.tagged",

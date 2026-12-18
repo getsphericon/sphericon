@@ -740,7 +740,7 @@ const (
 	// AutomationHalcyonOnConfirmedID is from fixtures/automations.
 	AutomationHalcyonOnConfirmedID = 9905
 	// AutomationHalcyonOnConfirmedName is from fixtures/automations.
-	AutomationHalcyonOnConfirmedName = "On marketing confirmed"
+	AutomationHalcyonOnConfirmedName = "On email confirmed"
 	// AutomationHalcyonOnConfirmedVersionID is from fixtures/automation_versions.
 	AutomationHalcyonOnConfirmedVersionID = 9905
 	// AutomationHalcyonOnCreatedID is from fixtures/automations.
@@ -1683,12 +1683,12 @@ const (
 	AutomationOnContactTaggedName = "On contact tagged"
 	// AutomationOnContactTaggedVersionID is from fixtures/automation_versions.
 	AutomationOnContactTaggedVersionID = 7420
-	// AutomationOnMarketingConfirmedID is from fixtures/automations.
-	AutomationOnMarketingConfirmedID = 7421
-	// AutomationOnMarketingConfirmedName is from fixtures/automations.
-	AutomationOnMarketingConfirmedName = "On marketing confirmed"
-	// AutomationOnMarketingConfirmedVersionID is from fixtures/automation_versions.
-	AutomationOnMarketingConfirmedVersionID = 7421
+	// AutomationOnEmailConfirmedID is from fixtures/automations.
+	AutomationOnEmailConfirmedID = 7421
+	// AutomationOnEmailConfirmedName is from fixtures/automations.
+	AutomationOnEmailConfirmedName = "On email confirmed"
+	// AutomationOnEmailConfirmedVersionID is from fixtures/automation_versions.
+	AutomationOnEmailConfirmedVersionID = 7421
 	// AutomationOnOpenID is from fixtures/automations.
 	AutomationOnOpenID = 5570
 	// AutomationOnOpenName is from fixtures/automations.
@@ -1745,12 +1745,12 @@ const (
 	AutomationOneQualifyingProductName = "One qualifying product"
 	// AutomationOneQualifyingProductVersionID is from fixtures/automation_versions.
 	AutomationOneQualifyingProductVersionID = 930043
-	// AutomationOptinOnMarketingConfirmedID is from fixtures/automations.
-	AutomationOptinOnMarketingConfirmedID = 975050
-	// AutomationOptinOnMarketingConfirmedName is from fixtures/automations.
-	AutomationOptinOnMarketingConfirmedName = "On marketing confirmed"
-	// AutomationOptinOnMarketingConfirmedVersionID is from fixtures/automation_versions.
-	AutomationOptinOnMarketingConfirmedVersionID = 975050
+	// AutomationOptinOnEmailConfirmedID is from fixtures/automations.
+	AutomationOptinOnEmailConfirmedID = 975050
+	// AutomationOptinOnEmailConfirmedName is from fixtures/automations.
+	AutomationOptinOnEmailConfirmedName = "On email confirmed"
+	// AutomationOptinOnEmailConfirmedVersionID is from fixtures/automation_versions.
+	AutomationOptinOnEmailConfirmedVersionID = 975050
 	// AutomationOrDatedBirthdayDraftID is from fixtures/automations.
 	AutomationOrDatedBirthdayDraftID = 938007
 	// AutomationOrDatedBirthdayDraftName is from fixtures/automations.
@@ -8496,7 +8496,7 @@ const (
 	// EventBystanderSentID is from fixtures/events.
 	EventBystanderSentID = 971
 	// EventCarrySegmentConfirmedAction is from fixtures/events.
-	EventCarrySegmentConfirmedAction = "marketing.confirmed"
+	EventCarrySegmentConfirmedAction = "email.confirmed"
 	// EventCarrySegmentConfirmedEmail is from fixtures/events.
 	EventCarrySegmentConfirmedEmail = "seg-old@carried.example.com"
 	// EventCarrySegmentConfirmedID is from fixtures/events.
@@ -8548,7 +8548,7 @@ const (
 	// EventErasableComplainedID is from fixtures/events.
 	EventErasableComplainedID = 956
 	// EventErasableConfirmedAction is from fixtures/events.
-	EventErasableConfirmedAction = "marketing.confirmed"
+	EventErasableConfirmedAction = "email.confirmed"
 	// EventErasableConfirmedEmail is from fixtures/events.
 	EventErasableConfirmedEmail = "erin@initech.test"
 	// EventErasableConfirmedID is from fixtures/events.
@@ -8668,31 +8668,31 @@ const (
 	// EventGothamSmsUnsubscribedOnThe8thPhone is from fixtures/events.
 	EventGothamSmsUnsubscribedOnThe8thPhone = "+12125550931"
 	// EventGothamSubscribedAtMidnightOnThe8thAction is from fixtures/events.
-	EventGothamSubscribedAtMidnightOnThe8thAction = "marketing.confirmed"
+	EventGothamSubscribedAtMidnightOnThe8thAction = "email.confirmed"
 	// EventGothamSubscribedAtMidnightOnThe8thEmail is from fixtures/events.
 	EventGothamSubscribedAtMidnightOnThe8thEmail = "b@gotham.test"
 	// EventGothamSubscribedAtMidnightOnThe8thID is from fixtures/events.
 	EventGothamSubscribedAtMidnightOnThe8thID = 9301
 	// EventGothamSubscribedBackfilledAction is from fixtures/events.
-	EventGothamSubscribedBackfilledAction = "marketing.confirmed"
+	EventGothamSubscribedBackfilledAction = "email.confirmed"
 	// EventGothamSubscribedBackfilledEmail is from fixtures/events.
 	EventGothamSubscribedBackfilledEmail = "g@gotham.test"
 	// EventGothamSubscribedBackfilledID is from fixtures/events.
 	EventGothamSubscribedBackfilledID = 9306
 	// EventGothamSubscribedLateOnThe7thAction is from fixtures/events.
-	EventGothamSubscribedLateOnThe7thAction = "marketing.confirmed"
+	EventGothamSubscribedLateOnThe7thAction = "email.confirmed"
 	// EventGothamSubscribedLateOnThe7thEmail is from fixtures/events.
 	EventGothamSubscribedLateOnThe7thEmail = "a@gotham.test"
 	// EventGothamSubscribedLateOnThe7thID is from fixtures/events.
 	EventGothamSubscribedLateOnThe7thID = 9300
 	// EventGothamSubscribedLateOnThe8thAction is from fixtures/events.
-	EventGothamSubscribedLateOnThe8thAction = "marketing.confirmed"
+	EventGothamSubscribedLateOnThe8thAction = "email.confirmed"
 	// EventGothamSubscribedLateOnThe8thEmail is from fixtures/events.
 	EventGothamSubscribedLateOnThe8thEmail = "c@gotham.test"
 	// EventGothamSubscribedLateOnThe8thID is from fixtures/events.
 	EventGothamSubscribedLateOnThe8thID = 9302
 	// EventGothamSubscribedOnThe6thAction is from fixtures/events.
-	EventGothamSubscribedOnThe6thAction = "marketing.confirmed"
+	EventGothamSubscribedOnThe6thAction = "email.confirmed"
 	// EventGothamSubscribedOnThe6thEmail is from fixtures/events.
 	EventGothamSubscribedOnThe6thEmail = "f@gotham.test"
 	// EventGothamSubscribedOnThe6thID is from fixtures/events.
@@ -8900,7 +8900,7 @@ const (
 	// EventOldComplainedID is from fixtures/events.
 	EventOldComplainedID = 304
 	// EventOldConfirmedAction is from fixtures/events.
-	EventOldConfirmedAction = "marketing.confirmed"
+	EventOldConfirmedAction = "email.confirmed"
 	// EventOldConfirmedEmail is from fixtures/events.
 	EventOldConfirmedEmail = "old303@example.com"
 	// EventOldConfirmedID is from fixtures/events.

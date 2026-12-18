@@ -82,7 +82,7 @@ func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 	require.NotNil(t, fact)
 	assert.Equal(t, confirmation.ProvenanceCarried, fact.Provenance, "the Contact's consent says it was carried")
 
-	confirmed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.CarrierID), event.Action(systemevent.MarketingConfirmed), event.ContactID(id), event.Email("carry-new@carried.example.com")).AllX(t.Context())
+	confirmed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.CarrierID), event.Action(systemevent.EmailConfirmed), event.ContactID(id), event.Email("carry-new@carried.example.com")).AllX(t.Context())
 	type seen struct {
 		history         bool
 		provenance, via any
@@ -190,7 +190,7 @@ func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T)
 
 	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryCarriedDestination)
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got)
-	confirmed := env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{"email": fixtures.ConfirmationCarryCarriedDestination})
+	confirmed := env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": fixtures.ConfirmationCarryCarriedDestination})
 	assert.Equal(t, "203.0.113.10", confirmed.Data["ip"])
 }
 

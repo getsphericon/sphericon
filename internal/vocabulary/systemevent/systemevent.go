@@ -99,7 +99,7 @@ var (
 // decisions, and the observations that changed nothing (ADR 0154). The partial indexes that find
 // them by Destination are declared over this list (ConsentFactPredicate).
 var ConsentFactActions = []string{
-	MarketingConfirmed, SmsConfirmed,
+	EmailConfirmed, SmsConfirmed,
 	EmailUnsubscribed, SmsUnsubscribed, TelegramUnsubscribed,
 	EmailResubscribed, TelegramResubscribed,
 	EmailEngagementTrackingGranted, EmailEngagementTrackingDenied,

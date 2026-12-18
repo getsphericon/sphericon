@@ -66,10 +66,10 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
 	// The carried Confirmation is history: no Automation is evaluated for it and no webhook is queued.
 	for _, args := range env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.MarketingConfirmed, args["action"], "no Automation starts")
+		assert.NotEqual(t, systemevent.EmailConfirmed, args["action"], "no Automation starts")
 	}
 	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.MarketingConfirmed, queued.Name, "no webhook endpoint receives it")
+		assert.NotEqual(t, systemevent.EmailConfirmed, queued.Name, "no webhook endpoint receives it")
 	}
 }
 
@@ -92,7 +92,7 @@ func TestAnOrdinaryConfirmationQueuesItsAutomationAndItsWebhook(t *testing.T) {
 	require.NoError(t, err)
 
 	evaluated := lo.Map(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), func(args map[string]any, _ int) any { return args["action"] })
-	assert.Contains(t, evaluated, any(systemevent.MarketingConfirmed), "the Automations are evaluated for it")
+	assert.Contains(t, evaluated, any(systemevent.EmailConfirmed), "the Automations are evaluated for it")
 	delivered := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
-	assert.Contains(t, delivered, systemevent.MarketingConfirmed, "the webhook endpoint receives it")
+	assert.Contains(t, delivered, systemevent.EmailConfirmed, "the webhook endpoint receives it")
 }

@@ -411,7 +411,7 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 		{"an exit naming a Tag the Workspace lacks", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger},
 			ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: propertyEq(t, "tag", "no-such-tag")}}}, automations.ErrInvalidExitEvent},
 		{"a goal naming a Custom field the Workspace lacks", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger},
-			GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactFieldChanged, Filter: propertyEq(t, "key", "no_such_field")}}, automations.ErrInvalidGoalEvent},
+			GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactFieldChanged, Filter: propertyEq(t, "customFieldKey", "no_such_field")}}, automations.ErrInvalidGoalEvent},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

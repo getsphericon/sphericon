@@ -44,7 +44,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntryPolicy?>("entryPolicy"); }
             set { BackingStore?.Set("entryPolicy", value); }
         }
-        /// <summary>The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).</summary>
+        /// <summary>The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EventFilterInput? Filter

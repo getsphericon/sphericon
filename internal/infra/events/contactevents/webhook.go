@@ -15,10 +15,11 @@ import (
 type contactCreatedData struct {
 	ContactID string `json:"contactId"`
 	Email     string `json:"email"`
+	Source    string `json:"source,omitempty"`
 }
 
 func (e *ContactCreated) WebhookShape() any {
-	return contactCreatedData{ContactID: events.PublicID(e.ContactID), Email: e.Email}
+	return contactCreatedData{ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source}
 }
 
 type contactErasedData struct {
@@ -44,7 +45,7 @@ func (e *ContactErased) WebhookShape() any {
 	}
 }
 
-type marketingConfirmedData struct {
+type emailConfirmedData struct {
 	ContactID  *string `json:"contactId"`
 	Email      string  `json:"email"`
 	Provenance string  `json:"provenance"`
@@ -54,25 +55,26 @@ type marketingConfirmedData struct {
 	Brand      *string `json:"brand"`
 }
 
-func (e *MarketingConfirmed) WebhookShape() any {
-	return marketingConfirmedData{
+func (e *EmailConfirmed) WebhookShape() any {
+	return emailConfirmedData{
 		ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email, Provenance: e.Provenance, IP: events.TextOrNull(e.IP),
 		Wording: events.TextOrNull(e.Wording), Source: events.TextOrNull(e.Source), Brand: events.TextOrNull(e.Brand),
 	}
 }
 
 type smsConfirmedData struct {
-	ContactID  *string `json:"contactId"`
-	Phone      string  `json:"phone"`
-	Provenance string  `json:"provenance"`
-	Wording    *string `json:"wording"`
-	Source     *string `json:"source"`
-	Brand      *string `json:"brand"`
+	LiftedRefusal *bool   `json:"liftedRefusal"`
+	ContactID     *string `json:"contactId"`
+	Phone         string  `json:"phone"`
+	Provenance    string  `json:"provenance"`
+	Wording       *string `json:"wording"`
+	Source        *string `json:"source"`
+	Brand         *string `json:"brand"`
 }
 
 func (e *SmsConfirmed) WebhookShape() any {
 	return smsConfirmedData{
-		ContactID: events.PublicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance,
+		ContactID: events.PublicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance, LiftedRefusal: e.LiftedRefusal,
 		Wording: events.TextOrNull(e.Wording), Source: events.TextOrNull(e.Source), Brand: events.TextOrNull(e.Brand),
 	}
 }
@@ -87,15 +89,11 @@ func (e *ContactTagChange) WebhookShape() any {
 	return contactTagChangeData{ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), Tag: e.Tag}
 }
 
-type contactFieldChangedData struct {
-	ContactID string  `json:"contactId"`
-	Email     *string `json:"email"`
-	Key       string  `json:"key"`
-	Value     any     `json:"value"`
-}
-
 func (e *ContactFieldChanged) WebhookShape() any {
-	return contactFieldChangedData{ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), Key: e.Key, Value: e.Value}
+	data := e.fieldProperties()
+	data["contactId"] = events.PublicID(e.ContactID)
+	data["email"] = events.TextOrNull(e.Email)
+	return data
 }
 
 type bindingChangeData struct {

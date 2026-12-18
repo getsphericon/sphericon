@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // Mutation represents an operation that mutates the AutomationVersion nodes in the graph.
@@ -33,6 +34,7 @@ type Mutation struct {
 	appendtrigger_channel_snapshot []string
 	trigger_filter                 **conditiontree.EventFilter
 	trigger_date                   **datetrigger.Date
+	trigger_segment                **segmenttrigger.Snapshot
 	exits                          *[]eventmatcher.Matcher
 	appendexits                    []eventmatcher.Matcher
 	goal                           **eventmatcher.Matcher
@@ -397,6 +399,38 @@ func (m *Mutation) ResetTriggerDate() {
 	delete(m.clearedFields, FieldTriggerDate)
 }
 
+// SetTriggerSegment sets the "trigger_segment" field.
+func (m *Mutation) SetTriggerSegment(s *segmenttrigger.Snapshot) {
+	m.trigger_segment = &s
+}
+
+// TriggerSegment returns the value of the "trigger_segment" field in the mutation.
+func (m *Mutation) TriggerSegment() (r *segmenttrigger.Snapshot, exists bool) {
+	v := m.trigger_segment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTriggerSegment clears the value of the "trigger_segment" field.
+func (m *Mutation) ClearTriggerSegment() {
+	m.trigger_segment = nil
+	m.clearedFields[FieldTriggerSegment] = struct{}{}
+}
+
+// TriggerSegmentCleared returns if the "trigger_segment" field was cleared in this mutation.
+func (m *Mutation) TriggerSegmentCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerSegment]
+	return ok
+}
+
+// ResetTriggerSegment resets all changes to the "trigger_segment" field.
+func (m *Mutation) ResetTriggerSegment() {
+	m.trigger_segment = nil
+	delete(m.clearedFields, FieldTriggerSegment)
+}
+
 // SetExits sets the "exits" field.
 func (m *Mutation) SetExits(e []eventmatcher.Matcher) {
 	m.exits = &e
@@ -695,7 +729,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -731,6 +765,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.trigger_date != nil {
 		fields = append(fields, FieldTriggerDate)
+	}
+	if m.trigger_segment != nil {
+		fields = append(fields, FieldTriggerSegment)
 	}
 	if m.exits != nil {
 		fields = append(fields, FieldExits)
@@ -779,6 +816,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TriggerFilter()
 	case FieldTriggerDate:
 		return m.TriggerDate()
+	case FieldTriggerSegment:
+		return m.TriggerSegment()
 	case FieldExits:
 		return m.Exits()
 	case FieldGoal:
@@ -889,6 +928,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTriggerDate(v)
 		return nil
+	case FieldTriggerSegment:
+		v, ok := value.(*segmenttrigger.Snapshot)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggerSegment(v)
+		return nil
 	case FieldExits:
 		v, ok := value.([]eventmatcher.Matcher)
 		if !ok {
@@ -993,6 +1039,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTriggerDate) {
 		fields = append(fields, FieldTriggerDate)
 	}
+	if m.FieldCleared(FieldTriggerSegment) {
+		fields = append(fields, FieldTriggerSegment)
+	}
 	if m.FieldCleared(FieldGoal) {
 		fields = append(fields, FieldGoal)
 	}
@@ -1024,6 +1073,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldTriggerDate:
 		m.ClearTriggerDate()
+		return nil
+	case FieldTriggerSegment:
+		m.ClearTriggerSegment()
 		return nil
 	case FieldGoal:
 		m.ClearGoal()
@@ -1074,6 +1126,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldTriggerDate:
 		m.ResetTriggerDate()
+		return nil
+	case FieldTriggerSegment:
+		m.ResetTriggerSegment()
 		return nil
 	case FieldExits:
 		m.ResetExits()

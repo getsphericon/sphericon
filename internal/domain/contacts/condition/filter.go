@@ -503,7 +503,7 @@ type Definitions struct {
 
 // NamedDefinitions is what the filter of a matcher on action names (Definitions): the value of each
 // eq and neq test, at any depth, of the property of action that holds a definition's name, the
-// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed. A contains or
+// `tag` of contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed. A contains or
 // beginsWith test names a pattern, not a definition. A filter that does not read names nothing.
 func NamedDefinitions(action string, f conditiontree.EventFilter) Definitions {
 	var d Definitions
@@ -511,7 +511,7 @@ func NamedDefinitions(action string, f conditiontree.EventFilter) Definitions {
 	case systemevent.ContactTagged, systemevent.ContactUntagged:
 		d.Tags = namesOf(f, "tag")
 	case systemevent.ContactFieldChanged:
-		d.CustomFields = namesOf(f, "key")
+		d.CustomFields = namesOf(f, "customFieldKey")
 	case systemevent.OnsiteFormSubmitted:
 		d.Forms = namesOf(f, "formId")
 	}

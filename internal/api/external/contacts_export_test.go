@@ -84,7 +84,7 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	assert.ElementsMatch(t, []string{"vis-export-laptop", "vis-export-phone"}, visitors)
 
 	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
-	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
+	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.EmailConfirmed}, actions)
 
 	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
 		return u.Destination + " " + string(u.SendingSource.Kind)
@@ -211,7 +211,7 @@ func TestExternalContactsExportByEmailMatchesByID(t *testing.T) {
 
 	assert.Equal(t, entityIDString(fixtures.ContactExportSubjectID), doc.Contact.ID)
 	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
-	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
+	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.EmailConfirmed}, actions)
 }
 
 func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {

@@ -127,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -12556,6 +12557,14 @@ func (x *AutomationVersionScopedCreate) SetTriggerDate(v *datetrigger.Date) *Aut
 
 const RoleOf_AutomationVersionScopedCreate_SetTriggerDate = RoleStep
 
+// SetTriggerSegment sets the "trigger_segment" field.
+func (x *AutomationVersionScopedCreate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetTriggerSegment = RoleStep
+
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedCreate) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetExits(v) })
@@ -12911,6 +12920,22 @@ func (x *AutomationVersionScopedUpdateOne) ClearTriggerDate() *AutomationVersion
 }
 
 const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerDate = RoleStep
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (x *AutomationVersionScopedUpdateOne) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerSegment = RoleStep
+
+// ClearTriggerSegment clears the value of the "trigger_segment" field.
+func (x *AutomationVersionScopedUpdateOne) ClearTriggerSegment() *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.ClearTriggerSegment() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerSegment = RoleStep
 
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedUpdateOne) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedUpdateOne {
@@ -13315,6 +13340,22 @@ func (x *AutomationVersionScopedUpdate) ClearTriggerDate() *AutomationVersionSco
 }
 
 const RoleOf_AutomationVersionScopedUpdate_ClearTriggerDate = RoleStep
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (x *AutomationVersionScopedUpdate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerSegment(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetTriggerSegment = RoleStep
+
+// ClearTriggerSegment clears the value of the "trigger_segment" field.
+func (x *AutomationVersionScopedUpdate) ClearTriggerSegment() *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.ClearTriggerSegment() })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_ClearTriggerSegment = RoleStep
 
 // SetExits sets the "exits" field.
 func (x *AutomationVersionScopedUpdate) SetExits(v []eventmatcher.Matcher) *AutomationVersionScopedUpdate {

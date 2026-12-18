@@ -40,7 +40,7 @@ func smsConsent(destination string) *externalapi.CreateConfirmationInput {
 }
 
 // A number is not texted until an API client records the consent it collected; the evidence lands
-// in sms.confirmed, never in email's marketing.confirmed, and the number becomes eligible on sms
+// in sms.confirmed, never in email's email.confirmed, and the number becomes eligible on sms
 // (ADR 0077).
 func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -61,8 +61,8 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 		"phone": fixtures.ContactTexterPhone, "contactId": fixtures.ContactTexterID, "provenance": "imported",
 		"wording": "Yes, text me offers from Acme. Reply STOP to opt out.", "source": "checkout form", "brand": "Acme",
 	})
-	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
-	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
+	emailConfirmed := env.QueuedMatching(t, systemevent.EmailConfirmed, nil)
+	assert.Empty(t, emailConfirmed, "email.confirmed is email's")
 }
 
 // A weaker provenance never replaces a stronger one: an import over a START keeps the START and
@@ -201,6 +201,6 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 	assert.Equal(t, skipreason.Unconfirmed, withoutConsent.Reason)
 	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": "+14155550830"})
 	assert.Equal(t, "store signup sheet", smsConfirmed.Data["source"])
-	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
-	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
+	emailConfirmed := env.QueuedMatching(t, systemevent.EmailConfirmed, nil)
+	assert.Empty(t, emailConfirmed, "email.confirmed is email's")
 }

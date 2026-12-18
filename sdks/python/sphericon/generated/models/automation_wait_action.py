@@ -14,7 +14,7 @@ class AutomationWaitAction(str, Enum):
     EmailEngagement_tracking_granted = "email.engagement_tracking_granted",
     EmailOpened = "email.opened",
     EmailUnsubscribed = "email.unsubscribed",
-    MarketingConfirmed = "marketing.confirmed",
+    EmailConfirmed = "email.confirmed",
     Onsite_formSubmitted = "onsite_form.submitted",
     SmsClicked = "sms.clicked",
     SmsConfirmed = "sms.confirmed",

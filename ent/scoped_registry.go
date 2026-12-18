@@ -1084,6 +1084,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.TriggerDate).IsZero() {
 					b.SetTriggerDate(src.TriggerDate)
 				}
+				if !reflect.ValueOf(src.TriggerSegment).IsZero() {
+					b.SetTriggerSegment(src.TriggerSegment)
+				}
 				b.SetExits(src.Exits)
 				if !reflect.ValueOf(src.Goal).IsZero() {
 					b.SetGoal(src.Goal)

@@ -136,24 +136,24 @@ func (r *triggerRouter) deliver(t *testing.T) []string {
 	return actions
 }
 
-// marketing.confirmed is email's consent alone: an Automation triggered on it (a welcome email
+// email.confirmed is email's consent alone: an Automation triggered on it (a welcome email
 // after double opt-in) does not enroll a Contact whose phone's SMS consent is recorded, which is
 // sms.confirmed, and does enroll it once its address confirms (ADR 0077). A trigger is an action
 // with no property filter, so sharing the action would enroll every phone that consented. Fixture:
-// the Automation the fixtures trigger on marketing.confirmed, and the Texter, whose phone and
+// the Automation the fixtures trigger on email.confirmed, and the Texter, whose phone and
 // address have no Confirmation.
-func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *testing.T) {
+func TestAnAutomationTriggeredByEmailConfirmedIgnoresAnSMSConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	router := &triggerRouter{env: env}
 	runs := func() []*ent.AutomationRun {
 		t.Helper()
 		return env.Unscoped.AutomationRun.Query().
-			Where(automationrun.AutomationID(fixtures.AutomationOnMarketingConfirmedID), automationrun.ContactID(fixtures.ContactTexterID)).
+			Where(automationrun.AutomationID(fixtures.AutomationOnEmailConfirmedID), automationrun.ContactID(fixtures.ContactTexterID)).
 			AllX(ctx)
 	}
 
-	// test writes: the SMS Confirmation of the phone is the trigger under test: it records sms.confirmed and must not enroll the marketing.confirmed Automation
+	// test writes: the SMS Confirmation of the phone is the trigger under test: it records sms.confirmed and must not enroll the email.confirmed Automation
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(ctx, &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: fixtures.ContactTexterPhone,
 		Wording: "Text me offers", Source: "checkout form", Brand: "Acme",
@@ -162,12 +162,12 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 
 	onSMS := router.deliver(t)
 	afterSMS := runs()
-	// test writes: the email Confirmation of the address is the trigger under test: it records marketing.confirmed and must now enroll the Contact
+	// test writes: the email Confirmation of the address is the trigger under test: it records email.confirmed and must now enroll the Contact
 	target := linktarget.Confirmation{
 		Destination: fixtures.ContactTexterEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactTexterID,
 	}
 	proof := env.ConfirmationProof(t, target)
-	// test writes: the confirmed address must enroll through the marketing.confirmed trigger.
+	// test writes: the confirmed address must enroll through the email.confirmed trigger.
 	err = testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
 	require.NoError(t, err)
 	onEmail := router.deliver(t)
@@ -175,8 +175,8 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 
 	assert.Equal(t, []string{systemevent.SmsConfirmed}, onSMS, "the SMS consent is an Event of the Contact")
 	assert.Empty(t, afterSMS, "an SMS Confirmation starts no welcome email")
-	assert.Equal(t, []string{systemevent.MarketingConfirmed}, onEmail)
+	assert.Equal(t, []string{systemevent.EmailConfirmed}, onEmail)
 	emailActions := lo.Map(afterEmail, func(run *ent.AutomationRun, _ int) string { return *run.EventAction })
-	require.Equal(t, []string{systemevent.MarketingConfirmed}, emailActions, "the address's confirmation does")
-	assert.Equal(t, systemevent.MarketingConfirmed, *afterEmail[0].EventAction)
+	require.Equal(t, []string{systemevent.EmailConfirmed}, emailActions, "the address's confirmation does")
+	assert.Equal(t, systemevent.EmailConfirmed, *afterEmail[0].EventAction)
 }

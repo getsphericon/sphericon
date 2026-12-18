@@ -2341,7 +2341,7 @@ type Handler interface {
 	// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
 	// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
 	// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-	// yet), each with its `marketing.confirmed` Event recorded as history that starts no Automation and
+	// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
 	// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
 	// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
 	// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.

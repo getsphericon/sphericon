@@ -702,6 +702,7 @@ var (
 		{Name: "trigger_channel_snapshot", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_filter", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_date", Type: field.TypeJSON, Nullable: true},
+		{Name: "trigger_segment", Type: field.TypeJSON, Nullable: true},
 		{Name: "exits", Type: field.TypeJSON, Default: "[]"},
 		{Name: "goal", Type: field.TypeJSON, Nullable: true},
 		{Name: "entry_policy", Type: field.TypeEnum, Enums: []string{"once", "again"}},
@@ -718,13 +719,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_versions_automations_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[16]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[17]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_versions_workspaces_automation_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[17]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[18]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -733,12 +734,12 @@ var (
 			{
 				Name:    "automation_versions_workspace_id_automation_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16], AutomationVersionsColumns[3]},
+				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17], AutomationVersionsColumns[3]},
 			},
 			{
 				Name:    "automation_versions_one_live",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
+				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -746,7 +747,7 @@ var (
 			{
 				Name:    "automation_versions_one_draft",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
+				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'draft'",
 				},
@@ -754,7 +755,7 @@ var (
 			{
 				Name:    "automation_versions_live_trigger_action",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[6]},
+				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -762,7 +763,7 @@ var (
 			{
 				Name:    "automation_versions_date_trigger",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[17], AutomationVersionsColumns[16]},
+				Columns: []*schema.Column{AutomationVersionsColumns[18], AutomationVersionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live' AND trigger_date IS NOT NULL",
 				},
@@ -2231,7 +2232,7 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[26], EventsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
+					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
 			},
 			{
@@ -2239,7 +2240,7 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[26], EventsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "action IN ('marketing.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
+					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
 			},
 			{

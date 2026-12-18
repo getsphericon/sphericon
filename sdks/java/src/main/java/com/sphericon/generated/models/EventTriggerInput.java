@@ -85,7 +85,7 @@ public class EventTriggerInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the filter property value. The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Gets the filter property value. The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @return a {@link EventFilterInput}
      */
     @jakarta.annotation.Nullable
@@ -151,7 +151,7 @@ public class EventTriggerInput implements BackedModel, Parsable {
         this.backingStore.set("entryPolicy", value);
     }
     /**
-     * Sets the filter property value. The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Sets the filter property value. The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @param value Value to set for the filter property.
      */
     public void setFilter(@jakarta.annotation.Nullable final EventFilterInput value) {

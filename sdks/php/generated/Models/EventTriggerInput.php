@@ -98,7 +98,7 @@ class EventTriggerInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the filter property value. The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Gets the filter property value. The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @return EventFilterInput|null
     */
     public function getFilter(): ?EventFilterInput {
@@ -179,7 +179,7 @@ class EventTriggerInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the filter property value. The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Sets the filter property value. The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @param EventFilterInput|null $value Value to set for the filter property.
     */
     public function setFilter(?EventFilterInput $value): void {

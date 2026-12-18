@@ -51,6 +51,15 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
+        # Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+        def lifted_refusal
+          @backing_store.get("liftedRefusal")
+        end
+
+        def lifted_refusal=(value)
+          @backing_store.set("liftedRefusal", value)
+        end
+
         # The message whose link or button an opt-out used; null when it names none
         def message
           @backing_store.get("message")
@@ -76,6 +85,15 @@ module Sphericon
 
         def provenance=(value)
           @backing_store.set("provenance", value)
+        end
+
+        # How the opt-out was lifted, if the Event records a return origin
+        def return_via
+          @backing_store.get("returnVia")
+        end
+
+        def return_via=(value)
+          @backing_store.set("returnVia", value)
         end
 
         # The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
@@ -155,9 +173,11 @@ module Sphericon
             "brand" => ->(n) { @backing_store.set("brand", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryBrand.create_from_discriminator_value(pn) })) },
             "changedNothing" => ->(n) { @backing_store.set("changedNothing", n.get_boolean_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConsentHistoryKind)) },
+            "liftedRefusal" => ->(n) { @backing_store.set("liftedRefusal", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntryLiftedRefusal.create_from_discriminator_value(pn) })) },
             "message" => ->(n) { @backing_store.set("message", n.get_object_value(->(pn) { Sphericon::Generated::Models::OptOutMessage.create_from_discriminator_value(pn) })) },
             "occurredAt" => ->(n) { @backing_store.set("occurredAt", n.get_date_time_value) },
             "provenance" => ->(n) { @backing_store.set("provenance", n.get_enum_value(Sphericon::Generated::Models::ConfirmationProvenance)) },
+            "returnVia" => ->(n) { @backing_store.set("returnVia", n.get_enum_value(Sphericon::Generated::Models::ConsentReturnVia)) },
             "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
             "source" => ->(n) { @backing_store.set("source", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConsentHistoryEntrySource.create_from_discriminator_value(pn) })) },
             "suppressionReason" => ->(n) { @backing_store.set("suppressionReason", n.get_enum_value(Sphericon::Generated::Models::SuppressionReason)) },
@@ -176,9 +196,11 @@ module Sphericon
           writer.write_object_value("brand", @backing_store.get("brand"))
           writer.write_boolean_value("changedNothing", @backing_store.get("changedNothing"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_object_value("liftedRefusal", @backing_store.get("liftedRefusal"))
           writer.write_object_value("message", @backing_store.get("message"))
           writer.write_date_time_value("occurredAt", @backing_store.get("occurredAt"))
           writer.write_enum_value("provenance", @backing_store.get("provenance"))
+          writer.write_enum_value("returnVia", @backing_store.get("returnVia"))
           writer.write_object_value("sendingSource", @backing_store.get("sendingSource"))
           writer.write_object_value("source", @backing_store.get("source"))
           writer.write_enum_value("suppressionReason", @backing_store.get("suppressionReason"))

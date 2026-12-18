@@ -1,5 +1,5 @@
 import { Group, Text, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
-import { IconBolt, IconCalendarEvent } from '@tabler/icons-react'
+import { IconBolt, IconCalendarEvent, IconUsersGroup } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -7,11 +7,11 @@ import { EventActionCell } from '../../components/EventActionName.tsx'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationTrigger } from '../../generated/site/types.gen.ts'
 
-// TriggerKindIcon is the kind of a Trigger, an Event or a date, as a dimmed icon with its name in a
+// TriggerKindIcon is the kind of a Trigger as a dimmed icon with its name in a
 // tooltip and, hidden, in the text.
 function TriggerKindIcon({ kind }: { kind: AutomationTrigger['kind'] }) {
   const { t } = useTranslation()
-  const Icon = kind === 'event' ? IconBolt : IconCalendarEvent
+  const Icon = { event: IconBolt, date: IconCalendarEvent, segment: IconUsersGroup }[kind]
   const name = t(($) => $.automations.triggerKind[kind])
   return (
     <Tooltip label={name}>
@@ -44,7 +44,7 @@ function DateFieldName({
 }
 
 // TriggerCell is what enrolls Contacts, after the icon of its kind: an Event as the two-line Event
-// cell, a date as the name of the Contact field it waits for.
+// cell, a date as the name of its Contact field and a Segment by its reviewed name.
 export function TriggerCell({
   trigger,
   workspaceId,
@@ -59,7 +59,11 @@ export function TriggerCell({
         <EventActionCell action={trigger.selection.action} />
       ) : (
         <Text span inherit>
-          <DateFieldName field={trigger.field} workspaceId={workspaceId} />
+          {trigger.kind === 'segment' ? (
+            trigger.segmentName
+          ) : (
+            <DateFieldName field={trigger.field} workspaceId={workspaceId} />
+          )}
         </Text>
       )}
     </Group>

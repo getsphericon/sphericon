@@ -26,7 +26,7 @@ import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { storedSteps } from './definition.ts'
-import { automationDraftActions } from './draftActions.ts'
+import { automationDraftActions, publishUnavailableFor } from './draftActions.ts'
 import { useStepLabel } from './stepLabel.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -70,7 +70,9 @@ function AutomationVersionSummary({
               <Text size="sm">{t(($) => $.automations.triggerFiltered)}</Text>
             ) : null}
           </>
-        ) : (
+        ) : null}
+        {version.trigger.kind === 'segment' && <Text size="sm">{version.trigger.segmentName}</Text>}
+        {version.trigger.kind === 'date' && (
           <Text size="sm">{t(($) => $.automations.triggerOnDate)}</Text>
         )}
       </Group>
@@ -228,6 +230,7 @@ function AutomationReportContent() {
             handlePublishError={publishRefusal}
             beforePublish={(publish) => publishReview.review({ automationId, publish })}
             reviewing={publishReview.reading}
+            publishUnavailable={publishUnavailableFor(t, automation)}
           >
             <EditLink
               target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}

@@ -30,7 +30,7 @@ type Grandfathered struct {
 // Grandfather records a Confirmation with provenance grandfathered for the email addresses of the
 // scoped Workspace's Contacts that are mailable and unconfirmed (eligibility.UnconfirmedMailable),
 // at most limit of them, in the order of the Contacts after the one after names (0 starts at the
-// first), in the transaction s is bound to (ADR 0013). Each has its marketing.confirmed Event,
+// first), in the transaction s is bound to (ADR 0013). Each has its email.confirmed Event,
 // recorded as history that starts no Automation and reaches no webhook. It is what turning
 // confirmed opt-in on asserts for the list mailable then, through the one writer (recordIn): an
 // address a stronger Confirmation or a later opt-out already covers records nothing. A Contact

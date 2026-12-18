@@ -173,8 +173,8 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 	if err != nil {
 		return false, err
 	}
-	applied, err := m.unsubs.LiftSMS(ctx, s, number, at)
-	if err != nil || !applied {
+	lift, err := m.unsubs.LiftSMS(ctx, s, number, at)
+	if err != nil || !lift.Admitted {
 		return false, err
 	}
 	holder, err := holderOf(ctx, s, channels.SMS, number)
@@ -183,7 +183,7 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 	}
 	_, err = m.recordIn(ctx, s, grant{
 		channel: channels.SMS, destination: number, provenance: confirmation.ProvenanceKeyword,
-		contactID: holder, held: true, at: at,
+		contactID: holder, held: true, at: at, liftedRefusal: &lift.Lifted,
 	})
 	if errors.Is(err, ErrSuperseded) {
 		// The opt-out lifted, but a withdrawal later than the START keeps the number unconfirmed.

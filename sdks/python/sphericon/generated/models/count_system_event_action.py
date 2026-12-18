@@ -12,7 +12,7 @@ class CountSystemEventAction(str, Enum):
     EmailUnsubscribed = "email.unsubscribed",
     EmailBounced = "email.bounced",
     EmailComplained = "email.complained",
-    MarketingConfirmed = "marketing.confirmed",
+    EmailConfirmed = "email.confirmed",
     ContactTagged = "contact.tagged",
     ContactUntagged = "contact.untagged",
     ContactField_changed = "contact.field_changed",

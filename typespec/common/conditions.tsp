@@ -401,7 +401,7 @@ model EventLeafOf<Filter, Selection> {
   /** Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it. */
   filter?: Filter;
 }

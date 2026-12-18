@@ -220,7 +220,7 @@ model SiteAnalyticsSubscribedPoint {
   /** Report day, YYYY-MM-DD in the Workspace time zone */
   date: string;
 
-  /** People who subscribed to the Channel that day: `marketing.confirmed` on email,
+  /** People who subscribed to the Channel that day: `email.confirmed` on email,
    * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram */
   subscribed: int32;
 

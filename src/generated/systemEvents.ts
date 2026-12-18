@@ -31,7 +31,9 @@ export const systemEventCatalogue = {
     "identity": "linked",
     "erasure": "anonymize",
     "anonymousProperties": [],
-    "filterKeys": [],
+    "filterKeys": [
+      "source"
+    ],
     "uses": {
       "history": true,
       "count": true,
@@ -42,7 +44,9 @@ export const systemEventCatalogue = {
       "wait": true,
       "webhook": true
     },
-    "filterKinds": {}
+    "filterKinds": {
+      "source": "string"
+    }
   },
   "contact.erased": {
     "group": "contact",
@@ -322,7 +326,7 @@ export const systemEventCatalogue = {
     ],
     "filterKinds": {}
   },
-  "marketing.confirmed": {
+  "email.confirmed": {
     "group": "contact",
     "identity": "linked",
     "erasure": "delete",
@@ -401,8 +405,11 @@ export const systemEventCatalogue = {
     "erasure": "delete",
     "anonymousProperties": [],
     "filterKeys": [
-      "key",
-      "value"
+      "fieldKind",
+      "coreField",
+      "customFieldKey",
+      "operation",
+      "newValue"
     ],
     "uses": {
       "history": true,
@@ -415,8 +422,11 @@ export const systemEventCatalogue = {
       "webhook": true
     },
     "filterKinds": {
-      "key": "string",
-      "value": "json"
+      "fieldKind": "string",
+      "coreField": "string",
+      "customFieldKey": "string",
+      "operation": "string",
+      "newValue": "json"
     }
   },
   "automation.enrolled": {
@@ -684,7 +694,8 @@ export const systemEventCatalogue = {
       "source",
       "via",
       "integrationId",
-      "topicId"
+      "topicId",
+      "automationId"
     ],
     "channelUses": [
       {
@@ -705,7 +716,8 @@ export const systemEventCatalogue = {
       "source": "string",
       "via": "string",
       "integrationId": "integer",
-      "topicId": "integer"
+      "topicId": "integer",
+      "automationId": "integer"
     }
   },
   "sms.received": {
@@ -824,7 +836,8 @@ export const systemEventCatalogue = {
     "erasure": "delete",
     "anonymousProperties": [],
     "filterKeys": [
-      "provenance"
+      "provenance",
+      "liftedRefusal"
     ],
     "channelUses": [
       {
@@ -842,7 +855,8 @@ export const systemEventCatalogue = {
       }
     ],
     "filterKinds": {
-      "provenance": "string"
+      "provenance": "string",
+      "liftedRefusal": "boolean"
     }
   },
   "sms.clicked": {

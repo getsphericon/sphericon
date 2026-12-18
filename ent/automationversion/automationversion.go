@@ -40,6 +40,8 @@ const (
 	FieldTriggerFilter = "trigger_filter"
 	// FieldTriggerDate holds the string denoting the trigger_date field in the database.
 	FieldTriggerDate = "trigger_date"
+	// FieldTriggerSegment holds the string denoting the trigger_segment field in the database.
+	FieldTriggerSegment = "trigger_segment"
 	// FieldExits holds the string denoting the exits field in the database.
 	FieldExits = "exits"
 	// FieldGoal holds the string denoting the goal field in the database.
@@ -96,6 +98,7 @@ var Columns = []string{
 	FieldTriggerChannelSnapshot,
 	FieldTriggerFilter,
 	FieldTriggerDate,
+	FieldTriggerSegment,
 	FieldExits,
 	FieldGoal,
 	FieldEntryPolicy,

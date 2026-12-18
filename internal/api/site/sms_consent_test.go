@@ -50,8 +50,8 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
 		"phone": fixtures.ContactTexterPhone, "contactId": fixtures.ContactTexterID, "source": "phone call",
 	})
-	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
-	assert.Empty(t, marketingConfirmed, "marketing.confirmed is email's")
+	emailConfirmed := env.QueuedMatching(t, systemevent.EmailConfirmed, nil)
+	assert.Empty(t, emailConfirmed, "email.confirmed is email's")
 
 	assert.True(t, read.Confirmation.Null, "the opt-out drops the stale consent")
 	vias := lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via })

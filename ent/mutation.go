@@ -156,6 +156,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -4614,6 +4615,23 @@ func (m *AutomationVersionMutation) OldTriggerDate(ctx context.Context) (v *date
 	return oldValue.TriggerDate, nil
 }
 
+// OldTriggerSegment returns the old "trigger_segment" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerSegment(ctx context.Context) (v *segmenttrigger.Snapshot, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerSegment is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerSegment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerSegment: %w", err)
+	}
+	return oldValue.TriggerSegment, nil
+}
+
 // OldExits returns the old "exits" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4728,6 +4746,8 @@ func (m *AutomationVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldTriggerFilter(ctx)
 	case automationversion.FieldTriggerDate:
 		return m.OldTriggerDate(ctx)
+	case automationversion.FieldTriggerSegment:
+		return m.OldTriggerSegment(ctx)
 	case automationversion.FieldExits:
 		return m.OldExits(ctx)
 	case automationversion.FieldGoal:

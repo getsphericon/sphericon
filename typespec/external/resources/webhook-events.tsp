@@ -43,6 +43,9 @@ model ContactCreatedWebhookData {
 
   /** The Contact's email address */
   email: string;
+
+  /** How the Contact first came to exist. */
+  source: ContactExportSource;
 }
 
 /** What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User */
@@ -185,8 +188,8 @@ model EmailDeliveryWebhookData {
   captured: boolean;
 }
 
-/** The data of `marketing.confirmed` (ADR 0013) */
-model MarketingConfirmedWebhookData {
+/** The data of `email.confirmed` (ADR 0013) */
+model EmailConfirmedWebhookData {
   contactId: EntityId | null;
 
   /** The confirmed address */
@@ -210,6 +213,9 @@ model MarketingConfirmedWebhookData {
 /** The data of `sms.confirmed` (ADR 0077) */
 model SmsConfirmedWebhookData {
   contactId: EntityId | null;
+
+  /** Whether a keyword Confirmation also lifted an SMS opt-out. Null for imported and earlier proof. */
+  liftedRefusal: boolean | null;
 
   /** The confirmed number in E.164 */
   phone: string;
@@ -269,12 +275,7 @@ model ContactTagWebhookData {
 model ContactFieldChangedWebhookData {
   contactId: EntityId;
   email: string | null;
-
-  /** The Custom field's key */
-  key: string;
-
-  /** The new value; null when the field was cleared */
-  value: unknown | null;
+  ...ContactFieldEventProperties;
 }
 
 /** The data of `automation.enrolled`, `automation.completed`, `automation.goal_reached` and `automation.exited` */
@@ -420,7 +421,7 @@ model EmailResubscribedWebhookData {
   topicId: EntityId | null;
 
   /** How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
-  via: string;
+  via: ConsentReturnVia;
 
   observedAt: Timestamp;
 }
@@ -436,8 +437,8 @@ model TelegramResubscribedWebhookData {
   /** The Sending source the person returned to */
   source: SendingSourceKind;
 
-  /** `page` for a Preference page return, absent for a Channel return. */
-  via?: string;
+  /** How it returned, when the Event records the origin */
+  via?: ConsentReturnVia;
 
   observedAt: Timestamp;
 }
@@ -595,9 +596,9 @@ model EmailComplainedWebhookEvent is WebhookEventOf<
   "email.complained",
   EmailDeliveryWebhookData
 >;
-model MarketingConfirmedWebhookEvent is WebhookEventOf<
-  "marketing.confirmed",
-  MarketingConfirmedWebhookData
+model EmailConfirmedWebhookEvent is WebhookEventOf<
+  "email.confirmed",
+  EmailConfirmedWebhookData
 >;
 model ContactTaggedWebhookEvent is WebhookEventOf<
   "contact.tagged",
@@ -751,7 +752,7 @@ union WebhookEvent {
   `email.dropped`: EmailDroppedWebhookEvent,
   `email.bounced`: EmailBouncedWebhookEvent,
   `email.complained`: EmailComplainedWebhookEvent,
-  `marketing.confirmed`: MarketingConfirmedWebhookEvent,
+  `email.confirmed`: EmailConfirmedWebhookEvent,
   `contact.tagged`: ContactTaggedWebhookEvent,
   `contact.untagged`: ContactUntaggedWebhookEvent,
   `contact.field_changed`: ContactFieldChangedWebhookEvent,

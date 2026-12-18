@@ -18,7 +18,7 @@ class AutomationGoalAction extends Enum {
     public const EMAIL_ENGAGEMENT_TRACKING_GRANTED = "email.engagement_tracking_granted";
     public const EMAIL_OPENED = "email.opened";
     public const EMAIL_UNSUBSCRIBED = "email.unsubscribed";
-    public const MARKETING_CONFIRMED = "marketing.confirmed";
+    public const EMAIL_CONFIRMED = "email.confirmed";
     public const ONSITE_FORM_SUBMITTED = "onsite_form.submitted";
     public const SMS_CLICKED = "sms.clicked";
     public const SMS_CONFIRMED = "sms.confirmed";

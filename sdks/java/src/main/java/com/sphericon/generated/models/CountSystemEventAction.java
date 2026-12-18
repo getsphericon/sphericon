@@ -19,7 +19,7 @@ public enum CountSystemEventAction implements ValuedEnum {
     EmailUnsubscribed("email.unsubscribed"),
     EmailBounced("email.bounced"),
     EmailComplained("email.complained"),
-    MarketingConfirmed("marketing.confirmed"),
+    EmailConfirmed("email.confirmed"),
     ContactTagged("contact.tagged"),
     ContactUntagged("contact.untagged"),
     ContactField_changed("contact.field_changed"),
@@ -69,7 +69,7 @@ public enum CountSystemEventAction implements ValuedEnum {
             case "email.unsubscribed": return EmailUnsubscribed;
             case "email.bounced": return EmailBounced;
             case "email.complained": return EmailComplained;
-            case "marketing.confirmed": return MarketingConfirmed;
+            case "email.confirmed": return EmailConfirmed;
             case "contact.tagged": return ContactTagged;
             case "contact.untagged": return ContactUntagged;
             case "contact.field_changed": return ContactField_changed;

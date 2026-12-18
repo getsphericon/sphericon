@@ -1,6 +1,8 @@
 package contactevents
 
 import (
+	"time"
+
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -12,13 +14,16 @@ type ContactCreated struct {
 	WorkspaceID int64  `json:"workspaceId"`
 	ContactID   int64  `json:"contactId"`
 	Email       string `json:"email"`
+	Source      string `json:"source,omitempty"`
 }
 
 func (*ContactCreated) EventName() string  { return systemevent.ContactCreated }
 func (*ContactCreated) EventVersion() int  { return 1 }
 func (e *ContactCreated) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactCreated) Project() events.Projection {
-	return events.Projection{Subject: e.Email, Action: systemevent.ContactCreated, Email: e.Email, ContactID: e.ContactID}
+	props := map[string]any{}
+	events.SetNonZero(props, "source", e.Source)
+	return events.Projection{Subject: e.Email, Action: systemevent.ContactCreated, Email: e.Email, ContactID: e.ContactID, Properties: props}
 }
 
 // ContactErased is emitted once per Erasure (ADR 0021): the PII-free accountability
@@ -68,21 +73,20 @@ func (e *ContactErased) Project() events.Projection {
 	}}
 }
 
-// MarketingConfirmed is emitted when an email address confirms its subscription
+// EmailConfirmed is emitted when an email address confirms its subscription
 // (double opt-in, ADR 0013). It is the immutable source of truth for the
 // confirmation — the derived Confirmation row is the read-model — and carries the
 // GDPR Art. 7 proof: when, how (provenance), and the confirming IP. Publishing it
-// also lets a welcome automation trigger on "marketing.confirmed". It is email's
-// alone: an SMS Confirmation publishes SmsConfirmed, since a trigger is an action with
-// no property filter and a welcome email's Automation must not enroll a phone's consent. A
-// grandfathered one is recorded as history (ADR 0013): its envelope's Cause is a Backfill, so it
-// triggers nothing (IsHistory), as a carried one's does (ADR 0274): it names the change of address.
-type MarketingConfirmed struct {
-	WorkspaceID int64  `json:"workspaceId"`
-	ContactID   int64  `json:"contactId,omitempty"`
-	Email       string `json:"email"`
-	Provenance  string `json:"provenance"`   // double_opt_in|grandfathered|imported|carried
-	IP          string `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
+// also lets a welcome Automation trigger on email.confirmed. SMS consent has its own
+// event, SmsConfirmed. Grandfathered (ADR 0013) and carried (ADR 0274) confirmations use a
+// Backfill envelope so they remain history.
+type EmailConfirmed struct {
+	ObservedAt  time.Time `json:"observedAt,omitzero"`
+	WorkspaceID int64     `json:"workspaceId"`
+	ContactID   int64     `json:"contactId,omitempty"`
+	Email       string    `json:"email"`
+	Provenance  string    `json:"provenance"`   // double_opt_in|grandfathered|imported|carried
+	IP          string    `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
 	// Via is the change that brought a carried Confirmation (CarriedByAddressChange, ADR 0274).
 	Via string `json:"via,omitempty"`
 	// Wording, Source and Brand are the evidence of an imported Confirmation (ADR 0077, ADR 0138):
@@ -94,10 +98,10 @@ type MarketingConfirmed struct {
 	Form *linktarget.ConfirmationForm `json:"-"`
 }
 
-func (*MarketingConfirmed) EventName() string  { return systemevent.MarketingConfirmed }
-func (*MarketingConfirmed) EventVersion() int  { return 1 }
-func (e *MarketingConfirmed) Workspace() int64 { return e.WorkspaceID }
-func (e *MarketingConfirmed) Project() events.Projection {
+func (*EmailConfirmed) EventName() string  { return systemevent.EmailConfirmed }
+func (*EmailConfirmed) EventVersion() int  { return 1 }
+func (e *EmailConfirmed) Workspace() int64 { return e.WorkspaceID }
+func (e *EmailConfirmed) Project() events.Projection {
 	props := map[string]any{}
 	events.SetNonZero(props, "provenance", e.Provenance)
 	events.SetNonZero(props, "ip", e.IP)
@@ -105,16 +109,19 @@ func (e *MarketingConfirmed) Project() events.Projection {
 	events.SetNonZero(props, "wording", e.Wording)
 	events.SetNonZero(props, "source", e.Source)
 	events.SetNonZero(props, "brand", e.Brand)
-	return events.Projection{Subject: e.Email, Action: systemevent.MarketingConfirmed, Email: e.Email, Properties: props, ContactID: e.ContactID}
+	return events.Projection{Subject: e.Email, Action: systemevent.EmailConfirmed, Email: e.Email, OccurredAt: e.ObservedAt, Properties: props, ContactID: e.ContactID}
 }
 
 // SmsConfirmed is emitted when a phone number's SMS Confirmation is recorded (ADR 0077): consent
 // the Workspace collected outside sphericon, relayed with its evidence (imported), or a START the
-// person texted (keyword). As marketing.confirmed is on email, it is the immutable proof the
+// person texted (keyword). As email.confirmed is on email, it is the immutable proof the
 // Confirmation row is derived from: when, how (provenance), and for an imported one the wording
 // the person was shown, its source and the brand.
 type SmsConfirmed struct {
-	WorkspaceID int64 `json:"workspaceId"`
+	ObservedAt time.Time `json:"observedAt,omitzero"`
+	// LiftedRefusal is present when a keyword established the proof.
+	LiftedRefusal *bool `json:"liftedRefusal,omitempty"`
+	WorkspaceID   int64 `json:"workspaceId"`
 	// ContactID is the Contact whose phone the number is, 0 when no Contact has it.
 	ContactID int64 `json:"contactId,omitempty"`
 	// Phone is the confirmed number in E.164.
@@ -135,5 +142,8 @@ func (e *SmsConfirmed) Project() events.Projection {
 	events.SetNonZero(props, "wording", e.Wording)
 	events.SetNonZero(props, "source", e.Source)
 	events.SetNonZero(props, "brand", e.Brand)
-	return events.Projection{Action: systemevent.SmsConfirmed, Phone: e.Phone, Properties: props, ContactID: e.ContactID}
+	if e.LiftedRefusal != nil {
+		props["liftedRefusal"] = *e.LiftedRefusal
+	}
+	return events.Projection{Action: systemevent.SmsConfirmed, Phone: e.Phone, OccurredAt: e.ObservedAt, Properties: props, ContactID: e.ContactID}
 }

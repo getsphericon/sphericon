@@ -153,7 +153,7 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 		require.NoError(t, err)
 		typed[item.Action] = string(body)
 	}
-	assert.JSONEq(t, `{"action":"contact.created","channel":null,"properties":null}`, typed[systemevent.ContactCreated])
+	assert.JSONEq(t, `{"action":"contact.created","channel":null,"properties":{"source":"api"}}`, typed[systemevent.ContactCreated])
 	assert.JSONEq(t, `{"action":"email.bounced","channel":"email","properties":{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}}`, typed[systemevent.EmailBounced])
 }
 

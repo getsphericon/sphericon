@@ -47,11 +47,14 @@ export const RuleFields = withForm({
       }),
       enabled: types.some(takesAutomation),
     })
-    // An Automation whose live version a date starts cannot be enrolled into (ADR 0126). One an
-    // Action already names stays, so that the field shows what the server refuses.
+    // An Action's current choice stays in the list so the field can show a server refusal.
     const automationOptions = (picked: string | null | undefined) =>
       (automationsQuery.data?.items ?? [])
-        .filter(({ id, live }) => id === picked || live?.trigger.kind !== 'date')
+        .filter(
+          ({ id, live, draft }) =>
+            id === picked ||
+            (live?.trigger.kind !== 'date' && (live ?? draft)?.trigger.kind !== 'segment'),
+        )
         .map(({ id, name }) => ({ value: id, label: name }))
 
     // The fields each kind of Action shows, beside its type or under it: an exhaustive table, so a

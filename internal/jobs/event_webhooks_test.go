@@ -86,7 +86,7 @@ func deliveryEndpoints(queued []jobs.DeliverWebhookArgs) []int64 {
 // workspaceId, subject, contactId and data, nothing else.
 func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail})
+	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, Source: "manual"})
 	published := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 	publishedNames := lo.Map(published, func(e events.Envelope, _ int) string { return e.Name })
 	require.Equal(t, []string{systemevent.ContactCreated}, publishedNames)
@@ -104,6 +104,7 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	assert.Equal(t, testhelper.ID(fixtures.AcmeID), body["workspaceId"])
 	assert.Equal(t, fixtures.ContactAliceEmail, body["subject"])
 	assert.Equal(t, testhelper.ID(fixtures.ContactAliceID), body["contactId"])
+	assert.Equal(t, map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID), "email": fixtures.ContactAliceEmail, "source": "manual"}, body["data"])
 }
 
 // A provider notification keeps its semantic source identity across redelivery, so a receiver

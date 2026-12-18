@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes DateTriggerInput, EventTriggerInput
+      # Composed type wrapper for classes DateTriggerInput, EventTriggerInput, SegmentTriggerInput
       class AutomationTriggerInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -31,6 +31,15 @@ module Sphericon
           @backing_store.set("EventTriggerInput", value)
         end
 
+        # Composed type representation for type SegmentTriggerInput
+        def segment_trigger_input
+          @backing_store.get("SegmentTriggerInput")
+        end
+
+        def segment_trigger_input=(value)
+          @backing_store.set("SegmentTriggerInput", value)
+        end
+
         # Instantiates a new AutomationTriggerInput and sets the default values.
         # @return a void
         def initialize
@@ -49,9 +58,12 @@ module Sphericon
             result.date_trigger_input = Sphericon::Generated::Models::DateTriggerInput.new
           elsif mapping_value&.downcase == "event".downcase
             result.event_trigger_input = Sphericon::Generated::Models::EventTriggerInput.new
+          elsif mapping_value&.downcase == "segment".downcase
+            result.segment_trigger_input = Sphericon::Generated::Models::SegmentTriggerInput.new
           else
             result.date_trigger_input = Sphericon::Generated::Models::DateTriggerInput.new
             result.event_trigger_input = Sphericon::Generated::Models::EventTriggerInput.new
+            result.segment_trigger_input = Sphericon::Generated::Models::SegmentTriggerInput.new
           end
           result
         end
@@ -59,7 +71,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("DateTriggerInput"), @backing_store.get("EventTriggerInput")) if @backing_store.get("DateTriggerInput") || @backing_store.get("EventTriggerInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("DateTriggerInput"), @backing_store.get("EventTriggerInput"), @backing_store.get("SegmentTriggerInput")) if @backing_store.get("DateTriggerInput") || @backing_store.get("EventTriggerInput") || @backing_store.get("SegmentTriggerInput")
 
           {}
         end
@@ -70,7 +82,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("DateTriggerInput"), @backing_store.get("EventTriggerInput")].compact
+          composed_values = [@backing_store.get("DateTriggerInput"), @backing_store.get("EventTriggerInput"), @backing_store.get("SegmentTriggerInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

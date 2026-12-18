@@ -231,7 +231,7 @@ func TestAutomationGoalRefusesCustomerImpersonation(t *testing.T) {
 	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
 		Name:      "Goal selection",
 		Trigger:   automations.EventTrigger{Matcher: eventmatcher.Matcher{Kind: "customer", Action: "signup_started"}},
-		GoalEvent: &eventmatcher.Matcher{Kind: "customer", Action: systemevent.MarketingConfirmed},
+		GoalEvent: &eventmatcher.Matcher{Kind: "customer", Action: systemevent.EmailConfirmed},
 	})
 
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)

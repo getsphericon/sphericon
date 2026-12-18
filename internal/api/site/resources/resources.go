@@ -1119,6 +1119,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
+	// goverter:map ReturnVia | nilConsentReturnVia
+	// goverter:map LiftedRefusal | github.com/getsphericon/sphericon/gen/site:NewNilBoolFromPtr
 	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) siteapi.ConsentHistoryEntry
 	// goverter:enum:transform value
 	ConsentHistoryKindToResource(source contactconsent.HistoryKind) siteapi.ConsentHistoryKind
@@ -2426,6 +2428,19 @@ func segmentCondition(g conditiontree.Segment) (siteapi.SegmentCondition, error)
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
+	case automations.SegmentTrigger:
+		snapshot := t.Snapshot
+		condition, err := segmentCondition(snapshot.Condition)
+		if err != nil {
+			return siteapi.AutomationTrigger{}, err
+		}
+		trigger := siteapi.SegmentTrigger{
+			Kind:      siteapi.SegmentTriggerKindSegment,
+			SegmentId: EntityID(snapshot.SegmentID), SegmentName: siteapi.Name(snapshot.Name),
+			SegmentRevision: siteapi.Revision(snapshot.Revision), Condition: condition,
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+		}
+		return siteapi.AutomationTrigger{OneOf: siteapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
@@ -2892,6 +2907,14 @@ func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
 	case ruleaction.Literal:
 	}
 	return siteapi.SetFieldValueKindLiteral
+}
+
+func nilConsentReturnVia(value string) siteapi.NilConsentReturnVia {
+	var via siteapi.ConsentReturnVia
+	if err := via.UnmarshalText([]byte(value)); err != nil {
+		return siteapi.NilConsentReturnVia{Null: true}
+	}
+	return siteapi.NewNilConsentReturnVia(via)
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {

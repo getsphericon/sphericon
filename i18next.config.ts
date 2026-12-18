@@ -39,6 +39,8 @@ export default defineConfig({
       'customFields.types.*',
       'eventActionGroups.*',
       'eventActions.*',
+      'eventRows.contactSources.*',
+      'eventRows.coreFields.*',
       'kinds.*',
       'mailboxProviders.provider.*',
       'outcomes.deferralCause.*',

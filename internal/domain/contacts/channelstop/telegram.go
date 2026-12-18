@@ -175,7 +175,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
 		e := &contactevents.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: st.Destination,
-			IntegrationID: st.IntegrationID, Via: st.Via, Scope: st.Source.String(), DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
+			ObservedAt: st.At, IntegrationID: st.IntegrationID, Via: st.Via, Scope: st.Source.String(), DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
 		if st.ContactID == c.ID {
 			// The public Contact event names the source; anonymous attribution is published below.
@@ -219,7 +219,7 @@ func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *send
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
 		return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: e.Destination, IntegrationID: e.IntegrationID,
-			Source: sendingsource.KindEverything, DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
+			Source: sendingsource.KindEverything, Via: string(e.By), DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})
 	})
 }

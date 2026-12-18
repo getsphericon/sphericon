@@ -18,7 +18,7 @@ const TagProperty = "tag"
 
 // FieldKeyProperty is the key of the property naming the Custom field of a field change
 // (contactevents.ContactFieldChanged), by its key.
-const FieldKeyProperty = "key"
+const FieldKeyProperty = "customFieldKey"
 
 // OutboundMessageIDProperty is the key of the Event property naming the Outbound message an Event
 // of a send is about.

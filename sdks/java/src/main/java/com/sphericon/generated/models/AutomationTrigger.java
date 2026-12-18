@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link DateTrigger}, {@link EventTrigger}
+ * Composed type wrapper for classes {@link DateTrigger}, {@link EventTrigger}, {@link SegmentTrigger}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -42,6 +42,8 @@ public class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Pars
                 result.setDateTrigger(new DateTrigger());
             } else if ("event".equalsIgnoreCase(mappingValue)) {
                 result.setEventTrigger(new EventTrigger());
+            } else if ("segment".equalsIgnoreCase(mappingValue)) {
+                result.setSegmentTrigger(new SegmentTrigger());
             }
         }
         return result;
@@ -80,8 +82,18 @@ public class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Pars
             return this.getDateTrigger().getFieldDeserializers();
         } else if (this.getEventTrigger() != null) {
             return this.getEventTrigger().getFieldDeserializers();
+        } else if (this.getSegmentTrigger() != null) {
+            return this.getSegmentTrigger().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+    }
+    /**
+     * Gets the SegmentTrigger property value. Composed type representation for type {@link SegmentTrigger}
+     * @return a {@link SegmentTrigger}
+     */
+    @jakarta.annotation.Nullable
+    public SegmentTrigger getSegmentTrigger() {
+        return this.backingStore.get("segmentTrigger");
     }
     /**
      * Serializes information the current object
@@ -93,6 +105,8 @@ public class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Pars
             writer.writeObjectValue(null, this.getDateTrigger());
         } else if (this.getEventTrigger() != null) {
             writer.writeObjectValue(null, this.getEventTrigger());
+        } else if (this.getSegmentTrigger() != null) {
+            writer.writeObjectValue(null, this.getSegmentTrigger());
         }
     }
     /**
@@ -116,5 +130,12 @@ public class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void setEventTrigger(@jakarta.annotation.Nullable final EventTrigger value) {
         this.backingStore.set("eventTrigger", value);
+    }
+    /**
+     * Sets the SegmentTrigger property value. Composed type representation for type {@link SegmentTrigger}
+     * @param value Value to set for the SegmentTrigger property.
+     */
+    public void setSegmentTrigger(@jakarta.annotation.Nullable final SegmentTrigger value) {
+        this.backingStore.set("segmentTrigger", value);
     }
 }

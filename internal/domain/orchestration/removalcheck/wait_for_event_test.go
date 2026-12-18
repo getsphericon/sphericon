@@ -28,7 +28,7 @@ func TestATagAWaitForEventNamesIsRefusedNamingTheAutomation(t *testing.T) {
 }
 
 // A Custom field a Wait for event's Condition tests is held against a retype as a Branch's
-// Condition holds it, and one its matcher's filter names (the `key` of contact.field_changed) is
+// Condition holds it, and one its matcher's filter names (the `customFieldKey` of contact.field_changed) is
 // held against any retype.
 func TestACustomFieldAWaitForEventNamesHoldsItsType(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -284,7 +284,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if c, err = m.written(ctx, ts, src, nil, q.Save, true); err != nil {
+		if c, err = m.written(ctx, ts, src, nil, q.Save, true, Core{}); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -299,7 +299,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 }
 
 // Update applies a patch to a Contact, its Tags included, in one transaction and returns it with
-// its Tags; each Custom field and Tag it changes is recorded as its System event. ErrNotFound when
+// its Tags; each profile field and Tag it changes is recorded as its System event. ErrNotFound when
 // the Contact is not in the Workspace, and ErrRevisionChanged when it moved past the revision the
 // edit was made on (ADR 0119): compared under the Contact lock every writer takes before anything
 // else is checked, and again by the write, which is made on that revision.
@@ -343,7 +343,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
 		}
-		after, err := m.written(ctx, ts, in.Origin, before, q.Save, true)
+		after, err := m.written(ctx, ts, in.Origin, before, q.Save, true, in.Core)
 		if err != nil {
 			return err
 		}
@@ -429,7 +429,7 @@ func fillMissing(have, given *string, set func(*string) *ent.ContactScopedUpdate
 // UpsertIn is Upsert inside a transaction the caller already owns (s is bound to a transaction
 // the module's bus opened), for flows that bind more rows to the Contact atomically — the
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
-// each Custom field whose value it changes, in that transaction. The write carries no consent, so
+// each profile field whose value it changes, in that transaction. The write carries no consent, so
 // a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
 func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contact.Source, in UpsertInput) (Result, error) {
 	res, err := m.upsertIn(ctx, s, src, in, recordChanges)
@@ -571,7 +571,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
 	}
-	c, err := m.written(ctx, s, src, nil, q.Save, ch == recordChanges)
+	c, err := m.written(ctx, s, src, nil, q.Save, ch == recordChanges, Core{})
 	if err != nil {
 		return Result{}, err
 	}
@@ -580,11 +580,11 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 
 // written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
 // kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
-// for a Contact new to the Workspace (before nil), and, when record, each Custom field it changed
+// for a Contact new to the Workspace (before nil), and, when record, each profile field it changed
 // recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
 // under once the transaction committed (intakemetrics.ContactWriteIn, ADR 0260): created for a new
 // Contact, updated for one that existed.
-func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Source, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool) (*ent.Contact, error) {
+func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Source, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool, core Core) (*ent.Contact, error) {
 	var c *ent.Contact
 	if err := constraints.Write(ctx, s, func() (err error) { c, err = save(ctx); return err }); err != nil {
 		return nil, err
@@ -607,6 +607,11 @@ func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contact.Sour
 	}
 	if !record {
 		return c, nil
+	}
+	if before != nil {
+		if err := m.publishCoreChanges(ctx, s, before, c, core); err != nil {
+			return nil, err
+		}
 	}
 	return c, m.publishFieldChanges(ctx, s, c, fieldsBefore)
 }
@@ -742,7 +747,7 @@ func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if len(typed) > 0 {
 			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
 		}
-		c, err := m.written(ctx, s, src, existing, q.Save, ch == recordChanges)
+		c, err := m.written(ctx, s, src, existing, q.Save, ch == recordChanges, in.Core)
 		replacesEmail, replacesPhone := in.replacedKeys(existing)
 		switch {
 		case errors.Is(err, ErrEmailTaken) && replacesEmail:
@@ -1000,7 +1005,7 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Source: c.Source.String()})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.

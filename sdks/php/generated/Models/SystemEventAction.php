@@ -16,7 +16,7 @@ class SystemEventAction extends Enum {
     public const EMAIL_UNSUBSCRIBED = "email.unsubscribed";
     public const EMAIL_BOUNCED = "email.bounced";
     public const EMAIL_COMPLAINED = "email.complained";
-    public const MARKETING_CONFIRMED = "marketing.confirmed";
+    public const EMAIL_CONFIRMED = "email.confirmed";
     public const CONTACT_TAGGED = "contact.tagged";
     public const CONTACT_UNTAGGED = "contact.untagged";
     public const CONTACT_FIELD_CHANGED = "contact.field_changed";

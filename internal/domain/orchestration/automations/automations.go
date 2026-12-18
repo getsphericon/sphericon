@@ -861,7 +861,7 @@ func validateEvents(def definition) error {
 		if err := validateStartMatcher(t.Matcher); err != nil {
 			return err
 		}
-	case DateTrigger:
+	case DateTrigger, SegmentTrigger:
 	}
 	for i, e := range def.exits {
 		if e.CoversAutomationEmail && e.Action != systemevent.EmailUnsubscribed {
@@ -884,10 +884,8 @@ func refuseFilter(base *validation.RefusalError, at string) func(why string) err
 	return func(why string) error { return base.Reason(validation.Nested(at, fieldname.Filter), why, "") }
 }
 
-// Trigger is what enrolls a Contact in an Automation, one of two kinds: an Event matcher
-// (EventTrigger, ADR 0133), or a date the Contact holds (DateTrigger, ADR 0126), which takes no
-// Entry policy, cooldown or Enrollment key. A type switch over it that misses a kind fails the lint
-// (gochecksumtype).
+// Trigger enrolls a Contact through an Event, a date occurrence, or observed Segment entry.
+// A type switch that misses a kind fails gochecksumtype.
 //
 //sumtype:decl
 type Trigger interface {
@@ -904,8 +902,9 @@ type DateTrigger struct {
 	Date datetrigger.Date
 }
 
-func (EventTrigger) trigger() {}
-func (DateTrigger) trigger()  {}
+func (EventTrigger) trigger()   {}
+func (DateTrigger) trigger()    {}
+func (SegmentTrigger) trigger() {}
 
 // normalizeTrigger turns a Trigger into its stored form: an Event matcher's action trimmed, and a
 // date's Custom field key.
@@ -915,6 +914,8 @@ func normalizeTrigger(t Trigger) Trigger {
 		return EventTrigger{Matcher: normalizeMatcher(t.Matcher)}
 	case DateTrigger:
 		t.Date.Field.Key = strings.TrimSpace(t.Date.Field.Key)
+		return t
+	case SegmentTrigger:
 		return t
 	}
 	return t
@@ -929,18 +930,23 @@ func sameTrigger(a, b Trigger) bool {
 	case DateTrigger:
 		b, ok := b.(DateTrigger)
 		return ok && a.Date == b.Date
+	case SegmentTrigger:
+		b, ok := b.(SegmentTrigger)
+		return ok && jsonvalue.Same(a.Snapshot, b.Snapshot)
 	}
 	return false
 }
 
-// triggerColumns are the columns of a version that hold the Trigger: an Event Trigger's action and
-// filter, and a date Trigger's date with an empty action.
+// triggerColumns are the Event and date Trigger columns of a version. A Segment uses
+// its reviewed snapshot column.
 func triggerColumns(t Trigger) (action string, selectedChannels []string, filter *conditiontree.EventFilter, date *datetrigger.Date) {
 	switch t := t.(type) {
 	case EventTrigger:
 		return t.Matcher.Action, t.Matcher.Channels, t.Matcher.Filter, nil
 	case DateTrigger:
 		return "", nil, nil, &t.Date
+	case SegmentTrigger:
+		return "", nil, nil, nil
 	}
 	return "", nil, nil, nil
 }
@@ -1273,7 +1279,15 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		def, stored = definitionOf(base), base.Steps
 	}
 	if e.trigger != nil {
-		def.trigger = normalizeTrigger(e.trigger)
+		if selected, ok := e.trigger.(SegmentTrigger); ok {
+			reviewed, err := v.m.reviewSegment(ctx, ts, def.trigger, selected)
+			if err != nil {
+				return definition{}, err
+			}
+			def.trigger = reviewed
+		} else {
+			def.trigger = normalizeTrigger(e.trigger)
+		}
 	}
 	switch def.trigger.(type) {
 	case DateTrigger:
@@ -1282,8 +1296,11 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 			return definition{}, errDateTriggerRefused.With(errDateTriggerEntry)
 		}
 		def.entry = defaultEntry
-	case EventTrigger:
+	case EventTrigger, SegmentTrigger:
 		if e.entry != nil {
+			if _, segment := def.trigger.(SegmentTrigger); segment && e.entry.Key != nil {
+				return definition{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EnrollmentKey), "a Segment trigger takes no enrollment key", "")
+			}
 			settings, err := normalizeEntry(*e.entry)
 			if err != nil {
 				return definition{}, err
@@ -1371,7 +1388,7 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 	if len(named) == 0 {
 		return nil
 	}
-	found, err := ts.Automation().QueryWithArchived().Where(automation.IDIn(lo.Keys(named)...)).WithLiveVersion().All(ctx)
+	found, err := ts.Automation().QueryWithArchived().Where(automation.IDIn(lo.Keys(named)...)).WithLiveAndDraftVersions().All(ctx)
 	if err != nil {
 		return err
 	}
@@ -1385,6 +1402,9 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d not found", id))
 		case publish && target.ArchivedAt != nil:
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
+		}
+		if version := cmp.Or(target.LiveVersion(), target.DraftVersion()); version != nil && version.TriggerSegment != nil {
+			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on Segment entry, and an enroll step cannot enroll the Contact in it", target.Name))
 		}
 		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
 			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
@@ -1488,17 +1508,19 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	return StoredSteps(sealed), nil
 }
 
-// TriggerOf is the version's Trigger: the date its trigger_date column holds, or else the Event
-// matcher of its action and filter columns.
+// TriggerOf returns the version's Segment, date or Event Trigger.
 func TriggerOf(v *ent.AutomationVersion) Trigger {
+	if v.TriggerSegment != nil {
+		return SegmentTrigger{Snapshot: *v.TriggerSegment}
+	}
 	if v.TriggerDate != nil {
 		return DateTrigger{Date: *v.TriggerDate}
 	}
 	return EventTrigger{Matcher: eventMatcherOf(v)}
 }
 
-// eventMatcherOf is the Event matcher of the version's action and filter columns, which a date
-// Trigger leaves empty, so that no Event matches it.
+// eventMatcherOf is the Event matcher of the version's action and filter columns, which date and Segment
+// Triggers leave empty, so no Event matches them.
 func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 	selectedChannels := v.TriggerChannels
 	if len(v.TriggerChannelSnapshot) > 0 {
@@ -1517,6 +1539,8 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 		return m.checkNamed(ctx, s, t.Matcher, "", refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
 	case DateTrigger:
 		return m.checkDate(ctx, s, t.Date)
+	case SegmentTrigger:
+		return m.checkSegment(ctx, s, t.Snapshot.Condition)
 	}
 	return nil
 }
@@ -1569,6 +1593,9 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	if date != nil {
 		create.SetTriggerDate(date)
 	}
+	if segment, ok := def.trigger.(SegmentTrigger); ok {
+		create.SetTriggerSegment(&segment.Snapshot)
+	}
 	if def.goal != nil {
 		create.SetGoal(def.goal)
 	}
@@ -1594,6 +1621,11 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 		upd.ClearTriggerDate()
 	} else {
 		upd.SetTriggerDate(date)
+	}
+	if segment, ok := def.trigger.(SegmentTrigger); ok {
+		upd.SetTriggerSegment(&segment.Snapshot)
+	} else {
+		upd.ClearTriggerSegment()
 	}
 	if def.entry.key == nil {
 		upd.ClearEnrollmentKey()
@@ -1634,6 +1666,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	}
 	if err := v.m.checkTrigger(ctx, ts, TriggerOf(version)); err != nil {
 		return err
+	}
+	if version.TriggerSegment != nil {
+		return ErrInvalidTrigger.On(fieldname.Trigger).With("Segment entry observation is unavailable")
 	}
 	for i, exit := range version.Exits {
 		if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {

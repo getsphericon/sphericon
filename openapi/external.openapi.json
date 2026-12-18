@@ -4866,7 +4866,7 @@
     "/confirmations": {
       "post": {
         "operationId": "Confirmations_create",
-        "description": "Record consent an email address or a phone number gave outside sphericon (a form of your own,\na verification service), as an `imported` confirmation with its evidence: the wording shown,\nwhere it was collected and the brand. The evidence is kept in the immutable\n`marketing.confirmed` or `sms.confirmed` event. A destination already confirmed keeps its\nconfirmation unless the new one is stronger, so the answer is the confirmation that stands.\nIt does not lift an opt-out: only the person can, by a confirmation link or by texting START.\nConsent given before the destination last withdrew it changes nothing and is refused with a\nconflict.",
+        "description": "Record consent an email address or a phone number gave outside sphericon (a form of your own,\na verification service), as an `imported` confirmation with its evidence: the wording shown,\nwhere it was collected and the brand. The evidence is kept in the immutable\n`email.confirmed` or `sms.confirmed` event. A destination already confirmed keeps its\nconfirmation unless the new one is stronger, so the answer is the confirmation that stands.\nIt does not lift an opt-out: only the person can, by a confirmation link or by texting START.\nConsent given before the destination last withdrew it changes nothing and is refused with a\nconflict.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -19905,7 +19905,7 @@
           "email.engagement_tracking_granted",
           "email.opened",
           "email.unsubscribed",
-          "marketing.confirmed",
+          "email.confirmed",
           "onsite_form.submitted",
           "sms.clicked",
           "sms.confirmed",
@@ -20153,7 +20153,7 @@
           "email.engagement_tracking_granted",
           "email.opened",
           "email.unsubscribed",
-          "marketing.confirmed",
+          "email.confirmed",
           "onsite_form.submitted",
           "sms.clicked",
           "sms.confirmed",
@@ -21400,7 +21400,7 @@
           "email.engagement_tracking_granted",
           "email.opened",
           "email.unsubscribed",
-          "marketing.confirmed",
+          "email.confirmed",
           "onsite_form.submitted",
           "sms.clicked",
           "sms.confirmed",
@@ -21773,16 +21773,20 @@
           },
           {
             "$ref": "#/components/schemas/DateTrigger"
+          },
+          {
+            "$ref": "#/components/schemas/SegmentTrigger"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "event": "#/components/schemas/EventTrigger",
-            "date": "#/components/schemas/DateTrigger"
+            "date": "#/components/schemas/DateTrigger",
+            "segment": "#/components/schemas/SegmentTrigger"
           }
         },
-        "description": "What enrolls a Contact in an automation, by `kind`: an Event matcher or a date"
+        "description": "What enrolls a Contact in an automation."
       },
       "AutomationTriggerInput": {
         "type": "object",
@@ -21792,16 +21796,20 @@
           },
           {
             "$ref": "#/components/schemas/DateTriggerInput"
+          },
+          {
+            "$ref": "#/components/schemas/SegmentTriggerInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "event": "#/components/schemas/EventTriggerInput",
-            "date": "#/components/schemas/DateTriggerInput"
+            "date": "#/components/schemas/DateTriggerInput",
+            "segment": "#/components/schemas/SegmentTriggerInput"
           }
         },
-        "description": "What enrolls a Contact in an automation, by `kind`: an Event matcher or a date"
+        "description": "What enrolls a Contact in an automation, as a request writes it."
       },
       "AutomationVersion": {
         "type": "object",
@@ -21933,7 +21941,7 @@
           "email.engagement_tracking_granted",
           "email.opened",
           "email.unsubscribed",
-          "marketing.confirmed",
+          "email.confirmed",
           "onsite_form.submitted",
           "sms.clicked",
           "sms.confirmed",
@@ -24679,7 +24687,7 @@
         "type": "object",
         "properties": {
           "provenance": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConfirmationProvenance"
           },
           "wording": {
             "type": "string"
@@ -25439,11 +25447,13 @@
           "occurredAt",
           "changedNothing",
           "provenance",
+          "liftedRefusal",
           "wording",
           "source",
           "brand",
           "sendingSource",
           "via",
+          "returnVia",
           "message",
           "suppressionReason",
           "trackingProvenance"
@@ -25471,6 +25481,17 @@
               }
             ],
             "description": "How a Confirmation was obtained; null on every other kind"
+          },
+          "liftedRefusal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say"
           },
           "wording": {
             "anyOf": [
@@ -25530,6 +25551,17 @@
             ],
             "description": "How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say"
           },
+          "returnVia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentReturnVia"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the opt-out was lifted, if the Event records a return origin"
+          },
           "message": {
             "anyOf": [
               {
@@ -25583,6 +25615,11 @@
         "type": "string",
         "enum": ["stop", "start", "tracking_denied", "tracking_granted"],
         "description": "What a superseded consent observation saw"
+      },
+      "ConsentReturnVia": {
+        "type": "string",
+        "enum": ["confirmation", "page", "api", "start", "unblock"],
+        "description": "How a person returned to a Sending source"
       },
       "ConsentSupersededWebhookData": {
         "type": "object",
@@ -25948,6 +25985,29 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "ContactCoreField": {
+        "type": "string",
+        "enum": [
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar"
+        ]
+      },
+      "ContactCreatedEventProperties": {
+        "type": "object",
+        "required": ["source"],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/ContactExportSource",
+            "description": "How the Contact first came to exist."
+          }
+        }
+      },
       "ContactCreatedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -25960,7 +26020,14 @@
             "type": "null"
           },
           "properties": {
-            "type": "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactCreatedEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "redacted": {
             "type": "boolean",
@@ -25973,7 +26040,7 @@
           "identity": "linked",
           "erasure": "anonymize",
           "anonymousProperties": [],
-          "filterKeys": [],
+          "filterKeys": ["source"],
           "uses": {
             "history": true,
             "count": true,
@@ -25988,7 +26055,7 @@
       },
       "ContactCreatedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email"],
+        "required": ["contactId", "email", "source"],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -25996,6 +26063,10 @@
           "email": {
             "type": "string",
             "description": "The Contact's email address"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ContactExportSource",
+            "description": "How the Contact first came to exist."
           }
         },
         "description": "The data of `contact.created`"
@@ -26275,6 +26346,10 @@
           }
         ],
         "additionalProperties": false
+      },
+      "ContactEventFieldKind": {
+        "type": "string",
+        "enum": ["core", "custom"]
       },
       "ContactExportBroadcastRecipient": {
         "type": "object",
@@ -27301,7 +27376,7 @@
           "identity": "linked",
           "erasure": "delete",
           "anonymousProperties": [],
-          "filterKeys": ["key", "value"],
+          "filterKeys": ["fieldKind", "coreField", "customFieldKey", "operation", "newValue"],
           "uses": {
             "history": true,
             "count": true,
@@ -27316,7 +27391,7 @@
       },
       "ContactFieldChangedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "key", "value"],
+        "required": ["contactId", "email", "fieldKind", "operation"],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -27331,18 +27406,32 @@
               }
             ]
           },
-          "key": {
-            "type": "string",
-            "description": "The Custom field's key"
+          "fieldKind": {
+            "$ref": "#/components/schemas/ContactEventFieldKind"
           },
-          "value": {
+          "coreField": {
+            "$ref": "#/components/schemas/ContactCoreField"
+          },
+          "customFieldKey": {
+            "type": "string"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/ContactFieldOperation"
+          },
+          "newValue": {
             "anyOf": [
-              {},
               {
-                "type": "null"
+                "type": "string"
+              },
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "boolean"
               }
             ],
-            "description": "The new value; null when the field was cleared"
+            "description": "The new typed value of a set operation. Omitted for a clear."
           }
         },
         "description": "The data of `contact.field_changed`"
@@ -27399,13 +27488,41 @@
       },
       "ContactFieldEventProperties": {
         "type": "object",
-        "required": ["key"],
+        "required": ["fieldKind", "operation"],
         "properties": {
-          "key": {
+          "fieldKind": {
+            "$ref": "#/components/schemas/ContactEventFieldKind"
+          },
+          "coreField": {
+            "$ref": "#/components/schemas/ContactCoreField"
+          },
+          "customFieldKey": {
             "type": "string"
           },
-          "value": {}
-        }
+          "operation": {
+            "$ref": "#/components/schemas/ContactFieldOperation"
+          },
+          "newValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The new typed value of a set operation. Omitted for a clear."
+          }
+        },
+        "description": "The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key."
+      },
+      "ContactFieldOperation": {
+        "type": "string",
+        "enum": ["set", "cleared"]
       },
       "ContactList": {
         "type": "object",
@@ -28200,7 +28317,7 @@
           "email.unsubscribed",
           "email.bounced",
           "email.complained",
-          "marketing.confirmed",
+          "email.confirmed",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -31228,7 +31345,7 @@
         "type": "object",
         "properties": {
           "provenance": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConfirmationProvenance"
           },
           "wording": {
             "type": "string"
@@ -31246,6 +31363,175 @@
             "type": "string"
           }
         }
+      },
+      "EmailConfirmedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.confirmed"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailConfirmationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["provenance", "via"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "EmailConfirmedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "email", "provenance", "ip", "wording", "source", "brand"],
+        "properties": {
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "The confirmed address"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ConfirmationProvenance"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirming client's address, on a double opt-in"
+          },
+          "wording": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The wording the person was shown, on an imported Confirmation"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the consent was collected, on an imported Confirmation"
+          },
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand the person agreed to hear from, on an imported Confirmation"
+          }
+        },
+        "description": "The data of `email.confirmed` (ADR 0013)"
+      },
+      "EmailConfirmedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["email.confirmed"],
+            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EmailConfirmedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "EmailDelayedHistoryEvent": {
         "type": "object",
@@ -32408,7 +32694,7 @@
             "description": "The Topic of a `topic` source; null on every other kind"
           },
           "via": {
-            "type": "string",
+            "$ref": "#/components/schemas/ConsentReturnVia",
             "description": "How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)"
           },
           "observedAt": {
@@ -32472,10 +32758,10 @@
         "required": ["source", "via"],
         "properties": {
           "source": {
-            "type": "string"
+            "$ref": "#/components/schemas/SendingSourceKind"
           },
           "via": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConsentReturnVia"
           },
           "topicId": {
             "type": "integer",
@@ -34202,7 +34488,7 @@
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilter",
-            "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
+            "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
         "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215)."
@@ -34237,7 +34523,7 @@
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilterInput",
-            "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
+            "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
         "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215).",
@@ -34368,7 +34654,7 @@
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilter",
-            "description": "The tests of the Event's own properties it must pass; absent, every Event of the action\nenrolls. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "description": "The tests of the Event's own properties it must pass; absent, every Event of the action\nenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of\nthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a\nCustom field of the Workspace. On a message's sent, delivery and engagement Events it may\nname the Broadcast or Automation that\nsent the message (`sentBy`)."
           },
           "entryPolicy": {
             "$ref": "#/components/schemas/EntryPolicy",
@@ -34398,7 +34684,7 @@
           },
           "filter": {
             "$ref": "#/components/schemas/EventFilterInput",
-            "description": "The tests of the Event's own properties it must pass; omitted, every Event of the action\nenrolls. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "description": "The tests of the Event's own properties it must pass; omitted, every Event of the action\nenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of\nthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a\nCustom field of the Workspace. On a message's sent, delivery and engagement Events it may\nname the Broadcast or Automation that\nsent the message (`sentBy`)."
           },
           "entryPolicy": {
             "$ref": "#/components/schemas/EntryPolicy",
@@ -36157,175 +36443,6 @@
         "type": "string",
         "enum": ["signingKey"],
         "description": "The name of a secret setting of the Mailgun adapter"
-      },
-      "MarketingConfirmedHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["marketing.confirmed"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["email"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailConfirmationEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "contact",
-          "identity": "linked",
-          "erasure": "delete",
-          "anonymousProperties": [],
-          "filterKeys": ["provenance", "via"],
-          "channelUses": [
-            {
-              "channel": "email",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "MarketingConfirmedWebhookData": {
-        "type": "object",
-        "required": ["contactId", "email", "provenance", "ip", "wording", "source", "brand"],
-        "properties": {
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "email": {
-            "type": "string",
-            "description": "The confirmed address"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/ConfirmationProvenance"
-          },
-          "ip": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The confirming client's address, on a double opt-in"
-          },
-          "wording": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The wording the person was shown, on an imported Confirmation"
-          },
-          "source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Where the consent was collected, on an imported Confirmation"
-          },
-          "brand": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The brand the person agreed to hear from, on an imported Confirmation"
-          }
-        },
-        "description": "The data of `marketing.confirmed` (ADR 0013)"
-      },
-      "MarketingConfirmedWebhookEvent": {
-        "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["marketing.confirmed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
-          },
-          "occurredAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the event happened"
-          },
-          "workspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace the event belongs to"
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
-          },
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
-          },
-          "data": {
-            "$ref": "#/components/schemas/MarketingConfirmedWebhookData",
-            "description": "What happened, shaped by `type`"
-          }
-        },
-        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "MaxPerDay": {
         "type": "integer",
@@ -40086,7 +40203,7 @@
           "email.opened",
           "email.resubscribed",
           "email.unsubscribed",
-          "marketing.confirmed",
+          "email.confirmed",
           "onsite_form.submitted",
           "sms.clicked",
           "sms.confirmed",
@@ -40481,6 +40598,71 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "SegmentTrigger": {
+        "type": "object",
+        "required": [
+          "kind",
+          "segmentId",
+          "segmentName",
+          "segmentRevision",
+          "condition",
+          "entryPolicy",
+          "cooldownHours"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["segment"]
+          },
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "segmentName": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "segmentRevision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/SegmentCondition"
+          },
+          "entryPolicy": {
+            "$ref": "#/components/schemas/EntryPolicy"
+          },
+          "cooldownHours": {
+            "$ref": "#/components/schemas/EntryCooldownHours"
+          }
+        },
+        "description": "A reviewed copy of a saved Segment (ADR 0303)."
+      },
+      "SegmentTriggerInput": {
+        "type": "object",
+        "required": ["kind", "segmentId"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["segment"]
+          },
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Replace the reviewed audience with the Segment's current Condition and source metadata.",
+            "default": false
+          },
+          "entryPolicy": {
+            "$ref": "#/components/schemas/EntryPolicy",
+            "default": "once"
+          },
+          "cooldownHours": {
+            "$ref": "#/components/schemas/EntryCooldownHours",
+            "default": 1
+          }
+        },
+        "description": "Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.",
+        "additionalProperties": false
       },
       "SendCap": {
         "type": "object",
@@ -42289,6 +42471,27 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "SmsConfirmationEventProperties": {
+        "type": "object",
+        "properties": {
+          "provenance": {
+            "$ref": "#/components/schemas/ConfirmationProvenance"
+          },
+          "wording": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "liftedRefusal": {
+            "type": "boolean",
+            "description": "Whether the START that established consent also lifted an SMS opt-out"
+          }
+        }
+      },
       "SmsConfirmedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -42304,7 +42507,7 @@
           "properties": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ConfirmationEventProperties"
+                "$ref": "#/components/schemas/SmsConfirmationEventProperties"
               },
               {
                 "type": "null"
@@ -42322,7 +42525,7 @@
           "identity": "optional",
           "erasure": "delete",
           "anonymousProperties": [],
-          "filterKeys": ["provenance"],
+          "filterKeys": ["provenance", "liftedRefusal"],
           "channelUses": [
             {
               "channel": "sms",
@@ -42342,7 +42545,15 @@
       },
       "SmsConfirmedWebhookData": {
         "type": "object",
-        "required": ["contactId", "phone", "provenance", "wording", "source", "brand"],
+        "required": [
+          "contactId",
+          "liftedRefusal",
+          "phone",
+          "provenance",
+          "wording",
+          "source",
+          "brand"
+        ],
         "properties": {
           "contactId": {
             "anyOf": [
@@ -42353,6 +42564,17 @@
                 "type": "null"
               }
             ]
+          },
+          "liftedRefusal": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether a keyword Confirmation also lifted an SMS opt-out. Null for imported and earlier proof."
           },
           "phone": {
             "type": "string",
@@ -44126,7 +44348,7 @@
           "email.unsubscribed",
           "email.bounced",
           "email.complained",
-          "marketing.confirmed",
+          "email.confirmed",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -44221,7 +44443,7 @@
             "$ref": "#/components/schemas/EmailComplainedHistoryEvent"
           },
           {
-            "$ref": "#/components/schemas/MarketingConfirmedHistoryEvent"
+            "$ref": "#/components/schemas/EmailConfirmedHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/ContactTaggedHistoryEvent"
@@ -44329,7 +44551,7 @@
             "email.unsubscribed": "#/components/schemas/EmailUnsubscribedHistoryEvent",
             "email.bounced": "#/components/schemas/EmailBouncedHistoryEvent",
             "email.complained": "#/components/schemas/EmailComplainedHistoryEvent",
-            "marketing.confirmed": "#/components/schemas/MarketingConfirmedHistoryEvent",
+            "email.confirmed": "#/components/schemas/EmailConfirmedHistoryEvent",
             "contact.tagged": "#/components/schemas/ContactTaggedHistoryEvent",
             "contact.untagged": "#/components/schemas/ContactUntaggedHistoryEvent",
             "contact.field_changed": "#/components/schemas/ContactFieldChangedHistoryEvent",
@@ -45453,7 +45675,7 @@
           "identity": "linked",
           "erasure": "delete",
           "anonymousProperties": [],
-          "filterKeys": ["source", "via", "integrationId", "topicId"],
+          "filterKeys": ["source", "via", "integrationId", "topicId", "automationId"],
           "channelUses": [
             {
               "channel": "telegram",
@@ -45531,8 +45753,8 @@
             "description": "The Sending source the person returned to"
           },
           "via": {
-            "type": "string",
-            "description": "`page` for a Preference page return, absent for a Channel return."
+            "$ref": "#/components/schemas/ConsentReturnVia",
+            "description": "How it returned, when the Event records the origin"
           },
           "observedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -45595,10 +45817,10 @@
         "required": ["source", "destination"],
         "properties": {
           "source": {
-            "type": "string"
+            "$ref": "#/components/schemas/SendingSourceKind"
           },
           "via": {
-            "type": "string"
+            "$ref": "#/components/schemas/ConsentReturnVia"
           },
           "integrationId": {
             "type": "integer",
@@ -45608,6 +45830,10 @@
             "type": "string"
           },
           "topicId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
             "type": "integer",
             "format": "int64"
           }
@@ -48575,7 +48801,7 @@
             "$ref": "#/components/schemas/EmailComplainedWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/MarketingConfirmedWebhookEvent"
+            "$ref": "#/components/schemas/EmailConfirmedWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/ContactTaggedWebhookEvent"
@@ -48695,7 +48921,7 @@
             "email.dropped": "#/components/schemas/EmailDroppedWebhookEvent",
             "email.bounced": "#/components/schemas/EmailBouncedWebhookEvent",
             "email.complained": "#/components/schemas/EmailComplainedWebhookEvent",
-            "marketing.confirmed": "#/components/schemas/MarketingConfirmedWebhookEvent",
+            "email.confirmed": "#/components/schemas/EmailConfirmedWebhookEvent",
             "contact.tagged": "#/components/schemas/ContactTaggedWebhookEvent",
             "contact.untagged": "#/components/schemas/ContactUntaggedWebhookEvent",
             "contact.field_changed": "#/components/schemas/ContactFieldChangedWebhookEvent",

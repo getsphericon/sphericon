@@ -113,6 +113,8 @@ type grant struct {
 	// at is when the consent was given (ADR 0154).
 	at   consentstamps.Occurrence
 	form *linktarget.ConfirmationForm
+	// liftedRefusal is present for keyword proof.
+	liftedRefusal *bool
 }
 
 // ErrSuperseded refuses a Confirmation given before the destination's consent was withdrawn: it
@@ -219,15 +221,15 @@ func standingOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, de
 	return standing, nil
 }
 
-// proof is the immutable Event of g, its Channel's own: marketing.confirmed for an email address,
-// sms.confirmed for a phone number. An Automation trigger is an action with no property filter, so
-// one Channel's consent never starts what another's was meant to (a welcome email).
+// proof is the immutable Event of g, its Channel's own: email.confirmed for an email address,
+// sms.confirmed for a phone number. The distinct actions keep a Trigger on one Channel's proof
+// from matching the other's.
 func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	switch g.channel {
 	case channels.Email:
-		e := &contactevents.MarketingConfirmed{
+		e := &contactevents.EmailConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Email: g.destination,
-			Provenance: string(g.provenance), IP: g.ip, Via: g.via, Form: g.form,
+			Provenance: string(g.provenance), IP: g.ip, Via: g.via, Form: g.form, ObservedAt: g.at.At,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand
@@ -236,6 +238,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	case channels.SMS:
 		e := &contactevents.SmsConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Phone: g.destination, Provenance: string(g.provenance),
+			ObservedAt: g.at.At, LiftedRefusal: g.liftedRefusal,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand

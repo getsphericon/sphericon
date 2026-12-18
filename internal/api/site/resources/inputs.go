@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -1210,6 +1211,12 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
 		}
 		return automations.EventTrigger{Matcher: matcher}, nil
+	case siteapi.SegmentTriggerInputAutomationTriggerInputSum:
+		seg := t.OneOf.SegmentTriggerInput
+		refresh, _ := seg.Refresh.Get()
+		return automations.SegmentTrigger{
+			Snapshot: segmenttrigger.Snapshot{SegmentID: EntityKey(seg.SegmentId)}, Refresh: refresh,
+		}, nil
 	case siteapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -1235,6 +1242,17 @@ func dateOffsetDaysIn(days siteapi.DateOffsetDays) int { return int(days) }
 // automationEntryIn is the Entry policy and the Enrollment key a write gives with its Trigger, an
 // Event Trigger's: an omitted field is left to the module's default, which for the key is none.
 func automationEntryIn(c Inputs, t siteapi.AutomationTriggerInput) automations.Entry {
+	if t.OneOf.Type == siteapi.SegmentTriggerInputAutomationTriggerInputSum {
+		seg := t.OneOf.SegmentTriggerInput
+		var e automations.Entry
+		if policy, ok := seg.EntryPolicy.Get(); ok {
+			e.Policy = c.EntryPolicy(policy)
+		}
+		if hours, ok := seg.CooldownHours.Get(); ok {
+			e.CooldownHours = new(int(hours))
+		}
+		return e
+	}
 	if t.OneOf.Type != siteapi.EventTriggerInputAutomationTriggerInputSum {
 		return automations.Entry{}
 	}

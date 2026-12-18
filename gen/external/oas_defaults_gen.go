@@ -39,6 +39,22 @@ func (s *LookupDestinationInput) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SegmentTriggerInput) setDefaults() {
+	{
+		val := bool(false)
+		s.Refresh.SetTo(val)
+	}
+	{
+		val := EntryPolicy("once")
+		s.EntryPolicy.SetTo(val)
+	}
+	{
+		val := int32(1)
+		s.CooldownHours.SetTo(EntryCooldownHours(val))
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SendTransactionalEmailInput) setDefaults() {
 	{
 		val := bool(false)

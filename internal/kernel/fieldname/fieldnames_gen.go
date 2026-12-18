@@ -299,6 +299,7 @@ const (
 	RecentAttempts                                = "recentAttempts"
 	Recurrence                                    = "recurrence"
 	RedirectURI                                   = "redirectUri"
+	Refresh                                       = "refresh"
 	Refusal                                       = "refusal"
 	Region                                        = "region"
 	RegionalFormat                                = "regionalFormat"

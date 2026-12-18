@@ -46,7 +46,7 @@ func TestACustomFieldABranchConditionTestsHoldsItsTypeAsARulesDoes(t *testing.T)
 	assert.NotContains(t, usersOf(toText), holder, "a text test still compiles on a text field")
 }
 
-// A Custom field a Branch's event test names in its filter, the `key` of contact.field_changed
+// A Custom field a Branch's event test names in its filter, the `customFieldKey` of contact.field_changed
 // (ADR 0153), is held against any retype, even to a type every test of it takes.
 func TestACustomFieldABranchsEventFilterNamesHoldsItAgainstAnyRetype(t *testing.T) {
 	env := testhelper.Setup(t)

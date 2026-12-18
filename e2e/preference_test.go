@@ -104,7 +104,7 @@ func TestARecentPreferenceLinkConfirmsTheReturnFromEverything(t *testing.T) {
 	w.ImportContacts(to)
 	hook := w.SubscribeWebhook("email.resubscribed")
 	welcome := "Welcome " + uniq()
-	w.PublishAutomation(Automation{TriggerEvent: "marketing.confirmed", Subject: welcome, Text: "Welcome back"})
+	w.PublishAutomation(Automation{TriggerEvent: "email.confirmed", Subject: welcome, Text: "Welcome back"})
 
 	visitor, token, _ := w.leaveEverythingFromBroadcast(to)
 	w.requireEverythingWidening(visitor, token, siteapi.SitePreferenceWideningDirect)

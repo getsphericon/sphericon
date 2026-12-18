@@ -309,7 +309,7 @@ enum RuleTriggerAction {
   `email.opened`,
   `email.resubscribed`,
   `email.unsubscribed`,
-  `marketing.confirmed`,
+  `email.confirmed`,
   `onsite_form.submitted`,
   `sms.clicked`,
   `sms.confirmed`,

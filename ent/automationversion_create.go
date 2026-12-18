@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersionCreate is the builder for creating a AutomationVersion entity.
@@ -112,6 +113,12 @@ func (_c *AutomationVersionCreate) SetTriggerFilter(v *conditiontree.EventFilter
 // SetTriggerDate sets the "trigger_date" field.
 func (_c *AutomationVersionCreate) SetTriggerDate(v *datetrigger.Date) *AutomationVersionCreate {
 	_c.mutation.SetTriggerDate(v)
+	return _c
+}
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (_c *AutomationVersionCreate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionCreate {
+	_c.mutation.SetTriggerSegment(v)
 	return _c
 }
 
@@ -360,6 +367,10 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 	if value, ok := _c.mutation.TriggerDate(); ok {
 		_spec.SetField(automationversion.FieldTriggerDate, field.TypeJSON, value)
 		_node.TriggerDate = value
+	}
+	if value, ok := _c.mutation.TriggerSegment(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+		_node.TriggerSegment = value
 	}
 	if value, ok := _c.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)

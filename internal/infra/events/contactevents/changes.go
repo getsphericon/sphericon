@@ -1,6 +1,8 @@
 package contactevents
 
 import (
+	"time"
+
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -30,14 +32,15 @@ func (e *ContactTagChange) Project() events.Projection {
 	}
 }
 
-// ContactFieldChanged is a Contact's Custom field taking a value it did not hold: set where it had
+// ContactFieldChanged is a Contact's profile field taking a value it did not hold: set where it had
 // none, changed, or cleared. Value is the new value; a cleared field has none, and the old value is
 // never recorded.
 type ContactFieldChanged struct {
 	WorkspaceID int64  `json:"workspaceId"`
 	ContactID   int64  `json:"contactId"`
 	Email       string `json:"email,omitempty"`
-	Key         string `json:"key"`
+	Key         string `json:"key,omitempty"`
+	CoreField   string `json:"coreField,omitempty"`
 	Value       any    `json:"value,omitempty"`
 }
 
@@ -45,14 +48,27 @@ func (*ContactFieldChanged) EventName() string  { return systemevent.ContactFiel
 func (*ContactFieldChanged) EventVersion() int  { return 1 }
 func (e *ContactFieldChanged) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactFieldChanged) Project() events.Projection {
-	props := map[string]any{events.FieldKeyProperty: e.Key}
-	if e.Value != nil {
-		props["value"] = e.Value
-	}
+
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactFieldChanged, Email: e.Email, ContactID: e.ContactID,
-		Properties: props,
+		Properties: e.fieldProperties(),
 	}
+}
+
+func (e *ContactFieldChanged) fieldProperties() map[string]any {
+	props := map[string]any{"operation": "cleared"}
+	if e.CoreField != "" {
+		props["fieldKind"] = "core"
+		props["coreField"] = e.CoreField
+	} else {
+		props["fieldKind"] = "custom"
+		props[events.FieldKeyProperty] = e.Key
+	}
+	if e.Value != nil {
+		props["operation"] = "set"
+		props["newValue"] = e.Value
+	}
+	return props
 }
 
 // BindingChange is a Binding becoming a Contact's (`<channel>.bound`) or leaving it for another
@@ -112,16 +128,17 @@ func (e *TelegramReceived) Project() events.Projection {
 // Destination is the Telegram user id the opt-out is of, as sms.unsubscribed carries the number.
 // DedupID is unique per Contact, so a redelivery records nothing twice.
 type TelegramUnsubscribed struct {
-	WorkspaceID   int64  `json:"workspaceId"`
-	ContactID     int64  `json:"contactId"`
-	Email         string `json:"email,omitempty"`
-	Destination   string `json:"destination"`
-	IntegrationID int64  `json:"integrationId,omitempty"`
-	Via           string `json:"via"`
-	Scope         string `json:"scope,omitempty"`
-	BroadcastID   int64  `json:"broadcastId,omitempty"`
-	AutomationID  int64  `json:"automationId,omitempty"`
-	DedupID       string `json:"dedupId,omitempty"`
+	ObservedAt    time.Time `json:"observedAt,omitzero"`
+	WorkspaceID   int64     `json:"workspaceId"`
+	ContactID     int64     `json:"contactId"`
+	Email         string    `json:"email,omitempty"`
+	Destination   string    `json:"destination"`
+	IntegrationID int64     `json:"integrationId,omitempty"`
+	Via           string    `json:"via"`
+	Scope         string    `json:"scope,omitempty"`
+	BroadcastID   int64     `json:"broadcastId,omitempty"`
+	AutomationID  int64     `json:"automationId,omitempty"`
+	DedupID       string    `json:"dedupId,omitempty"`
 }
 
 func (*TelegramUnsubscribed) EventName() string  { return systemevent.TelegramUnsubscribed }
@@ -135,7 +152,7 @@ func (e *TelegramUnsubscribed) Project() events.Projection {
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	return events.Projection{
-		Subject: e.Email, Action: systemevent.TelegramUnsubscribed, Email: e.Email, ContactID: e.ContactID,
+		Subject: e.Email, OccurredAt: e.ObservedAt, Action: systemevent.TelegramUnsubscribed, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
 	}
 }
@@ -147,14 +164,15 @@ func (e *TelegramUnsubscribed) Project() events.Projection {
 // opt-out, not the number, so a redelivery records nothing twice, a stop after a START records
 // again, and an erased Event's source id keeps no number.
 type SmsUnsubscribed struct {
-	WorkspaceID  int64  `json:"workspaceId"`
-	ContactID    int64  `json:"contactId"`
-	Email        string `json:"email,omitempty"`
-	Phone        string `json:"phone"`
-	Via          string `json:"via"`
-	BroadcastID  int64  `json:"broadcastId,omitempty"`
-	AutomationID int64  `json:"automationId,omitempty"`
-	DedupID      string `json:"dedupId,omitempty"`
+	ObservedAt   time.Time `json:"observedAt,omitzero"`
+	WorkspaceID  int64     `json:"workspaceId"`
+	ContactID    int64     `json:"contactId"`
+	Email        string    `json:"email,omitempty"`
+	Phone        string    `json:"phone"`
+	Via          string    `json:"via"`
+	BroadcastID  int64     `json:"broadcastId,omitempty"`
+	AutomationID int64     `json:"automationId,omitempty"`
+	DedupID      string    `json:"dedupId,omitempty"`
 }
 
 func (*SmsUnsubscribed) EventName() string  { return systemevent.SmsUnsubscribed }
@@ -166,7 +184,7 @@ func (e *SmsUnsubscribed) Project() events.Projection {
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	return events.Projection{
-		Subject: e.Email, Action: systemevent.SmsUnsubscribed, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
+		Subject: e.Email, OccurredAt: e.ObservedAt, Action: systemevent.SmsUnsubscribed, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
 	}
 }

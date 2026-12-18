@@ -32,7 +32,7 @@ function placeOf(sent: unknown, location: string): Place | null {
     const kind = isPlainObject(sent) && isPlainObject(sent.trigger) ? sent.trigger.kind : undefined
     return {
       node: TRIGGER_NODE_ID,
-      kind: kind === 'date' ? 'date' : 'event',
+      kind: kind === 'date' || kind === 'segment' ? kind : 'event',
       within: first === 'trigger' ? keys.slice(1) : keys,
     }
   }

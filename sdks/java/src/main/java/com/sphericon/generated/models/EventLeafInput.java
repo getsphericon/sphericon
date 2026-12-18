@@ -59,7 +59,7 @@ public class EventLeafInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher&apos;s filter does;absent, every Event of the action counts. On a message&apos;s sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     * Gets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher&apos;s filter does;absent, every Event of the action counts. On a message&apos;s sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
      * @return a {@link EventFilterInput}
      */
     @jakarta.annotation.Nullable
@@ -128,7 +128,7 @@ public class EventLeafInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher&apos;s filter does;absent, every Event of the action counts. On a message&apos;s sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
+     * Sets the filter property value. Count only the Events whose properties pass these tests, as an Event matcher&apos;s filter does;absent, every Event of the action counts. On a message&apos;s sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
      * @param value Value to set for the filter property.
      */
     public void setFilter(@jakarta.annotation.Nullable final EventFilterInput value) {

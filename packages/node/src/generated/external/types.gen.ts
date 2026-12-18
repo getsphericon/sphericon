@@ -1388,7 +1388,7 @@ export const AutomationExitAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -1527,7 +1527,7 @@ export const AutomationGoalAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -2287,7 +2287,7 @@ export const AutomationStartAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -2522,22 +2522,26 @@ export type AutomationTelegramFigures = {
 };
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation.
  */
 export type AutomationTrigger = ({
   kind: 'event';
 } & EventTrigger) | ({
   kind: 'date';
-} & DateTrigger);
+} & DateTrigger) | ({
+  kind: 'segment';
+} & SegmentTrigger);
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation, as a request writes it.
  */
 export type AutomationTriggerInput = ({
   kind: 'event';
 } & EventTriggerInput) | ({
   kind: 'date';
-} & DateTriggerInput);
+} & DateTriggerInput) | ({
+  kind: 'segment';
+} & SegmentTriggerInput);
 
 /**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
@@ -2637,7 +2641,7 @@ export const AutomationWaitAction = {
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -4142,7 +4146,7 @@ export const ConditionCombinator = { AND: 'and', OR: 'or' } as const;
 export type ConditionCombinator = typeof ConditionCombinator[keyof typeof ConditionCombinator];
 
 export type ConfirmationEventProperties = {
-  provenance?: string;
+  provenance?: ConfirmationProvenance;
   wording?: string;
   source?: string;
   brand?: string;
@@ -4581,6 +4585,10 @@ export type ConsentHistoryEntry = {
    */
   provenance: ConfirmationProvenance | null;
   /**
+   * Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+   */
+  liftedRefusal: boolean | null;
+  /**
    * The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
    */
   wording: string | null;
@@ -4600,6 +4608,10 @@ export type ConsentHistoryEntry = {
    * How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
    */
   via: OptOutVia | null;
+  /**
+   * How the opt-out was lifted, if the Event records a return origin
+   */
+  returnVia: ConsentReturnVia | null;
   /**
    * The message whose link or button an opt-out used; null when it names none
    */
@@ -4646,6 +4658,22 @@ export const ConsentObservation = {
  * What a superseded consent observation saw
  */
 export type ConsentObservation = typeof ConsentObservation[keyof typeof ConsentObservation];
+
+/**
+ * How a person returned to a Sending source
+ */
+export const ConsentReturnVia = {
+  CONFIRMATION: 'confirmation',
+  PAGE: 'page',
+  API: 'api',
+  START: 'start',
+  UNBLOCK: 'unblock'
+} as const;
+
+/**
+ * How a person returned to a Sending source
+ */
+export type ConsentReturnVia = typeof ConsentReturnVia[keyof typeof ConsentReturnVia];
 
 /**
  * The data of `contact.consent_superseded`
@@ -4838,13 +4866,33 @@ export type ContactConsentSupersededWebhookEvent = {
   data: ConsentSupersededWebhookData;
 };
 
+export const ContactCoreField = {
+  FIRST_NAME: 'firstName',
+  LAST_NAME: 'lastName',
+  TIME_ZONE: 'timeZone',
+  COUNTRY: 'country',
+  LOCALE: 'locale',
+  BIRTHDAY: 'birthday',
+  CITY: 'city',
+  AVATAR: 'avatar'
+} as const;
+
+export type ContactCoreField = typeof ContactCoreField[keyof typeof ContactCoreField];
+
+export type ContactCreatedEventProperties = {
+  /**
+   * How the Contact first came to exist.
+   */
+  source: ContactExportSource;
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type ContactCreatedHistoryEvent = {
   action: 'contact.created';
   channel: null;
-  properties: null;
+  properties: ContactCreatedEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -4860,6 +4908,10 @@ export type ContactCreatedWebhookData = {
    * The Contact's email address
    */
   email: string;
+  /**
+   * How the Contact first came to exist.
+   */
+  source: ContactExportSource;
 };
 
 /**
@@ -5022,6 +5074,10 @@ export type ContactErasureInput = {
    */
   visitorNamespace?: string;
 };
+
+export const ContactEventFieldKind = { CORE: 'core', CUSTOM: 'custom' } as const;
+
+export type ContactEventFieldKind = typeof ContactEventFieldKind[keyof typeof ContactEventFieldKind];
 
 /**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
@@ -5555,14 +5611,14 @@ export type ContactFieldChangedHistoryEvent = {
 export type ContactFieldChangedWebhookData = {
   contactId: EntityId;
   email: string | null;
+  fieldKind: ContactEventFieldKind;
+  coreField?: ContactCoreField;
+  customFieldKey?: string;
+  operation: ContactFieldOperation;
   /**
-   * The Custom field's key
+   * The new typed value of a set operation. Omitted for a clear.
    */
-  key: string;
-  /**
-   * The new value; null when the field was cleared
-   */
-  value: unknown | null;
+  newValue?: string | number | boolean;
 };
 
 /**
@@ -5599,10 +5655,23 @@ export type ContactFieldChangedWebhookEvent = {
   data: ContactFieldChangedWebhookData;
 };
 
+/**
+ * The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key.
+ */
 export type ContactFieldEventProperties = {
-  key: string;
-  value?: unknown;
+  fieldKind: ContactEventFieldKind;
+  coreField?: ContactCoreField;
+  customFieldKey?: string;
+  operation: ContactFieldOperation;
+  /**
+   * The new typed value of a set operation. Omitted for a clear.
+   */
+  newValue?: string | number | boolean;
 };
+
+export const ContactFieldOperation = { SET: 'set', CLEARED: 'cleared' } as const;
+
+export type ContactFieldOperation = typeof ContactFieldOperation[keyof typeof ContactFieldOperation];
 
 /**
  * A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
@@ -5960,7 +6029,7 @@ export const CountSystemEventAction = {
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
@@ -7598,12 +7667,87 @@ export type EmailComplainedWebhookEvent = {
 };
 
 export type EmailConfirmationEventProperties = {
-  provenance?: string;
+  provenance?: ConfirmationProvenance;
   wording?: string;
   source?: string;
   brand?: string;
   ip?: string;
   via?: string;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type EmailConfirmedHistoryEvent = {
+  action: 'email.confirmed';
+  channel: 'email';
+  properties: EmailConfirmationEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * The data of `email.confirmed` (ADR 0013)
+ */
+export type EmailConfirmedWebhookData = {
+  contactId: EntityId | null;
+  /**
+   * The confirmed address
+   */
+  email: string;
+  provenance: ConfirmationProvenance;
+  /**
+   * The confirming client's address, on a double opt-in
+   */
+  ip: string | null;
+  /**
+   * The wording the person was shown, on an imported Confirmation
+   */
+  wording: string | null;
+  /**
+   * Where the consent was collected, on an imported Confirmation
+   */
+  source: string | null;
+  /**
+   * The brand the person agreed to hear from, on an imported Confirmation
+   */
+  brand: string | null;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type EmailConfirmedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'email.confirmed';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: EmailConfirmedWebhookData;
 };
 
 /**
@@ -8083,7 +8227,7 @@ export type EmailResubscribedWebhookData = {
   /**
    * How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)
    */
-  via: string;
+  via: ConsentReturnVia;
   observedAt: Timestamp;
 };
 
@@ -8122,8 +8266,8 @@ export type EmailResubscribedWebhookEvent = {
 };
 
 export type EmailReturnEventProperties = {
-  source: string;
-  via: string;
+  source: SendingSourceKind;
+  via: ConsentReturnVia;
   topicId?: number;
   automationId?: number;
 };
@@ -9225,7 +9369,7 @@ export type EventLeaf = {
    * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it.
    */
   filter?: EventFilter;
@@ -9260,7 +9404,7 @@ export type EventLeafInput = {
    * Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it.
    */
   filter?: EventFilterInput;
@@ -9345,9 +9489,10 @@ export type EventTrigger = {
   selection: AutomationStartSelection;
   /**
    * The tests of the Event's own properties it must pass; absent, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`).
    */
   filter?: EventFilter;
@@ -9380,9 +9525,10 @@ export type EventTriggerInput = {
   selection: AutomationStartSelectionInput;
   /**
    * The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`).
    */
   filter?: EventFilterInput;
@@ -10637,81 +10783,6 @@ export const MailgunSecret = { SIGNING_KEY: 'signingKey' } as const;
  * The name of a secret setting of the Mailgun adapter
  */
 export type MailgunSecret = typeof MailgunSecret[keyof typeof MailgunSecret];
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type MarketingConfirmedHistoryEvent = {
-  action: 'marketing.confirmed';
-  channel: 'email';
-  properties: EmailConfirmationEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * The data of `marketing.confirmed` (ADR 0013)
- */
-export type MarketingConfirmedWebhookData = {
-  contactId: EntityId | null;
-  /**
-   * The confirmed address
-   */
-  email: string;
-  provenance: ConfirmationProvenance;
-  /**
-   * The confirming client's address, on a double opt-in
-   */
-  ip: string | null;
-  /**
-   * The wording the person was shown, on an imported Confirmation
-   */
-  wording: string | null;
-  /**
-   * Where the consent was collected, on an imported Confirmation
-   */
-  source: string | null;
-  /**
-   * The brand the person agreed to hear from, on an imported Confirmation
-   */
-  brand: string | null;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type MarketingConfirmedWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'marketing.confirmed';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: MarketingConfirmedWebhookData;
-};
 
 /**
  * A rolling 24-hour limit the caller may set: a Provider limit's daily value or a Send cap
@@ -13239,7 +13310,7 @@ export const RuleTriggerAction = {
   EMAIL_OPENED: 'email.opened',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
@@ -13445,6 +13516,33 @@ export type SegmentResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * A reviewed copy of a saved Segment (ADR 0303).
+ */
+export type SegmentTrigger = {
+  kind: 'segment';
+  segmentId: EntityId;
+  segmentName: Name;
+  segmentRevision: Revision;
+  condition: SegmentCondition;
+  entryPolicy: EntryPolicy;
+  cooldownHours: EntryCooldownHours;
+};
+
+/**
+ * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ */
+export type SegmentTriggerInput = {
+  kind: 'segment';
+  segmentId: EntityId;
+  /**
+   * Replace the reviewed audience with the Segment's current Condition and source metadata.
+   */
+  refresh?: boolean;
+  entryPolicy?: EntryPolicy;
+  cooldownHours?: EntryCooldownHours;
 };
 
 /**
@@ -14599,13 +14697,24 @@ export type SmsClickedWebhookEvent = {
   data: LinkClickWebhookData;
 };
 
+export type SmsConfirmationEventProperties = {
+  provenance?: ConfirmationProvenance;
+  wording?: string;
+  source?: string;
+  brand?: string;
+  /**
+   * Whether the START that established consent also lifted an SMS opt-out
+   */
+  liftedRefusal?: boolean;
+};
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type SmsConfirmedHistoryEvent = {
   action: 'sms.confirmed';
   channel: 'sms';
-  properties: ConfirmationEventProperties | null;
+  properties: SmsConfirmationEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -14617,6 +14726,10 @@ export type SmsConfirmedHistoryEvent = {
  */
 export type SmsConfirmedWebhookData = {
   contactId: EntityId | null;
+  /**
+   * Whether a keyword Confirmation also lifted an SMS opt-out. Null for imported and earlier proof.
+   */
+  liftedRefusal: boolean | null;
   /**
    * The confirmed number in E.164
    */
@@ -15605,7 +15718,7 @@ export const SystemEventAction = {
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
@@ -15681,8 +15794,8 @@ export type SystemHistoryEvent = ({
 } & EmailBouncedHistoryEvent) | ({
   action: 'email.complained';
 } & EmailComplainedHistoryEvent) | ({
-  action: 'marketing.confirmed';
-} & MarketingConfirmedHistoryEvent) | ({
+  action: 'email.confirmed';
+} & EmailConfirmedHistoryEvent) | ({
   action: 'contact.tagged';
 } & ContactTaggedHistoryEvent) | ({
   action: 'contact.untagged';
@@ -16301,9 +16414,9 @@ export type TelegramResubscribedWebhookData = {
    */
   source: SendingSourceKind;
   /**
-   * `page` for a Preference page return, absent for a Channel return.
+   * How it returned, when the Event records the origin
    */
-  via?: string;
+  via?: ConsentReturnVia;
   observedAt: Timestamp;
 };
 
@@ -16342,11 +16455,12 @@ export type TelegramResubscribedWebhookEvent = {
 };
 
 export type TelegramReturnEventProperties = {
-  source: string;
-  via?: string;
+  source: SendingSourceKind;
+  via?: ConsentReturnVia;
   integrationId?: number;
   destination: string;
   topicId?: number;
+  automationId?: number;
 };
 
 /**
@@ -18148,8 +18262,8 @@ export type WebhookEvent = ({
 } & EmailBouncedWebhookEvent) | ({
   type: 'email.complained';
 } & EmailComplainedWebhookEvent) | ({
-  type: 'marketing.confirmed';
-} & MarketingConfirmedWebhookEvent) | ({
+  type: 'email.confirmed';
+} & EmailConfirmedWebhookEvent) | ({
   type: 'contact.tagged';
 } & ContactTaggedWebhookEvent) | ({
   type: 'contact.untagged';

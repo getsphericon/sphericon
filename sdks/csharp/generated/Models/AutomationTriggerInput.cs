@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.DateTriggerInput"/>, <see cref="global::Sphericon.Generated.Models.EventTriggerInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.DateTriggerInput"/>, <see cref="global::Sphericon.Generated.Models.EventTriggerInput"/>, <see cref="global::Sphericon.Generated.Models.SegmentTriggerInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationTriggerInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -48,6 +48,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("EventTriggerInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SegmentTriggerInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SegmentTriggerInput? SegmentTriggerInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentTriggerInput?>("SegmentTriggerInput"); }
+            set { BackingStore?.Set("SegmentTriggerInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SegmentTriggerInput SegmentTriggerInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentTriggerInput>("SegmentTriggerInput"); }
+            set { BackingStore?.Set("SegmentTriggerInput", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationTriggerInput"/> and sets the default values.
         /// </summary>
@@ -73,6 +89,10 @@ namespace Sphericon.Generated.Models
             {
                 result.EventTriggerInput = new global::Sphericon.Generated.Models.EventTriggerInput();
             }
+            else if("segment".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SegmentTriggerInput = new global::Sphericon.Generated.Models.SegmentTriggerInput();
+            }
             return result;
         }
         /// <summary>
@@ -88,6 +108,10 @@ namespace Sphericon.Generated.Models
             else if(EventTriggerInput != null)
             {
                 return EventTriggerInput.GetFieldDeserializers();
+            }
+            else if(SegmentTriggerInput != null)
+            {
+                return SegmentTriggerInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -105,6 +129,10 @@ namespace Sphericon.Generated.Models
             else if(EventTriggerInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.EventTriggerInput>(null, EventTriggerInput);
+            }
+            else if(SegmentTriggerInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentTriggerInput>(null, SegmentTriggerInput);
             }
         }
     }

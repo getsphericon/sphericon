@@ -75,10 +75,22 @@ test('a Tag change names the Tag, linked while it exists', async () => {
 test('a Custom field change names the field by its name, and a clear says so', async () => {
   serve(
     {
-      ...event(testId(1), 'contact.field_changed', { key: 'plan', value: 'pro' }),
+      ...event(testId(1), 'contact.field_changed', {
+        fieldKind: 'custom',
+        customFieldKey: 'plan',
+        operation: 'set',
+        newValue: 'pro',
+      }),
       customField: plan,
     },
-    { ...event(testId(2), 'contact.field_changed', { key: 'plan' }), customField: plan },
+    {
+      ...event(testId(2), 'contact.field_changed', {
+        fieldKind: 'custom',
+        customFieldKey: 'plan',
+        operation: 'cleared',
+      }),
+      customField: plan,
+    },
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
@@ -88,7 +100,12 @@ test('a Custom field change names the field by its name, and a clear says so', a
 
 test('a Custom field no longer defined is named by its key, its value as JSON', async () => {
   serve({
-    ...event(testId(1), 'contact.field_changed', { key: 'seats', value: 4 }),
+    ...event(testId(1), 'contact.field_changed', {
+      fieldKind: 'custom',
+      customFieldKey: 'seats',
+      operation: 'set',
+      newValue: 4,
+    }),
     customField: { id: null, name: 'seats' },
   })
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
@@ -498,7 +515,7 @@ test('an email Event whose message kept no subject shows the words of its action
 test('an Event without what its row names shows the words of its action', async () => {
   serve(
     event(testId(1), 'contact.tagged', {}),
-    event(testId(2), 'contact.field_changed', { key: '' }),
+    event(testId(2), 'contact.field_changed', { customFieldKey: '' }),
     event(testId(3), 'automation.enrolled', {}),
     event(testId(4), 'page.view', { title: null }),
   )

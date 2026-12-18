@@ -963,7 +963,7 @@
 - id: 2786001 # fixture: SegmentCarrierConfirmedLately
   revision: 1
   name: Confirmed lately
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"marketing.confirmed","channels":["email"]},"operator":"atLeast","times":2,"withinDays":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.confirmed","channels":["email"]},"operator":"atLeast","times":2,"withinDays":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}'
   workspace_id: 2786000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

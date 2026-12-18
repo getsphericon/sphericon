@@ -13,7 +13,7 @@ import (
 // set, the way a real event sets it.
 
 func (e *ContactCreated) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail}
+	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Source: "api"}
 	return e
 }
 
@@ -26,18 +26,19 @@ func (e *ContactErased) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
-func (e *MarketingConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = MarketingConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: "imported", IP: "192.0.2.1",
-		Wording: "Send me offers", Source: "checkout", Brand: "Example",
+func (e *EmailConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = EmailConfirmed{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: "double_opt_in", IP: "192.0.2.1",
+		ObservedAt: s.At,
 	}
 	return e
 }
 
 func (e *SmsConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
+	lifted := true
 	*e = SmsConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: "imported",
-		Wording: "Text me offers", Source: "checkout", Brand: "Example",
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: "keyword",
+		ObservedAt: s.At, LiftedRefusal: &lifted,
 	}
 	return e
 }

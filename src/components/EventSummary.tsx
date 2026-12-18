@@ -92,8 +92,25 @@ function MessageEventSummary(row: Row) {
     case SystemEventAction.SMS_UNDELIVERED:
       return <SmsUndelivered event={event} />
     default:
-      return <EventActionName action={event.action} />
+      return <EventLabel event={event} />
   }
+}
+
+function EventLabel({ event }: { event: SiteEventResource }) {
+  const { t } = useTranslation()
+  const source =
+    event.system?.action === SystemEventAction.CONTACT_CREATED && event.system.properties?.source
+  if (!source) {
+    return <EventActionName action={event.action} />
+  }
+  return (
+    <ActionName
+      action={event.action}
+      label={t(($) => $.eventRows.contactCreated, {
+        source: t(($) => $.eventRows.contactSources[source]),
+      })}
+    />
+  )
 }
 
 // text is a property of the Event as text, undefined when it is absent or empty.
@@ -154,19 +171,23 @@ function TagChange({ workspaceId, event, verb }: Row & { verb: string }) {
 // FieldChange names the Custom field by its name, or by its key once it is no longer defined.
 function FieldChange({ event }: { event: SiteEventResource }) {
   const { t } = useTranslation()
-  const { customField } = event
-  if (customField === null) {
+  const change =
+    event.system?.action === SystemEventAction.CONTACT_FIELD_CHANGED
+      ? event.system.properties
+      : undefined
+  const coreField = change?.fieldKind === 'core' ? change.coreField : undefined
+  const field = coreField ? t(($) => $.eventRows.coreFields[coreField]) : event.customField?.name
+  if (field === undefined) {
     return <EventActionName action={event.action} />
   }
-  const field = customField.name
-  const value = text(event.properties, 'value')
+  const value = text(event.properties, 'newValue')
   return (
     <ActionName
       action={event.action}
       label={
-        value === undefined
+        event.properties?.operation === 'cleared'
           ? t(($) => $.eventRows.fieldCleared, { field })
-          : t(($) => $.eventRows.fieldSet, { field, value })
+          : t(($) => $.eventRows.fieldSet, { field, value: value ?? '' })
       }
     />
   )

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersionUpdate is the builder for updating AutomationVersion entities.
@@ -155,6 +156,18 @@ func (_u *AutomationVersionUpdate) SetTriggerDate(v *datetrigger.Date) *Automati
 // ClearTriggerDate clears the value of the "trigger_date" field.
 func (_u *AutomationVersionUpdate) ClearTriggerDate() *AutomationVersionUpdate {
 	_u.mutation.ClearTriggerDate()
+	return _u
+}
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (_u *AutomationVersionUpdate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionUpdate {
+	_u.mutation.SetTriggerSegment(v)
+	return _u
+}
+
+// ClearTriggerSegment clears the value of the "trigger_segment" field.
+func (_u *AutomationVersionUpdate) ClearTriggerSegment() *AutomationVersionUpdate {
+	_u.mutation.ClearTriggerSegment()
 	return _u
 }
 
@@ -410,6 +423,12 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.TriggerDateCleared() {
 		_spec.ClearField(automationversion.FieldTriggerDate, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.TriggerSegment(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+	}
+	if _u.mutation.TriggerSegmentCleared() {
+		_spec.ClearField(automationversion.FieldTriggerSegment, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)
 	}
@@ -654,6 +673,18 @@ func (_u *AutomationVersionUpdateOne) SetTriggerDate(v *datetrigger.Date) *Autom
 // ClearTriggerDate clears the value of the "trigger_date" field.
 func (_u *AutomationVersionUpdateOne) ClearTriggerDate() *AutomationVersionUpdateOne {
 	_u.mutation.ClearTriggerDate()
+	return _u
+}
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (_u *AutomationVersionUpdateOne) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionUpdateOne {
+	_u.mutation.SetTriggerSegment(v)
+	return _u
+}
+
+// ClearTriggerSegment clears the value of the "trigger_segment" field.
+func (_u *AutomationVersionUpdateOne) ClearTriggerSegment() *AutomationVersionUpdateOne {
+	_u.mutation.ClearTriggerSegment()
 	return _u
 }
 
@@ -938,6 +969,12 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 	}
 	if _u.mutation.TriggerDateCleared() {
 		_spec.ClearField(automationversion.FieldTriggerDate, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.TriggerSegment(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+	}
+	if _u.mutation.TriggerSegmentCleared() {
+		_spec.ClearField(automationversion.FieldTriggerSegment, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)

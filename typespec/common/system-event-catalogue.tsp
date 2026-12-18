@@ -88,9 +88,41 @@ model ContactTagEventProperties {
   tag: string;
 }
 
+model ContactCreatedEventProperties {
+  /** How the Contact first came to exist. */
+  source: ContactExportSource;
+}
+
+enum ContactCoreField {
+  firstName,
+  lastName,
+  timeZone,
+  country,
+  locale,
+  birthday,
+  city,
+  avatar,
+}
+
+enum ContactEventFieldKind {
+  core,
+  custom,
+}
+
+enum ContactFieldOperation {
+  set,
+  cleared,
+}
+
+/** The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key. */
 model ContactFieldEventProperties {
-  key: string;
-  value?: unknown;
+  fieldKind: ContactEventFieldKind;
+  coreField?: ContactCoreField;
+  customFieldKey?: string;
+  operation: ContactFieldOperation;
+
+  /** The new typed value of a set operation. Omitted for a clear. */
+  newValue?: string | float64 | boolean;
 }
 
 model ContactErasedEventProperties {
@@ -100,10 +132,17 @@ model ContactErasedEventProperties {
 }
 
 model ConfirmationEventProperties {
-  provenance?: string;
+  provenance?: ConfirmationProvenance;
   wording?: string;
   source?: string;
   brand?: string;
+}
+
+model SmsConfirmationEventProperties {
+  ...ConfirmationEventProperties;
+
+  /** Whether the START that established consent also lifted an SMS opt-out */
+  liftedRefusal?: boolean;
 }
 
 model EmailConfirmationEventProperties {
@@ -206,18 +245,19 @@ model TelegramOptOutEventProperties {
 }
 
 model EmailReturnEventProperties {
-  source: string;
-  via: string;
+  source: SendingSourceKind;
+  via: ConsentReturnVia;
   topicId?: int64;
   automationId?: int64;
 }
 
 model TelegramReturnEventProperties {
-  source: string;
-  via?: string;
+  source: SendingSourceKind;
+  via?: ConsentReturnVia;
   integrationId?: int64;
   destination: string;
   topicId?: int64;
+  automationId?: int64;
 }
 
 model TrackingDecisionEventProperties {
@@ -269,13 +309,13 @@ model OnsiteFormSubmittedHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "anonymize",
   anonymousProperties: #[],
-  filterKeys: #[],
+  filterKeys: #["source"],
   uses: reactionUses,
 })
 model ContactCreatedHistoryEvent is SystemEventOf<
   SystemEventAction.contactCreated,
   null,
-  null
+  ContactCreatedEventProperties | null
 >;
 
 @systemEvent(#{
@@ -426,8 +466,8 @@ model EmailComplainedHistoryEvent is SystemEventOf<
   filterKeys: #["provenance", "via"],
   channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
 })
-model MarketingConfirmedHistoryEvent is SystemEventOf<
-  SystemEventAction.marketingConfirmed,
+model EmailConfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailConfirmed,
   "email",
   EmailConfirmationEventProperties | null
 >;
@@ -465,7 +505,13 @@ model ContactUntaggedHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "delete",
   anonymousProperties: #[],
-  filterKeys: #["key", "value"],
+  filterKeys: #[
+    "fieldKind",
+    "coreField",
+    "customFieldKey",
+    "operation",
+    "newValue"
+  ],
   uses: reactionUses,
 })
 model ContactFieldChangedHistoryEvent is SystemEventOf<
@@ -629,7 +675,7 @@ model TelegramUnsubscribedHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "delete",
   anonymousProperties: #[],
-  filterKeys: #["source", "via", "integrationId", "topicId"],
+  filterKeys: #["source", "via", "integrationId", "topicId", "automationId"],
   channelUses: #[#{ channel: ChannelStateChannel.telegram, uses: ruleUses }],
 })
 model TelegramResubscribedHistoryEvent is SystemEventOf<
@@ -699,13 +745,13 @@ model SmsUndeliveredHistoryEvent is SystemEventOf<
   identity: "optional",
   erasure: "delete",
   anonymousProperties: #[],
-  filterKeys: #["provenance"],
+  filterKeys: #["provenance", "liftedRefusal"],
   channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
 })
 model SmsConfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.smsConfirmed,
   "sms",
-  ConfirmationEventProperties | null
+  SmsConfirmationEventProperties | null
 >;
 
 @systemEvent(#{
@@ -888,7 +934,7 @@ union SystemHistoryEvent {
   `email.unsubscribed`: EmailUnsubscribedHistoryEvent,
   `email.bounced`: EmailBouncedHistoryEvent,
   `email.complained`: EmailComplainedHistoryEvent,
-  `marketing.confirmed`: MarketingConfirmedHistoryEvent,
+  `email.confirmed`: EmailConfirmedHistoryEvent,
   `contact.tagged`: ContactTaggedHistoryEvent,
   `contact.untagged`: ContactUntaggedHistoryEvent,
   `contact.field_changed`: ContactFieldChangedHistoryEvent,

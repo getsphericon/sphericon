@@ -22,7 +22,7 @@ public enum RuleTriggerAction implements ValuedEnum {
     EmailOpened("email.opened"),
     EmailResubscribed("email.resubscribed"),
     EmailUnsubscribed("email.unsubscribed"),
-    MarketingConfirmed("marketing.confirmed"),
+    EmailConfirmed("email.confirmed"),
     Onsite_formSubmitted("onsite_form.submitted"),
     SmsClicked("sms.clicked"),
     SmsConfirmed("sms.confirmed"),
@@ -64,7 +64,7 @@ public enum RuleTriggerAction implements ValuedEnum {
             case "email.opened": return EmailOpened;
             case "email.resubscribed": return EmailResubscribed;
             case "email.unsubscribed": return EmailUnsubscribed;
-            case "marketing.confirmed": return MarketingConfirmed;
+            case "email.confirmed": return EmailConfirmed;
             case "onsite_form.submitted": return Onsite_formSubmitted;
             case "sms.clicked": return SmsClicked;
             case "sms.confirmed": return SmsConfirmed;

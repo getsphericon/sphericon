@@ -93,9 +93,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
             'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([ConsentHistoryEntry_brand::class, 'createFromDiscriminatorValue'])),
             'changedNothing' => fn(ParseNode $n) => $o->setChangedNothing($n->getBooleanValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConsentHistoryKind::class)),
+            'liftedRefusal' => fn(ParseNode $n) => $o->setLiftedRefusal($n->getObjectValue([ConsentHistoryEntry_liftedRefusal::class, 'createFromDiscriminatorValue'])),
             'message' => fn(ParseNode $n) => $o->setMessage($n->getObjectValue([OptOutMessage::class, 'createFromDiscriminatorValue'])),
             'occurredAt' => fn(ParseNode $n) => $o->setOccurredAt($n->getDateTimeValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
+            'returnVia' => fn(ParseNode $n) => $o->setReturnVia($n->getEnumValue(ConsentReturnVia::class)),
             'sendingSource' => fn(ParseNode $n) => $o->setSendingSource($n->getObjectValue([SendingSource::class, 'createFromDiscriminatorValue'])),
             'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([ConsentHistoryEntry_source::class, 'createFromDiscriminatorValue'])),
             'suppressionReason' => fn(ParseNode $n) => $o->setSuppressionReason($n->getEnumValue(SuppressionReason::class)),
@@ -115,6 +117,18 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the liftedRefusal property value. Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+     * @return ConsentHistoryEntry_liftedRefusal|null
+    */
+    public function getLiftedRefusal(): ?ConsentHistoryEntry_liftedRefusal {
+        $val = $this->getBackingStore()->get('liftedRefusal');
+        if (is_null($val) || $val instanceof ConsentHistoryEntry_liftedRefusal) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'liftedRefusal'");
     }
 
     /**
@@ -151,6 +165,18 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'provenance'");
+    }
+
+    /**
+     * Gets the returnVia property value. How the opt-out was lifted, if the Event records a return origin
+     * @return ConsentReturnVia|null
+    */
+    public function getReturnVia(): ?ConsentReturnVia {
+        $val = $this->getBackingStore()->get('returnVia');
+        if (is_null($val) || $val instanceof ConsentReturnVia) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'returnVia'");
     }
 
     /**
@@ -233,9 +259,11 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('brand', $this->getBrand());
         $writer->writeBooleanValue('changedNothing', $this->getChangedNothing());
         $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeObjectValue('liftedRefusal', $this->getLiftedRefusal());
         $writer->writeObjectValue('message', $this->getMessage());
         $writer->writeDateTimeValue('occurredAt', $this->getOccurredAt());
         $writer->writeEnumValue('provenance', $this->getProvenance());
+        $writer->writeEnumValue('returnVia', $this->getReturnVia());
         $writer->writeObjectValue('sendingSource', $this->getSendingSource());
         $writer->writeObjectValue('source', $this->getSource());
         $writer->writeEnumValue('suppressionReason', $this->getSuppressionReason());
@@ -286,6 +314,14 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the liftedRefusal property value. Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+     * @param ConsentHistoryEntry_liftedRefusal|null $value Value to set for the liftedRefusal property.
+    */
+    public function setLiftedRefusal(?ConsentHistoryEntry_liftedRefusal $value): void {
+        $this->getBackingStore()->set('liftedRefusal', $value);
+    }
+
+    /**
      * Sets the message property value. The message whose link or button an opt-out used; null when it names none
      * @param OptOutMessage|null $value Value to set for the message property.
     */
@@ -307,6 +343,14 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setProvenance(?ConfirmationProvenance $value): void {
         $this->getBackingStore()->set('provenance', $value);
+    }
+
+    /**
+     * Sets the returnVia property value. How the opt-out was lifted, if the Event records a return origin
+     * @param ConsentReturnVia|null $value Value to set for the returnVia property.
+    */
+    public function setReturnVia(?ConsentReturnVia $value): void {
+        $this->getBackingStore()->set('returnVia', $value);
     }
 
     /**

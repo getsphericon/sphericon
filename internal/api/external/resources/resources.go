@@ -1348,6 +1348,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) externalapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
+	// goverter:map ReturnVia | nilConsentReturnVia
+	// goverter:map LiftedRefusal | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) externalapi.ConsentHistoryEntry
 	// goverter:enum:transform value
 	ConsentHistoryKindToResource(source contactconsent.HistoryKind) externalapi.ConsentHistoryKind
@@ -1875,6 +1877,19 @@ func segmentCondition(g conditiontree.Segment) (externalapi.SegmentCondition, er
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
+	case automations.SegmentTrigger:
+		snapshot := t.Snapshot
+		condition, err := segmentCondition(snapshot.Condition)
+		if err != nil {
+			return externalapi.AutomationTrigger{}, err
+		}
+		trigger := externalapi.SegmentTrigger{
+			Kind:      externalapi.SegmentTriggerKindSegment,
+			SegmentId: EntityID(snapshot.SegmentID), SegmentName: externalapi.Name(snapshot.Name),
+			SegmentRevision: externalapi.Revision(snapshot.Revision), Condition: condition,
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+		}
+		return externalapi.AutomationTrigger{OneOf: externalapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
@@ -2242,6 +2257,14 @@ func setFieldValue(v ruleaction.Value) externalapi.SetFieldValue {
 	case ruleaction.Clear:
 	}
 	return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldClearSetFieldValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})}
+}
+
+func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
+	var via externalapi.ConsentReturnVia
+	if err := via.UnmarshalText([]byte(value)); err != nil {
+		return externalapi.NilConsentReturnVia{Null: true}
+	}
+	return externalapi.NewNilConsentReturnVia(via)
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {

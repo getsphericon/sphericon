@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersion is one copy of an Automation's definition: its Trigger, exit and goal matchers
@@ -73,6 +74,10 @@ func (AutomationVersion) Fields() []ent.Field {
 		// birthday or a datetime Custom field by its key), the recurrence, the offset in days and the
 		// local time of its occurrences. NULL for an Event Trigger.
 		field.JSON("trigger_date", &datetrigger.Date{}).
+			Annotations(Authored{}).
+			Optional(),
+		// A Segment Trigger keeps the reviewed Condition and its source (ADR 0303).
+		field.JSON("trigger_segment", &segmenttrigger.Snapshot{}).
 			Annotations(Authored{}).
 			Optional(),
 		// The Event matchers that end an active Enrollment on this version early (`exited`), a

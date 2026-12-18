@@ -747,7 +747,7 @@ const DATE_TRIGGER = {
   localTime: '09:00',
 } as const
 
-test('the Trigger cell names its kind: a System event, a customer event and a date', async () => {
+test('the Trigger cell names its kind: System and customer Events, dates and Segment entry', async () => {
   worker.use(
     handleSiteCustomFieldsList({ body: page([RENEWAL]) }),
     handleSiteAutomationsList({
@@ -759,6 +759,15 @@ test('the Trigger cell names its kind: a System event, a customer event and a da
           field: { kind: 'customField', key: 'renews_on' },
         }),
         withTrigger(14, 'Birthday flow', { ...DATE_TRIGGER, field: { kind: 'birthday' } }),
+        withTrigger(15, 'Buyer flow', {
+          kind: 'segment',
+          segmentId: testId(16),
+          segmentName: 'Past buyers',
+          segmentRevision: 1,
+          condition: { kind: 'group', combinator: 'and', entries: [] },
+          entryPolicy: 'once',
+          cooldownHours: 1,
+        }),
       ]),
     }),
   )
@@ -776,6 +785,9 @@ test('the Trigger cell names its kind: a System event, a customer event and a da
   const renewal = row('Renewal flow')
   await expect.element(renewal.getByText('A date', { exact: true })).toBeInTheDocument()
   await expect.element(renewal.getByText('Renewal date', { exact: true })).toBeInTheDocument()
+  const buyers = row('Buyer flow')
+  await expect.element(buyers.getByText('Segment entry', { exact: true })).toBeInTheDocument()
+  await expect.element(buyers.getByText('Past buyers', { exact: true })).toBeInTheDocument()
   const birthday = row('Birthday flow')
   await expect.element(birthday.getByText('A date', { exact: true })).toBeInTheDocument()
   await expect.element(birthday.getByText('Birthday', { exact: true })).toBeInTheDocument()

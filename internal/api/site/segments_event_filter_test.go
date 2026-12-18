@@ -160,7 +160,7 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	_, err := createDunderSegment(t, c, "Changed plan",
-		`{"kind":"event","selection":{"kind":"system","action":"contact.field_changed","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"key","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
+		`{"kind":"event","selection":{"kind":"system","action":"contact.field_changed","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"customFieldKey","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
 	require.NoError(t, err)
 	plan := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DunderID), "plan")
 

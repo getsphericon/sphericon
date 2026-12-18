@@ -27,7 +27,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		systemevent.EmailUnsubscribed,
 		systemevent.EmailBounced,
 		systemevent.EmailComplained,
-		systemevent.MarketingConfirmed,
+		systemevent.EmailConfirmed,
 		systemevent.SmsConfirmed,
 		systemevent.SmsDelivered,
 		systemevent.SmsUndelivered,
@@ -68,7 +68,7 @@ func TestEventsReportTheirEnvelopeMetadata(t *testing.T) {
 		&contactevents.ContactCreated{WorkspaceID: 7},
 		&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
 		&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
-		&contactevents.MarketingConfirmed{WorkspaceID: 7},
+		&contactevents.EmailConfirmed{WorkspaceID: 7},
 		&contactevents.SmsConfirmed{WorkspaceID: 7},
 		&sendingevents.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
 		&events.CollectedEvent{WorkspaceID: 7, Action: "page_view"},
@@ -95,4 +95,14 @@ func TestAVersion1DisabledEndpointDecodesWithoutARunOfFailures(t *testing.T) {
 		assert.Equal(t, reason, e.Reason, stored)
 		assert.False(t, e.Measured(), stored)
 	}
+}
+
+func TestAQueuedEmailConfirmationUsesTheCurrentActionWhenDelivered(t *testing.T) {
+	delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+		Name: "marketing.confirmed", Version: 1, WorkspaceID: 7,
+		Data: []byte(`{"workspaceId":7,"email":"person@example.com","provenance":"double_opt_in"}`),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "email.confirmed", delivery.Name)
+	assert.Equal(t, "email", delivery.Channel)
 }

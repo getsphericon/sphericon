@@ -126,9 +126,9 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	}
 
 	unknownTag := create(on(systemevent.ContactTagged, "tag", "no-such-tag"))
-	unknownField := create(on(systemevent.ContactFieldChanged, "key", "no_such_field"))
+	unknownField := create(on(systemevent.ContactFieldChanged, "customFieldKey", "no_such_field"))
 	knownTag := create(on(systemevent.ContactUntagged, "tag", "vip"))
-	knownField := create(on(systemevent.ContactFieldChanged, "key", "plan"))
+	knownField := create(on(systemevent.ContactFieldChanged, "customFieldKey", "plan"))
 
 	tagRefusal := testhelper.SiteRefusal(t, unknownTag, http.StatusBadRequest)
 	assert.Contains(t, tagRefusal.Detail.Or(""), `"no-such-tag"`)

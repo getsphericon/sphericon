@@ -15,7 +15,7 @@ class RuleTriggerAction(str, Enum):
     EmailOpened = "email.opened",
     EmailResubscribed = "email.resubscribed",
     EmailUnsubscribed = "email.unsubscribed",
-    MarketingConfirmed = "marketing.confirmed",
+    EmailConfirmed = "email.confirmed",
     Onsite_formSubmitted = "onsite_form.submitted",
     SmsClicked = "sms.clicked",
     SmsConfirmed = "sms.confirmed",

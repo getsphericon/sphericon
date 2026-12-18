@@ -57,7 +57,7 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 
 // StopEmail records an email opt-out with its contacts effects but email.unsubscribed: the
 // opt-out; and on `everything` the address's Confirmation withdrawn, so stale consent never
-// reactivates (ADR 0013), while the marketing.confirmed Event stays as proof and a narrower
+// reactivates (ADR 0013), while the email.confirmed Event stays as proof and a narrower
 // opt-out touches no Confirmation. It reports whether it wrote a new opt-out, and PublishEmailStop
 // then records email.unsubscribed with how and when it was made, after the caller's own effects.
 // An address opted out of the source already changes nothing, so a repeated click records nothing

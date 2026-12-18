@@ -1676,11 +1676,13 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	externalapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
 	externalapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	externalapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	externalapiConsentHistoryEntry.LiftedRefusal = external.NewNilBoolFromPtr(source.LiftedRefusal)
 	externalapiConsentHistoryEntry.Wording = external.NewNilStringFromPtr(source.Wording)
 	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.EvidenceSource)
 	externalapiConsentHistoryEntry.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	externalapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	externalapiConsentHistoryEntry.ReturnVia = nilConsentReturnVia(source.ReturnVia)
 	externalapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	externalapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	externalapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)

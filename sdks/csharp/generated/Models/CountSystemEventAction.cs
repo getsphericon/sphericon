@@ -51,9 +51,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EmailComplained,
         #pragma warning restore CS1591
-        [EnumMember(Value = "marketing.confirmed")]
+        [EnumMember(Value = "email.confirmed")]
         #pragma warning disable CS1591
-        MarketingConfirmed,
+        EmailConfirmed,
         #pragma warning restore CS1591
         [EnumMember(Value = "contact.tagged")]
         #pragma warning disable CS1591

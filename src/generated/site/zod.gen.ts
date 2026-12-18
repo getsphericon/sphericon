@@ -402,7 +402,7 @@ export const zAutomationExitAction = z.enum([
   'email.engagement_tracking_granted',
   'email.opened',
   'email.unsubscribed',
-  'marketing.confirmed',
+  'email.confirmed',
   'onsite_form.submitted',
   'sms.clicked',
   'sms.confirmed',
@@ -438,7 +438,7 @@ export const zAutomationGoalAction = z.enum([
   'email.engagement_tracking_granted',
   'email.opened',
   'email.unsubscribed',
-  'marketing.confirmed',
+  'email.confirmed',
   'onsite_form.submitted',
   'sms.clicked',
   'sms.confirmed',
@@ -585,7 +585,7 @@ export const zAutomationStartAction = z.enum([
   'email.engagement_tracking_granted',
   'email.opened',
   'email.unsubscribed',
-  'marketing.confirmed',
+  'email.confirmed',
   'onsite_form.submitted',
   'sms.clicked',
   'sms.confirmed',
@@ -639,7 +639,7 @@ export const zAutomationWaitAction = z.enum([
   'email.engagement_tracking_granted',
   'email.opened',
   'email.unsubscribed',
-  'marketing.confirmed',
+  'email.confirmed',
   'onsite_form.submitted',
   'sms.clicked',
   'sms.confirmed',
@@ -919,13 +919,6 @@ export const zComparisonStatus = z.enum([
  */
 export const zConditionCombinator = z.enum(['and', 'or']);
 
-export const zConfirmationEventProperties = z.object({
-  provenance: z.string().exactOptional(),
-  wording: z.string().exactOptional(),
-  source: z.string().exactOptional(),
-  brand: z.string().exactOptional()
-});
-
 /**
  * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
@@ -936,6 +929,13 @@ export const zConfirmationProvenance = z.enum([
   'grandfathered',
   'carried'
 ]);
+
+export const zConfirmationEventProperties = z.object({
+  provenance: zConfirmationProvenance.exactOptional(),
+  wording: z.string().exactOptional(),
+  source: z.string().exactOptional(),
+  brand: z.string().exactOptional()
+});
 
 /**
  * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
@@ -1026,6 +1026,17 @@ export const zConsentHistoryKind = z.enum([
 ]);
 
 /**
+ * How a person returned to a Sending source
+ */
+export const zConsentReturnVia = z.enum([
+  'confirmation',
+  'page',
+  'api',
+  'start',
+  'unblock'
+]);
+
+/**
  * A text attribute of a Contact
  */
 export const zContactAttribute = z.enum([
@@ -1045,15 +1056,16 @@ export const zContactAttribute = z.enum([
  */
 export const zContactCity = z.string().max(255);
 
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zContactCreatedHistoryEvent = z.object({
-  action: z.enum(['contact.created']),
-  channel: z.null(),
-  properties: z.null(),
-  redacted: z.boolean().exactOptional()
-});
+export const zContactCoreField = z.enum([
+  'firstName',
+  'lastName',
+  'timeZone',
+  'country',
+  'locale',
+  'birthday',
+  'city',
+  'avatar'
+]);
 
 /**
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
@@ -1104,6 +1116,8 @@ export const zContactErasedHistoryEvent = z.object({
   redacted: z.boolean().exactOptional()
 });
 
+export const zContactEventFieldKind = z.enum(['core', 'custom']);
+
 /**
  * How the contact first came to exist
  */
@@ -1117,9 +1131,35 @@ export const zContactExportSource = z.enum([
   'onsite_form'
 ]);
 
+export const zContactCreatedEventProperties = z.object({
+  source: zContactExportSource
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zContactCreatedHistoryEvent = z.object({
+  action: z.enum(['contact.created']),
+  channel: z.null(),
+  properties: zContactCreatedEventProperties.nullable(),
+  redacted: z.boolean().exactOptional()
+});
+
+export const zContactFieldOperation = z.enum(['set', 'cleared']);
+
+/**
+ * The field reference is tagged by fieldKind. A change names exactly one core field or Custom field key.
+ */
 export const zContactFieldEventProperties = z.object({
-  key: z.string(),
-  value: z.unknown().exactOptional()
+  fieldKind: zContactEventFieldKind,
+  coreField: zContactCoreField.exactOptional(),
+  customFieldKey: z.string().exactOptional(),
+  operation: zContactFieldOperation,
+  newValue: z.union([
+    z.string(),
+    z.number(),
+    z.boolean()
+  ]).exactOptional()
 });
 
 /**
@@ -1559,7 +1599,7 @@ export const zCountSystemEventAction = z.enum([
   'email.unsubscribed',
   'email.bounced',
   'email.complained',
-  'marketing.confirmed',
+  'email.confirmed',
   'contact.tagged',
   'contact.untagged',
   'contact.field_changed',
@@ -1803,12 +1843,22 @@ export const zCreateSendingDomainInput = z.strictObject({
 export const zEmailBlock = z.record(z.string(), z.unknown());
 
 export const zEmailConfirmationEventProperties = z.object({
-  provenance: z.string().exactOptional(),
+  provenance: zConfirmationProvenance.exactOptional(),
   wording: z.string().exactOptional(),
   source: z.string().exactOptional(),
   brand: z.string().exactOptional(),
   ip: z.string().exactOptional(),
   via: z.string().exactOptional()
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zEmailConfirmedHistoryEvent = z.object({
+  action: z.enum(['email.confirmed']),
+  channel: z.enum(['email']),
+  properties: zEmailConfirmationEventProperties.nullable(),
+  redacted: z.boolean().exactOptional()
 });
 
 export const zEmailDeliveryEventProperties = z.object({
@@ -1920,23 +1970,6 @@ export const zEmailOptOutEventProperties = z.object({
   sendingSource: z.string().exactOptional(),
   topicId: z.int().exactOptional(),
   via: z.string().exactOptional()
-});
-
-export const zEmailReturnEventProperties = z.object({
-  source: z.string(),
-  via: z.string(),
-  topicId: z.int().exactOptional(),
-  automationId: z.int().exactOptional()
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zEmailResubscribedHistoryEvent = z.object({
-  action: z.enum(['email.resubscribed']),
-  channel: z.enum(['email']),
-  properties: zEmailReturnEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
 });
 
 /**
@@ -2866,16 +2899,6 @@ export const zMailgunInboundResource = z.object({
   adapter: z.enum(['mailgun']),
   secretsSet: z.array(zMailgunSecret),
   secretsRetiring: z.array(zMailgunSecret)
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zMarketingConfirmedHistoryEvent = z.object({
-  action: z.enum(['marketing.confirmed']),
-  channel: z.enum(['email']),
-  properties: zEmailConfirmationEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
 });
 
 /**
@@ -3954,7 +3977,7 @@ export const zRuleTriggerAction = z.enum([
   'email.opened',
   'email.resubscribed',
   'email.unsubscribed',
-  'marketing.confirmed',
+  'email.confirmed',
   'onsite_form.submitted',
   'sms.clicked',
   'sms.confirmed',
@@ -4003,6 +4026,17 @@ export const zRuleEventSelectionInput = z.discriminatedUnion('kind', [
   zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
   zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
 ]);
+
+/**
+ * Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed.
+ */
+export const zSegmentTriggerInput = z.strictObject({
+  kind: z.enum(['segment']),
+  segmentId: zEntityId,
+  refresh: z.boolean().optional().default(false),
+  entryPolicy: zEntryPolicy.optional().default('once'),
+  cooldownHours: zEntryCooldownHours.optional().default(1)
+});
 
 /**
  * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -4058,6 +4092,23 @@ export const zSendingSourceKind = z.enum([
   'automation',
   'topic'
 ]);
+
+export const zEmailReturnEventProperties = z.object({
+  source: zSendingSourceKind,
+  via: zConsentReturnVia,
+  topicId: z.int().exactOptional(),
+  automationId: z.int().exactOptional()
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zEmailResubscribedHistoryEvent = z.object({
+  action: z.enum(['email.resubscribed']),
+  channel: z.enum(['email']),
+  properties: zEmailReturnEventProperties.nullable(),
+  redacted: z.boolean().exactOptional()
+});
 
 /**
  * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
@@ -7351,13 +7402,21 @@ export const zSmsClickedHistoryEvent = z.object({
   redacted: z.boolean().exactOptional()
 });
 
+export const zSmsConfirmationEventProperties = z.object({
+  provenance: zConfirmationProvenance.exactOptional(),
+  wording: z.string().exactOptional(),
+  source: z.string().exactOptional(),
+  brand: z.string().exactOptional(),
+  liftedRefusal: z.boolean().exactOptional()
+});
+
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export const zSmsConfirmedHistoryEvent = z.object({
   action: z.enum(['sms.confirmed']),
   channel: z.enum(['sms']),
-  properties: zConfirmationEventProperties.nullable(),
+  properties: zSmsConfirmationEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
 });
 
@@ -8339,7 +8398,7 @@ export const zSystemEventAction = z.enum([
   'email.unsubscribed',
   'email.bounced',
   'email.complained',
-  'marketing.confirmed',
+  'email.confirmed',
   'contact.tagged',
   'contact.untagged',
   'contact.field_changed',
@@ -8607,11 +8666,12 @@ export const zTelegramReceivedHistoryEvent = z.object({
 });
 
 export const zTelegramReturnEventProperties = z.object({
-  source: z.string(),
-  via: z.string().exactOptional(),
+  source: zSendingSourceKind,
+  via: zConsentReturnVia.exactOptional(),
   integrationId: z.int().exactOptional(),
   destination: z.string(),
-  topicId: z.int().exactOptional()
+  topicId: z.int().exactOptional(),
+  automationId: z.int().exactOptional()
 });
 
 /**
@@ -9119,11 +9179,13 @@ export const zConsentHistoryEntry = z.object({
   occurredAt: zTimestamp,
   changedNothing: z.boolean(),
   provenance: zConfirmationProvenance.nullable(),
+  liftedRefusal: z.boolean().nullable(),
   wording: z.string().nullable(),
   source: z.string().nullable(),
   brand: z.string().nullable(),
   sendingSource: zSendingSource.nullable(),
   via: zOptOutVia.nullable(),
+  returnVia: zConsentReturnVia.nullable(),
   message: zOptOutMessage.nullable(),
   suppressionReason: zSuppressionReason.nullable(),
   trackingProvenance: zEngagementTrackingProvenance.nullable()
@@ -10975,7 +11037,7 @@ export const zSystemHistoryEvent = z.discriminatedUnion('action', [
   zEmailUnsubscribedHistoryEvent.extend({ action: z.literal('email.unsubscribed') }),
   zEmailBouncedHistoryEvent.extend({ action: z.literal('email.bounced') }),
   zEmailComplainedHistoryEvent.extend({ action: z.literal('email.complained') }),
-  zMarketingConfirmedHistoryEvent.extend({ action: z.literal('marketing.confirmed') }),
+  zEmailConfirmedHistoryEvent.extend({ action: z.literal('email.confirmed') }),
   zContactTaggedHistoryEvent.extend({ action: z.literal('contact.tagged') }),
   zContactUntaggedHistoryEvent.extend({ action: z.literal('contact.untagged') }),
   zContactFieldChangedHistoryEvent.extend({ action: z.literal('contact.field_changed') }),
@@ -12187,7 +12249,7 @@ export const zAutomationStepInput = z.union([
 ]);
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation.
  */
 export const zAutomationTrigger = z.union([
   z.object({
@@ -12195,11 +12257,14 @@ export const zAutomationTrigger = z.union([
   }).and(z.lazy((): any => zEventTrigger)),
   z.object({
     kind: z.literal('date')
-  }).and(zDateTrigger)
+  }).and(zDateTrigger),
+  z.object({
+    kind: z.literal('segment')
+  }).and(z.lazy((): any => zSegmentTrigger))
 ]);
 
 /**
- * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
+ * What enrolls a Contact in an automation, as a request writes it.
  */
 export const zAutomationTriggerInput = z.union([
   z.object({
@@ -12207,7 +12272,10 @@ export const zAutomationTriggerInput = z.union([
   }).and(z.lazy((): any => zEventTriggerInput)),
   z.object({
     kind: z.literal('date')
-  }).and(zDateTriggerInput)
+  }).and(zDateTriggerInput),
+  z.object({
+    kind: z.literal('segment')
+  }).and(zSegmentTriggerInput)
 ]);
 
 /**
@@ -13145,6 +13213,19 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
   zEventLeafInput.extend({ kind: z.literal('event') }),
   zOrderLeafInput.extend({ kind: z.literal('order') })
 ]);
+
+/**
+ * A reviewed copy of a saved Segment (ADR 0303).
+ */
+export const zSegmentTrigger = z.object({
+  kind: z.enum(['segment']),
+  segmentId: zEntityId,
+  segmentName: zName,
+  segmentRevision: zRevision,
+  condition: zSegmentCondition,
+  entryPolicy: zEntryPolicy,
+  cooldownHours: zEntryCooldownHours
+});
 
 /**
  * Automation resource used by the site UI

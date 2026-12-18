@@ -54,7 +54,7 @@ func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
 }
 
 // Fixtures (Gotham, America/New_York), the window being 4-10 March 2026. Email's subscribed is the
-// marketing.confirmed Event, its unsubscribed the email.unsubscribed Event, each on the Report day of
+// email.confirmed Event, its unsubscribed the email.unsubscribed Event, each on the Report day of
 // its occurred_at: 6 March one confirmed,
 // 7 March one (23:59 EST), 8 March two confirmed and one unsubscribed (the midnight EST one, the
 // 23:59 EDT one and the 01:00 one), 9 March one confirmed (backfilled: recorded on the 10th) and
@@ -62,7 +62,7 @@ func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
 // Telegram consent Events count nowhere in email's flow.
 //
 // A Contact created with marketing allowed adds nothing of its own: Absence means subscribed
-// (GLOSSARY "Unsubscribe"), a Contact has no marketing flag, and the marketing.confirmed Event is
+// (GLOSSARY "Unsubscribe"), a Contact has no marketing flag, and the email.confirmed Event is
 // the one record of a person subscribing, so counting creations too would count them twice.
 func TestEmailsSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
 	env := testhelper.Setup(t)
