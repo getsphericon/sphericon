@@ -1551,7 +1551,7 @@ func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.Redacte
 	externalapiConnectedSesConfig.FromName = source.FromName
 	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
 	externalapiConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	externalapiConnectedSesConfig.Compatible = isCompatibleSES(source)
+	externalapiConnectedSesConfig.Compatible = source.Compatible()
 	return externalapiConnectedSesConfig
 }
 func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) external.ConnectedSmtpConfig {

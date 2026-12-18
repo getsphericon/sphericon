@@ -958,7 +958,6 @@ type Converter interface {
 	// goverter:map . Kind | connectedSesConfigKind
 	// goverter:map ConnectionID ConnectionId
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map . Compatible | isCompatibleSES
 	ConnectedSesConfigToResource(source integrations.RedactedSES) siteapi.SiteConnectedSesConfig
 	// goverter:map . Kind | sesCompatibleConfigKind
 	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
@@ -2793,8 +2792,6 @@ func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
 func connectedSesConfigKind(integrations.RedactedSES) siteapi.SiteConnectedSesConfigKind {
 	return siteapi.SiteConnectedSesConfigKindConnectedSes
 }
-
-func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
 
 func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
 	return siteapi.SiteSesConfigKindSes

@@ -1091,7 +1091,6 @@ type Converter interface {
 	// goverter:map . Kind | connectedSesConfigKind
 	// goverter:map ConnectionID ConnectionId
 	// goverter:map ConfigurationSet | connectedSesConfigurationSet
-	// goverter:map . Compatible | isCompatibleSES
 	ConnectedSesConfigToResource(source integrations.RedactedSES) externalapi.ConnectedSesConfig
 	// goverter:map . Kind | sesConfigKind
 	SesConfigToResource(source integrations.RedactedSES) externalapi.SesConfig
@@ -2730,8 +2729,6 @@ func connectedSesConfigurationSet(value string) externalapi.NilSesConfigurationS
 	}
 	return externalapi.NewNilSesConfigurationSetName(externalapi.SesConfigurationSetName(value))
 }
-
-func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
 
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.

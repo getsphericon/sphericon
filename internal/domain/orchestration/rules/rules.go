@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -762,7 +763,7 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurren
 		event.LinkedOnRecording(true),
 		event.RuleCaused(false),
 		event.SendLocked(false),
-		events.Live(), events.HumanOnly(), events.ReactiveOutcome(),
+		events.Live(), events.HumanOnly(), reactions.ReactiveOutcome(),
 	).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil

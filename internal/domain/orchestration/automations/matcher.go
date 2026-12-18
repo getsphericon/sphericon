@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -34,7 +35,7 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 
 // liveOccurrence narrows reactions to human, live Events linked when first recorded.
 func liveOccurrence() predicate.Event {
-	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), events.ReactiveOutcome())
+	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), reactions.ReactiveOutcome())
 }
 
 // selectedChannels resolves the default Channel set of a selection.
