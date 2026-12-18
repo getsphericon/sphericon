@@ -1,5 +1,6 @@
 # A task's `lock` (mise/tasks.toml) and mise.lock's format revision 5 need this version or newer.
-min_version = "2026.11.15"
+# The workflows' mise-action steps repeat it as their `min_version`: bump them together.
+min_version = "2026.12.11"
 
 [tools]
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
@@ -15,10 +16,10 @@ go = "1.27.5"
 golangci-lint = "2"
 hk = "latest"
 helm = "latest"
-jactionlint = "latest"
+arbitre = "latest"
 kubeconform = "latest"
 mailpit = "latest"
-node = "26.15.0"
+node = "26.15.1"
 pinact = "latest"
 pitchfork = "latest"
 pnpm = "12"

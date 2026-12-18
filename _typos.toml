@@ -53,3 +53,5 @@ COSE = "COSE"
 # "Dezember" and the "vor" of "vor 5 Minuten". The checker would turn them into English.
 Dezember = "Dezember"
 vor = "vor"
+# arbitre, the GitHub Actions linter (formerly jactionlint), is the tool's name.
+arbitre = "arbitre"

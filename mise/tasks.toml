@@ -1230,7 +1230,7 @@ description = "Secrets and workflow linters"
 # the run that added it. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
 run = [
   'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
-  "jactionlint",
+  "arbitre",
   "zizmor --no-progress .github",
 ]
 

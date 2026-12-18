@@ -28,10 +28,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         # Restores the entry CI saves on main and saves none: an entry of a pull request evicts main's
         # (ci.yml).
         with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
           cache_save: false
 
       - name: Install dependencies

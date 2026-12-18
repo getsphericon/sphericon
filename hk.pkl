@@ -44,9 +44,9 @@ local linters = new Mapping {
         check = "ast-grep scan --error=unused-suppression {{files}}"
     }
     // Maintained actionlint fork (replaces the rhysd/actionlint builtin).
-    ["jactionlint"] {
+    ["arbitre"] {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
-        check = "jactionlint {{files}}"
+        check = "arbitre {{files}}"
     }
 }
 
