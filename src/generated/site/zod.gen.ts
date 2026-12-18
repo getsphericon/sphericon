@@ -135,7 +135,8 @@ export const zAttentionKind = z.enum([
   'consentStatementMissing',
   'notifyCapReached',
   'mailboxProviderRejectsSendingDomain',
-  'eventSourceQuiet'
+  'eventSourceQuiet',
+  'automationTriggerQuiet'
 ]);
 
 /**
@@ -204,6 +205,14 @@ export const zAuditAction = z.enum([
   'event_source.create',
   'event_source.update',
   'event_source.delete',
+  'event_source_input.create',
+  'event_source_input.update',
+  'event_source_input.archive',
+  'event_source_input.unarchive',
+  'event_source_input.delete',
+  'event_source_key.create',
+  'event_source_key.update',
+  'event_source_key.delete',
   'automation.create',
   'automation.update',
   'automation.delete',
@@ -982,6 +991,15 @@ export const zConnectionHookState = z.enum([
   'configured',
   'verified'
 ]);
+
+/**
+ * Read-only account authorization metadata recorded by the provider.
+ */
+export const zConnectionOAuthMetadata = z.object({
+  account: z.string(),
+  hasAuthorization: z.boolean(),
+  grantedScopes: z.array(z.string())
+});
 
 export const zConnectionOption = z.object({
   value: z.string(),
@@ -2289,6 +2307,11 @@ export const zEntryPolicy = z.enum(['once', 'again']);
  * How an event count is bounded: at least `times`, or at most `times`
  */
 export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
+
+/**
+ * A name that distinguishes this feed on the platform page.
+ */
+export const zEventSourceInputLabel = z.string().max(100).regex(/\S/);
 
 /**
  * How reliably a reported figure describes a recipient's engagement
@@ -4853,12 +4876,14 @@ export const zSiteAttentionBroadcastSubject = z.object({
 });
 
 /**
- * An Event source a Needs attention item is about, named by the platform it receives from
+ * An Event source input a Needs attention item is about
  */
 export const zSiteAttentionEventSourceSubject = z.object({
   type: z.enum(['eventSource']),
   id: zEntityId,
-  platform: z.string()
+  platform: z.string(),
+  inputId: zEntityId,
+  inputName: z.string()
 });
 
 /**
@@ -5277,6 +5302,19 @@ export const zSiteEventPropertyKeysResult = z.object({
 export const zSiteEventReference = z.object({
   id: zEntityId.nullable(),
   name: z.string()
+});
+
+export const zSiteEventSourceInputName = z.strictObject({
+  name: zEventSourceInputLabel
+});
+
+/**
+ * Relative endpoints for configuring and testing a platform's Event source.
+ */
+export const zSiteEventSourcePaths = z.object({
+  delivery: z.string(),
+  testAuth: z.string(),
+  testDelivery: z.string()
 });
 
 /**
@@ -6052,7 +6090,8 @@ export const zSiteProviderCatalogEntry = z.object({
   setup: zProviderSetup,
   accountSchema: z.string(),
   smsSendSchema: z.string(),
-  logoHash: z.string()
+  logoHash: z.string(),
+  eventSourcePaths: zSiteEventSourcePaths.exactOptional()
 });
 
 /**
@@ -7030,7 +7069,10 @@ export const zSiteTrackingOutcome = z.enum([
   'accepted',
   'duplicate',
   'rejected',
-  'ignored'
+  'ignored',
+  'testParsed',
+  'testIgnored',
+  'testRejected'
 ]);
 
 /**
@@ -9154,6 +9196,21 @@ export const zBroadcastDue = z.object({
   notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
+export const zConnectionDetails = z.object({
+  id: zEntityId,
+  name: zName,
+  providerId: z.string(),
+  settingsVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  paused: z.boolean(),
+  managed: z.boolean(),
+  canChangeAuthorization: z.boolean(),
+  canSetPause: z.boolean(),
+  canDelete: z.boolean(),
+  orderSubscriptionState: zOrderSubscriptionState,
+  lastOrderConflictAt: zTimestamp.exactOptional(),
+  oauthMetadata: zConnectionOAuthMetadata.exactOptional()
+});
+
 /**
  * A named authorization to use a Provider account in this Workspace.
  */
@@ -9886,6 +9943,7 @@ export const zSiteApiTokenResource = z.object({
 export const zSiteAttentionItem = z.object({
   kind: zAttentionKind,
   severity: zAttentionSeverity,
+  affectedAutomations: z.array(zSiteAttentionAutomationSubject).exactOptional(),
   subject: zSiteAttentionSubject.nullable(),
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   since: zTimestamp.nullable(),
@@ -10309,14 +10367,31 @@ export const zSiteEmailTemplateResource = z.object({
 });
 
 /**
- * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401
+ * The predecessor during a Key rotation.
+ */
+export const zSiteEventSourcePreviousKey = z.object({
+  prefix: z.string(),
+  issuedAt: zTimestamp,
+  expiresAt: zTimestamp,
+  lastUsedAt: zTimestamp.nullable()
+});
+
+/**
+ * One named input of a Workspace's Event source. Its Key is only shown on issuance. Inputs for a platform share the same Visitors.
  */
 export const zSiteEventSourceResource = z.object({
   id: zEntityId,
   platform: z.string(),
+  inputId: zEntityId,
+  inputName: z.string(),
   keyPrefix: z.string().nullable(),
   keyIssuedAt: zTimestamp.nullable(),
+  keyExpiresAt: zTimestamp.nullable(),
+  keyLastUsedAt: zTimestamp.nullable(),
+  previousKey: zSiteEventSourcePreviousKey.exactOptional(),
   serverOnly: z.boolean(),
+  enabled: z.boolean(),
+  archivedAt: zTimestamp.nullable(),
   lastDeliveredAt: zTimestamp.nullable(),
   createdAt: zTimestamp
 });
@@ -10326,6 +10401,14 @@ export const zSiteEventSourceResource = z.object({
  */
 export const zSiteEventSourceKeyResponse = z.object({
   key: z.string(),
+  resource: zSiteEventSourceResource
+});
+
+/**
+ * The input after a trust change, with a one-time secret only if the change issued a Key.
+ */
+export const zSiteEventSourceTrustResponse = z.object({
+  key: z.string().exactOptional(),
   resource: zSiteEventSourceResource
 });
 
@@ -10736,6 +10819,7 @@ export const zSiteTrackingAttempt = z.object({
   requestId: z.string(),
   receivedAt: zTimestamp,
   source: z.string(),
+  inputId: zEntityId.exactOptional(),
   call: zSiteTrackingCall,
   action: z.string(),
   outcome: zSiteTrackingOutcome,
@@ -15590,7 +15674,7 @@ export const zSiteConnectionsGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteConnectionsGetResponse = zConnectionResource;
+export const zSiteConnectionsGetResponse = zConnectionDetails;
 
 export const zSiteConnectionsUpdateBody = zUpdateConnectionInput;
 
@@ -16249,27 +16333,131 @@ export const zSiteEventSourcesListPath = z.object({
  */
 export const zSiteEventSourcesListResponse = z.array(zSiteEventSourceResource);
 
-export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+export const zSiteEventSourcesAddInputBody = zSiteEventSourceInputName;
 
-export const zSiteEventSourcesUpdatePath = z.object({
+export const zSiteEventSourcesAddInputPath = z.object({
   workspaceId: zEntityId,
   platform: z.string()
 });
 
 /**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesAddInputResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+
+export const zSiteEventSourcesUpdatePath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
  * The request has succeeded.
  */
-export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
+export const zSiteEventSourcesUpdateResponse = zSiteEventSourceTrustResponse;
+
+export const zSiteEventSourcesArchivePath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesArchiveResponse = z.void();
+
+export const zSiteEventSourcesDisablePath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesDisableResponse = z.void();
+
+export const zSiteEventSourcesEnablePath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesEnableResponse = z.void();
 
 export const zSiteEventSourcesRevokeKeyPath = z.object({
   workspaceId: zEntityId,
-  platform: z.string()
+  platform: z.string(),
+  inputId: zEntityId
 });
 
 /**
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteEventSourcesRevokeKeyResponse = z.void();
+
+export const zSiteEventSourcesReissueKeyPath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesReissueKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRetirePreviousKeyPath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRetirePreviousKeyResponse = z.void();
+
+export const zSiteEventSourcesRotateKeyPath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesRotateKeyResponse = zSiteEventSourceKeyResponse;
+
+export const zSiteEventSourcesRenameInputBody = zSiteEventSourceInputName;
+
+export const zSiteEventSourcesRenameInputPath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesRenameInputResponse = zSiteEventSourceResource;
+
+export const zSiteEventSourcesUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  platform: z.string(),
+  inputId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesUnarchiveResponse = z.void();
 
 export const zSiteEventSourcesIssueKeyPath = z.object({
   workspaceId: zEntityId,
@@ -16574,6 +16762,7 @@ export const zSiteLiveEventsListQuery = z.object({
   page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   source: z.string().exactOptional(),
+  inputId: zEntityId.exactOptional(),
   call: zSiteTrackingCall.exactOptional(),
   action: z.string().exactOptional(),
   outcome: zSiteTrackingOutcome.exactOptional(),

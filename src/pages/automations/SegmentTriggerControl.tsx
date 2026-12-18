@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ConditionPreview } from '../../components/conditions/ConditionPreview.tsx'
 import {
   siteSegmentsGetOptions,
   siteSegmentsListOptions,
@@ -12,7 +13,6 @@ import type { SegmentTrigger, SiteSegmentResource } from '../../generated/site/t
 import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { ConditionPreview } from '../segments/SegmentPreview.tsx'
 import type { TriggerDraft } from './definition.ts'
 import { PanelNode } from './stepValidator.ts'
 import { useControlError } from './useFilterErrors.ts'

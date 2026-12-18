@@ -100,7 +100,7 @@ func ReachesWebhooks(p Published) bool {
 		return false
 	}
 	if collected, customer := p.Event.(*CollectedEvent); customer {
-		if InstanceActivityAction(p.Projection.Action) {
+		if systemevent.IsInstanceActivity(p.Projection.Action) {
 			return strings.HasPrefix(collected.DedupID, DedupKey(SourceInstance, p.Envelope.WorkspaceID, ""))
 		}
 		return !ReservedAction(p.Projection.Action)
