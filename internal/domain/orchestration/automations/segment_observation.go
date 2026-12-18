@@ -66,7 +66,7 @@ func (m *Module) prepareSegmentObservation(ctx context.Context, s *ent.Scoped, n
 	if err != nil {
 		return err
 	}
-	matches, err := m.conditions.CompileSegmentAt(ctx, s, next.TriggerSegment.Condition, now, zone)
+	matches, err := m.conditions.CompileSegmentAt(ctx, s, next.TriggerSegment.Condition, condition.Observation{At: now, Zone: zone})
 	if err != nil {
 		return err
 	}
@@ -178,7 +178,7 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 	if err != nil {
 		return err
 	}
-	matches, err := m.conditions.CompileSegmentAt(ctx, s, cond, now, zone)
+	matches, err := m.conditions.CompileSegmentAt(ctx, s, cond, condition.Observation{At: now, Zone: zone})
 	if err != nil {
 		return err
 	}
@@ -377,7 +377,7 @@ func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int
 		verdict != automationsegmentobservation.VerdictInside {
 		return nil, next, nil
 	}
-	before, err := conditions.CompileSegmentAt(ctx, s, scan.version.TriggerSegment.Condition, previous.ObservedAt, scan.zone)
+	before, err := conditions.CompileSegmentAt(ctx, s, scan.version.TriggerSegment.Condition, condition.Observation{At: previous.ObservedAt, Zone: scan.zone})
 	if err != nil {
 		return nil, 0, err
 	}

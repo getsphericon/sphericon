@@ -6,6 +6,8 @@
 package sendingevents
 
 import (
+	"fmt"
+
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -30,23 +32,35 @@ func Register(r *events.Registry) {
 		r.Register(action, func() events.DomainEvent { return &MessageOutcome{} })
 	}
 	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
-		r.DecodeAlias(string(ch)+".sent", systemevent.MessageSent, func(ev events.DomainEvent) {
-			outcome := ev.(*MessageOutcome)
-			outcome.Action, outcome.Channel = systemevent.MessageSent, ch
-			if ch == channels.Email {
-				outcome.Destination = outcome.Email
+		r.DecodeAlias(string(ch)+".sent", systemevent.MessageSent, func(ev events.DomainEvent) error {
+			outcome, ok := ev.(*MessageOutcome)
+			if !ok {
+				return fmt.Errorf("expected MessageOutcome, got %T", ev)
 			}
+			outcome.Action, outcome.Channel = systemevent.MessageSent, ch
+			switch ch {
+			case channels.Email:
+				outcome.Destination = outcome.Email
+			case channels.SMS, channels.Telegram:
+			}
+			return nil
 		})
 	}
 	r.Register(systemevent.EmailOpened, func() events.DomainEvent { return &EmailEngagement{} })
 	r.Register(systemevent.MessageClicked, func() events.DomainEvent { return &MessageClick{} })
 	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
-		r.DecodeAlias(string(ch)+".clicked", systemevent.MessageClicked, func(ev events.DomainEvent) {
-			click := ev.(*MessageClick)
-			click.Channel = ch
-			if ch == channels.Email {
-				click.Destination = click.Email
+		r.DecodeAlias(string(ch)+".clicked", systemevent.MessageClicked, func(ev events.DomainEvent) error {
+			click, ok := ev.(*MessageClick)
+			if !ok {
+				return fmt.Errorf("expected MessageClick, got %T", ev)
 			}
+			click.Channel = ch
+			switch ch {
+			case channels.Email:
+				click.Destination = click.Email
+			case channels.SMS, channels.Telegram:
+			}
+			return nil
 		})
 	}
 	r.Register(systemevent.EmailDelayed, func() events.DomainEvent { return &MessageDelivery{} })
@@ -65,12 +79,16 @@ func Register(r *events.Registry) {
 		{"sms.delivered", systemevent.MessageDelivered, channels.SMS},
 		{"sms.undelivered", systemevent.MessageUndelivered, channels.SMS},
 	} {
-		r.DecodeAlias(legacy.name, legacy.action, func(ev events.DomainEvent) {
-			delivery := ev.(*MessageDelivery)
+		r.DecodeAlias(legacy.name, legacy.action, func(ev events.DomainEvent) error {
+			delivery, ok := ev.(*MessageDelivery)
+			if !ok {
+				return fmt.Errorf("expected MessageDelivery, got %T", ev)
+			}
 			delivery.Action, delivery.Channel = legacy.action, legacy.channel
 			if legacy.action == systemevent.MessageUndelivered {
 				delivery.Reason = "unknown"
 			}
+			return nil
 		})
 	}
 }

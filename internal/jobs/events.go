@@ -175,11 +175,11 @@ func projectOrder(p events.Published) (river.JobArgs, error) {
 	args := OrderEventArgs{WorkspaceID: p.Envelope.WorkspaceID, FinancialInput: in}
 	// The producer's own filters decide which jobs wait: a loaded history starts no Rule and no
 	// Automation.
-	rules, triggersToo := firesRules(p), triggers(p)
-	if rules || triggersToo {
+	evaluateRules, triggersToo := firesRules(p), triggers(p)
+	if evaluateRules || triggersToo {
 		args.Reactions = &OrderReactionInput{
 			RowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt,
-			SendLocked: p.Envelope.SendLocked, Rules: rules, Triggers: triggersToo,
+			SendLocked: p.Envelope.SendLocked, Rules: evaluateRules, Triggers: triggersToo,
 		}
 	}
 	return args, nil

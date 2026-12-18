@@ -754,11 +754,11 @@ func (ActionsArgs) Kind() string { return ActionsKind }
 
 // EvaluateOccurrence reloads an Event and checks that it can still fire Rules. The
 // recorded time in the original envelope decides whether a Rule was already active.
-func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, contactID int64, action, sourceID string, recordedAt time.Time) error {
+func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, occurrence Event) error {
 	row, err := s.Event().Query().Where(
-		event.SourceID(sourceID),
-		event.Action(action),
-		event.ContactID(contactID),
+		event.SourceID(occurrence.SourceID),
+		event.Action(occurrence.Action),
+		event.ContactID(occurrence.ContactID),
 		event.LinkedOnRecording(true),
 		event.RuleCaused(false),
 		event.SendLocked(false),
@@ -774,8 +774,8 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, contactI
 		return nil
 	}
 	_, err = m.Evaluate(ctx, s, Event{
-		RowID: row.ID, ContactID: contactID, Action: row.Action,
-		SourceID: sourceID, RecordedAt: recordedAt, Properties: row.Properties,
+		RowID: row.ID, ContactID: occurrence.ContactID, Action: row.Action,
+		SourceID: occurrence.SourceID, RecordedAt: occurrence.RecordedAt, Properties: row.Properties,
 	})
 	return err
 }

@@ -2,7 +2,6 @@ package outboundmessages
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
@@ -171,19 +170,22 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 			}
 		}
 		n, err := u.Save(ctx)
-		return n == 1, err
-	}); err != nil {
-		if errors.Is(err, lifecycle.ErrInvalidTransition) {
-			u := s.OutboundMessage().Update().Where(outboundmessage.ID(id))
-			if result == ResultDelivered {
-				u.Where(outboundmessage.DeliveredAtGT(at)).SetDeliveredAt(at)
-			} else {
-				u.Where(outboundmessage.UndeliveredAtGT(at)).SetUndeliveredAt(at)
-			}
-			if _, stampErr := u.Save(ctx); stampErr != nil {
-				return fmt.Errorf("keep earliest final delivery of message %d: %w", id, stampErr)
-			}
+		if err != nil || n == 1 {
+			return n == 1, err
 		}
+		// A late report can refine the time of the same result. It did not
+		// win the latch and must not publish a second reaction.
+		earlier := s.OutboundMessage().Update().Where(outboundmessage.ID(id))
+		if result == ResultDelivered {
+			earlier.Where(outboundmessage.DeliveredAtGT(at)).SetDeliveredAt(at)
+		} else {
+			earlier.Where(outboundmessage.UndeliveredAtGT(at)).SetUndeliveredAt(at)
+		}
+		if _, err := earlier.Save(ctx); err != nil {
+			return false, fmt.Errorf("keep earliest final delivery of message %d: %w", id, err)
+		}
+		return false, nil
+	}); err != nil {
 		return fmt.Errorf("stamp message %d %s: %w", id, result, err)
 	}
 	return nil

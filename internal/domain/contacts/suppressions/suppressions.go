@@ -168,8 +168,10 @@ func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at t
 		return nil, false, ErrDestinationInvalid
 	}
 	destinations := []string{e.Destination}
-	if e.Channel == channels.SMS {
+	switch e.Channel {
+	case channels.SMS:
 		destinations = append(destinations, phone.Hash(e.Destination))
+	case channels.Email, channels.Telegram:
 	}
 	active := query(s, false).Where(entsuppression.ChannelEQ(e.Channel), entsuppression.DestinationIn(destinations...))
 	// An erased number's Suppression still stands under its hash. Adding that number again

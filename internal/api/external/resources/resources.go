@@ -1887,14 +1887,14 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.Autom
 	switch t := automations.TriggerOf(v).(type) {
 	case automations.SegmentTrigger:
 		snapshot := t.Snapshot
-		condition, err := segmentCondition(snapshot.Condition)
+		reviewed, err := segmentCondition(snapshot.Condition)
 		if err != nil {
 			return externalapi.AutomationTrigger{}, err
 		}
 		trigger := externalapi.SegmentTrigger{
 			Kind:      externalapi.SegmentTriggerKindSegment,
 			SegmentId: EntityID(snapshot.SegmentID), SegmentName: externalapi.Name(snapshot.Name),
-			SegmentRevision: externalapi.Revision(snapshot.Revision), Condition: condition,
+			SegmentRevision: externalapi.Revision(snapshot.Revision), Condition: reviewed,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 		}
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil

@@ -35,8 +35,8 @@ func webhookEventTypesIn(inputs []siteapi.WebhookEventSelectionInput) []string {
 		return nil
 	}
 	names := make([]string, len(inputs))
-	for i, input := range inputs {
-		names[i] = WebhookEventType(input)
+	for i := range inputs {
+		names[i] = WebhookEventType(inputs[i])
 	}
 	return names
 }

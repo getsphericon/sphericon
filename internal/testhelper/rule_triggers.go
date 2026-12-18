@@ -24,26 +24,26 @@ func RuleMatchers(actions ...string) []eventmatcher.Matcher {
 func RuleTriggerInputs[T any, P interface {
 	*T
 	json.Unmarshaler
-}](t testing.TB, actions ...string) []T {
-	t.Helper()
+}](tb testing.TB, actions ...string) []T {
+	tb.Helper()
 	out := make([]T, len(actions))
 	for i, matcher := range RuleMatchers(actions...) {
 		buf, err := json.Marshal(map[string]any{"selection": matcher.Selection()})
-		require.NoError(t, err)
-		require.NoError(t, P(&out[i]).UnmarshalJSON(buf))
+		require.NoError(tb, err)
+		require.NoError(tb, P(&out[i]).UnmarshalJSON(buf))
 	}
 	return out
 }
 
 // RuleTriggerActions reads the names a surface returned in its Trigger events.
-func RuleTriggerActions[T any](t testing.TB, triggers []T) []string {
-	t.Helper()
+func RuleTriggerActions[T any](tb testing.TB, triggers []T) []string {
+	tb.Helper()
 	b, err := json.Marshal(triggers)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 	var result []struct {
-		Selection eventmatcher.Selection
+		Selection eventmatcher.Selection `json:"selection"`
 	}
-	require.NoError(t, json.Unmarshal(b, &result))
+	require.NoError(tb, json.Unmarshal(b, &result))
 	actions := make([]string, len(result))
 	for i, t := range result {
 		actions[i] = t.Selection.Action

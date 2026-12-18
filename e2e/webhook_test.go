@@ -56,11 +56,13 @@ func TestComplaintSampleInANewWorkspace(t *testing.T) {
 	w := env.NewWorkspace(t)
 	hook := w.NewHook(false)
 	selection := testhelper.SiteSystemWebhook(systemevent.EmailComplained)
+	// test writes: create the endpoint whose restricted sample must reach the receiver.
 	endpoint, err := w.site.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
 		URL: hook.URL, EventTypes: []siteapi.WebhookEventSelectionInput{selection},
 	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: w.workspaceID})
 	require.NoError(t, err)
 	hook.Secret = endpoint.Secret
+	// test writes: the delivery of the selected sample is the behavior under test.
 	result, err := w.site.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection},
 		siteapi.SiteWebhooksTestParams{WorkspaceId: w.workspaceID, ID: endpoint.ID})
 	require.NoError(t, err)

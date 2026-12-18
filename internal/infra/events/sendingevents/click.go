@@ -1,6 +1,7 @@
 package sendingevents
 
 import (
+	"cmp"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -61,8 +62,10 @@ func (e *MessageClick) Project() events.Projection {
 		AutomationID: e.AutomationID, AutomationStep: step,
 		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
 	}
-	if e.Channel == channels.SMS {
+	switch e.Channel {
+	case channels.SMS:
 		p.Phone = e.Destination
+	case channels.Email, channels.Telegram:
 	}
 	return p
 }
@@ -81,7 +84,7 @@ func (e *MessageClick) WebhookShape() any {
 
 func (e *MessageClick) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageClick{
-		Channel:    channels.Channel(s.Channel),
+		Channel:    cmp.Or(channels.Channel(s.Channel), channels.Email),
 		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		URL: sampleURL, AutomationID: sampleAutomation, OutboundMessageID: sampleMessageID,
 		AutomationStep: s.Step, Surface: "automation", SendingSource: sendingsource.KindAutomation,
@@ -91,8 +94,8 @@ func (e *MessageClick) WebhookSample(s events.Sample) events.DomainEvent {
 		e.Destination = events.SamplePhone
 	case channels.Telegram:
 		e.Destination = "123456789"
-	default:
-		e.Channel, e.Email, e.Destination = channels.Email, events.SampleEmail, events.SampleEmail
+	case channels.Email:
+		e.Email, e.Destination = events.SampleEmail, events.SampleEmail
 	}
 	return e
 }

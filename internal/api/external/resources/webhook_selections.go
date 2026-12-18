@@ -34,8 +34,8 @@ func webhookEventTypesIn(inputs []externalapi.WebhookEventSelectionInput) []stri
 		return nil
 	}
 	names := make([]string, len(inputs))
-	for i, input := range inputs {
-		names[i] = WebhookEventType(input)
+	for i := range inputs {
+		names[i] = WebhookEventType(inputs[i])
 	}
 	return names
 }

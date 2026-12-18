@@ -96,6 +96,7 @@ func ruleSelectionRefusal(t *testing.T, kind, action string) siteapi.ProblemDeta
 			"selection": map[string]any{"kind": kind, "action": action},
 		}}
 	}))
+	// test writes: submit the raw selection to exercise the Rule creation refusal.
 	_, err := client.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Receipt Rule"),
 		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "purchased"),

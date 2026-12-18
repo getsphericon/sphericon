@@ -2,6 +2,7 @@ package contactevents
 
 import (
 	"cmp"
+
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -126,12 +127,17 @@ func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	return e.On(channel, destination)
 }
 
-func sampleDestination(selected string) (channels.Channel, string) {
-	channel := cmp.Or(channels.Channel(selected), channels.Email)
-	if channel == channels.SMS {
-		return channel, events.SamplePhone
+func sampleDestination(selected string) (channel channels.Channel, destination string) {
+	channel = cmp.Or(channels.Channel(selected), channels.Email)
+	switch channel {
+	case channels.SMS:
+		destination = events.SamplePhone
+	case channels.Email:
+		destination = events.SampleEmail
+	case channels.Telegram:
+		destination = "123456789"
 	}
-	return channel, events.SampleEmail
+	return channel, destination
 }
 
 func (e *EngagementTrackingGranted) WebhookSample(s events.Sample) events.DomainEvent {

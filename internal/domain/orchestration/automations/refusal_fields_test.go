@@ -228,6 +228,7 @@ func TestAutomationGoalRefusesCustomerImpersonation(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 
+	// test writes: create the Automation to assert the rejected goal field path.
 	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
 		Name:      "Goal selection",
 		Trigger:   automations.EventTrigger{Matcher: eventmatcher.Matcher{Kind: "customer", Action: "signup_started"}},

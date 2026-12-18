@@ -102,7 +102,7 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	evaluateHoldDemo := func() {
 		t.Helper()
 		// test writes: record the Event whose ability to enroll in each Automation state the test asserts.
-		occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.AcmeID, automations.OnEventInput{
 			ContactID: fixtures.ContactAliceID,
 			Event:     automations.Event{Action: "hold_demo", OccurredAt: time.Now()},
 		})

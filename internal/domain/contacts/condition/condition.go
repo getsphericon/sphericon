@@ -146,17 +146,23 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
-	return m.CompileSegmentAt(ctx, s, g, m.now(), nil)
+	return m.CompileSegmentAt(ctx, s, g, Observation{At: m.now()})
+}
+
+// Observation fixes the time and optional reviewed time zone of a Segment evaluation.
+type Observation struct {
+	At   time.Time
+	Zone *time.Location
 }
 
 // CompileSegmentAt evaluates the Segment at an observation time. A reviewed time zone takes
 // precedence over the current Workspace setting for rolling Event counts.
-func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditiontree.Segment, at time.Time, zone *time.Location) (predicate.Contact, error) {
+func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditiontree.Segment, observation Observation) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, invalid(err)
 	}
-	p, err := (&compiler{s: s, now: at, eventWindowZone: zone}).group(ctx, tree)
+	p, err := (&compiler{s: s, now: observation.At, eventWindowZone: observation.Zone}).group(ctx, tree)
 	return p, invalid(err)
 }
 

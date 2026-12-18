@@ -58,8 +58,8 @@ func TestRolledBackContactUpdatePublishesNoProfileFacts(t *testing.T) {
 	rollback := errors.New("roll back profile change")
 	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *ent.Scoped, _ events.Publisher) error {
 		_, err := m.UpsertIn(ctx, scope, contact.SourceAPI, contacts.UpsertInput{
-			Email: new(fixtures.ContactAliceEmail),
-			Core:  contacts.Core{FirstName: patch.Set("Rolled Back")},
+			Email:     new(fixtures.ContactAliceEmail),
+			FirstName: patch.Set("Rolled Back"),
 		})
 		require.NoError(t, err)
 		return rollback

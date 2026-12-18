@@ -56,7 +56,10 @@ func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateR
 	if err != nil || s == nil {
 		return err
 	}
-	return w.mod.EvaluateOccurrence(ctx, s, job.Args.ContactID, job.Args.Action, job.Args.SourceID, job.Args.RecordedAt)
+	return w.mod.EvaluateOccurrence(ctx, s, rules.Event{
+		ContactID: job.Args.ContactID, Action: job.Args.Action,
+		SourceID: job.Args.SourceID, RecordedAt: job.Args.RecordedAt,
+	})
 }
 
 // RunRuleActionsWorker runs a Firing's Actions (rules.Runner.Run), its Enroll Actions through the

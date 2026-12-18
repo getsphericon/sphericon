@@ -48,7 +48,6 @@ func (*ContactFieldChanged) EventName() string  { return systemevent.ContactFiel
 func (*ContactFieldChanged) EventVersion() int  { return 1 }
 func (e *ContactFieldChanged) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactFieldChanged) Project() events.Projection {
-
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactFieldChanged, Email: e.Email, ContactID: e.ContactID,
 		Properties: e.fieldProperties(),

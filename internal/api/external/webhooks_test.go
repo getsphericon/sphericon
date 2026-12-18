@@ -169,7 +169,8 @@ func TestExternalWebhookSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 
 func externalWebhookActions(selections []externalapi.WebhookEventSelection) []string {
 	actions := make([]string, 0, len(selections))
-	for _, selection := range selections {
+	for i := range selections {
+		selection := &selections[i]
 		if system, ok := selection.OneOf.GetSystemEventSelection(); ok {
 			actions = append(actions, string(system.Action))
 		}

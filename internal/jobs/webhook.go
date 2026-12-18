@@ -81,11 +81,11 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
 // client of the job it runs in.
 func NewWebhookDispatcher() events.WebhookDispatcher {
-	return webhookDispatcher{}
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
 }
 
 type webhookDispatcher struct {
-	subscriptions webhookendpoints.Subscriptions
+	subscriptions *webhookendpoints.Subscriptions
 }
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it

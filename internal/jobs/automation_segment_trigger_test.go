@@ -27,18 +27,21 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	const tagName = "segment observation ready"
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
+	// test writes: the saved Tag condition is the source copied by the trigger under test.
 	source, err := actor.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name: "Ready for follow-up",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"segment observation ready","operator":"has"}]}`),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
 	require.NoError(t, err)
+	// test writes: save the Segment trigger whose entries this scenario follows.
 	draft, err := actor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Segment follow-up",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
 	require.NoError(t, err)
+	// test writes: publishing starts the observation interval under test.
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
@@ -78,6 +81,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	assert.Equal(t, clock.Now().Add(-time.Minute).Unix(), time.Time(runs[0].SegmentEntry.Value.ObservedAt).Unix())
 
 	people := testhelper.Module[*contacts.Module](env)
+	// test writes: Bob must leave before a later re-entry can be distinguished from a repeat scan.
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID, tagName))
 	tick()
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactBobID, tagName)
@@ -105,6 +109,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	require.True(t, live.SegmentObservation.Set)
 	assert.True(t, live.SegmentObservation.Value.GapAt.Set)
 
+	// test writes: creating a matching Contact is itself the live entry under test.
 	newcomer, err := actor.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
 		Email: siteapi.NewOptString("segment-newcomer@example.com"),
 		Tags:  []string{tagName},
@@ -115,12 +120,16 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	afterCreationContacts := lo.Map(afterCreation, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
 	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID}, afterCreationContacts)
 
+	// test writes: Alice leaves before deactivation so her later return falls in the inactive interval.
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, tagName))
 	tick()
+	// test writes: deactivation opens the interval whose entries must be ignored.
 	off, err := actor.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
+	// test writes: Liam must be outside the Segment at the second activation.
 	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactLiamID, tagName))
+	// test writes: republishing sets the baseline against which the first sweep is checked.
 	rearmed, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: off.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
@@ -129,6 +138,7 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	// The initial baseline includes Alice. These two Contacts cross after
 	// activation and before the first scheduler pass has a chance to see them.
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactLiamID, tagName)
+	// test writes: create a matching Contact between activation and the first sweep.
 	initialNewcomer, err := actor.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
 		Email: siteapi.NewOptString("segment-during-initialization@example.com"),
 		Tags:  []string{tagName},

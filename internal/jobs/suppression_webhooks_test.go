@@ -51,6 +51,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 		},
 	}, create)
 	require.NoError(t, err)
+	// test writes: the unfiltered endpoint must receive no operational notifications.
 	_, err = owner.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://example.com/ordinary"}, create)
 	require.NoError(t, err)
 	signer, err := standardwebhooks.NewWebhook(hook.Secret)
@@ -62,6 +63,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	// test writes: two adds before the lift are the same registry entry.
 	first, err := owner.SiteSuppressionsCreate(ctx, add, params)
 	require.NoError(t, err)
+	// test writes: the repeated addition must not publish another notification.
 	repeated, err := owner.SiteSuppressionsCreate(ctx, add, params)
 	require.NoError(t, err)
 	require.Equal(t, first.ID, repeated.ID)
@@ -74,9 +76,11 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, address, active.Destination)
 
+	// test writes: lifting this Suppression must notify only its explicit subscribers.
 	require.NoError(t, owner.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: ws, ID: first.ID}))
 	_, err = reader.SuppressionsGet(ctx, lookup)
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	// test writes: adding after a lift must publish a new Suppression identity.
 	second, err := owner.SiteSuppressionsCreate(ctx, add, params)
 	require.NoError(t, err)
 	require.NotEqual(t, first.ID, second.ID)
@@ -115,6 +119,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	}, pairs)
 
 	// A sample goes to the named endpoint without reading the still-active real entry.
+	// test writes: exercise the signed sample for the selected operational subscription.
 	sample, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{
 		EventType: testhelper.SiteOperationalWebhook("suppression.lifted"),
 	}, siteapi.SiteWebhooksTestParams{WorkspaceId: ws, ID: hook.ID})

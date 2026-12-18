@@ -552,7 +552,6 @@ func entityIDPatch(o externalapi.OptEntityId) patch.Field[int64]          { retu
 func boolPatch(o externalapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
-func listPatch(list []string) patch.Field[[]string]                       { return convert.ListPatch(list) }
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
 
 // limitIn is the most items a page of a list read by cursor holds, 0 (the module's default) when
@@ -587,14 +586,6 @@ func int32ToInt(v int32) int                                  { return int(v) }
 func entityIDIn(o externalapi.OptEntityId) int64              { return convert.OptKey[externalapi.EntityId](o) }
 func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o externalapi.OptNilMaxPerDay) *int       { return intPtr(o) }
-
-// listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.
-func listPtrIn(list []string) *[]string {
-	if list == nil {
-		return nil
-	}
-	return &list
-}
 
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }
@@ -845,7 +836,8 @@ func waitForEventAwaitsIn(c Inputs, in externalapi.WaitForEventAwaitsInput) (aut
 // tree is the stored shape, ADR 0169). The save checks them.
 func awaitedEventIn(in externalapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
-	for i, m := range in.Matchers {
+	for i := range in.Matchers {
+		m := &in.Matchers[i]
 		matcher, err := eventMatcherIn(&m.Selection, m.Filter)
 		if err != nil {
 			return nil, err
@@ -1057,7 +1049,8 @@ func automationExitsIn(exits []externalapi.AutomationExitMatcherInput) ([]eventm
 		return nil, nil
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
-	for i, e := range exits {
+	for i := range exits {
+		e := &exits[i]
 		m, err := eventMatcherIn(&e.Selection, e.Filter)
 		if err != nil {
 			return nil, err

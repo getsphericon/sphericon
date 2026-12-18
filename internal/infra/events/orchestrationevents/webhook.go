@@ -2,6 +2,7 @@ package orchestrationevents
 
 import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -9,7 +10,7 @@ import (
 func (e *EnrollmentChange) WebhookShape() any {
 	contactID, automationID := events.PublicID(e.ContactID), events.PublicID(e.AutomationID)
 	email := events.TextOrNull(e.Email)
-	version := int32(e.AutomationVersion)
+	version := narrow.Int32(e.AutomationVersion)
 	switch e.Action {
 	case systemevent.AutomationCompleted:
 		return enrollmentCompletedWebhookData{

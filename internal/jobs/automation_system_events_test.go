@@ -101,6 +101,7 @@ func TestAFailedEnrollmentRecordsOneNonreactiveOutcome(t *testing.T) {
 func TestDeactivationPublishesExitsWithoutQueueingReactions(t *testing.T) {
 	env := testhelper.Setup(t)
 	scope := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: deactivation must publish exits without starting further reactions.
 	result, err := testhelper.Module[*automations.Module](env).Deactivate(t.Context(), scope, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 	require.Positive(t, result.Ended)

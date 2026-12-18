@@ -21,9 +21,12 @@ import (
 // deliveries. It needs nothing but the scope it is given.
 type Subscriptions struct{}
 
+// NewSubscriptions builds the dispatcher's reader of endpoint subscriptions.
+func NewSubscriptions() *Subscriptions { return &Subscriptions{} }
+
 // Subscribed returns the Workspace's enabled endpoints that receive the delivery. A filter that
 // names no Event receives ordinary live Events. An operational event requires explicit selection.
-func (Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
+func (*Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
 	endpoints, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()).All(ctx)
 	if err != nil {
 		return nil, err

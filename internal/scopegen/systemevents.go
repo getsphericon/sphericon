@@ -215,8 +215,8 @@ func (s eventSchemas) filterKind(field eventSchema) string {
 		return "json"
 	}
 	kinds := make([]string, 0, len(alternatives))
-	for _, alternative := range alternatives {
-		kinds = append(kinds, s.filterKind(alternative))
+	for i := range alternatives {
+		kinds = append(kinds, s.filterKind(alternatives[i]))
 	}
 	slices.Sort(kinds)
 	return strings.Join(slices.Compact(kinds), "|")

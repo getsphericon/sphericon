@@ -40,10 +40,13 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	if err != nil {
 		return err
 	}
-	if msg.Channel == channels.Email {
+	switch msg.Channel {
+	case channels.Email:
 		contactEmail = msg.Destination
-	} else if msg.ContactID == nil {
-		contactEmail = ""
+	case channels.SMS, channels.Telegram:
+		if msg.ContactID == nil {
+			contactEmail = ""
+		}
 	}
 	outcome := &sendingevents.MessageOutcome{
 		Action: action, Reason: reason, ObservedAt: m.now(), Channel: msg.Channel, WorkspaceID: s.WorkspaceID(),

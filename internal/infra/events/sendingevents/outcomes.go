@@ -1,6 +1,7 @@
 package sendingevents
 
 import (
+	"cmp"
 	"strconv"
 	"time"
 
@@ -62,8 +63,10 @@ func (e *MessageOutcome) Project() events.Projection {
 		ContactID: e.ContactID, AutomationID: e.AutomationID, BroadcastID: e.BroadcastID,
 		Captured: e.Captured, Properties: props, AutomationStep: step,
 	}
-	if e.Channel == channels.SMS {
+	switch e.Channel {
+	case channels.SMS:
 		p.Phone = e.Destination
+	case channels.Email, channels.Telegram:
 	}
 	return p
 }
@@ -82,7 +85,7 @@ func (e *MessageOutcome) WebhookShape() any {
 
 func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageOutcome{
-		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: channels.Channel(s.Channel),
+		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(channels.Channel(s.Channel), channels.Email),
 		ContactID: events.SampleContactID, OutboundMessageID: sampleMessageID,
 		AutomationID: sampleAutomation, AutomationStep: s.Step, EnrollmentID: 43,
 		Surface: "automation", SendingSource: sendingsource.KindAutomation,
@@ -92,8 +95,8 @@ func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 		e.Destination = events.SamplePhone
 	case channels.Telegram:
 		e.Destination = "123456789"
-	default:
-		e.Channel, e.Email, e.Destination = channels.Email, events.SampleEmail, events.SampleEmail
+	case channels.Email:
+		e.Email, e.Destination = events.SampleEmail, events.SampleEmail
 		e.SendingDomain = "mail.example.com"
 	}
 	switch s.Name {

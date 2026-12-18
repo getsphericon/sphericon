@@ -1442,20 +1442,14 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
 		}
-		if req.Channel() == channels.Email {
-			if err := publishConfirmedDelivery(ctx, pub, sentFact{
-				observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
-				contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
-			}); err != nil {
-				return err
-			}
+		if err := publishConfirmedDelivery(ctx, pub, sentFact{
+			observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
+			contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
+		}); err != nil {
+			return err
 		}
-		if !g.captured() {
-			switch req.Kind() {
-			case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
-				return m.workspaces.MarkSetupCompleteIn(ctx, ts, now)
-			case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
-			}
+		if !g.captured() && completesSetup(req.Kind()) {
+			return m.workspaces.MarkSetupCompleteIn(ctx, ts, now)
 		}
 		return nil
 	})
@@ -1463,6 +1457,16 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		return Result{}, err
 	}
 	return Result{Outcome: Sent, MessageID: msg.ID}, nil
+}
+
+func completesSetup(kind outboundmessage.Kind) bool {
+	switch kind {
+	case outboundmessage.KindBroadcast, outboundmessage.KindAutomation, outboundmessage.KindTransactional:
+		return true
+	case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+		return false
+	}
+	return false
 }
 
 // TransactionalListFilter narrows the Transactional list: to the recipients that contain Search,

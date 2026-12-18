@@ -2429,14 +2429,14 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.Automatio
 	switch t := automations.TriggerOf(v).(type) {
 	case automations.SegmentTrigger:
 		snapshot := t.Snapshot
-		condition, err := segmentCondition(snapshot.Condition)
+		reviewed, err := segmentCondition(snapshot.Condition)
 		if err != nil {
 			return siteapi.AutomationTrigger{}, err
 		}
 		trigger := siteapi.SegmentTrigger{
 			Kind:      siteapi.SegmentTriggerKindSegment,
 			SegmentId: EntityID(snapshot.SegmentID), SegmentName: siteapi.Name(snapshot.Name),
-			SegmentRevision: siteapi.Revision(snapshot.Revision), Condition: condition,
+			SegmentRevision: siteapi.Revision(snapshot.Revision), Condition: reviewed,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 		}
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil

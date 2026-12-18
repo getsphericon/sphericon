@@ -20,12 +20,12 @@ type Registry struct {
 	clashes []error // a name registered twice, found by Validate
 }
 
-// NewRegistry is an empty Registry.
 type decodeAlias struct {
 	name      string
-	normalize func(DomainEvent)
+	normalize func(DomainEvent) error
 }
 
+// NewRegistry is an empty Registry.
 func NewRegistry() *Registry {
 	return &Registry{ctors: map[string]func() DomainEvent{}, aliases: map[string]decodeAlias{}}
 }
@@ -50,7 +50,7 @@ func (r *Registry) Alias(oldName, name string) {
 // DecodeAlias keeps an older envelope readable, supplying values the old bus name
 // implied or adapting fields whose meaning has changed. Only the current name is
 // listed for producers and subscriptions.
-func (r *Registry) DecodeAlias(oldName, name string, normalize func(DomainEvent)) {
+func (r *Registry) DecodeAlias(oldName, name string, normalize func(DomainEvent) error) {
 	if r.taken(oldName) {
 		r.clashes = append(r.clashes, fmt.Errorf("events: alias %q is registered twice", oldName))
 		return
@@ -89,7 +89,9 @@ func (r *Registry) Decode(env Envelope) (DomainEvent, error) {
 		return nil, fmt.Errorf("events: decode %q: %w", env.Name, err)
 	}
 	if alias, ok := r.aliases[env.Name]; ok && alias.normalize != nil {
-		alias.normalize(ev)
+		if err := alias.normalize(ev); err != nil {
+			return nil, fmt.Errorf("events: normalize %q: %w", env.Name, err)
+		}
 	}
 	return ev, nil
 }

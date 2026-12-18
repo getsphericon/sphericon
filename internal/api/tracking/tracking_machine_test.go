@@ -229,7 +229,6 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 	assert.Zero(t, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "only one human click so far")
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
 	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "repeat human clicks are independent")
-
 }
 
 func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {

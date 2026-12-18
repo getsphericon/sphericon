@@ -140,7 +140,6 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 		selectable = append(selectable, action.(string))
 	}
 	require.ElementsMatch(t, types, selectable, "every selectable action has a registered, conforming payload")
-
 }
 
 // The registry samples go through the same projection methods as live occurrences.
@@ -155,7 +154,7 @@ func TestRegisteredSystemProjectionsMatchTheirHistorySchema(t *testing.T) {
 		for _, channel := range historyChannels(policy) {
 			t.Run(action+"/"+channel, func(t *testing.T) {
 				require.True(t, policy.Allows(systemevent.UseHistory, channelSelection(channel)))
-				sample := events.ProjectionSample(registry, 7, action, channel, at)
+				sample := registry.SampleEvent(7, action, channel, at)
 				projection, ok := events.ProjectionOf(sample)
 				require.True(t, ok, "the event must project into history")
 				require.Equal(t, action, projection.Action)

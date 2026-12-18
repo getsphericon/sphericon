@@ -38,6 +38,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	ctx := t.Context()
+	// test writes: the Workspace zone fixes the rolling boundary that the test crosses.
 	_, err := actor.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
 		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: ws})
 	require.NoError(t, err)
@@ -46,10 +47,12 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	recordSegmentPurchase(t, env, fixtures.ContactBobEmail, purchasedAt, true)
 	collect := env.CollectAcme(t)
 	const visitor = "segment-window-guest-buyer"
+	// test writes: the guest purchase must not qualify after identification.
 	require.NoError(t, collect.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{
 		VisitorId: visitor, Action: followUpPurchase,
 		OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(purchasedAt)),
 	}}}))
+	// test writes: stitch the anonymous purchase and verify it cannot start an Enrollment.
 	_, err = collect.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactCarolEmail)),
 	})
@@ -104,6 +107,7 @@ func publishPurchaseWindow(t *testing.T, actor *siteapi.Client) (*siteapi.SiteAu
 	t.Helper()
 	ctx := t.Context()
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	// test writes: save the purchase window whose two time boundaries the observer evaluates.
 	source, err := actor.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name: "Past buyers without a recent purchase",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, fmt.Sprintf(`{
@@ -113,12 +117,14 @@ func publishPurchaseWindow(t *testing.T, actor *siteapi.Client) (*siteapi.SiteAu
 			]}`, followUpPurchase, followUpPurchase)),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
 	require.NoError(t, err)
+	// test writes: bind the reviewed purchase window to the Automation under test.
 	draft, err := actor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Follow up with past buyers",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
 	require.NoError(t, err)
+	// test writes: activation captures the purchase baseline before time advances.
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
@@ -137,6 +143,7 @@ func segmentEnrollments(t *testing.T, actor *siteapi.Client, automationID siteap
 func recordSegmentPurchase(t *testing.T, env *testhelper.TestEnv, email string, at time.Time, historical bool) {
 	t.Helper()
 	actor := env.ExternalAnchor(t)
+	// test writes: submit the live or imported purchase whose eligibility is being compared.
 	outcome, err := actor.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Backfill: externalapi.NewOptBool(historical),
 		Events: []externalapi.EventInput{{
@@ -172,6 +179,7 @@ func TestSegmentPurchaseWindowWaitsForTheNewPurchase(t *testing.T) {
 	require.NoError(t, worker.Work(ctx, job))
 	clock.Set(boundary.Add(time.Minute))
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: hold the purchase transaction open while the Segment observer runs.
 		return testhelper.Module[*orders.Module](env).AcceptIn(ctx, ts, &events.CollectedEvent{
 			WorkspaceID: fixtures.AcmeID,
 			ContactID:   fixtures.ContactAliceID,

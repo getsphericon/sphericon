@@ -1,6 +1,7 @@
 package sendingevents
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -9,7 +10,7 @@ func automationStepOrNull(s *automationstep.Sent) *webhookAutomationStep {
 	if s == nil {
 		return nil
 	}
-	return &webhookAutomationStep{Version: int32(s.Version), StepID: s.StepID.String()}
+	return &webhookAutomationStep{Version: narrow.Int32(s.Version), StepID: s.StepID.String()}
 }
 
 // setAutomationStep names on an Event's properties the version, by its number, and the Step id of

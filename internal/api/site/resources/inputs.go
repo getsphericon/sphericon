@@ -748,7 +748,6 @@ func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
-func listPatch(list []string) patch.Field[[]string]                   { return convert.ListPatch(list) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
 func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
@@ -1054,7 +1053,8 @@ func waitForEventAwaitsIn(c Inputs, in siteapi.WaitForEventAwaitsInput) (automat
 // tree is the stored shape, ADR 0169). The save checks them.
 func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
-	for i, m := range in.Matchers {
+	for i := range in.Matchers {
+		m := &in.Matchers[i]
 		matcher, err := eventMatcherIn(&m.Selection, m.Filter)
 		if err != nil {
 			return nil, err
@@ -1306,7 +1306,8 @@ func automationExitsIn(exits []siteapi.AutomationExitMatcherInput) ([]eventmatch
 		return nil, nil
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
-	for i, e := range exits {
+	for i := range exits {
+		e := &exits[i]
 		m, err := eventMatcherIn(&e.Selection, e.Filter)
 		if err != nil {
 			return nil, err

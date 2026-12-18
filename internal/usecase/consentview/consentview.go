@@ -103,7 +103,8 @@ func namedBy(consent contactconsent.Consent) (automationIDs, broadcastIDs, topic
 			message(o.Message)
 		}
 		for _, h := range ch.History {
-			for _, e := range h.Entries {
+			for i := range h.Entries {
+				e := &h.Entries[i]
 				source(e.SendingSource)
 				message(e.Message)
 			}
