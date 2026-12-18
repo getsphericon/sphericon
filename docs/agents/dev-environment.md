@@ -164,8 +164,9 @@ besides the shell (it reads no `.env`); personal overrides go in the gitignored 
 
 **Panes in Rex.** Run inside the [Rex](https://www.superlogical.com/rex) terminal, `mise run dev` also
 splits the pane it ran in (`mise/scripts/dev-panes.sh`): the backend's log above it across the full
-width, `pitchfork tui` with this checkout's daemons to its right. A second `dev` keeps them, or
-reopens both when one was closed; `dev:down` and `worktrees:rm` close them. Anywhere else, CI
+width, `pitchfork tui --compact` with this checkout's daemons to its right, and under the dashboard
+every daemon's warnings and errors (`dev-panes.sh errors`). A second `dev` keeps them, or reopens
+all three when one was closed; `dev:down` and `worktrees:rm` close them. Anywhere else, CI
 included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 
 **Signing in.** Every seeded user's password is `password`; the demo Workspace (`/workspaces/20`) is
