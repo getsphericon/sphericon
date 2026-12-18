@@ -14545,6 +14545,23 @@ func (m *EventMutation) OldReactionSuppressed(ctx context.Context) (v bool, err 
 	return oldValue.ReactionSuppressed, nil
 }
 
+// OldAnonymized returns the old "anonymized" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAnonymized(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAnonymized is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAnonymized requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnonymized: %w", err)
+	}
+	return oldValue.Anonymized, nil
+}
+
 // OldRuleCaused returns the old "rule_caused" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14623,6 +14640,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldLinkedOnRecording(ctx)
 	case event.FieldReactionSuppressed:
 		return m.OldReactionSuppressed(ctx)
+	case event.FieldAnonymized:
+		return m.OldAnonymized(ctx)
 	case event.FieldRuleCaused:
 		return m.OldRuleCaused(ctx)
 	}

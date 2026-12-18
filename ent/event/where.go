@@ -188,6 +188,11 @@ func ReactionSuppressed(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldReactionSuppressed, v))
 }
 
+// Anonymized applies equality check predicate on the "anonymized" field. It's identical to AnonymizedEQ.
+func Anonymized(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldAnonymized, v))
+}
+
 // RuleCaused applies equality check predicate on the "rule_caused" field. It's identical to RuleCausedEQ.
 func RuleCaused(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldRuleCaused, v))
@@ -1235,6 +1240,16 @@ func ReactionSuppressedEQ(v bool) predicate.Event {
 // ReactionSuppressedNEQ applies the NEQ predicate on the "reaction_suppressed" field.
 func ReactionSuppressedNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldReactionSuppressed, v))
+}
+
+// AnonymizedEQ applies the EQ predicate on the "anonymized" field.
+func AnonymizedEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldAnonymized, v))
+}
+
+// AnonymizedNEQ applies the NEQ predicate on the "anonymized" field.
+func AnonymizedNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldAnonymized, v))
 }
 
 // RuleCausedEQ applies the EQ predicate on the "rule_caused" field.

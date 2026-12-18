@@ -1049,8 +1049,12 @@ func init() {
 	eventDescReactionSuppressed := eventFields[25].Descriptor()
 	// event.DefaultReactionSuppressed holds the default value on creation for the reaction_suppressed field.
 	event.DefaultReactionSuppressed = eventDescReactionSuppressed.Default.(bool)
+	// eventDescAnonymized is the schema descriptor for anonymized field.
+	eventDescAnonymized := eventFields[26].Descriptor()
+	// event.DefaultAnonymized holds the default value on creation for the anonymized field.
+	event.DefaultAnonymized = eventDescAnonymized.Default.(bool)
 	// eventDescRuleCaused is the schema descriptor for rule_caused field.
-	eventDescRuleCaused := eventFields[26].Descriptor()
+	eventDescRuleCaused := eventFields[27].Descriptor()
 	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
 	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
