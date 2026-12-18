@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { FormLifecycleActions } from './actions.tsx'
 import { FormPublication } from './publication.tsx'
+import { OnsiteFormReport } from './report.tsx'
 import { FormFormat, FormStatus } from './state.tsx'
 
 export function OnsiteFormDetailPage() {
@@ -64,6 +65,12 @@ function OnsiteFormDetail() {
           ? t(($) => $.onsiteForms.noDraftVersion)
           : t(($) => $.onsiteForms.draftVersion, { version: form.draftVersion })}
       </Text>
+      <Stack component="section" aria-labelledby="onsite-form-report">
+        <Title id="onsite-form-report" order={2}>
+          {t(($) => $.onsiteForms.reportTitle, { name: form.name })}
+        </Title>
+        <OnsiteFormReport workspaceId={workspaceId} id={onsiteFormId} />
+      </Stack>
     </Stack>
   )
 }

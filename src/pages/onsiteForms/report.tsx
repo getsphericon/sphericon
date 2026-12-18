@@ -1,4 +1,4 @@
-import { AreaChart } from '@mantine/charts'
+import { AreaChart, LineChart } from '@mantine/charts'
 import { Modal, SimpleGrid, Skeleton, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -26,15 +26,17 @@ export function OnsiteFormReportModal({
       size="xl"
       title={t(($) => $.onsiteForms.reportTitle, { name: form?.name ?? '' })}
     >
-      {form && (
-        <QueryBoundary
-          errorTitle={t(($) => $.onsiteForms.reportError)}
-          fallback={<Skeleton h={360} />}
-        >
-          <Report workspaceId={workspaceId} id={form.id} />
-        </QueryBoundary>
-      )}
+      {form && <OnsiteFormReport workspaceId={workspaceId} id={form.id} />}
     </Modal>
+  )
+}
+
+export function OnsiteFormReport({ workspaceId, id }: { workspaceId: string; id: string }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary errorTitle={t(($) => $.onsiteForms.reportError)} fallback={<Skeleton h={360} />}>
+      <Report workspaceId={workspaceId} id={id} />
+    </QueryBoundary>
   )
 }
 
@@ -85,6 +87,19 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
           { name: 'emailConfirmations', label: emailConfirmations, color: 'green.8' },
         ]}
       />
+      <Stack component="figure" aria-label={submitRate} m={0}>
+        <LineChart
+          h={180}
+          data={data.daily}
+          dataKey="day"
+          xAxisProps={{ tickFormatter: formatDay }}
+          yAxisProps={{ tickFormatter: formatPercent }}
+          valueFormatter={formatPercent}
+          connectNulls={false}
+          withLegend
+          series={[{ name: 'submitRate', label: submitRate, color: 'blue.6' }]}
+        />
+      </Stack>
       <details>
         <summary>{t(($) => $.onsiteForms.dailyCounts)}</summary>
         <Table.ScrollContainer minWidth={610}>

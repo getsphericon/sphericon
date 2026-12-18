@@ -1,7 +1,7 @@
 import '@mantine/charts/styles.css'
 import { HttpResponse } from 'msw'
 import { assert, expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteOnsiteFormsArchive,
@@ -159,54 +159,56 @@ test('a refused archive leaves the displayed state active', async () => {
 })
 
 test('opens a form report from the list with its totals and empty days', async () => {
-  worker.use(
-    ...appShell(),
-    handleSiteOnsiteFormsList({ body: page([FORM]) }),
-    handleSiteOnsiteFormReportsGet({
-      body: {
-        totals: {
+  const reportResponse = handleSiteOnsiteFormReportsGet({
+    body: {
+      totals: {
+        views: 2,
+        closes: 1,
+        clicks: 1,
+        submits: 1,
+        newContacts: 1,
+        submitRate: 0.5,
+        emailConfirmations: 1,
+      },
+      daily: [
+        {
+          day: '2026-12-16',
+          views: 0,
+          closes: 0,
+          clicks: 0,
+          submits: 0,
+          newContacts: 0,
+          submitRate: null,
+          emailConfirmations: 0,
+        },
+        {
+          day: '2026-12-17',
           views: 2,
           closes: 1,
           clicks: 1,
           submits: 1,
           newContacts: 1,
           submitRate: 0.5,
+          emailConfirmations: 0,
+        },
+        {
+          day: '2026-12-18',
+          views: 0,
+          closes: 0,
+          clicks: 0,
+          submits: 0,
+          newContacts: 0,
+          submitRate: null,
           emailConfirmations: 1,
         },
-        daily: [
-          {
-            day: '2026-12-16',
-            views: 0,
-            closes: 0,
-            clicks: 0,
-            submits: 0,
-            newContacts: 0,
-            submitRate: null,
-            emailConfirmations: 0,
-          },
-          {
-            day: '2026-12-17',
-            views: 2,
-            closes: 1,
-            clicks: 1,
-            submits: 1,
-            newContacts: 1,
-            submitRate: 0.5,
-            emailConfirmations: 0,
-          },
-          {
-            day: '2026-12-18',
-            views: 0,
-            closes: 0,
-            clicks: 0,
-            submits: 0,
-            newContacts: 0,
-            submitRate: null,
-            emailConfirmations: 1,
-          },
-        ],
-      },
-    }),
+      ],
+    },
+  })
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList({ body: page([FORM]) }),
+    handleSiteOnsiteFormsGet({ body: FORM }),
+    reportResponse,
   )
   await renderApp(LIST)
   const row = browserPage.getByRole('row', { name: /Newsletter signup/ })
@@ -238,21 +240,31 @@ test('opens a form report from the list with its totals and empty days', async (
   await report.getByText('Daily counts').click()
   const clickColumn = report.getByRole('columnheader', { name: 'URL clicks' }).element()
   assert(clickColumn instanceof HTMLTableCellElement)
+  const confirmationColumn = report
+    .getByRole('columnheader', { name: 'Email Confirmations' })
+    .element()
+  assert(confirmationColumn instanceof HTMLTableCellElement)
+  const confirmationIndex = confirmationColumn.cellIndex - 1
   const submitDay = report.getByRole('row').filter({ hasText: '12/17/2026' })
   await expect
     .element(submitDay.getByRole('cell').nth(clickColumn.cellIndex - 1))
     .toHaveTextContent('1')
-  await expect.element(submitDay.getByRole('cell').last()).toHaveTextContent('0')
+  await expect.element(submitDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('0')
   await expect
     .element(report.getByRole('table').getByText('Email Confirmations', { exact: true }))
     .toBeVisible()
   const confirmedDay = report.getByRole('row').filter({ hasText: '12/18/2026' })
-  await expect.element(confirmedDay.getByRole('cell').last()).toHaveTextContent('1')
+  await expect.element(confirmedDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('1')
   const emptyDay = report.getByRole('row').filter({ hasText: '12/16/2026' })
   await expect.element(emptyDay.getByText('Unavailable')).toBeVisible()
-  await expect.element(emptyDay.getByRole('cell').last()).toHaveTextContent('0')
+  await expect.element(emptyDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('0')
   const zeroes = emptyDay.getByRole('cell', { name: '0', exact: true })
   await expect.element(zeroes.nth(0)).toBeVisible()
   await expect.element(zeroes.nth(1)).toBeVisible()
   await expectAccessible()
+  await userEvent.keyboard('{Escape}')
+  await row.getByRole('link', { name: FORM.name }).click()
+  const detailReport = browserPage.getByRole('region', { name: 'Newsletter signup report' })
+  await expect.element(detailReport.getByRole('article', { name: 'Submit rate' })).toBeVisible()
+  await expect.element(detailReport.getByRole('figure', { name: 'Submit rate' })).toBeVisible()
 })

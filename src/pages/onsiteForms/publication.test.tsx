@@ -129,3 +129,24 @@ test('an author can read the review and Revert without the Publish permission', 
   await expect.element(page.getByText('Live version 1')).toBeVisible()
   expect(reverted).toEqual([2])
 })
+
+test('a refused publication identifies the block to repair', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['onsite_forms:publish'] })] }),
+    handleSiteOnsiteFormsGet({ body: form }),
+    handleSiteOnsiteFormsReview({ body: { revision: form.revision, authors: [], hosts: [] } }),
+    handleSiteOnsiteFormsPublish(() =>
+      problem(400, {
+        errors: { 'definition.content.root.props.capture[2]': 'Use this control only once.' },
+      }),
+    ),
+  )
+  await renderWithRouter(
+    <OnsiteFormDetailPage />,
+    routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
+  )
+  await page.getByRole('button', { name: 'Review publication' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click()
+  await expect.element(page.getByText('Capture step, block 3')).toBeVisible()
+  await expect.element(page.getByText('Use this control only once.')).toBeVisible()
+})

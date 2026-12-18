@@ -2884,6 +2884,7 @@
     "blockText": "Text",
     "buttonBlock": "Button",
     "canvas": "Form canvas",
+    "blockErrorLocation": "{{step}}, block {{number}}",
     "captureStep": "Capture step",
     "closeButtonBlock": "Close button",
     "closes": "Closes",

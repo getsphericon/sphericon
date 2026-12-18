@@ -2821,6 +2821,7 @@ export default interface Resources {
       "archiveDescription": "The form stops accepting responses immediately, including responses already in progress.",
       "archiveTitle": "Archive this form?",
       "archived": "On-site form archived",
+      "blockErrorLocation": "{{step}}, block {{number}}",
       "blockText": "Text",
       "buttonBlock": "Button",
       "canvas": "Form canvas",

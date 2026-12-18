@@ -1,5 +1,7 @@
-import { Button, Text } from '@mantine/core'
+import { Alert, Button, List, Text } from '@mantine/core'
+import { FormStep } from '@sphericon/analytics/form-document'
 import { useIsMutating, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
@@ -13,8 +15,10 @@ import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
+import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { stepLabel } from './document.ts'
 import { formDraftSaveKey } from './mutations.ts'
 
 export function FormPublication({
@@ -31,10 +35,43 @@ export function FormPublication({
   const confirm = useConfirmation()
   const path = { workspaceId, id: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
+  const [blockErrors, setBlockErrors] = useState<
+    { field: string; location: string; messages: string[] }[]
+  >([])
+  function showBlockErrors(error: unknown) {
+    const issues = Object.entries(getProblemFieldErrors(error) ?? {}).flatMap(
+      ([field, messages]) => {
+        const location = /^definition\.content\.root\.props\.(capture|success)(?:\[(\d+)\])?/.exec(
+          field,
+        )
+        if (!location) {
+          return []
+        }
+        const step = stepLabel(
+          t,
+          location[1] === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE,
+        )
+        const index = location[2]
+        return [
+          {
+            field,
+            location:
+              index === undefined
+                ? step
+                : t(($) => $.onsiteForms.blockErrorLocation, { step, number: Number(index) + 1 }),
+            messages,
+          },
+        ]
+      },
+    )
+    setBlockErrors(issues)
+    return issues.length > 0
+  }
   const publish = useResourceMutation({
     mutation: siteOnsiteFormsPublishMutation(),
     successMessage: t(($) => $.onsiteForms.published),
     errorTitle,
+    handleError: showBlockErrors,
   })
   const revert = useResourceMutation({
     mutation: siteOnsiteFormsRevertMutation(),
@@ -47,6 +84,7 @@ export function FormPublication({
     title: reviewTitle,
     review: (_request: undefined) => siteOnsiteFormsReviewOptions({ path }),
     errorTitle: t(($) => $.review.readError),
+    handleError: showBlockErrors,
     render: (_request, snapshot, close) => (
       <ReviewConfirmation
         consequence={t(($) => $.onsiteForms.publishConsequence)}
@@ -100,10 +138,25 @@ export function FormPublication({
           variant="default"
           disabled={pending}
           loading={review.reading}
-          onClick={() => review.open(undefined)}
+          onClick={() => {
+            setBlockErrors([])
+            review.open(undefined)
+          }}
         >
           {reviewTitle}
         </Button>
+      )}
+      {blockErrors.length > 0 && (
+        <Alert color="red" title={errorTitle}>
+          <List>
+            {blockErrors.map(({ field, location, messages }) => (
+              <List.Item key={field}>
+                <Text fw={600}>{location}</Text>
+                {messages.join(' ')}
+              </List.Item>
+            ))}
+          </List>
+        </Alert>
       )}
       {review.modal}
     </>
