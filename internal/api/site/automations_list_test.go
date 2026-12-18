@@ -164,3 +164,54 @@ func TestSiteAutomationsListCountsTheEnrollmentsOfEachRow(t *testing.T) {
 	require.True(t, ok)
 	assert.EqualValues(t, beta.Value.Failed, item.Count, "the failed count is the one Needs attention reports")
 }
+
+// An active Automation whose send would be held shows its hold reason on the list (ADR 0209): the
+// same fact, and the same reason, Needs attention lists as blocked. An inactive, archived or never
+// published one has none, and neither has an active one that sends or has no email step.
+func TestSiteAutomationsListGivesTheHoldReasonOfAnActiveAutomationThatCannotSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.MeridianID)
+	holdOf := func(archived bool) map[siteapi.EntityId]siteapi.NilHoldReason {
+		t.Helper()
+		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceId: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
+		require.NoError(t, err)
+		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, siteapi.NilHoldReason) {
+			return a.ID, a.HoldReason
+		})
+	}
+
+	kept := holdOf(false)
+	stopped := kept[idStr(fixtures.AutomationMeridianStoppedID)]
+	require.False(t, stopped.Null)
+	assert.Equal(t, siteapi.HoldReasonProviderStopped, stopped.Value)
+	assert.True(t, kept[idStr(fixtures.AutomationMeridianInactiveID)].Null, "a paused Automation sends nothing")
+	assert.True(t, kept[idStr(fixtures.AutomationMeridianNoEmailID)].Null, "no step sends")
+	assert.True(t, kept[idStr(fixtures.AutomationMeridianDraftOnlyID)].Null, "its live version does not send through the stopped Integration")
+	assert.True(t, holdOf(true)[idStr(fixtures.AutomationMeridianArchivedID)].Null, "an archived Automation sends nothing")
+
+	items := attentionOf(t, c, ws)
+	attention := lo.FilterMap(items, func(i siteapi.SiteAttentionItem, _ int) (siteapi.EntityId, bool) {
+		return testhelper.AttentionSubjectOf(i.Subject.Value).ID, i.Kind == siteapi.AttentionKindAutomationCannotSend
+	})
+	listed := lo.Filter(lo.Keys(kept), func(id siteapi.EntityId, _ int) bool { return !kept[id].Null })
+	assert.ElementsMatch(t, attention, listed, "the rows with a hold reason are the Automations Needs attention lists")
+	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindAutomationCannotSend, fixtures.AutomationMeridianStoppedID)
+	require.True(t, ok)
+	assert.Equal(t, stopped, item.HoldReason, "with the reason Needs attention gives")
+}
+
+// Filtering by Active still lists an Automation that cannot send: it has no state of its own.
+func TestSiteAutomationsListFilteredByActiveKeepsAnAutomationThatCannotSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+
+	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MeridianID),
+		State:       []siteapi.SiteAutomationState{siteapi.SiteAutomationStateActive},
+	})
+	require.NoError(t, err)
+
+	assert.Contains(t, lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID }), idStr(fixtures.AutomationMeridianStoppedID))
+}

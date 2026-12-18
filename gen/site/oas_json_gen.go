@@ -85983,6 +85983,10 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 		s.Counts.Encode(e)
 	}
 	{
+		e.FieldStart("holdReason")
+		s.HoldReason.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -86002,7 +86006,7 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAutomationResource = [14]string{
+var jsonFieldsNameOfSiteAutomationResource = [15]string{
 	0:  "id",
 	1:  "name",
 	2:  "topicId",
@@ -86013,10 +86017,11 @@ var jsonFieldsNameOfSiteAutomationResource = [14]string{
 	7:  "archivedAt",
 	8:  "warnings",
 	9:  "counts",
-	10: "revision",
-	11: "createdAt",
-	12: "updatedAt",
-	13: "ended",
+	10: "holdReason",
+	11: "revision",
+	12: "createdAt",
+	13: "updatedAt",
+	14: "ended",
 }
 
 // Decode decodes SiteAutomationResource from json.
@@ -86137,8 +86142,18 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"counts\"")
 			}
-		case "revision":
+		case "holdReason":
 			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.HoldReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"holdReason\"")
+			}
+		case "revision":
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -86148,7 +86163,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -86158,7 +86173,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -86188,7 +86203,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011110,
+		0b00111110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -136500,6 +136515,12 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.HoldReason) != 0 {
+			e.FieldStart("holdReason")
+			e.Raw(s.HoldReason)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -136525,7 +136546,7 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateAutomationInput = [18]string{
+var jsonFieldsNameOfSiteUpdateAutomationInput = [19]string{
 	0:  "name",
 	1:  "topicId",
 	2:  "publicName",
@@ -136540,10 +136561,11 @@ var jsonFieldsNameOfSiteUpdateAutomationInput = [18]string{
 	11: "archivedAt",
 	12: "warnings",
 	13: "counts",
-	14: "revision",
-	15: "createdAt",
-	16: "updatedAt",
-	17: "ended",
+	14: "holdReason",
+	15: "revision",
+	16: "createdAt",
+	17: "updatedAt",
+	18: "ended",
 }
 
 // Decode decodes SiteUpdateAutomationInput from json.
@@ -136707,6 +136729,17 @@ func (s *SiteUpdateAutomationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"counts\"")
+			}
+		case "holdReason":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.HoldReason = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
 		case "revision":
 			if err := func() error {

@@ -53947,6 +53947,10 @@ type SiteAutomationResource struct {
 	// The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other
 	// answer and for an automation without a live version.
 	Counts NilAutomationEnrollmentCounts `json:"counts"`
+	// Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on the
+	// list for an active, kept automation whose first held send step would be held for a reason of its own
+	// source; null on any other answer and for any other automation.
+	HoldReason NilHoldReason `json:"holdReason"`
 	// The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it,
 	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -54007,6 +54011,11 @@ func (s *SiteAutomationResource) GetWarnings() []AutomationStepWarnings {
 // GetCounts returns the value of Counts.
 func (s *SiteAutomationResource) GetCounts() NilAutomationEnrollmentCounts {
 	return s.Counts
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteAutomationResource) GetHoldReason() NilHoldReason {
+	return s.HoldReason
 }
 
 // GetRevision returns the value of Revision.
@@ -54077,6 +54086,11 @@ func (s *SiteAutomationResource) SetWarnings(val []AutomationStepWarnings) {
 // SetCounts sets the value of Counts.
 func (s *SiteAutomationResource) SetCounts(val NilAutomationEnrollmentCounts) {
 	s.Counts = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteAutomationResource) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
 }
 
 // SetRevision sets the value of Revision.
@@ -78009,6 +78023,8 @@ type SiteUpdateAutomationInput struct {
 	Warnings jx.Raw `json:"warnings"`
 	// The resource's `counts` as read: taken and ignored.
 	Counts jx.Raw `json:"counts"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -78087,6 +78103,11 @@ func (s *SiteUpdateAutomationInput) GetWarnings() jx.Raw {
 // GetCounts returns the value of Counts.
 func (s *SiteUpdateAutomationInput) GetCounts() jx.Raw {
 	return s.Counts
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateAutomationInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
 }
 
 // GetRevision returns the value of Revision.
@@ -78177,6 +78198,11 @@ func (s *SiteUpdateAutomationInput) SetWarnings(val jx.Raw) {
 // SetCounts sets the value of Counts.
 func (s *SiteUpdateAutomationInput) SetCounts(val jx.Raw) {
 	s.Counts = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateAutomationInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
 }
 
 // SetRevision sets the value of Revision.

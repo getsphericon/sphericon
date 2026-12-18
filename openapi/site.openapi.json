@@ -40617,6 +40617,7 @@
           "draft",
           "archivedAt",
           "counts",
+          "holdReason",
           "revision",
           "createdAt",
           "updatedAt"
@@ -40706,6 +40707,17 @@
               }
             ],
             "description": "The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version"
+          },
+          "holdReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on\nthe list for an active, kept automation whose first held send step would be held for a reason of\nits own source; null on any other answer and for any other automation"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -51009,6 +51021,9 @@
           },
           "counts": {
             "description": "The resource's `counts` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"

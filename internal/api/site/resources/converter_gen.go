@@ -806,6 +806,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
 	siteapiSiteAutomationResource.Counts = noCounts()
+	siteapiSiteAutomationResource.HoldReason = noHold()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -937,6 +938,7 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
 	siteapiSiteAutomationResource.Counts = enrollmentCountsOrNull(source.Counts)
+	siteapiSiteAutomationResource.HoldReason = holdOrNull(c, source.Hold)
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision
@@ -1156,6 +1158,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteAutomationResource.Warnings = noStepWarnings()
 		siteapiSiteAutomationResource.Counts = noCounts()
+		siteapiSiteAutomationResource.HoldReason = noHold()
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -2836,6 +2839,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
 	siteapiSiteAutomationResource.Counts = noCounts()
+	siteapiSiteAutomationResource.HoldReason = noHold()
 	var pInt643 *int64
 	if source.Automation != nil {
 		pInt643 = &source.Automation.Revision

@@ -100,3 +100,18 @@ func TestTheFailedRunsOfAKeptAutomationAreCountedFromTheMomentAsked(t *testing.T
 	assert.Equal(t, fixtures.AutomationMeridianWelcomeName, week[fixtures.AutomationMeridianWelcomeID].Automation.Name)
 	assert.NotContains(t, week, int64(fixtures.AutomationMeridianArchivedID), "an archived Automation asks for no attention")
 }
+
+// CannotSend narrowed to ids reads those Automations only, with the reasons the whole read gives.
+func TestCannotSendNarrowedToIdsReadsOnlyThoseAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.LapsedID)
+	ws, err := s.Workspace(t.Context())
+	require.NoError(t, err)
+
+	narrowed, err := testhelper.Module[*automations.Module](env).CannotSend(t.Context(), s, ws, fixtures.AutomationLapsedActiveID)
+
+	require.NoError(t, err)
+	got := lo.SliceToMap(narrowed, func(u automations.Unsendable) (int64, holdreason.Reason) { return u.Automation.ID, u.Hold })
+	whole := cannotSend(t, env, fixtures.LapsedID)
+	assert.Equal(t, map[int64]holdreason.Reason{fixtures.AutomationLapsedActiveID: whole[fixtures.AutomationLapsedActiveID]}, got)
+}

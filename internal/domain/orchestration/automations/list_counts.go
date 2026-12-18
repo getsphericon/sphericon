@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 // Counts is how many Enrollments an Automation of the list has (ADR 0209), over the RecentWindow
@@ -29,6 +30,9 @@ type Listed struct {
 	Automation *ent.Automation
 	// Counts is nil for an Automation without a live version.
 	Counts *Counts
+	// Hold is what a send of the Automation would be held for now, as Needs attention lists it; nil
+	// unless the Automation is active, kept and cannot send.
+	Hold *holdreason.Reason
 }
 
 // Listing reads what the list shows beside each Automation of the page, in a bounded number of
@@ -39,7 +43,31 @@ func (m *Module) Listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
-	return page.Map(func(a *ent.Automation) Listed { return Listed{Automation: a, Counts: counts[a.ID]} }), nil
+	holds, err := m.holdsOf(ctx, s, live)
+	if err != nil {
+		return pagination.Page[Listed]{}, err
+	}
+	return page.Map(func(a *ent.Automation) Listed {
+		return Listed{Automation: a, Counts: counts[a.ID], Hold: holds[a.ID]}
+	}), nil
+}
+
+// holdsOf reads what holds the sends of the Automations, keyed by id: Needs attention's read
+// (CannotSend), narrowed to these Automations, so the list and the report cannot disagree. Only an
+// active, kept Automation has one.
+func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]*holdreason.Reason, error) {
+	if len(as) == 0 {
+		return map[int64]*holdreason.Reason{}, nil
+	}
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	unsendable, err := m.CannotSend(ctx, s, ws, lo.Map(as, func(a *ent.Automation, _ int) int64 { return a.ID })...)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(unsendable, func(u Unsendable) (int64, *holdreason.Reason) { return u.Automation.ID, &u.Hold }), nil
 }
 
 // countsOf counts the Enrollments of the Automations, keyed by id: three grouped queries over the

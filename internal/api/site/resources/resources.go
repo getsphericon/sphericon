@@ -718,6 +718,7 @@ type Converter interface {
 	// goverter:map Ended | noEnded
 	// Only the list counts Enrollments (AutomationsListPage).
 	// goverter:map Counts | noCounts
+	// goverter:map HoldReason | noHold
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
 	// (ADR 0040), which read the Brand kit.
@@ -726,6 +727,7 @@ type Converter interface {
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
+	// goverter:map HoldReason | noHold
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212). It reads as
 	// a row does, with no lint warnings of its email steps.
@@ -735,6 +737,7 @@ type Converter interface {
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
+	// goverter:map HoldReason | noHold
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
@@ -747,6 +750,7 @@ type Converter interface {
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | enrollmentCountsOrNull
+	// goverter:map Hold HoldReason | holdOrNull
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
@@ -3078,6 +3082,17 @@ func endedCount(n int) siteapi.OptInt32 { return siteapi.NewOptInt32(narrow.Int3
 // noCounts is the Enrollment counts of an Automation that is not a row of the list: null.
 func noCounts() siteapi.NilAutomationEnrollmentCounts {
 	return siteapi.NilAutomationEnrollmentCounts{Null: true}
+}
+
+// noHold is the hold reason of an Automation that is not a row of the list: null.
+func noHold() siteapi.NilHoldReason { return siteapi.NilHoldReason{Null: true} }
+
+// holdOrNull is the hold reason of a row of the list; null for an Automation that can send.
+func holdOrNull(c Converter, h *holdreason.Reason) siteapi.NilHoldReason {
+	if h == nil {
+		return noHold()
+	}
+	return siteapi.NewNilHoldReason(c.HoldReasonToResource(*h))
 }
 
 // enrollmentCountsOrNull is the Enrollment counts of a row of the list; null for none (no live version).

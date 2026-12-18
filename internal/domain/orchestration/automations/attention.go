@@ -32,9 +32,10 @@ type Unsendable struct {
 // row, which the send path's Preflight reads. A send step has no From of its own, so the answer
 // depends only on the step's Channel and the Integration it names (or that Channel's default), and
 // the send path is asked once per such pair, not once per step. Nothing stores when a route began
-// to hold.
-func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
-	senders, err := m.activeSenders(ctx, s)
+// to hold. ids narrows the read to those Automations (the Automation list reads it for its page);
+// none reads them all, as Needs attention does.
+func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids ...int64) ([]Unsendable, error) {
+	senders, err := m.activeSenders(ctx, s, ids...)
 	if err != nil {
 		return nil, err
 	}

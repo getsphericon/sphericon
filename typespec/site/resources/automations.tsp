@@ -63,6 +63,13 @@ model SiteAutomationResource {
   /** The Enrollment counts over the last 7 days (ADR 0209). Counted on the list only; null on any other answer and for an automation without a live version */
   counts: AutomationEnrollmentCounts | null;
 
+  /**
+   * Why a send of this automation would be held now (ADR 0209), as Needs attention lists it: set on
+   * the list for an active, kept automation whose first held send step would be held for a reason of
+   * its own source; null on any other answer and for any other automation
+   */
+  holdReason: HoldReason | null;
+
   /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
