@@ -34,27 +34,38 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 	active, err := s.Automation().Query().Where(
 		automation.ActivityStateEQ(automation.ActivityStateActive),
 		automation.HasLiveVersionWith(automationversion.TriggerDateIsNil()),
-	).WithLiveVersion().WithVersions(func(q *ent.AutomationVersionQuery) {
-		q.Where(automationversion.PublicationStateNEQ(automationversion.PublicationStateDraft)).
-			Select(automationversion.FieldAutomationID, automationversion.FieldTriggerAction,
-				automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate)
+	).WithLiveVersion(func(q *ent.AutomationVersionQuery) {
+		q.Select(automationversion.FieldTriggerAction, automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate)
 	}).Order(ent.Asc(automation.FieldID)).All(ctx)
 	if err != nil || len(active) == 0 {
 		return nil, err
 	}
 
 	ids := make([]int64, 0, len(active))
-	versionMatches := map[int64]bool{}
+	current := make(map[int64]Trigger, len(active))
 	unambiguous := make(map[int64]bool, len(active))
 	for _, a := range active {
+		// The versions load in a second query. Publication may have changed in between.
+		live := a.LiveVersion()
+		if live == nil || live.TriggerDate != nil {
+			continue
+		}
 		ids = append(ids, a.ID)
 		unambiguous[a.ID] = true
-		current := TriggerOf(a.LiveVersion())
-		for _, v := range a.Edges.Versions {
-			matches := sameTrigger(current, TriggerOf(v))
-			versionMatches[v.ID] = matches
-			unambiguous[a.ID] = unambiguous[a.ID] && matches
-		}
+		current[a.ID] = TriggerOf(live)
+	}
+	// A new publication can keep the same Trigger. Compare only matcher fields, without loading historical Steps.
+	versions, err := s.AutomationVersion().Query().Where(automationversion.AutomationIDIn(ids...), publishedVersions()).
+		Select(automationversion.FieldAutomationID, automationversion.FieldTriggerAction,
+			automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	versionMatches := make(map[int64]bool, len(versions))
+	for _, v := range versions {
+		matches := sameTrigger(current[v.AutomationID], TriggerOf(v))
+		versionMatches[v.ID] = matches
+		unambiguous[v.AutomationID] = unambiguous[v.AutomationID] && matches
 	}
 	now := m.now()
 	recent := now.Add(-triggerQuietAfter)

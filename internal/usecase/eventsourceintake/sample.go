@@ -2,7 +2,6 @@ package eventsourceintake
 
 import (
 	"context"
-	"iter"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
@@ -11,10 +10,10 @@ import (
 )
 
 // SampleDelivery records adapter outcomes without resolving identity or applying any live operation.
-func (*UseCase) SampleDelivery(ctx context.Context, s *ent.Scoped, attempt events.TrackingRequest, items iter.Seq2[Item, error]) error {
+func (*UseCase) SampleDelivery(ctx context.Context, s *ent.Scoped, d Delivery) error {
 	parsedOrIgnored := false
-	for item, decodeErr := range items {
-		attempt.Call = item.Call
+	for item, decodeErr := range d.Items {
+		d.Attempt.Call = item.Call
 		result := events.AttemptResult{Outcome: events.TrackingTestParsed, Reason: item.Message.Reason}
 		switch {
 		case decodeErr != nil:
@@ -25,7 +24,7 @@ func (*UseCase) SampleDelivery(ctx context.Context, s *ent.Scoped, attempt event
 		case item.Message.Kind == Ignore:
 			result.Outcome = events.TrackingTestIgnored
 		}
-		if _, err := attempt.BeginAttempts(ctx, s, []map[string]any{item.Payload}, result); err != nil {
+		if _, err := d.Attempt.BeginAttempts(ctx, s, []map[string]any{item.Payload}, result); err != nil {
 			return err
 		}
 		if decodeErr != nil {

@@ -86,6 +86,7 @@ func TestMalformedAdapterResultInterruptsAfterTheAppliedPrefix(t *testing.T) {
 
 type transitioningAdapter struct {
 	*providerexec.Registry
+
 	transition func(context.Context) error
 }
 

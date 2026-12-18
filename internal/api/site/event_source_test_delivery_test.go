@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -71,7 +72,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 
 	send(live, issued.Key, track, http.StatusOK)
 	send(live, issued.Key, track, http.StatusOK)
-	allOutcomes := append(sampleOutcomes, string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeDuplicate))
+	allOutcomes := slices.Concat(sampleOutcomes, []string{string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeDuplicate)})
 	assert.ElementsMatch(t, allOutcomes, attemptOutcomes(report()))
 	delivered := segmentSource(t, member)
 	assert.False(t, delivered.LastDeliveredAt.Null)

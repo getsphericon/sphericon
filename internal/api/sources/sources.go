@@ -160,15 +160,15 @@ func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w htt
 			}
 		}
 	})
+	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, KeyID: authed.KeyID(), Attempt: attempt, Items: items}
 	if mode == testDelivery {
-		if err := h.intake.SampleDelivery(ctx, s, attempt, items); err != nil {
+		if err := h.intake.SampleDelivery(ctx, s, input); err != nil {
 			problem.ErrorHandler(ctx, w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, KeyID: authed.KeyID(), Attempt: attempt, Items: items}
 	result, err := h.intake.ReceiveDelivery(ctx, s, input)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
