@@ -356,7 +356,7 @@ func TestAVariableNameTheCheckTakesIsOneLiquidReads(t *testing.T) {
 	}
 }
 
-// An address is taken or refused as src/utils/sendableAddress.ts says on the same table.
+// An address is taken or refused as ../editor/sendableAddress.ts says on the same table.
 func TestCheckTakesTheAddressesOfTheSharedTable(t *testing.T) {
 	raw, err := os.ReadFile("testdata/addresses.json")
 	require.NoError(t, err)
