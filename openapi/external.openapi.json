@@ -1103,7 +1103,7 @@
       },
       "post": {
         "operationId": "Automations_create",
-        "description": "Create a resource",
+        "description": "Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -1925,7 +1925,7 @@
       },
       "patch": {
         "operationId": "Automations_update",
-        "description": "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.",
+        "description": "Update an Automation draft. Sending a Segment Trigger also requires segments:read.",
         "parameters": [
           {
             "$ref": "#/components/parameters/AutomationResourceKey"
@@ -16636,7 +16636,7 @@
       },
       "post": {
         "operationId": "Webhooks_create",
-        "description": "Create a resource",
+        "description": "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -16858,7 +16858,7 @@
       },
       "patch": {
         "operationId": "Webhooks_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.",
         "parameters": [
           {
             "$ref": "#/components/parameters/WebhookResourceKey"
@@ -37393,6 +37393,17 @@
             "type": "integer",
             "format": "int64"
           },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "channel": {
             "$ref": "#/components/schemas/ChannelStateChannel"
           },
@@ -37446,6 +37457,8 @@
       "MessageOutcomeWebhookData": {
         "type": "object",
         "required": [
+          "automationStep",
+          "enrollmentId",
           "channel",
           "contactId",
           "email",
@@ -37462,6 +37475,26 @@
           "captured"
         ],
         "properties": {
+          "automationStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enrollmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "channel": {
             "$ref": "#/components/schemas/ChannelStateChannel"
           },

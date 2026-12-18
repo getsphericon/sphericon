@@ -2189,7 +2189,8 @@ type Invoker interface {
 	SiteUserUpdateMe(ctx context.Context, request *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
 	// SiteWebhooksCreate invokes SiteWebhooks_create operation.
 	//
-	// Create a webhook endpoint. Owners and admins only.
+	// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+	// Suppression management permission.
 	//
 	// POST /workspaces/{workspaceId}/webhooks
 	SiteWebhooksCreate(ctx context.Context, request *CreateWebhookInput, params SiteWebhooksCreateParams) (*SiteWebhookEndpointResource, error)
@@ -2227,7 +2228,8 @@ type Invoker interface {
 	SiteWebhooksTest(ctx context.Context, request *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error)
 	// SiteWebhooksUpdate invokes SiteWebhooks_update operation.
 	//
-	// Update a webhook endpoint. Owners and admins only.
+	// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+	// Suppression management permission.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
 	SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
@@ -48212,7 +48214,8 @@ func (c *Client) sendSiteUserUpdateMe(ctx context.Context, request *SiteUpdateMe
 
 // SiteWebhooksCreate invokes SiteWebhooks_create operation.
 //
-// Create a webhook endpoint. Owners and admins only.
+// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+// Suppression management permission.
 //
 // POST /workspaces/{workspaceId}/webhooks
 func (c *Client) SiteWebhooksCreate(ctx context.Context, request *CreateWebhookInput, params SiteWebhooksCreateParams) (*SiteWebhookEndpointResource, error) {
@@ -49171,7 +49174,8 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 
 // SiteWebhooksUpdate invokes SiteWebhooks_update operation.
 //
-// Update a webhook endpoint. Owners and admins only.
+// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+// Suppression management permission.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
 func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {

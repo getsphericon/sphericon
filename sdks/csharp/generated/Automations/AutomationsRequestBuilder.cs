@@ -76,7 +76,7 @@ namespace Sphericon.Generated.Automations
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationList>(requestInfo, global::Sphericon.Generated.Models.AutomationList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationResource"/></returns>
         /// <param name="body">Request body for creating an automation (always created inactive)</param>
@@ -120,7 +120,7 @@ namespace Sphericon.Generated.Automations
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating an automation (always created inactive)</param>

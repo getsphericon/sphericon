@@ -174,15 +174,15 @@ func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const exits = `[{"action":"order.closed","filter":{"kind":"group","combinator":"and","entries":[
+	const exits = `[{"selection":{"kind":"customer","action":"order.closed"},"filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"cancelled"}}
 	]}}]`
-	const goal = `{"action":"order.closed"}`
+	const goal = `{"selection":{"kind":"customer","action":"order.closed"}}`
 	var exitList []any
 	var goalMatcher, misplaced map[string]any
 	require.NoError(t, json.Unmarshal([]byte(exits), &exitList))
 	require.NoError(t, json.Unmarshal([]byte(goal), &goalMatcher))
-	require.NoError(t, json.Unmarshal([]byte(`{"action":"order.closed","filter":{"kind":"group","combinator":"and","entries":[
+	require.NoError(t, json.Unmarshal([]byte(`{"selection":{"kind":"customer","action":"order.closed"},"filter":{"kind":"group","combinator":"and","entries":[
 		{"kind":"tag","name":"vip","operator":"has"}
 	]}}`), &misplaced))
 	trigger := map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.placed"}}

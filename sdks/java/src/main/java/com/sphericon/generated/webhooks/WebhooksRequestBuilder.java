@@ -74,7 +74,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookList::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
      * @param body Request body for creating a webhook endpoint
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -84,7 +84,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
      * @param body Request body for creating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
@@ -119,7 +119,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
      * @param body Request body for creating a webhook endpoint
      * @return a {@link RequestInformation}
      */
@@ -128,7 +128,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
      * @param body Request body for creating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

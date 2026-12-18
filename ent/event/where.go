@@ -183,6 +183,11 @@ func LinkedOnRecording(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldLinkedOnRecording, v))
 }
 
+// ReactionSuppressed applies equality check predicate on the "reaction_suppressed" field. It's identical to ReactionSuppressedEQ.
+func ReactionSuppressed(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldReactionSuppressed, v))
+}
+
 // RuleCaused applies equality check predicate on the "rule_caused" field. It's identical to RuleCausedEQ.
 func RuleCaused(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldRuleCaused, v))
@@ -1220,6 +1225,16 @@ func LinkedOnRecordingEQ(v bool) predicate.Event {
 // LinkedOnRecordingNEQ applies the NEQ predicate on the "linked_on_recording" field.
 func LinkedOnRecordingNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldLinkedOnRecording, v))
+}
+
+// ReactionSuppressedEQ applies the EQ predicate on the "reaction_suppressed" field.
+func ReactionSuppressedEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldReactionSuppressed, v))
+}
+
+// ReactionSuppressedNEQ applies the NEQ predicate on the "reaction_suppressed" field.
+func ReactionSuppressedNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldReactionSuppressed, v))
 }
 
 // RuleCausedEQ applies the EQ predicate on the "rule_caused" field.

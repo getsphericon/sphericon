@@ -31,10 +31,9 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	if _, selected := in.Trigger.(automations.SegmentTrigger); selected {
-		if err := auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead); err != nil {
-			return nil, err
-		}
+	if segment, selected := in.Trigger.(automations.SegmentTrigger); selected {
+		segment.AuthorizeRead = func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead) }
+		in.Trigger = segment
 	}
 	a, err := h.Automations.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
@@ -58,10 +57,9 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	if _, selected := in.Trigger.(automations.SegmentTrigger); selected {
-		if err := auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead); err != nil {
-			return nil, err
-		}
+	if segment, selected := in.Trigger.(automations.SegmentTrigger); selected {
+		segment.AuthorizeRead = func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead) }
+		in.Trigger = segment
 	}
 	a, err := h.Automations.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {

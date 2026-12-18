@@ -1,10 +1,12 @@
 import { Accordion, MultiSelect, Stack, TagsInput } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
 import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
@@ -41,14 +43,23 @@ function selectionFor(action: string): Triggers[number]['selection'] {
 
 export function RuleTriggerField({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}>
+      <LoadedRuleTriggerField workspaceId={workspaceId} />
+    </QueryBoundary>
+  )
+}
+
+function LoadedRuleTriggerField({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
   const { field, error } = useBoundField<Triggers>()
   const refusals = useRefusals()
   const actionFilter = useEventActionFilter()
   const eventGroups = useEventActionGroups()
   const labelOf = useEventActionLabel()
   const channelNames = useAnalyticsChannelNames()
-  const tracked = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
-  const observed = (tracked.data?.actions ?? []).filter(
+  const tracked = useSuspenseQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const observed = tracked.data.actions.filter(
     (action) => isCustomerEventAction(action) || isInstanceActivity(action),
   )
   const choices = codeGroups(eventGroups([...systemActions, ...observed]))

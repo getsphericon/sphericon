@@ -70,7 +70,7 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 	if stored.ContactID == nil || !stored.LinkedOnRecording {
 		return DryRun{Outcome: NoContact}, nil
 	}
-	if stored.SendLocked || stored.RuleCaused {
+	if stored.SendLocked || stored.RuleCaused || stored.ReactionSuppressed {
 		return DryRun{Outcome: NotTriggered}, nil
 	}
 	ev := Event{RowID: stored.ID, ContactID: *stored.ContactID, Action: stored.Action, Properties: events.BoundedProperties(stored.Properties)}

@@ -1,0 +1,28 @@
+# Per-Contact observations for Workspace isolation and deletion coverage.
+- id: 1
+  workspace_id: 1
+  cursor_id: 1
+  contact_id: 1
+  verdict: outside
+  observed_at: '{{daysAgo 3}}'
+  event_watermark: 0
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 900
+  workspace_id: 2
+  cursor_id: 900
+  contact_id: 900
+  verdict: outside
+  observed_at: '{{daysAgo 3}}'
+  event_watermark: 0
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  workspace_id: 985000
+  cursor_id: 985000
+  contact_id: 985000
+  verdict: outside
+  observed_at: '{{daysAgo 3}}'
+  event_watermark: 0
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

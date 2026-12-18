@@ -23609,7 +23609,7 @@
       },
       "post": {
         "operationId": "SiteWebhooks_create",
-        "description": "Create a webhook endpoint. Owners and admins only.",
+        "description": "Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceParentKey"
@@ -23738,7 +23738,7 @@
       },
       "put": {
         "operationId": "SiteWebhooks_update",
-        "description": "Update a webhook endpoint. Owners and admins only.",
+        "description": "Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
@@ -38691,6 +38691,17 @@
             "format": "int64"
           },
           "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
             "type": "integer",
             "format": "int64"
           },

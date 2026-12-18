@@ -3603,6 +3603,40 @@ func (m *AutomationSegmentObservationMutation) IDs(ctx context.Context) ([]int64
 	}
 }
 
+// OldCreatedAt returns the old "created_at" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the AutomationSegmentObservation entity.
 // If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -3710,6 +3744,10 @@ func (m *AutomationSegmentObservationMutation) OldEventWatermark(ctx context.Con
 // database failed.
 func (m *AutomationSegmentObservationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case automationsegmentobservation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case automationsegmentobservation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case automationsegmentobservation.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case automationsegmentobservation.FieldCursorID:
@@ -14490,6 +14528,23 @@ func (m *EventMutation) OldLinkedOnRecording(ctx context.Context) (v bool, err e
 	return oldValue.LinkedOnRecording, nil
 }
 
+// OldReactionSuppressed returns the old "reaction_suppressed" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldReactionSuppressed(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReactionSuppressed is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReactionSuppressed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReactionSuppressed: %w", err)
+	}
+	return oldValue.ReactionSuppressed, nil
+}
+
 // OldRuleCaused returns the old "rule_caused" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14566,6 +14621,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldAutomationChain(ctx)
 	case event.FieldLinkedOnRecording:
 		return m.OldLinkedOnRecording(ctx)
+	case event.FieldReactionSuppressed:
+		return m.OldReactionSuppressed(ctx)
 	case event.FieldRuleCaused:
 		return m.OldRuleCaused(ctx)
 	}

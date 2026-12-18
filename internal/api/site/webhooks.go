@@ -30,11 +30,7 @@ func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWe
 	scoped := workspaceScope(ctx)
 
 	in := inputs.WebhookCreate(req)
-	if webhookendpoints.SelectsSuppression(in.EventTypes) {
-		if err := requireSuppressionSubscription(ctx); err != nil {
-			return nil, err
-		}
-	}
+	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
 	e, err := h.Webhooks.Create(ctx, scoped, in)
 	if err != nil {
 		return nil, err

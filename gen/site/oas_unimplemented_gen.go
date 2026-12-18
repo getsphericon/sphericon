@@ -3073,7 +3073,8 @@ func (UnimplementedHandler) SiteUserUpdateMe(ctx context.Context, req *SiteUpdat
 
 // SiteWebhooksCreate implements SiteWebhooks_create operation.
 //
-// Create a webhook endpoint. Owners and admins only.
+// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+// Suppression management permission.
 //
 // POST /workspaces/{workspaceId}/webhooks
 func (UnimplementedHandler) SiteWebhooksCreate(ctx context.Context, req *CreateWebhookInput, params SiteWebhooksCreateParams) (r *SiteWebhookEndpointResource, _ error) {
@@ -3129,7 +3130,8 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 
 // SiteWebhooksUpdate implements SiteWebhooks_update operation.
 //
-// Update a webhook endpoint. Owners and admins only.
+// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+// Suppression management permission.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
 func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {

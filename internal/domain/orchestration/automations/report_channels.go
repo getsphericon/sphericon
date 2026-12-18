@@ -85,7 +85,7 @@ func channelFiguresOf(ctx context.Context, s *ent.Scoped, id int64) ([]ChannelFi
 // anonymised by an Erasure. Captures do not count as deliveries, even if a result was stamped.
 func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
 	var rows []struct {
-		Channel      channels.Channel   `json:"occurrence_channel"`
+		Channel      channels.Channel   `json:"channel"`
 		VersionID    *int64             `json:"automation_version_id"`
 		StepID       *automationstep.ID `json:"automation_step_id"`
 		Captured     bool               `json:"captured"`

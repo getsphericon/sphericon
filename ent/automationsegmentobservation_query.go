@@ -373,12 +373,12 @@ func (_q *AutomationSegmentObservationQuery) WithContact(opts ...func(*ContactQu
 // Example:
 //
 //	var v []struct {
-//		WorkspaceID int64 `json:"workspace_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.AutomationSegmentObservation.Query().
-//		GroupBy(automationsegmentobservation.FieldWorkspaceID).
+//		GroupBy(automationsegmentobservation.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AutomationSegmentObservationQuery) GroupBy(field string, fields ...string) *AutomationSegmentObservationGroupBy {
@@ -396,11 +396,11 @@ func (_q *AutomationSegmentObservationQuery) GroupBy(field string, fields ...str
 // Example:
 //
 //	var v []struct {
-//		WorkspaceID int64 `json:"workspace_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.AutomationSegmentObservation.Query().
-//		Select(automationsegmentobservation.FieldWorkspaceID).
+//		Select(automationsegmentobservation.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *AutomationSegmentObservationQuery) Select(fields ...string) *AutomationSegmentObservationSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -39,6 +39,7 @@ type Mutation struct {
 	automation_chain          *[]int64
 	appendautomation_chain    []int64
 	linked_on_recording       *bool
+	reaction_suppressed       *bool
 	rule_caused               *bool
 	clearedFields             map[string]struct{}
 	workspace                 *int64
@@ -809,6 +810,25 @@ func (m *Mutation) ResetLinkedOnRecording() {
 	m.linked_on_recording = nil
 }
 
+// SetReactionSuppressed sets the "reaction_suppressed" field.
+func (m *Mutation) SetReactionSuppressed(b bool) {
+	m.reaction_suppressed = &b
+}
+
+// ReactionSuppressed returns the value of the "reaction_suppressed" field in the mutation.
+func (m *Mutation) ReactionSuppressed() (r bool, exists bool) {
+	v := m.reaction_suppressed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReactionSuppressed resets all changes to the "reaction_suppressed" field.
+func (m *Mutation) ResetReactionSuppressed() {
+	m.reaction_suppressed = nil
+}
+
 // SetRuleCaused sets the "rule_caused" field.
 func (m *Mutation) SetRuleCaused(b bool) {
 	m.rule_caused = &b
@@ -1051,7 +1071,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1133,6 +1153,9 @@ func (m *Mutation) Fields() []string {
 	if m.linked_on_recording != nil {
 		fields = append(fields, FieldLinkedOnRecording)
 	}
+	if m.reaction_suppressed != nil {
+		fields = append(fields, FieldReactionSuppressed)
+	}
 	if m.rule_caused != nil {
 		fields = append(fields, FieldRuleCaused)
 	}
@@ -1198,6 +1221,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AutomationChain()
 	case FieldLinkedOnRecording:
 		return m.LinkedOnRecording()
+	case FieldReactionSuppressed:
+		return m.ReactionSuppressed()
 	case FieldRuleCaused:
 		return m.RuleCaused()
 	}
@@ -1404,6 +1429,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLinkedOnRecording(v)
+		return nil
+	case FieldReactionSuppressed:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReactionSuppressed(v)
 		return nil
 	case FieldRuleCaused:
 		v, ok := value.(bool)
@@ -1643,6 +1675,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLinkedOnRecording:
 		m.ResetLinkedOnRecording()
+		return nil
+	case FieldReactionSuppressed:
+		m.ResetReactionSuppressed()
 		return nil
 	case FieldRuleCaused:
 		m.ResetRuleCaused()

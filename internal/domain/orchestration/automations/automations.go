@@ -1864,7 +1864,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 
 	s := l.Scope()
 	now := v.m.now()
-	if err := prepareSegmentObservation(ctx, s, version, previous, wasActive, now); err != nil {
+	if err := v.m.prepareSegmentObservation(ctx, s, version, previous, wasActive, now); err != nil {
 		return err
 	}
 	if _, date := TriggerOf(version).(DateTrigger); date {

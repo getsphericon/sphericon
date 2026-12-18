@@ -149,7 +149,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -159,7 +159,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
@@ -194,7 +194,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @return a {@link RequestInformation}
      */
@@ -203,7 +203,7 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

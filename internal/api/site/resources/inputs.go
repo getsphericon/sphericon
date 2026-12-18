@@ -476,6 +476,7 @@ type Inputs interface {
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
+	// goverter:ignore AuthorizeSuppressions
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// goverter:map EventTypes | webhookEventTypesPatch
 	// goverter:ignore AuthorizeSuppressions

@@ -29,6 +29,12 @@ func (_u *AutomationSegmentObservationUpdate) Where(ps ...predicate.AutomationSe
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AutomationSegmentObservationUpdate) SetUpdatedAt(v time.Time) *AutomationSegmentObservationUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
 // SetVerdict sets the "verdict" field.
 func (_u *AutomationSegmentObservationUpdate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationUpdate {
 	_u.mutation.SetVerdict(v)
@@ -85,6 +91,7 @@ func (_u *AutomationSegmentObservationUpdate) Mutation() *AutomationSegmentObser
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *AutomationSegmentObservationUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -107,6 +114,14 @@ func (_u *AutomationSegmentObservationUpdate) Exec(ctx context.Context) error {
 func (_u *AutomationSegmentObservationUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *AutomationSegmentObservationUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := automationsegmentobservation.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -147,6 +162,9 @@ func (_u *AutomationSegmentObservationUpdate) sqlSave(ctx context.Context) (_nod
 			}
 		}
 	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationsegmentobservation.FieldUpdatedAt, field.TypeTime, value)
+	}
 	if value, ok := _u.mutation.Verdict(); ok {
 		_spec.SetField(automationsegmentobservation.FieldVerdict, field.TypeEnum, value)
 	}
@@ -179,6 +197,12 @@ type AutomationSegmentObservationUpdateOne struct {
 	hooks     []Hook
 	mutation  *AutomationSegmentObservationMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AutomationSegmentObservationUpdateOne) SetUpdatedAt(v time.Time) *AutomationSegmentObservationUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
 }
 
 // SetVerdict sets the "verdict" field.
@@ -250,6 +274,7 @@ func (_u *AutomationSegmentObservationUpdateOne) Select(field string, fields ...
 
 // Save executes the query and returns the updated AutomationSegmentObservation entity.
 func (_u *AutomationSegmentObservationUpdateOne) Save(ctx context.Context) (*AutomationSegmentObservation, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -272,6 +297,14 @@ func (_u *AutomationSegmentObservationUpdateOne) Exec(ctx context.Context) error
 func (_u *AutomationSegmentObservationUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *AutomationSegmentObservationUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := automationsegmentobservation.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -328,6 +361,9 @@ func (_u *AutomationSegmentObservationUpdateOne) sqlSave(ctx context.Context) (_
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationsegmentobservation.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Verdict(); ok {
 		_spec.SetField(automationsegmentobservation.FieldVerdict, field.TypeEnum, value)

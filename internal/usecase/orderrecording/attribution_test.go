@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // Attribution (ADR 0064): an Order is credited, once, to the Broadcast or Automation whose email

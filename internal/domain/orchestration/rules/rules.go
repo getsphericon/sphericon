@@ -26,6 +26,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
@@ -750,6 +751,34 @@ type ActionsArgs struct {
 const ActionsKind = "rule_run_actions"
 
 func (ActionsArgs) Kind() string { return ActionsKind }
+
+// EvaluateOccurrence reloads an Event and checks that it can still fire Rules. The
+// recorded time in the original envelope decides whether a Rule was already active.
+func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, contactID int64, action, sourceID string, recordedAt time.Time) error {
+	row, err := s.Event().Query().Where(
+		event.SourceID(sourceID),
+		event.Action(action),
+		event.ContactID(contactID),
+		event.LinkedOnRecording(true),
+		event.RuleCaused(false),
+		event.SendLocked(false),
+		events.Live(), events.HumanOnly(), events.ReactiveOutcome(),
+	).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !PermitsOccurrence(row.Action, row.Properties) {
+		return nil
+	}
+	_, err = m.Evaluate(ctx, s, Event{
+		RowID: row.ID, ContactID: contactID, Action: row.Action,
+		SourceID: sourceID, RecordedAt: recordedAt, Properties: row.Properties,
+	})
+	return err
+}
 
 // Evaluate matches an Event against the Workspace's active Rules (ADR 0054). For each Rule whose
 // live version has the Event's action as a Trigger event, that was published before the Event and

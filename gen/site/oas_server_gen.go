@@ -2168,7 +2168,8 @@ type Handler interface {
 	SiteUserUpdateMe(ctx context.Context, req *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
 	// SiteWebhooksCreate implements SiteWebhooks_create operation.
 	//
-	// Create a webhook endpoint. Owners and admins only.
+	// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+	// Suppression management permission.
 	//
 	// POST /workspaces/{workspaceId}/webhooks
 	SiteWebhooksCreate(ctx context.Context, req *CreateWebhookInput, params SiteWebhooksCreateParams) (*SiteWebhookEndpointResource, error)
@@ -2206,7 +2207,8 @@ type Handler interface {
 	SiteWebhooksTest(ctx context.Context, req *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error)
 	// SiteWebhooksUpdate implements SiteWebhooks_update operation.
 	//
-	// Update a webhook endpoint. Owners and admins only.
+	// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+	// Suppression management permission.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)

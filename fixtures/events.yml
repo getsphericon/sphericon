@@ -6456,6 +6456,7 @@
 # Exit and goal Events of Payment recovery (#751) recorded for ContactPaidBeforeEnrolled before
 # any Enrollment of it. The machine click and the backfilled downgrade end nothing.
 - id: 20414
+  linked_on_recording: true
   contact_id: 132
   email: paid.early@codebasics.dev
   action: account_closed
@@ -6463,6 +6464,7 @@
   occurred_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 5}}'
 - id: 20415
+  linked_on_recording: true
   contact_id: 132
   email: paid.early@codebasics.dev
   action: payment_succeeded
@@ -6470,6 +6472,7 @@
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 - id: 20416
+  linked_on_recording: true
   contact_id: 132
   email: paid.early@codebasics.dev
   action: message.clicked
@@ -6479,6 +6482,7 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 - id: 20417
+  linked_on_recording: true
   contact_id: 132
   email: paid.early@codebasics.dev
   action: plan_downgraded
@@ -6490,6 +6494,7 @@
 # Enrollment the Rule makes begins then, so that payment ends it as it is made (#751).
 # Its properties are what the Enrollment copies and binds as `event` (#752).
 - id: 20418 # fixture: EventRecoveryRuleTrigger
+  linked_on_recording: true
   contact_id: 132
   email: paid.early@codebasics.dev
   action: rule_enroll_recovery
@@ -6502,6 +6507,7 @@
 # properties, which the steps render as `event.properties`. The plan carries markup and quotes,
 # which an email escapes as HTML and an HTTP step as JSON.
 - id: 20419 # fixture: EventPaymentFailed
+  linked_on_recording: true
   contact_id: 133
   email: payment.failed@codebasics.dev
   action: payment_failed
@@ -6511,6 +6517,7 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 - id: 20420 # fixture: EventHTTPDemo
+  linked_on_recording: true
   contact_id: 133
   email: payment.failed@codebasics.dev
   action: http_demo
@@ -8073,6 +8080,7 @@
 # OrScenarios: the stored Events the Enrollments above stand on or are made from: the trigger an Enrollment began on (WaitsSelfCreated), the order and the cancellation of the first
 # Enrollment of WaitsAgain, the trigger and the Events recorded since it that end an Enrollment as it is made (endings_matcher_test.go), and the Event a Rule fired on (RuledDone).
 - id: 933500 # fixture: EventWaitsSelfCreated
+  linked_on_recording: true
   contact_id: 933519
   action: waits_self_created
   source_id: 'fixture:waits-self-created'
@@ -8080,6 +8088,7 @@
   occurred_at: '{{now}}'
   created_at: '{{now}}'
 - id: 933501 # fixture: EventWaitsAgainFirstOrder
+  linked_on_recording: true
   contact_id: 933522
   action: order.created
   source_id: 'fixture:waits-again-order'
@@ -8087,6 +8096,7 @@
   occurred_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
 - id: 933502 # fixture: EventWaitsAgainCancelled
+  linked_on_recording: true
   contact_id: 933522
   action: waits_again_cancelled
   source_id: 'fixture:waits-again-cancelled'
@@ -8094,6 +8104,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 933503 # fixture: EventSinceNonePlaced
+  linked_on_recording: true
   contact_id: 933534
   action: ending_closing_placed
   source_id: 'fixture:since-sincenone-placed'
@@ -8101,6 +8112,7 @@
   occurred_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
 - id: 933504
+  linked_on_recording: true
   contact_id: 933534
   action: ending_closing_closed
   properties: '{"status":"pending"}'
@@ -8109,6 +8121,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 933505 # fixture: EventSincePendingThenPaidPlaced
+  linked_on_recording: true
   contact_id: 933535
   action: ending_closing_placed
   source_id: 'fixture:since-sincependingthenpaid-placed'
@@ -8116,6 +8129,7 @@
   occurred_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
 - id: 933506
+  linked_on_recording: true
   contact_id: 933535
   action: ending_closing_closed
   properties: '{"status":"pending"}'
@@ -8124,6 +8138,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 933507
+  linked_on_recording: true
   contact_id: 933535
   action: ending_closing_closed
   properties: '{"status":"paid"}'
@@ -8132,6 +8147,7 @@
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
 - id: 933508 # fixture: EventSinceCancelledThenPaidPlaced
+  linked_on_recording: true
   contact_id: 933536
   action: ending_closing_placed
   source_id: 'fixture:since-sincecancelledthenpaid-placed'
@@ -8139,6 +8155,7 @@
   occurred_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
 - id: 933509
+  linked_on_recording: true
   contact_id: 933536
   action: ending_closing_closed
   properties: '{"status":"cancelled"}'
@@ -8147,6 +8164,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 933510
+  linked_on_recording: true
   contact_id: 933536
   action: ending_closing_closed
   properties: '{"status":"paid"}'
@@ -8155,6 +8173,7 @@
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
 - id: 933511 # fixture: EventSincePaidByPhonePlaced
+  linked_on_recording: true
   contact_id: 933537
   action: ending_closing_placed
   source_id: 'fixture:since-sincepaidbyphone-placed'
@@ -8162,6 +8181,7 @@
   occurred_at: '{{hoursAgo 3}}'
   created_at: '{{hoursAgo 3}}'
 - id: 933512
+  linked_on_recording: true
   contact_id: 933537
   action: ending_closing_closed
   properties: '{"status":"paid","channel":"phone"}'
@@ -8170,6 +8190,7 @@
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 933513 # fixture: EventRuledDone
+  linked_on_recording: true
   contact_id: 933538
   action: ending_ruled_done
   source_id: 'fixture:ending-ruled-done'
@@ -8178,6 +8199,7 @@
   created_at: '{{hoursAgo 1}}'
 # The earlier qualifying purchase in the list-filter Trigger test.
 - id: 938211
+  linked_on_recording: true
   contact_id: 938211
   action: list_filter_order_completed
   properties: '{"products":[{"sku":"Y","quantity":2}]}'

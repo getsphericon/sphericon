@@ -2574,6 +2574,7 @@ export default interface Resources {
       "everythingOnTelegram": "everything on Telegram",
       "fieldCleared": "Cleared {{field}}",
       "fieldSet": "Set {{field}} to \"{{value}}\"",
+      "httpFailure": "The receiver returned an error status",
       "in": "in",
       "left": "Left",
       "marked": "Marked",

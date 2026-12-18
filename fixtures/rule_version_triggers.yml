@@ -270,6 +270,20 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 
+# Notify the CRM keeps the same Trigger when its draft adds an HTTP Action.
+- id: 1070001
+  version_id: 1070001
+  action: crm_notify
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1070002
+  version_id: 1070002
+  action: crm_notify
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
 - id: 1070003
   version_id: 1070003
   action: outdoor_list_checkout

@@ -112,8 +112,8 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	edited, drafted := updRes.Draft.Get()
 	require.True(t, drafted, "an edit of a live Rule is a draft")
 	assert.EqualValues(t, 2, edited.Number)
-	editedActions := testhelper.RuleTriggerActions(t, edited.TriggerEvents)
-	assert.Equal(t, []string{systemevent.MessageClicked}, editedActions)
+	editedTriggers := testhelper.RuleTriggerActions(t, edited.TriggerEvents)
+	assert.Equal(t, []string{systemevent.MessageClicked}, editedTriggers)
 	editedActions := ruleActionTypes(edited.Actions)
 	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, editedActions,
 		"an update that resends the actions as read keeps them")

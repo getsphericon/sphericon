@@ -116,6 +116,10 @@ func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *t
 		URL: externalapi.NewOptString("https://example.com/replacement"),
 	}, externalapi.WebhooksUpdateParams{ID: endpoint.Response.ID, IfMatch: endpoint.ETag})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	unchanged, err := env.ExternalAnchor(t).WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: endpoint.Response.ID})
+	require.NoError(t, err)
+	require.Equal(t, endpoint.Response.URL, unchanged.Response.URL)
+	require.Equal(t, endpoint.ETag, unchanged.ETag)
 
 	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
 	_, err = tester.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: selection},

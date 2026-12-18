@@ -34,6 +34,14 @@ func webhookJob(t *testing.T, workspaceID, contactID int64, email, id string) jo
 	}
 }
 
+// A Suppression addition has its own id and contains no address or Contact reference.
+func eventJobSource(e events.Envelope, _ int) string {
+	if e.Name == systemevent.SuppressionAdded {
+		return e.Name
+	}
+	return e.SourceID()
+}
+
 // Erasure removes the event jobs that name the Contact, by id or by address, queued and discarded
 // alike; a running one is left to finish, and a job of another Contact or another Workspace stays.
 func TestPurgeEventJobsRemovesTheJobsThatNameTheContact(t *testing.T) {
@@ -46,16 +54,16 @@ func TestPurgeEventJobsRemovesTheJobsThatNameTheContact(t *testing.T) {
 	publishAlone(t, env, hardBounce(fixtures.InitechID, 0, "someone-else@example.com", "other-contact"))
 	publishAlone(t, env, hardBounce(fixtures.AcmeID, 0, "erasable@example.com", "other-workspace"))
 	before := env.EventJobs(t, kind)
-	sources := lo.Map(before, func(e events.Envelope, _ int) string { return e.SourceID() })
-	require.ElementsMatch(t, []string{"email.bounced:queued", "discarded", "running", "email.bounced:other-contact", "email.bounced:other-workspace"}, sources)
+	sources := lo.Map(before, eventJobSource)
+	require.ElementsMatch(t, []string{"email.bounced:queued", "discarded", "running", "email.bounced:other-contact", "email.bounced:other-workspace", systemevent.SuppressionAdded, systemevent.SuppressionAdded, systemevent.SuppressionAdded}, sources)
 
 	scope := env.DB.Scoped(fixtures.InitechID)
 	require.NoError(t, env.Bus.WithinScopedPurgeTx(ctx, scope, func(_ *ent.Scoped, pub events.PurgingPublisher) error {
 		return pub.PurgeEventJobs(ctx, fixtures.InitechID, fixtures.ContactErasableID, []string{"erasable@example.com"})
 	}))
 
-	left := lo.Map(env.EventJobs(t, kind), func(e events.Envelope, _ int) string { return e.SourceID() })
-	assert.ElementsMatch(t, []string{"running", "email.bounced:other-contact", "email.bounced:other-workspace"}, left)
+	left := lo.Map(env.EventJobs(t, kind), eventJobSource)
+	assert.ElementsMatch(t, []string{"running", "email.bounced:other-contact", "email.bounced:other-workspace", systemevent.SuppressionAdded, systemevent.SuppressionAdded, systemevent.SuppressionAdded}, left)
 }
 
 // Only an event that names a Contact is purged: an Invitation names a person the Workspace invites
@@ -75,5 +83,5 @@ func TestPurgeEventJobsLeavesAnInvitationToTheContactsAddress(t *testing.T) {
 	}))
 
 	left := lo.Uniq(lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.Name }))
-	assert.Equal(t, []string{identityevents.NameInvitationCreated}, left, "the bounce and the stop of the Contact's number go, the invitation stays")
+	assert.ElementsMatch(t, []string{identityevents.NameInvitationCreated, systemevent.SuppressionAdded}, left, "the invitation and the anonymous Suppression notice stay")
 }

@@ -13,7 +13,7 @@ import (
 type AutomationSegmentObservation struct{ ent.Schema }
 
 func (AutomationSegmentObservation) Mixin() []ent.Mixin {
-	return []ent.Mixin{WorkspaceMixin{Ref: "automation_segment_observations"}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "automation_segment_observations"}}
 }
 
 func (AutomationSegmentObservation) Fields() []ent.Field {

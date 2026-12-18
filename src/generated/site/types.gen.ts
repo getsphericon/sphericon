@@ -8775,6 +8775,9 @@ export type MessageOutcomeEventProperties = {
   broadcastId?: number;
   automationId?: number;
   outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
   channel?: ChannelStateChannel;
   destination?: string;
   integrationId?: number;

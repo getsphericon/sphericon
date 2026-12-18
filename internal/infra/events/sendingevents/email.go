@@ -85,13 +85,14 @@ func (e *EmailEngagement) Project() events.Projection {
 // the address has no contact in the workspace; OutboundMessageID is 0 when the notice named no
 // message or none matched, and the Event then stays at the level of the address.
 type MessageDelivery struct {
-	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
-	EnrollmentID   int64                `json:"enrollmentId,omitempty"`
-	Channel        channels.Channel     `json:"channel,omitempty"`
-	Destination    string               `json:"destination,omitempty"`
-	IntegrationID  int64                `json:"integrationId,omitempty"`
-	ErrorCode      string               `json:"errorCode,omitempty"`
-	EmailRunAt     time.Time            `json:"emailRunAt,omitzero"`
+	ReactionSuppressed bool                 `json:"reactionSuppressed,omitempty"`
+	AutomationStep     *automationstep.Sent `json:"automationStep,omitempty"`
+	EnrollmentID       int64                `json:"enrollmentId,omitempty"`
+	Channel            channels.Channel     `json:"channel,omitempty"`
+	Destination        string               `json:"destination,omitempty"`
+	IntegrationID      int64                `json:"integrationId,omitempty"`
+	ErrorCode          string               `json:"errorCode,omitempty"`
+	EmailRunAt         time.Time            `json:"emailRunAt,omitzero"`
 	// InComplaintRate says whether the Complaint rate counts the Event: its source reported both
 	// complaints and deliveries when the notice arrived (ADR 0232). Only a delivery or a
 	// complaint is ever counted.
@@ -153,7 +154,7 @@ func (e *MessageDelivery) Project() events.Projection {
 	step := setAutomationStep(props, e.AutomationStep)
 	events.SetNonZero(props, "enrollmentId", e.EnrollmentID)
 	return events.Projection{
-		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate,
+		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate, ReactionSuppressed: e.ReactionSuppressed,
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, AutomationStep: step, BroadcastID: e.BroadcastID, Captured: e.Captured,

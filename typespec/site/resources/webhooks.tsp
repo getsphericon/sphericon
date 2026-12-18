@@ -103,7 +103,7 @@ interface SiteWebhooks
 @@doc(SiteWebhooks.list, "List webhook endpoints. Owners and admins only.");
 @@doc(
   SiteWebhooks.create,
-  "Create a webhook endpoint. Owners and admins only."
+  "Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission."
 );
 @@doc(
   SiteWebhooks.get,
@@ -111,7 +111,7 @@ interface SiteWebhooks
 );
 @@doc(
   SiteWebhooks.update,
-  "Update a webhook endpoint. Owners and admins only."
+  "Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission."
 );
 @@doc(
   SiteWebhooks.delete,

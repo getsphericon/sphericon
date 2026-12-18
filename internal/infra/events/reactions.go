@@ -19,7 +19,7 @@ func NonreactiveOutcome(action string, properties map[string]any) bool {
 // ReactiveOutcome excludes nonreactive Enrollment outcomes when a reaction looks up an
 // occurrence in history. They remain live so webhooks still receive them.
 func ReactiveOutcome() predicate.Event {
-	return event.And(event.ActionNEQ(systemevent.AutomationFailed), event.Or(
+	return event.And(event.ReactionSuppressed(false), event.ActionNEQ(systemevent.AutomationFailed), event.Or(
 		event.ActionNEQ(systemevent.AutomationExited),
 		func(s *sql.Selector) {
 			column := s.C(event.FieldProperties)

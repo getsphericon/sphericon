@@ -78,7 +78,7 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	byID := deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
 	enrollmentExit := deliveryBody(t, env, &orchestrationevents.EnrollmentChange{
 		Action: systemevent.AutomationExited, WorkspaceID: fixtures.InitechID,
-		ContactID: fixtures.ContactErasableID, EnrollmentID: "43", AutomationID: 42,
+		ContactID: fixtures.ContactErasableID, EnrollmentID: "43", AutomationID: fixtures.AutomationInitechID,
 		AutomationVersion: 2, Reason: "deactivated",
 	})
 	byAddress := deliveryBody(t, env, &events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "page_view", Email: "Erin@Initech.test"})

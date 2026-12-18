@@ -11197,6 +11197,9 @@ export type MessageOutcomeEventProperties = {
   broadcastId?: number;
   automationId?: number;
   outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
   channel?: ChannelStateChannel;
   destination?: string;
   integrationId?: number;
@@ -11232,6 +11235,8 @@ export type MessageOutcomeReason = typeof MessageOutcomeReason[keyof typeof Mess
  * The final outcome of one logical Outbound message.
  */
 export type MessageOutcomeWebhookData = {
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
   channel: ChannelStateChannel;
   contactId: EntityId | null;
   email: string | null;

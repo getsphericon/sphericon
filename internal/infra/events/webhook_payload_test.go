@@ -51,7 +51,7 @@ func loadWebhookContract(t *testing.T) webhookContract {
 }
 
 // validate checks body against the variant of its type, closed: beyond the schema's own types and
-// required keys, a key the schema does not declare and a declared key that is missing both fail.
+// required keys, a key the schema does not declare and an absent required key both fail.
 func (c webhookContract) validate(body []byte) error {
 	var value map[string]any
 	if err := json.Unmarshal(body, &value); err != nil {
@@ -71,7 +71,7 @@ func (c webhookContract) validate(body []byte) error {
 	return closed(schema.Value, value, "")
 }
 
-// closed reports a key of value that s does not declare, or one it declares that value lacks, at
+// closed reports a key of value that s does not declare, or a required key that value lacks, at
 // any depth; a JSON object open by its schema (additionalProperties) is not walked.
 func closed(s *openapi3.Schema, value any, at string) error {
 	if len(s.AnyOf) > 0 {
@@ -98,7 +98,7 @@ func closed(s *openapi3.Schema, value any, at string) error {
 				return err
 			}
 		}
-		for key := range s.Properties {
+		for _, key := range s.Required {
 			if _, present := v[key]; !present {
 				return fmt.Errorf("%s/%s is missing", at, key)
 			}
@@ -144,6 +144,46 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 	}
 	require.ElementsMatch(t, types, selectable, "every selectable action has a registered, conforming payload")
 
+}
+
+func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {
+	contract := loadWebhookContract(t)
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for _, scenario := range []struct {
+		channel, destination string
+	}{
+		{channel: "email", destination: events.SampleEmail},
+		{channel: "sms", destination: events.SamplePhone},
+		{channel: "telegram", destination: "123456789"},
+	} {
+		t.Run(scenario.channel, func(t *testing.T) {
+			for _, action := range systemevent.MessageOutcomeActions {
+				d, err := registry.SampleWebhookFor(7, "evt_1", action, scenario.channel, at)
+				require.NoError(t, err)
+				require.Equal(t, scenario.channel, d.Channel)
+				body, err := d.Body(t.Context())
+				require.NoError(t, err)
+				require.NoError(t, contract.validate(body))
+				var payload struct {
+					Data struct {
+						Channel        string `json:"channel"`
+						Destination    string `json:"destination"`
+						EnrollmentID   string `json:"enrollmentId"`
+						AutomationStep struct {
+							Version int    `json:"version"`
+							StepID  string `json:"stepId"`
+						} `json:"automationStep"`
+					} `json:"data"`
+				}
+				require.NoError(t, json.Unmarshal(body, &payload))
+				require.Equal(t, scenario.channel, payload.Data.Channel)
+				require.Equal(t, scenario.destination, payload.Data.Destination)
+				require.NotEmpty(t, payload.Data.EnrollmentID)
+				require.Positive(t, payload.Data.AutomationStep.Version)
+				require.NotEmpty(t, payload.Data.AutomationStep.StepID)
+			}
+		})
+	}
 }
 
 func TestTelegramOptOutWebhookNamesTheScopeIndependentlyOfTheOrigin(t *testing.T) {

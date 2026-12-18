@@ -64601,6 +64601,24 @@ func (s *MessageOutcomeEventProperties) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.AutomationVersion.Set {
+			e.FieldStart("automationVersion")
+			s.AutomationVersion.Encode(e)
+		}
+	}
+	{
+		if s.AutomationStepId.Set {
+			e.FieldStart("automationStepId")
+			s.AutomationStepId.Encode(e)
+		}
+	}
+	{
+		if s.EnrollmentId.Set {
+			e.FieldStart("enrollmentId")
+			s.EnrollmentId.Encode(e)
+		}
+	}
+	{
 		if s.Channel.Set {
 			e.FieldStart("channel")
 			s.Channel.Encode(e)
@@ -64656,19 +64674,22 @@ func (s *MessageOutcomeEventProperties) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfMessageOutcomeEventProperties = [12]string{
+var jsonFieldsNameOfMessageOutcomeEventProperties = [15]string{
 	0:  "broadcastId",
 	1:  "automationId",
 	2:  "outboundMessageId",
-	3:  "channel",
-	4:  "destination",
-	5:  "integrationId",
-	6:  "surface",
-	7:  "sendingSource",
-	8:  "sendingDomain",
-	9:  "providerMessageId",
-	10: "captured",
-	11: "reason",
+	3:  "automationVersion",
+	4:  "automationStepId",
+	5:  "enrollmentId",
+	6:  "channel",
+	7:  "destination",
+	8:  "integrationId",
+	9:  "surface",
+	10: "sendingSource",
+	11: "sendingDomain",
+	12: "providerMessageId",
+	13: "captured",
+	14: "reason",
 }
 
 // Decode decodes MessageOutcomeEventProperties from json.
@@ -64708,6 +64729,36 @@ func (s *MessageOutcomeEventProperties) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"outboundMessageId\"")
+			}
+		case "automationVersion":
+			if err := func() error {
+				s.AutomationVersion.Reset()
+				if err := s.AutomationVersion.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationVersion\"")
+			}
+		case "automationStepId":
+			if err := func() error {
+				s.AutomationStepId.Reset()
+				if err := s.AutomationStepId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automationStepId\"")
+			}
+		case "enrollmentId":
+			if err := func() error {
+				s.EnrollmentId.Reset()
+				if err := s.EnrollmentId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enrollmentId\"")
 			}
 		case "channel":
 			if err := func() error {

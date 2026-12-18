@@ -16,6 +16,8 @@ import (
 type Mutation struct {
 	op                 ent.Op
 	typ                string
+	created_at         *time.Time
+	updated_at         *time.Time
 	verdict            *Verdict
 	observed_at        *time.Time
 	event_watermark    *int64
@@ -42,6 +44,44 @@ func NewMutation(op ent.Op) *Mutation {
 // Predicates returns the list of predicates set on the mutation.
 func (m *Mutation) Predicates() []predicate.AutomationSegmentObservation {
 	return m.predicates
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *Mutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *Mutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *Mutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *Mutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *Mutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *Mutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -293,7 +333,13 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, FieldUpdatedAt)
+	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
 	}
@@ -320,6 +366,10 @@ func (m *Mutation) Fields() []string {
 // schema.
 func (m *Mutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case FieldCreatedAt:
+		return m.CreatedAt()
+	case FieldUpdatedAt:
+		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
 	case FieldCursorID:
@@ -348,6 +398,20 @@ func (m *Mutation) OldField(ctx context.Context, name string) (ent.Value, error)
 // type.
 func (m *Mutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
 	case FieldWorkspaceID:
 		v, ok := value.(int64)
 		if !ok {
@@ -454,6 +518,12 @@ func (m *Mutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *Mutation) ResetField(name string) error {
 	switch name {
+	case FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil

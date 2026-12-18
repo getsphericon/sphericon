@@ -194,3 +194,12 @@ namespace AutomationPathPreviews {
     @body input: PathPreviewInput,
   ): RateLimited<PathPreviewResult> | ApiProblem;
 }
+
+@@doc(
+  Automations.create,
+  "Create an inactive Automation. Selecting a Segment Trigger also requires segments:read."
+);
+@@doc(
+  Automations.update,
+  "Update an Automation draft. Sending a Segment Trigger also requires segments:read."
+);

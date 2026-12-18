@@ -30,11 +30,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
 	in := inputs.WebhookCreate(req)
-	if webhookendpoints.SelectsSuppression(in.EventTypes) {
-		if err := requireSuppressionSubscription(ctx); err != nil {
-			return nil, err
-		}
-	}
+	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
 	e, err := h.Webhooks.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err

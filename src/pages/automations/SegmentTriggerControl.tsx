@@ -1,10 +1,12 @@
 import { Button, Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { useQuery } from '@tanstack/react-query'
-import { useContext, useState } from 'react'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useContext, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionPreview } from '../../components/conditions/ConditionPreview.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteSegmentsGetOptions,
   siteSegmentsListOptions,
@@ -17,20 +19,38 @@ import type { TriggerDraft } from './definition.ts'
 import { PanelNode } from './stepValidator.ts'
 import { useControlError } from './useFilterErrors.ts'
 
-export function SegmentTriggerControl({
-  segment,
-  onChange,
-}: {
+interface SegmentTriggerControlProps {
   segment: TriggerDraft['segment']
   onChange: (segment: TriggerDraft['segment']) => void
-}) {
+}
+
+export function SegmentTriggerControl(props: SegmentTriggerControlProps) {
+  const { t } = useTranslation()
+  const [search, setSearch] = useState('')
+  const [query] = useDebouncedValue(search.trim(), 250)
+  const deferredQuery = useDeferredValue(query)
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
+      resetKeys={[deferredQuery]}
+    >
+      <LoadedSegmentTriggerControl {...props} query={deferredQuery} onSearchChange={setSearch} />
+    </QueryBoundary>
+  )
+}
+
+function LoadedSegmentTriggerControl({
+  segment,
+  onChange,
+  query,
+  onSearchChange,
+}: SegmentTriggerControlProps & { query: string; onSearchChange: (search: string) => void }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const errorOf = useControlError()
   const panel = useContext(PanelNode)
-  const [search, setSearch] = useState('')
-  const [query] = useDebouncedValue(search.trim(), 250)
-  const segments = useQuery(
+  const segments = useSuspenseQuery(
     siteSegmentsListOptions({
       path: { workspaceId },
       query: { pageSize: maxPageSize(zSiteSegmentsListQuery), ...(query && { search: query }) },
@@ -40,14 +60,14 @@ export function SegmentTriggerControl({
     ...siteSegmentsGetOptions({ path: { workspaceId, id: segment?.id ?? '' } }),
     enabled: segment !== undefined,
   })
-  const options = segmentOptions(segments.data?.items ?? [], segment, source.data)
+  const options = segmentOptions(segments.data.items, segment, source.data)
 
   return (
     <Stack gap="xs">
       <Select
         label={t(($) => $.automations.segment.label)}
         searchable
-        onSearchChange={setSearch}
+        onSearchChange={onSearchChange}
         value={segment?.id ?? null}
         data={options}
         error={errorOf('segmentId')}

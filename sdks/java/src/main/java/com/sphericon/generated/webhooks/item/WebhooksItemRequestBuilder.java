@@ -95,7 +95,7 @@ public class WebhooksItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param body Request body for updating a webhook endpoint
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -105,7 +105,7 @@ public class WebhooksItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param body Request body for updating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
@@ -160,7 +160,7 @@ public class WebhooksItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param body Request body for updating a webhook endpoint
      * @return a {@link RequestInformation}
      */
@@ -169,7 +169,7 @@ public class WebhooksItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param body Request body for updating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

@@ -162,6 +162,11 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// Operational evidence can remain live and linked without driving reactions.
+		field.Bool("reaction_suppressed").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
 		field.Bool("rule_caused").
 			Annotations(Attribute(reasonFact)).
 			Default(false).

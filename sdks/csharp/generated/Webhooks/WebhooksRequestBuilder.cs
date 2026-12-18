@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Webhooks
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookList>(requestInfo, global::Sphericon.Generated.Models.WebhookList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookResource"/></returns>
         /// <param name="body">Request body for creating a webhook endpoint</param>
@@ -114,7 +114,7 @@ namespace Sphericon.Generated.Webhooks
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating a webhook endpoint</param>

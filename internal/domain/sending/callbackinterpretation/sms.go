@@ -96,6 +96,8 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 			return err
 		}
 	}
+	// Distinct reports stay visible. Only the winning final transition can trigger a reaction.
+	ev.ReactionSuppressed = !won
 	ev.OutboundMessageID = msg.ID
 	ev.ProviderMessageID = lo.FromPtr(msg.ProviderMessageID)
 	ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)

@@ -49,7 +49,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
           # @param body Request body for updating a webhook endpoint
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of webhook_resource
@@ -94,7 +94,7 @@ module Sphericon
             request_info
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
           # @param body Request body for updating a webhook endpoint
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

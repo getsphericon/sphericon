@@ -35380,6 +35380,9 @@ type MessageOutcomeEventProperties struct {
 	BroadcastId       OptInt64                `json:"broadcastId"`
 	AutomationId      OptInt64                `json:"automationId"`
 	OutboundMessageId OptInt64                `json:"outboundMessageId"`
+	AutomationVersion OptInt32                `json:"automationVersion"`
+	AutomationStepId  OptString               `json:"automationStepId"`
+	EnrollmentId      OptInt64                `json:"enrollmentId"`
 	Channel           OptChannelStateChannel  `json:"channel"`
 	Destination       OptString               `json:"destination"`
 	IntegrationId     OptInt64                `json:"integrationId"`
@@ -35404,6 +35407,21 @@ func (s *MessageOutcomeEventProperties) GetAutomationId() OptInt64 {
 // GetOutboundMessageId returns the value of OutboundMessageId.
 func (s *MessageOutcomeEventProperties) GetOutboundMessageId() OptInt64 {
 	return s.OutboundMessageId
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageOutcomeEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepId returns the value of AutomationStepId.
+func (s *MessageOutcomeEventProperties) GetAutomationStepId() OptString {
+	return s.AutomationStepId
+}
+
+// GetEnrollmentId returns the value of EnrollmentId.
+func (s *MessageOutcomeEventProperties) GetEnrollmentId() OptInt64 {
+	return s.EnrollmentId
 }
 
 // GetChannel returns the value of Channel.
@@ -35464,6 +35482,21 @@ func (s *MessageOutcomeEventProperties) SetAutomationId(val OptInt64) {
 // SetOutboundMessageId sets the value of OutboundMessageId.
 func (s *MessageOutcomeEventProperties) SetOutboundMessageId(val OptInt64) {
 	s.OutboundMessageId = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageOutcomeEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepId sets the value of AutomationStepId.
+func (s *MessageOutcomeEventProperties) SetAutomationStepId(val OptString) {
+	s.AutomationStepId = val
+}
+
+// SetEnrollmentId sets the value of EnrollmentId.
+func (s *MessageOutcomeEventProperties) SetEnrollmentId(val OptInt64) {
+	s.EnrollmentId = val
 }
 
 // SetChannel sets the value of Channel.

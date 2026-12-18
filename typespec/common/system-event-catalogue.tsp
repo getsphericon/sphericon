@@ -437,6 +437,8 @@ enum MessageOutcomeReason {
 
 model MessageOutcomeEventProperties {
   ...MessageReferenceEventProperties;
+  ...AutomationMessageEventProperties;
+  enrollmentId?: int64;
   channel?: ChannelStateChannel;
   destination?: string;
   integrationId?: int64;

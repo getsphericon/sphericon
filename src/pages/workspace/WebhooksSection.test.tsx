@@ -261,6 +261,22 @@ test('sends the subscribed complaint sample and shows what the receiver answered
   await expectAccessible()
 })
 
+test('keeps a comma in the configured customer action when sending a sample', async () => {
+  const bodies: unknown[] = []
+  const eventType = { kind: 'customer' as const, action: 'cart updated, checkout opened' }
+  worker.use(
+    list([endpoint({ eventTypes: [eventType] })]),
+    handleSiteWebhooksTest(recording(bodies, { delivered: true, status: 204 })),
+  )
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ eventType }])
+})
+
 // The test event is a small form of its own: a refusal of the event type shows under it.
 test('shows a refusal of the test event type under it', async () => {
   worker.use(

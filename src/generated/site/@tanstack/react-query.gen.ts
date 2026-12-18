@@ -7556,7 +7556,7 @@ export const siteWebhooksListInfiniteOptions = (options: Options<SiteWebhooksLis
 export const siteWebhooksCreateMutationKey = (options?: Partial<Options<SiteWebhooksCreateData>>) => createMutationKey('siteWebhooksCreate', options, ['Site Webhooks']);
 
 /**
- * Create a webhook endpoint. Owners and admins only.
+ * Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission.
  */
 export const siteWebhooksCreateMutation = (options?: Partial<Options<SiteWebhooksCreateData>>): UseMutationOptions<SiteWebhooksCreateResponse, SiteWebhooksCreateError, Options<SiteWebhooksCreateData>> => {
   const mutationOptions: UseMutationOptions<SiteWebhooksCreateResponse, SiteWebhooksCreateError, Options<SiteWebhooksCreateData>> = {
@@ -7614,7 +7614,7 @@ export const siteWebhooksGetOptions = (options: Options<SiteWebhooksGetData>) =>
 export const siteWebhooksUpdateMutationKey = (options?: Partial<Options<SiteWebhooksUpdateData>>) => createMutationKey('siteWebhooksUpdate', options, ['Site Webhooks']);
 
 /**
- * Update a webhook endpoint. Owners and admins only.
+ * Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission.
  */
 export const siteWebhooksUpdateMutation = (options?: Partial<Options<SiteWebhooksUpdateData>>): UseMutationOptions<SiteWebhooksUpdateResponse, SiteWebhooksUpdateError, Options<SiteWebhooksUpdateData>> => {
   const mutationOptions: UseMutationOptions<SiteWebhooksUpdateResponse, SiteWebhooksUpdateError, Options<SiteWebhooksUpdateData>> = {

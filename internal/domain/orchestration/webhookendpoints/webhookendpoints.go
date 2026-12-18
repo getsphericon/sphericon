@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -69,9 +70,10 @@ type Endpoint struct {
 
 // CreateInput is a new endpoint. A nil Enabled keeps the default (enabled).
 type CreateInput struct {
-	URL        string
-	EventTypes []string
-	Enabled    *bool
+	URL                   string
+	EventTypes            []string
+	Enabled               *bool
+	AuthorizeSuppressions func() error
 }
 
 // UpdateInput is a patch of an endpoint: a field that keeps is left alone. None of the fields can
@@ -295,6 +297,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 	if err := m.checkTypes(in.EventTypes); err != nil {
 		return Endpoint{}, err
 	}
+	if err := authorizeSuppressionSubscription(in.EventTypes, in.AuthorizeSuppressions); err != nil {
+		return Endpoint{}, err
+	}
 	sealed, err := m.cipher.Encrypt([]byte(generateSecret()))
 	if err != nil {
 		return Endpoint{}, err
@@ -353,10 +358,8 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err != nil {
 				return err
 			}
-			if in.AuthorizeSuppressions != nil && SelectsSuppression(e.EventTypes) {
-				if err := in.AuthorizeSuppressions(); err != nil {
-					return err
-				}
+			if err := authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions); err != nil {
+				return err
 			}
 			if toggles || retypes {
 				return m.forgetUnsubscribed(ctx, l)
@@ -368,6 +371,17 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
 	return m.open(ctx, s, e)
+}
+
+// authorizeSuppressionSubscription requires a verified caller for the endpoint's resulting filter.
+func authorizeSuppressionSubscription(types []string, authorize func() error) error {
+	if !SelectsSuppression(types) {
+		return nil
+	}
+	if authorize == nil {
+		return memberships.Refusal(memberships.PermSuppressionsManage)
+	}
+	return authorize()
 }
 
 // Delete removes the endpoint. An unknown id is ErrNotFound.

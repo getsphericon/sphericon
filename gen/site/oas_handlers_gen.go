@@ -62844,7 +62844,8 @@ func (s *Server) handleSiteUserUpdateMeRequest(args [0]string, argsEscaped bool,
 
 // handleSiteWebhooksCreateRequest handles SiteWebhooks_create operation.
 //
-// Create a webhook endpoint. Owners and admins only.
+// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+// Suppression management permission.
 //
 // POST /workspaces/{workspaceId}/webhooks
 func (s *Server) handleSiteWebhooksCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -64136,7 +64137,8 @@ func (s *Server) handleSiteWebhooksTestRequest(args [2]string, argsEscaped bool,
 
 // handleSiteWebhooksUpdateRequest handles SiteWebhooks_update operation.
 //
-// Update a webhook endpoint. Owners and admins only.
+// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+// Suppression management permission.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
 func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

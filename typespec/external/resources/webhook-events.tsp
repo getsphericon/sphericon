@@ -341,6 +341,8 @@ model SmsReceivedWebhookData {
 
 /** The final outcome of one logical Outbound message. */
 model MessageOutcomeWebhookData {
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
   channel: ChannelStateChannel;
   contactId: EntityId | null;
   email: string | null;

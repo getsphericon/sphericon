@@ -195,6 +195,8 @@ type Projection struct {
 	// Machine marks an open or click made by software (ADR 0053, → events.machine). It is
 	// recorded, but starts no Automation.
 	Machine bool
+	// ReactionSuppressed leaves the observation available to history, counts and webhooks.
+	ReactionSuppressed bool
 	// Captured marks an Event of a send through a sender that delivers nowhere outside
 	// (→ events.captured).
 	Captured bool

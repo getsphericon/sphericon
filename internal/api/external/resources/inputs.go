@@ -274,6 +274,7 @@ type Inputs interface {
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
+	// goverter:ignore AuthorizeSuppressions
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch

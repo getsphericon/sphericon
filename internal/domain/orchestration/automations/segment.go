@@ -8,19 +8,29 @@ import (
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
+var errSegmentReadRequired = validation.Denied("automations: selecting a Segment requires Segment read access", i18n.ErrorsTokenScopeRequired)
+
 // SegmentTrigger enrolls on an observed crossing into the reviewed audience. A draft write
 // supplies the source id and whether to refresh. Only the module fills the reviewed copy.
 type SegmentTrigger struct {
-	Snapshot segmenttrigger.Snapshot
-	Refresh  bool
+	Snapshot      segmenttrigger.Snapshot
+	Refresh       bool
+	AuthorizeRead func() error
 }
 
 func (m *Module) reviewSegment(ctx context.Context, s *ent.Scoped, previous Trigger, selected SegmentTrigger) (SegmentTrigger, error) {
+	if selected.AuthorizeRead == nil {
+		return SegmentTrigger{}, errSegmentReadRequired
+	}
+	if err := selected.AuthorizeRead(); err != nil {
+		return SegmentTrigger{}, err
+	}
 	id := selected.Snapshot.SegmentID
 	if previous, ok := previous.(SegmentTrigger); ok && previous.Snapshot.SegmentID == id && !selected.Refresh {
 		return previous, nil

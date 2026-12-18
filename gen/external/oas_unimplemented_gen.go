@@ -110,7 +110,7 @@ func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params Autom
 
 // AutomationsCreate implements Automations_create operation.
 //
-// Create a resource.
+// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 //
 // POST /automations
 func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (r *AutomationResourceHeaders, _ error) {
@@ -225,8 +225,7 @@ func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params Aut
 
 // AutomationsUpdate implements Automations_update operation.
 //
-// Update an automation: its name, and its definition written to the draft. 409 when the automation is
-// archived. Needs the automations:write scope.
+// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 //
 // PATCH /automations/{id}
 func (UnimplementedHandler) AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (r *AutomationsGetOKHeaders, _ error) {
@@ -1585,7 +1584,7 @@ func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params Unsubsc
 
 // WebhooksCreate implements Webhooks_create operation.
 //
-// Create a resource.
+// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 //
 // POST /webhooks
 func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebhookInput, params WebhooksCreateParams) (r *WebhookResourceHeaders, _ error) {
@@ -1641,8 +1640,7 @@ func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookIn
 
 // WebhooksUpdate implements Webhooks_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 //
 // PATCH /webhooks/{id}
 func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (r *WebhooksGetOKHeaders, _ error) {

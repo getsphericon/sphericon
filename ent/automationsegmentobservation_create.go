@@ -23,6 +23,34 @@ type AutomationSegmentObservationCreate struct {
 	hooks    []Hook
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *AutomationSegmentObservationCreate) SetCreatedAt(v time.Time) *AutomationSegmentObservationCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *AutomationSegmentObservationCreate) SetNillableCreatedAt(v *time.Time) *AutomationSegmentObservationCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *AutomationSegmentObservationCreate) SetUpdatedAt(v time.Time) *AutomationSegmentObservationCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *AutomationSegmentObservationCreate) SetNillableUpdatedAt(v *time.Time) *AutomationSegmentObservationCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *AutomationSegmentObservationCreate) SetWorkspaceID(v int64) *AutomationSegmentObservationCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -87,6 +115,7 @@ func (_c *AutomationSegmentObservationCreate) Mutation() *AutomationSegmentObser
 
 // Save creates the AutomationSegmentObservation in the database.
 func (_c *AutomationSegmentObservationCreate) Save(ctx context.Context) (*AutomationSegmentObservation, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -112,8 +141,26 @@ func (_c *AutomationSegmentObservationCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *AutomationSegmentObservationCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := automationsegmentobservation.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := automationsegmentobservation.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *AutomationSegmentObservationCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AutomationSegmentObservation.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AutomationSegmentObservation.updated_at"`)}
+	}
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "AutomationSegmentObservation.workspace_id"`)}
 	}
@@ -177,6 +224,14 @@ func (_c *AutomationSegmentObservationCreate) createSpec() (*AutomationSegmentOb
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
+	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(automationsegmentobservation.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(automationsegmentobservation.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.Verdict(); ok {
 		_spec.SetField(automationsegmentobservation.FieldVerdict, field.TypeEnum, value)
@@ -262,6 +317,7 @@ func (_c *AutomationSegmentObservationCreateBulk) Save(ctx context.Context) ([]*
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*AutomationSegmentObservationMutation)
 				if !ok {

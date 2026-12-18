@@ -120,15 +120,24 @@ func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
 	off, err := actor.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
 	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
+	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactLiamID, tagName))
 	rearmed, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: off.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
 	require.NoError(t, err)
 	require.True(t, rearmed.SegmentObservation.Set)
 	assert.False(t, rearmed.SegmentObservation.Value.ObservedAt.Set)
+	// The initial baseline includes Alice. These two Contacts cross after
+	// activation and before the first scheduler pass has a chance to see them.
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactLiamID, tagName)
+	initialNewcomer, err := actor.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
+		Email: siteapi.NewOptString("segment-during-initialization@example.com"),
+		Tags:  []string{tagName},
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
 	tick()
 	afterRearm := enrollments()
 	afterRearmContacts := lo.Map(afterRearm, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
-	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID}, afterRearmContacts)
+	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID, initialNewcomer.ID, testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}, afterRearmContacts)
 
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)

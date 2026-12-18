@@ -10588,6 +10588,42 @@ func (x *AutomationSegmentObservationScopedCreate) build(s *Scoped) *AutomationS
 	return x.raw(s)
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (x *AutomationSegmentObservationScopedCreate) SetCreatedAt(v time.Time) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedCreate) SetNillableCreatedAt(v *time.Time) *AutomationSegmentObservationScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationSegmentObservationScopedCreate) SetUpdatedAt(v time.Time) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedCreate) SetNillableUpdatedAt(v *time.Time) *AutomationSegmentObservationScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetNillableUpdatedAt = RoleStep
+
 // SetCursorID sets the "cursor_id" field.
 func (x *AutomationSegmentObservationScopedCreate) SetCursorID(v int64) *AutomationSegmentObservationScopedCreate {
 	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetCursorID(v) })
@@ -10758,6 +10794,14 @@ func (x *AutomationSegmentObservationScopedUpdateOne) Where(ps ...predicate.Auto
 	return x
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetUpdatedAt(v time.Time) *AutomationSegmentObservationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetUpdatedAt = RoleStep
+
 // SetVerdict sets the "verdict" field.
 func (x *AutomationSegmentObservationScopedUpdateOne) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetVerdict(v) })
@@ -10901,6 +10945,14 @@ func (x *AutomationSegmentObservationScopedUpdate) Modify(modifiers ...func(a *S
 	}
 	return x
 }
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AutomationSegmentObservationScopedUpdate) SetUpdatedAt(v time.Time) *AutomationSegmentObservationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetVerdict sets the "verdict" field.
 func (x *AutomationSegmentObservationScopedUpdate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdate {
@@ -43856,6 +43908,24 @@ func (x *EventScopedCreate) SetNillableLinkedOnRecording(v *bool) *EventScopedCr
 }
 
 const RoleOf_EventScopedCreate_SetNillableLinkedOnRecording = RoleStep
+
+// SetReactionSuppressed sets the "reaction_suppressed" field.
+func (x *EventScopedCreate) SetReactionSuppressed(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetReactionSuppressed(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetReactionSuppressed = RoleStep
+
+// SetNillableReactionSuppressed sets the "reaction_suppressed" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableReactionSuppressed(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetReactionSuppressed(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableReactionSuppressed = RoleStep
 
 // SetRuleCaused sets the "rule_caused" field.
 func (x *EventScopedCreate) SetRuleCaused(v bool) *EventScopedCreate {

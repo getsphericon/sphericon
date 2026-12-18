@@ -377,6 +377,20 @@ func (_c *EventCreate) SetNillableLinkedOnRecording(v *bool) *EventCreate {
 	return _c
 }
 
+// SetReactionSuppressed sets the "reaction_suppressed" field.
+func (_c *EventCreate) SetReactionSuppressed(v bool) *EventCreate {
+	_c.mutation.SetReactionSuppressed(v)
+	return _c
+}
+
+// SetNillableReactionSuppressed sets the "reaction_suppressed" field if the given value is not nil.
+func (_c *EventCreate) SetNillableReactionSuppressed(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetReactionSuppressed(*v)
+	}
+	return _c
+}
+
 // SetRuleCaused sets the "rule_caused" field.
 func (_c *EventCreate) SetRuleCaused(v bool) *EventCreate {
 	_c.mutation.SetRuleCaused(v)
@@ -503,6 +517,10 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultLinkedOnRecording
 		_c.mutation.SetLinkedOnRecording(v)
 	}
+	if _, ok := _c.mutation.ReactionSuppressed(); !ok {
+		v := event.DefaultReactionSuppressed
+		_c.mutation.SetReactionSuppressed(v)
+	}
 	if _, ok := _c.mutation.RuleCaused(); !ok {
 		v := event.DefaultRuleCaused
 		_c.mutation.SetRuleCaused(v)
@@ -548,6 +566,9 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.LinkedOnRecording(); !ok {
 		return &ValidationError{Name: "linked_on_recording", err: errors.New(`ent: missing required field "Event.linked_on_recording"`)}
+	}
+	if _, ok := _c.mutation.ReactionSuppressed(); !ok {
+		return &ValidationError{Name: "reaction_suppressed", err: errors.New(`ent: missing required field "Event.reaction_suppressed"`)}
 	}
 	if _, ok := _c.mutation.RuleCaused(); !ok {
 		return &ValidationError{Name: "rule_caused", err: errors.New(`ent: missing required field "Event.rule_caused"`)}
@@ -667,6 +688,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LinkedOnRecording(); ok {
 		_spec.SetField(event.FieldLinkedOnRecording, field.TypeBool, value)
 		_node.LinkedOnRecording = value
+	}
+	if value, ok := _c.mutation.ReactionSuppressed(); ok {
+		_spec.SetField(event.FieldReactionSuppressed, field.TypeBool, value)
+		_node.ReactionSuppressed = value
 	}
 	if value, ok := _c.mutation.RuleCaused(); ok {
 		_spec.SetField(event.FieldRuleCaused, field.TypeBool, value)
@@ -1144,6 +1169,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.LinkedOnRecording(); exists {
 			s.SetIgnore(event.FieldLinkedOnRecording)
+		}
+		if _, exists := u.create.mutation.ReactionSuppressed(); exists {
+			s.SetIgnore(event.FieldReactionSuppressed)
 		}
 		if _, exists := u.create.mutation.RuleCaused(); exists {
 			s.SetIgnore(event.FieldRuleCaused)
@@ -1686,6 +1714,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.LinkedOnRecording(); exists {
 				s.SetIgnore(event.FieldLinkedOnRecording)
+			}
+			if _, exists := b.mutation.ReactionSuppressed(); exists {
+				s.SetIgnore(event.FieldReactionSuppressed)
 			}
 			if _, exists := b.mutation.RuleCaused(); exists {
 				s.SetIgnore(event.FieldRuleCaused)

@@ -28,7 +28,7 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 		require.NoError(t, filter.UnmarshalJSON([]byte(filterJSON)))
 		triggers[0].Filter = siteapi.NewOptEventFilterInput(filter)
 		draft, err := client.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName(name), TriggerEvents: triggers,
+			Name: siteapi.NewOptName(siteapi.Name(name)), TriggerEvents: triggers,
 			Actions: []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "returned")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 		require.NoError(t, err)

@@ -3142,6 +3142,7 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetAutomationChain(src.AutomationChain)
 				}
 				b.SetLinkedOnRecording(src.LinkedOnRecording)
+				b.SetReactionSuppressed(src.ReactionSuppressed)
 				b.SetRuleCaused(src.RuleCaused)
 				switch via {
 				case ReplantBulk:

@@ -5764,7 +5764,11 @@ func (c *ConverterImpl) RuleListedToResource(source rules.Listed) (site.SiteRule
 	if pString != nil {
 		siteapiSiteRuleResource.Name = site.Name(*pString)
 	}
-	siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source.Rule)
+	siteapiRuleTriggerEventList, err := ruleEditedTriggerEvents(source.Rule)
+	if err != nil {
+		return siteapiSiteRuleResource, err
+	}
+	siteapiSiteRuleResource.TriggerEvents = siteapiRuleTriggerEventList
 	siteapiRuleCondition, err := ruleEditedCondition(source.Rule)
 	if err != nil {
 		return siteapiSiteRuleResource, err

@@ -51,6 +51,7 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 		Destination: msg.Destination, SendingSource: lo.FromPtr(msg.SendingSource), SendingDomain: lo.FromPtr(msg.SendingDomain),
 		ProviderMessageID: lo.FromPtr(msg.ProviderMessageID), IntegrationID: lo.FromPtr(msg.IntegrationID),
 		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), Captured: msg.Captured,
+		AutomationStep: SentStep(msg), EnrollmentID: lo.FromPtr(msg.AutomationRunID),
 	}
 	if action == systemevent.MessageSent {
 		outcome.ObservedAt = lo.FromPtr(msg.SentAt)

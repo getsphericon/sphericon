@@ -98,3 +98,12 @@ interface Webhooks
     @body body: TestWebhookInput,
   ): RateLimited<WebhookTestResult> | ApiProblem;
 }
+
+@@doc(
+  Webhooks.create,
+  "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write."
+);
+@@doc(
+  Webhooks.update,
+  "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write."
+);

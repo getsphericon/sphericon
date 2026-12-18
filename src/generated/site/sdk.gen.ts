@@ -6618,7 +6618,7 @@ export const siteWebhooksList = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Create a webhook endpoint. Owners and admins only.
+ * Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission.
  */
 export const siteWebhooksCreate = <ThrowOnError extends boolean = false>(options: Options<SiteWebhooksCreateData, ThrowOnError>): RequestResult<SiteWebhooksCreateResponses, SiteWebhooksCreateErrors, ThrowOnError> => (options.client ?? client).post<SiteWebhooksCreateResponses, SiteWebhooksCreateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -6676,7 +6676,7 @@ export const siteWebhooksGet = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * Update a webhook endpoint. Owners and admins only.
+ * Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission.
  */
 export const siteWebhooksUpdate = <ThrowOnError extends boolean = false>(options: Options<SiteWebhooksUpdateData, ThrowOnError>): RequestResult<SiteWebhooksUpdateResponses, SiteWebhooksUpdateErrors, ThrowOnError> => (options.client ?? client).put<SiteWebhooksUpdateResponses, SiteWebhooksUpdateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

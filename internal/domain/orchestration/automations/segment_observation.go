@@ -6,6 +6,9 @@ import (
 	"slices"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
@@ -21,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
@@ -44,7 +48,7 @@ func loadSegmentObservation(ctx context.Context, s *ent.Scoped, a *ent.Automatio
 	return err
 }
 
-func prepareSegmentObservation(ctx context.Context, s *ent.Scoped, next, previous *ent.AutomationVersion, active bool, now time.Time) error {
+func (m *Module) prepareSegmentObservation(ctx context.Context, s *ent.Scoped, next, previous *ent.AutomationVersion, active bool, now time.Time) error {
 	if next.TriggerSegment == nil && (previous == nil || previous.TriggerSegment == nil) {
 		return nil
 	}
@@ -58,8 +62,93 @@ func prepareSegmentObservation(ctx context.Context, s *ent.Scoped, next, previou
 	if next.TriggerSegment == nil {
 		return nil
 	}
-	return s.AutomationOccurrenceCursor().Create().SetAutomationID(next.AutomationID).
-		SetSpanStartedAt(now).SetDecidedThroughAt(now).Exec(ctx)
+	plan, zone, workspaceZone, err := segmentObservationPlan(ctx, s, next.TriggerSegment.Condition)
+	if err != nil {
+		return err
+	}
+	matches, err := m.conditions.CompileSegmentAt(ctx, s, next.TriggerSegment.Condition, now, zone)
+	if err != nil {
+		return err
+	}
+	cursor, err := s.AutomationOccurrenceCursor().Create().SetAutomationID(next.AutomationID).
+		SetSpanStartedAt(now).SetDecidedThroughAt(now).SetNillableWorkspaceZone(workspaceZone).Save(ctx)
+	if err != nil {
+		return err
+	}
+	return captureSegmentBaseline(ctx, s, cursor, plan, matches)
+}
+
+// captureSegmentBaseline reads the verdicts and their evidence cutoff in one MVCC
+// snapshot at activation. Contacts or facts committed later are picked up by the
+// first sweep. Hold key-share locks only to keep the baseline's Contact references
+// valid if an Erasure runs before all the observation rows are inserted.
+func captureSegmentBaseline(ctx context.Context, s *ent.Scoped, cursor *ent.AutomationOccurrenceCursor, plan condition.SegmentEntryObservation, matches predicate.Contact) error {
+	actions := []string{systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactCreated}
+	if plan.Window != nil {
+		actions = []string{plan.Window.Action}
+	}
+	var rows []struct {
+		ID        int64 `sql:"id"`
+		Matches   *bool `sql:"matches"`
+		Watermark int64 `sql:"watermark"`
+	}
+	err := s.Contact().Query().Unique(false).Modify(func(sel *sql.Selector) {
+		match := sel.Clone().SetP(nil)
+		matches(match)
+		selector := sql.Dialect(sel.Dialect())
+		facts := selector.Table(event.Table)
+		latest := selector.Select(facts.C(event.FieldID)).From(facts).Where(sql.And(
+			sql.ColumnsEQ(facts.C(event.FieldContactID), sel.C(contact.FieldID)),
+			sql.ColumnsEQ(facts.C(event.FieldWorkspaceID), sel.C(contact.FieldWorkspaceID)),
+			sql.In(facts.C(event.FieldAction), lo.ToAnySlice(actions)...),
+		)).OrderBy(sql.Desc(facts.C(event.FieldID))).Limit(1)
+		// raw sql: ent has no boolean projection of a Contact predicate or a correlated scalar subquery.
+		sel.Select(sel.C(contact.FieldID)).
+			AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+				if match.P() == nil {
+					b.WriteString("TRUE")
+					return
+				}
+				b.Wrap(func(b *sql.Builder) { b.Join(match.P()) })
+			}), "matches").
+			AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+				b.WriteString("COALESCE(").Wrap(func(b *sql.Builder) { b.Join(latest) }).WriteString(", 0)")
+			}), "watermark").
+			For(sql.LockKeyShare)
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return err
+	}
+
+	observations := s.AutomationSegmentObservation()
+	for batch := range slices.Chunk(rows, candidatePage) {
+		creates := make([]*ent.AutomationSegmentObservationScopedCreate, 0, len(batch))
+		for _, row := range batch {
+			verdict := automationsegmentobservation.VerdictUnknown
+			if row.Matches != nil {
+				verdict = lo.Ternary(*row.Matches, automationsegmentobservation.VerdictInside, automationsegmentobservation.VerdictOutside)
+			}
+			creates = append(creates, observations.Create().SetCursorID(cursor.ID).SetContactID(row.ID).
+				SetObservedAt(cursor.SpanStartedAt).SetVerdict(verdict).SetEventWatermark(row.Watermark))
+		}
+		if err := observations.CreateBulk(creates...).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func segmentObservationPlan(ctx context.Context, s *ent.Scoped, cond conditiontree.Segment) (condition.SegmentEntryObservation, *time.Location, *string, error) {
+	plan, err := condition.ObserveSegmentEntry(cond)
+	if err != nil || plan.Window == nil {
+		return plan, nil, nil, err
+	}
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return plan, nil, nil, err
+	}
+	zone, err := timezone.Location(ws.Timezone)
+	return plan, zone, ws.Timezone, err
 }
 
 func deleteOccurrenceCursor(ctx context.Context, s *ent.Scoped, automationID int64) error {
@@ -85,22 +174,9 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 	}
 	live := a.LiveVersion()
 	cond := live.TriggerSegment.Condition
-	plan, err := condition.ObserveSegmentEntry(cond)
+	plan, zone, workspaceZone, err := segmentObservationPlan(ctx, s, cond)
 	if err != nil {
 		return err
-	}
-	var workspaceZone *string
-	var zone *time.Location
-	if plan.Window != nil {
-		ws, err := s.Workspace(ctx)
-		if err != nil {
-			return err
-		}
-		workspaceZone = ws.Timezone
-		zone, err = timezone.Location(workspaceZone)
-		if err != nil {
-			return err
-		}
 	}
 	matches, err := m.conditions.CompileSegmentAt(ctx, s, cond, now, zone)
 	if err != nil {
@@ -109,7 +185,7 @@ func (m *StepExecution) observeSegment(ctx context.Context, s *ent.Scoped, a *en
 	gap := now.Sub(cursor.DecidedThroughAt) > lateBound
 	scan := segmentScan{
 		cursor: cursor, version: live, now: now, matches: matches, plan: plan, zone: zone,
-		baseline: cursor.SegmentObservedAt == nil || gap || !optional.Equal(cursor.WorkspaceZone, workspaceZone),
+		baseline: gap || !optional.Equal(cursor.WorkspaceZone, workspaceZone),
 	}
 	for after := int64(0); ; {
 		ids, err := s.Contact().Query().Where(contact.IDGT(after)).
@@ -274,8 +350,8 @@ func (scan segmentScan) tagEvidence(ctx context.Context, s *ent.Scoped, id, cuto
 		decisive = fact
 	}
 	if newContact {
-		// A complete sweep already visited the existing Contacts. A concurrent creation can
-		// commit after that sweep read its page even when its Event was stamped earlier.
+		// The activation snapshot and completed sweeps captured the existing Contacts.
+		// A creation can commit after a snapshot even when its Event was stamped earlier.
 		if created == nil || !usableSegmentFact(created) {
 			return nil, facts[0].ID, nil
 		}
@@ -325,5 +401,5 @@ func (scan segmentScan) clockEvidence(ctx context.Context, s *ent.Scoped, id int
 }
 
 func usableSegmentFact(fact *ent.Event) bool {
-	return fact.LinkedOnRecording && !events.WasHistory(fact) && !fact.SendLocked && !fact.Machine
+	return fact.LinkedOnRecording && !events.WasHistory(fact) && !fact.SendLocked && !fact.Machine && !fact.ReactionSuppressed
 }

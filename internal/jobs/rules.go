@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -57,30 +56,7 @@ func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateR
 	if err != nil || s == nil {
 		return err
 	}
-	row, err := s.Event().Query().Where(
-		event.SourceID(job.Args.SourceID),
-		event.Action(job.Args.Action),
-		event.ContactID(job.Args.ContactID),
-		event.LinkedOnRecording(true),
-		event.RuleCaused(false),
-		event.SendLocked(false),
-		events.Live(), events.HumanOnly(),
-	).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	_, err = w.mod.Evaluate(ctx, s, rules.Event{
-		RowID:      row.ID,
-		ContactID:  job.Args.ContactID,
-		Action:     row.Action,
-		SourceID:   job.Args.SourceID,
-		RecordedAt: job.Args.RecordedAt,
-		Properties: events.BoundedProperties(row.Properties),
-	})
-	return err
+	return w.mod.EvaluateOccurrence(ctx, s, job.Args.ContactID, job.Args.Action, job.Args.SourceID, job.Args.RecordedAt)
 }
 
 // RunRuleActionsWorker runs a Firing's Actions (rules.Runner.Run), its Enroll Actions through the

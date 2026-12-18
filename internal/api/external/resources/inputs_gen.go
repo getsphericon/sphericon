@@ -1302,6 +1302,7 @@ func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhooke
 		webhookendpointsCreateInput.URL = (*source).URL
 		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn((*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
+		// webhookendpointsCreateInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsCreateInput
 }
