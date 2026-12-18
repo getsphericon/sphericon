@@ -268,3 +268,14 @@ or `AGENTS.md`.
     Only a Channel's own folder (`src/pages/broadcasts/<channel>/`) compares freely, since its code
     is for that Channel alone. Elsewhere a value per Channel is a table typed as a full `Record` of
     the Channel, and a branch is a `switch` with a case per Channel and no `default`.
+
+## Console decisions
+
+22. **Remove the need for a branch before simplifying its expression** (ADR 0305).
+    When a page has to combine several facts to decide what to do, review them in order.
+    Can the model rule out an impossible state? Do independent tasks need separate routes?
+    Does the decision belong to the server that validates the operation? Can the generated
+    contract supply the value, validator or mutation? Does the library already handle it?
+    Write only the remaining interaction logic in the console. Check where the decision
+    lives and how many places must agree on it. Counting operators or moving the same
+    condition into a helper cannot answer those questions.
