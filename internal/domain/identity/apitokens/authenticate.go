@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// ErrInvalidToken: the presented token is malformed, unknown, of a Workspace that is not live,
+// ErrInvalidToken is the refusal of a presented token that is malformed, unknown, of a Workspace that is not live,
 // revoked, expired, or its secret does not match: an unauthenticated request.
 var ErrInvalidToken = validation.Unauthorized("apitokens: invalid token", i18n.ErrorsTokenInvalid)
 
