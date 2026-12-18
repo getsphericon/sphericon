@@ -244,6 +244,9 @@ sets:
   web-base: [web-generated, web-shared, web-dates, web-routes, web-app]
 
 components:
+  lib-liquid: { in: libs/liquid }
+  lib-calendar: { in: libs/calendar }
+  lib-email-editor: { in: libs/email-editor }
   # The public API surfaces. Each has its own TypeSpec contract, handler package and auth scheme.
   api-site: { in: internal/api/site }
   api-external: { in: internal/api/external }
@@ -808,6 +811,7 @@ layers:
   - [kernel, ee-licensekey]
   - vocabulary
   - kernel-bounds
+  - [lib-calendar, lib-liquid, lib-email-editor]
 
 # Every component may use the infrastructure (publish through the bus, among others), the kernel and
 # the vocabulary below it, and import the generated ent client.
@@ -830,6 +834,20 @@ target_only: ['src/generated/**', '**/*.gen.ts', '**/*_gen.go']
 # A rule here holds the `because` its component's violations print, and the edges `layers` does not
 # give. samber/do, dayjs and the global i18next instance are banned for every file above.
 rules:
+  # Common application packages are available to all layers by default.
+  lib-liquid:
+    must_not_depend_on: &no-app [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
+    because: Liquid must run without the application or other libraries (ADR 0304)
+  lib-calendar:
+    must_not_depend_on: *no-app
+    because: calendar arithmetic takes dates and locations from its caller (ADR 0304)
+  lib-email-editor:
+    must_not_depend_on: *no-app
+    may_depend_on: [lib-liquid]
+    because: the editor knows the document format and Liquid, and takes application data from its caller (ADR 0304)
+  ent-schema:
+    may_depend_on: [lib-calendar, lib-email-editor]
+    because: the schema uses the calendar weekdays and the stored email style
   'api-{site,external,collect}':
     because: a surface depends on the shared auth handlers, the Problem mapping, the modules /site and /api share (internal/api/surface) and the core, never on another surface
   api-staff:
@@ -908,7 +926,7 @@ rules:
         because: ent stores the vocabulary's types, so the vocabulary knows no table (ADR 0253)
     because: the vocabulary holds the types a table stores and what they are built from (ADR 0253); it imports nothing of ours but itself and the bounds
   catalogues:
-    may_depend_on: [kernel, vocabulary, kernel-bounds]
+    may_depend_on: [kernel, vocabulary, kernel-bounds, lib-calendar]
     because: a catalogue is generated from the contract and the message files and imports the kernel's helpers and the vocabulary, never the infrastructure or a domain module
   bus:
     may_depend_on: [infra, kernel, vocabulary, ent]
@@ -932,6 +950,7 @@ rules:
     because: the kernel sits above only the vocabulary (ADR 0102, ADR 0253); it imports nothing of ours outside internal/kernel and internal/vocabulary, so every tier can use it
   ent:
     may_depend_on:
+      - lib-email-editor
       - name: ent-schema
         because: the client is generated from the schema, and its runtime and manifest of kinds read it (ADR 0102); no other package imports it
     must_not_depend_on:
@@ -989,7 +1008,7 @@ rules:
     may_depend_on: []
     because: the dates and the dayjs locale data wrap dayjs and import nothing of ours, so every part of the frontend can use them
   web-shared:
-    may_depend_on: [web-generated, web-dates, web-routes, web-app]
+    may_depend_on: [web-generated, web-dates, web-routes, web-app, lib-liquid, lib-email-editor]
     because: shared components, hooks and layouts sit below the pages; a page imports them, never the reverse (they link through a route's `Route`, never a path string)
   web-routes:
     may_depend_on: [web-generated, web-shared, web-app]
@@ -998,7 +1017,7 @@ rules:
     may_depend_on: [web-shared, web-pages, web-console]
     because: the lazy route file is the one place a page is bound to its route
   web-pages:
-    may_depend_on: ['@web-base']
+    may_depend_on: ['@web-base', lib-liquid]
     because: a page reaches its route through the route file's `Route` and never imports a lazy route file
   web-console:
     may_depend_on: ['@web-base']
@@ -1013,6 +1032,26 @@ rules:
 # means, not how it is written: restate a rule and they keep passing. Before adding a new path,
 # ask `easement propose <from> <to>` for its decision.
 examples:
+  - from: libs/liquid/liquid.go
+    to: internal/kernel/i18n/i18n.go
+    expect: rejected
+    because: the engine returns errors without the application catalogue
+  - from: libs/calendar/localcalendar/localcalendar.go
+    to: internal/vocabulary/timezone/timezone.go
+    expect: rejected
+    because: the application chooses a time zone
+  - from: libs/email-editor/emailblocksrender/render.go
+    to: libs/liquid/scan.go
+    expect: allowed
+    because: the renderer preserves Liquid tags
+  - from: libs/email-editor/editor/EmailBlocksEditor.tsx
+    to: src/generated/site/types.gen.ts
+    expect: rejected
+    because: the editor has no dependency on the console
+  - from: libs/calendar/window/window.go
+    to: libs/liquid/liquid.go
+    expect: rejected
+    because: each inter-library import needs an explicit grant
   # Drivers.
   - from: internal/api/site/access.go
     to: internal/api/staff/handlers.go

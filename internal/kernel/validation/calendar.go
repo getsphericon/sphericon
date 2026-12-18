@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/localcalendarbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendarbounds"
 )
 
 // ParseSchedule is localcalendar.NewSchedule read from input: an offset beyond the contract's

@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // A Step record is what an Enrollment keeps of one Step it reached (ADR 0124). The move that puts
@@ -134,17 +134,17 @@ func calendarOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) (automations
 }
 
 // contactCalendar is what a date or a time of day reads of the Contact c in a Workspace whose time
-// zone is workspaceZone (ADR 0126): the zone its local times are read in (localcalendar.Zone), its
+// zone is workspaceZone (ADR 0126): the zone its local times are read in (timezone.Zone), its
 // own time zone when the zone database loads it, else the Workspace's, UTC while unset; the
 // Workspace's zone, which a datetime value's date is read in; and the dates it holds. An error is a
 // Workspace zone the zone database does not load. The date scheduler and a Wait until both read a
 // Contact through it.
 func contactCalendar(c *ent.Contact, workspaceZone *string) (automationstep.Contact, error) {
-	zone, err := localcalendar.Zone(c.TimeZone, workspaceZone)
+	zone, err := timezone.Zone(c.TimeZone, workspaceZone)
 	if err != nil {
 		return automationstep.Contact{}, err
 	}
-	workspace, err := localcalendar.Zone(nil, workspaceZone)
+	workspace, err := timezone.Zone(nil, workspaceZone)
 	if err != nil {
 		return automationstep.Contact{}, err
 	}

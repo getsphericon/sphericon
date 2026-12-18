@@ -20,9 +20,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/telegramrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // MaxText is the longest text Telegram accepts in a message, in characters.

@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // EmailTemplateCreate is the builder for creating a EmailTemplate entity.

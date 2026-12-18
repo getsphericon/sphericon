@@ -13,7 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // docStep is an email step written as a document of Email blocks (ADR 0218), with no style of its

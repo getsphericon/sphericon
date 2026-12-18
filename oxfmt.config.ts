@@ -12,6 +12,7 @@ export default defineConfig({
     'dist',
     'CHANGELOG.md',
     'docs/configuration.md',
+    'libs/email-editor/editor/src/generated',
     'src/generated',
     'sdks/**/generated',
     'src/routeTree.gen.ts',
@@ -24,7 +25,7 @@ export default defineConfig({
     'packages/node/api.typedoc.json',
     'internal/server/assets',
     // Written by the golden test of the render (go test -update), byte for byte.
-    'internal/kernel/emailblocksrender/testdata/golden.html',
+    'libs/email-editor/emailblocksrender/testdata/golden.html',
     // Written by the recorder of the recorded Telegram tests (mise run record:telegram).
     'internal/infra/messaging/telegram/testdata/recorded',
     'charts/*/templates',

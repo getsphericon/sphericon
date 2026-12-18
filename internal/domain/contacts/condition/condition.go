@@ -37,13 +37,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
-
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
@@ -59,9 +52,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // textField is the generated predicates of one core text attribute.

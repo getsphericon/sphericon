@@ -14,6 +14,7 @@ ent/generate.go                      linguist-generated=false
 gen/**                               linguist-generated=true
 openapi/*.openapi.json               linguist-generated=true
 src/generated/**                     linguist-generated=true
+libs/email-editor/editor/src/generated/** linguist-generated=true
 src/routeTree.gen.ts                 linguist-generated=true
 packages/analytics/src/generated/**  linguist-generated=true
 packages/analytics/src/bounds.gen.ts linguist-generated=true

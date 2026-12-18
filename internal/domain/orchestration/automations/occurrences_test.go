@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // The date scheduler (ADR 0126), worked under the harness clock: an Automation's occurrences are

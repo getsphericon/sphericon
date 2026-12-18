@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Kit is a Workspace's Brand kit. A Workspace that has not saved one has the defaults and Saved

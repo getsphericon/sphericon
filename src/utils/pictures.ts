@@ -1,3 +1,5 @@
+import { PICTURE_SCHEMES } from '@sphericon/email-editor/addresses'
+
 import { ImageType } from '../generated/site/types.gen.ts'
 
 // The file picker's types for a picture: those of the image library (the contract's ImageType), as
@@ -5,10 +7,6 @@ import { ImageType } from '../generated/site/types.gen.ts'
 export const PICTURE_FILES = Object.values(ImageType)
   .map((type) => `image/${type}`)
   .join(',')
-
-// The schemes a picture's address may have: those the server render accepts for an image
-// (internal/vocabulary/emailblocks, Schema).
-export const PICTURE_SCHEMES = ['http', 'https']
 
 // Whether address is one a picture is shown by: an http or https URL.
 export function isPictureAddress(address: string): boolean {

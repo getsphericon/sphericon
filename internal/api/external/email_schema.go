@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
 // EmailSchemaGet describes the email's document and style to an agent (ADR 0218): the JSON Schema of

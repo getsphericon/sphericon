@@ -150,6 +150,36 @@ const externalSdk: UserConfig = {
 
 export default defineConfig([
   externalSdk,
+  // Share the two document types without bringing any operation or client into the editor.
+  {
+    input: './openapi/site.openapi.json',
+    parser: {
+      filters: { orphans: true },
+      patch: {
+        input: (spec) => {
+          if (
+            !('components' in spec) ||
+            !isRecord(spec.components) ||
+            !isRecord(spec.components.schemas)
+          ) {
+            throw new Error('Missing email document schemas')
+          }
+          const { EmailBlock, MessageStyle, FontFamily, HexColor } = spec.components.schemas
+          Object.assign(spec, {
+            paths: {},
+            servers: [],
+            components: { schemas: { EmailBlock, MessageStyle, FontFamily, HexColor } },
+          })
+        },
+      },
+    },
+    output: {
+      header,
+      importFileExtension: '.ts',
+      path: './libs/email-editor/editor/src/generated',
+    },
+    plugins: ['@hey-api/typescript'],
+  },
   surface('site'),
   surface('staff'),
   surface('staffee'),

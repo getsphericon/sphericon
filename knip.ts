@@ -2,6 +2,7 @@ import type { KnipConfig } from 'knip'
 
 const config: KnipConfig = {
   ignore: [
+    'libs/email-editor/editor/src/generated/**',
     'src/generated/**',
     'packages/analytics/src/generated/**',
     'packages/node/src/generated/**',
@@ -9,6 +10,7 @@ const config: KnipConfig = {
     // The types of a component's CSS module: TypeScript pairs `X.module.d.css.ts` with the import of
     // `X.module.css` (allowArbitraryExtensions), which knip does not follow (CODING_STANDARDS.md).
     'src/components/*.module.d.css.ts',
+    'libs/email-editor/editor/*.module.d.css.ts',
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],

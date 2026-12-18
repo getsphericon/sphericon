@@ -59,7 +59,6 @@ import (
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
-	emailblocksrender "github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -80,11 +79,9 @@ import (
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -93,6 +90,10 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	window "github.com/getsphericon/sphericon/libs/calendar/window"
+	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	emailblocksrender "github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 	"time"
 )
 
@@ -4108,7 +4109,7 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 	}
 	return externalapiSendingWindowChannel
 }
-func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) external.SendingWindowHours {
+func (c *ConverterImpl) SendingWindowHoursToResource(source window.OpenHours) external.SendingWindowHours {
 	var externalapiSendingWindowHours external.SendingWindowHours
 	externalapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
 	externalapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)

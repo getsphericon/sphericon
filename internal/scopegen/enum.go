@@ -174,7 +174,7 @@ var ProblemCodes = Table{
 // enum, so the local calendar reads them from the contract (ADR 0126).
 var Weekdays = Table{
 	Spec:    siteSpec,
-	Out:     "internal/vocabulary/localcalendar/weekday_gen.go",
+	Out:     "libs/calendar/localcalendar/weekday_gen.go",
 	Package: "localcalendar",
 	Decls: Enum{
 		Schema:  "Weekday",
@@ -189,7 +189,7 @@ var Weekdays = Table{
 // calendar reads its recurrences from the contract (ADR 0126).
 var DateRecurrences = Table{
 	Spec:    siteSpec,
-	Out:     "internal/vocabulary/localcalendar/recurrence_gen.go",
+	Out:     "libs/calendar/localcalendar/recurrence_gen.go",
 	Package: "localcalendar",
 	Decls: Enum{
 		Schema: "DateRecurrence",

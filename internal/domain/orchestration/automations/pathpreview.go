@@ -19,9 +19,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // WaitOutcome is what the author assumes of a Wait for event in a preview: that the awaited event

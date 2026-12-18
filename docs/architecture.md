@@ -18,6 +18,7 @@ flowchart TD
     Domain --> Infra
     Domain --> Kernel["Kernel: shared primitives"]
     Infra --> Kernel
+    Kernel --> Libraries["Libraries · Calendar, Liquid, Email Editor"]
 ```
 
 A driver calls one business operation and presents its result. The module that owns the subject

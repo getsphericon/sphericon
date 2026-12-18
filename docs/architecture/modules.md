@@ -2,6 +2,15 @@
 
 [Architecture](../architecture.md) → Module boundaries and ownership
 
+## Libraries
+
+[ADR 0304](../adr/0304-libraries-live-beside-the-application-in-one-module.md) places
+`libs/liquid`, `libs/calendar` and `libs/email-editor` below the application. Each has its own
+easement component. Only Email Editor imports another library, Liquid. Run
+`mise run test -- ./libs/...` for the Go interfaces. The browser uses the private workspace
+packages `@sphericon/liquid` and `@sphericon/email-editor`. The editor and renderer share
+address examples and the scanners share a corpus of tags.
+
 ## Package boundaries
 
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
@@ -40,20 +49,18 @@ and may queue a job (its args, river's insert), but declares no worker and no pe
 runner calls the function, and easement forbids river's `WorkerDefaults`,
 `AddWorker` and `NewPeriodicJob` below them. A new wiring package is added to the `wiring` component, never to a
 baseline. The vocabulary (`internal/vocabulary`, component `vocabulary`, ADR 0253) is the bottom
-tier: the types a table stores and the packages they are built from, such as `channels`,
+application tier: the types a table stores and the packages they are built from, such as `channels`,
 `providers`, `mailboxprovider`, `holdreason`, `skipreason`, `deferralcause`, `systemevent`,
 `emailaddress`, `apiversion`, `timezone`, `closedset`, and the stored definition documents the ent
 schema types its `jsonb` columns with (ADR 0169: `conditiontree`, `automationstep`, `ruleaction`,
-`httpspec`). It imports nothing of ours but itself and the bounds (the packages of `internal/kernel/bounds`, one per owner, component
-`kernel-bounds`: `emailaddress` and `localcalendar` import their own and `ent` those of the columns it sizes), and the generated `ent` imports no other kernel package, so a new message, field
+`httpspec`). It imports only itself, libraries and the bounds (the packages of `internal/kernel/bounds`, one per owner, component
+`kernel-bounds`: `emailaddress` imports its own and `ent` those of the columns it sizes), and the generated `ent` imports no other kernel package, so a new message, field
 name or error code does not rebuild it. A vocabulary type refuses with its own error; the wrapper in
-`validation` that reads it from input gives the refusal its code and message. Until their tickets
-split them, `emailblocks`, `telegramrender`, `localcalendar`, `automationstep`, `sendingsource` and
-`apiversion` still import the kernel, each import suppressed at its line. The kernel
+`validation` that reads it from input gives the refusal its code and message. The kernel
 (`internal/kernel`, component `kernel`, ADR 0102) sits above it: the packages that import none of
-ours but the kernel and the vocabulary, such as `tokenscope`, `jobkind`, `jobrun` and the helpers that
+ours but the kernel, the vocabulary and libraries, such as `tokenscope`, `jobkind`, `jobrun` and the helpers that
 know no domain module (`i18n`, `validation`, `pagination`, `patch`, `secrets`, `credentials`,
-`ratio`, `editorlength`, the bounded Liquid engine `liquid` and the renderers `emailrender` and
+`ratio`, `editorlength`, and the renderers `emailrender` and
 `smsrender`). Every component may import both, and easement fails their import of any other package
 of ours, the generated `ent` and `gen` trees
 included; a package that needs one is not kernel. The infrastructure (`internal/infra`, component

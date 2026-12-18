@@ -23,8 +23,8 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // ErrInvalidContent is what Lint fails with: the subject or body cannot render, so it is refused

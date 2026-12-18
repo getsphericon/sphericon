@@ -3,11 +3,11 @@ package outboundmessages
 import (
 	stdhtml "html"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // The footer of a marketing email is the author's: ordinary paragraphs carrying the merge tags

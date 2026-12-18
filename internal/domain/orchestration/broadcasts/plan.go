@@ -275,7 +275,7 @@ type plannedRecipient struct {
 
 // recipientsOf is the Contacts of the audience as the plan takes them. Under a Local-time schedule
 // (ADR 0157) each is due at the schedule's time on its date in its own time zone, else the
-// Workspace's, else UTC (localcalendar.Zone: a zone the database does not know is the Workspace's),
+// Workspace's, else UTC (timezone.Zone: a zone the database does not know is the Workspace's),
 // by the local calendar's rules for a time a daylight-saving change skips or repeats, and they are
 // listed in the order they fall due, by id among those due together. Otherwise they are listed by id.
 func (d *Delivery) recipientsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, audience *ent.ContactQuery) ([]plannedRecipient, error) {

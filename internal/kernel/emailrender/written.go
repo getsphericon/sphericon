@@ -2,14 +2,16 @@ package emailrender
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailrenderbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
 // Written is a message's content on email as it is written (ADR 0218): its subject, the preview
@@ -78,13 +80,13 @@ func Build(w Written) (string, error) {
 	if len(w.Doc) == 0 {
 		// Nothing to render, but the style is stored all the same: it is held to its rules.
 		if err := emailblocksrender.Check(emptyDocument, w.Style); err != nil {
-			return "", refused(err)
+			return "", DocumentError(err)
 		}
 		return "", Check(subject, "")
 	}
 	body, err := emailblocksrender.Render(w.Doc, w.Style, w.PreviewText)
 	if err != nil {
-		return "", refused(err)
+		return "", DocumentError(err)
 	}
 	if err := Check(subject, body); err != nil {
 		return "", err
@@ -95,11 +97,18 @@ func Build(w Written) (string, error) {
 // emptyDocument is a document of no blocks, which a style alone is checked with.
 var emptyDocument = []byte("[]")
 
-// refused is a failure of the check or the render: the refusal of every violation as it is, or the
-// error.
-func refused(err error) error {
-	if validation.IsRefusal(err) {
-		return err
+// DocumentError translates the editor's paths into the same field refusals for
+// a whole message, a Brand kit style and a footer.
+func DocumentError(err error) error {
+	if err == nil {
+		return nil
+	}
+	if invalid, ok := errors.AsType[*emailblocksrender.Violations](err); ok {
+		refused := &validation.FieldsError{}
+		for _, field := range invalid.Fields {
+			refused.Add(field.Path, i18n.ID{}, field.Reason)
+		}
+		return refused
 	}
 	return fmt.Errorf("emailrender: render the document: %w", err)
 }

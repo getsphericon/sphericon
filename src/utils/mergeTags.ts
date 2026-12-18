@@ -1,3 +1,5 @@
+import { mergeTag } from '@sphericon/liquid'
+
 import type { IntegrationChannel } from '../generated/site/types.gen.ts'
 
 // The merge tags every send binds from the Contact's core fields (outboundmessages.Bindings, whose
@@ -137,11 +139,6 @@ const CHANNEL_OWN_TAGS: Record<
 export function channelTags(channel: IntegrationChannel, bound: BoundTags): readonly string[] {
   const own = CHANNEL_OWN_TAGS[channel]
   return [...CONTACT_TAGS, ...own.before, ...bound.tags, ...own.after]
-}
-
-// A merge tag as it is written in a message's text, the Liquid output of the tag's name.
-export function mergeTag(name: string): string {
-  return `{{ ${name} }}`
 }
 
 // The text with the merge tag typed over the field's selection, or after the text when the field is

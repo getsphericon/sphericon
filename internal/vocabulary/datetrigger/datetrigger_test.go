@@ -10,7 +10,8 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // zones hold the extremes of the offsets (Kiritimati +14, American Samoa -11; -12 is the zone of
@@ -47,7 +48,7 @@ func drawHolder(t *rapid.T) (datetrigger.Holder, datetrigger.Field) {
 // occurrenceOf is the moment of the date's occurrence in an anniversary year it has one in, for
 // the holder read in its zone and the Workspace's.
 func occurrenceOf(t *rapid.T, d datetrigger.Date, h datetrigger.Holder, contactZone, workspaceZone *string) time.Time {
-	workspace, err := localcalendar.Zone(nil, workspaceZone)
+	workspace, err := timezone.Zone(nil, workspaceZone)
 	require.NoError(t, err)
 	held, ok := d.Field.Of(h, workspace)
 	require.True(t, ok, "the holder holds a date")
@@ -55,7 +56,7 @@ func occurrenceOf(t *rapid.T, d datetrigger.Date, h datetrigger.Holder, contactZ
 	if d.Recurrence == localcalendar.Yearly {
 		year += rapid.IntRange(1, 40).Draw(t, "years")
 	}
-	loc, err := localcalendar.Zone(contactZone, workspaceZone)
+	loc, err := timezone.Zone(contactZone, workspaceZone)
 	require.NoError(t, err)
 	sched, err := d.Schedule()
 	require.NoError(t, err)

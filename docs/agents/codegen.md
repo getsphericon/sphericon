@@ -6,6 +6,7 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 ```
 typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
   openapi/site      ──ogen──▶ gen/site       (Go server)   ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
+  openapi/site      ──openapi-ts──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
   openapi/external  ──ogen──▶ gen/external    (Go server)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
   openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}

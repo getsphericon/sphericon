@@ -1,5 +1,5 @@
 // Package boundgen writes the value bounds of the TypeSpec contract into Go constants, each group
-// into a package of its owner under internal/kernel/bounds (ADR 0107, ADR 0264): the contract stays
+// into a package of its owner under internal/kernel/bounds or its library (ADR 0107, ADR 0264): the contract stays
 // the one place a bound is written, and the domain module that owns the field checks every write
 // against the constant, whichever driver made it.
 // Bounds lists the bounds the core checks, each with the schema and property the contract declares
@@ -23,7 +23,7 @@ import (
 	"strings"
 )
 
-// Dir is the directory tools/boundgen writes the packages of bounds into, relative to the repository
+// Dir holds application bounds. Each library holds its own bounds. Paths are relative to the repository
 // root: a package <owner>bounds in a directory of its own, a file bounds_gen.go in it.
 const Dir = "internal/kernel/bounds"
 
@@ -135,7 +135,7 @@ func Write() error {
 	return nil
 }
 
-// writePackages writes each package of bounds to its directory under Dir and removes the generated
+// writePackages writes each package of bounds beside its library owner or under Dir and removes the generated
 // file of a directory that has no package left.
 func writePackages(pkgs map[string][]byte) error {
 	stale, err := filepath.Glob(filepath.Join(Dir, "*", file))
@@ -145,8 +145,26 @@ func writePackages(pkgs map[string][]byte) error {
 	if err := os.Remove(filepath.Join(Dir, file)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
+	libFiles, err := filepath.Glob(filepath.Join("libs", "*", "*bounds", file))
+	if err != nil {
+		return err
+	}
+	stale = append(stale, libFiles...)
+	// A library must build without importing the application, including its kernel.
+	libraries := map[string]string{}
+	for _, b := range Bounds {
+		if owner, ok := firstGoOwner(b.Owners); ok && strings.HasPrefix(owner, "libs/") {
+			libraries[packageOf(owner)] = filepath.Dir(owner)
+		}
+	}
+	written := map[string]bool{}
 	for name, src := range pkgs {
-		dir := filepath.Join(Dir, name)
+		parent := libraries[name]
+		if parent == "" {
+			parent = Dir
+		}
+		dir := filepath.Join(parent, name)
+		written[dir] = true
 		if err := os.MkdirAll(dir, 0o750); err != nil {
 			return err
 		}
@@ -155,10 +173,10 @@ func writePackages(pkgs map[string][]byte) error {
 		}
 	}
 	for _, path := range stale {
-		if _, ok := pkgs[filepath.Base(filepath.Dir(path))]; ok {
+		if written[filepath.Dir(path)] {
 			continue
 		}
-		if err := os.RemoveAll(filepath.Dir(path)); err != nil {
+		if err := os.Remove(path); err != nil {
 			return err
 		}
 	}

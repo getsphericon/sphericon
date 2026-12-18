@@ -522,7 +522,7 @@ extends = "test-db"
 # Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
 env = { CGO_ENABLED = "1" }
 run = [
-  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 
@@ -748,7 +748,7 @@ description = "openapi/{service,external,site,staff} (x-required-scopes, x-requi
 run = "go run ./tools/scopegen"
 
 ["generate:bounds"]
-description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds, ADR 0264) and the tracker's bounds.gen.ts"
+description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
 ["generate:sdks"]
@@ -905,7 +905,7 @@ run = [
 ["check:css"]
 description = "The project has no custom CSS: no stylesheet may be tracked but a CSS module of a component (library CSS comes from node_modules)"
 run = '''
-if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$' | grep -Ev '^src/components/[^/]+\.module\.css$'; then
+if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$' | grep -Ev '^(src/components/[^/]+|libs/email-editor/editor/EmailBlocksEditor)\.module\.css$'; then
   echo 'error: custom CSS is not allowed, style through Mantine (CODING_STANDARDS.md)'; exit 1
 fi
 '''

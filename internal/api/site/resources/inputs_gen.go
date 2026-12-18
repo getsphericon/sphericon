@@ -65,15 +65,15 @@ import (
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 type InputsImpl struct{}
