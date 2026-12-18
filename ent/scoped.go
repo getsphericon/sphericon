@@ -238,6 +238,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_skipped_entries", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_skipped_entries", "automation_id"}]["AutomationSkippedEntry"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"automation_skipped_entries", "trigger_version_id"}] == nil {
+		serves[column{"automation_skipped_entries", "trigger_version_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automation_skipped_entries", "trigger_version_id"}]["AutomationSkippedEntry"] = edgeRef{edge: "trigger_version", entity: "AutomationVersion"}
 	if serves[column{"automation_skipped_entries", "contact_id"}] == nil {
 		serves[column{"automation_skipped_entries", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -10251,6 +10255,24 @@ func (x *AutomationSkippedEntryScopedCreate) SetNillableSourceID(v *string) *Aut
 
 const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableSourceID = RoleStep
 
+// SetTriggerVersionID sets the "trigger_version_id" field.
+func (x *AutomationSkippedEntryScopedCreate) SetTriggerVersionID(v int64) *AutomationSkippedEntryScopedCreate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetTriggerVersionID(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetTriggerVersionID = RoleStep
+
+// SetNillableTriggerVersionID sets the "trigger_version_id" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedCreate) SetNillableTriggerVersionID(v *int64) *AutomationSkippedEntryScopedCreate {
+	if v != nil {
+		x.SetTriggerVersionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableTriggerVersionID = RoleStep
+
 // SetFiringID sets the "firing_id" field.
 func (x *AutomationSkippedEntryScopedCreate) SetFiringID(v int64) *AutomationSkippedEntryScopedCreate {
 	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetFiringID(v) })
@@ -10346,6 +10368,14 @@ func (x *AutomationSkippedEntryScopedCreate) SetAutomation(v *Automation) *Autom
 }
 
 const RoleOf_AutomationSkippedEntryScopedCreate_SetAutomation = RoleStep
+
+// SetTriggerVersion sets the "trigger_version" edge to the AutomationVersion entity.
+func (x *AutomationSkippedEntryScopedCreate) SetTriggerVersion(v *AutomationVersion) *AutomationSkippedEntryScopedCreate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetTriggerVersion(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetTriggerVersion = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *AutomationSkippedEntryScopedCreate) SetContact(v *Contact) *AutomationSkippedEntryScopedCreate {
@@ -45990,13 +46020,13 @@ func (x *EventSourceInputScopedCreate) SetEnabled(v bool) *EventSourceInputScope
 
 const RoleOf_EventSourceInputScopedCreate_SetEnabled = RoleStep
 
-// SetServerOnly sets the "server_only" field.
-func (x *EventSourceInputScopedCreate) SetServerOnly(v bool) *EventSourceInputScopedCreate {
-	x.set = append(x.set, func(b *EventSourceInputCreate) { b.SetServerOnly(v) })
+// SetTrustState sets the "trust_state" field.
+func (x *EventSourceInputScopedCreate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedCreate {
+	x.set = append(x.set, func(b *EventSourceInputCreate) { b.SetTrustState(v) })
 	return x
 }
 
-const RoleOf_EventSourceInputScopedCreate_SetServerOnly = RoleStep
+const RoleOf_EventSourceInputScopedCreate_SetTrustState = RoleStep
 
 // SetLastDeliveredAt sets the "last_delivered_at" field.
 func (x *EventSourceInputScopedCreate) SetLastDeliveredAt(v time.Time) *EventSourceInputScopedCreate {
@@ -46234,23 +46264,27 @@ func (x *EventSourceInputScopedUpdateOne) SetNillableEnabled(v *bool) *EventSour
 
 const RoleOf_EventSourceInputScopedUpdateOne_SetNillableEnabled = RoleStep
 
-// SetServerOnly sets the "server_only" field.
-func (x *EventSourceInputScopedUpdateOne) SetServerOnly(v bool) *EventSourceInputScopedUpdateOne {
-	x.set = append(x.set, func(b *EventSourceInputUpdateOne) { b.SetServerOnly(v) })
+// SetTrustState sets the "trust_state" field.
+func (x *EventSourceInputScopedUpdateOne) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceInputUpdateOne) { b.SetTrustState(v) })
 	return x
 }
 
-const RoleOf_EventSourceInputScopedUpdateOne_SetServerOnly = RoleStep
+const RoleOf_EventSourceInputScopedUpdateOne_SetTrustState = RoleStep
 
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (x *EventSourceInputScopedUpdateOne) SetNillableServerOnly(v *bool) *EventSourceInputScopedUpdateOne {
+const SetsState_EventSourceInputScopedUpdateOne_SetTrustState = "TrustState"
+
+// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
+func (x *EventSourceInputScopedUpdateOne) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputScopedUpdateOne {
 	if v != nil {
-		x.SetServerOnly(*v)
+		x.SetTrustState(*v)
 	}
 	return x
 }
 
-const RoleOf_EventSourceInputScopedUpdateOne_SetNillableServerOnly = RoleStep
+const RoleOf_EventSourceInputScopedUpdateOne_SetNillableTrustState = RoleStep
+
+const SetsState_EventSourceInputScopedUpdateOne_SetNillableTrustState = "TrustState"
 
 // SetLastDeliveredAt sets the "last_delivered_at" field.
 func (x *EventSourceInputScopedUpdateOne) SetLastDeliveredAt(v time.Time) *EventSourceInputScopedUpdateOne {
@@ -46476,23 +46510,27 @@ func (x *EventSourceInputScopedUpdate) SetNillableEnabled(v *bool) *EventSourceI
 
 const RoleOf_EventSourceInputScopedUpdate_SetNillableEnabled = RoleStep
 
-// SetServerOnly sets the "server_only" field.
-func (x *EventSourceInputScopedUpdate) SetServerOnly(v bool) *EventSourceInputScopedUpdate {
-	x.set = append(x.set, func(b *EventSourceInputUpdate) { b.SetServerOnly(v) })
+// SetTrustState sets the "trust_state" field.
+func (x *EventSourceInputScopedUpdate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceInputUpdate) { b.SetTrustState(v) })
 	return x
 }
 
-const RoleOf_EventSourceInputScopedUpdate_SetServerOnly = RoleStep
+const RoleOf_EventSourceInputScopedUpdate_SetTrustState = RoleStep
 
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (x *EventSourceInputScopedUpdate) SetNillableServerOnly(v *bool) *EventSourceInputScopedUpdate {
+const SetsState_EventSourceInputScopedUpdate_SetTrustState = "TrustState"
+
+// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
+func (x *EventSourceInputScopedUpdate) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputScopedUpdate {
 	if v != nil {
-		x.SetServerOnly(*v)
+		x.SetTrustState(*v)
 	}
 	return x
 }
 
-const RoleOf_EventSourceInputScopedUpdate_SetNillableServerOnly = RoleStep
+const RoleOf_EventSourceInputScopedUpdate_SetNillableTrustState = RoleStep
+
+const SetsState_EventSourceInputScopedUpdate_SetNillableTrustState = "TrustState"
 
 // SetLastDeliveredAt sets the "last_delivered_at" field.
 func (x *EventSourceInputScopedUpdate) SetLastDeliveredAt(v time.Time) *EventSourceInputScopedUpdate {

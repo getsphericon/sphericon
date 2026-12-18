@@ -37,6 +37,7 @@ import {
   EventSourceLifecycleActions,
   RestoreEventSourceInput,
 } from './EventSourceLifecycleActions.tsx'
+import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRotation.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
@@ -115,6 +116,7 @@ function PlatformInput({
   const available = entry?.eventSourceAvailable === true
   // An Event source without a Key is disconnected: it stays for its Visitors and its declaration.
   const keyPrefix = source?.keyPrefix ?? null
+  const inputPath = source && { workspaceId, platform, inputId: source.inputId }
   const archived = source !== undefined && source.archivedAt !== null
 
   if (!entry && !source) {
@@ -131,6 +133,7 @@ function PlatformInput({
           <PlatformActions
             workspaceId={workspaceId}
             platform={platform}
+            inputPath={inputPath}
             name={name}
             source={source}
             available={available}
@@ -139,12 +142,7 @@ function PlatformInput({
         )}
       </PageHeader>
       {source && (
-        <PlatformInputSelector
-          inputs={inputs}
-          source={source}
-          workspaceId={workspaceId}
-          canManage={canManage}
-        />
+        <PlatformInputSelector inputs={inputs} source={source} workspaceId={workspaceId} />
       )}
       <StatusLine
         status={
@@ -160,15 +158,12 @@ function PlatformInput({
       {archived ? (
         <Alert>{t(($) => $.settings.eventSources.archivedDescription)}</Alert>
       ) : (
-        <PlatformSetup platform={platform} entry={entry} keyPrefix={keyPrefix} />
+        <PlatformSetup entry={entry} keyPrefix={keyPrefix} />
       )}
-      {source?.keyPrefix && <KeyMetadata source={source} />}
-      {source?.previousKey && (
-        <PreviousKeyMetadata key={source.previousKey.prefix} previousKey={source.previousKey} />
-      )}
-      {source && (
+      {source && <InputKeyMetadata source={source} />}
+      {source && inputPath && (
         <ServerOnlySwitch
-          workspaceId={workspaceId}
+          path={inputPath}
           source={source}
           canManage={canManage && !archived}
           onKeyChange={setIssuedKey}
@@ -193,18 +188,15 @@ function PlatformInputSelector({
   inputs,
   source,
   workspaceId,
-  canManage,
 }: {
   inputs: SiteEventSourceResource[]
   source: SiteEventSourceResource
   workspaceId: string
-  canManage: boolean
 }) {
   const { t } = useTranslation()
   const { platform } = source
   const activeInputs = inputs.filter((input) => input.archivedAt === null)
   const archivedInputs = inputs.filter((input) => input.archivedAt !== null)
-  const archived = source.archivedAt !== null
   const inputLink = (input: SiteEventSourceResource) => (
     <ButtonLink
       key={input.inputId}
@@ -220,21 +212,7 @@ function PlatformInputSelector({
 
   return (
     <Stack gap="xs">
-      <Group>
-        {activeInputs.map((input) => inputLink(input))}
-        {canManage && (
-          <>
-            <PlatformInputNameAction workspaceId={workspaceId} platform={platform} />
-            {!archived && (
-              <PlatformInputNameAction
-                workspaceId={workspaceId}
-                platform={platform}
-                source={source}
-              />
-            )}
-          </>
-        )}
-      </Group>
+      <Group>{activeInputs.map((input) => inputLink(input))}</Group>
       {archivedInputs.length > 0 && (
         <Stack gap="xs">
           <Text size="sm" fw={600}>
@@ -303,6 +281,17 @@ function DeliveryActivity({
   )
 }
 
+function InputKeyMetadata({ source }: { source: SiteEventSourceResource }) {
+  return (
+    <>
+      {source.keyPrefix && <KeyMetadata source={source} />}
+      {source.previousKey && (
+        <PreviousKeyMetadata key={source.previousKey.prefix} previousKey={source.previousKey} />
+      )}
+    </>
+  )
+}
+
 function KeyMetadata({ source }: { source: SiteEventSourceResource }) {
   const { t } = useTranslation()
   return (
@@ -340,6 +329,7 @@ function KeyMetadata({ source }: { source: SiteEventSourceResource }) {
 function PlatformActions({
   workspaceId,
   platform,
+  inputPath,
   name,
   source,
   available,
@@ -347,6 +337,7 @@ function PlatformActions({
 }: {
   workspaceId: string
   platform: string
+  inputPath: EventSourceInputPath | undefined
   name: string
   source: SiteEventSourceResource | undefined
   available: boolean
@@ -371,7 +362,7 @@ function PlatformActions({
     onDone: () => onKeyChange(null),
   })
 
-  if (source === undefined) {
+  if (source === undefined || inputPath === undefined) {
     return (
       <Button
         loading={issue.isPending}
@@ -382,12 +373,19 @@ function PlatformActions({
       </Button>
     )
   }
+  const add = <PlatformInputNameAction workspaceId={workspaceId} platform={platform} />
   if (source.archivedAt !== null) {
-    return <RestoreEventSourceInput workspaceId={workspaceId} source={source} />
+    return (
+      <Group>
+        {add}
+        <RestoreEventSourceInput path={inputPath} />
+      </Group>
+    )
   }
-  const inputPath = { ...path, inputId: source.inputId }
   return (
     <Group>
+      {add}
+      <PlatformInputNameAction workspaceId={workspaceId} platform={platform} source={source} />
       {source.keyPrefix === null && (
         <Button loading={reissue.isPending} onClick={() => reissue.mutate({ path: inputPath })}>
           {t(($) => $.settings.eventSources.issueNewKey)}
@@ -395,11 +393,7 @@ function PlatformActions({
       )}
       <ResourceActionsMenu label={t(($) => $.settings.eventSources.actions)}>
         {source.keyPrefix !== null && (
-          <EventSourceRotationActions
-            source={source}
-            workspaceId={workspaceId}
-            onKeyChange={onKeyChange}
-          />
+          <EventSourceRotationActions source={source} path={inputPath} onKeyChange={onKeyChange} />
         )}
         {source.keyPrefix !== null && (
           <Menu.Item
@@ -410,6 +404,7 @@ function PlatformActions({
                 title: t(($) => $.settings.eventSources.disconnectConfirmTitle),
                 description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
                 confirmLabel: t(($) => $.settings.eventSources.revokeAccess),
+                typedName: source.inputName,
                 onConfirm: () => revoke.mutate({ path: inputPath }),
               })
             }
@@ -418,7 +413,7 @@ function PlatformActions({
           </Menu.Item>
         )}
         <EventSourceLifecycleActions
-          workspaceId={workspaceId}
+          path={inputPath}
           source={source}
           onArchive={() => onKeyChange(null)}
         />
@@ -428,12 +423,12 @@ function PlatformActions({
 }
 
 function ServerOnlySwitch({
-  workspaceId,
+  path,
   source,
   canManage,
   onKeyChange,
 }: {
-  workspaceId: string
+  path: EventSourceInputPath
   source: SiteEventSourceResource
   canManage: boolean
   onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
@@ -451,16 +446,26 @@ function ServerOnlySwitch({
   })
   const changeTrust = (serverOnly: boolean) =>
     declare.mutate({
-      path: { workspaceId, platform: source.platform, inputId: source.inputId },
+      path,
       body: { serverOnly },
     })
+
+  if (!canManage) {
+    return (
+      <Text size="sm">
+        {source.serverOnly
+          ? t(($) => $.settings.eventSources.serverOnly)
+          : t(($) => $.settings.eventSources.serverOnlyOff)}
+      </Text>
+    )
+  }
 
   return (
     <Switch
       label={t(($) => $.settings.eventSources.serverOnly)}
       description={t(($) => $.settings.eventSources.serverOnlyDescription)}
       checked={source.serverOnly}
-      disabled={!canManage || declare.isPending}
+      disabled={declare.isPending}
       onChange={(event) => {
         if (!event.currentTarget.checked) {
           changeTrust(false)
@@ -470,6 +475,7 @@ function ServerOnlySwitch({
           title: t(($) => $.settings.eventSources.serverOnlyConfirmTitle),
           description: t(($) => $.settings.eventSources.serverOnlyConfirmDescription),
           confirmLabel: t(($) => $.settings.eventSources.serverOnlyConfirm),
+          typedName: source.keyPrefix === null ? undefined : source.inputName,
           onConfirm: () => changeTrust(true),
         })
       }}

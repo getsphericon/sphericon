@@ -855,6 +855,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source connection.OrderSubscriptionState) siteapi.OrderSubscriptionState
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
+	// goverter:map . EventSourcePaths | eventSourcePaths
 	// goverter:map IconURL IconUrl | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry

@@ -132,11 +132,20 @@ namespace SiteConnections {
     | Problem;
 }
 
+/** Relative endpoints for configuring and testing a platform's Event source. */
+model SiteEventSourcePaths {
+  delivery: string;
+  testAuth: string;
+  testDelivery: string;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
 
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;
+
+  eventSourcePaths?: SiteEventSourcePaths;
 }
 
 namespace SiteConnections {

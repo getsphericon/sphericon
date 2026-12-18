@@ -27,6 +27,8 @@ const (
 	FieldContactID = "contact_id"
 	// FieldSourceID holds the string denoting the source_id field in the database.
 	FieldSourceID = "source_id"
+	// FieldTriggerVersionID holds the string denoting the trigger_version_id field in the database.
+	FieldTriggerVersionID = "trigger_version_id"
 	// FieldFiringID holds the string denoting the firing_id field in the database.
 	FieldFiringID = "firing_id"
 	// FieldEnrollingRunID holds the string denoting the enrolling_run_id field in the database.
@@ -43,6 +45,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
 	EdgeAutomation = "automation"
+	// EdgeTriggerVersion holds the string denoting the trigger_version edge name in mutations.
+	EdgeTriggerVersion = "trigger_version"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
 	EdgeContact = "contact"
 	// EdgeFiring holds the string denoting the firing edge name in mutations.
@@ -63,6 +67,13 @@ const (
 	AutomationInverseTable = "automations"
 	// AutomationColumn is the table column denoting the automation relation/edge.
 	AutomationColumn = "automation_id"
+	// TriggerVersionTable is the table that holds the trigger_version relation/edge.
+	TriggerVersionTable = "automation_skipped_entries"
+	// TriggerVersionInverseTable is the table name for the AutomationVersion entity.
+	// It exists in this package in order to avoid circular dependency with the "automationversion" package.
+	TriggerVersionInverseTable = "automation_versions"
+	// TriggerVersionColumn is the table column denoting the trigger_version relation/edge.
+	TriggerVersionColumn = "trigger_version_id"
 	// ContactTable is the table that holds the contact relation/edge.
 	ContactTable = "automation_skipped_entries"
 	// ContactInverseTable is the table name for the Contact entity.
@@ -88,6 +99,7 @@ var Columns = []string{
 	FieldAutomationID,
 	FieldContactID,
 	FieldSourceID,
+	FieldTriggerVersionID,
 	FieldFiringID,
 	FieldEnrollingRunID,
 	FieldEnrollingStepID,
@@ -182,6 +194,11 @@ func BySourceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
 }
 
+// ByTriggerVersionID orders the results by the trigger_version_id field.
+func ByTriggerVersionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTriggerVersionID, opts...).ToFunc()
+}
+
 // ByFiringID orders the results by the firing_id field.
 func ByFiringID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFiringID, opts...).ToFunc()
@@ -226,6 +243,13 @@ func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByTriggerVersionField orders the results by trigger_version field.
+func ByTriggerVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTriggerVersionStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByContactField orders the results by contact field.
 func ByContactField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -253,6 +277,13 @@ func newAutomationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
 	)
 }
+func newTriggerVersionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TriggerVersionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, TriggerVersionTable, TriggerVersionColumn),
+	)
+}
 func newContactStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -271,18 +302,21 @@ func newFiringStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasAutomation     = ""
-	ReadsOf_HasAutomationWith = "Automation"
-	ReadsOf_ByAutomationField = "Automation"
-	ReadsOf_HasContact        = ""
-	ReadsOf_HasContactWith    = "Contact"
-	ReadsOf_ByContactField    = "Contact"
-	ReadsOf_HasFiring         = ""
-	ReadsOf_HasFiringWith     = "RuleFiring"
-	ReadsOf_ByFiringField     = "RuleFiring"
+	ReadsOf_HasWorkspace          = ""
+	ReadsOf_HasWorkspaceWith      = "Workspace"
+	ReadsOf_ByWorkspaceField      = "Workspace"
+	ReadsOf_HasAutomation         = ""
+	ReadsOf_HasAutomationWith     = "Automation"
+	ReadsOf_ByAutomationField     = "Automation"
+	ReadsOf_HasTriggerVersion     = ""
+	ReadsOf_HasTriggerVersionWith = "AutomationVersion"
+	ReadsOf_ByTriggerVersionField = "AutomationVersion"
+	ReadsOf_HasContact            = ""
+	ReadsOf_HasContactWith        = "Contact"
+	ReadsOf_ByContactField        = "Contact"
+	ReadsOf_HasFiring             = ""
+	ReadsOf_HasFiringWith         = "RuleFiring"
+	ReadsOf_ByFiringField         = "RuleFiring"
 )
 
 // Values is every value of the Reason enum, in the schema's order.

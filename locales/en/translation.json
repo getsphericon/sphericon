@@ -3810,6 +3810,7 @@
       "serverOnlyConfirmTitle": "Declare this input server-only?",
       "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID. When it is off, an identify only fills what is empty.",
       "serverOnlyError": "Failed to change the Event source",
+      "serverOnlyOff": "Browser or mixed sources can send to this input",
       "setupGuide": "How to set up the webhook in {{platform}}",
       "setupGuides": "Setup guides",
       "switchGuide": "When switching senders, keep the same input and forward the original message IDs so retries are recognized.",

@@ -79,15 +79,9 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	post(backend.Key, `{"type":"group","userId":"backend-user","groupId":"backend-group"}`, http.StatusOK)
 	post(backend.Key, `{"type":"track","anonymousId":"backend-visitor","event":"Bad item"}`, http.StatusBadRequest)
 	post("invalid", `{"type":"track"}`, http.StatusUnauthorized)
-	// test writes: only the authoritative direct feed can deliver this store's order.
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err = owner.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
-		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect}},
-	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: acme()})
-	require.NoError(t, err)
 	sendInputMessage(t, env, "segment", backend.Key, fixtureInputMessage(t, "segment", "track_order_completed", map[string]any{
 		"properties": map[string]any{
-			"order_id": "order-1", "total": 59.9, "currency": "USD", "order_system": "storefront", "order_store": "alpine",
+			"order_id": "order-1", "total": 59.9, "currency": "USD", "order_system": "storefront", "order_store": "event-source-diagnostics",
 		},
 	}))
 	latest := activity(backend.Resource.InputId)

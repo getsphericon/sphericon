@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -24,17 +25,25 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, platform Platform,
 			if err != nil {
 				return db.NotFoundAs(err, ErrNotFound)
 			}
-			input, err := ts.EventSourceInput().Create().SetEventSourceID(source.ID).
-				SetName(name).SetIsDefault(false).SetEnabled(true).SetServerOnly(false).Save(ctx)
+			input, err := createInput(ctx, ts, source, name, false)
 			if err != nil {
 				return err
 			}
-			input.Edges.EventSource = source
 			out, err = issueIn(ctx, ts, input, m.now())
 			return err
 		})
 	})
 	return out, err
+}
+
+func createInput(ctx context.Context, s *ent.Scoped, source *ent.EventSource, name string, isDefault bool) (*ent.EventSourceInput, error) {
+	input, err := s.EventSourceInput().Create().SetEventSourceID(source.ID).
+		SetName(name).SetIsDefault(isDefault).SetEnabled(true).SetTrustState(eventsourceinput.TrustStateClaim).Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	input.Edges.EventSource = source
+	return input, nil
 }
 
 // RenameInput changes the display name while preserving the input's identity.
@@ -50,8 +59,8 @@ func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, platform Platfo
 		if err != nil {
 			return err
 		}
-		if err := ts.EventSourceInput().UpdateOneID(input.ID).SetName(name).Exec(ctx); err != nil {
-			return err
+		if err := ts.EventSourceInput().UpdateOneID(input.ID).Where(eventsourceinput.ArchivedAtIsNil()).SetName(name).Exec(ctx); err != nil {
+			return db.NotFoundAs(err, errArchived)
 		}
 		input.Name = name
 		out = inputView(input)

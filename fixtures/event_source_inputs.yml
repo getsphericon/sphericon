@@ -5,7 +5,7 @@
   name: Backend
   is_default: false
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 100 # fixture: EventSourceGlobexSegmentDefault
@@ -14,7 +14,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 2 # fixture: EventSourceStarkSegmentDefault
@@ -23,7 +23,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 3 # fixture: EventSourceStarkRudderStackDefault
@@ -32,7 +32,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: true
+  trust_state: server_only
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4 # fixture: EventSourceAcmeRudderStackDefault
@@ -41,7 +41,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 985000
@@ -50,7 +50,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 974020 # fixture: EventSourceSqExportSourceRudderStackDefault
@@ -59,7 +59,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 993000 # fixture: EventSourceVisitorNamespacesRudderStackDefault
@@ -68,7 +68,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 1090010 # fixture: EventSourceSqTrackerApartSegmentDefault
@@ -77,7 +77,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 904700 # fixture: EventSourceHushedSegmentDefault
@@ -86,7 +86,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   last_delivered_at: '{{daysAgo 3}}'
@@ -96,7 +96,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   last_delivered_at: '{{daysAgo 3}}'
@@ -107,7 +107,7 @@
   name: Server
   is_default: false
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   last_delivered_at: '{{daysAgo 8}}'
@@ -117,7 +117,7 @@
   name: Mobile
   is_default: false
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 974030 # fixture: EventSourceSqConfirmerRudderStackDefault
@@ -126,7 +126,7 @@
   name: Default
   is_default: true
   enabled: true
-  server_only: true
+  trust_state: server_only
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Acme's secondary input holds no Key, so the Audit transaction test can exercise its deletion.
@@ -136,6 +136,6 @@
   name: Backend
   is_default: false
   enabled: true
-  server_only: false
+  trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

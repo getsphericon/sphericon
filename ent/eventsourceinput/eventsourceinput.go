@@ -3,6 +3,7 @@
 package eventsourceinput
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -30,8 +31,8 @@ const (
 	FieldIsDefault = "is_default"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
-	// FieldServerOnly holds the string denoting the server_only field in the database.
-	FieldServerOnly = "server_only"
+	// FieldTrustState holds the string denoting the trust_state field in the database.
+	FieldTrustState = "trust_state"
 	// FieldLastDeliveredAt holds the string denoting the last_delivered_at field in the database.
 	FieldLastDeliveredAt = "last_delivered_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -76,7 +77,7 @@ var Columns = []string{
 	FieldName,
 	FieldIsDefault,
 	FieldEnabled,
-	FieldServerOnly,
+	FieldTrustState,
 	FieldLastDeliveredAt,
 }
 
@@ -100,6 +101,29 @@ var (
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 )
+
+// TrustState defines the type for the "trust_state" enum field.
+type TrustState string
+
+// TrustState values.
+const (
+	TrustStateClaim      TrustState = "claim"
+	TrustStateServerOnly TrustState = "server_only"
+)
+
+func (ts TrustState) String() string {
+	return string(ts)
+}
+
+// TrustStateValidator is a validator for the "trust_state" field enum values. It is called by the builders before save.
+func TrustStateValidator(ts TrustState) error {
+	switch ts {
+	case TrustStateClaim, TrustStateServerOnly:
+		return nil
+	default:
+		return fmt.Errorf("eventsourceinput: invalid enum value for trust_state field: %q", ts)
+	}
+}
 
 // OrderOption defines the ordering options for the EventSourceInput queries.
 type OrderOption func(*sql.Selector)
@@ -149,9 +173,9 @@ func ByEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnabled, opts...).ToFunc()
 }
 
-// ByServerOnly orders the results by the server_only field.
-func ByServerOnly(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldServerOnly, opts...).ToFunc()
+// ByTrustState orders the results by the trust_state field.
+func ByTrustState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTrustState, opts...).ToFunc()
 }
 
 // ByLastDeliveredAt orders the results by the last_delivered_at field.
@@ -222,3 +246,8 @@ const (
 	ReadsOf_ByKeysCount        = "EventSourceKey"
 	ReadsOf_ByKeys             = "EventSourceKey"
 )
+
+// Values is every value of the TrustState enum, in the schema's order.
+func (TrustState) Values() []string {
+	return []string{"claim", "server_only"}
+}

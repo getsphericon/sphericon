@@ -33919,6 +33919,12 @@
         },
         "description": "What a test asks of an Event property, including a filter of one list element."
       },
+      "EventSourceInputLabel": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "A name that distinguishes this feed on the platform page.",
+        "pattern": "\\S"
+      },
       "EventTrigger": {
         "type": "object",
         "required": ["kind", "action", "entryPolicy", "cooldownHours", "enrollmentKey"],
@@ -45297,10 +45303,9 @@
         "required": ["name"],
         "properties": {
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "$ref": "#/components/schemas/EventSourceInputLabel"
           }
         },
-        "description": "A name that distinguishes this feed on the platform page.",
         "additionalProperties": false
       },
       "SiteEventSourceKeyResponse": {
@@ -45316,6 +45321,22 @@
           }
         },
         "description": "An Event source with its Key, which is shown only once"
+      },
+      "SiteEventSourcePaths": {
+        "type": "object",
+        "required": ["delivery", "testAuth", "testDelivery"],
+        "properties": {
+          "delivery": {
+            "type": "string"
+          },
+          "testAuth": {
+            "type": "string"
+          },
+          "testDelivery": {
+            "type": "string"
+          }
+        },
+        "description": "Relative endpoints for configuring and testing a platform's Event source."
       },
       "SiteEventSourcePreviousKey": {
         "type": "object",
@@ -47705,6 +47726,9 @@
           "logoHash": {
             "type": "string",
             "description": "SHA-256 of the catalog PNG, empty when the adapter has no usable logo."
+          },
+          "eventSourcePaths": {
+            "$ref": "#/components/schemas/SiteEventSourcePaths"
           }
         }
       },

@@ -276,7 +276,7 @@ func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
 		assert.Equal(t, string(issued.Resource.InputId), e.Target.ID.Value)
 		diff, err := json.Marshal(e.Diff.Value)
 		require.NoError(t, err)
-		assert.Contains(t, string(diff), "server_only")
+		assert.Contains(t, string(diff), "trust_state")
 	}
 }
 

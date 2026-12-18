@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,7 +35,7 @@ func TestEventSourceUpgradePreservesAccessTrustAndDeliveryHistory(t *testing.T) 
 	connected, disconnected := inputs[0], inputs[1]
 	assert.Equal(t, "Default", connected.Name)
 	assert.True(t, connected.Enabled)
-	assert.True(t, connected.ServerOnly)
+	assert.Equal(t, eventsourceinput.TrustStateServerOnly, connected.TrustState)
 	require.NotNil(t, connected.LastDeliveredAt)
 	assert.Equal(t, time.Date(2026, 1, 3, 0, 0, 0, 0, time.UTC), connected.LastDeliveredAt.UTC())
 	prefixes := lo.Map(connected.Edges.Keys, func(key *ent.EventSourceKey, _ int) string { return key.Prefix })
@@ -54,6 +55,16 @@ func TestEventSourceUpgradePreservesAccessTrustAndDeliveryHistory(t *testing.T) 
 	assert.Equal(t, disconnected.ID, receipt.EventSourceInputID)
 	assert.Equal(t, []byte("migration-receipt"), receipt.MessageIDHash)
 	assert.Equal(t, time.Date(2026, 1, 4, 0, 0, 0, 0, time.UTC), receipt.CreatedAt.UTC())
+
+	attempts, err := s.TrackingAttempt().Query().Where(
+		trackingattempt.RequestIDIn("legacy-platform-attempt", "legacy-tracker-attempt"),
+	).All(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]*int64{
+		"legacy-platform-attempt": &connected.ID, "legacy-tracker-attempt": nil,
+	}, lo.SliceToMap(attempts, func(row *ent.TrackingAttempt) (string, *int64) {
+		return row.RequestID, row.EventSourceInputID
+	}))
 
 	tracks, err := s.Event().Query().Where(event.ActionIn("Anonymous visit", "Named visit", "Tracker visit")).All(ctx)
 	require.NoError(t, err)

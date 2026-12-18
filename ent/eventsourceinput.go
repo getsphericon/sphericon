@@ -35,8 +35,8 @@ type EventSourceInput struct {
 	IsDefault bool `json:"is_default,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
-	// ServerOnly holds the value of the "server_only" field.
-	ServerOnly bool `json:"server_only,omitempty"`
+	// TrustState holds the value of the "trust_state" field.
+	TrustState eventsourceinput.TrustState `json:"trust_state,omitempty"`
 	// LastDeliveredAt holds the value of the "last_delivered_at" field.
 	LastDeliveredAt *time.Time `json:"last_delivered_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -94,11 +94,11 @@ func (*EventSourceInput) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case eventsourceinput.FieldIsDefault, eventsourceinput.FieldEnabled, eventsourceinput.FieldServerOnly:
+		case eventsourceinput.FieldIsDefault, eventsourceinput.FieldEnabled:
 			values[i] = new(sql.NullBool)
 		case eventsourceinput.FieldID, eventsourceinput.FieldWorkspaceID, eventsourceinput.FieldEventSourceID:
 			values[i] = new(sql.NullInt64)
-		case eventsourceinput.FieldName:
+		case eventsourceinput.FieldName, eventsourceinput.FieldTrustState:
 			values[i] = new(sql.NullString)
 		case eventsourceinput.FieldCreatedAt, eventsourceinput.FieldUpdatedAt, eventsourceinput.FieldArchivedAt, eventsourceinput.FieldLastDeliveredAt:
 			values[i] = new(sql.NullTime)
@@ -172,11 +172,11 @@ func (_m *EventSourceInput) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Enabled = value.Bool
 			}
-		case eventsourceinput.FieldServerOnly:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field server_only", values[i])
+		case eventsourceinput.FieldTrustState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field trust_state", values[i])
 			} else if value.Valid {
-				_m.ServerOnly = value.Bool
+				_m.TrustState = eventsourceinput.TrustState(value.String)
 			}
 		case eventsourceinput.FieldLastDeliveredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -262,8 +262,8 @@ func (_m *EventSourceInput) String() string {
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))
 	builder.WriteString(", ")
-	builder.WriteString("server_only=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ServerOnly))
+	builder.WriteString("trust_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TrustState))
 	builder.WriteString(", ")
 	if v := _m.LastDeliveredAt; v != nil {
 		builder.WriteString("last_delivered_at=")

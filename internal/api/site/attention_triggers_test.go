@@ -36,6 +36,38 @@ func TestQuietTriggerNeedsAttentionUntilTheNextMatchEvenWhenSkipped(t *testing.T
 	assert.False(t, ok)
 }
 
+func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
+	env, _, _ := setupQuiet(t)
+	c := env.SiteActor(t, fixtures.HushedOwnerEmail)
+	ctx := t.Context()
+	const kind = siteapi.AttentionKindAutomationTriggerQuiet
+	id := testhelper.EID[siteapi.EntityId](fixtures.AutomationHushedQuietID)
+	visible := func() bool {
+		t.Helper()
+		_, ok := testhelper.AttentionItemAbout(attentionOf(t, c, hushed()), kind, fixtures.AutomationHushedQuietID)
+		return ok
+	}
+	publish := func(action string) {
+		t.Helper()
+		// test writes: publish a version with the same or a replaced Trigger and read Needs attention.
+		_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+			Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
+			Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: hushed(), ID: id})
+		require.NoError(t, err)
+		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{
+			Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id))),
+		}, siteapi.SiteAutomationsPublishParams{WorkspaceId: hushed(), ID: id})
+		require.NoError(t, err)
+	}
+
+	require.True(t, visible())
+	publish("quiet_onboarding")
+	assert.True(t, visible())
+	publish("replacement_onboarding")
+	assert.False(t, visible())
+}
+
 func TestQuietInputsReportOnlyTheAutomationsTheyExplain(t *testing.T) {
 	env, clock, _ := setupQuiet(t)
 	clock.Advance(-48 * time.Hour)

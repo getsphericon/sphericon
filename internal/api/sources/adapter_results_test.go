@@ -8,10 +8,13 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/rudderstack"
 	"github.com/getsphericon/integrations/segment"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -79,4 +82,60 @@ func TestMalformedAdapterResultInterruptsAfterTheAppliedPrefix(t *testing.T) {
 	assert.Equal(t, []string{intakeNow.Format(time.RFC3339Nano) + ` {"kept":true}`}, prefix)
 	assert.Empty(t, tail)
 	assert.Equal(t, []string{"rejected", "accepted"}, outcomes)
+}
+
+type transitioningAdapter struct {
+	*providerexec.Registry
+	transition func(context.Context) error
+}
+
+func (a transitioningAdapter) NormalizeEventSource(ctx context.Context, req *v1.NormalizeEventSourceRequest) (*v1.NormalizeEventSourceResponse, error) {
+	if err := a.transition(ctx); err != nil {
+		return nil, err
+	}
+	return a.Registry.NormalizeEventSource(ctx, req)
+}
+
+func TestIdentifyUsesTrustAfterAnInputIsDowngradedDuringNormalization(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(rudderstack.New()))
+	var env *testhelper.TestEnv
+	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
+		source := testhelper.Module[*eventsources.Module](env)
+		// test writes: lower the asserted authority before the in-flight Identify can use it.
+		_, err := source.SetServerOnly(ctx, env.DB.Scoped(fixtures.StarkID),
+			eventsources.SetServerOnlyInput{Platform: "rudderstack", InputID: fixtures.EventSourceStarkRudderStackDefaultID})
+		return err
+	}}
+	env = setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(adapter))
+
+	// test writes: a downgrade during normalization takes effect before Identify writes the Contact.
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "identify_existing_user")})
+
+	after := starkContact(t, env, "user-1")
+	assert.Equal(t, "Clear", *after.FirstName)
+	assert.Equal(t, fixtures.ContactStarkFullEmail, after.Email.String())
+	assert.Equal(t, new("Berlin"), after.City)
+}
+
+func TestTrackRefusesAKeyRevokedDuringNormalization(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(segment.New()))
+	var env *testhelper.TestEnv
+	adapter := transitioningAdapter{Registry: registry, transition: func(ctx context.Context) error {
+		source := testhelper.Module[*eventsources.Module](env)
+		// test writes: revoke the Key before the in-flight Track can use it.
+		return source.RevokeKey(ctx, env.DB.Scoped(fixtures.StarkID), "segment", fixtures.EventSourceStarkSegmentDefaultID)
+	}}
+	env = setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(adapter))
+
+	// test writes: a revocation during normalization prevents an already authenticated Track.
+	rec := deliver(t, env, delivery{
+		path: segmentPath, key: segmentKey,
+		body: `{"type":"track","event":"Revoked delivery","userId":"user-1","messageId":"revoked-during-normalization"}`,
+	})
+
+	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
+	stored := storedEvents(t, env, "Revoked delivery")
+	assert.Empty(t, stored)
 }

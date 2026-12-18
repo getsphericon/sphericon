@@ -44,6 +44,8 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The live version whose Event Trigger matched. Null for legacy entries and for other entry causes.
+		field.Int64("trigger_version_id").Optional().Nillable().Immutable(),
 		// The Rule Firing whose Enroll Action was refused; null for a Trigger's entry. The skipped
 		// entry goes with it (CASCADE).
 		field.Int64("firing_id").
@@ -97,6 +99,8 @@ func (AutomationSkippedEntry) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("automation", Automation.Type).Field("automation_id").Unique().Required().Immutable().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("trigger_version", AutomationVersion.Type).Field("trigger_version_id").Unique().Immutable().
+			Annotations(OwnerKey{Field: "automation_id"}),
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().Required().Immutable().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().
@@ -132,6 +136,10 @@ func (AutomationSkippedEntry) Indexes() []ent.Index {
 		// The report counts an Automation's skipped entries in a window; the list reads them newest
 		// first.
 		index.Fields("workspace_id", "automation_id", "occurred_at"),
+		// Both version keys select a version within its Workspace.
+		index.Fields("workspace_id", "trigger_version_id", "automation_id").
+			StorageKey("automation_skipped_entries_trigger_version_owner_idx").
+			Annotations(entsql.IndexWhere("trigger_version_id IS NOT NULL")),
 		// The contact foreign key's index: deleting a Contact finds its skipped entries by it.
 		index.Fields("workspace_id", "contact_id"),
 		// The firing foreign key's index.

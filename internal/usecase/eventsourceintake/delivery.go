@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -24,6 +25,7 @@ type Item struct {
 type Delivery struct {
 	Source  *ent.EventSource
 	Input   *ent.EventSourceInput
+	KeyID   int64
 	Attempt events.TrackingRequest
 	Items   iter.Seq2[Item, error]
 }
@@ -39,14 +41,19 @@ func (u *UseCase) ReceiveDelivery(ctx context.Context, s *ent.Scoped, d Delivery
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
-		in := Input{Platform: d.Source.Platform, SourceInput: d.Input, Message: item.Message}
+		in := Input{Platform: d.Source.Platform, SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
+		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
+			if err := u.checkAdmission(ctx, s, in); err != nil {
+				return DeliveryResult{}, err
+			}
+		}
 		d.Attempt.Call = item.Call
 		err := u.receiveItem(ctx, s, in, &d.Attempt, item.Payload, decodeErr)
 		if err == nil {
 			accepted = true
 			continue
 		}
-		if !validation.IsRefusal(err) {
+		if eventsources.IsAdmissionRefusal(err) || !validation.IsRefusal(err) {
 			return DeliveryResult{}, err
 		}
 		if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Kind() == validation.KindUnavailable {

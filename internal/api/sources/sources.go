@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
@@ -42,8 +43,10 @@ import (
 func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, normalizer providerexec.EventSourceNormalizer, now func() time.Time) http.Handler {
 	h := &handler{keys: keys, intake: intake, normalizer: normalizer, now: now}
 	mux := http.NewServeMux()
-	for _, mode := range []deliveryMode{liveDelivery, testAuthentication, testDelivery} {
-		mux.HandleFunc(http.MethodPost+" "+paths.Sources+"{platform}"+string(mode), func(w http.ResponseWriter, r *http.Request) {
+	for mode, endpoint := range map[deliveryMode]applink.Endpoint{
+		liveDelivery: paths.EventSourceDelivery, testAuthentication: paths.EventSourceTestAuth, testDelivery: paths.EventSourceTestDelivery,
+	} {
+		mux.HandleFunc(endpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 			platform := r.PathValue("platform")
 			if !visitornamespace.ValidPlatformID(platform) {
 				http.NotFound(w, r)
@@ -55,12 +58,12 @@ func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, norm
 	return mux
 }
 
-type deliveryMode string
+type deliveryMode uint8
 
 const (
-	liveDelivery       deliveryMode = ""
-	testAuthentication deliveryMode = "/test-auth"
-	testDelivery       deliveryMode = "/test"
+	liveDelivery deliveryMode = iota
+	testAuthentication
+	testDelivery
 )
 
 type handler struct {
@@ -137,11 +140,7 @@ func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w htt
 	if len(results) > 1 {
 		body = nil
 	}
-	if mode == testDelivery {
-		sampleDelivery(w, r, s, &attempt, results, body)
-		return
-	}
-	if len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
+	if mode == liveDelivery && len(results) == 1 && results[0].GetRefusal().GetInvalidBody() {
 		reason := results[0].GetRefusal().GetReason()
 		attempt.Call = callOf(results[0])
 		recordRejection(item(eventsourceintake.Message{}, body), reason)
@@ -152,13 +151,24 @@ func (h *handler) serve(platform eventsources.Platform, mode deliveryMode, w htt
 	items := iter.Seq2[eventsourceintake.Item, error](func(yield func(eventsourceintake.Item, error) bool) {
 		for _, normalized := range results {
 			message, err := toMessage(normalized)
+			if err != nil {
+				err = errNormalization
+			}
 			in := eventsourceintake.Item{Message: message, Call: callOf(normalized), Payload: item(message, body)}
 			if !yield(in, err) {
 				return
 			}
 		}
 	})
-	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, Attempt: attempt, Items: items}
+	if mode == testDelivery {
+		if err := h.intake.SampleDelivery(ctx, s, attempt, items); err != nil {
+			problem.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	input := eventsourceintake.Delivery{Source: authed.Source, Input: authed.Input, KeyID: authed.KeyID(), Attempt: attempt, Items: items}
 	result, err := h.intake.ReceiveDelivery(ctx, s, input)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)

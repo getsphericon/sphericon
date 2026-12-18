@@ -47,9 +47,6 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, platform Platform
 			if err != nil {
 				return err
 			}
-			if input.ArchivedAt != nil {
-				return ErrNotFound
-			}
 			keys := input.Edges.Keys
 			if len(keys) == 0 {
 				return errNoKeyToRotate

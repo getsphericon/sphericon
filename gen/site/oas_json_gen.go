@@ -43750,6 +43750,46 @@ func (s *EventPropertyTestSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes EventSourceInputLabel as json.
+func (s EventSourceInputLabel) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes EventSourceInputLabel from json.
+func (s *EventSourceInputLabel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventSourceInputLabel to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = EventSourceInputLabel(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EventSourceInputLabel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventSourceInputLabel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *EventTrigger) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -58517,6 +58557,46 @@ func (s OptSiteBroadcastScheduleInput) MarshalJSON() ([]byte, error) {
 func (s *OptSiteBroadcastScheduleInput) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSiteBroadcastScheduleInput{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteEventSourcePaths as json.
+func (o OptSiteEventSourcePaths) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteEventSourcePaths from json.
+func (o *OptSiteEventSourcePaths) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSiteEventSourcePaths to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSiteEventSourcePaths) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSiteEventSourcePaths) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSiteEventSourcePaths{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -101151,6 +101231,136 @@ func (s *SiteEventSourceKeyResponse) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteEventSourcePaths) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteEventSourcePaths) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("delivery")
+		e.Str(s.Delivery)
+	}
+	{
+		e.FieldStart("testAuth")
+		e.Str(s.TestAuth)
+	}
+	{
+		e.FieldStart("testDelivery")
+		e.Str(s.TestDelivery)
+	}
+}
+
+var jsonFieldsNameOfSiteEventSourcePaths = [3]string{
+	0: "delivery",
+	1: "testAuth",
+	2: "testDelivery",
+}
+
+// Decode decodes SiteEventSourcePaths from json.
+func (s *SiteEventSourcePaths) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteEventSourcePaths to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "delivery":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Delivery = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"delivery\"")
+			}
+		case "testAuth":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.TestAuth = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"testAuth\"")
+			}
+		case "testDelivery":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.TestDelivery = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"testDelivery\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteEventSourcePaths")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteEventSourcePaths) {
+					name = jsonFieldsNameOfSiteEventSourcePaths[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteEventSourcePaths) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteEventSourcePaths) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteEventSourcePreviousKey) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -115875,9 +116085,15 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		e.FieldStart("logoHash")
 		e.Str(s.LogoHash)
 	}
+	{
+		if s.EventSourcePaths.Set {
+			e.FieldStart("eventSourcePaths")
+			s.EventSourcePaths.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [14]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [15]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "eventSourceAvailable",
@@ -115892,6 +116108,7 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [14]string{
 	11: "accountSchema",
 	12: "smsSendSchema",
 	13: "logoHash",
+	14: "eventSourcePaths",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -116080,6 +116297,16 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"logoHash\"")
+			}
+		case "eventSourcePaths":
+			if err := func() error {
+				s.EventSourcePaths.Reset()
+				if err := s.EventSourcePaths.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"eventSourcePaths\"")
 			}
 		default:
 			return d.Skip()

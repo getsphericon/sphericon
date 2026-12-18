@@ -22,7 +22,7 @@ type Mutation struct {
 	name                *string
 	is_default          *bool
 	enabled             *bool
-	server_only         *bool
+	trust_state         *TrustState
 	last_delivered_at   *time.Time
 	clearedFields       map[string]struct{}
 	workspace           *int64
@@ -214,23 +214,23 @@ func (m *Mutation) ResetEnabled() {
 	m.enabled = nil
 }
 
-// SetServerOnly sets the "server_only" field.
-func (m *Mutation) SetServerOnly(b bool) {
-	m.server_only = &b
+// SetTrustState sets the "trust_state" field.
+func (m *Mutation) SetTrustState(es TrustState) {
+	m.trust_state = &es
 }
 
-// ServerOnly returns the value of the "server_only" field in the mutation.
-func (m *Mutation) ServerOnly() (r bool, exists bool) {
-	v := m.server_only
+// TrustState returns the value of the "trust_state" field in the mutation.
+func (m *Mutation) TrustState() (r TrustState, exists bool) {
+	v := m.trust_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetServerOnly resets all changes to the "server_only" field.
-func (m *Mutation) ResetServerOnly() {
-	m.server_only = nil
+// ResetTrustState resets all changes to the "trust_state" field.
+func (m *Mutation) ResetTrustState() {
+	m.trust_state = nil
 }
 
 // SetLastDeliveredAt sets the "last_delivered_at" field.
@@ -432,8 +432,8 @@ func (m *Mutation) Fields() []string {
 	if m.enabled != nil {
 		fields = append(fields, FieldEnabled)
 	}
-	if m.server_only != nil {
-		fields = append(fields, FieldServerOnly)
+	if m.trust_state != nil {
+		fields = append(fields, FieldTrustState)
 	}
 	if m.last_delivered_at != nil {
 		fields = append(fields, FieldLastDeliveredAt)
@@ -462,8 +462,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.IsDefault()
 	case FieldEnabled:
 		return m.Enabled()
-	case FieldServerOnly:
-		return m.ServerOnly()
+	case FieldTrustState:
+		return m.TrustState()
 	case FieldLastDeliveredAt:
 		return m.LastDeliveredAt()
 	}
@@ -538,12 +538,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEnabled(v)
 		return nil
-	case FieldServerOnly:
-		v, ok := value.(bool)
+	case FieldTrustState:
+		v, ok := value.(TrustState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetServerOnly(v)
+		m.SetTrustState(v)
 		return nil
 	case FieldLastDeliveredAt:
 		v, ok := value.(time.Time)
@@ -643,8 +643,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldEnabled:
 		m.ResetEnabled()
 		return nil
-	case FieldServerOnly:
-		m.ResetServerOnly()
+	case FieldTrustState:
+		m.ResetTrustState()
 		return nil
 	case FieldLastDeliveredAt:
 		m.ResetLastDeliveredAt()

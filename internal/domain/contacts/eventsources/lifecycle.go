@@ -20,7 +20,17 @@ func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, platform Platfor
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		err := l.Scope().EventSourceInput().UpdateOneID(inputID).
 			Where(onPlatform(platform), eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
-		return db.NotFoundAs(err, ErrNotFound)
+		if !ent.IsNotFound(err) {
+			return err
+		}
+		archived, err := l.Scope().EventSourceInput().QueryArchived().Where(eventsourceinput.ID(inputID), onPlatform(platform)).Exist(ctx)
+		if err != nil {
+			return err
+		}
+		if archived {
+			return errArchived
+		}
+		return ErrNotFound
 	})
 }
 

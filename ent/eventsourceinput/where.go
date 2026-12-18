@@ -95,11 +95,6 @@ func Enabled(v bool) predicate.EventSourceInput {
 	return predicate.EventSourceInput(sql.FieldEQ(FieldEnabled, v))
 }
 
-// ServerOnly applies equality check predicate on the "server_only" field. It's identical to ServerOnlyEQ.
-func ServerOnly(v bool) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldEQ(FieldServerOnly, v))
-}
-
 // LastDeliveredAt applies equality check predicate on the "last_delivered_at" field. It's identical to LastDeliveredAtEQ.
 func LastDeliveredAt(v time.Time) predicate.EventSourceInput {
 	return predicate.EventSourceInput(sql.FieldEQ(FieldLastDeliveredAt, v))
@@ -360,14 +355,24 @@ func EnabledNEQ(v bool) predicate.EventSourceInput {
 	return predicate.EventSourceInput(sql.FieldNEQ(FieldEnabled, v))
 }
 
-// ServerOnlyEQ applies the EQ predicate on the "server_only" field.
-func ServerOnlyEQ(v bool) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldEQ(FieldServerOnly, v))
+// TrustStateEQ applies the EQ predicate on the "trust_state" field.
+func TrustStateEQ(v TrustState) predicate.EventSourceInput {
+	return predicate.EventSourceInput(sql.FieldEQ(FieldTrustState, v))
 }
 
-// ServerOnlyNEQ applies the NEQ predicate on the "server_only" field.
-func ServerOnlyNEQ(v bool) predicate.EventSourceInput {
-	return predicate.EventSourceInput(sql.FieldNEQ(FieldServerOnly, v))
+// TrustStateNEQ applies the NEQ predicate on the "trust_state" field.
+func TrustStateNEQ(v TrustState) predicate.EventSourceInput {
+	return predicate.EventSourceInput(sql.FieldNEQ(FieldTrustState, v))
+}
+
+// TrustStateIn applies the In predicate on the "trust_state" field.
+func TrustStateIn(vs ...TrustState) predicate.EventSourceInput {
+	return predicate.EventSourceInput(sql.FieldIn(FieldTrustState, vs...))
+}
+
+// TrustStateNotIn applies the NotIn predicate on the "trust_state" field.
+func TrustStateNotIn(vs ...TrustState) predicate.EventSourceInput {
+	return predicate.EventSourceInput(sql.FieldNotIn(FieldTrustState, vs...))
 }
 
 // LastDeliveredAtEQ applies the EQ predicate on the "last_delivered_at" field.

@@ -2988,6 +2988,22 @@ func (c *AutomationSkippedEntryClient) QueryAutomation(_m *AutomationSkippedEntr
 	return query
 }
 
+// QueryTriggerVersion queries the trigger_version edge of a AutomationSkippedEntry.
+func (c *AutomationSkippedEntryClient) QueryTriggerVersion(_m *AutomationSkippedEntry) *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationskippedentry.Table, automationskippedentry.FieldID, id),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automationskippedentry.TriggerVersionTable, automationskippedentry.TriggerVersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryContact queries the contact edge of a AutomationSkippedEntry.
 func (c *AutomationSkippedEntryClient) QueryContact(_m *AutomationSkippedEntry) *ContactQuery {
 	query := (&ContactClient{config: c.config}).Query()

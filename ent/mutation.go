@@ -3605,6 +3605,23 @@ func (m *AutomationSkippedEntryMutation) OldSourceID(ctx context.Context) (v *st
 	return oldValue.SourceID, nil
 }
 
+// OldTriggerVersionID returns the old "trigger_version_id" field's value of the AutomationSkippedEntry entity.
+// If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSkippedEntryMutation) OldTriggerVersionID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerVersionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerVersionID: %w", err)
+	}
+	return oldValue.TriggerVersionID, nil
+}
+
 // OldFiringID returns the old "firing_id" field's value of the AutomationSkippedEntry entity.
 // If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -3724,6 +3741,8 @@ func (m *AutomationSkippedEntryMutation) OldField(ctx context.Context, name stri
 		return m.OldContactID(ctx)
 	case automationskippedentry.FieldSourceID:
 		return m.OldSourceID(ctx)
+	case automationskippedentry.FieldTriggerVersionID:
+		return m.OldTriggerVersionID(ctx)
 	case automationskippedentry.FieldFiringID:
 		return m.OldFiringID(ctx)
 	case automationskippedentry.FieldEnrollingRunID:
@@ -15212,21 +15231,21 @@ func (m *EventSourceInputMutation) OldEnabled(ctx context.Context) (v bool, err 
 	return oldValue.Enabled, nil
 }
 
-// OldServerOnly returns the old "server_only" field's value of the EventSourceInput entity.
+// OldTrustState returns the old "trust_state" field's value of the EventSourceInput entity.
 // If the EventSourceInput object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventSourceInputMutation) OldServerOnly(ctx context.Context) (v bool, err error) {
+func (m *EventSourceInputMutation) OldTrustState(ctx context.Context) (v eventsourceinput.TrustState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldServerOnly is only allowed on UpdateOne operations")
+		return v, errors.New("OldTrustState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldServerOnly requires an ID field in the mutation")
+		return v, errors.New("OldTrustState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerOnly: %w", err)
+		return v, fmt.Errorf("querying old value for OldTrustState: %w", err)
 	}
-	return oldValue.ServerOnly, nil
+	return oldValue.TrustState, nil
 }
 
 // OldLastDeliveredAt returns the old "last_delivered_at" field's value of the EventSourceInput entity.
@@ -15267,8 +15286,8 @@ func (m *EventSourceInputMutation) OldField(ctx context.Context, name string) (e
 		return m.OldIsDefault(ctx)
 	case eventsourceinput.FieldEnabled:
 		return m.OldEnabled(ctx)
-	case eventsourceinput.FieldServerOnly:
-		return m.OldServerOnly(ctx)
+	case eventsourceinput.FieldTrustState:
+		return m.OldTrustState(ctx)
 	case eventsourceinput.FieldLastDeliveredAt:
 		return m.OldLastDeliveredAt(ctx)
 	}

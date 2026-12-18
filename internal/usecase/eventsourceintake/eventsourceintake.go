@@ -35,6 +35,7 @@ type Input struct {
 	// (ADR 0260).
 	Platform    eventsources.Platform
 	SourceInput *ent.EventSourceInput
+	KeyID       int64
 	Message     Message
 }
 
@@ -131,7 +132,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 	if m.UserID == "" {
 		return u.recordAnonymous(ctx, s, in)
 	}
-	err := u.recording.RecordFromSource(ctx, s, in.SourceInput, eventrecording.Input{
+	err := u.recording.RecordFromSource(ctx, s, u.sourceDelivery(in), eventrecording.Input{
 		SubjectID:     m.UserID,
 		Email:         lo.EmptyableToPtr(m.Email),
 		Phone:         lo.EmptyableToPtr(m.Phone),
@@ -150,7 +151,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 // Visitor of that id.
 func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
-	err := u.recording.RecordAnonymous(ctx, s, in.SourceInput, eventrecording.AnonymousInput{
+	err := u.recording.RecordAnonymous(ctx, s, u.sourceDelivery(in), eventrecording.AnonymousInput{
 		VisitorID:     m.AnonymousID,
 		Action:        m.Action,
 		OccurredAt:    m.OccurredAt,
@@ -161,4 +162,21 @@ func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) 
 		return Result{}, err
 	}
 	return Result{Outcome: Stored}, nil
+}
+
+func (u *UseCase) sourceDelivery(in Input) eventrecording.SourceDelivery {
+	return eventrecording.SourceDelivery{
+		Input: in.SourceInput,
+		Admit: func(ctx context.Context, s *ent.Scoped) error {
+			_, err := u.sources.AdmitIn(ctx, s, in.SourceInput.ID, in.KeyID)
+			return err
+		},
+	}
+}
+
+// checkAdmission checks an item that has no live write transaction of its own.
+func (u *UseCase) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return u.sourceDelivery(in).Admit(ctx, ts)
+	})
 }

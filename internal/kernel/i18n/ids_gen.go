@@ -293,6 +293,7 @@ var (
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}
 	ErrorsEventSourceAdapterUnavailable                   = ID{key: "errors.event_source_adapter_unavailable"}
+	ErrorsEventSourceInputArchived                        = ID{key: "errors.event_source_input_archived"}
 	ErrorsEventSourceInputDisabled                        = ID{key: "errors.event_source_input_disabled"}
 	ErrorsEventSourceKeyExists                            = ID{key: "errors.event_source_key_exists"}
 	ErrorsEventSourceNoKeyToRotate                        = ID{key: "errors.event_source_no_key_to_rotate"}

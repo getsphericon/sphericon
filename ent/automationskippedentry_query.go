@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -23,15 +24,16 @@ import (
 // AutomationSkippedEntryQuery is the builder for querying AutomationSkippedEntry entities.
 type AutomationSkippedEntryQuery struct {
 	config
-	ctx            *QueryContext
-	order          []automationskippedentry.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.AutomationSkippedEntry
-	withWorkspace  *WorkspaceQuery
-	withAutomation *AutomationQuery
-	withContact    *ContactQuery
-	withFiring     *RuleFiringQuery
-	modifiers      []func(*sql.Selector)
+	ctx                *QueryContext
+	order              []automationskippedentry.OrderOption
+	inters             []Interceptor
+	predicates         []predicate.AutomationSkippedEntry
+	withWorkspace      *WorkspaceQuery
+	withAutomation     *AutomationQuery
+	withTriggerVersion *AutomationVersionQuery
+	withContact        *ContactQuery
+	withFiring         *RuleFiringQuery
+	modifiers          []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -105,6 +107,28 @@ func (_q *AutomationSkippedEntryQuery) QueryAutomation() *AutomationQuery {
 			sqlgraph.From(automationskippedentry.Table, automationskippedentry.FieldID, selector),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, automationskippedentry.AutomationTable, automationskippedentry.AutomationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTriggerVersion chains the current query on the "trigger_version" edge.
+func (_q *AutomationSkippedEntryQuery) QueryTriggerVersion() *AutomationVersionQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationskippedentry.Table, automationskippedentry.FieldID, selector),
+			sqlgraph.To(automationversion.Table, automationversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automationskippedentry.TriggerVersionTable, automationskippedentry.TriggerVersionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -343,15 +367,16 @@ func (_q *AutomationSkippedEntryQuery) Clone() *AutomationSkippedEntryQuery {
 		return nil
 	}
 	return &AutomationSkippedEntryQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]automationskippedentry.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.AutomationSkippedEntry{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withAutomation: _q.withAutomation.Clone(),
-		withContact:    _q.withContact.Clone(),
-		withFiring:     _q.withFiring.Clone(),
+		config:             _q.config,
+		ctx:                _q.ctx.Clone(),
+		order:              append([]automationskippedentry.OrderOption{}, _q.order...),
+		inters:             append([]Interceptor{}, _q.inters...),
+		predicates:         append([]predicate.AutomationSkippedEntry{}, _q.predicates...),
+		withWorkspace:      _q.withWorkspace.Clone(),
+		withAutomation:     _q.withAutomation.Clone(),
+		withTriggerVersion: _q.withTriggerVersion.Clone(),
+		withContact:        _q.withContact.Clone(),
+		withFiring:         _q.withFiring.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -378,6 +403,17 @@ func (_q *AutomationSkippedEntryQuery) WithAutomation(opts ...func(*AutomationQu
 		opt(query)
 	}
 	_q.withAutomation = query
+	return _q
+}
+
+// WithTriggerVersion tells the query-builder to eager-load the nodes that are connected to
+// the "trigger_version" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AutomationSkippedEntryQuery) WithTriggerVersion(opts ...func(*AutomationVersionQuery)) *AutomationSkippedEntryQuery {
+	query := (&AutomationVersionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTriggerVersion = query
 	return _q
 }
 
@@ -481,9 +517,10 @@ func (_q *AutomationSkippedEntryQuery) sqlAll(ctx context.Context, hooks ...quer
 	var (
 		nodes       = []*AutomationSkippedEntry{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
 			_q.withAutomation != nil,
+			_q.withTriggerVersion != nil,
 			_q.withContact != nil,
 			_q.withFiring != nil,
 		}
@@ -518,6 +555,12 @@ func (_q *AutomationSkippedEntryQuery) sqlAll(ctx context.Context, hooks ...quer
 	if query := _q.withAutomation; query != nil {
 		if err := _q.loadAutomation(ctx, query, nodes, nil,
 			func(n *AutomationSkippedEntry, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTriggerVersion; query != nil {
+		if err := _q.loadTriggerVersion(ctx, query, nodes, nil,
+			func(n *AutomationSkippedEntry, e *AutomationVersion) { n.Edges.TriggerVersion = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -587,6 +630,38 @@ func (_q *AutomationSkippedEntryQuery) loadAutomation(ctx context.Context, query
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "automation_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *AutomationSkippedEntryQuery) loadTriggerVersion(ctx context.Context, query *AutomationVersionQuery, nodes []*AutomationSkippedEntry, init func(*AutomationSkippedEntry), assign func(*AutomationSkippedEntry, *AutomationVersion)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*AutomationSkippedEntry)
+	for i := range nodes {
+		if nodes[i].TriggerVersionID == nil {
+			continue
+		}
+		fk := *nodes[i].TriggerVersionID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(automationversion.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "trigger_version_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -689,6 +764,9 @@ func (_q *AutomationSkippedEntryQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomation != nil {
 			_spec.Node.AddColumnOnce(automationskippedentry.FieldAutomationID)
+		}
+		if _q.withTriggerVersion != nil {
+			_spec.Node.AddColumnOnce(automationskippedentry.FieldTriggerVersionID)
 		}
 		if _q.withContact != nil {
 			_spec.Node.AddColumnOnce(automationskippedentry.FieldContactID)

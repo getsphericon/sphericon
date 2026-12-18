@@ -163,6 +163,13 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     lastDeliveredAt: '2026-01-02T00:00:00Z',
     createdAt: '2026-01-01T00:00:00Z',
   }
+  const disabledSibling: SiteEventSourceResource = {
+    ...listed,
+    inputId: testId(71),
+    inputName: 'Paused backend',
+    enabled: false,
+    lastDeliveredAt: '2026-01-03T00:00:00Z',
+  }
   const quiet = {
     ...attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }),
     subject: {
@@ -181,7 +188,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     handleSiteConnectionsCatalog({
       body: [segment, { ...segment, providerId: 'rudderstack', displayName: 'RudderStack' }],
     }),
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
+    handleSiteEventSourcesList(() => HttpResponse.json([disabledSibling, listed])),
     handleSiteAttentionGet(() => HttpResponse.json({ items: attention })),
     handleSiteEventSourcesRevokeKey(() => {
       listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
@@ -208,12 +215,20 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-02T00:00:00Z')
   await screen.getByRole('link', { name: 'Segment' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Default' }))
+    .toHaveAttribute('aria-current', 'true')
   await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
+  await screen
+    .getByRole('dialog')
+    .getByRole('textbox', { name: /Type Default/ })
+    .fill('Default')
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Revoke access' }).click()
   await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()

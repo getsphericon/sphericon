@@ -85,6 +85,13 @@ var OrderHookEndpoint = applink.NewEndpoint(Hooks + "orders/{connection}/{key}")
 // Sources is the prefix of the Event sources' intake, each platform at its own path: Sources plus the platform's name (ADR 0236).
 const Sources = "/sources/"
 
+// Event source endpoints share their patterns between routing and setup.
+var (
+	EventSourceDelivery     = applink.NewEndpoint(Sources + "{platform}")
+	EventSourceTestAuth     = applink.NewEndpoint(Sources + "{platform}/test-auth")
+	EventSourceTestDelivery = applink.NewEndpoint(Sources + "{platform}/test")
+)
+
 // MCP is where the MCP resource is served, and the path of its canonical URI (RFC 8707).
 const MCP = "/mcp"
 

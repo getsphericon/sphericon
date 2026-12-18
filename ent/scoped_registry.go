@@ -886,6 +886,15 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				{
 					var stored int64
+					if src.TriggerVersionID != nil {
+						stored = *src.TriggerVersionID
+					}
+					if to := remap("trigger_version", "AutomationVersion", stored); to != 0 {
+						b.SetTriggerVersionID(to)
+					}
+				}
+				{
+					var stored int64
 					if src.FiringID != nil {
 						stored = *src.FiringID
 					}
@@ -3255,7 +3264,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetName(src.Name)
 				b.SetIsDefault(src.IsDefault)
 				b.SetEnabled(src.Enabled)
-				b.SetServerOnly(src.ServerOnly)
+				b.SetTrustState(src.TrustState)
 				if src.LastDeliveredAt != nil {
 					b.SetLastDeliveredAt(*src.LastDeliveredAt)
 				}

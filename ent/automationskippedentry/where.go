@@ -87,6 +87,11 @@ func SourceID(v string) predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldSourceID, v))
 }
 
+// TriggerVersionID applies equality check predicate on the "trigger_version_id" field. It's identical to TriggerVersionIDEQ.
+func TriggerVersionID(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldTriggerVersionID, v))
+}
+
 // FiringID applies equality check predicate on the "firing_id" field. It's identical to FiringIDEQ.
 func FiringID(v int64) predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldFiringID, v))
@@ -326,6 +331,36 @@ func SourceIDEqualFold(v string) predicate.AutomationSkippedEntry {
 // SourceIDContainsFold applies the ContainsFold predicate on the "source_id" field.
 func SourceIDContainsFold(v string) predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(sql.FieldContainsFold(FieldSourceID, v))
+}
+
+// TriggerVersionIDEQ applies the EQ predicate on the "trigger_version_id" field.
+func TriggerVersionIDEQ(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldTriggerVersionID, v))
+}
+
+// TriggerVersionIDNEQ applies the NEQ predicate on the "trigger_version_id" field.
+func TriggerVersionIDNEQ(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNEQ(FieldTriggerVersionID, v))
+}
+
+// TriggerVersionIDIn applies the In predicate on the "trigger_version_id" field.
+func TriggerVersionIDIn(vs ...int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIn(FieldTriggerVersionID, vs...))
+}
+
+// TriggerVersionIDNotIn applies the NotIn predicate on the "trigger_version_id" field.
+func TriggerVersionIDNotIn(vs ...int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotIn(FieldTriggerVersionID, vs...))
+}
+
+// TriggerVersionIDIsNil applies the IsNil predicate on the "trigger_version_id" field.
+func TriggerVersionIDIsNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIsNull(FieldTriggerVersionID))
+}
+
+// TriggerVersionIDNotNil applies the NotNil predicate on the "trigger_version_id" field.
+func TriggerVersionIDNotNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotNull(FieldTriggerVersionID))
 }
 
 // FiringIDEQ applies the EQ predicate on the "firing_id" field.
@@ -620,6 +655,29 @@ func HasAutomation() predicate.AutomationSkippedEntry {
 func HasAutomationWith(preds ...predicate.Automation) predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(func(s *sql.Selector) {
 		step := newAutomationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTriggerVersion applies the HasEdge predicate on the "trigger_version" edge.
+func HasTriggerVersion() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TriggerVersionTable, TriggerVersionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTriggerVersionWith applies the HasEdge predicate on the "trigger_version" edge with a given conditions (other predicates).
+func HasTriggerVersionWith(preds ...predicate.AutomationVersion) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(func(s *sql.Selector) {
+		step := newTriggerVersionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -7,22 +7,26 @@ import {
   siteEventSourcesEnableMutation,
   siteEventSourcesUnarchiveMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteEventSourcesEnableData,
+  SiteEventSourceResource,
+} from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
+export type EventSourceInputPath = SiteEventSourcesEnableData['path']
+
 interface LifecycleProps {
-  workspaceId: string
+  path: EventSourceInputPath
   source: SiteEventSourceResource
 }
 
-export function RestoreEventSourceInput({ workspaceId, source }: LifecycleProps) {
+export function RestoreEventSourceInput({ path }: Pick<LifecycleProps, 'path'>) {
   const { t } = useTranslation()
   const restore = useResourceMutation({
     mutation: siteEventSourcesUnarchiveMutation(),
     errorTitle: t(($) => $.settings.eventSources.restoreError),
   })
-  const path = { workspaceId, platform: source.platform, inputId: source.inputId }
   return (
     <Button loading={restore.isPending} onClick={() => restore.mutate({ path })}>
       {t(($) => $.settings.eventSources.restore)}
@@ -31,13 +35,12 @@ export function RestoreEventSourceInput({ workspaceId, source }: LifecycleProps)
 }
 
 export function EventSourceLifecycleActions({
-  workspaceId,
+  path,
   source,
   onArchive,
 }: LifecycleProps & { onArchive: () => void }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const path = { workspaceId, platform: source.platform, inputId: source.inputId }
   const disable = useResourceMutation({
     mutation: siteEventSourcesDisableMutation(),
     errorTitle: t(($) => $.settings.eventSources.disableError),
@@ -81,6 +84,7 @@ export function EventSourceLifecycleActions({
             title: t(($) => $.settings.eventSources.archiveTitle),
             description: t(($) => $.settings.eventSources.archiveDescription),
             confirmLabel: t(($) => $.settings.eventSources.archive),
+            typedName: source.keyPrefix === null ? undefined : source.inputName,
             onConfirm: () => archive.mutate({ path }),
           })
         }

@@ -700,6 +700,9 @@ const (
 	RoleOf_AutomationSkippedEntryClient_QueryAutomation       = RoleRead
 	RoleOf_AutomationSkippedEntry_QueryAutomation             = RoleRead
 	RoleOf_AutomationSkippedEntryQuery_QueryAutomation        = RoleRead
+	RoleOf_AutomationSkippedEntryClient_QueryTriggerVersion   = RoleRead
+	RoleOf_AutomationSkippedEntry_QueryTriggerVersion         = RoleRead
+	RoleOf_AutomationSkippedEntryQuery_QueryTriggerVersion    = RoleRead
 	RoleOf_AutomationSkippedEntryClient_QueryContact          = RoleRead
 	RoleOf_AutomationSkippedEntry_QueryContact                = RoleRead
 	RoleOf_AutomationSkippedEntryQuery_QueryContact           = RoleRead

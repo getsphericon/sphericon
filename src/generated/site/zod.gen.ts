@@ -1654,6 +1654,11 @@ export const zEntryPolicy = z.enum(['once', 'again']);
 export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
 
 /**
+ * A name that distinguishes this feed on the platform page.
+ */
+export const zEventSourceInputLabel = z.string().max(100).regex(/\S/);
+
+/**
  * How reliably a reported figure describes a recipient's engagement
  */
 export const zFigureConfidence = z.enum(['low']);
@@ -4373,11 +4378,17 @@ export const zSiteEventReference = z.object({
   name: z.string()
 });
 
-/**
- * A name that distinguishes this feed on the platform page.
- */
 export const zSiteEventSourceInputName = z.strictObject({
-  name: zName
+  name: zEventSourceInputLabel
+});
+
+/**
+ * Relative endpoints for configuring and testing a platform's Event source.
+ */
+export const zSiteEventSourcePaths = z.object({
+  delivery: z.string(),
+  testAuth: z.string(),
+  testDelivery: z.string()
 });
 
 /**
@@ -5153,7 +5164,8 @@ export const zSiteProviderCatalogEntry = z.object({
   setup: z.string(),
   accountSchema: z.string(),
   smsSendSchema: z.string(),
-  logoHash: z.string()
+  logoHash: z.string(),
+  eventSourcePaths: zSiteEventSourcePaths.exactOptional()
 });
 
 /**

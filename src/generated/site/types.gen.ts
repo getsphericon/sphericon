@@ -6427,6 +6427,11 @@ export type EventPropertyTestInput = ({
 } & ListTestInput);
 
 /**
+ * A name that distinguishes this feed on the platform page.
+ */
+export type EventSourceInputLabel = string;
+
+/**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -14418,11 +14423,8 @@ export type SiteEventResource = {
   createdAt: Timestamp;
 };
 
-/**
- * A name that distinguishes this feed on the platform page.
- */
 export type SiteEventSourceInputName = {
-  name: Name;
+  name: EventSourceInputLabel;
 };
 
 /**
@@ -14434,6 +14436,15 @@ export type SiteEventSourceKeyResponse = {
    */
   key: string;
   resource: SiteEventSourceResource;
+};
+
+/**
+ * Relative endpoints for configuring and testing a platform's Event source.
+ */
+export type SiteEventSourcePaths = {
+  delivery: string;
+  testAuth: string;
+  testDelivery: string;
 };
 
 /**
@@ -16226,6 +16237,7 @@ export type SiteProviderCatalogEntry = {
    * SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
    */
   logoHash: string;
+  eventSourcePaths?: SiteEventSourcePaths;
 };
 
 /**

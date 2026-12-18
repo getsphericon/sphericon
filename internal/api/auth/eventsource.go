@@ -69,6 +69,9 @@ func (h *EventSourceSecurity) authenticate(ctx context.Context, platform eventso
 	return &EventSourceAuth{Source: source, Input: input, key: key, Scoped: events.Ingest(h.ent.Scoped(source.WorkspaceID))}, nil
 }
 
+// KeyID identifies the credential to recheck before a live write.
+func (a *EventSourceAuth) KeyID() int64 { return a.key.ID }
+
 // Bearer is the credential an Authorization header carries under the Bearer scheme, "" when it has
 // another scheme or none.
 func Bearer(authorization string) string {

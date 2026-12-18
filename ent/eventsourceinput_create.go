@@ -95,9 +95,9 @@ func (_c *EventSourceInputCreate) SetEnabled(v bool) *EventSourceInputCreate {
 	return _c
 }
 
-// SetServerOnly sets the "server_only" field.
-func (_c *EventSourceInputCreate) SetServerOnly(v bool) *EventSourceInputCreate {
-	_c.mutation.SetServerOnly(v)
+// SetTrustState sets the "trust_state" field.
+func (_c *EventSourceInputCreate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputCreate {
+	_c.mutation.SetTrustState(v)
 	return _c
 }
 
@@ -219,8 +219,13 @@ func (_c *EventSourceInputCreate) check() error {
 	if _, ok := _c.mutation.Enabled(); !ok {
 		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "EventSourceInput.enabled"`)}
 	}
-	if _, ok := _c.mutation.ServerOnly(); !ok {
-		return &ValidationError{Name: "server_only", err: errors.New(`ent: missing required field "EventSourceInput.server_only"`)}
+	if _, ok := _c.mutation.TrustState(); !ok {
+		return &ValidationError{Name: "trust_state", err: errors.New(`ent: missing required field "EventSourceInput.trust_state"`)}
+	}
+	if v, ok := _c.mutation.TrustState(); ok {
+		if err := eventsourceinput.TrustStateValidator(v); err != nil {
+			return &ValidationError{Name: "trust_state", err: fmt.Errorf(`ent: validator failed for field "EventSourceInput.trust_state": %w`, err)}
+		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "EventSourceInput.workspace"`)}
@@ -284,9 +289,9 @@ func (_c *EventSourceInputCreate) createSpec() (*EventSourceInput, *sqlgraph.Cre
 		_spec.SetField(eventsourceinput.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
 	}
-	if value, ok := _c.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsourceinput.FieldServerOnly, field.TypeBool, value)
-		_node.ServerOnly = value
+	if value, ok := _c.mutation.TrustState(); ok {
+		_spec.SetField(eventsourceinput.FieldTrustState, field.TypeEnum, value)
+		_node.TrustState = value
 	}
 	if value, ok := _c.mutation.LastDeliveredAt(); ok {
 		_spec.SetField(eventsourceinput.FieldLastDeliveredAt, field.TypeTime, value)

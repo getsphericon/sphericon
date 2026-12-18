@@ -589,7 +589,7 @@ func (e *EventSourceInput) auditFields() map[string]any {
 		"name":              e.Name,
 		"is_default":        e.IsDefault,
 		"enabled":           e.Enabled,
-		"server_only":       e.ServerOnly,
+		"trust_state":       e.TrustState,
 		"last_delivered_at": derefAudit(e.LastDeliveredAt),
 	}
 }

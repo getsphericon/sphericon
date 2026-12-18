@@ -3,6 +3,7 @@ package eventsources
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -24,12 +25,13 @@ var (
 	ErrNotFound      = validation.NotFound("eventsources: event source input not found", i18n.ErrorsEventSourceNotFound)
 	ErrKeyInvalid    = validation.Unauthorized("eventsources: invalid key", i18n.ErrorsEventSourceNotFound)
 	errInputDisabled = validation.Denied("eventsources: input is disabled", i18n.ErrorsEventSourceInputDisabled)
+	errArchived      = validation.Conflict("eventsources: input is archived", i18n.ErrorsEventSourceInputArchived).Coded(validation.CodeArchived)
 	ErrKeyExists     = validation.Conflict("eventsources: input already holds an active key", i18n.ErrorsEventSourceKeyExists)
 )
 
 var constraints = db.Declare(
 	db.Fault("event_source_identifies_input_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
-	db.Fault("eventsource_workspace_id_platform", "first connection holds the Workspace lock"),
+	db.Refusal("eventsource_workspace_id_platform", ErrKeyExists),
 	db.Fault("eventsourceinput_workspace_id_event_source_id_is_default", "first connection creates Default while holding the Workspace lock"),
 	db.Fault("event_source_keys_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
@@ -80,7 +82,7 @@ func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, checkPla
 
 func view(source *ent.EventSource, input *ent.EventSourceInput, key *ent.EventSourceKey) InputView {
 	out := InputView{ID: source.ID, Platform: source.Platform, CreatedAt: source.CreatedAt,
-		InputID: input.ID, InputName: input.Name, ServerOnly: input.ServerOnly, Enabled: input.Enabled, ArchivedAt: input.ArchivedAt, LastDeliveredAt: input.LastDeliveredAt}
+		InputID: input.ID, InputName: input.Name, ServerOnly: ServerOnly(input), Enabled: input.Enabled, ArchivedAt: input.ArchivedAt, LastDeliveredAt: input.LastDeliveredAt}
 	if key != nil {
 		out.KeyPrefix, out.KeyIssuedAt = &key.Prefix, &key.IssuedAt
 		out.KeyExpiresAt, out.KeyLastUsedAt = key.ExpiresAt, key.LastUsedAt
@@ -125,9 +127,12 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
 }
 
 func findInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
-	input, err := s.EventSourceInput().Query().Where(
-		eventsourceinput.ID(inputID), eventsourceinput.HasEventSourceWith(eventsource.Platform(platform)),
+	input, err := s.EventSourceInput().QueryWithArchived().Where(
+		eventsourceinput.ID(inputID), onPlatform(platform),
 	).WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).Only(ctx)
+	if err == nil && input.ArchivedAt != nil {
+		return nil, errArchived
+	}
 	return input, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -140,26 +145,17 @@ func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform)
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
-			exists, err := ts.EventSource().Query().Where(eventsource.Platform(platform)).Exist(ctx)
-			if err != nil {
-				return err
-			}
-			if exists {
-				return ErrKeyExists
-			}
-			if platformErr != nil {
-				return platformErr
-			}
 			source, err := ts.EventSource().Create().SetPlatform(platform).Save(ctx)
 			if err != nil {
 				return err
 			}
-			input, err := ts.EventSourceInput().Create().SetEventSourceID(source.ID).
-				SetName("Default").SetIsDefault(true).SetEnabled(true).SetServerOnly(false).Save(ctx)
+			if platformErr != nil {
+				return platformErr
+			}
+			input, err := createInput(ctx, ts, source, "Default", true)
 			if err != nil {
 				return err
 			}
-			input.Edges.EventSource = source
 			out, err = issueIn(ctx, ts, input, now)
 			return err
 		})
@@ -215,6 +211,11 @@ func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, platform Platform
 	})
 }
 
+// ServerOnly reports whether an input can vouch for asserted identity.
+func ServerOnly(input *ent.EventSourceInput) bool {
+	return input.TrustState == eventsourceinput.TrustStateServerOnly
+}
+
 // SetServerOnlyInput identifies the input and its new trust declaration.
 type SetServerOnlyInput struct {
 	Platform   Platform
@@ -233,14 +234,18 @@ func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, change SetSer
 			if err != nil {
 				return err
 			}
-			if input.ServerOnly == change.ServerOnly {
+			state := eventsourceinput.TrustStateClaim
+			if change.ServerOnly {
+				state = eventsourceinput.TrustStateServerOnly
+			}
+			if input.TrustState == state {
 				out.Source = inputView(input)
 				return nil
 			}
-			if err := ts.EventSourceInput().UpdateOneID(input.ID).SetServerOnly(change.ServerOnly).Exec(ctx); err != nil {
+			if err := changeTrustIn(ctx, ts, input, state); err != nil {
 				return err
 			}
-			input.ServerOnly = change.ServerOnly
+			input.TrustState = state
 			if !change.ServerOnly {
 				out.Source = inputView(input)
 				return nil
@@ -353,4 +358,30 @@ func CheckDelivery(input *ent.EventSourceInput) error {
 		return errInputDisabled
 	}
 	return nil
+}
+
+// IsAdmissionRefusal reports a request-level refusal, independent of any item outcome.
+func IsAdmissionRefusal(err error) bool {
+	return errors.Is(err, ErrKeyInvalid) || errors.Is(err, errInputDisabled)
+}
+
+// AdmitIn rechecks admission and current trust in the transaction that applies a live item.
+// Lock the input before the Key, the order used by archive and trust elevation.
+func (m *Module) AdmitIn(ctx context.Context, s *ent.Scoped, inputID, keyID int64) (*ent.EventSourceInput, error) {
+	input, err := s.EventSourceInput().Query().Where(eventsourceinput.ID(inputID),
+		eventsourceinput.HasEventSourceWith(eventsource.HasWorkspaceWith(workspaces.Live()))).
+		ForShare().Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrKeyInvalid)
+	}
+	key, err := s.EventSourceKey().Query().Where(eventsourcekey.ID(keyID),
+		eventsourcekey.EventSourceInputID(inputID)).ForShare().Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrKeyInvalid)
+	}
+	// Read expiry after waiting for the lock. A previous Key may expire while it waits.
+	if key.ExpiresAt != nil && !key.ExpiresAt.After(m.now()) {
+		return nil, ErrKeyInvalid
+	}
+	return input, CheckDelivery(input)
 }

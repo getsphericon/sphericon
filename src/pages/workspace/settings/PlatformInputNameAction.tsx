@@ -15,7 +15,10 @@ import type {
   SiteEventSourceInputName,
   SiteEventSourceResource,
 } from '../../../generated/site/types.gen.ts'
-import { zName, zSiteEventSourceInputName } from '../../../generated/site/zod.gen.ts'
+import {
+  zEventSourceInputLabel,
+  zSiteEventSourceInputName,
+} from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 
@@ -44,7 +47,7 @@ export function PlatformInputNameAction({
   const form = useAppForm({
     defaultValues: { name: source?.inputName ?? '' },
     validators: {
-      onDynamic: zSiteEventSourceInputName.extend({ name: zName.trim().min(1) }),
+      onDynamic: zSiteEventSourceInputName,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -64,11 +67,10 @@ export function PlatformInputNameAction({
   const pending = add.isPending || rename.isPending
 
   async function save(value: SiteEventSourceInputName) {
-    const body = { name: value.name.trim() }
     if (source) {
-      await rename.mutateAsync({ path: { ...path, inputId: source.inputId }, body })
+      await rename.mutateAsync({ path: { ...path, inputId: source.inputId }, body: value })
     } else {
-      await add.mutateAsync({ path, body })
+      await add.mutateAsync({ path, body: value })
     }
   }
 
@@ -92,7 +94,7 @@ export function PlatformInputNameAction({
                   <field.TextField
                     label={t(($) => $.settings.eventSources.inputName)}
                     required
-                    maxLength={zName.maxLength ?? undefined}
+                    maxLength={zEventSourceInputLabel.maxLength ?? undefined}
                     data-autofocus
                   />
                 )}

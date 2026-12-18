@@ -4,17 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { CopyField } from '../../../components/CopyField.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
 
+const absoluteURL = (path: string) => new URL(path, window.location.origin).href
+
 export function PlatformSetup({
-  platform,
   entry,
   keyPrefix = null,
 }: {
-  platform: string
   entry: SiteProviderCatalogEntry | undefined
   keyPrefix?: string | null
 }) {
   const { t } = useTranslation()
-  const sourceUrl = `${window.location.origin}/sources/${encodeURIComponent(platform)}`
+  const paths = entry?.eventSourcePaths
   // An adapter can append a "Catalog destination:" section to its plain-text webhook
   // instructions when that destination uses the same payload and bearer authorization.
   const [manual, catalog] = (entry?.setupInstructions ?? '').split(
@@ -39,36 +39,40 @@ export function PlatformSetup({
         <Title order={2} size="h4">
           {t(($) => $.settings.eventSources.authentication)}
         </Title>
-        <CopyField
-          label={t(($) => $.settings.eventSources.url)}
-          description={
-            keyPrefix === null
-              ? undefined
-              : t(($) => $.settings.eventSources.keyPrefix, { prefix: keyPrefix })
-          }
-          value={sourceUrl}
-        />
+        {paths && (
+          <CopyField
+            label={t(($) => $.settings.eventSources.url)}
+            description={
+              keyPrefix === null
+                ? undefined
+                : t(($) => $.settings.eventSources.keyPrefix, { prefix: keyPrefix })
+            }
+            value={absoluteURL(paths.delivery)}
+          />
+        )}
         <Text variant="description">{t(($) => $.settings.eventSources.manageRequired)}</Text>
         <Text size="sm">
           <Code>{'Authorization: Bearer <key>'}</Code>
         </Text>
       </Stack>
-      <Stack gap="xs">
-        <Title order={2} size="h4">
-          {t(($) => $.settings.eventSources.testSetup)}
-        </Title>
-        <CopyField
-          label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
-          description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
-          value={`${sourceUrl}/test-auth`}
-        />
-        <CopyField
-          label={t(($) => $.settings.eventSources.testDeliveryUrl)}
-          description={t(($) => $.settings.eventSources.testDeliveryDescription)}
-          value={`${sourceUrl}/test`}
-        />
-        <Text variant="description">{t(($) => $.settings.eventSources.sampleOnLiveUrl)}</Text>
-      </Stack>
+      {paths && (
+        <Stack gap="xs">
+          <Title order={2} size="h4">
+            {t(($) => $.settings.eventSources.testSetup)}
+          </Title>
+          <CopyField
+            label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
+            description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
+            value={absoluteURL(paths.testAuth)}
+          />
+          <CopyField
+            label={t(($) => $.settings.eventSources.testDeliveryUrl)}
+            description={t(($) => $.settings.eventSources.testDeliveryDescription)}
+            value={absoluteURL(paths.testDelivery)}
+          />
+          <Text variant="description">{t(($) => $.settings.eventSources.sampleOnLiveUrl)}</Text>
+        </Stack>
+      )}
       {catalog?.trim() ? (
         <Stack gap="xs">
           <Tabs defaultValue="manual">

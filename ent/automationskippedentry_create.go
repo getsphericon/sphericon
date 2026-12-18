@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -84,6 +85,20 @@ func (_c *AutomationSkippedEntryCreate) SetSourceID(v string) *AutomationSkipped
 func (_c *AutomationSkippedEntryCreate) SetNillableSourceID(v *string) *AutomationSkippedEntryCreate {
 	if v != nil {
 		_c.SetSourceID(*v)
+	}
+	return _c
+}
+
+// SetTriggerVersionID sets the "trigger_version_id" field.
+func (_c *AutomationSkippedEntryCreate) SetTriggerVersionID(v int64) *AutomationSkippedEntryCreate {
+	_c.mutation.SetTriggerVersionID(v)
+	return _c
+}
+
+// SetNillableTriggerVersionID sets the "trigger_version_id" field if the given value is not nil.
+func (_c *AutomationSkippedEntryCreate) SetNillableTriggerVersionID(v *int64) *AutomationSkippedEntryCreate {
+	if v != nil {
+		_c.SetTriggerVersionID(*v)
 	}
 	return _c
 }
@@ -170,6 +185,11 @@ func (_c *AutomationSkippedEntryCreate) SetWorkspace(v *Workspace) *AutomationSk
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *AutomationSkippedEntryCreate) SetAutomation(v *Automation) *AutomationSkippedEntryCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetTriggerVersion sets the "trigger_version" edge to the AutomationVersion entity.
+func (_c *AutomationSkippedEntryCreate) SetTriggerVersion(v *AutomationVersion) *AutomationSkippedEntryCreate {
+	return _c.SetTriggerVersionID(v.ID)
 }
 
 // SetContact sets the "contact" edge to the Contact entity.
@@ -363,6 +383,23 @@ func (_c *AutomationSkippedEntryCreate) createSpec() (*AutomationSkippedEntry, *
 		_node.AutomationID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.TriggerVersionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationskippedentry.TriggerVersionTable,
+			Columns: []string{automationskippedentry.TriggerVersionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TriggerVersionID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.ContactIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -492,6 +529,9 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		}
 		if _, exists := u.create.mutation.SourceID(); exists {
 			s.SetIgnore(automationskippedentry.FieldSourceID)
+		}
+		if _, exists := u.create.mutation.TriggerVersionID(); exists {
+			s.SetIgnore(automationskippedentry.FieldTriggerVersionID)
 		}
 		if _, exists := u.create.mutation.FiringID(); exists {
 			s.SetIgnore(automationskippedentry.FieldFiringID)
@@ -752,6 +792,9 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			}
 			if _, exists := b.mutation.SourceID(); exists {
 				s.SetIgnore(automationskippedentry.FieldSourceID)
+			}
+			if _, exists := b.mutation.TriggerVersionID(); exists {
+				s.SetIgnore(automationskippedentry.FieldTriggerVersionID)
 			}
 			if _, exists := b.mutation.FiringID(); exists {
 				s.SetIgnore(automationskippedentry.FieldFiringID)

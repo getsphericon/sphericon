@@ -17,19 +17,19 @@ import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
+import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 
 export function EventSourceRotationActions({
   source,
-  workspaceId,
+  path,
   onKeyChange,
 }: {
   source: SiteEventSourceResource
-  workspaceId: string
+  path: EventSourceInputPath
   onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const path = { workspaceId, platform: source.platform, inputId: source.inputId }
   const rotate = useResourceMutation({
     mutation: siteEventSourcesRotateKeyMutation(),
     errorTitle: t(($) => $.settings.eventSources.rotateError),
@@ -49,6 +49,7 @@ export function EventSourceRotationActions({
             title: t(($) => $.settings.eventSources.retireConfirmTitle),
             description: t(($) => $.settings.eventSources.retireConfirmDescription),
             confirmLabel: t(($) => $.settings.eventSources.retireKey),
+            typedName: source.inputName,
             onConfirm: () => retire.mutate({ path }),
           })
         }

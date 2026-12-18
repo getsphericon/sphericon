@@ -34,14 +34,27 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 	active, err := s.Automation().Query().Where(
 		automation.ActivityStateEQ(automation.ActivityStateActive),
 		automation.HasLiveVersionWith(automationversion.TriggerDateIsNil()),
-	).Order(ent.Asc(automation.FieldID)).All(ctx)
+	).WithLiveVersion().WithVersions(func(q *ent.AutomationVersionQuery) {
+		q.Where(automationversion.PublicationStateNEQ(automationversion.PublicationStateDraft)).
+			Select(automationversion.FieldAutomationID, automationversion.FieldTriggerAction,
+				automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate)
+	}).Order(ent.Asc(automation.FieldID)).All(ctx)
 	if err != nil || len(active) == 0 {
 		return nil, err
 	}
 
 	ids := make([]int64, 0, len(active))
+	versionMatches := map[int64]bool{}
+	unambiguous := make(map[int64]bool, len(active))
 	for _, a := range active {
 		ids = append(ids, a.ID)
+		unambiguous[a.ID] = true
+		current := TriggerOf(a.LiveVersion())
+		for _, v := range a.Edges.Versions {
+			matches := sameTrigger(current, TriggerOf(v))
+			versionMatches[v.ID] = matches
+			unambiguous[a.ID] = unambiguous[a.ID] && matches
+		}
 	}
 	now := m.now()
 	recent := now.Add(-triggerQuietAfter)
@@ -51,7 +64,7 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 		automationrun.TriggerSourceIDNotNil(),
 		automationrun.BeganAtGTE(start),
 		automationrun.BeganAtLTE(now),
-	).Select(automationrun.FieldAutomationID, automationrun.FieldTriggerSourceID, automationrun.FieldBeganAt).All(ctx)
+	).Select(automationrun.FieldVersionID, automationrun.FieldAutomationID, automationrun.FieldTriggerSourceID, automationrun.FieldBeganAt).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +73,7 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 		automationskippedentry.SourceIDNotNil(),
 		automationskippedentry.OccurredAtGTE(start),
 		automationskippedentry.OccurredAtLTE(now),
-	).Select(automationskippedentry.FieldAutomationID, automationskippedentry.FieldSourceID, automationskippedentry.FieldOccurredAt).All(ctx)
+	).Select(automationskippedentry.FieldTriggerVersionID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldSourceID, automationskippedentry.FieldOccurredAt).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -82,10 +95,19 @@ func (m *Module) QuietTriggers(ctx context.Context, s *ent.Scoped) ([]QuietTrigg
 		h.ids[eventID] = struct{}{}
 	}
 	for _, run := range runs {
-		record(run.AutomationID, *run.TriggerSourceID, run.BeganAt)
+		if versionMatches[run.VersionID] {
+			record(run.AutomationID, *run.TriggerSourceID, run.BeganAt)
+		}
 	}
 	for _, skip := range skips {
-		record(skip.AutomationID, *skip.SourceID, skip.OccurredAt)
+		// Legacy rows can only be attributed when every published version has the same Trigger.
+		matches := unambiguous[skip.AutomationID]
+		if skip.TriggerVersionID != nil {
+			matches = versionMatches[*skip.TriggerVersionID]
+		}
+		if matches {
+			record(skip.AutomationID, *skip.SourceID, skip.OccurredAt)
+		}
 	}
 
 	var quiet []QuietTrigger

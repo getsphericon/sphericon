@@ -49,8 +49,11 @@ model SiteEventSourceResource {
 }
 
 /** A name that distinguishes this feed on the platform page. */
+@pattern("\\S")
+scalar EventSourceInputLabel extends Name;
+
 model SiteEventSourceInputName {
-  name: Name;
+  name: EventSourceInputLabel;
 }
 
 /** The predecessor during a Key rotation. */

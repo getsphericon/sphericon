@@ -1,6 +1,7 @@
 package eventrecording_test
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -273,7 +274,11 @@ func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceAcmeRudderStackDefaultID)
 	require.NoError(t, err)
-	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), scope, input, eventrecording.AnonymousInput{
+	delivery := eventrecording.SourceDelivery{
+		Input: input,
+		Admit: func(context.Context, *ent.Scoped) error { return nil },
+	}
+	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), scope, delivery, eventrecording.AnonymousInput{
 		VisitorID: "rs-anonymous",
 		Action:    "Platform Viewed", ClientEventID: "rs-view-1",
 	}))

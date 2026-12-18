@@ -87,13 +87,14 @@ type Event struct {
 // is read from it (ADR 0165), into KeyValue once the version the entry is judged on is known (nil
 // when the Event lacks the property).
 type origin struct {
-	Action          string
-	OccurredAt      time.Time
-	Properties      map[string]any
-	Cause           cause
-	Chain           []int64
-	BegunOnSourceID string
-	KeyValue        *string
+	TriggerVersionID *int64
+	Action           string
+	OccurredAt       time.Time
+	Properties       map[string]any
+	Cause            cause
+	Chain            []int64
+	BegunOnSourceID  string
+	KeyValue         *string
 	// BegunOnRunID is the Enrollment whose copied `event` an Enroll step's entry carries (ADR 0125):
 	// the Enrollment key's value is read from it, as from the stored Event of any other entry.
 	BegunOnRunID int64
@@ -262,6 +263,9 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 		return entered{}, err
 	}
 	if judged.skipped {
+		if sourceOf(o.Cause) != "" {
+			o.TriggerVersionID = &a.row.LiveVersion().ID
+		}
 		return entered{skipped: judged.reason}, recordSkip(ctx, s, automationID, contactID, o, judged.reason)
 	}
 	ending, endedAt, ended, err := endedSince(ctx, s, a.row, contactID, o)

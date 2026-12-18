@@ -81,6 +81,16 @@ const ROW_LOGO = 20
 const storeActivityOptions = (workspaceId: string, connectionId: string) =>
   siteConnectionsListStoreOrderEventsOptions({ path: { workspaceId, id: connectionId } })
 
+function sourcePriority(input: SiteEventSourceResource) {
+  if (input.archivedAt !== null) {
+    return 0
+  }
+  if (input.enabled && input.keyPrefix !== null) {
+    return 3
+  }
+  return input.keyPrefix === null ? 1 : 2
+}
+
 function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -105,14 +115,10 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const platformSummary = new Map<string, SiteEventSourceResource>()
   for (const input of eventSources) {
     const current = platformSummary.get(input.platform)
-    if (current?.archivedAt === null && input.archivedAt !== null) {
-      continue
-    }
     if (
       !current ||
-      (current.archivedAt !== null && input.archivedAt === null) ||
-      (current.keyPrefix === null && input.keyPrefix !== null) ||
-      ((current.keyPrefix === null) === (input.keyPrefix === null) &&
+      sourcePriority(input) > sourcePriority(current) ||
+      (sourcePriority(input) === sourcePriority(current) &&
         (input.lastDeliveredAt ?? '') > (current.lastDeliveredAt ?? ''))
     ) {
       platformSummary.set(input.platform, input)
@@ -130,6 +136,7 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
       link: linkOptions({
         to: platformRoute.to,
         params: { workspaceId, platform: source.platform },
+        search: { inputId: source.inputId },
       }),
       status: (
         <EventSourceStatus

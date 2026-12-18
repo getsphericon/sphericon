@@ -269,6 +269,7 @@ func recordSkip(ctx context.Context, s *ent.Scoped, automationID, contactID int6
 	}
 	create := s.AutomationSkippedEntry().Create().
 		SetAutomationID(automationID).
+		SetNillableTriggerVersionID(o.TriggerVersionID).
 		SetContactID(contactID).
 		SetReason(reason).
 		SetOccurredAt(o.OccurredAt)

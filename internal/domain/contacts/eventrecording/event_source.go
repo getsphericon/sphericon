@@ -13,14 +13,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
+// SourceAdmission rechecks a live request in the transaction that records its Event.
+type SourceAdmission func(context.Context, *ent.Scoped) error
+
+// SourceDelivery pairs an Event source input with its transaction-time admission check.
+type SourceDelivery struct {
+	Input *ent.EventSourceInput
+	Admit SourceAdmission
+}
+
 // RecordFromSource records a named Event from an Event source. A first Track for an
 // unknown Subject ID claims a Contact in the same transaction as the Event and its
 // receipt. A duplicate skips the Contact write.
-func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, source *ent.EventSourceInput, in Input) error {
+func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input) error {
 	if err := eventintake.CheckSourceMessageID(in.ClientEventID); err != nil {
 		return err
 	}
-	in.Door = eventSourceDoor(source)
+	in.Door = eventSourceDoor(delivery.Input)
 	in = m.settled(in)
 	if err := m.validate(in); err != nil {
 		return err
@@ -31,8 +40,11 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, source *en
 		return err
 	}
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
+		if err := delivery.Admit(ctx, ts); err != nil {
+			return err
+		}
 		collected := m.collected(ts, in, in.Door.Namespace)
-		collected.EventSourceInputID = source.ID
+		collected.EventSourceInputID = delivery.Input.ID
 		itemCtx := trackingintake.At(ctx, 0)
 		return m.accept(itemCtx, ts, in, collected, func() error {
 			if claim != nil {
@@ -79,7 +91,7 @@ type AnonymousInput struct {
 // RecordAnonymous records a new Event and marks its Visitor seen in the same transaction as the
 // receipt. The Event is anonymous until an Identify binds its Visitor to a Contact and stitches it
 // (visitors.BindIn). An Event for an already bound Visitor records on its Contact.
-func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, source *ent.EventSourceInput, in AnonymousInput) error {
+func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in AnonymousInput) error {
 	if err := eventintake.CheckSourceMessageID(in.ClientEventID); err != nil {
 		return err
 	}
@@ -87,7 +99,7 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, source *ent
 	if err != nil {
 		return err
 	}
-	door := eventSourceDoor(source)
+	door := eventSourceDoor(delivery.Input)
 	input := m.settled(Input{
 		Action: in.Action, OccurredAt: in.OccurredAt, Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
 	})
@@ -95,20 +107,23 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, source *ent
 		return err
 	}
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
+		if err := delivery.Admit(ctx, ts); err != nil {
+			return err
+		}
 		collected := m.collected(ts, input, door.Namespace)
-		collected.EventSourceInputID = source.ID
+		collected.EventSourceInputID = delivery.Input.ID
 		itemCtx := trackingintake.At(ctx, 0)
 		return m.accept(itemCtx, ts, input, collected, func() error {
-			ref := visitors.Ref{EventSourceID: &source.EventSourceID, VisitorID: visitorID}
+			ref := visitors.Ref{EventSourceID: &delivery.Input.EventSourceID, VisitorID: visitorID}
 			who, err := m.visitors.SeeIn(itemCtx, ts, ref)
 			if err != nil {
 				return err
 			}
-			platformSource, err := ts.EventSource().Get(itemCtx, source.EventSourceID)
+			platformSource, err := ts.EventSource().Get(itemCtx, delivery.Input.EventSourceID)
 			if err != nil {
 				return err
 			}
-			collected.VisitorID, collected.EventSourceID = visitorID, source.EventSourceID
+			collected.VisitorID, collected.EventSourceID = visitorID, delivery.Input.EventSourceID
 			collected.VisitorNamespace = visitornamespace.OfPlatform(platformSource.Platform)
 			collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
 			trackingintake.Attribute(itemCtx, who.ContactID)

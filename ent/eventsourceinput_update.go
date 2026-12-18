@@ -84,16 +84,16 @@ func (_u *EventSourceInputUpdate) SetNillableEnabled(v *bool) *EventSourceInputU
 	return _u
 }
 
-// SetServerOnly sets the "server_only" field.
-func (_u *EventSourceInputUpdate) SetServerOnly(v bool) *EventSourceInputUpdate {
-	_u.mutation.SetServerOnly(v)
+// SetTrustState sets the "trust_state" field.
+func (_u *EventSourceInputUpdate) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputUpdate {
+	_u.mutation.SetTrustState(v)
 	return _u
 }
 
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (_u *EventSourceInputUpdate) SetNillableServerOnly(v *bool) *EventSourceInputUpdate {
+// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
+func (_u *EventSourceInputUpdate) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputUpdate {
 	if v != nil {
-		_u.SetServerOnly(*v)
+		_u.SetTrustState(*v)
 	}
 	return _u
 }
@@ -202,6 +202,11 @@ func (_u *EventSourceInputUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "EventSourceInput.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.TrustState(); ok {
+		if err := eventsourceinput.TrustStateValidator(v); err != nil {
+			return &ValidationError{Name: "trust_state", err: fmt.Errorf(`ent: validator failed for field "EventSourceInput.trust_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSourceInput.workspace"`)
 	}
@@ -244,8 +249,8 @@ func (_u *EventSourceInputUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(eventsourceinput.FieldEnabled, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsourceinput.FieldServerOnly, field.TypeBool, value)
+	if value, ok := _u.mutation.TrustState(); ok {
+		_spec.SetField(eventsourceinput.FieldTrustState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.LastDeliveredAt(); ok {
 		_spec.SetField(eventsourceinput.FieldLastDeliveredAt, field.TypeTime, value)
@@ -374,16 +379,16 @@ func (_u *EventSourceInputUpdateOne) SetNillableEnabled(v *bool) *EventSourceInp
 	return _u
 }
 
-// SetServerOnly sets the "server_only" field.
-func (_u *EventSourceInputUpdateOne) SetServerOnly(v bool) *EventSourceInputUpdateOne {
-	_u.mutation.SetServerOnly(v)
+// SetTrustState sets the "trust_state" field.
+func (_u *EventSourceInputUpdateOne) SetTrustState(v eventsourceinput.TrustState) *EventSourceInputUpdateOne {
+	_u.mutation.SetTrustState(v)
 	return _u
 }
 
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (_u *EventSourceInputUpdateOne) SetNillableServerOnly(v *bool) *EventSourceInputUpdateOne {
+// SetNillableTrustState sets the "trust_state" field if the given value is not nil.
+func (_u *EventSourceInputUpdateOne) SetNillableTrustState(v *eventsourceinput.TrustState) *EventSourceInputUpdateOne {
 	if v != nil {
-		_u.SetServerOnly(*v)
+		_u.SetTrustState(*v)
 	}
 	return _u
 }
@@ -505,6 +510,11 @@ func (_u *EventSourceInputUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "EventSourceInput.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.TrustState(); ok {
+		if err := eventsourceinput.TrustStateValidator(v); err != nil {
+			return &ValidationError{Name: "trust_state", err: fmt.Errorf(`ent: validator failed for field "EventSourceInput.trust_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSourceInput.workspace"`)
 	}
@@ -564,8 +574,8 @@ func (_u *EventSourceInputUpdateOne) sqlSave(ctx context.Context) (_node *EventS
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(eventsourceinput.FieldEnabled, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsourceinput.FieldServerOnly, field.TypeBool, value)
+	if value, ok := _u.mutation.TrustState(); ok {
+		_spec.SetField(eventsourceinput.FieldTrustState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.LastDeliveredAt(); ok {
 		_spec.SetField(eventsourceinput.FieldLastDeliveredAt, field.TypeTime, value)
