@@ -5061,8 +5061,8 @@ export type ContactEngagementTrackingInput = {
 };
 
 export type ContactErasedEventProperties = {
-  identifierKind: string;
-  requesterKind: string;
+  identifierKind: ErasureIdentifierKind;
+  requesterKind: ErasureRequesterKind;
   requesterId: number;
 };
 

@@ -65,9 +65,10 @@ const (
 // RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP).
 type RequesterKind string
 
+// The requester kinds are the Actor kinds of who asked.
 const (
-	RequestedByUser     RequesterKind = "user"
-	RequestedByAPIToken RequesterKind = "api_token"
+	RequestedByUser     = RequesterKind(events.ActorUser)
+	RequestedByAPIToken = RequesterKind(events.ActorAPIToken)
 )
 
 func (*ContactErased) EventName() string  { return systemevent.ContactErased }

@@ -153,12 +153,6 @@ type Requester struct {
 	ID   int64
 }
 
-// Requester kinds, as recorded on the contact.erased Event.
-const (
-	RequesterUser     = contactevents.RequestedByUser
-	RequesterAPIToken = contactevents.RequestedByAPIToken
-)
-
 // Target is a resolved data subject: what every step erases. Resolving an Identifier
 // into a Target is the only place the identifier kind matters.
 type Target struct {
@@ -311,7 +305,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 			if err != nil {
 				return err
 			}
-			if err := u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: id}, intakemetrics.OriginInstance); err != nil {
+			if err := u.erase(ctx, s, pub, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, intakemetrics.OriginInstance); err != nil {
 				return err
 			}
 		}
@@ -346,9 +340,9 @@ func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPu
 // kind has no door to count the Erasure under, and is refused.
 func originOf(by Requester) (intakemetrics.Origin, error) {
 	switch by.Kind {
-	case RequesterAPIToken:
+	case contactevents.RequestedByAPIToken:
 		return intakemetrics.OriginAPI, nil
-	case RequesterUser:
+	case contactevents.RequestedByUser:
 		return intakemetrics.OriginManual, nil
 	}
 	return "", fmt.Errorf("contacterasure: no origin for a requester of kind %q", by.Kind)

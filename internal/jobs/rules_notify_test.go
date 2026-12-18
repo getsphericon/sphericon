@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -244,7 +245,7 @@ func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
 	erase := func(env *testhelper.TestEnv, contactID int64) {
 		// test writes: the Erasure under test
 		require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-			contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+			contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	}
 	for name, handled := range map[string]bool{"before the event is handled": false, "after its send job is queued": true} {
 		t.Run(name, func(t *testing.T) {

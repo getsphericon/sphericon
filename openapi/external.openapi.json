@@ -26257,10 +26257,10 @@
         "required": ["identifierKind", "requesterKind", "requesterId"],
         "properties": {
           "identifierKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ErasureIdentifierKind"
           },
           "requesterKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ErasureRequesterKind"
           },
           "requesterId": {
             "type": "integer",

@@ -46,14 +46,14 @@ func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T
 	require.NoError(t, err)
 	require.True(t, page.Tracking.IsSet())
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
-	assert.Equal(t, siteapi.SitePreferenceTrackingGrantDirect, page.Tracking.Value.Grant)
-	assert.Equal(t, siteapi.SitePreferenceWideningUnavailable, page.Widening, "a recent link can change tracking without enabling a marketing return")
+	assert.Equal(t, siteapi.SitePreferenceGrantDirect, page.Tracking.Value.Grant)
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening, "a recent link can change tracking without enabling a marketing return")
 
 	clock.Advance(time.Second)
 	page, err = visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)
 	require.True(t, page.Tracking.IsSet())
-	assert.Equal(t, siteapi.SitePreferenceTrackingGrantUnavailable, page.Tracking.Value.Grant)
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Tracking.Value.Grant)
 	grant := siteapi.SitePublicPreferencesGrantTrackingParams{Token: token}
 	_, grantErr := visitor.SitePublicPreferencesGrantTracking(ctx, grant)
 	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)

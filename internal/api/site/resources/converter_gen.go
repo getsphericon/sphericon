@@ -5208,19 +5208,19 @@ func (c *ConverterImpl) PreferenceChannelToResource(source channels.Channel) sit
 	}
 	return siteapiSitePreferenceChannel
 }
-func (c *ConverterImpl) PreferenceGrantToResource(source unsubscriberecording.Grant) site.SitePreferenceWidening {
-	var siteapiSitePreferenceWidening site.SitePreferenceWidening
+func (c *ConverterImpl) PreferenceGrantToResource(source unsubscriberecording.Grant) site.SitePreferenceGrant {
+	var siteapiSitePreferenceGrant site.SitePreferenceGrant
 	switch source {
 	case unsubscriberecording.GrantDirect:
-		siteapiSitePreferenceWidening = site.SitePreferenceWideningDirect
+		siteapiSitePreferenceGrant = site.SitePreferenceGrantDirect
 	case unsubscriberecording.GrantFreshLink:
-		siteapiSitePreferenceWidening = site.SitePreferenceWideningFreshLink
+		siteapiSitePreferenceGrant = site.SitePreferenceGrantFreshLink
 	case unsubscriberecording.GrantUnavailable:
-		siteapiSitePreferenceWidening = site.SitePreferenceWideningUnavailable
+		siteapiSitePreferenceGrant = site.SitePreferenceGrantUnavailable
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiSitePreferenceWidening
+	return siteapiSitePreferenceGrant
 }
 func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.PreferenceView) site.SitePreferencePage {
 	var siteapiSitePreferencePage site.SitePreferencePage
@@ -5240,7 +5240,7 @@ func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.Pre
 	}
 	siteapiSitePreferencePage.ChannelStop = preferenceStop(c, source.ChannelStop)
 	siteapiSitePreferencePage.HasContact = source.HasContact
-	siteapiSitePreferencePage.Widening = c.PreferenceGrantToResource(source.Widening)
+	siteapiSitePreferencePage.Widening = c.PreferenceGrantToResource(source.Grant)
 	siteapiSitePreferencePage.WideningReason = preferenceReason(c, source.WideningReason)
 	siteapiSitePreferencePage.Tracking = preferenceTracking(c, source.Tracking)
 	return siteapiSitePreferencePage
@@ -5275,25 +5275,11 @@ func (c *ConverterImpl) PreferenceTopicToResource(source unsubscriberecording.Pr
 	}
 	return siteapiSitePreferenceTopic
 }
-func (c *ConverterImpl) PreferenceTrackingGrantToResource(source unsubscriberecording.Grant) site.SitePreferenceTrackingGrant {
-	var siteapiSitePreferenceTrackingGrant site.SitePreferenceTrackingGrant
-	switch source {
-	case unsubscriberecording.GrantDirect:
-		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantDirect
-	case unsubscriberecording.GrantFreshLink:
-		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantFreshLink
-	case unsubscriberecording.GrantUnavailable:
-		siteapiSitePreferenceTrackingGrant = site.SitePreferenceTrackingGrantUnavailable
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiSitePreferenceTrackingGrant
-}
 func (c *ConverterImpl) PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) site.SitePreferenceTracking {
 	var siteapiSitePreferenceTracking site.SitePreferenceTracking
 	siteapiSitePreferenceTracking.State = c.EngagementTrackingReadingToResource(source.State)
 	siteapiSitePreferenceTracking.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
-	siteapiSitePreferenceTracking.Grant = c.PreferenceTrackingGrantToResource(source.Grant)
+	siteapiSitePreferenceTracking.Grant = c.PreferenceGrantToResource(source.Grant)
 	siteapiSitePreferenceTracking.GrantReason = preferenceReason(c, source.GrantReason)
 	return siteapiSitePreferenceTracking
 }

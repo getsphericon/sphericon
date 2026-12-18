@@ -137,7 +137,7 @@ func TestThePreferencePageShowsSuppressionWithoutAContactOrDeliveryDetails(t *te
 	require.NoError(t, err)
 	assert.False(t, page.HasContact)
 	assert.Equal(t, siteapi.NewOptSiteMaskedDestination(siteapi.SiteMaskedDestination{Label: "n***@tyrell.test"}), page.Destination)
-	assert.Equal(t, siteapi.SitePreferenceWideningUnavailable, page.Widening)
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
 	assert.Equal(t, siteapi.NewOptSitePreferenceWideningReason(siteapi.SitePreferenceWideningReasonCannotDeliver), page.WideningReason)
 	assert.Equal(t, siteapi.NewOptSendingSource(siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts}), page.FirstAction)
 }
@@ -362,7 +362,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	clock.Set(deadline)
 	page, err := visitor.SitePublicPreferencesRead(ctx, read)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePreferenceWideningDirect, page.Widening)
+	assert.Equal(t, siteapi.SitePreferenceGrantDirect, page.Widening)
 
 	for _, withoutProof := range []linktarget.Unsubscribe{
 		{WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination, Source: target.Source},
@@ -380,7 +380,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	page, err = visitor.SitePublicPreferencesRead(ctx, read)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePreferenceWideningUnavailable, page.Widening)
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
 	assert.Equal(t, siteapi.NewOptSitePreferenceWideningReason(siteapi.SitePreferenceWideningReasonNoSender), page.WideningReason)
 	// test writes: request a fresh link when the Workspace lacks a sender.
 	_, freshLinkErr := visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})

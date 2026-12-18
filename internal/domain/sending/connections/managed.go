@@ -30,15 +30,15 @@ func (m *Module) PrepareManagedVonage(ctx context.Context, in ManagedVonageInput
 	if err != nil {
 		return nil, err
 	}
-	setup, err := m.catalog.SMSSetup(ctx, vonageProviderID)
+	setup, err := m.catalog.SMSSetup(ctx, VonageProviderID)
 	if err != nil {
 		return nil, err
 	}
-	sealed, err := m.sealSettings(vonageProviderID, setup, in.Authorization)
+	sealed, err := m.sealSettings(VonageProviderID, setup, in.Authorization)
 	if err != nil {
 		return nil, err
 	}
-	err = m.validateSMSSender(ctx, SMSAccount{Provider: vonageProviderID, Version: setup.Version, Setup: setup, Authorization: in.Authorization}, in.Sender)
+	err = m.validateSMSSender(ctx, SMSAccount{Provider: VonageProviderID, Version: setup.Version, Setup: setup, Authorization: in.Authorization}, in.Sender)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ type ManagedVonageInput struct {
 func (m *Module) InsertManagedVonage(ctx context.Context, l *ent.WorkspaceLocked, p *PreparedManagedVonage) (*ent.Connection, error) {
 	return l.Scope().Connection().Create().
 		SetOrderSubscriptionState(connection.OrderSubscriptionStateInactive).SetCustomerImportMode(connection.CustomerImportModeDisabled).
-		SetName(p.name).SetProviderID(vonageProviderID).
+		SetName(p.name).SetProviderID(VonageProviderID).
 		SetSettingsVersion(narrow.Int32(int64(p.version))).SetAuthorizationEncrypted(p.sealed).
 		SetManaged(true).SetCanChangeAuthorization(p.controls.ChangeAuthorization).
 		SetCanSetPause(p.controls.SetPause).SetCanDelete(p.controls.Delete).Save(ctx)

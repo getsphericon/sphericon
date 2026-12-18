@@ -6,11 +6,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-var apiRequester = contacterasure.Requester{Kind: contacterasure.RequesterAPIToken, ID: 1}
+var apiRequester = contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1}
 
 func TestAnErasureNamesExactlyOneIdentifier(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -274,7 +274,7 @@ func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) 
 	t.Helper()
 	// test writes: the Erasure of the Contact is the operation under test in every caller: what it removes and what it keeps by the number's hash
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(ws),
-		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 }
 
 // A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash

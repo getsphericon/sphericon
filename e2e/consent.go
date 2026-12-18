@@ -104,7 +104,7 @@ func (w *Workspace) ReturnToSourceFromFooter(msg Message) {
 	visitor := w.anonymousSite()
 	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(w.t, err, "read the Preference page")
-	require.Equal(w.t, siteapi.SitePreferenceWideningDirect, page.Widening)
+	require.Equal(w.t, siteapi.SitePreferenceGrantDirect, page.Widening)
 	first, ok := page.FirstAction.Get()
 	require.True(w.t, ok, "the message's source is offered first")
 	_, err = visitor.SitePublicPreferencesReturnToSource(w.t.Context(), &siteapi.SitePreferenceReturnInput{

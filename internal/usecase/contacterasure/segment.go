@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -262,7 +263,7 @@ func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunS
 		if !matches {
 			return u.segments.RecordErasureCandidate(ctx, ts, job.ID, false)
 		}
-		by := Requester{Kind: RequesterUser, ID: job.UserID}
+		by := Requester{Kind: contactevents.RequestedByUser, ID: job.UserID}
 		if err := u.erase(ctx, ts, pub, subject{ContactID: candidate.CandidateID}, by, intakemetrics.OriginManual); err != nil {
 			return err
 		}

@@ -88,10 +88,15 @@ func (e *TelegramError) Error() string {
 	return fmt.Sprintf("telegram: %d %s", e.Code, e.Reason())
 }
 
-// Reason is the diagnostic as a message records and shows it: the member's name without its prefix,
-// in lower case.
+// Reason is the diagnostic as a message records and shows it: the proto member's name (the contract's,
+// held stable by buf lint) without its prefix, in lower case. A diagnostic the executor left unset, or
+// one newer than this build, is a refusal with no closer name.
 func (e *TelegramError) Reason() string {
-	return strings.ToLower(strings.TrimPrefix(e.Diagnostic.String(), "DIAGNOSTIC_"))
+	diagnostic := e.Diagnostic
+	if _, known := integrationv1.Diagnostic_name[int32(diagnostic)]; !known || diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_UNSPECIFIED {
+		diagnostic = integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED
+	}
+	return strings.ToLower(strings.TrimPrefix(diagnostic.String(), "DIAGNOSTIC_"))
 }
 
 // Is makes a 401 match ErrTelegramUnauthorized.
@@ -103,4 +108,11 @@ func (e *TelegramError) Is(target error) bool {
 // "Forbidden: bot was blocked by the user".
 func (e *TelegramError) Blocked() bool {
 	return e.Code == 403 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED
+}
+
+// Unreachable reports whether the chat is gone for good: a 403 for a deactivated user or a 400 for a
+// chat Telegram does not know.
+func (e *TelegramError) Unreachable() bool {
+	return e.Code == 403 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_USER_DEACTIVATED ||
+		e.Code == 400 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_CHAT_NOT_FOUND
 }

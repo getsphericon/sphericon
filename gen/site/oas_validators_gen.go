@@ -8185,6 +8185,40 @@ func (s ContactCsvColumn) Validate() error {
 	}
 }
 
+func (s *ContactErasedEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.IdentifierKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "identifierKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.RequesterKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "requesterKind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *ContactErasedHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -8199,6 +8233,24 @@ func (s *ContactErasedHistoryEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
 			Error: err,
 		})
 	}
@@ -15816,6 +15868,32 @@ func (s EntryVerdict) Validate() error {
 	case "enrolled":
 		return nil
 	case "skipped":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ErasureIdentifierKind) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "visitor_id":
+		return nil
+	case "contact_id":
+		return nil
+	case "user_id":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ErasureRequesterKind) Validate() error {
+	switch s {
+	case "user":
+		return nil
+	case "api_token":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -37028,6 +37106,19 @@ func (s SitePreferenceChannelStop) Validate() error {
 	}
 }
 
+func (s SitePreferenceGrant) Validate() error {
+	switch s {
+	case "direct":
+		return nil
+	case "fresh_link":
+		return nil
+	case "unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SitePreferenceOptOutInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -37427,24 +37518,9 @@ func (s *SitePreferenceTracking) Validate() error {
 	return nil
 }
 
-func (s SitePreferenceTrackingGrant) Validate() error {
-	switch s {
-	case "direct":
-		return nil
-	case "fresh_link":
-		return nil
-	case "unavailable":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s SitePreferenceWidening) Validate() error {
 	switch s {
 	case "direct":
-		return nil
-	case "fresh_link":
 		return nil
 	case "confirmation_request":
 		return nil

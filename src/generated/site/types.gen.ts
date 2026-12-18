@@ -3821,8 +3821,8 @@ export const ContactCsvColumn = {
 export type ContactCsvColumn = typeof ContactCsvColumn[keyof typeof ContactCsvColumn];
 
 export type ContactErasedEventProperties = {
-  identifierKind: string;
-  requesterKind: string;
+  identifierKind: ErasureIdentifierKind;
+  requesterKind: ErasureRequesterKind;
   requesterId: number;
 };
 
@@ -7344,6 +7344,31 @@ export const EntryVerdict = { ENROLLED: 'enrolled', SKIPPED: 'skipped' } as cons
  * (the step's skip reason says why).
  */
 export type EntryVerdict = typeof EntryVerdict[keyof typeof EntryVerdict];
+
+/**
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ */
+export const ErasureIdentifierKind = {
+  EMAIL: 'email',
+  VISITOR_ID: 'visitor_id',
+  CONTACT_ID: 'contact_id',
+  USER_ID: 'user_id'
+} as const;
+
+/**
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ */
+export type ErasureIdentifierKind = typeof ErasureIdentifierKind[keyof typeof ErasureIdentifierKind];
+
+/**
+ * Who requested an Erasure
+ */
+export const ErasureRequesterKind = { USER: 'user', API_TOKEN: 'api_token' } as const;
+
+/**
+ * Who requested an Erasure
+ */
+export type ErasureRequesterKind = typeof ErasureRequesterKind[keyof typeof ErasureRequesterKind];
 
 /**
  * A deliberate choice of Event action.
@@ -17853,6 +17878,20 @@ export const SitePreferenceChannelStop = { START_KEYWORD: 'start_keyword', BOT_S
 
 export type SitePreferenceChannelStop = typeof SitePreferenceChannelStop[keyof typeof SitePreferenceChannelStop];
 
+/**
+ * How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all.
+ */
+export const SitePreferenceGrant = {
+  DIRECT: 'direct',
+  FRESH_LINK: 'fresh_link',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+/**
+ * How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all.
+ */
+export type SitePreferenceGrant = typeof SitePreferenceGrant[keyof typeof SitePreferenceGrant];
+
 export type SitePreferenceOptOutInput = {
   /**
    * The source to opt out of. Omit to use the link's first action.
@@ -17880,7 +17919,7 @@ export type SitePreferencePage = {
   topics: Array<SitePreferenceTopic>;
   channelStop?: SitePreferenceChannelStop;
   hasContact: boolean;
-  widening: SitePreferenceWidening;
+  widening: SitePreferenceGrant;
   wideningReason?: SitePreferenceWideningReason;
   tracking?: SitePreferenceTracking;
 };
@@ -17934,25 +17973,22 @@ export type SitePreferenceTopic = {
 export type SitePreferenceTracking = {
   state: EngagementTrackingReading;
   effective: EngagementTrackingDecision;
-  grant: SitePreferenceTrackingGrant;
+  grant: SitePreferenceGrant;
   grantReason?: SitePreferenceWideningReason;
 };
 
-export const SitePreferenceTrackingGrant = {
-  DIRECT: 'direct',
-  FRESH_LINK: 'fresh_link',
-  UNAVAILABLE: 'unavailable'
-} as const;
-
-export type SitePreferenceTrackingGrant = typeof SitePreferenceTrackingGrant[keyof typeof SitePreferenceTrackingGrant];
-
+/**
+ * How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all.
+ */
 export const SitePreferenceWidening = {
   DIRECT: 'direct',
-  FRESH_LINK: 'fresh_link',
   CONFIRMATION_REQUEST: 'confirmation_request',
   UNAVAILABLE: 'unavailable'
 } as const;
 
+/**
+ * How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all.
+ */
 export type SitePreferenceWidening = typeof SitePreferenceWidening[keyof typeof SitePreferenceWidening];
 
 export const SitePreferenceWideningReason = { CANNOT_DELIVER: 'cannot_deliver', NO_SENDER: 'no_sender' } as const;

@@ -67,7 +67,7 @@ type PreferenceView struct {
 	Topics         []PreferenceTopic
 	ChannelStop    *ChannelStop
 	HasContact     bool
-	Widening       Grant
+	Grant          Grant
 	WideningReason *WideningReason
 	Tracking       *PreferenceTracking
 }
@@ -108,6 +108,7 @@ func sourceWidening(g Grant) Widening {
 	case GrantFreshLink:
 		return WideningConfirmationRequest
 	case GrantUnavailable:
+		// No return, as after the switch.
 	}
 	return WideningUnavailable
 }
@@ -141,7 +142,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	if err != nil {
 		return PreferenceView{}, fmt.Errorf("read the preference page's brand: %w", err)
 	}
-	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: GrantUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
+	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Grant: GrantUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
 	if link.Inert {
 		return page, nil
 	}
@@ -163,7 +164,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	page.Destination = &MaskedDestination{Label: label}
 	page.HasContact = held
 	if held && supportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
-		page.Widening = GrantDirect
+		page.Grant = GrantDirect
 	}
 	if consent.Suppression != nil {
 		page.WideningReason = new(WideningCannotDeliver)
@@ -181,8 +182,8 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if held && page.Widening != GrantDirect {
-		page.Widening, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
+	if held && page.Grant != GrantDirect {
+		page.Grant, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
 		if err != nil {
 			return PreferenceView{}, err
 		}
@@ -192,12 +193,12 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 		for i := range page.Sources {
 			choice := &page.Sources[i]
 			if choice.Source == sendingsource.Everything() && choice.State == OptedOut {
-				choice.Widening = new(sourceWidening(page.Widening))
+				choice.Widening = new(sourceWidening(page.Grant))
 			}
 		}
 	case channels.SMS, channels.Telegram:
 	}
-	page.Tracking, err = u.preferenceTracking(ctx, s, target, proof, held, page.Widening, page.WideningReason)
+	page.Tracking, err = u.preferenceTracking(ctx, s, target, proof, held, page.Grant, page.WideningReason)
 	return page, err
 }
 

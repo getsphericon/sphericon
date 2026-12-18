@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -28,7 +29,7 @@ func eraseContact(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	// test writes: the Erasure of the Contact is the operation under test of every caller: each asserts what it removes of the Contact's data and what it keeps (its Telegram data and refusal, the address in its notices' source ids)
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 }
 
 // The time a bound user returned is erased with the Contact: no opt-out stands to keep it for

@@ -19,7 +19,7 @@ type PreferenceTracking struct {
 	GrantReason *WideningReason
 }
 
-func (u *UseCase) preferenceTracking(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof, held bool, widening Grant, reason *WideningReason) (*PreferenceTracking, error) {
+func (u *UseCase) preferenceTracking(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof, held bool, grant Grant, reason *WideningReason) (*PreferenceTracking, error) {
 	consent, err := u.tracking.Of(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
@@ -29,7 +29,7 @@ func (u *UseCase) preferenceTracking(ctx context.Context, s *ent.Scoped, target 
 		if proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
 			result.Grant = GrantDirect
 		} else {
-			result.Grant, result.GrantReason = widening, reason
+			result.Grant, result.GrantReason = grant, reason
 		}
 	}
 	return result, nil

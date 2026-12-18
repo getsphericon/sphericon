@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -26,7 +27,7 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 
 	// test writes: the Erasure lands after the Request loaded its Contact: Send drops it and records nothing
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(ctx, s, contacterasure.Identifier{ContactID: fixtures.ContactAliceID},
-		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+		contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	before := env.CustomerMail.Messages()
 
 	res, err := newModule(env).Send(ctx, s, req)

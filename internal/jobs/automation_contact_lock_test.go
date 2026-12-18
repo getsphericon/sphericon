@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
@@ -119,7 +120,7 @@ func TestAnErasureAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			erasing := testhelper.Module[*contacterasure.UseCase](e.env)
 			erase := testhelper.Writer{Name: "erase", Run: func() error {
 				// test writes: the Erasure is one of the two writers raced against the exit Event: the test asserts they never deadlock and the Contact and its Enrollment end up gone
-				return erasing.Erase(ctx, e.scoped, contacterasure.Identifier{ContactID: fixtures.ContactAliceID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken})
+				return erasing.Erase(ctx, e.scoped, contacterasure.Identifier{ContactID: fixtures.ContactAliceID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken})
 			}}
 
 			errs := queuedOnTheContact(t, e, fixtures.ContactAliceID, tc.queue(erase, exit)...)

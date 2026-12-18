@@ -114,7 +114,7 @@ func TestRecordedBlockedBotIsBlocked(t *testing.T) {
 	assert.True(t, te.Blocked())
 }
 
-// requireRefusal checks that the Bot API refusal carries its status and a safe description.
+// requireRefusal checks that the Bot API refusal carries its status and the code of its diagnostic.
 func requireRefusal(t *testing.T, want telegramtest.Failure, reason string, err error) {
 	t.Helper()
 	te, ok := errors.AsType[*messaging.TelegramError](err)

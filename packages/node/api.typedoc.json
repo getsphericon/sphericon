@@ -49083,8 +49083,10 @@
 					"kind": 1024,
 					"flags": {},
 					"type": {
-						"type": "intrinsic",
-						"name": "string"
+						"type": "reference",
+						"target": 5702,
+						"name": "ErasureIdentifierKind",
+						"package": "@sphericon/node"
 					}
 				},
 				{
@@ -49105,8 +49107,10 @@
 					"kind": 1024,
 					"flags": {},
 					"type": {
-						"type": "intrinsic",
-						"name": "string"
+						"type": "reference",
+						"target": 5707,
+						"name": "ErasureRequesterKind",
+						"package": "@sphericon/node"
 					}
 				}
 			],

@@ -16216,18 +16216,18 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ContactErasedEventProperties
 type ContactErasedEventProperties struct {
-	IdentifierKind string `json:"identifierKind"`
-	RequesterKind  string `json:"requesterKind"`
-	RequesterId    int64  `json:"requesterId"`
+	IdentifierKind ErasureIdentifierKind `json:"identifierKind"`
+	RequesterKind  ErasureRequesterKind  `json:"requesterKind"`
+	RequesterId    int64                 `json:"requesterId"`
 }
 
 // GetIdentifierKind returns the value of IdentifierKind.
-func (s *ContactErasedEventProperties) GetIdentifierKind() string {
+func (s *ContactErasedEventProperties) GetIdentifierKind() ErasureIdentifierKind {
 	return s.IdentifierKind
 }
 
 // GetRequesterKind returns the value of RequesterKind.
-func (s *ContactErasedEventProperties) GetRequesterKind() string {
+func (s *ContactErasedEventProperties) GetRequesterKind() ErasureRequesterKind {
 	return s.RequesterKind
 }
 
@@ -16237,12 +16237,12 @@ func (s *ContactErasedEventProperties) GetRequesterId() int64 {
 }
 
 // SetIdentifierKind sets the value of IdentifierKind.
-func (s *ContactErasedEventProperties) SetIdentifierKind(val string) {
+func (s *ContactErasedEventProperties) SetIdentifierKind(val ErasureIdentifierKind) {
 	s.IdentifierKind = val
 }
 
 // SetRequesterKind sets the value of RequesterKind.
-func (s *ContactErasedEventProperties) SetRequesterKind(val string) {
+func (s *ContactErasedEventProperties) SetRequesterKind(val ErasureRequesterKind) {
 	s.RequesterKind = val
 }
 
@@ -29970,6 +29970,107 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 		return nil
 	case EntryVerdictSkipped:
 		*s = EntryVerdictSkipped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact
+// of a deleted User.
+// Ref: #/components/schemas/ErasureIdentifierKind
+type ErasureIdentifierKind string
+
+const (
+	ErasureIdentifierKindEmail     ErasureIdentifierKind = "email"
+	ErasureIdentifierKindVisitorID ErasureIdentifierKind = "visitor_id"
+	ErasureIdentifierKindContactID ErasureIdentifierKind = "contact_id"
+	ErasureIdentifierKindUserID    ErasureIdentifierKind = "user_id"
+)
+
+// AllValues returns all ErasureIdentifierKind values.
+func (ErasureIdentifierKind) AllValues() []ErasureIdentifierKind {
+	return []ErasureIdentifierKind{
+		ErasureIdentifierKindEmail,
+		ErasureIdentifierKindVisitorID,
+		ErasureIdentifierKindContactID,
+		ErasureIdentifierKindUserID,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ErasureIdentifierKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ErasureIdentifierKindEmail:
+		return []byte(s), nil
+	case ErasureIdentifierKindVisitorID:
+		return []byte(s), nil
+	case ErasureIdentifierKindContactID:
+		return []byte(s), nil
+	case ErasureIdentifierKindUserID:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ErasureIdentifierKind) UnmarshalText(data []byte) error {
+	switch ErasureIdentifierKind(data) {
+	case ErasureIdentifierKindEmail:
+		*s = ErasureIdentifierKindEmail
+		return nil
+	case ErasureIdentifierKindVisitorID:
+		*s = ErasureIdentifierKindVisitorID
+		return nil
+	case ErasureIdentifierKindContactID:
+		*s = ErasureIdentifierKindContactID
+		return nil
+	case ErasureIdentifierKindUserID:
+		*s = ErasureIdentifierKindUserID
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Who requested an Erasure.
+// Ref: #/components/schemas/ErasureRequesterKind
+type ErasureRequesterKind string
+
+const (
+	ErasureRequesterKindUser     ErasureRequesterKind = "user"
+	ErasureRequesterKindAPIToken ErasureRequesterKind = "api_token"
+)
+
+// AllValues returns all ErasureRequesterKind values.
+func (ErasureRequesterKind) AllValues() []ErasureRequesterKind {
+	return []ErasureRequesterKind{
+		ErasureRequesterKindUser,
+		ErasureRequesterKindAPIToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ErasureRequesterKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ErasureRequesterKindUser:
+		return []byte(s), nil
+	case ErasureRequesterKindAPIToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ErasureRequesterKind) UnmarshalText(data []byte) error {
+	switch ErasureRequesterKind(data) {
+	case ErasureRequesterKindUser:
+		*s = ErasureRequesterKindUser
+		return nil
+	case ErasureRequesterKindAPIToken:
+		*s = ErasureRequesterKindAPIToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -83295,6 +83396,57 @@ func (s *SitePreferenceChannelStop) UnmarshalText(data []byte) error {
 	}
 }
 
+// How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link
+// sent to the Destination, or not at all.
+// Ref: #/components/schemas/SitePreferenceGrant
+type SitePreferenceGrant string
+
+const (
+	SitePreferenceGrantDirect      SitePreferenceGrant = "direct"
+	SitePreferenceGrantFreshLink   SitePreferenceGrant = "fresh_link"
+	SitePreferenceGrantUnavailable SitePreferenceGrant = "unavailable"
+)
+
+// AllValues returns all SitePreferenceGrant values.
+func (SitePreferenceGrant) AllValues() []SitePreferenceGrant {
+	return []SitePreferenceGrant{
+		SitePreferenceGrantDirect,
+		SitePreferenceGrantFreshLink,
+		SitePreferenceGrantUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceGrant) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceGrantDirect:
+		return []byte(s), nil
+	case SitePreferenceGrantFreshLink:
+		return []byte(s), nil
+	case SitePreferenceGrantUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceGrant) UnmarshalText(data []byte) error {
+	switch SitePreferenceGrant(data) {
+	case SitePreferenceGrantDirect:
+		*s = SitePreferenceGrantDirect
+		return nil
+	case SitePreferenceGrantFreshLink:
+		*s = SitePreferenceGrantFreshLink
+		return nil
+	case SitePreferenceGrantUnavailable:
+		*s = SitePreferenceGrantUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/SitePreferenceOptOutInput
 type SitePreferenceOptOutInput struct {
 	// The source to opt out of. Omit to use the link's first action.
@@ -83326,7 +83478,7 @@ type SitePreferencePage struct {
 	Topics         []SitePreferenceTopic           `json:"topics"`
 	ChannelStop    OptSitePreferenceChannelStop    `json:"channelStop"`
 	HasContact     bool                            `json:"hasContact"`
-	Widening       SitePreferenceWidening          `json:"widening"`
+	Widening       SitePreferenceGrant             `json:"widening"`
 	WideningReason OptSitePreferenceWideningReason `json:"wideningReason"`
 	Tracking       OptSitePreferenceTracking       `json:"tracking"`
 }
@@ -83382,7 +83534,7 @@ func (s *SitePreferencePage) GetHasContact() bool {
 }
 
 // GetWidening returns the value of Widening.
-func (s *SitePreferencePage) GetWidening() SitePreferenceWidening {
+func (s *SitePreferencePage) GetWidening() SitePreferenceGrant {
 	return s.Widening
 }
 
@@ -83447,7 +83599,7 @@ func (s *SitePreferencePage) SetHasContact(val bool) {
 }
 
 // SetWidening sets the value of Widening.
-func (s *SitePreferencePage) SetWidening(val SitePreferenceWidening) {
+func (s *SitePreferencePage) SetWidening(val SitePreferenceGrant) {
 	s.Widening = val
 }
 
@@ -83631,7 +83783,7 @@ func (s *SitePreferenceTopic) SetAutomations(val []SitePreferenceSource) {
 type SitePreferenceTracking struct {
 	State       EngagementTrackingReading       `json:"state"`
 	Effective   EngagementTrackingDecision      `json:"effective"`
-	Grant       SitePreferenceTrackingGrant     `json:"grant"`
+	Grant       SitePreferenceGrant             `json:"grant"`
 	GrantReason OptSitePreferenceWideningReason `json:"grantReason"`
 }
 
@@ -83646,7 +83798,7 @@ func (s *SitePreferenceTracking) GetEffective() EngagementTrackingDecision {
 }
 
 // GetGrant returns the value of Grant.
-func (s *SitePreferenceTracking) GetGrant() SitePreferenceTrackingGrant {
+func (s *SitePreferenceTracking) GetGrant() SitePreferenceGrant {
 	return s.Grant
 }
 
@@ -83666,7 +83818,7 @@ func (s *SitePreferenceTracking) SetEffective(val EngagementTrackingDecision) {
 }
 
 // SetGrant sets the value of Grant.
-func (s *SitePreferenceTracking) SetGrant(val SitePreferenceTrackingGrant) {
+func (s *SitePreferenceTracking) SetGrant(val SitePreferenceGrant) {
 	s.Grant = val
 }
 
@@ -83675,61 +83827,13 @@ func (s *SitePreferenceTracking) SetGrantReason(val OptSitePreferenceWideningRea
 	s.GrantReason = val
 }
 
-// Ref: #/components/schemas/SitePreferenceTrackingGrant
-type SitePreferenceTrackingGrant string
-
-const (
-	SitePreferenceTrackingGrantDirect      SitePreferenceTrackingGrant = "direct"
-	SitePreferenceTrackingGrantFreshLink   SitePreferenceTrackingGrant = "fresh_link"
-	SitePreferenceTrackingGrantUnavailable SitePreferenceTrackingGrant = "unavailable"
-)
-
-// AllValues returns all SitePreferenceTrackingGrant values.
-func (SitePreferenceTrackingGrant) AllValues() []SitePreferenceTrackingGrant {
-	return []SitePreferenceTrackingGrant{
-		SitePreferenceTrackingGrantDirect,
-		SitePreferenceTrackingGrantFreshLink,
-		SitePreferenceTrackingGrantUnavailable,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SitePreferenceTrackingGrant) MarshalText() ([]byte, error) {
-	switch s {
-	case SitePreferenceTrackingGrantDirect:
-		return []byte(s), nil
-	case SitePreferenceTrackingGrantFreshLink:
-		return []byte(s), nil
-	case SitePreferenceTrackingGrantUnavailable:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SitePreferenceTrackingGrant) UnmarshalText(data []byte) error {
-	switch SitePreferenceTrackingGrant(data) {
-	case SitePreferenceTrackingGrantDirect:
-		*s = SitePreferenceTrackingGrantDirect
-		return nil
-	case SitePreferenceTrackingGrantFreshLink:
-		*s = SitePreferenceTrackingGrantFreshLink
-		return nil
-	case SitePreferenceTrackingGrantUnavailable:
-		*s = SitePreferenceTrackingGrantUnavailable
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
+// How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or
+// not at all.
 // Ref: #/components/schemas/SitePreferenceWidening
 type SitePreferenceWidening string
 
 const (
 	SitePreferenceWideningDirect              SitePreferenceWidening = "direct"
-	SitePreferenceWideningFreshLink           SitePreferenceWidening = "fresh_link"
 	SitePreferenceWideningConfirmationRequest SitePreferenceWidening = "confirmation_request"
 	SitePreferenceWideningUnavailable         SitePreferenceWidening = "unavailable"
 )
@@ -83738,7 +83842,6 @@ const (
 func (SitePreferenceWidening) AllValues() []SitePreferenceWidening {
 	return []SitePreferenceWidening{
 		SitePreferenceWideningDirect,
-		SitePreferenceWideningFreshLink,
 		SitePreferenceWideningConfirmationRequest,
 		SitePreferenceWideningUnavailable,
 	}
@@ -83748,8 +83851,6 @@ func (SitePreferenceWidening) AllValues() []SitePreferenceWidening {
 func (s SitePreferenceWidening) MarshalText() ([]byte, error) {
 	switch s {
 	case SitePreferenceWideningDirect:
-		return []byte(s), nil
-	case SitePreferenceWideningFreshLink:
 		return []byte(s), nil
 	case SitePreferenceWideningConfirmationRequest:
 		return []byte(s), nil
@@ -83765,9 +83866,6 @@ func (s *SitePreferenceWidening) UnmarshalText(data []byte) error {
 	switch SitePreferenceWidening(data) {
 	case SitePreferenceWideningDirect:
 		*s = SitePreferenceWideningDirect
-		return nil
-	case SitePreferenceWideningFreshLink:
-		*s = SitePreferenceWideningFreshLink
 		return nil
 	case SitePreferenceWideningConfirmationRequest:
 		*s = SitePreferenceWideningConfirmationRequest

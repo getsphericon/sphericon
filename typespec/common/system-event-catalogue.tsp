@@ -144,9 +144,23 @@ model ContactFieldEventProperties {
   newValue?: string | float64 | boolean;
 }
 
+/** What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User */
+enum ErasureIdentifierKind {
+  email,
+  visitor_id,
+  contact_id,
+  user_id,
+}
+
+/** Who requested an Erasure */
+enum ErasureRequesterKind {
+  user,
+  api_token,
+}
+
 model ContactErasedEventProperties {
-  identifierKind: string;
-  requesterKind: string;
+  identifierKind: ErasureIdentifierKind;
+  requesterKind: ErasureRequesterKind;
   requesterId: int64;
 }
 

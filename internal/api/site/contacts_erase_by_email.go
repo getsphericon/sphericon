@@ -5,6 +5,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
@@ -19,5 +20,5 @@ func (h *Handlers) SiteContactsErase(ctx context.Context, params siteapi.SiteCon
 
 // erasureRequester is the signed-in User as the requester of an Erasure.
 func erasureRequester(ctx context.Context) contacterasure.Requester {
-	return contacterasure.Requester{Kind: contacterasure.RequesterUser, ID: auth.GetSiteAuth(ctx).User.ID}
+	return contacterasure.Requester{Kind: contactevents.RequestedByUser, ID: auth.GetSiteAuth(ctx).User.ID}
 }

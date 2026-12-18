@@ -28,7 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-const vonageProviderID = "vonage"
+// VonageProviderID is the id of the Vonage adapter in the executor's catalog.
+const VonageProviderID = "vonage"
 
 var (
 	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
@@ -246,7 +247,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
 	identity := setup.Account.Identity
-	if len(identity) == 0 && current.ProviderID == vonageProviderID {
+	if len(identity) == 0 && current.ProviderID == VonageProviderID {
 		identity = []string{"apiKey"}
 	}
 	if current.ProviderID == telegram.ID {

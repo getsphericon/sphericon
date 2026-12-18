@@ -67,7 +67,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, page.Tracking.IsSet())
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
-	assert.Equal(t, siteapi.SitePreferenceTrackingGrantFreshLink, page.Tracking.Value.Grant)
+	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, page.Tracking.Value.Grant)
 	// test writes: the older link must refuse the grant until there is fresh proof.
 	_, grantErr := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: older})
 	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)
@@ -87,7 +87,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 			return false, err
 		}
 		tracking, known := read.Tracking.Get()
-		return known && tracking.Grant == siteapi.SitePreferenceTrackingGrantDirect, nil
+		return known && tracking.Grant == siteapi.SitePreferenceGrantDirect, nil
 	}, "the recent message never became usable as proof")
 	// test writes: the recent message proves the Destination and restores tracking.
 	_, grantErr2 := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: recent})

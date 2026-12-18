@@ -52,7 +52,7 @@ func TestThePreferenceLinkOpensThePageAndNarrowsAtOnce(t *testing.T) {
 	assert.True(t, page.HasContact)
 	assert.False(t, page.Test)
 	assert.False(t, page.FirstAction.IsSet(), "the page opens with nothing first")
-	assert.NotEqual(t, siteapi.SitePreferenceWideningDirect, page.Widening, "a return is never direct from here")
+	assert.NotEqual(t, siteapi.SitePreferenceGrantDirect, page.Widening, "a return is never direct from here")
 
 	// test writes: the person leaves a source from the page of the link
 	// test writes: the page action under test is refused or applied on the link of the external API
@@ -173,7 +173,7 @@ func TestThePreferenceLinkAnswersTheSameForAnAddressNoContactHolds(t *testing.T)
 	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: unheldToken})
 	require.NoError(t, err)
 	assert.False(t, page.HasContact)
-	assert.Equal(t, siteapi.SitePreferenceWideningUnavailable, page.Widening, "narrowing only")
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening, "narrowing only")
 }
 
 // The address is in the body, never in the URL: the link carries it sealed, and a log of the path

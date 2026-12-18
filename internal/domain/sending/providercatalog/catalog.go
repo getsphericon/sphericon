@@ -108,7 +108,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 			accountJSON, smsJSON = "", ""
 		}
 		if observation.Status != "" {
-			status = routerStatus(observation.Status)
+			status = SetupStatus(observation.Status)
 		}
 		var hash string
 		if refresh {

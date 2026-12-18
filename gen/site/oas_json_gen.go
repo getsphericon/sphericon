@@ -27982,11 +27982,11 @@ func (s *ContactErasedEventProperties) Encode(e *jx.Encoder) {
 func (s *ContactErasedEventProperties) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("identifierKind")
-		e.Str(s.IdentifierKind)
+		s.IdentifierKind.Encode(e)
 	}
 	{
 		e.FieldStart("requesterKind")
-		e.Str(s.RequesterKind)
+		s.RequesterKind.Encode(e)
 	}
 	{
 		e.FieldStart("requesterId")
@@ -28012,9 +28012,7 @@ func (s *ContactErasedEventProperties) Decode(d *jx.Decoder) error {
 		case "identifierKind":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				v, err := d.Str()
-				s.IdentifierKind = string(v)
-				if err != nil {
+				if err := s.IdentifierKind.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -28024,9 +28022,7 @@ func (s *ContactErasedEventProperties) Decode(d *jx.Decoder) error {
 		case "requesterKind":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				v, err := d.Str()
-				s.RequesterKind = string(v)
-				if err != nil {
+				if err := s.RequesterKind.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -54265,6 +54261,90 @@ func (s EntryVerdict) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EntryVerdict) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ErasureIdentifierKind as json.
+func (s ErasureIdentifierKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ErasureIdentifierKind from json.
+func (s *ErasureIdentifierKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ErasureIdentifierKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ErasureIdentifierKind(v) {
+	case ErasureIdentifierKindEmail:
+		*s = ErasureIdentifierKindEmail
+	case ErasureIdentifierKindVisitorID:
+		*s = ErasureIdentifierKindVisitorID
+	case ErasureIdentifierKindContactID:
+		*s = ErasureIdentifierKindContactID
+	case ErasureIdentifierKindUserID:
+		*s = ErasureIdentifierKindUserID
+	default:
+		*s = ErasureIdentifierKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ErasureIdentifierKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ErasureIdentifierKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ErasureRequesterKind as json.
+func (s ErasureRequesterKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ErasureRequesterKind from json.
+func (s *ErasureRequesterKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ErasureRequesterKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ErasureRequesterKind(v) {
+	case ErasureRequesterKindUser:
+		*s = ErasureRequesterKindUser
+	case ErasureRequesterKindAPIToken:
+		*s = ErasureRequesterKindAPIToken
+	default:
+		*s = ErasureRequesterKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ErasureRequesterKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ErasureRequesterKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -137456,6 +137536,48 @@ func (s *SitePreferenceChannelStop) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SitePreferenceGrant as json.
+func (s SitePreferenceGrant) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SitePreferenceGrant from json.
+func (s *SitePreferenceGrant) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SitePreferenceGrant to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SitePreferenceGrant(v) {
+	case SitePreferenceGrantDirect:
+		*s = SitePreferenceGrantDirect
+	case SitePreferenceGrantFreshLink:
+		*s = SitePreferenceGrantFreshLink
+	case SitePreferenceGrantUnavailable:
+		*s = SitePreferenceGrantUnavailable
+	default:
+		*s = SitePreferenceGrant(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SitePreferenceGrant) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SitePreferenceGrant) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *SitePreferenceOptOutInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -138488,48 +138610,6 @@ func (s *SitePreferenceTracking) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SitePreferenceTrackingGrant as json.
-func (s SitePreferenceTrackingGrant) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SitePreferenceTrackingGrant from json.
-func (s *SitePreferenceTrackingGrant) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SitePreferenceTrackingGrant to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SitePreferenceTrackingGrant(v) {
-	case SitePreferenceTrackingGrantDirect:
-		*s = SitePreferenceTrackingGrantDirect
-	case SitePreferenceTrackingGrantFreshLink:
-		*s = SitePreferenceTrackingGrantFreshLink
-	case SitePreferenceTrackingGrantUnavailable:
-		*s = SitePreferenceTrackingGrantUnavailable
-	default:
-		*s = SitePreferenceTrackingGrant(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SitePreferenceTrackingGrant) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SitePreferenceTrackingGrant) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes SitePreferenceWidening as json.
 func (s SitePreferenceWidening) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -138548,8 +138628,6 @@ func (s *SitePreferenceWidening) Decode(d *jx.Decoder) error {
 	switch SitePreferenceWidening(v) {
 	case SitePreferenceWideningDirect:
 		*s = SitePreferenceWideningDirect
-	case SitePreferenceWideningFreshLink:
-		*s = SitePreferenceWideningFreshLink
 	case SitePreferenceWideningConfirmationRequest:
 		*s = SitePreferenceWideningConfirmationRequest
 	case SitePreferenceWideningUnavailable:

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -307,7 +308,7 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 
 	// test writes: the Erasure under test
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNotifyNoticeArgs{})
 
 	assert.Empty(t, env.SystemMail.Messages(), "no Notice is left to send")

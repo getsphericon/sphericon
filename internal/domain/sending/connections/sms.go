@@ -56,7 +56,7 @@ func (account SMSAccount) CallbackCredentials() map[string]string {
 			values[name] = value
 		}
 	}
-	if account.Provider == vonageProviderID {
+	if account.Provider == VonageProviderID {
 		if account.Authorization["signatureSecret"] == "" {
 			return nil
 		}

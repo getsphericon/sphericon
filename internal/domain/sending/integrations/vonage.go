@@ -62,7 +62,12 @@ func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.I
 	if err != nil {
 		return CallbackSetup{}, err
 	}
-	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings(), Headers: account.Setup.Account.CallbackHeaders}, nil
+	headers := account.Setup.Account.CallbackHeaders
+	if len(headers) == 0 && account.Provider == connections.VonageProviderID {
+		// Vonage signs its callbacks in the Authorization header.
+		headers = []string{"Authorization"}
+	}
+	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings(), Headers: headers}, nil
 }
 
 func (m *Module) twilioCallbackSetup(row *ent.Integration) (CallbackSetup, error) {

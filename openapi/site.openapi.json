@@ -30616,10 +30616,10 @@
         "required": ["identifierKind", "requesterKind", "requesterId"],
         "properties": {
           "identifierKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ErasureIdentifierKind"
           },
           "requesterKind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ErasureRequesterKind"
           },
           "requesterId": {
             "type": "integer",
@@ -36617,6 +36617,16 @@
         "type": "string",
         "enum": ["enrolled", "skipped"],
         "description": "What an Enroll step did with the entry into its target: enrolled the Contact, or skipped the entry\n(the step's skip reason says why)."
+      },
+      "ErasureIdentifierKind": {
+        "type": "string",
+        "enum": ["email", "visitor_id", "contact_id", "user_id"],
+        "description": "What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User"
+      },
+      "ErasureRequesterKind": {
+        "type": "string",
+        "enum": ["user", "api_token"],
+        "description": "Who requested an Erasure"
       },
       "EventActionSelection": {
         "type": "object",
@@ -52142,6 +52152,11 @@
         "type": "string",
         "enum": ["start_keyword", "bot_start"]
       },
+      "SitePreferenceGrant": {
+        "type": "string",
+        "enum": ["direct", "fresh_link", "unavailable"],
+        "description": "How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all."
+      },
       "SitePreferenceOptOutInput": {
         "type": "object",
         "properties": {
@@ -52204,7 +52219,7 @@
             "type": "boolean"
           },
           "widening": {
-            "$ref": "#/components/schemas/SitePreferenceWidening"
+            "$ref": "#/components/schemas/SitePreferenceGrant"
           },
           "wideningReason": {
             "$ref": "#/components/schemas/SitePreferenceWideningReason"
@@ -52290,7 +52305,7 @@
             "$ref": "#/components/schemas/EngagementTrackingDecision"
           },
           "grant": {
-            "$ref": "#/components/schemas/SitePreferenceTrackingGrant"
+            "$ref": "#/components/schemas/SitePreferenceGrant"
           },
           "grantReason": {
             "$ref": "#/components/schemas/SitePreferenceWideningReason"
@@ -52298,13 +52313,10 @@
         },
         "description": "Engagement tracking consent for the masked Destination and how the recipient can grant it."
       },
-      "SitePreferenceTrackingGrant": {
-        "type": "string",
-        "enum": ["direct", "fresh_link", "unavailable"]
-      },
       "SitePreferenceWidening": {
         "type": "string",
-        "enum": ["direct", "fresh_link", "confirmation_request", "unavailable"]
+        "enum": ["direct", "confirmation_request", "unavailable"],
+        "description": "How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all."
       },
       "SitePreferenceWideningReason": {
         "type": "string",

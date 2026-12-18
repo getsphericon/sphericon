@@ -291,24 +291,25 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 // nothing.
 func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationstep.WaitForEvent, out *PathPreviewStep) {
 	switch walk.input.WaitOutcomes[stepID.String()] {
-	case WaitTimedOut, "":
-		out.PathID = &wait.TimedOut.ID
-		if out.DueAt != nil {
-			walk.at = *out.DueAt
+	case WaitArrived:
+		out.PathID = &wait.Arrived.ID
+		if awaited, ok := wait.Message(); ok {
+			message := walk.messages[awaited.Step]
+			switch awaited.Engagement {
+			case conditiontree.MessageOpened:
+				message.Opened = true
+			case conditiontree.MessageClicked:
+				message.Clicked = true
+			}
+			walk.messages[awaited.Step] = message
 		}
 		return
-	case WaitArrived:
+	case WaitTimedOut:
+		// The timeout's path, taken after the switch as for no assumption.
 	}
-	out.PathID = &wait.Arrived.ID
-	if awaited, ok := wait.Message(); ok {
-		message := walk.messages[awaited.Step]
-		switch awaited.Engagement {
-		case conditiontree.MessageOpened:
-			message.Opened = true
-		case conditiontree.MessageClicked:
-			message.Clicked = true
-		}
-		walk.messages[awaited.Step] = message
+	out.PathID = &wait.TimedOut.ID
+	if out.DueAt != nil {
+		walk.at = *out.DueAt
 	}
 }
 

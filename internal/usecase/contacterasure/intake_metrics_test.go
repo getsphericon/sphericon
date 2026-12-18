@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -30,7 +31,7 @@ func TestAnErasureCountsTheContactItErasesUnderTheDoorOfItsRequester(t *testing.
 		origin string
 	}{
 		"an API token": {apiRequester, "api"},
-		"a User":       {contacterasure.Requester{Kind: contacterasure.RequesterUser, ID: fixtures.OwnerJohnID}, "manual"},
+		"a User":       {contacterasure.Requester{Kind: contactevents.RequestedByUser, ID: fixtures.OwnerJohnID}, "manual"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

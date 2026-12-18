@@ -1405,6 +1405,7 @@ type Converter interface {
 	// goverter:map Destination | preferenceDestination
 	// goverter:map FirstAction | preferenceFirstAction
 	// goverter:map ChannelStop | preferenceStop
+	// goverter:map Grant Widening
 	// goverter:map WideningReason | preferenceReason
 	// goverter:map Tracking | preferenceTracking
 	// goverter:useEmptyOnNil:slice
@@ -1426,9 +1427,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	PreferenceWideningReasonToResource(source unsubscriberecording.WideningReason) siteapi.SitePreferenceWideningReason
 	// goverter:enum:transform value
-	PreferenceGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceWidening
-	// goverter:enum:transform value
-	PreferenceTrackingGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceTrackingGrant
+	PreferenceGrantToResource(source unsubscriberecording.Grant) siteapi.SitePreferenceGrant
 	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination
 
 	// goverter:map . Actor

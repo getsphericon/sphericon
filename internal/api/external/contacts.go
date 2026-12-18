@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -62,7 +63,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 
 // tokenRequester is the API token behind the request, as the requester of an Erasure.
 func tokenRequester(ctx context.Context) contacterasure.Requester {
-	return contacterasure.Requester{Kind: contacterasure.RequesterAPIToken, ID: auth.GetTokenAuth(ctx).TokenID}
+	return contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: auth.GetTokenAuth(ctx).TokenID}
 }
 
 // ContactsDelete is Erasure (ADR 0021): deleting a Contact removes its personal data.

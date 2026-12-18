@@ -1149,22 +1149,6 @@ export const zContactCsvColumn = z.enum([
   'telegramChannel'
 ]);
 
-export const zContactErasedEventProperties = z.object({
-  identifierKind: z.string(),
-  requesterKind: z.string(),
-  requesterId: z.int()
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zContactErasedHistoryEvent = z.object({
-  action: z.enum(['contact.erased']),
-  channel: z.null(),
-  properties: zContactErasedEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
-});
-
 export const zContactEventFieldKind = z.enum(['core', 'custom']);
 
 /**
@@ -2317,6 +2301,37 @@ export const zEntryPolicy = z.enum(['once', 'again']);
  * (the step's skip reason says why).
  */
 export const zEntryVerdict = z.enum(['enrolled', 'skipped']);
+
+/**
+ * What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User
+ */
+export const zErasureIdentifierKind = z.enum([
+  'email',
+  'visitor_id',
+  'contact_id',
+  'user_id'
+]);
+
+/**
+ * Who requested an Erasure
+ */
+export const zErasureRequesterKind = z.enum(['user', 'api_token']);
+
+export const zContactErasedEventProperties = z.object({
+  identifierKind: zErasureIdentifierKind,
+  requesterKind: zErasureRequesterKind,
+  requesterId: z.int()
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zContactErasedHistoryEvent = z.object({
+  action: z.enum(['contact.erased']),
+  channel: z.null(),
+  properties: zContactErasedEventProperties.nullable(),
+  redacted: z.boolean().exactOptional()
+});
 
 /**
  * How an event count is bounded: at least `times`, or at most `times`
@@ -6249,6 +6264,15 @@ export const zSitePreferenceChannel = z.enum([
 
 export const zSitePreferenceChannelStop = z.enum(['start_keyword', 'bot_start']);
 
+/**
+ * How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all.
+ */
+export const zSitePreferenceGrant = z.enum([
+  'direct',
+  'fresh_link',
+  'unavailable'
+]);
+
 export const zSitePreferenceOptOutInput = z.strictObject({
   source: zSendingSourceInput.exactOptional()
 });
@@ -6263,15 +6287,11 @@ export const zSitePreferenceReturnInput = z.strictObject({
 
 export const zSitePreferenceSourceState = z.enum(['receiving', 'opted_out']);
 
-export const zSitePreferenceTrackingGrant = z.enum([
-  'direct',
-  'fresh_link',
-  'unavailable'
-]);
-
+/**
+ * How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all.
+ */
 export const zSitePreferenceWidening = z.enum([
   'direct',
-  'fresh_link',
   'confirmation_request',
   'unavailable'
 ]);
@@ -6300,7 +6320,7 @@ export const zSitePreferenceWideningReason = z.enum(['cannot_deliver', 'no_sende
 export const zSitePreferenceTracking = z.object({
   state: zEngagementTrackingReading,
   effective: zEngagementTrackingDecision,
-  grant: zSitePreferenceTrackingGrant,
+  grant: zSitePreferenceGrant,
   grantReason: zSitePreferenceWideningReason.exactOptional()
 });
 
@@ -6410,7 +6430,7 @@ export const zSitePreferencePage = z.object({
   topics: z.array(zSitePreferenceTopic),
   channelStop: zSitePreferenceChannelStop.exactOptional(),
   hasContact: z.boolean(),
-  widening: zSitePreferenceWidening,
+  widening: zSitePreferenceGrant,
   wideningReason: zSitePreferenceWideningReason.exactOptional(),
   tracking: zSitePreferenceTracking.exactOptional()
 });

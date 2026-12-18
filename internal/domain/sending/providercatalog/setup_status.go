@@ -20,7 +20,8 @@ const (
 	SetupUnavailable SetupStatus = "unavailable"
 )
 
-// The reasons of the executor router, which an observation carries, under the router's own values.
+// The reasons of the executor router, which an observation carries: each is the router's own value,
+// so an observed providerexecutor.Status is its SetupStatus as is.
 const (
 	SetupUpgradeRequired       = SetupStatus(providerexecutor.UpgradeRequired)
 	SetupExecutorUnavailable   = SetupStatus(providerexecutor.Unavailable)
@@ -30,24 +31,3 @@ const (
 	SetupAuthorizationRequired = SetupStatus(providerexecutor.AuthorizationRequired)
 	SetupSettingsIncompatible  = SetupStatus(providerexecutor.SettingsIncompatible)
 )
-
-// routerStatus is the SetupStatus of the router's reason, empty for a Provider the router runs.
-func routerStatus(status providerexecutor.Status) SetupStatus {
-	switch status {
-	case providerexecutor.Unavailable:
-		return SetupExecutorUnavailable
-	case providerexecutor.Restricted:
-		return SetupRestricted
-	case providerexecutor.Retired:
-		return SetupRetired
-	case providerexecutor.Unrouted:
-		return SetupExecutorUnconfigured
-	case providerexecutor.UpgradeRequired:
-		return SetupUpgradeRequired
-	case providerexecutor.AuthorizationRequired:
-		return SetupAuthorizationRequired
-	case providerexecutor.SettingsIncompatible:
-		return SetupSettingsIncompatible
-	}
-	return ""
-}

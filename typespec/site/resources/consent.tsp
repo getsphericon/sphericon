@@ -127,9 +127,9 @@ enum SitePreferenceChannelStop {
   bot_start,
 }
 
+/** How the email everything choice returns its opt-out: on the spot, through a Confirmation request, or not at all. */
 enum SitePreferenceWidening {
   direct,
-  fresh_link,
   confirmation_request,
   unavailable,
 }
@@ -139,7 +139,8 @@ enum SitePreferenceWideningReason {
   no_sender,
 }
 
-enum SitePreferenceTrackingGrant {
+/** How the page returns an opt-out or grants Engagement tracking: on the spot, through a fresh link sent to the Destination, or not at all. */
+enum SitePreferenceGrant {
   direct,
   fresh_link,
   unavailable,
@@ -149,7 +150,7 @@ enum SitePreferenceTrackingGrant {
 model SitePreferenceTracking {
   state: EngagementTrackingReading;
   effective: EngagementTrackingDecision;
-  grant: SitePreferenceTrackingGrant;
+  grant: SitePreferenceGrant;
   grantReason?: SitePreferenceWideningReason;
 }
 
@@ -171,7 +172,7 @@ model SitePreferencePage {
 
   channelStop?: SitePreferenceChannelStop;
   hasContact: boolean;
-  widening: SitePreferenceWidening;
+  widening: SitePreferenceGrant;
   wideningReason?: SitePreferenceWideningReason;
   tracking?: SitePreferenceTracking;
 }

@@ -42,7 +42,7 @@ func TestAnOlderLinkCanRequestAFreshLinkAndReturnToBroadcasts(t *testing.T) {
 	visitor := w.anonymousSite()
 	older, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePreferenceWideningFreshLink, older.Widening)
+	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, older.Widening)
 	// test writes: the recipient's request sends fresh proof and takes the same budget as a confirmation email
 	_, freshLinkErr := visitor.SitePublicPreferencesRequestFreshLink(t.Context(), siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
 	require.NoError(t, freshLinkErr)
@@ -63,7 +63,7 @@ func TestAnOlderLinkCanRequestAFreshLinkAndReturnToBroadcasts(t *testing.T) {
 	page, err := visitor.SitePublicPreferencesRead(t.Context(), read)
 	require.NoError(t, err)
 	assert.False(t, page.FirstAction.IsSet(), "the fresh link names no originating message")
-	assert.Equal(t, siteapi.SitePreferenceWideningDirect, page.Widening)
+	assert.Equal(t, siteapi.SitePreferenceGrantDirect, page.Widening)
 	assert.Contains(t, page.Sources, siteapi.SitePreferenceSource{
 		Source: siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts}, State: siteapi.SitePreferenceSourceStateOptedOut,
 	}, "opening the link changes nothing")

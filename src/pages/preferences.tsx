@@ -23,7 +23,7 @@ import type {
   SitePreferenceSource,
   SitePreferenceTopic,
   SitePreferenceTracking,
-  SitePreferenceWidening,
+  SitePreferenceGrant,
   SitePublicBrand,
 } from '../generated/site/types.gen.ts'
 import { Route } from '../routes/preferences.tsx'
@@ -176,7 +176,7 @@ function TopicChoice({
   token: string
   topic: SitePreferenceTopic
   channelWideStop: boolean
-  widening: SitePreferenceWidening
+  widening: SitePreferenceGrant
 }) {
   const { automations } = topic
   return (
@@ -204,7 +204,7 @@ function SourceChoice({
   token: string
   choice: SitePreferenceSource
   channelWideStop: boolean
-  widening: SitePreferenceWidening
+  widening: SitePreferenceGrant
 }) {
   const { t } = useTranslation()
   const perform = useMutation(sitePublicPreferencesOptOutMutation())

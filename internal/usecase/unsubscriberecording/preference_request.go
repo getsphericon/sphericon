@@ -62,7 +62,7 @@ func (u *UseCase) preferenceBot(ctx context.Context, s *ent.Scoped, target linkt
 }
 
 // freshLinkOption is the proceed state for an older link whose Destination still has a Contact.
-func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (widening Grant, reason *WideningReason, err error) {
+func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (grant Grant, reason *WideningReason, err error) {
 	fresh, err := u.freshLinkTarget(ctx, s, target, link)
 	if err != nil {
 		return "", nil, err
