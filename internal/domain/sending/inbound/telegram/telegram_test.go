@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -181,4 +183,36 @@ func FuzzAnUpdateBecomesValidFactsOrARefusal(f *testing.F) {
 		}
 		assert.LessOrEqual(t, len(res.InboundMessages)+len(res.ReachabilityChanges), inbound.MaxFacts)
 	})
+}
+
+// callbackReply is an executor whose verified callback carries the result the test sets.
+type callbackReply struct {
+	providerexec.CallbackExecutor
+
+	reply *v1.VerifyCallbackResponse
+}
+
+func (c callbackReply) VerifyCallback(context.Context, *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
+	return c.reply, nil
+}
+
+func TestAResultOfAnotherKindIsUnreadable(t *testing.T) {
+	for name, result := range map[string]*v1.VerifyCallbackResponse{
+		"notices":         {Result: &v1.VerifyCallbackResponse_Notices{Notices: &v1.DeliveryNotices{Notices: []*v1.DeliveryNotice{{}}}}},
+		"challenge":       {Result: &v1.VerifyCallbackResponse_Challenge{Challenge: &v1.CallbackChallenge{Body: []byte("x")}}},
+		"SMS updates":     {Result: &v1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &v1.SMSUpdates{Updates: []*v1.SMSUpdate{{}}}}},
+		"orders":          {Result: &v1.VerifyCallbackResponse_Orders{Orders: &v1.Orders{Orders: []*v1.Order{{}}}}},
+		"WhatsApp events": {Result: &v1.VerifyCallbackResponse_Whatsapp{Whatsapp: &v1.WhatsAppEvents{Updates: []*v1.WhatsAppUpdate{{}}}}},
+		"confirmation":    {Result: &v1.VerifyCallbackResponse_ConfirmationUrl{ConfirmationUrl: "https://example.com"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			result.Outcome = v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
+
+			_, err := telegram.New(callbackReply{reply: result}).Handle(t.Context(), inbound.Input{
+				Request: inbound.Request{Method: http.MethodPost, Body: []byte("{}")},
+			}, inbound.TelegramSettings{Secret: inbound.NewSecret(secret)})
+
+			require.ErrorIs(t, err, inbound.ErrUnreadable)
+		})
+	}
 }

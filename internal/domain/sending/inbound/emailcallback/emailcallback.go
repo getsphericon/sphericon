@@ -37,12 +37,20 @@ func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*
 }
 
 func Notices(out *v1.VerifyCallbackResponse) (inbound.Result, error) {
-	if out.GetConfirmationUrl() != "" || out.GetChallenge() != nil || out.GetAcknowledgement() != nil ||
-		len(out.GetOrders()) != 0 || len(out.GetSmsUpdates()) != 0 || len(out.GetTelegramUpdates()) != 0 {
+	// An email callback is acknowledged by its status code alone.
+	if out.GetAcknowledgement() != nil {
+		return inbound.Result{}, inbound.ErrUnreadable
+	}
+	var notices []*v1.DeliveryNotice
+	switch result := out.GetResult().(type) {
+	case nil:
+	case *v1.VerifyCallbackResponse_Notices:
+		notices = result.Notices.GetNotices()
+	default:
 		return inbound.Result{}, inbound.ErrUnreadable
 	}
 	var b inbound.Builder
-	for _, notice := range out.GetNotices() {
+	for _, notice := range notices {
 		kind, known := noticeKind[notice.GetStatus()]
 		if !known || notice.GetEmail() == nil {
 			return inbound.Result{}, inbound.ErrUnreadable

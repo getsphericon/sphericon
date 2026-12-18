@@ -106,7 +106,7 @@ func (e *fixtureExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest
 }
 
 func (e *fixtureExecutor) VerifyCallback(context.Context, *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	return &integrationv1.VerifyCallbackResponse{ConfirmationUrl: e.manifest.GetDisplayName()}, nil
+	return &integrationv1.VerifyCallbackResponse{Result: &integrationv1.VerifyCallbackResponse_ConfirmationUrl{ConfirmationUrl: e.manifest.GetDisplayName()}}, nil
 }
 
 func TestRouterRequiresBothProviderAndExperimentalApproval(t *testing.T) {
