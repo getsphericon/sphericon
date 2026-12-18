@@ -783,6 +783,7 @@ export function liveAutomation(
     },
     draft: null,
     counts: null,
+    holdReason: null,
     revision: 1,
     ...TIMESTAMPS,
     ...fields,

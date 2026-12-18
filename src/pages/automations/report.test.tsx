@@ -67,6 +67,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
         name: 'Welcome series',
         publicName: 'Welcome messages',
         counts: null,
+        holdReason: null,
         activityState: 'active',
         topicId: null,
         live: {
@@ -152,6 +153,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         name: 'Welcome series',
         publicName: 'Welcome messages',
         counts: null,
+        holdReason: null,
         activityState: 'active',
         topicId: null,
         live: {
@@ -274,6 +276,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
         name: 'Welcome series',
         publicName: 'Welcome messages',
         counts: null,
+        holdReason: null,
         activityState: 'active',
         topicId: null,
         live: {
@@ -334,6 +337,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
         name: 'Welcome series',
         publicName: 'Welcome messages',
         counts: null,
+        holdReason: null,
         activityState: 'active',
         topicId: null,
         live: {
@@ -389,6 +393,7 @@ const PENDING: SiteAutomationResource = {
   name: 'Welcome series',
   publicName: 'Welcome messages',
   counts: null,
+  holdReason: null,
   activityState: 'active',
   topicId: null,
   live: {
@@ -1143,6 +1148,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
         name: 'Old referral nudge',
         publicName: null,
         counts: null,
+        holdReason: null,
         activityState: 'inactive',
         topicId: null,
         live: null,

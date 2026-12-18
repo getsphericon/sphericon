@@ -564,6 +564,7 @@
       "title": "A step this one reads from may be skipped"
     },
     "bounced": "Bounced",
+    "cannotSend": "Can't send",
     "captured": "Captured, not delivered",
     "clicks": "Clicks",
     "closePanel": "Close panel",
@@ -695,6 +696,17 @@
     "goalEventAdd": "Add goal event",
     "goalEventHint": "This event ends a contact's enrollment as having reached the goal, even if it also matches an exit event",
     "goalEventLabel": "Goal event",
+    "holdDetails": {
+      "content_refused": "The provider refused its content.",
+      "high_bounces": "Too many of its messages bounced.",
+      "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
+      "provider_refused": "The provider refused the integration's credentials or account.",
+      "provider_stopped": "Your email provider has stopped sending from your account.",
+      "staff_hold": "Outbound email is on hold for this workspace.",
+      "unverified_domain": "The sending domain is not verified.",
+      "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
+      "workspace_suspended": "Sending is suspended for this workspace."
+    },
     "httpBodyHint": "JSON. It sees the contact's fields, event.action and event.properties of the event that started the enrollment, and awaited.<name> of the event each Wait for event before it arrived on. Merge tags like {{mergeTag}} are escaped for you, so write them inside quotes: the body must be valid JSON when they are empty.",
     "httpBodyLabel": "JSON body",
     "httpDryRun": "Dry run",

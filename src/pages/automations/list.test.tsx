@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
+import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
   handleSiteAutomationsPublish,
@@ -77,6 +77,7 @@ const WELCOME: SiteAutomationResource = {
   },
   draft: null,
   counts: { inProgress: 1234, entered: 5, failed: 2 },
+  holdReason: null,
   createdAt: NOW,
   updatedAt: NOW,
 }
@@ -87,6 +88,7 @@ const NURTURE: SiteAutomationResource = {
   activityState: 'inactive',
   live: null,
   counts: null,
+  holdReason: null,
   draft: {
     number: 1,
     trigger: {
@@ -108,6 +110,7 @@ const PAUSED: SiteAutomationResource = {
   name: 'Paused flow',
   activityState: 'inactive',
   counts: { inProgress: 0, entered: 0, failed: 0 },
+  holdReason: null,
 }
 
 test('lists automations with their status: Draft until first published', async () => {
@@ -143,6 +146,70 @@ test('shows the Enrollment counts, the failed ones under Entered only above zero
   await expect.element(dashes.nth(1)).toBeInTheDocument()
   await expect.element(dashes.nth(2)).not.toBeInTheDocument()
   await expectAccessible()
+})
+
+test("shows Can't send in place of Active, with the reason in the status's details", async () => {
+  const held: SiteAutomationResource = { ...WELCOME, holdReason: 'unverified_domain' }
+  worker.use(
+    handleSiteAutomationsList({
+      body: page([held, { ...WELCOME, id: testId(9), name: 'Healthy' }]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+
+  const table = screen.getByRole('table')
+  const badge = table.getByRole('button', { name: "Can't send" })
+  await expect.element(badge).toBeInTheDocument()
+  await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
+  // Reached by keyboard: focus, then Enter.
+  badge.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(screen.getByText('The sending domain is not verified.')).toBeInTheDocument()
+  await expectAccessible()
+})
+
+test("keeps the unpublished changes as a detail of the Can't send status", async () => {
+  const draft = NURTURE.draft
+  worker.use(
+    handleSiteAutomationsList({
+      body: page([{ ...WELCOME, draft, holdReason: 'no_integration' }]),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
+  await screen.getByRole('table').getByRole('button', { name: "Can't send" }).click()
+
+  await expect.element(screen.getByText(/No integration can send it/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/It runs its last published version/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('table').getByText('Active', { exact: true }))
+    .not.toBeInTheDocument()
+})
+
+test("the Status filter keeps its three states, and a row that can't send stays under Active", async () => {
+  const requested: Record<string, string>[] = []
+  worker.use(
+    handleSiteAutomationsList(({ request }) => {
+      requested.push(Object.fromEntries(new URL(request.url).searchParams))
+      return HttpResponse.json(page([{ ...WELCOME, holdReason: 'provider_stopped' }]))
+    }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <AutomationsListPage />,
+    withSearch(LIST_ROUTE, { state: JSON.stringify(['active']) }),
+  )
+
+  await expect
+    .element(screen.getByRole('table').getByRole('button', { name: "Can't send" }))
+    .toBeInTheDocument()
+  await expect.poll(() => requested[0]).toMatchObject({ state: 'active' })
+  await screen.getByRole('button', { name: /^Status/ }).click()
+  await expect.element(screen.getByRole('checkbox', { name: 'Draft' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('checkbox', { name: 'Active' })).toBeChecked()
+  await expect.element(screen.getByRole('checkbox', { name: 'Inactive' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('checkbox', { name: "Can't send" })).not.toBeInTheDocument()
 })
 
 test('shows an error alert when the list fails to load', async () => {
