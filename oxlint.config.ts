@@ -227,6 +227,10 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ['src/**', 'libs/email-editor/editor/**'],
+      rules: { 'typescript/consistent-type-assertions': ['error', { assertionStyle: 'never' }] },
+    },
+    {
       files: ['libs/**', 'src/**', 'packages/**', 'demo/**'],
       rules: { 'react-hooks/rules-of-hooks': 'error' },
     },

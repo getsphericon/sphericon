@@ -1,4 +1,5 @@
 import { createFormHook, revalidateLogic } from '@tanstack/react-form'
+import type { ValidationLogicFn } from '@tanstack/react-form'
 
 import {
   AutocompleteField,
@@ -72,7 +73,7 @@ const {
 
 export { withFieldGroup, withForm }
 
-const validationLogic = revalidateLogic()
+const revalidate = revalidateLogic()
 
 // A refusal of the submit's write is the field errors its async validator returned (`refusedBy`),
 // and TanStack Form takes such errors off a field only when a sync validator of the same kind runs
@@ -84,13 +85,15 @@ const validationLogic = revalidateLogic()
 // that call has nothing to run (checked on @tanstack/form-core 1.33, forms.test.tsx).
 const dropsRefusals = () => undefined
 
+// Supply the default only when TanStack runs the form's sync submit validators. The
+// page's own validator, if present, takes precedence.
+const validationLogic: ValidationLogicFn = (props) => {
+  const { event, group } = props
+  if (event.type === 'submit' && !event.async && event.fieldName === undefined && !group) {
+    return revalidate({ ...props, validators: { onSubmit: dropsRefusals, ...props.validators } })
+  }
+  return revalidate(props)
+}
+
 export const useAppForm: typeof useConfiguredForm = (options) =>
-  useConfiguredForm({
-    ...options,
-    validationLogic,
-    // The annotation of useAppForm is the type pages see; what the options are here is not.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the sync validator is no part of that type
-    validators: { onSubmit: dropsRefusals, ...options.validators } as NonNullable<
-      typeof options.validators
-    >,
-  })
+  useConfiguredForm({ ...options, validationLogic })

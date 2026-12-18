@@ -1,6 +1,5 @@
 import { Box, Button, FileButton, Group, Image, Input, Skeleton, Stack } from '@mantine/core'
 import { RichTextEditor } from '@mantine/tiptap'
-import type { RichTextEditorProps } from '@mantine/tiptap'
 import { mergeTag } from '@sphericon/liquid'
 import { IconEyeOff, IconPhoto } from '@tabler/icons-react'
 import { useEditor, useEditorState } from '@tiptap/react'
@@ -16,13 +15,6 @@ import { TELEGRAM_PARSE_OPTIONS, telegramExtensions } from './telegram/telegramE
 import { editorToTelegram, telegramToEditor } from './telegram/telegramHtml.ts'
 
 import { editor as editorClass } from './TelegramTextEditor.module.css'
-
-// Mantine's declarations are CommonJS, so under `nodenext` they read Tiptap's CommonJS declarations
-// (index.d.cts) where this file reads its ES module's (index.d.ts): one Editor class, declared
-// twice, which TypeScript holds unrelated. The editor handed over is the very one Mantine expects.
-const forMantine = (editor: Editor) =>
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same class, declared twice (above)
-  editor as unknown as RichTextEditorProps['editor']
 
 // What the surface does to the text from outside the editor: its merge-tag picker inserts a tag at
 // the caret. The picker stands in the surface's row over its columns (TelegramContentEditor), so the
@@ -171,11 +163,7 @@ export function TelegramTextEditor({
   return (
     <Stack gap="xs">
       <Input.Wrapper withBlockChildren error={error}>
-        <RichTextEditor
-          editor={forMantine(editor)}
-          className={editorClass}
-          data-invalid={error ?? undefined}
-        >
+        <RichTextEditor editor={editor} className={editorClass} data-invalid={error ?? undefined}>
           <RichTextEditor.Toolbar>
             <RichTextEditor.ControlsGroup>
               <RichTextEditor.Bold />

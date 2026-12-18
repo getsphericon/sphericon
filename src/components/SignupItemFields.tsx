@@ -2,9 +2,12 @@ import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
 import { SignupItemKind } from '../generated/site/types.gen.ts'
-import type { SiteSignupItem, SiteSignupItemAnswer } from '../generated/site/types.gen.ts'
+import type { SiteSignupItemList } from '../generated/site/types.gen.ts'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
+import { blankAnswers } from '../utils/signupItems.ts'
 import { AnchorLink } from './RouterLink.tsx'
+
+const noItems: { items: Readonly<SiteSignupItemList['items']> } = { items: [] }
 
 // The Sign-up items a form that sets up an account asks (ADR 0062): each required acceptance and
 // optional consent as a checkbox linking to its Legal document, each notice as a link. The boxes
@@ -12,8 +15,8 @@ import { AnchorLink } from './RouterLink.tsx'
 // in the same order, so a refusal of one shows under it like any field's. A form renders it with
 // `fields={{ signupItems: 'signupItems' }}` and the items its answers were made from.
 export const SignupItemFields = withFieldGroup({
-  defaultValues: { signupItems: [] as SiteSignupItemAnswer[] },
-  props: { items: [] as readonly SiteSignupItem[] },
+  defaultValues: { signupItems: blankAnswers(noItems.items) },
+  props: noItems,
   render: function Render({ group, items }) {
     const { t } = useTranslation()
     return items.map((item, index) =>

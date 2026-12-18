@@ -1,5 +1,6 @@
 import { ActionIcon, Box, Group, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import type { EditorBlock } from '@sphericon/email-editor'
 import { IconMaximize } from '@tabler/icons-react'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -114,21 +115,15 @@ export function EmailMessageEditor({
 // The document with every link whose whole address is `{{ unsubscribe_url }}` written as the tag
 // alone: the link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
 // it. Any other address keeps its scheme.
-function withoutSchemeBeforeVariables<T>(node: T): T {
-  if (Array.isArray(node)) {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, mapped
-    return node.map((child: unknown) => withoutSchemeBeforeVariables(child)) as T
-  }
-  if (typeof node !== 'object' || node === null) {
-    return node
-  }
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, its hrefs mapped
-  return Object.fromEntries(
-    Object.entries(node).map(([key, value]) => [
-      key,
-      key === 'href' && typeof value === 'string'
-        ? withoutSchemeBeforeVariable(value)
-        : withoutSchemeBeforeVariables(value),
-    ]),
-  ) as T
+function withoutSchemeBeforeVariables(blocks: EditorBlock[]): EditorBlock[] {
+  return blocks.map((block) => {
+    const children = withoutSchemeBeforeVariables(block.children)
+    if (!block.content) {
+      return { ...block, children }
+    }
+    const content = block.content.map((node) =>
+      node.type === 'link' ? { ...node, href: withoutSchemeBeforeVariable(node.href) } : node,
+    )
+    return { ...block, children, content }
+  })
 }

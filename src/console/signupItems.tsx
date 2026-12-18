@@ -39,17 +39,19 @@ const addItemSchema = zStaffSignupItemInput.extend({
   mailingsConsent: z.boolean(),
 })
 
+const blankItem: z.input<typeof addItemSchema> = {
+  key: '',
+  title: '',
+  kind: null,
+  mailingsConsent: false,
+}
+
 function AddItemForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const canRead = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_READ)
   const navigate = useNavigate()
   const form = useAppForm({
-    defaultValues: {
-      key: '',
-      title: '',
-      kind: null as SignupItemKind | null,
-      mailingsConsent: false,
-    },
+    defaultValues: blankItem,
     validators: {
       onDynamic: addItemSchema,
       // The schema refused an unchosen kind before the submit gets here: the check only narrows it.

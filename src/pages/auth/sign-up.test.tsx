@@ -1,6 +1,4 @@
 import { HttpResponse } from 'msw'
-import { useImperativeHandle } from 'react'
-import type { Ref } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -16,40 +14,10 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
+import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
 
-// Cloudflare's widget is stubbed at its module boundary: a button stands for the person (or the
-// invisible check) getting a token, and a reset is recorded.
-const SOLVE = 'Solve check'
-const widget = vi.hoisted(() => ({
-  renders: [] as { siteKey: string; action: string }[],
-  resets: 0,
-}))
-vi.mock('@marsidev/react-turnstile', () => ({
-  Turnstile: (props: {
-    siteKey: string
-    options?: { action?: string }
-    onSuccess?: (token: string) => void
-    ref?: Ref<{ reset: () => void }>
-  }) => {
-    useImperativeHandle(props.ref, () => ({
-      reset: () => {
-        widget.resets += 1
-      },
-    }))
-    widget.renders.push({ siteKey: props.siteKey, action: props.options?.action ?? '' })
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          props.onSuccess?.(`token-${widget.resets}`)
-        }}
-      >
-        {SOLVE}
-      </button>
-    )
-  },
-}))
+vi.mock('@marsidev/react-turnstile', async () => import('../../test/turnstile.tsx'))
 
 async function openSignUp() {
   worker.use(handleSiteUserGetMe(() => problem(401)))

@@ -14,6 +14,10 @@ import {
   handleSiteTemplatesList,
   handleSiteTemplatesUpdate,
 } from '../../generated/site/msw.gen.ts'
+import {
+  zSiteTemplatesUpdateBody,
+  zSiteTemplatesUpdateResponse,
+} from '../../generated/site/zod.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -293,7 +297,8 @@ test('leaving with changes asks, and after a Save leaving asks nothing', async (
   worker.use(
     handleSiteTemplatesGet(() => HttpResponse.json(current)),
     handleSiteTemplatesUpdate(async ({ request }) => {
-      current = { ...STORED, ...((await request.json()) as object), revision: 2 }
+      const body = zSiteTemplatesUpdateBody.parse(await request.json())
+      current = zSiteTemplatesUpdateResponse.parse({ ...STORED, ...body, revision: 2 })
       return HttpResponse.json(current)
     }),
   )

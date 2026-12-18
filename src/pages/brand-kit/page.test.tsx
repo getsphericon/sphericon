@@ -14,6 +14,7 @@ import type {
   BrandKitResource,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { zSiteBrandKitSaveBody, zSiteBrandKitSaveResponse } from '../../generated/site/zod.gen.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_FOOTER, hex, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -147,7 +148,8 @@ test('the recreation waits while the form holds a change, and a Save makes the f
   worker.use(
     handleSiteBrandKitGet(() => HttpResponse.json(current)),
     handleSiteBrandKitSave(async ({ request }) => {
-      current = { ...KIT, ...((await request.json()) as object), revision: 3 }
+      const body = zSiteBrandKitSaveBody.parse(await request.json())
+      current = zSiteBrandKitSaveResponse.parse({ ...KIT, ...body, revision: 3 })
       return HttpResponse.json(current)
     }),
   )

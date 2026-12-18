@@ -3,14 +3,16 @@ import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import type { AutomationHttpHeader } from '../generated/site/types.gen.ts'
+import type { HttpStep } from '../generated/site/types.gen.ts'
+
+const noHeaders: Pick<HttpStep, 'headers'> = { headers: [] }
 
 // The request headers of an HTTP request a Workspace sets up, as rows of name and value: a Rule's
 // http Action and an Automation's HTTP step. A header's value is a secret (an API key, a bearer
 // token), so it is masked, and the server never reads it back: a `stored` request keeps the stored
 // value of each header left blank. `limit` is the most headers the form's contract takes.
 export const HttpHeaderFields = withFieldGroup({
-  defaultValues: { headers: [] as AutomationHttpHeader[] },
+  defaultValues: noHeaders,
   props: { stored: false, limit: 0 },
   render: function Render({ group, stored, limit }) {
     const { t } = useTranslation()

@@ -9,14 +9,7 @@ import {
   filterSuggestionItems,
   insertOrUpdateBlockForSlashMenu,
 } from '@blocknote/core'
-import type {
-  BlockNoteEditor,
-  BlockSchema,
-  Dictionary,
-  InlineContentSchema,
-  PartialBlock,
-  StyleSchema,
-} from '@blocknote/core'
+import type { Dictionary } from '@blocknote/core'
 import * as locales from '@blocknote/core/locales'
 import { BlockNoteView } from '@blocknote/mantine'
 import type { Theme } from '@blocknote/mantine'
@@ -187,14 +180,10 @@ const Variable = createReactInlineContentSpec(
 )
 
 // The schema of the Email blocks. All three spec maps are given: one left out falls back to every
-// default. BlockNote 0.58.0's heading spec and boolean style specs fail its own constraints under
-// the repository's `exactOptionalPropertyTypes` (an optional prop, an `undefined` member), so the
-// schema's inferred types widen; this module is the one place that knows, and it works with the
-// generic schema types below.
+// default. The editor and the document it emits both take their types from this schema.
 const schema = BlockNoteSchema.create({
   blockSpecs: {
     paragraph: defaultBlockSpecs.paragraph,
-    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     heading: createHeadingBlockSpec({ levels: [1, 2, 3], allowToggleHeadings: false }),
     bulletListItem: defaultBlockSpecs.bulletListItem,
     numberedListItem: defaultBlockSpecs.numberedListItem,
@@ -209,21 +198,19 @@ const schema = BlockNoteSchema.create({
     variable: Variable,
   },
   styleSpecs: {
-    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     bold: defaultStyleSpecs.bold,
-    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     italic: defaultStyleSpecs.italic,
-    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     underline: defaultStyleSpecs.underline,
-    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     strike: defaultStyleSpecs.strike,
     textColor: defaultStyleSpecs.textColor,
     backgroundColor: defaultStyleSpecs.backgroundColor,
   },
 })
 
-type Editor = BlockNoteEditor<BlockSchema, InlineContentSchema, StyleSchema>
-type EditorPartialBlock = PartialBlock<BlockSchema, InlineContentSchema, StyleSchema>
+type Editor = typeof schema.BlockNoteEditor
+export type EditorBlock = typeof schema.Block
+type Inline = NonNullable<EditorBlock['content']>[number]
+type TextNode = Extract<Inline, { type: 'text' }>
 
 // The highest heading level of the Email blocks.
 const TOP_LEVEL = 3
@@ -240,73 +227,80 @@ const START = { min: 1, max: 1_073_741_824 }
 // picture the email cannot show is left out, and a numbered list's start is held to its bounds.
 function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document) {
   for (const block of blocks) {
-    const props: Record<string, string | number> = {}
-    const { level, start, url } = block.props as { level?: unknown; start?: unknown; url?: unknown }
     if (
       block.type === 'image' &&
-      typeof url === 'string' &&
-      url !== '' &&
-      !sendable(url, PICTURE_SCHEMES)
+      block.props.url !== '' &&
+      !sendable(block.props.url, PICTURE_SCHEMES)
     ) {
       editor.removeBlocks([block])
       continue
     }
-    if (typeof level === 'number' && level > TOP_LEVEL) {
-      props.level = TOP_LEVEL
-    }
-    if (
-      typeof start === 'number' &&
-      (start < START.min || start > START.max || !Number.isInteger(start))
-    ) {
-      props.start = Math.min(Math.max(Math.trunc(start), START.min), START.max)
-    }
-    for (const name of ['textColor', 'backgroundColor']) {
-      const color = (block.props as Record<string, unknown>)[name]
-      if (typeof color === 'string' && !COLORS.has(color)) {
-        props[name] = 'default'
-      }
-    }
-    const content = Array.isArray(block.content) ? fitContent(block.content) : null
-    if (Object.keys(props).length > 0 || content !== null) {
-      const update = { props, ...(content !== null && { content }) }
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
-      editor.updateBlock(block, update as unknown as EditorPartialBlock)
+    const changes = fitProps(block.props)
+    const content = block.content && fitContent(block.content)
+    if (Object.keys(changes).length > 0 || content !== block.content) {
+      editor.updateBlock(block, { props: changes, ...(content && { content }) })
     }
     fitBlocks(editor, block.children)
   }
 }
 
-// The inline content fitted to the schema (fitNode), or null when it is already.
-function fitContent(content: unknown[]): unknown[] | null {
+function fitProps(props: EditorBlock['props']) {
+  const start = 'start' in props ? props.start : undefined
+  return {
+    ...('level' in props && props.level > TOP_LEVEL && { level: TOP_LEVEL }),
+    ...(typeof start === 'number' &&
+      (start < START.min || start > START.max || !Number.isInteger(start)) && {
+        start: Math.min(Math.max(Math.trunc(start), START.min), START.max),
+      }),
+    ...('textColor' in props && !COLORS.has(props.textColor) && { textColor: 'default' }),
+    ...('backgroundColor' in props &&
+      !COLORS.has(props.backgroundColor) && {
+        backgroundColor: 'default',
+      }),
+  }
+}
+
+function fitContent(content: Inline[]) {
   const fitted = content.flatMap((node) => fitNode(node))
   return fitted.length === content.length && fitted.every((node, index) => node === content[index])
-    ? null
+    ? content
     : fitted
 }
 
-// The inline node fitted to the schema: a link the email cannot open is its text, and every
-// unnamed color is dropped from a text (and a link's); the node itself when it fits.
-function fitNode(node: unknown): unknown[] {
-  if (typeof node !== 'object' || node === null) {
-    return [node]
+function fitText(node: TextNode): TextNode {
+  const { textColor, backgroundColor } = node.styles
+  const invalidText = textColor !== undefined && !COLORS.has(textColor)
+  const invalidBackground = backgroundColor !== undefined && !COLORS.has(backgroundColor)
+  if (!invalidText && !invalidBackground) {
+    return node
   }
-  if ('content' in node && Array.isArray(node.content)) {
-    const linked = fitContent(node.content) ?? node.content
-    if ('href' in node && typeof node.href === 'string' && !sendable(node.href, LINK_SCHEMES)) {
-      return linked
+  const styles = { ...node.styles }
+  if (invalidText) {
+    delete styles.textColor
+  }
+  if (invalidBackground) {
+    delete styles.backgroundColor
+  }
+  return { ...node, styles }
+}
+
+// A link the email cannot open becomes plain text. Keep unchanged nodes by identity so a
+// paste only rewrites the blocks that need it.
+function fitNode(node: Inline): Inline[] {
+  switch (node.type) {
+    case 'variable':
+      return [node]
+    case 'text':
+      return [fitText(node)]
+    case 'link': {
+      const content = node.content.map((text) => fitText(text))
+      if (!sendable(node.href, LINK_SCHEMES)) {
+        return content
+      }
+      return [content.some((text, i) => text !== node.content[i]) ? { ...node, content } : node]
     }
-    return [linked === node.content ? node : { ...node, content: linked }]
   }
-  if (!('styles' in node) || typeof node.styles !== 'object' || node.styles === null) {
-    return [node]
-  }
-  const styles = Object.entries(node.styles)
-  const kept = styles.filter(
-    ([name, value]) =>
-      !(name === 'textColor' || name === 'backgroundColor') ||
-      (typeof value === 'string' && COLORS.has(value)),
-  )
-  return [kept.length === styles.length ? node : { ...node, styles: Object.fromEntries(kept) }]
+  throw new Error('Unexpected inline content', { cause: node satisfies never })
 }
 
 // Named colors use the email's light palette even when the editor menus are dark (ADR 0218).
@@ -391,7 +385,7 @@ export interface EmailBlocksEditorProps {
   onCollapse: () => void
   // The message's document as stored, or null for a message with nothing written yet.
   initial: EmailBlock[] | null
-  onChange: (doc: EmailBlock[]) => void
+  onChange: (doc: EditorBlock[]) => void
   // The message's style: the sheet draws the message in it.
   messageStyle: MessageStyle
   // The merge tags the `{{` menu offers.
@@ -421,8 +415,6 @@ export function EmailBlocksEditor({
       placeholders: { ...own.placeholders, default: labels.placeholder },
     }
   }, [labels.placeholder, language])
-  // Under `exactOptionalPropertyTypes` the hook infers the default schema; the editor is this one.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
   const editor = useCreateBlockNote({
     schema,
     dictionary,
@@ -444,7 +436,7 @@ export function EmailBlocksEditor({
       fitBlocks(pasted)
       return handled
     },
-  }) as unknown as Editor
+  })
   // One theme while the style holds: BlockNote sets the theme's variables again for a new one.
   const editorTheme = useMemo(() => theme(style), [style])
 
@@ -467,12 +459,11 @@ export function EmailBlocksEditor({
       onItemClick: () => {
         // A button is not saved without its text and address: it comes with a text, and the
         // Member gives it its address.
-        const block = {
+        const block: typeof schema.PartialBlock = {
           type: 'button',
           props: { text: labels.buttonDefaultText },
         }
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
-        insertOrUpdateBlockForSlashMenu(editor, block as unknown as EditorPartialBlock)
+        insertOrUpdateBlockForSlashMenu(editor, block)
       },
     }
     return items.toSpliced(items.findLastIndex((item) => item.group === basic) + 1, 0, button)
@@ -481,11 +472,7 @@ export function EmailBlocksEditor({
     variables.map((name) => ({
       title: name,
       onItemClick: () => {
-        editor.insertInlineContent([
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
-          { type: 'variable', props: { name } } as unknown as string,
-          ' ',
-        ])
+        editor.insertInlineContent([{ type: 'variable', props: { name } }, ' '])
       },
     }))
 
