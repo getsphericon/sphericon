@@ -17,6 +17,7 @@ import (
 	entusage "github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -105,7 +106,7 @@ func TestContactsDoesNotCountAnErasedContact(t *testing.T) {
 	env, _ := contactsEnv(t, now)
 	// test writes: the erase of a Contact is the operation under test, whose place the peak must keep taken
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.InPeakID),
-		contacterasure.Identifier{ContactID: fixtures.ContactInPeakAnaID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken, ID: 1}))
+		contacterasure.Identifier{ContactID: fixtures.ContactInPeakAnaID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1}))
 	addContact(t, env, "after-erasure@example.com")
 
 	refreshAt(t, env, now)
