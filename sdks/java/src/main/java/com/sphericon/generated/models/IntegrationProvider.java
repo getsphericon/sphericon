@@ -13,7 +13,7 @@ public enum IntegrationProvider implements ValuedEnum {
     Inbox("inbox"),
     Telegram("telegram"),
     Twilio("twilio"),
-    Vonage("vonage");
+    Sms("sms");
     public final String value;
     IntegrationProvider(final String value) {
         this.value = value;
@@ -29,7 +29,7 @@ public enum IntegrationProvider implements ValuedEnum {
             case "inbox": return Inbox;
             case "telegram": return Telegram;
             case "twilio": return Twilio;
-            case "vonage": return Vonage;
+            case "sms": return Sms;
             default: return null;
         }
     }

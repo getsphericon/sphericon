@@ -20,7 +20,7 @@ func (m *Module) ProvisionManagedVonage(ctx context.Context, s *ent.Scoped, in M
 	}
 	return m.create(ctx, s, CreateInput{
 		IsDefault: in.IsDefault,
-		Config: ConfigInput{Vonage: &VonageConfig{
+		Config: ConfigInput{SMS: &SMSConfig{
 			From: in.Account.Sender.From, Dependencies: in.Account.Sender.Dependencies,
 		}},
 	}, account)

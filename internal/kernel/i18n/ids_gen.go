@@ -327,6 +327,7 @@ var (
 	ErrorsIntegrationOneInbox                             = ID{key: "errors.integration_one_inbox"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
+	ErrorsIntegrationSmsFrom                              = ID{key: "errors.integration_sms_from"}
 	ErrorsIntegrationTelegramClaimed                      = ID{key: "errors.integration_telegram_claimed"}
 	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
 	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
@@ -338,7 +339,6 @@ var (
 	ErrorsIntegrationTwilioRefused                        = ID{key: "errors.integration_twilio_refused"}
 	ErrorsIntegrationTwilioSenderNotFound                 = ID{key: "errors.integration_twilio_sender_not_found"}
 	ErrorsIntegrationTwilioUnreachable                    = ID{key: "errors.integration_twilio_unreachable"}
-	ErrorsIntegrationVonageFrom                           = ID{key: "errors.integration_vonage_from"}
 	ErrorsInvalidCredentials                              = ID{key: "errors.invalid_credentials"}
 	ErrorsInvitationLinkNotFound                          = ID{key: "errors.invitation_link_not_found"}
 	ErrorsInvitationNotFound                              = ID{key: "errors.invitation_not_found"}

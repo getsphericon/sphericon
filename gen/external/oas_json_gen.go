@@ -61027,8 +61027,8 @@ func (s *IntegrationProvider) Decode(d *jx.Decoder) error {
 		*s = IntegrationProviderTelegram
 	case IntegrationProviderTwilio:
 		*s = IntegrationProviderTwilio
-	case IntegrationProviderVonage:
-		*s = IntegrationProviderVonage
+	case IntegrationProviderSMS:
+		*s = IntegrationProviderSMS
 	default:
 		*s = IntegrationProvider(v)
 	}
@@ -83970,8 +83970,6 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupSes
 	case ProviderSetupSMS:
 		*s = ProviderSetupSMS
-	case ProviderSetupVonage:
-		*s = ProviderSetupVonage
 	case ProviderSetupEventSource:
 		*s = ProviderSetupEventSource
 	case ProviderSetupUnsupportedProvider:

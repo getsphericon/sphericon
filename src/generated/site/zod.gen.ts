@@ -2718,7 +2718,7 @@ export const zIntegrationProvider = z.enum([
   'inbox',
   'telegram',
   'twilio',
-  'vonage'
+  'sms'
 ]);
 
 /**
@@ -4053,7 +4053,6 @@ export const zProviderSetup = z.enum([
   'smtp',
   'ses',
   'sms',
-  'vonage',
   'eventSource',
   'unsupportedProvider',
   'unavailable',

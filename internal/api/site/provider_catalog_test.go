@@ -112,7 +112,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	require.Equal(t, []string{"vonage"}, lo.Map(catalog, providerCatalogID))
 	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySmsSend, siteapi.ProviderCapabilityEventSource}, catalog[0].Capabilities)
 	assert.True(t, catalog[0].EventSourceAvailable.Value)
-	assert.Equal(t, siteapi.ProviderSetupVonage, catalog[0].Setup)
+	assert.Equal(t, siteapi.ProviderSetupSMS, catalog[0].Setup)
 	assert.Contains(t, catalog[0].AccountSchema, `"region"`)
 	assert.Contains(t, catalog[0].SmsSendSchema, `"from"`)
 

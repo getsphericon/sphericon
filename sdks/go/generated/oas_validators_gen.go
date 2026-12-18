@@ -21210,7 +21210,7 @@ func (s IntegrationProvider) Validate() error {
 		return nil
 	case "twilio":
 		return nil
-	case "vonage":
+	case "sms":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -26751,8 +26751,6 @@ func (s ProviderSetup) Validate() error {
 	case "ses":
 		return nil
 	case "sms":
-		return nil
-	case "vonage":
 		return nil
 	case "eventSource":
 		return nil

@@ -201,12 +201,8 @@ func (m *Module) RequireEventSource(ctx context.Context, platform string) error 
 	return errEventSourceUnknown
 }
 
-func (m *Module) VonageSetup(ctx context.Context) (Setup, error) {
-	return m.SMSSetup(ctx, string(providers.Vonage))
-}
-
 func (m *Module) SMSSetup(ctx context.Context, provider string) (Setup, error) {
-	return m.accountSetup(ctx, provider, SetupVonage, SetupSMS)
+	return m.accountSetup(ctx, provider, SetupSMS)
 }
 
 // UsesAccountSettings identifies setup flows whose credentials follow the manifest schema.
@@ -214,7 +210,7 @@ func UsesAccountSettings(kind SetupStatus) bool {
 	return slices.Contains(accountKinds, kind)
 }
 
-var accountKinds = []SetupStatus{SetupVonage, SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
+var accountKinds = []SetupStatus{SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
 
 func (m *Module) AccountSetup(ctx context.Context, provider string) (Setup, error) {
 	return m.accountSetup(ctx, provider, accountKinds...)
@@ -328,8 +324,7 @@ func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, st
 	}
 	status = setupStatus(manifest)
 	if ((status == SetupSES || status == SetupSMTP || status == SetupTelegram) && settings.Account == nil) ||
-		((status == SetupVonage || status == SetupSMS) && !settings.compatibleSMS()) ||
-		(status == SetupVonage && !settings.compatibleVonage()) {
+		(status == SetupSMS && !settings.compatibleSMS()) {
 		return settings, SetupUpgradeRequired
 	}
 	return settings, status
@@ -387,23 +382,16 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		}
 		return SetupSMTP
 	}
-	if manifest.GetProviderId() != string(providers.Vonage) {
-		if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
-			return SetupSMS
-		}
-		if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
-			if supportsEventSource(manifest) {
-				return SetupEventSource
-			}
-			return SetupUpgradeRequired
-		}
-		return SetupUnsupportedProvider
+	if manifest.GetSettingsVersion() != 0 && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && manifest.GetAccountSchemaJson() != "" {
+		return SetupSMS
 	}
-	if manifest.GetSettingsVersion() == 0 ||
-		!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) {
+	if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
+		if supportsEventSource(manifest) {
+			return SetupEventSource
+		}
 		return SetupUpgradeRequired
 	}
-	return SetupVonage
+	return SetupUnsupportedProvider
 }
 
 func documentationURL(raw string) string {

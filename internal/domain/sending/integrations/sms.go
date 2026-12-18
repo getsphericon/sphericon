@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -17,20 +17,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// VonageConfig identifies the authorized Connection and the sender chosen for one SMS route.
-type VonageConfig struct {
+// SMSConfig identifies the authorized Connection and the sender chosen for one SMS route.
+type SMSConfig struct {
 	ConnectionID int64
 	From         string
 	Dependencies map[string]string
 	CallbacksSet bool
 }
 
-func redactVonage(plaintext []byte) (RedactedConfig, error) {
-	var cfg vonagesms.Config
+func redactSMS(plaintext []byte) (RedactedConfig, error) {
+	var cfg smsroute.Config
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return RedactedConfig{}, err
 	}
-	return RedactedConfig{Vonage: &VonageConfig{From: cfg.From, Dependencies: cfg.Dependencies, CallbacksSet: cfg.CallbacksSet}}, nil
+	return RedactedConfig{SMS: &SMSConfig{From: cfg.From, Dependencies: cfg.Dependencies, CallbacksSet: cfg.CallbacksSet}}, nil
 }
 
 type CallbackSetup struct {
@@ -62,12 +62,7 @@ func (m *Module) SMSCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.I
 	if err != nil {
 		return CallbackSetup{}, err
 	}
-	headers := account.Setup.Account.CallbackHeaders
-	if len(headers) == 0 && account.Provider == connections.VonageProviderID {
-		// Vonage signs its callbacks in the Authorization header.
-		headers = []string{"Authorization"}
-	}
-	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings(), Headers: headers}, nil
+	return CallbackSetup{Provider: account.Provider, Credentials: credentials, Settings: cfg.Settings(), Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
 func (m *Module) twilioCallbackSetup(row *ent.Integration) (CallbackSetup, error) {
@@ -117,7 +112,7 @@ func (m *Module) repointConnectedTwilio(ctx context.Context, s *ent.Scoped, row 
 	return &sealed, err
 }
 
-func (m *Module) configureConnectedTwilio(ctx context.Context, account connections.SMSAccount, cfg vonagesms.Config, key string) (bool, error) {
+func (m *Module) configureConnectedTwilio(ctx context.Context, account connections.SMSAccount, cfg smsroute.Config, key string) (bool, error) {
 	if len(account.CallbackCredentials()) == 0 {
 		return false, nil
 	}
@@ -128,8 +123,8 @@ func (m *Module) configureConnectedTwilio(ctx context.Context, account connectio
 	return registered, nil
 }
 
-func (m *Module) smsConnectionConfig(row *ent.Integration) (vonagesms.Config, error) {
-	return secrets.OpenJSON[vonagesms.Config](m.cipher, row.ConfigEncrypted)
+func (m *Module) smsConnectionConfig(row *ent.Integration) (smsroute.Config, error) {
+	return secrets.OpenJSON[smsroute.Config](m.cipher, row.ConfigEncrypted)
 }
 
 func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, account connections.SMSAccount, plaintext []byte, key string) ([]byte, error) {
@@ -137,7 +132,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 	if options == nil || !options.Exclusive {
 		return plaintext, nil
 	}
-	var cfg vonagesms.Config
+	var cfg smsroute.Config
 	if err := json.Unmarshal(plaintext, &cfg); err != nil {
 		return nil, err
 	}
@@ -166,11 +161,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 	if err != nil {
 		return err
 	}
-	types := []providers.Provider{providers.Vonage}
-	if provider == string(providers.Twilio) {
-		types = append(types, providers.Twilio)
-	}
-	rows, err := client.Integration.Query().Where(integration.ProviderIn(types...),
+	rows, err := client.Integration.Query().Where(integration.ProviderIn(providers.SMS, providers.Twilio),
 		integration.DiscardedAtIsNil(), integration.IDNEQ(id)).
 		Select(integration.FieldProvider, integration.FieldConfigEncrypted).All(ctx)
 	if err != nil {

@@ -14,7 +14,6 @@ public enum ProviderSetup implements ValuedEnum {
     Smtp("smtp"),
     Ses("ses"),
     Sms("sms"),
-    Vonage("vonage"),
     EventSource("eventSource"),
     UnsupportedProvider("unsupportedProvider"),
     Unavailable("unavailable"),
@@ -41,7 +40,6 @@ public enum ProviderSetup implements ValuedEnum {
             case "smtp": return Smtp;
             case "ses": return Ses;
             case "sms": return Sms;
-            case "vonage": return Vonage;
             case "eventSource": return EventSource;
             case "unsupportedProvider": return UnsupportedProvider;
             case "unavailable": return Unavailable;

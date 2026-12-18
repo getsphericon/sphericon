@@ -95,7 +95,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 			Account: connections.ManagedVonageInput{
 				Name:          "Approved SMS account",
 				Authorization: map[string]string{"apiKey": "managed-key", "apiSecret": "fixture-secret"},
-				Sender:        connections.VonageSenderOptions{From: "Lacuna"},
+				Sender:        connections.SMSSenderOptions{From: "Lacuna"},
 			},
 		})
 	require.NoError(t, err)

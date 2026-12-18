@@ -13,10 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 )
 
 // New returns a catalog with all built-in providers registered. allowPrivateSMTP lets an
@@ -29,7 +29,7 @@ func New(allowPrivateSMTP bool, smsExecutor providerexec.Executor, telegramExecu
 		inbox.Descriptor(),
 		telegram.Descriptor(telegramExecutor),
 		twilio.Descriptor(smsExecutor),
-		vonagesms.Descriptor(),
+		smsroute.Descriptor(),
 	)
 }
 

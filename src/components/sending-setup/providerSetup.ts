@@ -69,7 +69,6 @@ const senderSetups = new Map<ProviderSetup, { tile: ConnectTile; capability: Pro
   ['smtp', { tile: 'connectedSmtp', capability: 'emailSend' }],
   ['telegram', { tile: 'connectedTelegram', capability: 'telegramBot' }],
   ['sms', { tile: 'connectedSms', capability: 'smsSend' }],
-  ['vonage', { tile: 'connectedSms', capability: 'smsSend' }],
 ])
 
 const senderShapes: Record<ConnectTile, Record<string, z.ZodType>> = {

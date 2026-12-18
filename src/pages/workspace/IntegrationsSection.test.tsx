@@ -1135,7 +1135,7 @@ function regionCatalog() {
         maturity: 'stable',
         categories: ['sms'],
         capabilities: ['smsSend'],
-        setup: 'vonage',
+        setup: 'sms',
         logoHash: '',
         accountSchema: '',
         smsSendSchema,
@@ -1151,7 +1151,7 @@ test('moving an SMS sender to another Connection clears its sender and region', 
     ...list([
       {
         ...twilioAccount,
-        provider: 'vonage',
+        provider: 'sms',
         config: {
           kind: 'connectedSms',
           connectionId: account.id,
@@ -1263,7 +1263,7 @@ test('disables one Vonage sender without changing the other sender on its connec
   const primary: SiteIntegrationResource = {
     ...smtp,
     name: 'Primary sender',
-    provider: 'vonage',
+    provider: 'sms',
     channel: 'sms',
     config: { kind: 'connectedSms', callbacksSet: false, connectionId: testId(31), from: 'Shop' },
   }
@@ -1272,7 +1272,7 @@ test('disables one Vonage sender without changing the other sender on its connec
     ...limited,
     id: testId(32),
     name: 'Secondary sender',
-    provider: 'vonage',
+    provider: 'sms',
     channel: 'sms',
     isDefault: false,
     config: {

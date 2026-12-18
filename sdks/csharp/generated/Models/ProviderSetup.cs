@@ -31,10 +31,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Sms,
         #pragma warning restore CS1591
-        [EnumMember(Value = "vonage")]
-        #pragma warning disable CS1591
-        Vonage,
-        #pragma warning restore CS1591
         [EnumMember(Value = "eventSource")]
         #pragma warning disable CS1591
         EventSource,

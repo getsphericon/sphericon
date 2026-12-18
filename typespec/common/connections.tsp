@@ -190,7 +190,6 @@ enum ProviderSetup {
   smtp,
   ses,
   sms,
-  vonage,
   eventSource,
   unsupportedProvider,
 

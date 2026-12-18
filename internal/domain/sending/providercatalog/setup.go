@@ -80,26 +80,6 @@ func (s Setup) compatibleSMS() bool {
 	return ok && !from.WriteOnly && slices.Contains(s.SMS.Required, "from") && s.compatibleSenderOptions(from)
 }
 
-// compatibleVonage checks the fields the installed app can send to the executor.
-func (s Setup) compatibleVonage() bool {
-	if s.Account == nil || s.SMS == nil {
-		return false
-	}
-	from, exists := s.SMS.Properties["from"]
-	if !s.compatibleSenderOptions(from) {
-		return false
-	}
-	for name := range s.Account.Properties {
-		if s.Account.Properties[name].Options != nil {
-			return false
-		}
-	}
-	return exists && !from.WriteOnly && slices.Contains(s.SMS.Required, "from") &&
-		s.Account.Properties["apiKey"].WriteOnly && slices.Contains(s.Account.Required, "apiKey") &&
-		s.Account.Properties["apiSecret"].WriteOnly && slices.Contains(s.Account.Required, "apiSecret") &&
-		(s.Account.Properties["signatureSecret"].Type == "" || s.Account.Properties["signatureSecret"].WriteOnly)
-}
-
 // The sender can depend on static, non-secret settings. Only those fields
 // have a representation in the route config and its form.
 func (s Setup) compatibleSenderOptions(from Field) bool {

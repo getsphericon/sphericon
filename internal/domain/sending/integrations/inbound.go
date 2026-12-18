@@ -123,7 +123,7 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 				return err
 			}
 		}
-		if current.Provider == providers.Vonage && current.ConnectionID != nil {
+		if current.Provider == providers.SMS && current.ConnectionID != nil {
 			if sealed, err = m.repointConnectedTwilio(ctx, ts, current, key); err != nil {
 				return err
 			}
