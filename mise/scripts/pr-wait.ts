@@ -8,7 +8,14 @@
 // are retried. Run it in the background and wait for it to exit: 0 green (merged with --merge),
 // 1 red or timed out.
 //
-//   mise run pr:wait -- [--merge] [--fail-fast] [<pr>]
+//   mise run pr:wait -- [--merge | --now] [--fail-fast] [<pr>]
+//   mise run ci:wait -- <sha>
+//
+// --now is the merge the user decided to make without CI: it rebases the pull request when it is
+// behind main, runs `gh pr merge --squash --admin` (retried while GitHub still computes the
+// mergeability), then waits for CI on main for the merge commit, as ci:wait does. ci:wait (the same
+// script, `ci` as its first argument) watches the first push run on main that holds a commit; a run
+// cancelled as superseded by a later push is covered by the next run that holds the commit.
 //
 // `gh pr checks --watch` alone exits at once when it runs before the workflows have registered their
 // checks, which is right after a push: this waits for every check the ruleset requires of main to
@@ -44,7 +51,7 @@ export function isTransient(err: string): boolean {
   )
 }
 
-function gh(args: string[]): { status: number; out: string; err: string } {
+export function gh(args: string[]): { status: number; out: string; err: string } {
   for (let attempt = 0; ; attempt++) {
     const r = spawnSync('gh', args, { encoding: 'utf8' })
     const result = { status: r.status ?? 1, out: r.stdout.trim(), err: r.stderr.trim() }
@@ -60,7 +67,7 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-function sleep(seconds: number): void {
+export function sleep(seconds: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, seconds * 1000)
 }
 
@@ -313,10 +320,10 @@ function mainRun(workflow: string) {
   return mainRuns.get(workflow)
 }
 
-function reportFailures(list: Check[]): never {
+function printFailures(list: Check[], compareMain: boolean): void {
   for (const c of list.filter((check) => isRed(check))) {
     process.stdout.write(`\nFAIL ${c.workflow ? `${c.workflow} / ` : ''}${c.name}\n  ${c.link}\n`)
-    const onMain = c.workflow === '' ? undefined : mainRun(c.workflow)
+    const onMain = !compareMain || c.workflow === '' ? undefined : mainRun(c.workflow)
     if (onMain !== undefined) {
       process.stdout.write(`  ${mainVerdict(onMain.jobs, c.name, onMain.sha)}\n`)
     }
@@ -338,6 +345,10 @@ function reportFailures(list: Check[]): never {
         .join('\n') + '\n',
     )
   }
+}
+
+function reportFailures(list: Check[]): never {
+  printFailures(list, true)
   fail(`#${pr} is red`)
 }
 
@@ -357,19 +368,237 @@ function mergeState(): string {
   return 'UNKNOWN'
 }
 
-function main(): void {
-  const merge = process.env.usage_merge === 'true'
-  const failFast = process.env.usage_fail_fast === 'true'
-  pr = process.env.usage_pr ?? ''
-  if (pr === '') {
+// ---- Merge without CI (--now) ----
+
+const mergeAttempts = 8
+
+// A refusal that another try can cure: GitHub still computes whether the pull request merges
+// (UNKNOWN), or the base moved while it did. Anything else is final.
+export function shouldRetryMerge(err: string, state: string): boolean {
+  return state === 'UNKNOWN' || /not mergeable|Base branch was modified|mergeability/i.test(err)
+}
+
+// Runs `merge` until it succeeds, retrying while GitHub is still computing, at most `attempts` times.
+export function mergeWithRetry(
+  io: {
+    merge: () => { status: number; err: string }
+    state: () => string
+    wait: (seconds: number) => void
+  },
+  attempts = mergeAttempts,
+): { merged: boolean; err: string } {
+  let err = ''
+  for (let i = 0; i < attempts; i++) {
+    const r = io.merge()
+    if (r.status === 0) {
+      return { merged: true, err: '' }
+    }
+    err = r.err
+    if (!shouldRetryMerge(err, io.state())) {
+      break
+    }
+    io.wait(5)
+  }
+  return { merged: false, err }
+}
+
+// ---- CI on main for a commit (ci:wait) ----
+
+const pushRunList = z.array(
+  z.object({
+    databaseId: z.number(),
+    headSha: z.string(),
+    status: z.string(),
+    conclusion: z.string(),
+  }),
+)
+type PushRun = z.infer<typeof pushRunList>[number]
+
+// The run to follow for a commit: the oldest push run on main that holds it and was not cancelled.
+// The workflow's concurrency group replaces a run by a later push and reports it cancelled, and
+// the later run holds the commit too, so a cancelled run is covered by the next one.
+export function pickRun(runs: PushRun[], holds: (sha: string) => boolean): PushRun | undefined {
+  return runs
+    .toSorted((a, b) => a.databaseId - b.databaseId)
+    .filter((r) => holds(r.headSha))
+    .find((r) => r.conclusion !== 'cancelled')
+}
+
+const jobsOfRun = z.object({
+  workflowName: z.string(),
+  jobs: z.array(z.object({ name: z.string(), conclusion: z.string(), url: z.string() })),
+})
+
+const holdsCache = new Map<string, boolean>()
+
+// Whether `head` is the commit or a descendant of it, by the compare API.
+function holdsCommit(sha: string, head: string): boolean {
+  if (head === sha) {
+    return true
+  }
+  const key = `${sha}...${head}`
+  if (!holdsCache.has(key)) {
+    const r = gh(['api', `repos/{owner}/{repo}/compare/${key}`, '--jq', '.status'])
+    if (r.status !== 0) {
+      return false
+    }
+    holdsCache.set(key, r.out === 'ahead' || r.out === 'identical')
+  }
+  return holdsCache.get(key) ?? false
+}
+
+function bucketOf(conclusion: string): string {
+  if (conclusion === 'success') {
+    return 'pass'
+  }
+  if (conclusion === 'skipped') {
+    return 'skipping'
+  }
+  if (conclusion === 'cancelled') {
+    return 'cancel'
+  }
+  return conclusion === '' ? 'pending' : 'fail'
+}
+
+// Waits for the push CI on main for `sha`; exits 0 on green and 1 on red, with the failed logs.
+export function ciWait(sha: string): never {
+  if (sha === '') {
+    fail('usage: mise run ci:wait -- <sha>')
+  }
+  const full = gh(['api', `repos/{owner}/{repo}/commits/${sha}`, '--jq', '.sha'])
+  if (full.status !== 0 || full.out === '') {
+    fail(`commit ${sha} not found: ${full.err}`)
+  }
+  const commit = full.out
+  const deadline = Date.now() + timeoutMinutes * 60_000
+  let last = ''
+  for (;;) {
+    const listed = gh([
+      'run',
+      'list',
+      '--branch',
+      'main',
+      '--event',
+      'push',
+      '--workflow',
+      'ci.yml',
+      '--limit',
+      '30',
+      '--json',
+      'databaseId,headSha,status,conclusion',
+    ])
+    const run =
+      listed.status === 0 && listed.out !== ''
+        ? pickRun(pushRunList.parse(JSON.parse(listed.out)), (head) => holdsCommit(commit, head))
+        : undefined
+    const line =
+      run === undefined
+        ? `no CI run on main holds ${commit.slice(0, 9)} yet`
+        : `run ${run.databaseId} (${run.headSha.slice(0, 9)}): ${run.status}`
+    if (line !== last) {
+      process.stdout.write(`${line}\n`)
+      last = line
+    }
+    if (run?.status === 'completed') {
+      if (run.conclusion === 'success' || run.conclusion === 'skipped') {
+        process.stdout.write(`CI green on main for ${commit.slice(0, 9)} (run ${run.databaseId})\n`)
+        process.exit(0)
+      }
+      const runView = gh(['run', 'view', String(run.databaseId), '--json', 'workflowName,jobs'])
+      if (runView.status === 0 && runView.out !== '') {
+        const parsed = jobsOfRun.parse(JSON.parse(runView.out))
+        const red = parsed.jobs
+          .map((j) => ({
+            name: j.name,
+            bucket: bucketOf(j.conclusion),
+            link: j.url,
+            workflow: parsed.workflowName,
+          }))
+          .filter((c) => isRed(c))
+        printFailures(red, false)
+      }
+      fail(`CI on main for ${commit.slice(0, 9)} is red: run ${run.databaseId} ${run.conclusion}`)
+    }
+    if (Date.now() > deadline) {
+      fail(`CI on main for ${commit.slice(0, 9)} still running after ${timeoutMinutes} minutes`)
+    }
+    sleep(pollSeconds)
+  }
+}
+
+// The merge the user decided to make without CI.
+function mergeNow(): never {
+  for (let rebases = 0; ; rebases++) {
+    const state = mergeState()
+    if (state === 'BEHIND' && rebases < 3) {
+      const head = view('headRefOid')
+      process.stdout.write(`#${pr}: behind main, rebasing it\n`)
+      const update = gh(['pr', 'update-branch', pr, '--rebase'])
+      if (update.status !== 0) {
+        fail(`gh pr update-branch: ${update.err}`)
+      }
+      for (let i = 0; view('headRefOid') === head; i++) {
+        if (i === 24) {
+          fail('the rebased head did not show up within two minutes')
+        }
+        sleep(5)
+      }
+      continue
+    }
+    break
+  }
+  const head = view('headRefOid')
+  const result = mergeWithRetry({
+    merge: () => gh(['pr', 'merge', pr, '--squash', '--admin', '--match-head-commit', head]),
+    state: () => view('mergeStateStatus'),
+    wait: sleep,
+  })
+  if (!result.merged) {
+    fail(`gh pr merge --admin: ${result.err}`)
+  }
+  let sha = ''
+  for (let i = 0; i < 12 && sha === ''; i++) {
+    const oid = gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid // ""'])
+    sha = oid.out
+    if (sha === '') {
+      sleep(5)
+    }
+  }
+  if (sha === '') {
+    fail(`#${pr} merged, but GitHub reports no merge commit`)
+  }
+  process.stdout.write(`#${pr}: merged without CI as ${sha}, waiting for CI on main\n`)
+  return ciWait(sha)
+}
+
+function resolvePr(): string {
+  let number = process.env.usage_pr ?? ''
+  if (number === '') {
     const current = gh(['pr', 'view', '--json', 'number', '--jq', '.number'])
     if (current.status !== 0) {
       fail(`no pull request for this branch: ${current.err}`)
     }
-    pr = current.out
+    number = current.out
   }
-  if (!/^\d+$/.test(pr)) {
-    fail(`'${pr}' is not a pull request number`)
+  if (!/^\d+$/.test(number)) {
+    fail(`'${number}' is not a pull request number`)
+  }
+  return number
+}
+
+function main(): void {
+  if (process.argv[2] === 'ci') {
+    ciWait(process.env.usage_sha ?? '')
+  }
+  const now = process.env.usage_now === 'true'
+  const merge = process.env.usage_merge === 'true'
+  if (now && merge) {
+    fail('--now and --merge exclude each other')
+  }
+  const failFast = process.env.usage_fail_fast === 'true'
+  pr = resolvePr()
+  if (now) {
+    mergeNow()
   }
   required = requiredChecks()
 
