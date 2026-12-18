@@ -148,8 +148,10 @@ func authoredAutomationVersion(before, after *AutomationVersion) bool {
 	}
 	return !reflect.DeepEqual(before.Steps, after.Steps) ||
 		!reflect.DeepEqual(before.TriggerAction, after.TriggerAction) ||
+		!reflect.DeepEqual(before.TriggerChannels, after.TriggerChannels) ||
 		!reflect.DeepEqual(before.TriggerFilter, after.TriggerFilter) ||
 		!reflect.DeepEqual(before.TriggerDate, after.TriggerDate) ||
+		!reflect.DeepEqual(before.TriggerSegment, after.TriggerSegment) ||
 		!reflect.DeepEqual(before.Exits, after.Exits) ||
 		!reflect.DeepEqual(before.Goal, after.Goal) ||
 		!reflect.DeepEqual(before.EntryPolicy, after.EntryPolicy) ||
@@ -272,7 +274,9 @@ func authoredRuleVersionTrigger(before, after *RuleVersionTrigger) bool {
 	case before == nil:
 		return true
 	}
-	return !reflect.DeepEqual(before.Action, after.Action)
+	return !reflect.DeepEqual(before.Action, after.Action) ||
+		!reflect.DeepEqual(before.Channels, after.Channels) ||
+		!reflect.DeepEqual(before.Filter, after.Filter)
 }
 
 // authorObjectRuleVersionTrigger is the id of the Rule whose authors a write of the RuleVersionTrigger row

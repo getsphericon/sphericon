@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The Entry policy `again` through the steps an Enrollment runs (ADR 0127, ADR 0081): an opt-out
@@ -44,7 +43,9 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: at}}
 	// test writes: the order Event is the entry the entry-policy tests assert: each decides from the Contact's earlier Enrollments whether it enrolls, skips or waits out a cooldown
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, ws, in)
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), occurrence))
 }
 
 // Tess unsubscribes from Automation A by email while enrolled. Both her active Enrollment and
@@ -124,9 +125,9 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	onClick := int64(fixtures.AutomationJbOuroborosOnClickAgainID)
-	click := func(at time.Time) *sendingevents.EmailEngagement {
-		return &sendingevents.EmailEngagement{
-			Action: systemevent.EmailClicked, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
+	click := func(at time.Time) *sendingevents.MessageClick {
+		return &sendingevents.MessageClick{
+			Channel: channels.Email, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
 			Email: fixtures.ContactJcClickAgainUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}
 	}

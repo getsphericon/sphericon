@@ -37,7 +37,7 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	res := created
 	assert.Equal(t, "Welcome series", res.Name)
 	assert.Equal(t, siteapi.AutomationActivityStateInactive, res.ActivityState)
-	assert.Equal(t, systemevent.ContactCreated, res.Draft.Value.Trigger.OneOf.EventTrigger.Action)
+	assert.Equal(t, systemevent.ContactCreated, string(res.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection.Action))
 
 	// Steps round-trip through the typed contract (stored as the executor's JSON
 	// string, decoded back into the typed DTO).

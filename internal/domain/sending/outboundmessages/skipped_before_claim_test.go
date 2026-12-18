@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A send Skipped before the claim (ADR 0178): the targets and Send-eligibility are decided before
@@ -131,6 +132,7 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason, won.res.MessageID}, []any{first.Outcome, first.SkippedReason, first.MessageID})
 			rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
 			assert.Equal(t, []int64{first.MessageID}, rows)
+			env.QueuedOne(t, systemevent.MessageSkipped, map[string]any{"outboundMessageId": first.MessageID, "reason": string(tc.reason)})
 		})
 	}
 }

@@ -77,7 +77,7 @@ func (b batchRun) refuse(ctx context.Context, t *tally, r readRecord, item batch
 // Destination's return (ADR 0154).
 func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest string, contactID int64) (bool, error) {
 	if f.refusal == csvimport.RefusalSuppression {
-		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: entsuppression.ReasonManual, ContactID: contactID})
+		err := b.m.suppressions.Add(ctx, s, suppressions.Entry{Channel: f.channel, Destination: dest, Reason: entsuppression.ReasonManual, Origin: entsuppression.OriginImported, ContactID: contactID})
 		return err == nil, err
 	}
 	in := channelstop.HandStop{Destination: dest, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: f.at}

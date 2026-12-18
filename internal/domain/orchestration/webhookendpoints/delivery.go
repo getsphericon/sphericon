@@ -37,6 +37,11 @@ type DeliverInput struct {
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint, in DeliverInput) (jobrun.Outcome, error) {
+	// An endpoint can change its filter after fan-out, so recheck the explicit
+	// subscription before sending a queued Suppression change to its current URL.
+	if IsSuppressionAction(in.EventName) && !receives(e.EventTypes, events.WebhookDelivery{Name: in.EventName, Explicit: true}) {
+		return jobrun.Outcome{}, nil
+	}
 	to, ok, err := m.DeliveryTo(e)
 	if err != nil || !ok {
 		return jobrun.Outcome{}, err

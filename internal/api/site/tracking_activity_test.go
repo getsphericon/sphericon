@@ -149,14 +149,14 @@ func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 	env := testhelper.Setup(t)
 	shop := newShop(t, env)
 	valid := orderInput("alice", "page.view", nil)
-	invalid := orderInput("alice", "email.sent", nil)
+	invalid := orderInput("alice", "message.sent", nil)
 	// test writes: the batch with an invalid item is the operation under test: only that item fails
 	_, err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
-	require.Equal(t, []string{"email.sent rejected", "page.view accepted"}, attempts)
+	require.Equal(t, []string{"message.sent rejected", "page.view accepted"}, attempts)
 	assert.Equal(t, rows.Items[0].RequestId, rows.Items[1].RequestId)
 }
 

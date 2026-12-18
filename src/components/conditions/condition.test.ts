@@ -64,7 +64,13 @@ const segment: SegmentConditionInput = {
         { kind: 'customField', key: 'plan', test: { kind: 'text', operator: 'eq', value: 'pro' } },
         { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'gte', value: 10 } },
         { kind: 'customField', key: 'renews_at', test: { kind: 'presence', operator: 'set' } },
-        { kind: 'event', action: 'purchase', operator: 'atLeast', times: 3, withinDays: 7 },
+        {
+          kind: 'event',
+          selection: { kind: 'customer', action: 'purchase' },
+          operator: 'atLeast',
+          times: 3,
+          withinDays: 7,
+        },
         { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
         { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
         { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
@@ -260,7 +266,12 @@ test('a draft still being typed loads into the builder as it is', () => {
         of: { kind: 'trigger' },
         test: { kind: 'text', operator: 'eq', value: 'x' },
       },
-      { kind: 'event', action: 'purchase', operator: 'atLeast', withinDays: 7 },
+      {
+        kind: 'event',
+        selection: { kind: 'customer', action: 'purchase' },
+        operator: 'atLeast',
+        withinDays: 7,
+      },
       { kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator: 'before' } },
     ],
   }
@@ -334,10 +345,15 @@ const eventRule = (operator: string, value: unknown): RuleGroupType => ({
 })
 
 test('at least once and at most zero times show as the presets and come back as counts', () => {
-  const performed = one({ kind: 'event', action: 'purchase', operator: 'atLeast', times: 1 })
+  const performed = one({
+    kind: 'event',
+    selection: { kind: 'customer', action: 'purchase' },
+    operator: 'atLeast',
+    times: 1,
+  })
   const notPerformed = one({
     kind: 'event',
-    action: 'purchase',
+    selection: { kind: 'customer', action: 'purchase' },
     operator: 'atMost',
     times: 0,
     withinDays: 30,
@@ -367,13 +383,25 @@ test('a count operator picked without a count keeps it blank, and the draft is n
   const typed = toDraft(eventRule('atLeast', { times: 1 }))
 
   expect(atLeast.entries).toEqual([
-    { kind: 'event', action: 'purchase', operator: 'atLeast', withinDays: 7 },
+    {
+      kind: 'event',
+      selection: { kind: 'customer', action: 'purchase' },
+      operator: 'atLeast',
+      withinDays: 7,
+    },
   ])
-  expect(atMost.entries).toEqual([{ kind: 'event', action: 'purchase', operator: 'atMost' }])
+  expect(atMost.entries).toEqual([
+    { kind: 'event', selection: { kind: 'customer', action: 'purchase' }, operator: 'atMost' },
+  ])
   expect(toCondition(atLeast, 'segment')).toBeUndefined()
   expect(toCondition(atMost, 'segment')).toBeUndefined()
   expect(toCondition(typed, 'segment')).toEqual(
-    one({ kind: 'event', action: 'purchase', operator: 'atLeast', times: 1 }),
+    one({
+      kind: 'event',
+      selection: { kind: 'customer', action: 'purchase' },
+      operator: 'atLeast',
+      times: 1,
+    }),
   )
 })
 
@@ -382,7 +410,9 @@ test('an event rule with a text operator is dropped, and a value out of range is
   const negative = toDraft(eventRule('atMost', { times: -1 }))
 
   expect(textOperator.entries).toEqual([])
-  expect(negative.entries).toEqual([{ kind: 'event', action: 'purchase', operator: 'atMost' }])
+  expect(negative.entries).toEqual([
+    { kind: 'event', selection: { kind: 'customer', action: 'purchase' }, operator: 'atMost' },
+  ])
   expect(eventCount({ times: 2, withinDays: 0 })).toEqual({})
 })
 
@@ -556,7 +586,13 @@ const filteredEvent: SegmentConditionInput = {
   kind: 'group',
   combinator: 'and',
   entries: [
-    { kind: 'event', action: 'email.clicked', operator: 'atLeast', times: 1, filter: clickFilter },
+    {
+      kind: 'event',
+      selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+      filter: clickFilter,
+    },
   ],
 }
 
@@ -584,24 +620,27 @@ test('a sent-by test with nothing picked yet is no test', () => {
 })
 
 test.each([
-  ['email.opened', true],
-  ['email.clicked', false],
-  ['order.placed', false],
-] as const)('a matcher and a nested Condition on %s test an open: %s', (action, open) => {
-  expect(testsOpen({ action })).toBe(open)
-  expect(
-    testsOpen({
-      ...emptyGroup,
-      entries: [
-        {
-          ...emptyGroup,
-          not: true,
-          entries: [{ kind: 'event', action, operator: 'atMost', times: 0 }],
-        },
-      ],
-    }),
-  ).toBe(open)
-})
+  [{ kind: 'system', action: 'email.opened', channels: ['email'] }, true],
+  [{ kind: 'system', action: 'message.clicked', channels: ['email'] }, false],
+  [{ kind: 'customer', action: 'order.placed' }, false],
+] satisfies [EventLeaf['selection'], boolean][])(
+  'a matcher and a nested Condition test an open for %o: %s',
+  (selection, open) => {
+    expect(testsOpen({ action: selection.action })).toBe(open)
+    expect(
+      testsOpen({
+        ...emptyGroup,
+        entries: [
+          {
+            ...emptyGroup,
+            not: true,
+            entries: [{ kind: 'event', selection, operator: 'atMost', times: 0 }],
+          },
+        ],
+      }),
+    ).toBe(open)
+  },
+)
 
 test.each(zMessageEngagement.options)('a Branch or Wait testing a message %s', (engagement) => {
   expect(testsOpen({ kind: 'stepMessage', step: 'welcome', engagement })).toBe(
@@ -612,16 +651,35 @@ test.each(zMessageEngagement.options)('a Branch or Wait testing a message %s', (
 
 // The builder warns under the rule its leaf becomes, as the Condition warns on the leaf.
 test.each([
-  [{ kind: 'event', action: 'email.opened', operator: 'atLeast', times: 1 }, true],
-  [{ kind: 'event', action: 'email.clicked', operator: 'atLeast', times: 1 }, false],
+  [
+    {
+      kind: 'event',
+      selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+    },
+    true,
+  ],
+  [
+    {
+      kind: 'event',
+      selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+    },
+    false,
+  ],
   [{ kind: 'stepMessage', step: 'welcome', engagement: 'opened' }, true],
   [{ kind: 'stepMessage', step: 'welcome', engagement: 'clicked' }, false],
-] as const)('the rule of %j tests an open: %s', (leaf, open) => {
-  const leaves = toQuery({ ...emptyGroup, entries: [leaf] }).rules.filter(
-    (entry) => 'field' in entry,
-  )
-  expect(leaves.map((entry) => ruleTestsOpen(entry))).toEqual([open])
-})
+] satisfies [ConditionDraft['entries'][number], boolean][])(
+  'the rule of %j tests an open: %s',
+  (leaf, open) => {
+    const leaves = toQuery({ ...emptyGroup, entries: [leaf] }).rules.filter(
+      (entry) => 'field' in entry,
+    )
+    expect(leaves.map((entry) => ruleTestsOpen(entry))).toEqual([open])
+  },
+)
 
 const orderQuery = (field: string, operator: string, value: unknown): RuleGroupType => ({
   combinator: 'and',

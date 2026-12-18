@@ -1,6 +1,8 @@
 package outboundmessages_test
 
 import (
+	"context"
+	"errors"
 	"testing"
 
 	"github.com/samber/lo"
@@ -8,11 +10,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // A Skipped send records why in its Skipped reason and a Failed one what it failed with in its
@@ -38,6 +43,43 @@ func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, failed.DeliveryState)
 	assert.NotEmpty(t, lo.FromPtr(failed.Failure))
 	assert.Nil(t, failed.SkippedReason)
+	env.QueuedOne(t, systemevent.MessageSkipped, map[string]any{"outboundMessageId": skipped.ID, "channel": "email", "surface": "transactional", "reason": "suppressed"})
+	env.QueuedOne(t, systemevent.MessageFailed, map[string]any{"outboundMessageId": failed.ID, "channel": "email", "surface": "transactional", "reason": "invalid_content"})
+}
+
+func TestARejectedOutcomePublicationRollsBackTheSkippedSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	m := newModule(env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	req := transactional("tx:skip-rollback", suppressd)
+	rejection := errors.New("test rejection of outcome")
+	reject := true
+	env.Bus.UseSubscribers(events.Subscriber{
+		Wants: func(env events.Envelope, _ events.DomainEvent) bool { return env.Name == systemevent.MessageSkipped },
+		Handle: func(context.Context, *ent.Scoped, events.Publisher, events.Envelope, events.DomainEvent) error {
+			if reject {
+				return rejection
+			}
+			return nil
+		},
+	})
+
+	_, err := m.Send(ctx, scope, req)
+	require.ErrorIs(t, err, rejection)
+	assert.False(t, scope.OutboundMessage().Query().Where(outboundmessage.IdempotencyKey(req.Key)).ExistX(ctx))
+	queuedAfterRollback := env.QueuedEnvelopes(t, systemevent.MessageSkipped)
+	assert.Empty(t, queuedAfterRollback)
+
+	reject = false
+	final, err := m.Send(ctx, scope, req)
+	require.NoError(t, err)
+	assert.Equal(t, outboundmessages.Skipped, final.Outcome)
+	queued := env.QueuedOne(t, systemevent.MessageSkipped, map[string]any{"outboundMessageId": final.MessageID})
+	row, err := scope.Event().Query().Where(event.SourceID(queued.Envelope.SourceID())).Only(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, "email", row.Properties["channel"])
+	assert.Equal(t, "suppressed", row.Properties["reason"])
 }
 
 // The Outbound message's Skipped reason column takes exactly the closed list of Skipped reasons.

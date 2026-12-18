@@ -58,7 +58,12 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	// test writes: the trigger Event is the entry under test: the old trigger still enrolls Alice on the live version after the draft edit and the new one does not
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactAliceID,
+		Event:     automations.Event{Action: "job_hijacked", OccurredAt: time.Now()},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the draft's Trigger enrolls nobody")
 	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
@@ -89,7 +94,12 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: the new trigger Event after the publish is the entry under test: Bob enrolls on the new version
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_drafted_new", OccurredAt: time.Now()}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactBobID,
+		Event:     automations.Event{Action: "job_drafted_new", OccurredAt: time.Now()},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
 	enrollmentOf(t, env, fixtures.AutomationJeGreetingDraftedID, fixtures.ContactBobID, "the published Trigger enrolls")
 
 	fs := &fakeSender{}

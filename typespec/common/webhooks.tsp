@@ -2,19 +2,59 @@
 
 namespace Sphericon;
 
+/** Operational Events available by explicit subscription. */
+enum WebhookOperationalAction {
+  auditEntry: "audit.entry",
+  attentionOpened: "needs_attention.opened",
+  attentionResolved: "needs_attention.resolved",
+  suppressionAdded: "suppression.added",
+  suppressionLifted: "suppression.lifted",
+}
+
+model InstanceActivityWebhookSelection {
+  kind: "instanceActivity";
+  action: InstanceActivityAction;
+}
+
+model OperationalWebhookSelection {
+  kind: "operational";
+  action: WebhookOperationalAction;
+}
+
+/** An ordinary System or customer Event, or a named operational Event. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union WebhookEventSelection {
+  system: SystemEventSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityWebhookSelection,
+  operational: OperationalWebhookSelection,
+}
+
+model SystemWebhookSelectionInput is SystemEventSelection;
+model CustomerWebhookSelectionInput is CustomerEventSelection;
+model InstanceActivityWebhookSelectionInput is InstanceActivityWebhookSelection;
+model OperationalWebhookSelectionInput is OperationalWebhookSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union WebhookEventSelectionInput {
+  system: SystemWebhookSelectionInput,
+  customer: CustomerWebhookSelectionInput,
+  instanceActivity: InstanceActivityWebhookSelectionInput,
+  operational: OperationalWebhookSelectionInput,
+}
+
 /** Request body for creating a webhook endpoint */
 @example(#{
   url: "https://example.com/hooks/sphericon",
-  eventTypes: #["contact.created"],
+  eventTypes: #[#{ kind: "system", action: SystemEventAction.contactCreated }],
   enabled: true,
 })
 model CreateWebhookInput {
   /** Destination URL (absolute http or https) */
   url: string;
 
-  /** Event names to receive. An empty filter receives all Workspace Events.
-   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
-  eventTypes?: string[];
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes?: WebhookEventSelectionInput[];
 
   /** Whether the endpoint receives deliveries (default true) */
   enabled?: boolean;
@@ -26,19 +66,20 @@ model UpdateWebhookInput {
   /** Destination URL (absolute http or https) */
   url?: string;
 
-  /** Event names to receive. An empty filter receives all Workspace Events.
-   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named. */
-  eventTypes?: string[];
+  /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
+  eventTypes?: WebhookEventSelectionInput[];
 
   /** Whether the endpoint receives deliveries */
   enabled?: boolean;
 }
 
 /** Request body for sending a sample event to a webhook endpoint */
-@example(#{ eventType: "contact.created" })
+@example(#{
+  eventType: #{ kind: "system", action: SystemEventAction.emailComplained },
+})
 model TestWebhookInput {
-  /** The event name the sample carries, for example `contact.created` */
-  eventType: string;
+  /** The Event to sample. Select one Channel when narrowing a System sample. */
+  eventType: WebhookEventSelectionInput;
 }
 
 /**

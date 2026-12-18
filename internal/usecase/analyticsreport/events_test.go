@@ -71,7 +71,7 @@ func TestEventsReportListsReservedActionsAndLeavesMachineOpensOut(t *testing.T) 
 	// Three human opens of one Contact; Emma's machine open is left out.
 	assert.Equal(t, 3, opened.Count)
 	assert.Equal(t, 1, opened.Contacts)
-	sent := actionRow(t, rows, systemevent.EmailSent)
+	sent := actionRow(t, rows, systemevent.MessageSent)
 	assert.Equal(t, 1, sent.Count)
 }
 
@@ -83,7 +83,7 @@ func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 	assert.IsNonIncreasing(t, counts)
 	// Four human clicks and four report views tie, so the action orders them.
 	tied := actionNames(lo.Filter(rows, func(r analyticsreport.EventAction, _ int) bool { return r.Count == 4 }))
-	assert.Equal(t, []string{systemevent.EmailClicked, fixtures.EventEventideReportViewNewestAction}, tied)
+	assert.Equal(t, []string{systemevent.MessageClicked, fixtures.EventEventideReportViewNewestAction}, tied)
 }
 
 func TestEventsReportStaysInItsWorkspace(t *testing.T) {

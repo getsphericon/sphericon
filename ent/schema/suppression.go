@@ -52,6 +52,11 @@ func (Suppression) Fields() []ent.Field {
 		// reason — it lives in the separate, toggleable Unsubscribe entity.
 		field.Enum("reason").
 			Values("bounce", "soft_bounce_run", "complaint", "manual"),
+		// The producer of the addition. Older rows retain their available reason.
+		field.Enum("origin").
+			Values("manual", "provider", "imported").
+			Optional().
+			Immutable(),
 		// The contact this destination belongs to, when known (a bounce/complaint
 		// may arrive for a destination with no contact). Display only. Nullable. An active
 		// Suppression outlives the Contact and keeps refusing the destination (ON DELETE SET

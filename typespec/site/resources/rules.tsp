@@ -137,7 +137,7 @@ model SiteRuleFields {
 
   /** The Event actions that make the Rule fire; at least one */
   @minItems(1)
-  triggerEvents: string[] = #[];
+  triggerEvents: RuleTriggerEventInput[] = #[];
 
   /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object. */
   condition: RuleConditionInput;
@@ -152,7 +152,7 @@ model SiteRuleVersion {
   number: int32;
 
   /** The Event actions that make the Rule fire; any one of them does */
-  triggerEvents: string[];
+  triggerEvents: RuleTriggerEvent[];
 
   /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
   condition: RuleCondition;
@@ -182,7 +182,7 @@ model SiteRuleFieldsAsIs {
   ...OmitProperties<SiteRuleFields, "triggerEvents" | "condition" | "actions">;
 
   /** The Event actions that make the Rule fire; any one of them does */
-  triggerEvents: string[];
+  triggerEvents: RuleTriggerEvent[];
 
   /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
   condition: RuleCondition;

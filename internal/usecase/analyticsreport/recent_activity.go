@@ -51,8 +51,7 @@ func (m *UseCase) RecentActivity(ctx context.Context, s *ent.Scoped, day string)
 	err = s.Event().Query().Where(event.ContactIDNotNil(), events.HumanOnly(),
 		event.OccurredAtGTE(window.Since), event.OccurredAtLT(window.Until),
 		event.ActionIn(slices.Concat([]string{orders.ActionCompleted, "page.view", systemevent.OnsiteFormClicked, systemevent.OnsiteFormClosed,
-			systemevent.OnsiteFormSubmitted, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.SmsClicked,
-			systemevent.TelegramClicked, systemevent.SmsReceived, systemevent.TelegramReceived,
+			systemevent.OnsiteFormSubmitted, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.SmsReceived, systemevent.TelegramReceived,
 		}, lo.Values(systemevent.UnsubscribedActions))...)).
 		Modify(func(sel *sql.Selector) {
 			id := sel.C(event.FieldContactID)

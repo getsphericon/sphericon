@@ -370,7 +370,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteAuditExport(ctx, siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // audit_log.export
 	require.NoError(t, err)
 
-	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: systemevent.ContactCreated}, // webhook_endpoint.test
+	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)}, // webhook_endpoint.test
 		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 

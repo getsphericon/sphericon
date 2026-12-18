@@ -95,10 +95,6 @@ type Adapter interface {
 	// unreachableError, an optedOutError and a chatRefusedError are one target's, and a
 	// contentError is the message's own. Any other error, and nil, is left as it came.
 	classify(err error) error
-	// publishSent publishes the Channel's Events of a message recorded sent, in the transaction that
-	// records it: its sent Event and, when the provider confirmed delivery on acceptance, its
-	// delivered Event.
-	publishSent(ctx context.Context, pub events.Publisher, f sentFact) error
 }
 
 // sendAs is who a message goes out as, as its adapter's prepare found it: on email the From
@@ -125,8 +121,6 @@ type sentFact struct {
 	as          sendAs
 	receipt     messaging.Receipt
 	captured    bool
-	// integrationID is the Integration the message went through, 0 without one.
-	integrationID int64
 }
 
 // holdError is a provider adapter's word that the send cannot go now for a reason that clears by

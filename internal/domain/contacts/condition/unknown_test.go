@@ -14,7 +14,7 @@ import (
 
 // engagements are the counts that make a Condition able to be unknown (ADR 0181): an open or a
 // click, whose tracking a Contact may have refused.
-var engagements = []string{systemevent.EmailOpened, systemevent.EmailClicked, systemevent.SmsClicked, systemevent.TelegramClicked}
+var engagements = []string{systemevent.EmailOpened, systemevent.MessageClicked}
 
 // negated is the group of entries, negated.
 func negated(entries ...any) conditiontree.Group {
@@ -39,7 +39,7 @@ func TestAConditionCanBeUnknownWhenItCountsAnEngagement(t *testing.T) {
 
 	for name, g := range map[string]conditiontree.Group{
 		"the empty Condition":                                    conditiontree.Empty(),
-		"a count of another kind":                                opsGroup(eventLeaf("signup", "atLeast", 1, 0), negated(eventLeaf(systemevent.EmailSent, "atLeast", 1, 0))),
+		"a count of another kind":                                opsGroup(eventLeaf("signup", "atLeast", 1, 0), negated(eventLeaf(systemevent.MessageSent, "atLeast", 1, 0))),
 		"tests on the Contact":                                   opsGroup(attribute("email", text("eq", "a@example.com")), tagLeaf("vip", "has"), opsGroup(channelState("telegram", "isNot", "none"))),
 		"a triggering Event's property named like an engagement": opsGroup(property(systemevent.EmailOpened, text("eq", "x"))),
 	} {
@@ -52,7 +52,7 @@ func TestAConditionCanBeUnknownWhenItCountsAnEngagement(t *testing.T) {
 // Whatever the tree, a Condition can be unknown exactly when one of its leaves, at any depth and
 // under any negation, counts an engagement.
 func TestCanBeUnknownAgreesWithItsLeavesAtAnyDepth(t *testing.T) {
-	actions := append([]string{"signup", systemevent.EmailSent}, engagements...)
+	actions := append([]string{"signup", systemevent.MessageSent}, engagements...)
 	rapid.Check(t, func(rt *rapid.T) {
 		var counted []string
 		var tree func(depth int) conditiontree.Group

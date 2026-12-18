@@ -75,7 +75,7 @@ func TestSenderThatConfirmsOnAcceptanceIsStampedDeliveredOnce(t *testing.T) {
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
-	env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID})
+	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": res.MessageID})
 }
 
 func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
@@ -87,6 +87,6 @@ func TestSenderThatDoesNotConfirmIsNotStampedDelivered(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveredAt)
-	delivered := env.QueuedMatching(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": res.MessageID})
+	delivered := env.QueuedMatching(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": res.MessageID})
 	assert.Empty(t, delivered)
 }

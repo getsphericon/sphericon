@@ -75,7 +75,7 @@ public class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(WaitForEventCondition::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AwaitedEventKind::forValue)); });
-        deserializerMap.put("matchers", (n) -> { this.setMatchers(n.getCollectionOfObjectValues(EventMatcher::createFromDiscriminatorValue)); });
+        deserializerMap.put("matchers", (n) -> { this.setMatchers(n.getCollectionOfObjectValues(WaitEventMatcher::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -88,10 +88,10 @@ public class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
     }
     /**
      * Gets the matchers property value. The Event matchers it waits for: an Event of a matcher&apos;s action whose properties pass itsfilter
-     * @return a {@link java.util.List<EventMatcher>}
+     * @return a {@link java.util.List<WaitEventMatcher>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<EventMatcher> getMatchers() {
+    public java.util.List<WaitEventMatcher> getMatchers() {
         return this.backingStore.get("matchers");
     }
     /**
@@ -138,7 +138,7 @@ public class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
      * Sets the matchers property value. The Event matchers it waits for: an Event of a matcher&apos;s action whose properties pass itsfilter
      * @param value Value to set for the matchers property.
      */
-    public void setMatchers(@jakarta.annotation.Nullable final java.util.List<EventMatcher> value) {
+    public void setMatchers(@jakarta.annotation.Nullable final java.util.List<WaitEventMatcher> value) {
         this.backingStore.set("matchers", value);
     }
 }

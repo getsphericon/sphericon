@@ -52,19 +52,19 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("enabled"); }
             set { BackingStore?.Set("enabled", value); }
         }
-        /// <summary>Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.</summary>
+        /// <summary>Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? EventTypes
+        public List<global::Sphericon.Generated.Models.WebhookEventSelection>? EventTypes
         {
-            get { return BackingStore?.Get<List<string>?>("eventTypes"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.WebhookEventSelection>?>("eventTypes"); }
             set { BackingStore?.Set("eventTypes", value); }
         }
 #nullable restore
 #else
-        public List<string> EventTypes
+        public List<global::Sphericon.Generated.Models.WebhookEventSelection> EventTypes
         {
-            get { return BackingStore?.Get<List<string>>("eventTypes"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.WebhookEventSelection>>("eventTypes"); }
             set { BackingStore?.Set("eventTypes", value); }
         }
 #endif
@@ -159,7 +159,7 @@ namespace Sphericon.Generated.Models
                 { "disabledAt", n => { DisabledAt = n.GetDateTimeOffsetValue(); } },
                 { "disabledReason", n => { DisabledReason = n.GetEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>(); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
-                { "eventTypes", n => { EventTypes = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "eventTypes", n => { EventTypes = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.WebhookEventSelection>(global::Sphericon.Generated.Models.WebhookEventSelection.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.WebhookFailure>(global::Sphericon.Generated.Models.WebhookFailure.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
@@ -179,7 +179,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("disabledAt", DisabledAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.WebhookDisabledReason>("disabledReason", DisabledReason);
             writer.WriteBoolValue("enabled", Enabled);
-            writer.WriteCollectionOfPrimitiveValues<string>("eventTypes", EventTypes);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.WebhookEventSelection>("eventTypes", EventTypes);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.WebhookFailure>("failure", Failure);
             writer.WriteStringValue("id", Id);
             writer.WriteIntValue("revision", Revision);

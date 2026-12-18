@@ -14,11 +14,11 @@ import (
 func TestMCPKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const document = `{"name":"Purchase matchers","trigger":{"kind":"event","action":"order.placed"},
-		"exitEvents":[{"action":"order.cancelled","filter":` + productsFilter + `}],
-		"goalEvent":{"action":"order.paid","filter":` + productsFilter + `},
+	const document = `{"name":"Purchase matchers","trigger":{"kind":"event","selection":{"kind":"customer","action":"order.placed"}},
+		"exitEvents":[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":` + productsFilter + `}],
+		"goalEvent":{"selection":{"kind":"customer","action":"order.paid"},"filter":` + productsFilter + `},
 		"steps":{"steps":[{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-			"awaits":{"kind":"event","matchers":[{"action":"order.completed","filter":` + productsFilter + `}]},
+			"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":` + productsFilter + `}]},
 			"arrived":{"steps":[]},"timedOut":{"steps":[]}}]}}`
 	var args map[string]any
 	require.NoError(t, json.Unmarshal([]byte(document), &args))
@@ -40,13 +40,13 @@ func TestMCPKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 		} `json:"draft"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
-	assert.JSONEq(t, `[{"action":"order.cancelled","filter":`+productsFilter+`}]`, string(read.Draft.ExitEvents))
-	assert.JSONEq(t, `{"action":"order.paid","filter":`+productsFilter+`}`, string(read.Draft.GoalEvent))
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":`+productsFilter+`}]`, string(read.Draft.ExitEvents))
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.paid"},"filter":`+productsFilter+`}`, string(read.Draft.GoalEvent))
 	kinds := fieldValues(read.Draft.Steps.Steps, "type")
 	require.Equal(t, []any{"wait_for_event"}, kinds)
 	awaits, err := json.Marshal(read.Draft.Steps.Steps[0]["awaits"])
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"kind":"event","matchers":[{"action":"order.completed","filter":`+productsFilter+`}]}`, string(awaits))
+	assert.JSONEq(t, `{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+productsFilter+`}]}`, string(awaits))
 }
 
 const productsFilter = `{"kind":"group","combinator":"and","entries":[

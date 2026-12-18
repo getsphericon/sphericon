@@ -64,7 +64,7 @@ public class SmsBroadcastContentInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+     * Gets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
      * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
@@ -105,7 +105,7 @@ public class SmsBroadcastContentInput implements BackedModel, Parsable {
         this.backingStore.set("channel", value);
     }
     /**
-     * Sets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+     * Sets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
      * @param value Value to set for the linkTracking property.
      */
     public void setLinkTracking(@jakarta.annotation.Nullable final Boolean value) {

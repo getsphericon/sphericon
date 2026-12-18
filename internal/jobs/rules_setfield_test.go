@@ -38,7 +38,7 @@ func setFieldRule(t *testing.T, env *testhelper.TestEnv, actions ...ruleaction.A
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule under test is made and published through the module that owns it
-	r, err := m.Create(ctx, s, rules.CreateInput{Name: "Set the plan", TriggerEvents: []string{"plan_chosen"}, Actions: actions})
+	r, err := m.Create(ctx, s, rules.CreateInput{Name: "Set the plan", TriggerEvents: testhelper.RuleMatchers("plan_chosen"), Actions: actions})
 	require.NoError(t, err)
 	// test writes: the Publish under test of a Rule with a Set field
 	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))

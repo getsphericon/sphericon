@@ -9,13 +9,29 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ListTest"/>, <see cref="global::Sphericon.Generated.Models.NumberTest"/>, <see cref="global::Sphericon.Generated.Models.PresenceTest"/>, <see cref="global::Sphericon.Generated.Models.TextTest"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.BooleanPropertyTest"/>, <see cref="global::Sphericon.Generated.Models.ListTest"/>, <see cref="global::Sphericon.Generated.Models.NumberTest"/>, <see cref="global::Sphericon.Generated.Models.PresenceTest"/>, <see cref="global::Sphericon.Generated.Models.TextTest"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventPropertyTest : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.BooleanPropertyTest"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BooleanPropertyTest? BooleanPropertyTest
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BooleanPropertyTest?>("BooleanPropertyTest"); }
+            set { BackingStore?.Set("BooleanPropertyTest", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BooleanPropertyTest BooleanPropertyTest
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BooleanPropertyTest>("BooleanPropertyTest"); }
+            set { BackingStore?.Set("BooleanPropertyTest", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ListTest"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -97,7 +113,11 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.EventPropertyTest();
-            if("list".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("boolean".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.BooleanPropertyTest = new global::Sphericon.Generated.Models.BooleanPropertyTest();
+            }
+            else if("list".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.ListTest = new global::Sphericon.Generated.Models.ListTest();
             }
@@ -121,7 +141,11 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(ListTest != null)
+            if(BooleanPropertyTest != null)
+            {
+                return BooleanPropertyTest.GetFieldDeserializers();
+            }
+            else if(ListTest != null)
             {
                 return ListTest.GetFieldDeserializers();
             }
@@ -146,7 +170,11 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(ListTest != null)
+            if(BooleanPropertyTest != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.BooleanPropertyTest>(null, BooleanPropertyTest);
+            }
+            else if(ListTest != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.ListTest>(null, ListTest);
             }

@@ -48,7 +48,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	params := externalapi.WebhooksTestParams{ID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
-	input := &externalapi.TestWebhookInput{EventType: systemevent.ContactCreated}
+	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksTest(ctx, input, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -72,7 +72,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.Edges.Health.ConsecutiveFailures, after.Edges.Health.ConsecutiveFailures, "a test never touches the failure state")
 
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: " "}, params)
+	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -84,7 +84,7 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 
 	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{ID: id})
 	require.NoError(t, err)
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: systemevent.ContactCreated}, externalapi.WebhooksTestParams{ID: id})
+	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksTestParams{ID: id})
 	require.NoError(t, err)
 
 	actions := map[string]*events.AuditEntry{}
@@ -96,4 +96,34 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	assert.Equal(t, "changed", actions["webhook_endpoint.update"].Diff["secret_encrypted"])
 	require.Contains(t, actions, events.ActionWebhookEndpointTest)
 	assert.Equal(t, "api_token", actions[events.ActionWebhookEndpointTest].Actor.Kind)
+}
+
+func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	selection := testhelper.ExternalOperationalWebhook("suppression.added")
+	create := &externalapi.CreateWebhookInput{
+		URL: "https://example.com/registry", EventTypes: []externalapi.WebhookEventSelectionInput{selection},
+	}
+	writer := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	_, err := writer.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+
+	// test writes: a caller with both authorities configures the registry endpoint.
+	authorized := env.ExternalScoped(t, apitokens.Scopes...)
+	endpoint, err := authorized.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
+	require.NoError(t, err)
+	_, err = writer.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{
+		URL: externalapi.NewOptString("https://example.com/replacement"),
+	}, externalapi.WebhooksUpdateParams{ID: endpoint.Response.ID, IfMatch: endpoint.ETag})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	unchanged, err := authorized.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: endpoint.Response.ID})
+	require.NoError(t, err)
+	require.Equal(t, endpoint.Response.URL, unchanged.Response.URL)
+	require.Equal(t, endpoint.ETag, unchanged.ETag)
+
+	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
+	_, err = tester.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: selection},
+		externalapi.WebhooksTestParams{ID: endpoint.Response.ID})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

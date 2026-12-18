@@ -42,15 +42,15 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 	require.Equal(t, siteapi.BroadcastSendStateDraft, b.SendState)
 
 	created := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastCreatedAction)
-	assertBroadcastActivity(t, created, testhelper.Key(b.ID), time.Time(b.CreatedAt))
-	requireInternalContact(t, reader, fixtures.ActivityDestinationID, created)
+	assertBroadcastActivity(t, &created, testhelper.Key(b.ID), time.Time(b.CreatedAt))
+	requireInternalContact(t, reader, fixtures.ActivityDestinationID, &created)
 	starts := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Empty(t, starts)
 }
 
-func assertBroadcastActivity(t *testing.T, e siteapi.SiteEventResource, id int64, occurredAt time.Time) {
+func assertBroadcastActivity(t *testing.T, e *siteapi.SiteEventResource, id int64, occurredAt time.Time) {
 	t.Helper()
-	source := activitySourceWorkspace(t, &e)
+	source := activitySourceWorkspace(t, e)
 	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
 	assert.JSONEq(t, strconv.Quote(strconv.FormatInt(id, 10)), string(e.Properties.Value["broadcastId"]))
 	assert.ElementsMatch(t, []string{"sourceWorkspaceId", "broadcastId"}, slices.Collect(maps.Keys(e.Properties.Value)))
@@ -72,7 +72,7 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	require.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
 
 	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
-	assertBroadcastActivity(t, started, testhelper.Key(id), clock.Now())
+	assertBroadcastActivity(t, &started, testhelper.Key(id), clock.Now())
 	assert.Empty(t, started.SubjectId)
 	assert.False(t, started.ContactId.IsNull())
 
@@ -124,7 +124,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	env.DeliverQueuedBroadcasts(t)
 
 	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
-	assertBroadcastActivity(t, started, id, currentAt)
+	assertBroadcastActivity(t, &started, id, currentAt)
 	assert.Empty(t, started.SubjectId)
 	assert.True(t, started.ContactId.IsNull())
 }

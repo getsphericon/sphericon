@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -18,7 +19,7 @@ import (
 // fall back to the envelope ULID.
 type EmailEngagement struct {
 	ObservedAt  time.Time `json:"observedAt,omitzero"`
-	Action      string    `json:"action"` // email.sent|email.opened|email.clicked|email.unsubscribed
+	Action      string    `json:"action"` // email.opened|email.unsubscribed
 	WorkspaceID int64     `json:"workspaceId"`
 	ContactID   int64     `json:"contactId"`
 	Email       string    `json:"email"`
@@ -77,20 +78,27 @@ func (e *EmailEngagement) Project() events.Projection {
 	}
 }
 
-// EmailDelivery is emitted when a provider reports what became of one of our sends: a
+// MessageDelivery is emitted when a provider reports what became of one of our sends: a
 // Delivery notice (ADR 0053) ingested from a provider callback, e.g. SES via SNS. Action is
 // the specific name. BounceKind distinguishes a hard bounce from a soft one and from a Sender rejection and is empty for
 // the other kinds. EmailRunAt orders the evidence of a Soft bounce run (ADR 0186). ContactID is 0 when
 // the address has no contact in the workspace; OutboundMessageID is 0 when the notice named no
 // message or none matched, and the Event then stays at the level of the address.
-type EmailDelivery struct {
-	EmailRunAt time.Time `json:"emailRunAt,omitzero"`
+type MessageDelivery struct {
+	ReactionSuppressed bool                 `json:"reactionSuppressed,omitempty"`
+	AutomationStep     *automationstep.Sent `json:"automationStep,omitempty"`
+	EnrollmentID       int64                `json:"enrollmentId,omitempty"`
+	Channel            channels.Channel     `json:"channel,omitempty"`
+	Destination        string               `json:"destination,omitempty"`
+	IntegrationID      int64                `json:"integrationId,omitempty"`
+	ErrorCode          string               `json:"errorCode,omitempty"`
+	EmailRunAt         time.Time            `json:"emailRunAt,omitzero"`
 	// InComplaintRate says whether the Complaint rate counts the Event: its source reported both
 	// complaints and deliveries when the notice arrived (ADR 0232). Only a delivery or a
 	// complaint is ever counted.
 	InComplaintRate bool      `json:"inComplaintRate,omitempty"`
 	ObservedAt      time.Time `json:"observedAt,omitzero"`
-	Action          string    `json:"action"` // email.delivered|email.delayed|email.dropped|email.bounced|email.complained
+	Action          string    `json:"action"`
 	WorkspaceID     int64     `json:"workspaceId"`
 	ContactID       int64     `json:"contactId,omitempty"`
 	Email           string    `json:"email"`
@@ -119,12 +127,18 @@ type EmailDelivery struct {
 	Captured bool `json:"captured,omitempty"`
 }
 
-func (e *EmailDelivery) EventName() string { return e.Action }
-func (*EmailDelivery) EventVersion() int   { return 1 }
-func (e *EmailDelivery) Workspace() int64  { return e.WorkspaceID }
-func (e *EmailDelivery) EventID() string   { return e.DedupID }
-func (e *EmailDelivery) Project() events.Projection {
+func (e *MessageDelivery) EventName() string { return e.Action }
+func (*MessageDelivery) EventVersion() int   { return 1 }
+func (e *MessageDelivery) Workspace() int64  { return e.WorkspaceID }
+func (e *MessageDelivery) EventID() string   { return e.DedupID }
+func (e *MessageDelivery) Project() events.Projection {
 	props := map[string]any{}
+	if e.shared() {
+		props["channel"] = string(e.deliveryChannel())
+		events.SetNonZero(props, "destination", e.Destination)
+		events.SetNonZero(props, "integrationId", e.IntegrationID)
+		events.SetNonZero(props, "errorCode", e.ErrorCode)
+	}
 	events.SetNonZero(props, systemevent.BounceKindProperty, e.BounceKind)
 	events.SetNonZero(props, systemevent.StatusCodeProperty, e.StatusCode)
 	events.SetNonZero(props, systemevent.ProviderProperty, e.Provider)
@@ -137,36 +151,18 @@ func (e *EmailDelivery) Project() events.Projection {
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.CapturedProperty, e.Captured)
-	// A notice of delivery is never a trigger nor an end of an Automation (ADR 0053), so its
-	// AutomationID only marks whose email it was.
+	step := setAutomationStep(props, e.AutomationStep)
+	events.SetNonZero(props, "enrollmentId", e.EnrollmentID)
 	return events.Projection{
-		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate,
+		EmailRunAt: e.EmailRunAt, EmailInComplaintRate: e.InComplaintRate, ReactionSuppressed: e.ReactionSuppressed,
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Captured: e.Captured,
+		AutomationID: e.AutomationID, AutomationStep: step, BroadcastID: e.BroadcastID, Captured: e.Captured,
 	}
 }
 
-type emailEngagementData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	AutomationStep    *automationStepData `json:"automationStep"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	URL               *string             `json:"url"`
-	Machine           bool                `json:"machine"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
-	Via               *string             `json:"via"`
-}
-
 func (e *EmailEngagement) WebhookShape() any {
-	return emailEngagementData{
+	return emailEngagementWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email,
 		BroadcastID: events.PublicIDOrNull(e.BroadcastID), AutomationID: events.PublicIDOrNull(e.AutomationID),
 		AutomationStep: automationStepOrNull(e.AutomationStep), OutboundMessageID: events.PublicIDOrNull(e.OutboundMessageID),
@@ -186,26 +182,32 @@ func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
-type emailDeliveryData struct {
-	ObservedAt        *time.Time          `json:"observedAt"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	StatusCode        *string             `json:"statusCode"`
-	BounceKind        *string             `json:"bounceKind"`
-	Provider          *string             `json:"provider"`
-	Reason            *string             `json:"reason"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	BroadcastID       *string             `json:"broadcastId"`
-	AutomationID      *string             `json:"automationId"`
-	Surface           *string             `json:"surface"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	Captured          bool                `json:"captured"`
+func (e *MessageDelivery) shared() bool {
+	return e.Action == systemevent.MessageDelivered || e.Action == systemevent.MessageUndelivered
 }
 
-func (e *EmailDelivery) WebhookShape() any {
-	return emailDeliveryData{
+func (e *MessageDelivery) deliveryChannel() channels.Channel {
+	if e.Channel == "" {
+		return channels.Email
+	}
+	return e.Channel
+}
+
+func (e *MessageDelivery) WebhookShape() any {
+	if e.shared() {
+		return messageDeliveryWebhookData{
+			Channel: e.deliveryChannel(), ObservedAt: events.TimeOrNull(e.ObservedAt),
+			AutomationStep: automationStepOrNull(e.AutomationStep), EnrollmentID: events.PublicIDOrNull(e.EnrollmentID),
+			ProviderMessageID: events.TextOrNull(e.ProviderMessageID),
+			ContactID:         events.PublicIDOrNull(e.ContactID), Email: events.TextOrNull(e.Email),
+			Destination: events.TextOrNull(e.Destination), IntegrationID: events.PublicIDOrNull(e.IntegrationID),
+			OutboundMessageID: events.PublicIDOrNull(e.OutboundMessageID), BroadcastID: events.PublicIDOrNull(e.BroadcastID),
+			AutomationID: events.PublicIDOrNull(e.AutomationID), Surface: events.TextOrNull(e.Surface),
+			SendingSource: events.TextOrNull(e.SendingSource), SendingDomain: events.TextOrNull(e.SendingDomain),
+			Reason: events.TextOrNull(e.Reason), ErrorCode: events.TextOrNull(e.ErrorCode), Captured: e.Captured,
+		}
+	}
+	return emailDeliveryWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email,
 		StatusCode: events.TextOrNull(e.StatusCode), BounceKind: events.TextOrNull(e.BounceKind), Provider: events.TextOrNull(e.Provider),
 		Reason: events.TextOrNull(e.Reason), ProviderMessageID: events.TextOrNull(e.ProviderMessageID),
@@ -215,8 +217,23 @@ func (e *EmailDelivery) WebhookShape() any {
 	}
 }
 
-func (e *EmailDelivery) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = EmailDelivery{
+func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
+	if s.Name == systemevent.MessageDelivered || s.Name == systemevent.MessageUndelivered {
+		*e = MessageDelivery{
+			ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID,
+			ContactID: events.SampleContactID, Email: events.SampleEmail, Channel: channels.Email,
+			SendingDomain: "mail.example.com", OutboundMessageID: sampleMessageID,
+			Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
+		}
+		if s.Channel == string(channels.SMS) || s.Name == systemevent.MessageUndelivered {
+			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, sampleIntegration, ""
+		}
+		if s.Name == systemevent.MessageUndelivered {
+			e.ErrorCode, e.Reason = "30003", "unknown"
+		}
+		return e
+	}
+	*e = MessageDelivery{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
 		StatusCode: "5.1.1", BounceKind: "hard", Provider: "ses", SendingDomain: "mail.example.com",
 		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,

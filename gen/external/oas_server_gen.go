@@ -75,7 +75,7 @@ type Handler interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate implements Automations_create operation.
 	//
-	// Create a resource.
+	// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
@@ -160,8 +160,7 @@ type Handler interface {
 	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate implements Automations_update operation.
 	//
-	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
-	// archived. Needs the automations:write scope.
+	// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 	//
 	// PATCH /automations/{id}
 	AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error)
@@ -338,7 +337,7 @@ type Handler interface {
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
 	// verification service), as an `imported` confirmation with its evidence: the wording shown, where it
-	// was collected and the brand. The evidence is kept in the immutable `marketing.confirmed` or
+	// was collected and the brand. The evidence is kept in the immutable `email.confirmed` or
 	// `sms.confirmed` event. A destination already confirmed keeps its confirmation unless the new one is
 	// stronger, so the answer is the confirmation that stands. It does not lift an opt-out: only the
 	// person can, by a confirmation link or by texting START. Consent given before the destination last
@@ -1130,7 +1129,7 @@ type Handler interface {
 	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
 	// WebhooksCreate implements Webhooks_create operation.
 	//
-	// Create a resource.
+	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 	//
 	// POST /webhooks
 	WebhooksCreate(ctx context.Context, req *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error)
@@ -1168,8 +1167,7 @@ type Handler interface {
 	WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error)
 	// WebhooksUpdate implements Webhooks_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 	//
 	// PATCH /webhooks/{id}
 	WebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error)

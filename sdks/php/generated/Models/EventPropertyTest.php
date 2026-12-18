@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ListTest, NumberTest, PresenceTest, TextTest
+ * Composed type wrapper for classes BooleanPropertyTest, ListTest, NumberTest, PresenceTest, TextTest
 */
 class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,7 +37,9 @@ class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('list' === $mappingValue) {
+            if ('boolean' === $mappingValue) {
+                $result->setBooleanPropertyTest(new BooleanPropertyTest());
+            } else if ('list' === $mappingValue) {
                 $result->setListTest(new ListTest());
             } else if ('number' === $mappingValue) {
                 $result->setNumberTest(new NumberTest());
@@ -59,11 +61,25 @@ class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the BooleanPropertyTest property value. Composed type representation for type BooleanPropertyTest
+     * @return BooleanPropertyTest|null
+    */
+    public function getBooleanPropertyTest(): ?BooleanPropertyTest {
+        $val = $this->getBackingStore()->get('booleanPropertyTest');
+        if (is_null($val) || $val instanceof BooleanPropertyTest) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'booleanPropertyTest'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getListTest() !== null) {
+        if ($this->getBooleanPropertyTest() !== null) {
+            return $this->getBooleanPropertyTest()->getFieldDeserializers();
+        } else if ($this->getListTest() !== null) {
             return $this->getListTest()->getFieldDeserializers();
         } else if ($this->getNumberTest() !== null) {
             return $this->getNumberTest()->getFieldDeserializers();
@@ -128,7 +144,9 @@ class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getListTest() !== null) {
+        if ($this->getBooleanPropertyTest() !== null) {
+            $writer->writeObjectValue(null, $this->getBooleanPropertyTest());
+        } else if ($this->getListTest() !== null) {
             $writer->writeObjectValue(null, $this->getListTest());
         } else if ($this->getNumberTest() !== null) {
             $writer->writeObjectValue(null, $this->getNumberTest());
@@ -145,6 +163,14 @@ class EventPropertyTest implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the BooleanPropertyTest property value. Composed type representation for type BooleanPropertyTest
+     * @param BooleanPropertyTest|null $value Value to set for the BooleanPropertyTest property.
+    */
+    public function setBooleanPropertyTest(?BooleanPropertyTest $value): void {
+        $this->getBackingStore()->set('booleanPropertyTest', $value);
     }
 
     /**

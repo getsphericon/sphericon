@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationVersionCreate is the builder for creating a AutomationVersion entity.
@@ -91,6 +92,18 @@ func (_c *AutomationVersionCreate) SetTriggerAction(v string) *AutomationVersion
 	return _c
 }
 
+// SetTriggerChannels sets the "trigger_channels" field.
+func (_c *AutomationVersionCreate) SetTriggerChannels(v []string) *AutomationVersionCreate {
+	_c.mutation.SetTriggerChannels(v)
+	return _c
+}
+
+// SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
+func (_c *AutomationVersionCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionCreate {
+	_c.mutation.SetTriggerChannelSnapshot(v)
+	return _c
+}
+
 // SetTriggerFilter sets the "trigger_filter" field.
 func (_c *AutomationVersionCreate) SetTriggerFilter(v *conditiontree.EventFilter) *AutomationVersionCreate {
 	_c.mutation.SetTriggerFilter(v)
@@ -100,6 +113,12 @@ func (_c *AutomationVersionCreate) SetTriggerFilter(v *conditiontree.EventFilter
 // SetTriggerDate sets the "trigger_date" field.
 func (_c *AutomationVersionCreate) SetTriggerDate(v *datetrigger.Date) *AutomationVersionCreate {
 	_c.mutation.SetTriggerDate(v)
+	return _c
+}
+
+// SetTriggerSegment sets the "trigger_segment" field.
+func (_c *AutomationVersionCreate) SetTriggerSegment(v *segmenttrigger.Snapshot) *AutomationVersionCreate {
+	_c.mutation.SetTriggerSegment(v)
 	return _c
 }
 
@@ -333,6 +352,14 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 		_spec.SetField(automationversion.FieldTriggerAction, field.TypeString, value)
 		_node.TriggerAction = value
 	}
+	if value, ok := _c.mutation.TriggerChannels(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannels, field.TypeJSON, value)
+		_node.TriggerChannels = value
+	}
+	if value, ok := _c.mutation.TriggerChannelSnapshot(); ok {
+		_spec.SetField(automationversion.FieldTriggerChannelSnapshot, field.TypeJSON, value)
+		_node.TriggerChannelSnapshot = value
+	}
 	if value, ok := _c.mutation.TriggerFilter(); ok {
 		_spec.SetField(automationversion.FieldTriggerFilter, field.TypeJSON, value)
 		_node.TriggerFilter = value
@@ -340,6 +367,10 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 	if value, ok := _c.mutation.TriggerDate(); ok {
 		_spec.SetField(automationversion.FieldTriggerDate, field.TypeJSON, value)
 		_node.TriggerDate = value
+	}
+	if value, ok := _c.mutation.TriggerSegment(); ok {
+		_spec.SetField(automationversion.FieldTriggerSegment, field.TypeJSON, value)
+		_node.TriggerSegment = value
 	}
 	if value, ok := _c.mutation.Exits(); ok {
 		_spec.SetField(automationversion.FieldExits, field.TypeJSON, value)

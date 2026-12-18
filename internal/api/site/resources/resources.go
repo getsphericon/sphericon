@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -136,6 +137,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -254,6 +256,7 @@ import (
 // goverter:extend nilMailboxProvider
 // goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
+// goverter:extend optEnrollmentExitReason
 // goverter:extend timestampOf
 // goverter:extend tagNames
 // goverter:extend auditDiff
@@ -550,6 +553,8 @@ type Converter interface {
 	// goverter:autoMap Event
 	// goverter:map Event.ContactID ContactId | nilEntityID
 	// goverter:map Event Properties | eventProperties
+	// goverter:map Event Channel | eventChannel
+	// goverter:map Event System | eventSystem
 	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
 	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
 	EventBroadcastReferenceToResource(source eventlog.BroadcastReference) siteapi.SiteEventBroadcastReference
@@ -750,6 +755,7 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
+	// goverter:map . SegmentObservation | segmentObservation
 	// An Automation read as a row has no lint warnings of its email steps to show.
 	// goverter:map Warnings | noStepWarnings
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
@@ -763,6 +769,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
@@ -772,6 +779,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
@@ -787,6 +795,7 @@ type Converter interface {
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | noEnded
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
@@ -803,6 +812,7 @@ type Converter interface {
 	AutomationVersionToResource(source *ent.AutomationVersion) (siteapi.AutomationVersion, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]siteapi.AutomationExitMatcher, error)
+	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (siteapi.AutomationExitMatcher, error)
@@ -1115,6 +1125,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
+	// goverter:map ReturnVia | nilConsentReturnVia
+	// goverter:map LiftedRefusal | github.com/getsphericon/sphericon/gen/site:NewNilBoolFromPtr
 	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) siteapi.ConsentHistoryEntry
 	// goverter:enum:transform value
 	ConsentHistoryKindToResource(source contactconsent.HistoryKind) siteapi.ConsentHistoryKind
@@ -1226,6 +1238,7 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
+	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
@@ -1487,6 +1500,7 @@ type Converter interface {
 	// goverter:map WebhookEndpoint RecentAttempts | recentAttempts
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map WebhookEndpoint EventTypes | webhookSelections
 	WebhookEndpointToResource(source webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
@@ -1612,6 +1626,8 @@ type Converter interface {
 	CustomFieldTypeToResource(source customfield.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) siteapi.EnrollmentFailureKind
+	// goverter:enum:transform value
+	EnrollmentExitReasonToResource(source automationrun.ExitReason) siteapi.EnrollmentExitReason
 	// goverter:enum:transform value
 	EnrollmentProgressStateToResource(source automationrun.ProgressState) siteapi.EnrollmentProgressState
 	// goverter:enum:transform value
@@ -1936,13 +1952,47 @@ func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChan
 	return siteapi.SiteEmailBroadcastContentChannelEmail
 }
 
-// jsonObject renders a stored JSON object (custom fields, event properties): absent when it has
-// no keys.
+// eventChannel is the Channel a recorded System event applies to.
+func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
+	channel := siteapi.ChannelStateChannel(systemevent.ChannelOf(e.Action, e.Properties["channel"]))
+	return siteapi.NewOptChannelStateChannelFromPtr(lo.EmptyableToPtr(channel))
+}
+
+// eventSystem decodes the stored public projection into the generated action variant. The
+// Event row remains the canonical source of the identity, time and references in the response.
+func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
+	capability, known := systemevent.ForAction(e.Action)
+	if !known {
+		return siteapi.OptSystemHistoryEvent{}
+	}
+	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+	// Publication stamps a source ID. Erasure clears it with every identity reference.
+	redacted := capability.Erasure == "anonymize" && e.SourceID == nil && e.ContactID == nil &&
+		e.SubjectID == "" && e.Email == nil && e.Phone == nil && e.VisitorID == nil
+	details := struct {
+		Action     string         `json:"action"`
+		Channel    *string        `json:"channel"`
+		Properties map[string]any `json:"properties"`
+		Redacted   bool           `json:"redacted,omitempty"`
+	}{
+		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
+		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),
+		Redacted:   redacted,
+	}
+	var system siteapi.OptSystemHistoryEvent
+	data, err := json.Marshal(details)
+	if err == nil && system.Value.UnmarshalJSON(data) == nil {
+		system.Set = true
+	}
+	return system
+}
+
 // eventProperties is an Event's properties as a client sees them.
 func eventProperties(e *ent.Event) siteapi.NilJsonObject {
 	return jsonObject(e.Properties)
 }
 
+// jsonObject renders a stored JSON object, null when it has no keys.
 func jsonObject(m map[string]any) siteapi.NilJsonObject {
 	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
 }
@@ -2345,13 +2395,17 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (siteapi.WaitForEv
 // awaitedEvent maps a Wait for event's Event matchers and its Condition into the typed DTO, each
 // checked as a stored Condition is (convert.Document).
 func awaitedEvent(a automationstep.AwaitedEvent) (siteapi.AwaitedEvent, error) {
-	ev := siteapi.AwaitedEvent{Kind: siteapi.AwaitedEventKindEvent, Matchers: make([]siteapi.EventMatcher, len(a.Matchers))}
+	ev := siteapi.AwaitedEvent{Kind: siteapi.AwaitedEventKindEvent, Matchers: make([]siteapi.WaitEventMatcher, len(a.Matchers))}
 	for i, m := range a.Matchers {
-		matcher, err := eventMatcher(m)
+		selection, err := convert.Document[siteapi.AutomationWaitSelection](m.Selection())
 		if err != nil {
 			return siteapi.AwaitedEvent{}, err
 		}
-		ev.Matchers[i] = matcher
+		filter, err := eventFilter(m.Filter)
+		if err != nil {
+			return siteapi.AwaitedEvent{}, err
+		}
+		ev.Matchers[i] = siteapi.WaitEventMatcher{Selection: selection, Filter: filter}
 	}
 	if a.Condition != nil {
 		cond, err := convert.Document[siteapi.WaitForEventCondition](*a.Condition)
@@ -2373,11 +2427,28 @@ func segmentCondition(g conditiontree.Segment) (siteapi.SegmentCondition, error)
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
+	case automations.SegmentTrigger:
+		snapshot := t.Snapshot
+		condition, err := segmentCondition(snapshot.Condition)
+		if err != nil {
+			return siteapi.AutomationTrigger{}, err
+		}
+		trigger := siteapi.SegmentTrigger{
+			Kind:      siteapi.SegmentTriggerKindSegment,
+			SegmentId: EntityID(snapshot.SegmentID), SegmentName: siteapi.Name(snapshot.Name),
+			SegmentRevision: siteapi.Revision(snapshot.Revision), Condition: condition,
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+		}
+		return siteapi.AutomationTrigger{OneOf: siteapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
+		selection, err := convert.Document[siteapi.AutomationStartSelection](t.Matcher.Selection())
+		if err != nil {
+			return siteapi.AutomationTrigger{}, err
+		}
 		ev := siteapi.EventTrigger{
-			Kind: siteapi.EventTriggerKindEvent, Action: t.Matcher.Action,
+			Kind: siteapi.EventTriggerKindEvent, Selection: selection,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
@@ -2439,12 +2510,17 @@ func optTrue(value bool) siteapi.OptBool {
 	return siteapi.OptBool{}
 }
 
+func automationExitSelection(m eventmatcher.Matcher) (siteapi.AutomationExitSelection, error) {
+	return convert.Document[siteapi.AutomationExitSelection](m.Selection())
+}
+
 func eventMatcher(m eventmatcher.Matcher) (siteapi.EventMatcher, error) {
 	f, err := eventFilter(m.Filter)
 	if err != nil {
 		return siteapi.EventMatcher{}, err
 	}
-	return siteapi.EventMatcher{Action: m.Action, Filter: f}, nil
+	selection, err := convert.Document[siteapi.AutomationGoalSelection](m.Selection())
+	return siteapi.EventMatcher{Selection: selection, Filter: f}, err
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.
@@ -2495,6 +2571,10 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) siteapi.NilRa
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
+}
+
+func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) siteapi.OptEnrollmentExitReason {
+	return convert.OptVia[siteapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -2731,9 +2811,6 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfi
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
-// ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
-func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
-
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilSiteRuleVersion, error) {
 	if v == nil {
@@ -2756,7 +2833,9 @@ func ruleEdited(r *ent.Rule) *ent.RuleVersion {
 }
 
 // ruleEditedTriggerEvents are the Trigger events of the version an edit of the Rule starts from.
-func ruleEditedTriggerEvents(r *ent.Rule) []string { return rules.Triggers(ruleEdited(r)) }
+func ruleEditedTriggerEvents(r *ent.Rule) ([]siteapi.RuleTriggerEvent, error) {
+	return ruleTriggerEvents(ruleEdited(r))
+}
 
 // ruleEditedCondition is the Condition of the version an edit of the Rule starts from.
 func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {
@@ -2831,6 +2910,14 @@ func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
 	case ruleaction.Literal:
 	}
 	return siteapi.SetFieldValueKindLiteral
+}
+
+func nilConsentReturnVia(value string) siteapi.NilConsentReturnVia {
+	var via siteapi.ConsentReturnVia
+	if err := via.UnmarshalText([]byte(value)); err != nil {
+		return siteapi.NilConsentReturnVia{Null: true}
+	}
+	return siteapi.NewNilConsentReturnVia(via)
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {
@@ -3560,4 +3647,33 @@ func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata
 
 func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) siteapi.OptSiteEventSourcePreviousKey {
 	return convert.OptVia[siteapi.OptSiteEventSourcePreviousKey](key, c.EventSourcePreviousKeyToResource)
+}
+
+func segmentObservation(a *ent.Automation) siteapi.OptSegmentObservation {
+	c := a.Edges.OccurrenceCursor
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+		return siteapi.OptSegmentObservation{}
+	}
+	return siteapi.NewOptSegmentObservation(siteapi.SegmentObservation{
+		StartedAt:  timestamp(c.SpanStartedAt),
+		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
+		GapAt:      segmentObservationTime(c.SegmentGapAt),
+	})
+}
+
+func segmentObservationTime(t *time.Time) siteapi.OptTimestamp {
+	if t == nil {
+		return siteapi.OptTimestamp{}
+	}
+	return siteapi.NewOptTimestamp(timestamp(*t))
+}
+
+func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrollmentEntry {
+	if entry == nil {
+		return siteapi.OptSegmentEnrollmentEntry{}
+	}
+	return siteapi.NewOptSegmentEnrollmentEntry(siteapi.SegmentEnrollmentEntry{
+		Revision:   revision(entry.Revision),
+		ObservedAt: timestamp(entry.ObservedAt),
+	})
 }

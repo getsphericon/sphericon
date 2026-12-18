@@ -78,7 +78,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testi
 			attention := attentionOf(t, env, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID)
 			_, named := testhelper.AttentionItemAbout(attention, siteapi.AttentionKindIntegrationProviderRefused, testhelper.Key(account.Integration.ID))
 			assert.True(t, named, "the attention list names the Integration")
-			sentWhileHeld := env.QueuedMatching(t, systemevent.SmsSent, nil)
+			sentWhileHeld := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Empty(t, sentWhileHeld)
 
 			// test writes: the owner's repair is the change under test: it lifts the hold, and the held step sends.
@@ -87,7 +87,7 @@ func TestATwilioAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testi
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
-			sent := env.QueuedOne(t, systemevent.SmsSent, nil)
+			sent := env.QueuedOne(t, systemevent.MessageSent, nil)
 			assert.Equal(t, fixtures.ContactJcSmsTessPhone, sent.Data["destination"])
 		})
 	}
@@ -217,7 +217,7 @@ func TestATwilioRateSignalDefersTheStepAndItSendsLater(t *testing.T) {
 			assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
 			inbox := env.Twilio.Messages()
 			assert.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, recipientsOf(inbox), "the text went once, after the backoff")
-			sent := env.QueuedOne(t, systemevent.SmsSent, nil)
+			sent := env.QueuedOne(t, systemevent.MessageSent, nil)
 			assert.Equal(t, fixtures.ContactTexterConfirmedPhone, sent.Data["destination"])
 		})
 	}
@@ -254,7 +254,7 @@ func TestATwilioRefusalOfTheNumberFailsThatMessageAndTheRunGoesOn(t *testing.T) 
 			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS),
 				entsuppression.Destination(fixtures.ContactTexterConfirmedPhone)).IDsX(ctx)
 			assert.Empty(t, suppressed, "the refused number is not suppressed")
-			sent := env.QueuedMatching(t, systemevent.SmsSent, nil)
+			sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Empty(t, sent)
 		})
 	}

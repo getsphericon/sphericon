@@ -101,6 +101,14 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("currentStepId");
     }
     /**
+     * Gets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getDecidingAction() {
+        return this.backingStore.get("decidingAction");
+    }
+    /**
      * Gets the deferralCause property value. Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is
      * @return a {@link DeferralCause}
      */
@@ -125,7 +133,15 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("endedAt");
     }
     /**
-     * Gets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
+     * Gets the exitReason property value. Why an exited Enrollment stopped.
+     * @return a {@link EnrollmentExitReason}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollmentExitReason getExitReason() {
+        return this.backingStore.get("exitReason");
+    }
+    /**
+     * Gets the failure property value. Present when the Enrollment failed.
      * @return a {@link EnrollmentFailure}
      */
     @jakarta.annotation.Nullable
@@ -138,15 +154,17 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(18);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(21);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
         deserializerMap.put("awaited", (n) -> { this.setAwaited(n.getCollectionOfObjectValues(KeptEvent::createFromDiscriminatorValue)); });
         deserializerMap.put("contactId", (n) -> { this.setContactId(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("currentStepId", (n) -> { this.setCurrentStepId(n.getUUIDValue()); });
+        deserializerMap.put("decidingAction", (n) -> { this.setDecidingAction(n.getStringValue()); });
         deserializerMap.put("deferralCause", (n) -> { this.setDeferralCause(n.getEnumValue(DeferralCause::forValue)); });
         deserializerMap.put("deferredSince", (n) -> { this.setDeferredSince(n.getOffsetDateTimeValue()); });
         deserializerMap.put("endedAt", (n) -> { this.setEndedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("exitReason", (n) -> { this.setExitReason(n.getEnumValue(EnrollmentExitReason::forValue)); });
         deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(EnrollmentFailure::createFromDiscriminatorValue)); });
         deserializerMap.put("http", (n) -> { this.setHttp(n.getCollectionOfObjectValues(KeptResponse::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
@@ -155,6 +173,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("ordinal", (n) -> { this.setOrdinal(n.getIntegerValue()); });
         deserializerMap.put("progressState", (n) -> { this.setProgressState(n.getEnumValue(EnrollmentProgressState::forValue)); });
         deserializerMap.put("resumeAt", (n) -> { this.setResumeAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("segmentEntry", (n) -> { this.setSegmentEntry(n.getObjectValue(SegmentEnrollmentEntry::createFromDiscriminatorValue)); });
         deserializerMap.put("timeline", (n) -> { this.setTimeline(n.getCollectionOfObjectValues(EnrollmentTimelineStep::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -216,6 +235,14 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("resumeAt");
     }
     /**
+     * Gets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * @return a {@link SegmentEnrollmentEntry}
+     */
+    @jakarta.annotation.Nullable
+    public SegmentEnrollmentEntry getSegmentEntry() {
+        return this.backingStore.get("segmentEntry");
+    }
+    /**
      * Gets the timeline property value. The Steps the Enrollment reached, in order.
      * @return a {@link java.util.List<EnrollmentTimelineStep>}
      */
@@ -242,9 +269,11 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeStringValue("contactId", this.getContactId());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeUUIDValue("currentStepId", this.getCurrentStepId());
+        writer.writeStringValue("decidingAction", this.getDecidingAction());
         writer.writeEnumValue("deferralCause", this.getDeferralCause());
         writer.writeOffsetDateTimeValue("deferredSince", this.getDeferredSince());
         writer.writeOffsetDateTimeValue("endedAt", this.getEndedAt());
+        writer.writeEnumValue("exitReason", this.getExitReason());
         writer.writeObjectValue("failure", this.getFailure());
         writer.writeCollectionOfObjectValues("http", this.getHttp());
         writer.writeStringValue("id", this.getId());
@@ -253,6 +282,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeIntegerValue("ordinal", this.getOrdinal());
         writer.writeEnumValue("progressState", this.getProgressState());
         writer.writeOffsetDateTimeValue("resumeAt", this.getResumeAt());
+        writer.writeObjectValue("segmentEntry", this.getSegmentEntry());
         writer.writeCollectionOfObjectValues("timeline", this.getTimeline());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -308,6 +338,13 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("currentStepId", value);
     }
     /**
+     * Sets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @param value Value to set for the decidingAction property.
+     */
+    public void setDecidingAction(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("decidingAction", value);
+    }
+    /**
      * Sets the deferralCause property value. Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is
      * @param value Value to set for the deferralCause property.
      */
@@ -329,7 +366,14 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("endedAt", value);
     }
     /**
-     * Sets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
+     * Sets the exitReason property value. Why an exited Enrollment stopped.
+     * @param value Value to set for the exitReason property.
+     */
+    public void setExitReason(@jakarta.annotation.Nullable final EnrollmentExitReason value) {
+        this.backingStore.set("exitReason", value);
+    }
+    /**
+     * Sets the failure property value. Present when the Enrollment failed.
      * @param value Value to set for the failure property.
      */
     public void setFailure(@jakarta.annotation.Nullable final EnrollmentFailure value) {
@@ -383,6 +427,13 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setResumeAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("resumeAt", value);
+    }
+    /**
+     * Sets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * @param value Value to set for the segmentEntry property.
+     */
+    public void setSegmentEntry(@jakarta.annotation.Nullable final SegmentEnrollmentEntry value) {
+        this.backingStore.set("segmentEntry", value);
     }
     /**
      * Sets the timeline property value. The Steps the Enrollment reached, in order.

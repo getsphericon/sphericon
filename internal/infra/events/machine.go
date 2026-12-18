@@ -3,7 +3,6 @@ package events
 import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -12,27 +11,9 @@ import (
 // queries; the property is there for segment conditions.
 const MachineProperty = "machine"
 
-// engagementChannels are the opens and the clicks, the Events a machine can make, each with the
-// Channel of the message it was made on: whose Destination's Engagement tracking consent decides
-// whether it is recorded (ADR 0120).
-var engagementChannels = map[string]channels.Channel{
-	systemevent.EmailOpened:     channels.Email,
-	systemevent.EmailClicked:    channels.Email,
-	systemevent.SmsClicked:      channels.SMS,
-	systemevent.TelegramClicked: channels.Telegram,
-}
-
 // IsEngagement reports whether action is an open or a click, the Events a machine can make.
 func IsEngagement(action string) bool {
-	_, ok := engagementChannels[action]
-	return ok
-}
-
-// EngagementChannel is the Channel of the message an open or a click is made on, false for an
-// action that is neither.
-func EngagementChannel(action string) (channels.Channel, bool) {
-	ch, ok := engagementChannels[action]
-	return ch, ok
+	return action == systemevent.EmailOpened || action == systemevent.MessageClicked
 }
 
 // HumanOnly narrows a query of Events to the ones not made by software, for every figure that

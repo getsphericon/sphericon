@@ -26,7 +26,13 @@ model SiteEventResource {
   /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
   action: string;
 
-  /** Arbitrary event properties */
+  /** The applicable sending Channel of a System event, when known. */
+  channel?: ChannelStateChannel;
+
+  /** Typed details for a System event. An Event can retain only its anonymous evidence after Erasure. */
+  system?: SystemHistoryEvent;
+
+  /** Event properties, including open properties of customer and Instance activity actions. */
   properties: JsonObject | null;
 
   /**

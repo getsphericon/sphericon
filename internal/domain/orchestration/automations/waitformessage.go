@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -44,14 +45,21 @@ func (h heard) tracked() bool {
 
 // engagementActions are the Events of an open or a click of a message: an email's open, or a
 // click on any Channel that tracks them.
-func engagementActions(e conditiontree.Engagement) []string {
+func engagementActions(e conditiontree.Engagement, channel channels.Channel) []string {
+	var actions []string
 	switch e {
 	case conditiontree.MessageOpened:
-		return []string{systemevent.EmailOpened}
+		actions = []string{systemevent.EmailOpened}
 	case conditiontree.MessageClicked:
-		return systemevent.ClickActions
+		actions = []string{systemevent.MessageClicked}
 	}
-	return nil
+	var allowed []string
+	for _, action := range actions {
+		if capability, known := systemevent.ForAction(action); known && capability.Allows(systemevent.UseWait, []string{string(channel)}) {
+			allowed = append(allowed, action)
+		}
+	}
+	return allowed
 }
 
 // runHeard is heardOf the message the Enrollment runID was sent, read in the transaction of the move
@@ -95,17 +103,13 @@ func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a autom
 	if !h.tracked() {
 		return h, nil // an untracked message's opens and clicks are not to be known
 	}
-	if sent.Stamped(a.Engagement) {
-		h.engaged = true
-		return h, nil
-	}
 	h.engaged, err = s.Event().Query().
 		Where(
 			event.ContactID(run.ContactID),
-			event.ActionIn(engagementActions(a.Engagement)...),
+			event.ActionIn(engagementActions(a.Engagement, msg.Channel)...),
 			events.NamesMessageIn([]int64{msg.ID}),
-			events.HumanOnly(),
-			events.Live(),
+			liveOccurrence(),
+			event.SendLocked(false),
 		).
 		Exist(ctx)
 	if err != nil {
@@ -190,7 +194,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 		return nil
 	}
 	stored, err := s.Event().Query().
-		Where(event.ContactID(contactID), event.SourceID(ev.SourceID), events.HumanOnly(), events.Live()).
+		Where(event.ContactID(contactID), event.SourceID(ev.SourceID), liveOccurrence(), event.SendLocked(false)).
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -240,7 +244,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 		return nil
 	}
 	a, onMessage := w.Message()
-	if !onMessage || a.Step != *msg.AutomationStepID || !slices.Contains(engagementActions(a.Engagement), stored.Action) {
+	if !onMessage || a.Step != *msg.AutomationStepID || !slices.Contains(engagementActions(a.Engagement, msg.Channel), stored.Action) {
 		return nil
 	}
 	return m.advance(ctx, s, run.ID, place{index: index, step: st.ID}, stepMove{path: &pathTaken{id: w.Arrived.ID}})

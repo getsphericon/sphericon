@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,and an optional filter on that Event&apos;s own properties, so `order.closed` where `status` is `cancelled` exits and the same actionwhere `status` is `paid` reaches the goal. The Event that began the enrollment never ends it.
+ * An Event matcher that reaches the Enrollment&apos;s goal (ADR 0133).
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable {
@@ -36,14 +36,6 @@ public class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     public static EventMatcher createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
         return new EventMatcher();
-    }
-    /**
-     * Gets the action property value. The Event action (e.g. &quot;plan_downgraded&quot;, &quot;contact.tagged&quot;). Any customer action; of theemail events only opened, clicked and unsubscribed.
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getAction() {
-        return this.backingStore.get("action");
     }
     /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -73,12 +65,12 @@ public class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
-        deserializerMap.put("action", (n) -> { this.setAction(n.getStringValue()); });
         deserializerMap.put("filter", (n) -> { this.setFilter(n.getObjectValue(EventFilter::createFromDiscriminatorValue)); });
+        deserializerMap.put("selection", (n) -> { this.setSelection(n.getObjectValue(AutomationGoalSelection::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionmatches. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Gets the filter property value. An Event matcher&apos;s filter (ADR 0133): the tests of the Event&apos;s own properties it holds. Aproperty the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
      * @return a {@link EventFilter}
      */
     @jakarta.annotation.Nullable
@@ -86,21 +78,22 @@ public class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
         return this.backingStore.get("filter");
     }
     /**
+     * Gets the selection property value. The selection property
+     * @return a {@link AutomationGoalSelection}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationGoalSelection getSelection() {
+        return this.backingStore.get("selection");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("action", this.getAction());
         writer.writeObjectValue("filter", this.getFilter());
+        writer.writeObjectValue("selection", this.getSelection());
         writer.writeAdditionalData(this.getAdditionalData());
-    }
-    /**
-     * Sets the action property value. The Event action (e.g. &quot;plan_downgraded&quot;, &quot;contact.tagged&quot;). Any customer action; of theemail events only opened, clicked and unsubscribed.
-     * @param value Value to set for the action property.
-     */
-    public void setAction(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("action", value);
     }
     /**
      * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -118,10 +111,17 @@ public class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
         this.backingStore = value;
     }
     /**
-     * Sets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionmatches. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Sets the filter property value. An Event matcher&apos;s filter (ADR 0133): the tests of the Event&apos;s own properties it holds. Aproperty the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
      * @param value Value to set for the filter property.
      */
     public void setFilter(@jakarta.annotation.Nullable final EventFilter value) {
         this.backingStore.set("filter", value);
+    }
+    /**
+     * Sets the selection property value. The selection property
+     * @param value Value to set for the selection property.
+     */
+    public void setSelection(@jakarta.annotation.Nullable final AutomationGoalSelection value) {
+        this.backingStore.set("selection", value);
     }
 }

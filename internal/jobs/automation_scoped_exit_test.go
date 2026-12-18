@@ -37,6 +37,8 @@ const (
 func enrollInOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, contactID int64, action string, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
+	// test writes: record the Event whose matching Enrollment the test exercises.
+	in = testhelper.PublishedAutomationOccurrence(t.Context(), t, env, s.WorkspaceID(), in)
 	// test writes: evaluate the triggering Event that began the Enrollment under test.
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), s, in))
 }

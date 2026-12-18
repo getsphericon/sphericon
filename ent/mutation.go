@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -156,6 +157,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -182,6 +184,7 @@ const (
 	TypeAutomationAuthor              = "AutomationAuthor"
 	TypeAutomationOccurrenceCursor    = "AutomationOccurrenceCursor"
 	TypeAutomationRun                 = "AutomationRun"
+	TypeAutomationSegmentObservation  = "AutomationSegmentObservation"
 	TypeAutomationSkippedEntry        = "AutomationSkippedEntry"
 	TypeAutomationStepRecord          = "AutomationStepRecord"
 	TypeAutomationVersion             = "AutomationVersion"
@@ -2670,6 +2673,40 @@ func (m *AutomationOccurrenceCursorMutation) OldWorkspaceID(ctx context.Context)
 	return oldValue.WorkspaceID, nil
 }
 
+// OldSegmentObservedAt returns the old "segment_observed_at" field's value of the AutomationOccurrenceCursor entity.
+// If the AutomationOccurrenceCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationOccurrenceCursorMutation) OldSegmentObservedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentObservedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentObservedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentObservedAt: %w", err)
+	}
+	return oldValue.SegmentObservedAt, nil
+}
+
+// OldSegmentGapAt returns the old "segment_gap_at" field's value of the AutomationOccurrenceCursor entity.
+// If the AutomationOccurrenceCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationOccurrenceCursorMutation) OldSegmentGapAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentGapAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentGapAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentGapAt: %w", err)
+	}
+	return oldValue.SegmentGapAt, nil
+}
+
 // OldAutomationID returns the old "automation_id" field's value of the AutomationOccurrenceCursor entity.
 // If the AutomationOccurrenceCursor object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -2766,6 +2803,10 @@ func (m *AutomationOccurrenceCursorMutation) OldField(ctx context.Context, name 
 		return m.OldUpdatedAt(ctx)
 	case automationoccurrencecursor.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
+	case automationoccurrencecursor.FieldSegmentObservedAt:
+		return m.OldSegmentObservedAt(ctx)
+	case automationoccurrencecursor.FieldSegmentGapAt:
+		return m.OldSegmentGapAt(ctx)
 	case automationoccurrencecursor.FieldAutomationID:
 		return m.OldAutomationID(ctx)
 	case automationoccurrencecursor.FieldSpanStartedAt:
@@ -2942,6 +2983,23 @@ func (m *AutomationRunMutation) OldWorkspaceID(ctx context.Context) (v int64, er
 	return oldValue.WorkspaceID, nil
 }
 
+// OldSegmentEntry returns the old "segment_entry" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldSegmentEntry(ctx context.Context) (v *segmenttrigger.Entry, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentEntry is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentEntry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentEntry: %w", err)
+	}
+	return oldValue.SegmentEntry, nil
+}
+
 // OldAutomationID returns the old "automation_id" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -3008,6 +3066,40 @@ func (m *AutomationRunMutation) OldProgressState(ctx context.Context) (v automat
 		return v, fmt.Errorf("querying old value for OldProgressState: %w", err)
 	}
 	return oldValue.ProgressState, nil
+}
+
+// OldExitReason returns the old "exit_reason" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldExitReason(ctx context.Context) (v *automationrun.ExitReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExitReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExitReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExitReason: %w", err)
+	}
+	return oldValue.ExitReason, nil
+}
+
+// OldDecidingAction returns the old "deciding_action" field's value of the AutomationRun entity.
+// If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationRunMutation) OldDecidingAction(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDecidingAction is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDecidingAction requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDecidingAction: %w", err)
+	}
+	return oldValue.DecidingAction, nil
 }
 
 // OldBeganAt returns the old "began_at" field's value of the AutomationRun entity.
@@ -3344,6 +3436,8 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldUpdatedAt(ctx)
 	case automationrun.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
+	case automationrun.FieldSegmentEntry:
+		return m.OldSegmentEntry(ctx)
 	case automationrun.FieldAutomationID:
 		return m.OldAutomationID(ctx)
 	case automationrun.FieldContactID:
@@ -3352,6 +3446,10 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldVersionID(ctx)
 	case automationrun.FieldProgressState:
 		return m.OldProgressState(ctx)
+	case automationrun.FieldExitReason:
+		return m.OldExitReason(ctx)
+	case automationrun.FieldDecidingAction:
+		return m.OldDecidingAction(ctx)
 	case automationrun.FieldBeganAt:
 		return m.OldBeganAt(ctx)
 	case automationrun.FieldEventAction:
@@ -3392,6 +3490,278 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldFailureExcerpt(ctx)
 	}
 	return nil, fmt.Errorf("unknown AutomationRun field %s", name)
+}
+
+// AutomationSegmentObservationMutation represents an operation that mutates the AutomationSegmentObservation nodes in the graph.
+type AutomationSegmentObservationMutation struct {
+	automationsegmentobservation.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*AutomationSegmentObservation, error)
+}
+
+var _ ent.Mutation = (*AutomationSegmentObservationMutation)(nil)
+
+// automationsegmentobservationOption allows management of the mutation configuration using functional options.
+type automationsegmentobservationOption func(*AutomationSegmentObservationMutation)
+
+// newAutomationSegmentObservationMutation creates new mutation for the AutomationSegmentObservation entity.
+func newAutomationSegmentObservationMutation(c config, op Op, opts ...automationsegmentobservationOption) *AutomationSegmentObservationMutation {
+	m := &AutomationSegmentObservationMutation{
+		Mutation: *automationsegmentobservation.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AutomationSegmentObservation entities.
+func (m *AutomationSegmentObservationMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AutomationSegmentObservationMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withAutomationSegmentObservationID sets the ID field of the mutation.
+func withAutomationSegmentObservationID(id int64) automationsegmentobservationOption {
+	return func(m *AutomationSegmentObservationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AutomationSegmentObservation
+		)
+		m.oldValue = func(ctx context.Context) (*AutomationSegmentObservation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AutomationSegmentObservation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAutomationSegmentObservation sets the old AutomationSegmentObservation of the mutation.
+func withAutomationSegmentObservation(node *AutomationSegmentObservation) automationsegmentobservationOption {
+	return func(m *AutomationSegmentObservationMutation) {
+		m.oldValue = func(context.Context) (*AutomationSegmentObservation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AutomationSegmentObservationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AutomationSegmentObservationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AutomationSegmentObservationMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().AutomationSegmentObservation.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldCursorID returns the old "cursor_id" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldCursorID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCursorID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCursorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCursorID: %w", err)
+	}
+	return oldValue.CursorID, nil
+}
+
+// OldContactID returns the old "contact_id" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldContactID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
+// OldVerdict returns the old "verdict" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldVerdict(ctx context.Context) (v automationsegmentobservation.Verdict, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVerdict is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVerdict requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVerdict: %w", err)
+	}
+	return oldValue.Verdict, nil
+}
+
+// OldObservedAt returns the old "observed_at" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldObservedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldObservedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldObservedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObservedAt: %w", err)
+	}
+	return oldValue.ObservedAt, nil
+}
+
+// OldEventWatermark returns the old "event_watermark" field's value of the AutomationSegmentObservation entity.
+// If the AutomationSegmentObservation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSegmentObservationMutation) OldEventWatermark(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEventWatermark is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEventWatermark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventWatermark: %w", err)
+	}
+	return oldValue.EventWatermark, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AutomationSegmentObservationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case automationsegmentobservation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case automationsegmentobservation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case automationsegmentobservation.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case automationsegmentobservation.FieldCursorID:
+		return m.OldCursorID(ctx)
+	case automationsegmentobservation.FieldContactID:
+		return m.OldContactID(ctx)
+	case automationsegmentobservation.FieldVerdict:
+		return m.OldVerdict(ctx)
+	case automationsegmentobservation.FieldObservedAt:
+		return m.OldObservedAt(ctx)
+	case automationsegmentobservation.FieldEventWatermark:
+		return m.OldEventWatermark(ctx)
+	}
+	return nil, fmt.Errorf("unknown AutomationSegmentObservation field %s", name)
 }
 
 // AutomationSkippedEntryMutation represents an operation that mutates the AutomationSkippedEntry nodes in the graph.
@@ -3554,6 +3924,23 @@ func (m *AutomationSkippedEntryMutation) OldWorkspaceID(ctx context.Context) (v 
 		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
 	}
 	return oldValue.WorkspaceID, nil
+}
+
+// OldSegmentEntry returns the old "segment_entry" field's value of the AutomationSkippedEntry entity.
+// If the AutomationSkippedEntry object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationSkippedEntryMutation) OldSegmentEntry(ctx context.Context) (v *segmenttrigger.Entry, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentEntry is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentEntry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentEntry: %w", err)
+	}
+	return oldValue.SegmentEntry, nil
 }
 
 // OldAutomationID returns the old "automation_id" field's value of the AutomationSkippedEntry entity.
@@ -3737,6 +4124,8 @@ func (m *AutomationSkippedEntryMutation) OldField(ctx context.Context, name stri
 		return m.OldUpdatedAt(ctx)
 	case automationskippedentry.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
+	case automationskippedentry.FieldSegmentEntry:
+		return m.OldSegmentEntry(ctx)
 	case automationskippedentry.FieldAutomationID:
 		return m.OldAutomationID(ctx)
 	case automationskippedentry.FieldContactID:
@@ -4546,6 +4935,40 @@ func (m *AutomationVersionMutation) OldTriggerAction(ctx context.Context) (v str
 	return oldValue.TriggerAction, nil
 }
 
+// OldTriggerChannels returns the old "trigger_channels" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerChannels(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerChannels is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerChannels requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerChannels: %w", err)
+	}
+	return oldValue.TriggerChannels, nil
+}
+
+// OldTriggerChannelSnapshot returns the old "trigger_channel_snapshot" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerChannelSnapshot(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerChannelSnapshot is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerChannelSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerChannelSnapshot: %w", err)
+	}
+	return oldValue.TriggerChannelSnapshot, nil
+}
+
 // OldTriggerFilter returns the old "trigger_filter" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4578,6 +5001,23 @@ func (m *AutomationVersionMutation) OldTriggerDate(ctx context.Context) (v *date
 		return v, fmt.Errorf("querying old value for OldTriggerDate: %w", err)
 	}
 	return oldValue.TriggerDate, nil
+}
+
+// OldTriggerSegment returns the old "trigger_segment" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldTriggerSegment(ctx context.Context) (v *segmenttrigger.Snapshot, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTriggerSegment is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTriggerSegment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTriggerSegment: %w", err)
+	}
+	return oldValue.TriggerSegment, nil
 }
 
 // OldExits returns the old "exits" field's value of the AutomationVersion entity.
@@ -4686,10 +5126,16 @@ func (m *AutomationVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldSteps(ctx)
 	case automationversion.FieldTriggerAction:
 		return m.OldTriggerAction(ctx)
+	case automationversion.FieldTriggerChannels:
+		return m.OldTriggerChannels(ctx)
+	case automationversion.FieldTriggerChannelSnapshot:
+		return m.OldTriggerChannelSnapshot(ctx)
 	case automationversion.FieldTriggerFilter:
 		return m.OldTriggerFilter(ctx)
 	case automationversion.FieldTriggerDate:
 		return m.OldTriggerDate(ctx)
+	case automationversion.FieldTriggerSegment:
+		return m.OldTriggerSegment(ctx)
 	case automationversion.FieldExits:
 		return m.OldExits(ctx)
 	case automationversion.FieldGoal:
@@ -14048,6 +14494,74 @@ func (m *EventMutation) OldSendLocked(ctx context.Context) (v bool, err error) {
 	return oldValue.SendLocked, nil
 }
 
+// OldAutomationChain returns the old "automation_chain" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAutomationChain(ctx context.Context) (v []int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationChain is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAutomationChain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationChain: %w", err)
+	}
+	return oldValue.AutomationChain, nil
+}
+
+// OldLinkedOnRecording returns the old "linked_on_recording" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldLinkedOnRecording(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLinkedOnRecording is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLinkedOnRecording requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkedOnRecording: %w", err)
+	}
+	return oldValue.LinkedOnRecording, nil
+}
+
+// OldReactionSuppressed returns the old "reaction_suppressed" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldReactionSuppressed(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReactionSuppressed is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReactionSuppressed requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReactionSuppressed: %w", err)
+	}
+	return oldValue.ReactionSuppressed, nil
+}
+
+// OldRuleCaused returns the old "rule_caused" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldRuleCaused(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRuleCaused is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRuleCaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleCaused: %w", err)
+	}
+	return oldValue.RuleCaused, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -14103,6 +14617,14 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldBackfill(ctx)
 	case event.FieldSendLocked:
 		return m.OldSendLocked(ctx)
+	case event.FieldAutomationChain:
+		return m.OldAutomationChain(ctx)
+	case event.FieldLinkedOnRecording:
+		return m.OldLinkedOnRecording(ctx)
+	case event.FieldReactionSuppressed:
+		return m.OldReactionSuppressed(ctx)
+	case event.FieldRuleCaused:
+		return m.OldRuleCaused(ctx)
 	}
 	return nil, fmt.Errorf("unknown Event field %s", name)
 }
@@ -28594,6 +29116,57 @@ func (m *RuleVersionTriggerMutation) OldAction(ctx context.Context) (v string, e
 	return oldValue.Action, nil
 }
 
+// OldChannels returns the old "channels" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldChannels(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChannels is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChannels requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannels: %w", err)
+	}
+	return oldValue.Channels, nil
+}
+
+// OldChannelSnapshot returns the old "channel_snapshot" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldChannelSnapshot(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChannelSnapshot is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChannelSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannelSnapshot: %w", err)
+	}
+	return oldValue.ChannelSnapshot, nil
+}
+
+// OldFilter returns the old "filter" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldFilter(ctx context.Context) (v *conditiontree.EventFilter, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFilter is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFilter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilter: %w", err)
+	}
+	return oldValue.Filter, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -28609,6 +29182,12 @@ func (m *RuleVersionTriggerMutation) OldField(ctx context.Context, name string) 
 		return m.OldVersionID(ctx)
 	case ruleversiontrigger.FieldAction:
 		return m.OldAction(ctx)
+	case ruleversiontrigger.FieldChannels:
+		return m.OldChannels(ctx)
+	case ruleversiontrigger.FieldChannelSnapshot:
+		return m.OldChannelSnapshot(ctx)
+	case ruleversiontrigger.FieldFilter:
+		return m.OldFilter(ctx)
 	}
 	return nil, fmt.Errorf("unknown RuleVersionTrigger field %s", name)
 }
@@ -34235,6 +34814,23 @@ func (m *SuppressionMutation) OldReason(ctx context.Context) (v suppression.Reas
 	return oldValue.Reason, nil
 }
 
+// OldOrigin returns the old "origin" field's value of the Suppression entity.
+// If the Suppression object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SuppressionMutation) OldOrigin(ctx context.Context) (v suppression.Origin, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
 // OldContactID returns the old "contact_id" field's value of the Suppression entity.
 // If the Suppression object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -34286,6 +34882,8 @@ func (m *SuppressionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDestination(ctx)
 	case suppression.FieldReason:
 		return m.OldReason(ctx)
+	case suppression.FieldOrigin:
+		return m.OldOrigin(ctx)
 	case suppression.FieldContactID:
 		return m.OldContactID(ctx)
 	case suppression.FieldLiftedAt:

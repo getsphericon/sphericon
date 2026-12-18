@@ -127,7 +127,7 @@ func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
 	assert.Equal(t, smsCart, resp.Header().Get("Location"))
-	clicks := env.QueuedMatching(t, systemevent.SmsClicked, nil)
+	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
 	assert.Empty(t, clicks, "no click is recorded")
 }
 
@@ -172,6 +172,6 @@ func TestARefusalAfterATelegramMessageWentOutRecordsNothingOfItsClick(t *testing
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
 	assert.Equal(t, textLink, resp.Header().Get("Location"))
-	clicks := env.QueuedMatching(t, systemevent.TelegramClicked, nil)
+	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
 	assert.Empty(t, clicks, "no click is recorded")
 }

@@ -18,7 +18,7 @@ func TestMCPWritesAndReadsBackARulesSetField(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	trigger := map[string]any{"kind": "trigger"}
 	create := func(actions ...any) toolReply {
-		return call(t, s, "rules_create", map[string]any{"name": "Agent's plan", "triggerEvents": []any{"plan_chosen"}, "actions": actions})
+		return call(t, s, "rules_create", map[string]any{"name": "Agent's plan", "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "plan_chosen"}}}, "actions": actions})
 	}
 	copied := map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{"kind": "property", "subject": trigger, "key": "plan"}}
 	literal := map[string]any{"type": "set_field", "field": "courses_completed", "value": map[string]any{"kind": "literal", "value": 3}}
@@ -48,7 +48,7 @@ func TestMCPRefusesTheEarlierSpellingOfARulesEnrollAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	create := func(kind string) toolReply {
-		return call(t, s, "rules_create", map[string]any{"name": "Agent's enroll", "triggerEvents": []any{"plan_chosen"},
+		return call(t, s, "rules_create", map[string]any{"name": "Agent's enroll", "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "plan_chosen"}}},
 			"actions": []any{map[string]any{"type": kind, "automationId": testhelper.ID(fixtures.AutomationJobsGreetingID)}}})
 	}
 

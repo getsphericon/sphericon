@@ -8,6 +8,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -28,6 +30,10 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 	in, err := inputs.AutomationCreate(req)
 	if err != nil {
 		return nil, err
+	}
+	if segment, selected := in.Trigger.(automations.SegmentTrigger); selected {
+		segment.AuthorizeRead = func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead) }
+		in.Trigger = segment
 	}
 	a, err := h.Automations.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
@@ -50,6 +56,10 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 	in, err := inputs.AutomationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
+	}
+	if segment, selected := in.Trigger.(automations.SegmentTrigger); selected {
+		segment.AuthorizeRead = func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSegmentsRead) }
+		in.Trigger = segment
 	}
 	a, err := h.Automations.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {

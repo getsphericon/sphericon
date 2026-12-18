@@ -33,6 +33,9 @@ export function operatorLabel(t: TFunction, named: NamedOperator): string {
     case 'withinLast':
       text = t(($) => $.conditions.withinLast)
       break
+    case 'boolean':
+      text = t(($) => $.conditions.booleanPropertyOperators[named.operator])
+      break
     case 'presence':
       text = t(($) => $.conditions.presenceOperators[named.operator])
       break
@@ -45,7 +48,7 @@ export function operatorLabel(t: TFunction, named: NamedOperator): string {
 // property's key).
 function operator(t: TFunction, named: NamedOperator, unaryPresence: boolean): Operator {
   const base = { name: operatorName(named), label: operatorLabel(t, named) }
-  return named.kind === 'presence' && unaryPresence ? { ...base, arity: 'unary' } : base
+  return isUnaryTest(named.kind) && unaryPresence ? { ...base, arity: 'unary' } : base
 }
 
 // operatorsOfTests is every operator of the tests of the kinds given, in their order.
@@ -80,8 +83,29 @@ export function orderBoundOperators(labels: Record<EventCountOperator, string>):
 // A Rule's Event property has no declared type: it is tested as text, compared as a number or
 // tested for presence. Its key is typed in its value, which every operator shows, presence too.
 export function propertyOperators(t: TFunction, { event = false, plain = false } = {}): Operator[] {
-  const operators = operatorsOfTests(t, leafTests.property, plain)
+  const operators = operatorsOfTests(t, event ? leafTests.eventProperty : leafTests.property, plain)
   return event
+    ? [...operators, { name: listOperator, label: t(($) => $.conditions.listOperator) }]
+    : operators
+}
+
+export function systemPropertyOperators(t: TFunction, kind: string): Operator[] {
+  const kinds = kind.split('|')
+  if (kinds.includes('json')) {
+    return propertyOperators(t, { event: true })
+  }
+  const tests: TestKind[] = []
+  if (kinds.includes('string')) {
+    tests.push('text', 'presence')
+  }
+  if (kinds.includes('integer') || kinds.includes('number')) {
+    tests.push('number')
+  }
+  if (kinds.includes('boolean')) {
+    tests.push('boolean')
+  }
+  const operators = operatorsOfTests(t, tests, false)
+  return kinds.includes('array')
     ? [...operators, { name: listOperator, label: t(($) => $.conditions.listOperator) }]
     : operators
 }
@@ -115,9 +139,13 @@ export function channelStateOperators(t: TFunction): Operator[] {
   }))
 }
 
-// isPresence tells a presence test's operator, which compares with no value.
-export function isPresence(name: string): boolean {
-  return namedOperator(name)?.kind === 'presence'
+function isUnaryTest(kind: TestKind | undefined): boolean {
+  return kind === 'presence' || kind === 'boolean'
+}
+
+// usesPropertyValue reports whether a property operator takes a separate value.
+export function usesPropertyValue(name: string): boolean {
+  return !isUnaryTest(namedOperator(name)?.kind)
 }
 
 // The operators of each typed test that a Custom field's type admits, as the server lists them
@@ -133,6 +161,7 @@ const fieldTestOperators: Record<
   moment: (t, tests) =>
     tests.moment.map((named) => operator(t, { kind: 'moment', operator: named }, true)),
   withinLast: (t, tests) => (tests.withinLast ? [operator(t, { kind: 'withinLast' }, true)] : []),
+  boolean: () => [],
   presence: (t, tests) =>
     tests.presence.map((named) => operator(t, { kind: 'presence', operator: named }, true)),
 }
@@ -161,6 +190,7 @@ const testInputs: Record<TestKind, InputOf> = {
   moment: () => 'date',
   withinLast: () => 'number',
   presence: ownInput,
+  boolean: () => null,
 }
 
 // inputTypeOf is the value input an operator on the field takes; one that names no test (an event

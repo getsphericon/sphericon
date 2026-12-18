@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // WebhookDispatcher fans an event out to the workspace's matching webhook
@@ -33,9 +35,11 @@ type webhookPayload struct {
 // which is signed. Body builds it, so a dispatcher builds it only for an event an endpoint receives:
 // most events reach none.
 type WebhookDelivery struct {
-	Name string
-	ID   string
-	Body func(ctx context.Context) ([]byte, error)
+	Name     string
+	Channel  string
+	Explicit bool
+	ID       string
+	Body     func(ctx context.Context) ([]byte, error)
 }
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
@@ -46,6 +50,22 @@ func (r *Registry) WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
 	if err != nil {
 		return WebhookDelivery{}, err
 	}
+	return webhookDeliveryOf(env, ev), nil
+}
+
+// LiveWebhookDeliveryOf checks the current policy again before dispatching a queued event.
+func (r *Registry) LiveWebhookDeliveryOf(env Envelope) (WebhookDelivery, bool, error) {
+	ev, err := r.Decode(env)
+	if err != nil {
+		return WebhookDelivery{}, false, err
+	}
+	if !ReachesWebhooks(PublishedOf(env, ev)) {
+		return WebhookDelivery{}, false, nil
+	}
+	return webhookDeliveryOf(env, ev), true, nil
+}
+
+func webhookDeliveryOf(env Envelope, ev DomainEvent) WebhookDelivery {
 	p, projected := ProjectionOf(ev)
 	name := p.Action
 	if !projected {
@@ -55,7 +75,8 @@ func (r *Registry) WebhookDeliveryOf(env Envelope) (WebhookDelivery, error) {
 	// a receiver that sees it twice can drop the second delivery.
 	id := env.SourceID()
 	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
-	return WebhookDelivery{Name: name, ID: id, Body: body}, nil
+	_, explicit := ev.(OptInWebhook)
+	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, Body: body}
 }
 
 // OptInWebhook is an optional DomainEvent capability of an event without an Event row that an
@@ -69,10 +90,30 @@ type OptInWebhook interface {
 // endpoint opts into (OptInWebhook). An event of the Instance and a change told only to a
 // Workspace's people leave through none.
 func ReachesWebhooks(p Published) bool {
+	if IsHistory(p.Envelope) {
+		return false
+	}
 	if _, optIn := p.Event.(OptInWebhook); optIn {
 		return true
 	}
-	return p.Projected && !IsHistory(p.Envelope)
+	if !p.Projected {
+		return false
+	}
+	if collected, customer := p.Event.(*CollectedEvent); customer {
+		if systemevent.IsInstanceActivity(p.Projection.Action) {
+			return strings.HasPrefix(collected.DedupID, DedupKey(SourceInstance, p.Envelope.WorkspaceID, ""))
+		}
+		return !ReservedAction(p.Projection.Action)
+	}
+	v, system := systemevent.ForAction(p.Projection.Action)
+	if !system {
+		return false
+	}
+	channel := systemevent.ChannelOf(p.Projection.Action, p.Projection.Properties["channel"])
+	if channel != "" {
+		return v.Allows(systemevent.UseWebhook, []string{channel})
+	}
+	return v.Allows(systemevent.UseWebhook, nil)
 }
 
 // webhookBody is the public body of a webhook delivery (webhookPayload).

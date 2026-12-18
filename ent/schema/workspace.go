@@ -273,6 +273,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("automation_skipped_entries", AutomationSkippedEntry.Type),
 		edge.To("notifies", Notify.Type),
 		edge.To("automation_occurrence_cursors", AutomationOccurrenceCursor.Type),
+		edge.To("automation_segment_observations", AutomationSegmentObservation.Type),
+
 		edge.To("email_templates", EmailTemplate.Type),
 		edge.To("email_template_authors", EmailTemplateAuthor.Type),
 		edge.To("email_template_transactional_uses", EmailTemplateTransactionalUse.Type),

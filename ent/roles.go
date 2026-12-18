@@ -642,6 +642,64 @@ const (
 	RoleOf_AutomationRunCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for AutomationSegmentObservation.
+const (
+	TypeOf_AutomationSegmentObservation             = TypeEntity
+	TypeOf_AutomationSegmentObservations            = TypeOther
+	TypeOf_AutomationSegmentObservationEdges        = TypeOther
+	EntityOf_AutomationSegmentObservationEdges      = "AutomationSegmentObservation"
+	TypeOf_AutomationSegmentObservationMutation     = TypeOther
+	TypeOf_AutomationSegmentObservationClient       = TypeClient
+	TypeOf_AutomationSegmentObservationQuery        = TypeQuery
+	TypeOf_AutomationSegmentObservationSelect       = TypeQuery
+	TypeOf_AutomationSegmentObservationGroupBy      = TypeQuery
+	TypeOf_AutomationSegmentObservationCreate       = TypeCreate
+	TypeOf_AutomationSegmentObservationCreateBulk   = TypeCreate
+	TypeOf_AutomationSegmentObservationUpdate       = TypeUpdate
+	TypeOf_AutomationSegmentObservationUpdateOne    = TypeUpdate
+	TypeOf_AutomationSegmentObservationDelete       = TypeDelete
+	TypeOf_AutomationSegmentObservationDeleteOne    = TypeDelete
+	EntityOf_AutomationSegmentObservations          = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservation           = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationMutation   = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationClient     = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationQuery      = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationSelect     = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationGroupBy    = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationCreate     = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationCreateBulk = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationUpdate     = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationUpdateOne  = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationDelete     = "AutomationSegmentObservation"
+	EntityOf_AutomationSegmentObservationDeleteOne  = "AutomationSegmentObservation"
+)
+
+// The reads and the writes ent's methods for AutomationSegmentObservation start.
+const (
+	RoleOf_AutomationSegmentObservationClient_Create         = RoleStart
+	RoleOf_AutomationSegmentObservationClient_CreateBulk     = RoleStart
+	RoleOf_AutomationSegmentObservationClient_MapCreateBulk  = RoleStart
+	RoleOf_AutomationSegmentObservationClient_Update         = RoleStart
+	RoleOf_AutomationSegmentObservationClient_UpdateOne      = RoleStart
+	RoleOf_AutomationSegmentObservationClient_Delete         = RoleStart
+	RoleOf_AutomationSegmentObservationClient_Query          = RoleRead
+	RoleOf_AutomationSegmentObservationClient_UpdateOneID    = RoleStart
+	RoleOf_AutomationSegmentObservationClient_DeleteOne      = RoleStart
+	RoleOf_AutomationSegmentObservationClient_DeleteOneID    = RoleStart
+	RoleOf_AutomationSegmentObservationClient_Get            = RoleRead
+	RoleOf_AutomationSegmentObservationClient_GetX           = RoleRead
+	RoleOf_AutomationSegmentObservationClient_QueryWorkspace = RoleRead
+	RoleOf_AutomationSegmentObservation_QueryWorkspace       = RoleRead
+	RoleOf_AutomationSegmentObservationQuery_QueryWorkspace  = RoleRead
+	RoleOf_AutomationSegmentObservationClient_QueryCursor    = RoleRead
+	RoleOf_AutomationSegmentObservation_QueryCursor          = RoleRead
+	RoleOf_AutomationSegmentObservationQuery_QueryCursor     = RoleRead
+	RoleOf_AutomationSegmentObservationClient_QueryContact   = RoleRead
+	RoleOf_AutomationSegmentObservation_QueryContact         = RoleRead
+	RoleOf_AutomationSegmentObservationQuery_QueryContact    = RoleRead
+	RoleOf_AutomationSegmentObservation_Update               = RoleStart
+)
+
 // The types ent generates for AutomationSkippedEntry.
 const (
 	TypeOf_AutomationSkippedEntry             = TypeEntity
@@ -7767,6 +7825,9 @@ const (
 	RoleOf_WorkspaceClient_QueryAutomationOccurrenceCursors    = RoleRead
 	RoleOf_Workspace_QueryAutomationOccurrenceCursors          = RoleRead
 	RoleOf_WorkspaceQuery_QueryAutomationOccurrenceCursors     = RoleRead
+	RoleOf_WorkspaceClient_QueryAutomationSegmentObservations  = RoleRead
+	RoleOf_Workspace_QueryAutomationSegmentObservations        = RoleRead
+	RoleOf_WorkspaceQuery_QueryAutomationSegmentObservations   = RoleRead
 	RoleOf_WorkspaceClient_QueryEmailTemplates                 = RoleRead
 	RoleOf_Workspace_QueryEmailTemplates                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryEmailTemplates                  = RoleRead

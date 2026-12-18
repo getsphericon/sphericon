@@ -25,6 +25,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -170,6 +172,13 @@ func TestAnImportedBounceSuppressesAndABroadcastsOptOutIsNarrow(t *testing.T) {
 	assert.Equal(t, eligibility.StateSuppressed, states["ann.moved@example.com"].State)
 	require.NotNil(t, states["ann.moved@example.com"].Suppression)
 	assert.Equal(t, entsuppression.ReasonManual, states["ann.moved@example.com"].Suppression.Reason)
+	row, err := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
+		Where(entsuppression.DestinationEQ("ann.moved@example.com")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, entsuppression.OriginImported, row.Origin)
+	for _, envelope := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
+		assert.NotEqual(t, contactevents.NameSuppressionAdded, envelope.Name)
+	}
 	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, lo.Map(states["bob.moved@example.com"].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
 }
 

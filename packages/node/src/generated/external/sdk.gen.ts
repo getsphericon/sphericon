@@ -108,7 +108,7 @@ export const automationsList = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * Create a resource
+ * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
  */
 export const automationsCreate = <ThrowOnError extends boolean = false>(options: Options<AutomationsCreateData, ThrowOnError>): RequestResult<AutomationsCreateResponses, AutomationsCreateErrors, ThrowOnError> => (options.client ?? client).post<AutomationsCreateResponses, AutomationsCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -180,7 +180,7 @@ export const automationsGet = <ThrowOnError extends boolean = false>(options: Op
 });
 
 /**
- * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+ * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
  */
 export const automationsUpdate = <ThrowOnError extends boolean = false>(options: Options<AutomationsUpdateData, ThrowOnError>): RequestResult<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError> => (options.client ?? client).patch<AutomationsUpdateResponses, AutomationsUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -470,7 +470,7 @@ export const confirmationsList = <ThrowOnError extends boolean = false>(options?
  * Record consent an email address or a phone number gave outside sphericon (a form of your own,
  * a verification service), as an `imported` confirmation with its evidence: the wording shown,
  * where it was collected and the brand. The evidence is kept in the immutable
- * `marketing.confirmed` or `sms.confirmed` event. A destination already confirmed keeps its
+ * `email.confirmed` or `sms.confirmed` event. A destination already confirmed keeps its
  * confirmation unless the new one is stronger, so the answer is the confirmation that stands.
  * It does not lift an opt-out: only the person can, by a confirmation link or by texting START.
  * Consent given before the destination last withdrew it changes nothing and is refused with a
@@ -1693,7 +1693,7 @@ export const webhooksList = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Create a resource
+ * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
  */
 export const webhooksCreate = <ThrowOnError extends boolean = false>(options: Options<WebhooksCreateData, ThrowOnError>): RequestResult<WebhooksCreateResponses, WebhooksCreateErrors, ThrowOnError> => (options.client ?? client).post<WebhooksCreateResponses, WebhooksCreateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],
@@ -1724,8 +1724,7 @@ export const webhooksGet = <ThrowOnError extends boolean = false>(options: Optio
 });
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
  */
 export const webhooksUpdate = <ThrowOnError extends boolean = false>(options: Options<WebhooksUpdateData, ThrowOnError>): RequestResult<WebhooksUpdateResponses, WebhooksUpdateErrors, ThrowOnError> => (options.client ?? client).patch<WebhooksUpdateResponses, WebhooksUpdateErrors, ThrowOnError>({
   security: [{ scheme: 'bearer', type: 'http' }],

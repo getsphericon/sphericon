@@ -157,6 +157,9 @@ function useTriggerDetail(): string {
   if (trigger.kind === 'event') {
     return trigger.action
   }
+  if (trigger.kind === 'segment') {
+    return trigger.segment?.reviewed?.segmentName ?? t(($) => $.automations.triggerKind.segment)
+  }
   const { field } = trigger.date
   if (field === null) {
     return ''

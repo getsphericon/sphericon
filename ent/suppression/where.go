@@ -301,6 +301,36 @@ func ReasonNotIn(vs ...Reason) predicate.Suppression {
 	return predicate.Suppression(sql.FieldNotIn(FieldReason, vs...))
 }
 
+// OriginEQ applies the EQ predicate on the "origin" field.
+func OriginEQ(v Origin) predicate.Suppression {
+	return predicate.Suppression(sql.FieldEQ(FieldOrigin, v))
+}
+
+// OriginNEQ applies the NEQ predicate on the "origin" field.
+func OriginNEQ(v Origin) predicate.Suppression {
+	return predicate.Suppression(sql.FieldNEQ(FieldOrigin, v))
+}
+
+// OriginIn applies the In predicate on the "origin" field.
+func OriginIn(vs ...Origin) predicate.Suppression {
+	return predicate.Suppression(sql.FieldIn(FieldOrigin, vs...))
+}
+
+// OriginNotIn applies the NotIn predicate on the "origin" field.
+func OriginNotIn(vs ...Origin) predicate.Suppression {
+	return predicate.Suppression(sql.FieldNotIn(FieldOrigin, vs...))
+}
+
+// OriginIsNil applies the IsNil predicate on the "origin" field.
+func OriginIsNil() predicate.Suppression {
+	return predicate.Suppression(sql.FieldIsNull(FieldOrigin))
+}
+
+// OriginNotNil applies the NotNil predicate on the "origin" field.
+func OriginNotNil() predicate.Suppression {
+	return predicate.Suppression(sql.FieldNotNull(FieldOrigin))
+}
+
 // ContactIDEQ applies the EQ predicate on the "contact_id" field.
 func ContactIDEQ(v int64) predicate.Suppression {
 	return predicate.Suppression(sql.FieldEQ(FieldContactID, v))

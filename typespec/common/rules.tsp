@@ -293,13 +293,55 @@ union RuleActionInput {
   record_opt_out: RecordOptOutActionInput,
 }
 
+/** An available System action that can fire a Rule on at least one Channel. */
+@systemEventSelection("rule")
+enum RuleTriggerAction {
+  ...SystemEventAction,
+}
+
+/** A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels. */
+model RuleSystemEventSelection {
+  kind: "system";
+  action: RuleTriggerAction;
+  channels?: ChannelStateChannel[];
+}
+
+/** A System Event selection, as a request writes it. */
+model RuleSystemEventSelectionInput is RuleSystemEventSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union RuleEventSelection {
+  system: RuleSystemEventSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union RuleEventSelectionInput {
+  system: RuleSystemEventSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** One Event that can fire a Rule. Its filter applies to the properties of that occurrence. */
+model RuleTriggerEvent {
+  selection: RuleEventSelection;
+  filter?: EventFilter;
+}
+
+/** One Event that can fire a Rule, as a request writes it. */
+model RuleTriggerEventInput {
+  selection: RuleEventSelectionInput;
+  filter?: EventFilterInput;
+}
+
 /** One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions */
 model RuleVersion {
   /** 1 for the first version, plus one per version after it */
   number: int32;
 
   /** The Event actions that make the Rule fire; any one of them does */
-  triggerEvents: string[];
+  triggerEvents: RuleTriggerEvent[];
 
   /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
   condition: RuleCondition;
@@ -332,7 +374,9 @@ model RuleActionResult {
 /** Request body for creating a Rule: it is created inactive, with its definition as the draft */
 @example(#{
   name: "Tag buyers",
-  triggerEvents: #["order.completed"],
+  triggerEvents: #[
+    #{ selection: #{ kind: "customer", action: "order.completed" } }
+  ],
   actions: #[#{ type: "apply_tag", tag: "buyer" }],
 })
 model CreateRuleInput {
@@ -340,7 +384,7 @@ model CreateRuleInput {
 
   /** The Event actions that make the Rule fire; at least one */
   @minItems(1)
-  triggerEvents: string[];
+  triggerEvents: RuleTriggerEventInput[];
 
   condition?: RuleConditionInput;
 
@@ -355,7 +399,7 @@ model UpdateRuleInput {
 
   /** The Event actions that make the Rule fire; at least one */
   @minItems(1)
-  triggerEvents?: string[];
+  triggerEvents?: RuleTriggerEventInput[];
 
   condition?: RuleConditionInput;
 
@@ -434,7 +478,9 @@ model RuleFiringResource {
 /** The version of a Rule that tags a Contact who bought something */
 const ruleVersionExample: RuleVersion = #{
   number: 1,
-  triggerEvents: #["order.completed"],
+  triggerEvents: #[
+    #{ selection: #{ kind: "customer", action: "order.completed" } }
+  ],
   condition: #{
     kind: "group",
     combinator: ConditionCombinator.and,

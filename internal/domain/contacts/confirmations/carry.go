@@ -27,7 +27,7 @@ type CarryInput struct {
 // is recorded when the old address has none, when an opt-out of everything stands on the new one
 // (call it after the Unsubscribes were carried, so one carried counts) or when a Confirmation as
 // strong stands there: a carried one never replaces another (recordIn). A Suppression of the new
-// address is not touched. Its marketing.confirmed Event is history that names the change of
+// address is not touched. Its email.confirmed Event is history that names the change of
 // address, so it starts no Automation and reaches no webhook. It reports whether it recorded one.
 func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool, error) {
 	if _, err := standingOf(ctx, s, channels.Email, in.From); err != nil {

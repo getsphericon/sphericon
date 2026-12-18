@@ -29,7 +29,7 @@ test('creating an automation sends the name as typed, which the server trims, an
           status: 'inactive',
           trigger: {
             kind: 'event',
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once',
             cooldownHours: 1,
             enrollmentKey: '',
@@ -55,7 +55,12 @@ test('creating an automation sends the name as typed, which the server trims, an
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ name: '  Welcome  ', trigger: { kind: 'event', action: 'contact.created' } }])
+    .toEqual([
+      {
+        name: '  Welcome  ',
+        trigger: { kind: 'event', selection: { kind: 'system', action: 'contact.created' } },
+      },
+    ])
   await expect.element(screen.getByText('Automation created')).toBeInTheDocument()
   await expect
     .poll(() => router.state.location.pathname)

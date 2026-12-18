@@ -72,7 +72,7 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	assert.Empty(t, deferred[0].Notice.Destination, "the job holds no number")
 	settled := env.Unscoped.OutboundMessage.GetX(ctx, msg.ID)
 	assert.NotNil(t, settled.DeliveredAt, "the report stamps the text once it is there")
-	env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
+	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
 }
 
 // A report that never finds its text (one sphericon did not send) is read again a bounded number of
@@ -97,6 +97,5 @@ func TestADeliveryReportOfNoTextIsReadAgainABoundedNumberOfTimes(t *testing.T) {
 	queued := lateNotices(t, env)
 	attempts := lo.Map(queued, func(a callbackinterpretation.LateNoticeArgs, _ int) int { return a.Attempt })
 	assert.Equal(t, []int{1, 2}, attempts, "the first reading again queues the second; the last queues none")
-	delivered := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
-	assert.Empty(t, delivered)
+	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"channel": "sms", "integrationId": testhelper.Key(account.Integration.ID)})
 }

@@ -7,7 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .awaited_event_kind import AwaitedEvent_kind
-    from .event_matcher import EventMatcher
+    from .wait_event_matcher import WaitEventMatcher
     from .wait_for_event_condition import WaitForEventCondition
 
 @dataclass
@@ -25,7 +25,7 @@ class AwaitedEvent(AdditionalDataHolder, BackedModel, Parsable):
     # The kind property
     kind: Optional[AwaitedEvent_kind] = None
     # The Event matchers it waits for: an Event of a matcher's action whose properties pass itsfilter
-    matchers: Optional[list[EventMatcher]] = None
+    matchers: Optional[list[WaitEventMatcher]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AwaitedEvent:
@@ -44,17 +44,17 @@ class AwaitedEvent(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .awaited_event_kind import AwaitedEvent_kind
-        from .event_matcher import EventMatcher
+        from .wait_event_matcher import WaitEventMatcher
         from .wait_for_event_condition import WaitForEventCondition
 
         from .awaited_event_kind import AwaitedEvent_kind
-        from .event_matcher import EventMatcher
+        from .wait_event_matcher import WaitEventMatcher
         from .wait_for_event_condition import WaitForEventCondition
 
         fields: dict[str, Callable[[Any], None]] = {
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(WaitForEventCondition)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AwaitedEvent_kind)),
-            "matchers": lambda n : setattr(self, 'matchers', n.get_collection_of_object_values(EventMatcher)),
+            "matchers": lambda n : setattr(self, 'matchers', n.get_collection_of_object_values(WaitEventMatcher)),
         }
         return fields
     

@@ -24,6 +24,12 @@ const (
 	FieldVersionID = "version_id"
 	// FieldAction holds the string denoting the action field in the database.
 	FieldAction = "action"
+	// FieldChannels holds the string denoting the channels field in the database.
+	FieldChannels = "channels"
+	// FieldChannelSnapshot holds the string denoting the channel_snapshot field in the database.
+	FieldChannelSnapshot = "channel_snapshot"
+	// FieldFilter holds the string denoting the filter field in the database.
+	FieldFilter = "filter"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeVersion holds the string denoting the version edge name in mutations.
@@ -54,6 +60,9 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldVersionID,
 	FieldAction,
+	FieldChannels,
+	FieldChannelSnapshot,
+	FieldFilter,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

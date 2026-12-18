@@ -64,6 +64,7 @@ func (e *TelegramResubscribed) Project() events.Projection {
 	props := map[string]any{events.DestinationProperty: e.Destination, "source": e.Source}
 	events.SetNonZero(props, "via", e.Via)
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,

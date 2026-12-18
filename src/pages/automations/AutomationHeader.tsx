@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { AutomationVersion, SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 
 // The live version on the status line, in words: its number, what enrolls a contact and its goal,
@@ -20,17 +21,19 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
         <Text size="sm">
           {t(($) => $.automations.report.enrollsOn)}{' '}
           <StatusLineValue>
-            <EventActionName action={version.trigger.action} />
+            <EventActionName action={version.trigger.selection.action} />
           </StatusLineValue>
         </Text>
-      ) : (
+      ) : null}
+      {version.trigger.kind === 'segment' && <Text size="sm">{version.trigger.segmentName}</Text>}
+      {version.trigger.kind === 'date' && (
         <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
       )}
       {version.goalEvent === null ? null : (
         <Text size="sm">
           {t(($) => $.automations.report.goal)}{' '}
           <StatusLineValue>
-            <EventActionName action={version.goalEvent.action} />
+            <EventActionName action={version.goalEvent.selection.action} />
           </StatusLineValue>
         </Text>
       )}
@@ -49,6 +52,8 @@ export function AutomationHeader({
 }) {
   const { t } = useTranslation()
   const kind = useResourceKind('automation')
+  const { formatDateTime } = useFormat()
+  const observation = automation.segmentObservation
   return (
     <>
       <PageHeader title={automation.name} kind={kind}>
@@ -62,6 +67,14 @@ export function AutomationHeader({
           <LiveVersionLine version={automation.live} />
         ) : (
           <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
+        )}
+        {observation && !observation.observedAt && (
+          <Text size="sm">{t(($) => $.automations.segment.initializing)}</Text>
+        )}
+        {observation?.gapAt && (
+          <Text size="sm">
+            {t(($) => $.automations.segment.gap, { at: formatDateTime(observation.gapAt) })}
+          </Text>
         )}
       </StatusLine>
     </>

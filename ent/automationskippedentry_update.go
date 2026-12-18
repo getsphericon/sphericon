@@ -111,6 +111,9 @@ func (_u *AutomationSkippedEntryUpdate) sqlSave(ctx context.Context) (_node int,
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationskippedentry.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.SegmentEntryCleared() {
+		_spec.ClearField(automationskippedentry.FieldSegmentEntry, field.TypeJSON)
+	}
 	if _u.mutation.SourceIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldSourceID, field.TypeString)
 	}
@@ -256,6 +259,9 @@ func (_u *AutomationSkippedEntryUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationskippedentry.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SegmentEntryCleared() {
+		_spec.ClearField(automationskippedentry.FieldSegmentEntry, field.TypeJSON)
 	}
 	if _u.mutation.SourceIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldSourceID, field.TypeString)

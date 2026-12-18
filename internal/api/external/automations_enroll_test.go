@@ -166,7 +166,7 @@ func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingN
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	wait := testhelper.ExternalWaitForEvent(t, `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c20","type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
-		"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 	setField := func(name string) externalapi.SetFieldStepInput {
 		return externalapi.SetFieldStepInput{
 			ID:    externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(setFieldStepID))),

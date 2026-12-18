@@ -61,7 +61,7 @@ module Sphericon
           {
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::WaitForEventConditionInput.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AwaitedEventInputKind)) },
-            "matchers" => ->(n) { @backing_store.set("matchers", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventMatcherInput.create_from_discriminator_value(pn) })) }
+            "matchers" => ->(n) { @backing_store.set("matchers", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::WaitEventMatcherInput.create_from_discriminator_value(pn) })) }
           }
         end
 

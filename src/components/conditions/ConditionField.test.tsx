@@ -87,7 +87,7 @@ const draft = (...entries: ConditionDraft['entries']): ConditionDraft => and(...
 const tag = (name: string) => ({ kind: 'tag' as const, name, operator: 'has' as const })
 const counted = {
   kind: 'event' as const,
-  action: 'purchase',
+  selection: { kind: 'customer' as const, action: 'purchase' },
   operator: EventCountOperator.AT_LEAST,
 }
 const orders = { measure: 'count' as const, operator: EventCountOperator.AT_LEAST }

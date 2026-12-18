@@ -16,3 +16,15 @@ const (
 	InstanceActivityBroadcastCreated        ActivityKind = "instance_activity.broadcast_created"
 	InstanceActivityBroadcastSendingStarted ActivityKind = "instance_activity.broadcast_sending_started"
 )
+
+// ActivityKinds is every action recorded by the Instance activity projection.
+var ActivityKinds = []ActivityKind{
+	InstanceActivitySignupStarted,
+	InstanceActivityEmailConfirmed,
+	InstanceActivityWorkspaceCreated,
+	InstanceActivitySendingDomainVerified,
+	InstanceActivityAutomationCreated,
+	InstanceActivityAutomationPublished,
+	InstanceActivityBroadcastCreated,
+	InstanceActivityBroadcastSendingStarted,
+}

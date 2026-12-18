@@ -22,6 +22,8 @@ import (
 func TestADeactivateWhileAnEnrollmentCommitsEndsThatEnrollment(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
+	// test writes: publish the occurrence before the queue holds the Enrollment write.
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, e.env, fixtures.AcmeID, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: time.Now().Add(-time.Minute)}})
 	hold := newHoldingQueue()
 	t.Cleanup(hold.release) // a failed assertion must not leave the enrollment blocked
 	e.queueThrough(t, func(q events.JobQueue) events.JobQueue {
@@ -33,7 +35,7 @@ func TestADeactivateWhileAnEnrollmentCommitsEndsThatEnrollment(t *testing.T) {
 	enrolled := make(chan error, 1)
 	go func() {
 		// test writes: the payment_failed trigger is the Enrollment write held uncommitted while the Deactivate is raced against it
-		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: time.Now().Add(-time.Minute)}})
+		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, occurrence)
 	}()
 	testhelper.Receive(t, hold.reached, "the held write is reached")
 	type answer struct {

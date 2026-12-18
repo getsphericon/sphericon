@@ -40,6 +40,21 @@ var NumberOperators = []NumberOperator{
 	NumberLte,
 }
 
+// BooleanPropertyOperator is whether a boolean Event property must be true or false.
+type BooleanPropertyOperator string
+
+// The values of the contract's BooleanPropertyOperator enum, in its order.
+const (
+	BooleanIsTrue  BooleanPropertyOperator = "isTrue"
+	BooleanIsFalse BooleanPropertyOperator = "isFalse"
+)
+
+// BooleanPropertyOperators is every BooleanPropertyOperator, in the contract's order.
+var BooleanPropertyOperators = []BooleanPropertyOperator{
+	BooleanIsTrue,
+	BooleanIsFalse,
+}
+
 // MomentOperator is which side of its day a moment test asks for.
 type MomentOperator string
 

@@ -351,7 +351,7 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusAccepted)
 
-	res, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, fixtures.WebhookCodebasicsID, systemevent.EmailOpened)
+	res, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, fixtures.WebhookCodebasicsID, "email.confirmed")
 	require.NoError(t, err)
 	assert.True(t, res.Delivered)
 	assert.Equal(t, http.StatusAccepted, res.Status)
@@ -359,18 +359,20 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 
 	got := rcv.deliveries()
 	receivedEvents := lo.Map(got, deliveryEvent)
-	require.Equal(t, []string{systemevent.EmailOpened}, receivedEvents)
+	require.Equal(t, []string{"email.confirmed"}, receivedEvents)
 	require.NoError(t, got[0].verified)
 	assert.Equal(t, []string{fixtures.WebhookCodebasicsURL}, lo.Map(got, deliveryAimedAt), "aimed at the endpoint's URL")
 	assert.NotContains(t, got[0].header, "X-Sphericon-Event", "the payload's type names the event")
 	assert.Equal(t, string(apiversion.Current), got[0].header.Get(apiversion.Header), "the delivery names the version of the endpoint, which is the current one (ADR 0222)")
 	var sample struct {
 		Data struct {
-			Email string `json:"email"`
+			Email      string `json:"email"`
+			Provenance string `json:"provenance"`
 		} `json:"data"`
 	}
 	require.NoError(t, json.Unmarshal(got[0].body, &sample))
-	assert.Equal(t, "person@example.com", sample.Data.Email, "the sample has the data of an email.opened")
+	assert.Equal(t, "person@example.com", sample.Data.Email, "the sample has the address of an email.confirmed")
+	assert.Equal(t, "double_opt_in", sample.Data.Provenance)
 }
 
 func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) {

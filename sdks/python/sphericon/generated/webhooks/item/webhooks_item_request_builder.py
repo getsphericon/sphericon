@@ -73,7 +73,7 @@ class WebhooksItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,body: UpdateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookResource]:
         """
-        Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
         param body: Request body for updating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookResource]
@@ -118,7 +118,7 @@ class WebhooksItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,body: UpdateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
         param body: Request body for updating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

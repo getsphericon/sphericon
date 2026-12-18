@@ -24,7 +24,7 @@ class SmsStep(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[UUID] = None
     # The Integration the Step sends through, of the SMS Channel; null is the Channel's default
     integration_id: Optional[EntityId] = None
-    # Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+    # Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
     link_tracking: Optional[bool] = None
     # The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the Contact's phone with nothing appended.
     text: Optional[str] = None

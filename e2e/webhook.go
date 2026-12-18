@@ -10,6 +10,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // SubscribeWebhook adds a Webhook endpoint to the Workspace at a Hook of the test's own,
@@ -20,7 +21,9 @@ func (w *Workspace) SubscribeWebhook(eventTypes ...string) *Hook {
 	w.t.Helper()
 	// The endpoint's secret exists only once the endpoint does, so the Hook gets it after.
 	hook := w.NewHook(false)
-	res, err := w.api.WebhooksCreate(w.t.Context(), &externalapi.CreateWebhookInput{URL: hook.URL, EventTypes: eventTypes}, externalapi.WebhooksCreateParams{})
+	res, err := w.api.WebhooksCreate(w.t.Context(), &externalapi.CreateWebhookInput{URL: hook.URL, EventTypes: lo.Map(eventTypes, func(action string, _ int) externalapi.WebhookEventSelectionInput {
+		return testhelper.ExternalSystemWebhook(action)
+	})}, externalapi.WebhooksCreateParams{})
 	ok[externalapi.WebhookResourceHeaders](w.t, "create webhook", res, err)
 	hook.Secret = w.webhookSecret(hook.URL)
 	return hook

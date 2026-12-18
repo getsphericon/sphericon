@@ -147,7 +147,7 @@ model SiteSmsBroadcastContent {
   @untrusted
   text: string;
 
-  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083) */
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
   linkTracking: boolean;
 }
 
@@ -525,8 +525,7 @@ model SiteBroadcastLinkClicksList {
 namespace SiteBroadcastLinks {
   /**
    * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
-   * come from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
-   * `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+   * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
    * broadcast's stats counts each clicked message once.
    */
   @get

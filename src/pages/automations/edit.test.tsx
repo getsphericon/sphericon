@@ -72,7 +72,7 @@ const NOW = '2026-01-01T00:00:00Z'
 
 // The Automation as stored with these steps in its draft, triggered by an email click.
 function stored(steps: AutomationStep[]): SiteAutomationResource {
-  return draftAutomation(steps, { trigger: eventTrigger('email.clicked') })
+  return draftAutomation(steps, { trigger: eventTrigger('message.clicked') })
 }
 
 const STORED = stored([
@@ -142,7 +142,7 @@ test('saving from the builder sends the name as typed, the trigger and the canva
         name: '  Renamed  ',
         trigger: {
           kind: 'event',
-          action: 'email.clicked',
+          selection: { kind: 'system', action: 'message.clicked' },
           entryPolicy: 'once',
           cooldownHours: 1,
           enrollmentKey: '',
@@ -177,6 +177,46 @@ test('the Trigger card sets the Entry policy and, under again, the cooldown in h
     .toMatchObject([{ trigger: { kind: 'event', entryPolicy: 'again', cooldownHours: 24 } }])
 })
 
+test.each([
+  {
+    label: 'Email confirmed',
+    action: 'email.confirmed',
+    key: 'provenance',
+    value: 'double_opt_in',
+  },
+  {
+    label: 'Submitted an on-site form',
+    action: 'onsite_form.submitted',
+    key: 'formId',
+    value: testId(22),
+  },
+])(
+  'an empty event log still offers $label as an Automation Trigger',
+  async ({ label, action, key, value }) => {
+    const { screen, bodies } = await renderEditor(STORED)
+    await nodeButton(screen, 'Trigger').click()
+    await screen.getByRole('combobox', { name: 'Trigger event' }).fill(label)
+    await screen.getByRole('option', { name: label, exact: false }).click()
+    await screen.getByRole('button', { name: 'Add rule' }).click()
+    await screen.getByRole('combobox', { name: 'Field' }).click()
+    await screen.getByRole('option', { name: key, exact: true }).click()
+    await screen.getByRole('textbox', { name: 'Value' }).fill(value)
+    await save(screen)
+
+    await expect
+      .poll(() => bodies)
+      .toMatchObject([
+        {
+          trigger: {
+            kind: 'event',
+            selection: { kind: 'system', action },
+            filter: { entries: [{ kind: 'property', key, test: { kind: 'text', value } }] },
+          },
+        },
+      ])
+  },
+)
+
 test('the Trigger card suggests the property keys of recent events of its action as the Enrollment key, and the save sends the one picked', async () => {
   const asked: (string | null)[] = []
   const { screen, bodies } = await renderEditor(
@@ -191,11 +231,17 @@ test('the Trigger card suggests the property keys of recent events of its action
   await screen.getByRole('option', { name: 'order_id' }).click()
   await save(screen)
 
-  expect(asked).toContain('email.clicked')
+  expect(asked).toContain('message.clicked')
   await expect
     .poll(() => bodies)
     .toMatchObject([
-      { trigger: { kind: 'event', action: 'email.clicked', enrollmentKey: 'order_id' } },
+      {
+        trigger: {
+          kind: 'event',
+          selection: { kind: 'system', action: 'message.clicked' },
+          enrollmentKey: 'order_id',
+        },
+      },
     ])
 })
 
@@ -214,7 +260,7 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
       {
         trigger: {
           kind: 'event',
-          action: 'order.completed',
+          selection: { kind: 'customer', action: 'order.completed' },
           filter: {
             kind: 'group',
             combinator: 'and',
@@ -240,6 +286,7 @@ const FILTER_INCOMPLETE =
 test('a filter left half-typed shows as it was left when the Trigger opens again, and the Save stops on it', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('order.completed')
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await nodeButton(screen, 'Wait').click()
@@ -262,6 +309,7 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
 test('a Save opens the Trigger whose filter is half-typed and marks the test', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('order.completed')
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await nodeButton(screen, 'Wait').click()
@@ -312,7 +360,9 @@ test('the stored filters of the Trigger and of an exit event show in their build
     ...automation,
     draft: automation.draft && {
       ...automation.draft,
-      exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+      exitEvents: [
+        { selection: { kind: 'customer', action: 'order.closed' }, filter: statusIs('cancelled') },
+      ],
     },
   }
   const { screen, bodies } = await renderEditor(withExit)
@@ -331,8 +381,17 @@ test('the stored filters of the Trigger and of an exit event show in their build
     .poll(() => bodies)
     .toMatchObject([
       {
-        trigger: { kind: 'event', action: 'order.completed', filter: statusIs('paid') },
-        exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+        trigger: {
+          kind: 'event',
+          selection: { kind: 'customer', action: 'order.completed' },
+          filter: statusIs('paid'),
+        },
+        exitEvents: [
+          {
+            selection: { kind: 'customer', action: 'order.closed' },
+            filter: statusIs('cancelled'),
+          },
+        ],
       },
     ])
 })
@@ -359,7 +418,7 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
     .toHaveValue('contact.tagged')
   await screen.getByRole('button', { name: 'Add rule' }).click()
-  await screen.getByLabelText('Event property name').fill('tag')
+  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('tag')
   await screen.getByRole('combobox', { name: 'Value' }).click()
 
   await expect.element(screen.getByRole('option', { name: 'trial' })).toBeVisible()
@@ -384,7 +443,7 @@ test('saving sends a goal event added on the canvas, an Event matcher with its f
       {
         exitEvents: [],
         goalEvent: {
-          action: 'order.closed',
+          selection: { kind: 'customer', action: 'order.closed' },
           filter: {
             kind: 'group',
             combinator: 'and',
@@ -413,7 +472,14 @@ const TREE: AutomationStep[] = [
         condition: {
           kind: 'group',
           combinator: 'and',
-          entries: [{ kind: 'event', action: 'email.opened', operator: 'atLeast', times: 1 }],
+          entries: [
+            {
+              kind: 'event',
+              selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+              operator: 'atLeast',
+              times: 1,
+            },
+          ],
         },
         steps: [
           {
@@ -706,7 +772,7 @@ test('the builder edits the draft and shows it pending above the live version', 
       number: 1,
       trigger: {
         kind: 'event',
-        action: 'email.opened',
+        selection: { kind: 'system', action: 'email.opened' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',
@@ -719,7 +785,7 @@ test('the builder edits the draft and shows it pending above the live version', 
       number: 2,
       trigger: {
         kind: 'event',
-        action: 'email.clicked',
+        selection: { kind: 'system', action: 'message.clicked' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',
@@ -734,7 +800,7 @@ test('the builder edits the draft and shows it pending above the live version', 
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('email.clicked')
+    .toHaveValue('message.clicked')
 })
 
 // An archived Automation is read-only until it is unarchived (ADR 0100): its edit URL opens its page,
@@ -773,7 +839,11 @@ test('saving sends the exit events added on the canvas, less the one removed', a
     .click()
   await save(screen)
 
-  await expect.poll(() => bodies).toMatchObject([{ exitEvents: [{ action: 'order.refunded' }] }])
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      { exitEvents: [{ selection: { kind: 'customer', action: 'order.refunded' } }] },
+    ])
 })
 
 test('saving a scoped email opt-out exit keeps its scope', async () => {
@@ -790,7 +860,14 @@ test('saving a scoped email opt-out exit keeps its scope', async () => {
   await expect
     .poll(() => bodies)
     .toMatchObject([
-      { exitEvents: [{ action: 'email.unsubscribed', coversAutomationEmail: true }] },
+      {
+        exitEvents: [
+          {
+            selection: { kind: 'system', action: 'email.unsubscribed' },
+            coversAutomationEmail: true,
+          },
+        ],
+      },
     ])
 })
 
@@ -1020,7 +1097,7 @@ test('a send-before-wait warning identifies the send Step in the builder and Pub
     draft: {
       number: 1,
       trigger: eventTrigger('Cart Updated'),
-      exitEvents: [{ action: 'Order Completed' }],
+      exitEvents: [{ selection: { kind: 'customer', action: 'Order Completed' } }],
       goalEvent: null,
       steps: {
         id: stepId(1),
@@ -1146,7 +1223,7 @@ test('a review refused for an unverified From links to Domains and opens nothing
 // clicks are a stronger signal, and saves.
 async function fillOpenAndSave(screen: Screen, field: Locator) {
   const warning = screen.getByText(/clicks are a stronger signal/i)
-  await field.fill('email.clicked')
+  await field.fill('message.clicked')
   await expect.element(warning).not.toBeInTheDocument()
   await field.fill('email.opened')
   await expect.element(warning).toBeVisible()
@@ -1160,12 +1237,20 @@ test('the Trigger warns on an open and saves the matcher', async () => {
     screen,
     screen.getByRole('combobox', { name: 'Trigger event', exact: true }),
   )
-  await expect.poll(() => bodies).toMatchObject([{ trigger: { action: 'email.opened' } }])
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([{ trigger: { selection: { kind: 'system', action: 'email.opened' } } }])
 })
 
 test.each([
-  { editor: 'exit', sent: { exitEvents: [{ action: 'email.opened' }] } },
-  { editor: 'goal', sent: { goalEvent: { action: 'email.opened' } } },
+  {
+    editor: 'exit',
+    sent: { exitEvents: [{ selection: { kind: 'system', action: 'email.opened' } }] },
+  },
+  {
+    editor: 'goal',
+    sent: { goalEvent: { selection: { kind: 'system', action: 'email.opened' } } },
+  },
 ])('the $editor warns on an open and saves the matcher', async ({ editor, sent }) => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
@@ -1177,7 +1262,7 @@ test.each([
 test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEventsActions({ body: eventActions(['email.sent', 'order.completed']) }),
+    handleSiteEventsActions({ body: eventActions(['message.sent', 'order.completed']) }),
   )
   await nodeButton(screen, 'Trigger').click()
   const trigger = screen.getByRole('combobox', { name: 'Trigger event' })
@@ -1192,5 +1277,32 @@ test("the Trigger event suggests the Workspace's own actions after the built-in 
     .map((option) => option.textContent)
   expect(options.at(0)).toBe('Became a contactcontact.created')
   expect(options.at(-1)).toBe('order.completed')
-  expect(options).not.toContain('Was sent an emailemail.sent')
+  expect(options).not.toContain('Message acceptedmessage.sent')
+})
+
+test('an empty Workspace can save a delivery Trigger for SMS alone', async () => {
+  const { screen, bodies } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('Message delivered')
+  await screen.getByRole('option', { name: 'Message delivered', exact: false }).click()
+  await userEvent.tab()
+  await expect.element(screen.getByRole('combobox', { name: 'Channels' })).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}')
+  await expect.element(screen.getByRole('option', { name: 'SMS', exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('option', { name: 'Email', exact: true }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('option', { name: 'SMS', exact: true }).click()
+  await save(screen)
+
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        trigger: {
+          kind: 'event',
+          selection: { kind: 'system', action: 'message.delivered', channels: ['sms'] },
+        },
+      },
+    ])
 })

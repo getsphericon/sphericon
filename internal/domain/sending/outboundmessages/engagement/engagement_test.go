@@ -127,8 +127,8 @@ func TestAClickPublishesTheClickAndReturnsTheLinkItSigns(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "https://dest.test/a", dest)
-	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
-	clicked := lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
+	got := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clicked := lo.Map(got, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
 	require.Equal(t, []string{"https://dest.test/a"}, clicked)
 	assert.Equal(t, int64(fixtures.OutboundMessageTrackingSampleID), got[0].OutboundMessageID)
 }
@@ -149,8 +149,8 @@ func TestAShortLinkPublishesTheClickOfItsMessageAndReturnsItsURL(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, dest)
-	got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
-	require.Equal(t, []int64{fixtures.OutboundMessageWelcomeID}, engagedMessages(got), "the click of the link's email is published")
+	got := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	require.Equal(t, []int64{fixtures.OutboundMessageWelcomeID}, lo.Map(got, func(e *sendingevents.MessageClick, _ int) int64 { return e.OutboundMessageID }), "the click of the link's email is published")
 	e := got[0]
 	assert.Equal(t, fixtures.TrackedLinkAcmeURL, e.URL)
 }

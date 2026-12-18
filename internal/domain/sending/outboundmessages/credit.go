@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -20,7 +21,7 @@ type LastClickInput struct {
 	Since, Until time.Time
 }
 
-// LastClick is the latest human click Event (`email.clicked`, `telegram.clicked`, `sms.clicked`) of
+// LastClick is the latest human click Event (message.clicked) of
 // the Contact within [since, until] that carries a Broadcast or an Automation and names its
 // Outbound message, among the clicks of tracked messages (ADR 0120, trackedClick); nil for none. A
 // click flagged `machine` (ADR 0053), a click of neither (a Transactional send) and a click of no
@@ -28,7 +29,7 @@ type LastClickInput struct {
 //
 // The credit carries what sent the clicked message as the click Event names it: the Broadcast, or
 // the Automation with the version and the Step id that sent it, which every Automation click
-// records (ADR 0191); and the Channel the click's action names (ADR 0211). The clicked message is
+// records (ADR 0191); and the Channel recorded on the click (ADR 0211). The clicked message is
 // read FOR SHARE in the Order's transaction, so a withdrawal of its tracking (which takes the
 // message's row for its update) either commits first, and the click is passed over for the one
 // before it, or waits for the Order and then clears or marks its credit. The withdrawal stays on
@@ -37,7 +38,7 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 	var withdrawn []int64
 	for {
 		which := []predicate.Event{
-			event.ContactID(in.ContactID), event.ActionIn(systemevent.ClickActions...), events.HumanOnly(),
+			event.ContactID(in.ContactID), event.Action(systemevent.MessageClicked), events.HumanOnly(),
 			event.Or(event.BroadcastIDNotNil(), event.AutomationIDNotNil()), events.NamesMessage(),
 			event.OccurredAtGTE(in.Since), event.OccurredAtLTE(in.Until),
 		}
@@ -71,11 +72,11 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if err != nil {
 			return nil, err
 		}
-		channel, ok := events.EngagementChannel(e.Action)
-		if !ok {
-			return nil, fmt.Errorf("the click Event %d has the action %q, which names no Channel", e.ID, e.Action)
+		channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
+		if channel == "" {
+			return nil, fmt.Errorf("the click Event %d names no Channel", e.ID)
 		}
-		return &orders.Credit{Source: source, MessageID: messageID, Channel: channel, At: e.OccurredAt}, nil
+		return &orders.Credit{Source: source, MessageID: messageID, Channel: channels.Channel(channel), At: e.OccurredAt}, nil
 	}
 }
 

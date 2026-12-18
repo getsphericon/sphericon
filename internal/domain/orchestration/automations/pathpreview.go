@@ -81,6 +81,11 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 	if v == nil {
 		return PathPreviewResult{}, ErrNoVersion
 	}
+	if trigger, event := TriggerOf(v).(EventTrigger); event {
+		if err := validateStartMatcher(trigger.Matcher); err != nil {
+			return PathPreviewResult{}, err
+		}
+	}
 	c, err := s.Contact().Get(ctx, in.ContactID)
 	if err != nil {
 		return PathPreviewResult{}, db.NotFoundAs(err, ErrContactNotFound)

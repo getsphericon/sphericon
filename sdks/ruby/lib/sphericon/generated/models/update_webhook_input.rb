@@ -22,7 +22,7 @@ module Sphericon
           @backing_store.set("enabled", value)
         end
 
-        # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+        # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
         def event_types
           @backing_store.get("eventTypes")
         end
@@ -60,7 +60,7 @@ module Sphericon
         def get_field_deserializers
           {
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
-            "eventTypes" => ->(n) { @backing_store.set("eventTypes", n.get_collection_of_primitive_values(String)) },
+            "eventTypes" => ->(n) { @backing_store.set("eventTypes", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::WebhookEventSelectionInput.create_from_discriminator_value(pn) })) },
             "url" => ->(n) { @backing_store.set("url", n.get_string_value) }
           }
         end
@@ -72,7 +72,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
-          writer.write_collection_of_primitive_values("eventTypes", @backing_store.get("eventTypes"))
+          writer.write_collection_of_object_values("eventTypes", @backing_store.get("eventTypes"))
           writer.write_string_value("url", @backing_store.get("url"))
         end
       end

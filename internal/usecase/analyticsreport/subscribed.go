@@ -93,13 +93,13 @@ func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Chan
 }
 
 // subscriptionActions is the Events that count a person in and out of ch's flow (ADR 0211): on
-// email a confirmed subscription (marketing.confirmed, so a Contact added without one is in the
+// email a confirmed subscription (email.confirmed, so a Contact added without one is in the
 // current number but not in the flow); on SMS a Confirmation, a START included; on Telegram a chat
 // bound and a return by /start. Who leaves is the Channel's unsubscribe.
 func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed string) {
 	switch ch {
 	case channels.Email:
-		subscribed = []string{systemevent.MarketingConfirmed}
+		subscribed = []string{systemevent.EmailConfirmed}
 	case channels.SMS:
 		subscribed = []string{systemevent.SmsConfirmed}
 	case channels.Telegram:

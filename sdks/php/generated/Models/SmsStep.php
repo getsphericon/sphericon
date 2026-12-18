@@ -98,7 +98,7 @@ class SmsStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+     * Gets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
      * @return bool|null
     */
     public function getLinkTracking(): ?bool {
@@ -179,7 +179,7 @@ class SmsStep implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+     * Sets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
      * @param bool|null $value Value to set for the linkTracking property.
     */
     public function setLinkTracking(?bool $value): void {

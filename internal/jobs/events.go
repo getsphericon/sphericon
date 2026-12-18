@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -72,8 +73,8 @@ func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatch
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	d, err := w.registry.WebhookDeliveryOf(env)
-	if err != nil {
+	d, allowed, err := w.registry.LiveWebhookDeliveryOf(env)
+	if err != nil || !allowed {
 		return err
 	}
 	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
@@ -87,7 +88,8 @@ func triggers(p events.Published) bool {
 	if events.IsHistory(p.Envelope) {
 		return false
 	}
-	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine
+	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine &&
+		!p.Projection.ReactionSuppressed && !events.NonreactiveOutcome(p.Projection.Action, p.Projection.Properties)
 }
 
 // firesRules wants what triggers wants, except an event a Rule's Action published (its envelope
@@ -95,7 +97,8 @@ func triggers(p events.Published) bool {
 // without mcp:send published (its envelope carries SendLocked), which starts nothing that sends
 // (ADR 0132).
 func firesRules(p events.Published) bool {
-	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p)
+	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p) &&
+		rules.PermitsOccurrence(p.Projection.Action, p.Projection.Properties)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the

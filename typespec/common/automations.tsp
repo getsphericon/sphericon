@@ -193,7 +193,7 @@ model SmsStep {
   @untrusted
   text: string;
 
-  /** Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083) */
+  /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
   linkTracking: boolean;
 
   /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
@@ -737,7 +737,7 @@ model AwaitedEvent {
 
   /** The Event matchers it waits for: an Event of a matcher's action whose properties pass its
    * filter */
-  matchers: EventMatcher[];
+  matchers: WaitEventMatcher[];
 
   /** The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled; absent, every matching Event arrives */
@@ -753,7 +753,7 @@ model AwaitedEventInput {
    * with no filter refuses the save, naming the Step: that Event would end the enrollment, never
    * take `arrived`. */
   @minItems(1)
-  matchers: EventMatcherInput[];
+  matchers: WaitEventMatcherInput[];
 
   /** The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled, read on the Contact's live data; false and unknown leave the Enrollment waiting.
@@ -1027,20 +1027,50 @@ enum EntryPolicy {
 @maxValue(596523)
 scalar EntryCooldownHours extends int32;
 
+/** System Event actions eligible to start an Automation on at least one Channel. */
+@systemEventSelection("start")
+enum AutomationStartAction {
+  ...SystemEventAction,
+}
+
+/** A System event selected to start an Automation. All applicable Channels are selected by default. */
+model AutomationStartSystemSelection {
+  kind: "system";
+  action: AutomationStartAction;
+  channels?: ChannelStateChannel[];
+}
+
+/** The System or customer Event that starts an Automation. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationStartSelection {
+  system: AutomationStartSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+/** The selected System or customer Event, as a request writes it. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationStartSelectionInput {
+  system: AutomationStartSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+model AutomationStartSystemSelectionInput is AutomationStartSystemSelection;
+model CustomerEventSelectionInput is CustomerEventSelection;
+
 /** A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry. */
 model EventTrigger {
   kind: "event";
-
-  /** The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").
-   * Any customer action; of the email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationStartSelection;
 
   /** The tests of the Event's own properties it must pass; absent, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`). */
   filter?: EventFilter;
 
@@ -1064,15 +1094,13 @@ model EventTrigger {
 /** A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it */
 model EventTriggerInput {
   kind: "event";
-
-  /** The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").
-   * Any customer action; of the email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationStartSelectionInput;
 
   /** The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * enrolls. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+   * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+   * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+   * name the Broadcast or Automation that
    * sent the message (`sentBy`). */
   filter?: EventFilterInput;
 
@@ -1111,66 +1139,166 @@ model DateTriggerInput {
   ...DateOccurrenceInput;
 }
 
-/** What enrolls a Contact in an automation, by `kind`: an Event matcher or a date */
+/** A reviewed copy of a saved Segment (ADR 0303). */
+model SegmentTrigger {
+  kind: "segment";
+  segmentId: EntityId;
+  segmentName: Name;
+  segmentRevision: Revision;
+  condition: SegmentCondition;
+  entryPolicy: EntryPolicy;
+  cooldownHours: EntryCooldownHours;
+}
+
+/** Select a saved Segment. Saving the same Segment keeps the reviewed copy unless refreshed. */
+model SegmentTriggerInput {
+  kind: "segment";
+  segmentId: EntityId;
+
+  /** Replace the reviewed audience with the Segment's current Condition and source metadata. */
+  refresh?: boolean = false;
+
+  entryPolicy?: EntryPolicy = EntryPolicy.once;
+  cooldownHours?: EntryCooldownHours = 1;
+}
+
+/** What enrolls a Contact in an automation. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AutomationTrigger {
   event: EventTrigger,
   date: DateTrigger,
+  segment: SegmentTrigger,
 }
 
-/** What enrolls a Contact in an automation, by `kind`: an Event matcher or a date */
+/** What enrolls a Contact in an automation, as a request writes it. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AutomationTriggerInput {
   event: EventTriggerInput,
   date: DateTriggerInput,
+  segment: SegmentTriggerInput,
 }
 
-/** An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,
- * and an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same action
- * where `status` is `paid` reaches the goal. The Event that began the enrollment never ends it. */
-model EventMatcher {
-  /** The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed. */
-  action: string;
+/** System Event actions eligible for Automation exit on at least one Channel. */
+@systemEventSelection("exit")
+enum AutomationExitAction {
+  ...SystemEventAction,
+}
 
-  /** The tests of the Event's own properties it must pass; absent, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`). */
+model AutomationExitSystemSelection {
+  kind: "system";
+  action: AutomationExitAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationExitSystemSelectionInput is AutomationExitSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationExitSelection {
+  system: AutomationExitSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationExitSelectionInput {
+  system: AutomationExitSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** System Event actions eligible for Automation goal on at least one Channel. */
+@systemEventSelection("goal")
+enum AutomationGoalAction {
+  ...SystemEventAction,
+}
+
+model AutomationGoalSystemSelection {
+  kind: "system";
+  action: AutomationGoalAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationGoalSystemSelectionInput is AutomationGoalSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationGoalSelection {
+  system: AutomationGoalSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationGoalSelectionInput {
+  system: AutomationGoalSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** System Event actions eligible for Automation wait on at least one Channel. */
+@systemEventSelection("wait")
+enum AutomationWaitAction {
+  ...SystemEventAction,
+}
+
+model AutomationWaitSystemSelection {
+  kind: "system";
+  action: AutomationWaitAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationWaitSystemSelectionInput is AutomationWaitSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationWaitSelection {
+  system: AutomationWaitSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationWaitSelectionInput {
+  system: AutomationWaitSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** An Event matcher that reaches the Enrollment's goal (ADR 0133). */
+model EventMatcher {
+  selection: AutomationGoalSelection;
   filter?: EventFilter;
 }
 
-/** An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a
- * request writes it */
 model EventMatcherInput {
-  /** The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationGoalSelectionInput;
+  filter?: EventFilterInput;
+}
 
-  /** The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`). */
+/** An Event matcher that a Wait for event awaits (ADR 0124). */
+model WaitEventMatcher {
+  selection: AutomationWaitSelection;
+  filter?: EventFilter;
+}
+
+model WaitEventMatcherInput {
+  selection: AutomationWaitSelectionInput;
   filter?: EventFilterInput;
 }
 
 /** An Event matcher that exits an Automation Enrollment. */
 model AutomationExitMatcher {
-  ...EventMatcher;
+  selection: AutomationExitSelection;
+  filter?: EventFilter;
 
-  /** For `email.unsubscribed`, require the source actually opted out of to be this Automation,
-   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
-   * which source the Contact left. Omitted or false matches by action and filter alone. */
+  /** For email.unsubscribed, require the source opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
   coversAutomationEmail?: boolean;
 }
 
-/** An Automation exit matcher as a request writes it. */
 model AutomationExitMatcherInput {
-  ...EventMatcherInput;
+  selection: AutomationExitSelectionInput;
+  filter?: EventFilterInput;
 
-  /** For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+  /** For email.unsubscribed, require the source opted out of to cover this Automation's
    * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
   coversAutomationEmail?: boolean;
 }
@@ -1200,6 +1328,18 @@ model AutomationStructuralWarning {
   stepId?: StepId;
 }
 
+/** Observation of the current Segment Trigger. Present while that Trigger is active. */
+model SegmentObservation {
+  /** When this active observation started. */
+  startedAt: Timestamp;
+
+  /** Last completed observation. Unset while the initial baseline is being established. */
+  observedAt?: Timestamp;
+
+  /** The most recent reset after an observation gap longer than 24 hours. */
+  gapAt?: Timestamp;
+}
+
 /** One version of an automation's definition: what publishing makes it do (ADR 0065) */
 model AutomationVersion {
   /** 1 for the first version, plus one per version after it */
@@ -1226,7 +1366,13 @@ model AutomationVersion {
 /** Request body for creating an automation (always created inactive) */
 @example(#{
   name: "Welcome",
-  trigger: #{ kind: "event", action: "contact.created" },
+  trigger: #{
+    kind: "event",
+    selection: #{
+      kind: "system",
+      action: AutomationStartAction.contactCreated,
+    },
+  },
   steps: #{
     steps: #[
       #{ type: "wait", seconds: 3600 },
@@ -1954,7 +2100,10 @@ const automationVersionExample: AutomationVersion = #{
   number: 1,
   trigger: #{
     kind: "event",
-    action: "contact.created",
+    selection: #{
+      kind: "system",
+      action: AutomationStartAction.contactCreated,
+    },
     entryPolicy: EntryPolicy.once,
     cooldownHours: 1,
     enrollmentKey: "",

@@ -3,13 +3,14 @@ import { expect, test, vi } from 'vitest'
 
 import {
   handleSiteAuditList,
+  handleSiteEventsActions,
   handleSiteWebhooksDelete,
   handleSiteWebhooksGet,
   handleSiteWebhooksTest,
 } from '../../../generated/site/msw.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, TIMESTAMPS } from '../../../test/payloads.ts'
+import { eventActions, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -78,6 +79,7 @@ test('sends a test event to the open endpoint only after confirming the event ty
   const id = testId(1)
   const sent: string[] = []
   worker.use(
+    handleSiteEventsActions({ body: eventActions([]) }),
     handleSiteWebhooksTest(({ params }) => {
       sent.push(params.id)
       return HttpResponse.json({ delivered: true, status: 204 })

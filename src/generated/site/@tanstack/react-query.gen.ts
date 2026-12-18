@@ -2236,7 +2236,7 @@ export const siteAutomationReportsGetQueryKey = (options: Options<SiteAutomation
  * The opens and clicks of an automation's messages, with a count per clicked link, and its
  * results over a period. The engagement figures are the automation's whole history: opens come
  * from the `email.opened` Events and clicks from the click Events of every Channel
- * (`email.clicked`, `telegram.clicked`, `sms.clicked`).
+ * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export const siteAutomationReportsGetOptions = (options: Options<SiteAutomationReportsGetData>) => queryOptions<SiteAutomationReportsGetResponse, SiteAutomationReportsGetError, SiteAutomationReportsGetResponse, ReturnType<typeof siteAutomationReportsGetQueryKey>>({
@@ -2877,8 +2877,7 @@ export const siteBroadcastLinksListQueryKey = (options: Options<SiteBroadcastLin
 
 /**
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
- * come from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
- * `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
  */
 export const siteBroadcastLinksListOptions = (options: Options<SiteBroadcastLinksListData>) => queryOptions<SiteBroadcastLinksListResponse, SiteBroadcastLinksListError, SiteBroadcastLinksListResponse, ReturnType<typeof siteBroadcastLinksListQueryKey>>({
@@ -3216,7 +3215,7 @@ export const siteWorkspacesSetConfirmedOptInMutationKey = (options?: Partial<Opt
  * Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:
  * neither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for
  * every email address of a Contact that is mailable now (no Suppression, no opt-out of
- * everything, no Confirmation yet), each with its `marketing.confirmed` Event recorded as
+ * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
  * history that starts no Automation and reaches no webhook, before the policy turns on. It is
  * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
  * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
@@ -7557,7 +7556,7 @@ export const siteWebhooksListInfiniteOptions = (options: Options<SiteWebhooksLis
 export const siteWebhooksCreateMutationKey = (options?: Partial<Options<SiteWebhooksCreateData>>) => createMutationKey('siteWebhooksCreate', options, ['Site Webhooks']);
 
 /**
- * Create a webhook endpoint. Owners and admins only.
+ * Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission.
  */
 export const siteWebhooksCreateMutation = (options?: Partial<Options<SiteWebhooksCreateData>>): UseMutationOptions<SiteWebhooksCreateResponse, SiteWebhooksCreateError, Options<SiteWebhooksCreateData>> => {
   const mutationOptions: UseMutationOptions<SiteWebhooksCreateResponse, SiteWebhooksCreateError, Options<SiteWebhooksCreateData>> = {
@@ -7615,7 +7614,7 @@ export const siteWebhooksGetOptions = (options: Options<SiteWebhooksGetData>) =>
 export const siteWebhooksUpdateMutationKey = (options?: Partial<Options<SiteWebhooksUpdateData>>) => createMutationKey('siteWebhooksUpdate', options, ['Site Webhooks']);
 
 /**
- * Update a webhook endpoint. Owners and admins only.
+ * Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission.
  */
 export const siteWebhooksUpdateMutation = (options?: Partial<Options<SiteWebhooksUpdateData>>): UseMutationOptions<SiteWebhooksUpdateResponse, SiteWebhooksUpdateError, Options<SiteWebhooksUpdateData>> => {
   const mutationOptions: UseMutationOptions<SiteWebhooksUpdateResponse, SiteWebhooksUpdateError, Options<SiteWebhooksUpdateData>> = {

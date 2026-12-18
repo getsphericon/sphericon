@@ -27,7 +27,7 @@ import (
 
 // Clicks in SMS (ADR 0083): every link of a sent text is a short link on the Tracking domain or the
 // Instance's host, unless the message turns link tracking off, and following one records
-// sms.clicked before it redirects. A Test send shows the same form.
+// message.clicked before it redirects. A Test send shows the same form.
 
 const (
 	smsOffer = "https://shop.test/offer?a=1&b=2"
@@ -128,8 +128,8 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	report, err := testhelper.Module[*broadcasts.Module](env).Report(ctx, env.DB.Scoped(fixtures.LacunaID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the SMS report shows clicked")
-	clicks := testhelper.Queued[*sendingevents.SmsClicked](t, env, systemevent.SmsClicked)
-	clickedURLs := lo.Map(clicks, func(c *sendingevents.SmsClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.MessageClick, _ int) string { return c.URL })
 	require.Equal(t, []string{smsOffer, smsOffer, smsCart}, clickedURLs)
 	assert.True(t, clicks[0].Machine)
 	assert.True(t, clicks[1].Machine)
@@ -186,7 +186,7 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	resp := follow(t, env, path, browserUA)
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, smsOffer, resp.Header().Get("Location"))
-	smsClicked := env.QueuedMatching(t, systemevent.SmsClicked, nil)
+	smsClicked := env.QueuedMatching(t, systemevent.MessageClicked, nil)
 	assert.Empty(t, smsClicked, "a Test send's click records nothing")
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send records no message")
@@ -195,9 +195,7 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	assert.Equal(t, []string{path}, unattachedPaths)
 }
 
-// sms.clicked is a Trigger like email.clicked: a person's click on an SMS step's link enrolls the
-// Contact with the click's URL, and a preview fetch starts nothing (ADR 0053, 0083). Fixture: the
-// Automation the fixtures trigger on sms.clicked.
+// A person's click on an SMS step's link can start an Automation; a software fetch cannot.
 func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -212,7 +210,7 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsCart}, trackedURLs)
 	consume := func() []jobs.EvaluateTriggerArgs {
-		return triggersOn(t, env, systemevent.SmsClicked)
+		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
 	follow(t, env, paths[0], whatsAppUA)
@@ -227,9 +225,9 @@ func TestAnSMSStepsLinkClickRecordsTheAutomationAndTriggersAnother(t *testing.T)
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsClickedID), automationrun.ContactID(fixtures.ContactTexterConfirmedID)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, systemevent.SmsClicked, *run.EventAction)
+	assert.Equal(t, systemevent.MessageClicked, *run.EventAction)
 	assert.Equal(t, smsCart, run.EventProperties["url"])
-	clicks := testhelper.Queued[*sendingevents.SmsClicked](t, env, systemevent.SmsClicked)
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
 	last := clicks[len(clicks)-1]
 	assert.Equal(t, sender, last.AutomationID)
 }

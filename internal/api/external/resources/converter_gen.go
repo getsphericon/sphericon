@@ -519,6 +519,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return externalapiAutomationResource, err
 	}
 	externalapiAutomationResource.Live = externalapiNilAutomationVersion
+	externalapiAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -591,7 +592,11 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 }
 func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (external.AutomationExitMatcher, error) {
 	var externalapiAutomationExitMatcher external.AutomationExitMatcher
-	externalapiAutomationExitMatcher.Action = source.Action
+	externalapiAutomationExitSelection, err := automationExitSelection(source)
+	if err != nil {
+		return externalapiAutomationExitMatcher, err
+	}
+	externalapiAutomationExitMatcher.Selection = externalapiAutomationExitSelection
 	externalapiOptEventFilter, err := eventFilter(source.Filter)
 	if err != nil {
 		return externalapiAutomationExitMatcher, err
@@ -810,6 +815,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 			return externalapiAutomationResource, err
 		}
 		externalapiAutomationResource.Live = externalapiNilAutomationVersion
+		externalapiAutomationResource.SegmentObservation = segmentObservation(source)
 		externalapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return externalapiAutomationResource, err
@@ -1672,11 +1678,13 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	externalapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
 	externalapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	externalapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	externalapiConsentHistoryEntry.LiftedRefusal = external.NewNilBoolFromPtr(source.LiftedRefusal)
 	externalapiConsentHistoryEntry.Wording = external.NewNilStringFromPtr(source.Wording)
 	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.EvidenceSource)
 	externalapiConsentHistoryEntry.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	externalapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	externalapiConsentHistoryEntry.ReturnVia = nilConsentReturnVia(source.ReturnVia)
 	externalapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	externalapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	externalapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
@@ -2342,11 +2350,33 @@ func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) exte
 	externalapiEnrollStep.AutomationId = EntityID(source.AutomationID)
 	return externalapiEnrollStep
 }
+func (c *ConverterImpl) EnrollmentExitReasonToResource(source automationrun.ExitReason) external.EnrollmentExitReason {
+	var externalapiEnrollmentExitReason external.EnrollmentExitReason
+	switch source {
+	case automationrun.ExitReasonConfigured:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonConfigured
+	case automationrun.ExitReasonDeactivated:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonDeactivated
+	case automationrun.ExitReasonDirect:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonDirect
+	case automationrun.ExitReasonMerged:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonMerged
+	case automationrun.ExitReasonReply:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonReply
+	case automationrun.ExitReasonTelegramLink:
+		externalapiEnrollmentExitReason = external.EnrollmentExitReasonTelegramLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEnrollmentExitReason
+}
 func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) external.EnrollmentFailureKind {
 	var externalapiEnrollmentFailureKind external.EnrollmentFailureKind
 	switch source {
 	case automationrun.FailureKindBlockedAddress:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindBlockedAddress
+	case automationrun.FailureKindExecution:
+		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindExecution
 	case automationrun.FailureKindHTTPStatus:
 		externalapiEnrollmentFailureKind = external.EnrollmentFailureKindHTTPStatus
 	case automationrun.FailureKindInvalidBody:
@@ -2388,9 +2418,12 @@ func (c *ConverterImpl) EnrollmentTimelineToResource(source *ent.AutomationRun) 
 	var externalapiEnrollmentTimeline external.EnrollmentTimeline
 	if source != nil {
 		externalapiEnrollmentTimeline.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		externalapiEnrollmentTimeline.ExitReason = optEnrollmentExitReason(c, (*source).ExitReason)
+		externalapiEnrollmentTimeline.DecidingAction = external.NewOptStringFromPtr((*source).DecidingAction)
 		externalapiEnrollmentTimeline.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
 		externalapiEnrollmentTimeline.Timeline = enrollmentTimeline(c, source)
 		externalapiEnrollmentTimeline.EndedAt = optTimestamp((*source).EndedAt)
+		externalapiEnrollmentTimeline.Failure = enrollmentFailure(c, source)
 	}
 	return externalapiEnrollmentTimeline
 }
@@ -2401,9 +2434,12 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		externalapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
 		externalapiEnrollmentResource.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		externalapiEnrollmentResource.ExitReason = optEnrollmentExitReason(c, (*source).ExitReason)
+		externalapiEnrollmentResource.DecidingAction = external.NewOptStringFromPtr((*source).DecidingAction)
 		externalapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		externalapiEnrollmentResource.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
 		externalapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
+		externalapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		externalapiEnrollmentResource.CurrentStepId = optStepID((*source).CurrentStepID)
 		externalapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		externalapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)
@@ -3659,7 +3695,11 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (external
 	var externalapiRuleVersion external.RuleVersion
 	if source != nil {
 		externalapiRuleVersion.Number = count((*source).Version)
-		externalapiRuleVersion.TriggerEvents = rules.Triggers(source)
+		externalapiRuleTriggerEventList, err := ruleTriggerEvents(source)
+		if err != nil {
+			return externalapiRuleVersion, err
+		}
+		externalapiRuleVersion.TriggerEvents = externalapiRuleTriggerEventList
 		externalapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
 			return externalapiRuleVersion, err
@@ -4977,10 +5017,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookResource.EventTypes = make([]string, len((*source).EventTypes))
-		for i := 0; i < len((*source).EventTypes); i++ {
-			externalapiWebhookResource.EventTypes[i] = (*source).EventTypes[i]
-		}
+		externalapiWebhookResource.EventTypes = webhookSelections((*source).EventTypes)
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)

@@ -32,9 +32,9 @@ func TestExternalAutomationExitAndGoalEvents(t *testing.T) {
 	require.NoError(t, err)
 
 	exits := testhelper.JSONOfEach(t, created.Response.Draft.Value.ExitEvents)
-	assert.JSONEq(t, `[{"action":"account_closed"}]`, exits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}}]`, exits)
 	goal := testhelper.JSONOf(t, &created.Response.Draft.Value.GoalEvent)
-	assert.JSONEq(t, `{"action":"`+systemevent.ContactTagged+`","filter":`+tagIsVip+`}`, goal)
+	assert.JSONEq(t, `{"selection":{"kind":"system","action":"`+systemevent.ContactTagged+`"},"filter":`+tagIsVip+`}`, goal)
 }
 
 // On a published Automation an edit of the exit and goal events writes the draft (ADR 0065): the
@@ -51,11 +51,11 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 
 	live, draft := res.Response.Live.Value, res.Response.Draft.Value
 	liveExits := testhelper.JSONOfEach(t, live.ExitEvents)
-	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, liveExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.MessageClicked+`"}}]`, liveExits)
 	liveGoal := testhelper.JSONOf(t, &live.GoalEvent)
-	assert.JSONEq(t, `{"action":"payment_succeeded"}`, liveGoal)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"payment_succeeded"}}`, liveGoal)
 	draftExits := testhelper.JSONOfEach(t, draft.ExitEvents)
-	assert.JSONEq(t, `[{"action":"card_removed"}]`, draftExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"card_removed"}}]`, draftExits)
 	draftGoal := testhelper.JSONOf(t, &draft.GoalEvent)
-	assert.JSONEq(t, `{"action":"invoice_paid"}`, draftGoal)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"invoice_paid"}}`, draftGoal)
 }

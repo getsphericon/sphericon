@@ -48,7 +48,10 @@ function awaiting(...actions: string[]): AutomationStep {
     type: 'wait_for_event',
     name: 'purchase',
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: actions.map((action) => ({ action })) },
+    awaits: {
+      kind: 'event',
+      matchers: actions.map((action) => ({ selection: { kind: 'customer', action } })),
+    },
     arrived: { id: stepId(41), steps: [] },
     timedOut: { id: stepId(42), steps: [] },
   }
@@ -82,7 +85,7 @@ test.each([
   "a refusal of an email's message in %s is the node's alert in its panel",
   async (_, at, refusal) => {
     const { screen } = await renderEditor(
-      draftAutomation([EMAIL], { trigger: eventTrigger('email.clicked') }),
+      draftAutomation([EMAIL], { trigger: eventTrigger('message.clicked') }),
       refusing({ [at]: [refusal] }),
     )
 
@@ -114,7 +117,7 @@ test("an edit of one refused field leaves the node's other refusals", async () =
   const nameRefusal = 'the name "hook" is step 2\'s'
   const urlRefusal = 'http step url must be an http(s) url'
   const { screen } = await renderEditor(
-    draftAutomation([HOOK], { trigger: eventTrigger('email.clicked') }),
+    draftAutomation([HOOK], { trigger: eventTrigger('message.clicked') }),
     refusing({ 'steps.steps[0].name': [nameRefusal], 'steps.steps[0].url': [urlRefusal] }),
   )
 
@@ -151,7 +154,7 @@ const SPLIT: AutomationStep = {
 test("a Split's weight edited after its refusal drops it from the node and from the panel", async () => {
   const refusal = 'path 2: a weight is at least 1, this one is 0'
   const { screen } = await renderEditor(
-    draftAutomation([SPLIT], { trigger: eventTrigger('email.clicked') }),
+    draftAutomation([SPLIT], { trigger: eventTrigger('message.clicked') }),
     refusing({ 'steps.steps[0].paths[1].weight': [refusal] }),
   )
 
@@ -185,7 +188,7 @@ const THREE_PATHS: AutomationStep = {
 test("a Split's path removed after a refusal leaves no refusal on another path", async () => {
   const refusal = 'path 1: a weight is at least 1, this one is 0'
   const { screen } = await renderEditor(
-    draftAutomation([THREE_PATHS], { trigger: eventTrigger('email.clicked') }),
+    draftAutomation([THREE_PATHS], { trigger: eventTrigger('message.clicked') }),
     refusing({ 'steps.steps[0].paths[0].weight': [refusal] }),
   )
 
@@ -207,12 +210,15 @@ test("a Split's path removed after a refusal leaves no refusal on another path",
 test('a refusal of the Trigger event, an exit and the goal shows at their controls', async () => {
   const { screen } = await renderEditor(
     withEnds(draftAutomation([], { trigger: eventTrigger('') }), {
-      exitEvents: [{ action: 'unsubscribed' }, { action: 'paid' }],
-      goalEvent: { action: 'purchase' },
+      exitEvents: [
+        { selection: { kind: 'customer', action: 'unsubscribed' } },
+        { selection: { kind: 'customer', action: 'paid' } },
+      ],
+      goalEvent: { selection: { kind: 'customer', action: 'purchase' } },
     }),
     refusing({
-      'trigger.action': ['the event is empty'],
-      'exitEvents[1].action': ['"paid" is recorded in the Contact\'s history'],
+      'trigger.selection.action': ['the event is empty'],
+      'exitEvents[1].selection.action': ['"paid" is recorded in the Contact\'s history'],
       'goalEvent.filter': ['the filter: a property test needs a key'],
     }),
   )
@@ -245,9 +251,9 @@ test("a refusal of a date Trigger's exit shows at the exit", async () => {
           localTime: '10:00',
         },
       }),
-      { exitEvents: [{ action: 'paid' }], goalEvent: null },
+      { exitEvents: [{ selection: { kind: 'customer', action: 'paid' } }], goalEvent: null },
     ),
-    refusing({ 'exitEvents[0].action': ['the event is recorded in the history'] }),
+    refusing({ 'exitEvents[0].selection.action': ['the event is recorded in the history'] }),
   )
 
   await save(screen)
@@ -264,11 +270,13 @@ test("a refusal of a date Trigger's exit shows at the exit", async () => {
 
 // An awaited Event's refusal is the row's, said once: not under the list too.
 test('a refusal of an awaited Event and of the Condition shows at their controls', async () => {
-  const refusal = 'an awaited event: "email.sent" is not a customer action'
+  const refusal = 'an awaited event: "message.sent" is not a customer action'
   const { screen } = await renderEditor(
-    draftAutomation([awaiting('paid', 'email.sent')], { trigger: eventTrigger('email.clicked') }),
+    draftAutomation([awaiting('paid', 'message.sent')], {
+      trigger: eventTrigger('message.clicked'),
+    }),
     refusing({
-      'steps.steps[0].awaits.matchers[1].action': [refusal],
+      'steps.steps[0].awaits.matchers[1].selection.action': [refusal],
       'steps.steps[0].awaits.condition': ['the condition: it tests nothing'],
     }),
   )
@@ -293,10 +301,12 @@ test('a refusal of an awaited Event and of the Condition shows at their controls
 
 // A blank row is never sent, so the server counts the rows without it.
 test('a refusal of an awaited Event below a blank row shows at the row it is about', async () => {
-  const refusal = 'an awaited event: "email.sent" is not a customer action'
+  const refusal = 'an awaited event: "message.sent" is not a customer action'
   const { screen } = await renderEditor(
-    draftAutomation([awaiting('paid', 'email.sent')], { trigger: eventTrigger('email.clicked') }),
-    refusing({ 'steps.steps[0].awaits.matchers[0].action': [refusal] }),
+    draftAutomation([awaiting('paid', 'message.sent')], {
+      trigger: eventTrigger('message.clicked'),
+    }),
+    refusing({ 'steps.steps[0].awaits.matchers[0].selection.action': [refusal] }),
   )
   await nodeButton(screen, 'Wait for event').click()
   const panel = panelOf(screen, 'Wait for event')
@@ -316,11 +326,14 @@ test('a refusal of an awaited Event below a blank row shows at the row it is abo
 test('a refusal of an exit event below a blank row shows at the row it is about', async () => {
   const refusal = 'the event is recorded in the history'
   const { screen } = await renderEditor(
-    withEnds(draftAutomation([], { trigger: eventTrigger('email.clicked') }), {
-      exitEvents: [{ action: 'unsubscribed' }, { action: 'paid' }],
+    withEnds(draftAutomation([], { trigger: eventTrigger('message.clicked') }), {
+      exitEvents: [
+        { selection: { kind: 'customer', action: 'unsubscribed' } },
+        { selection: { kind: 'customer', action: 'paid' } },
+      ],
       goalEvent: null,
     }),
-    refusing({ 'exitEvents[0].action': [refusal] }),
+    refusing({ 'exitEvents[0].selection.action': [refusal] }),
   )
   await nodeButton(screen, 'Trigger').click()
   const panel = panelOf(screen, 'Trigger')

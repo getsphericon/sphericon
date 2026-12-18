@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -86,7 +87,7 @@ func TestAScannerClickRedirectsAndCountsNowhere(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, linkA, resp.Header().Get("Location"))
 
-	e := onlyEngagement(t, env, systemevent.EmailClicked)
+	e := onlyClick(t, env)
 	assert.True(t, e.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt, "a machine click stamps nothing")
@@ -120,7 +121,7 @@ func TestAPersonsHitIsUnaffected(t *testing.T) {
 
 	open := onlyEngagement(t, env, systemevent.EmailOpened)
 	assert.False(t, open.Machine)
-	click := onlyEngagement(t, env, systemevent.EmailClicked)
+	click := onlyClick(t, env)
 	assert.False(t, click.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
@@ -149,7 +150,7 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 
 			open := onlyEngagement(t, env, systemevent.EmailOpened)
 			assert.False(t, open.Machine, "the proxy loaded the images of a message being shown")
-			click := onlyEngagement(t, env, systemevent.EmailClicked)
+			click := onlyClick(t, env)
 			assert.True(t, click.Machine, "the proxy also fetches the URLs a message carries")
 
 			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
@@ -200,10 +201,10 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	const alice = `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + fixtures.ContactAliceEmail + `"}}`
-	matching := func(action string) int32 {
+	matching := func(action, channels string, times int) int32 {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","entries":[` + alice +
-			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
+			`,{"kind":"event","selection":{"kind":"system","action":"` + action + `","channels":` + channels + `},"operator":"atLeast","times":` + strconv.Itoa(times) + `}]}`
 		// test writes: the Segment preview is a read over POST that stores nothing; its count of matches is what the test asserts
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
@@ -215,13 +216,20 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), scannerUA, personAddr)
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkA), scannerUA, personAddr)
-	assert.Zero(t, matching(systemevent.EmailOpened), "a machine open is no open")
-	assert.Zero(t, matching(systemevent.EmailClicked), "a machine click is no click")
+	assert.Zero(t, matching(systemevent.EmailOpened, `["email"]`, 1), "a machine open is no open")
+	assert.Zero(t, matching(systemevent.MessageClicked, `["email"]`, 1), "a machine click is no click")
 
 	hit(t, env, openPath(t, env, fixtures.OutboundMessageTrackingSampleID), personUA, personAddr)
 	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
-	assert.EqualValues(t, 1, matching(systemevent.EmailOpened))
-	assert.EqualValues(t, 1, matching(systemevent.EmailClicked))
+	assert.EqualValues(t, 1, matching(systemevent.EmailOpened, `["email"]`, 1))
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email"]`, 1))
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 1))
+	assert.Zero(t, matching(systemevent.MessageClicked, `["sms","telegram"]`, 1))
+
+	assert.Zero(t, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "only one human click so far")
+	hit(t, env, clickPathTo(t, env, fixtures.OutboundMessageTrackingSampleID, linkB), personUA, personAddr)
+	assert.EqualValues(t, 1, matching(systemevent.MessageClicked, `["email","sms","telegram"]`, 2), "repeat human clicks are independent")
+
 }
 
 func TestTheEventListLeavesOutMachineEventsUnlessAskedFor(t *testing.T) {
@@ -297,4 +305,13 @@ func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 	require.NoError(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
 	machineHit(publishedAddr, true, "the published range is listed")
 	machineHit(relayAddr, false, "the list is replaced as a whole")
+}
+
+func onlyClick(t *testing.T, env *testhelper.TestEnv) *sendingevents.MessageClick {
+	t.Helper()
+	got := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	require.Equal(t, []int64{fixtures.OutboundMessageTrackingSampleID}, lo.Map(got, func(e *sendingevents.MessageClick, _ int) int64 {
+		return e.OutboundMessageID
+	}))
+	return got[0]
 }

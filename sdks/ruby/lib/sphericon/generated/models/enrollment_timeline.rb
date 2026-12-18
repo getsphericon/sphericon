@@ -24,6 +24,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # The Event action that decided the exit or goal, when one did.
+        def deciding_action
+          @backing_store.get("decidingAction")
+        end
+
+        def deciding_action=(value)
+          @backing_store.set("decidingAction", value)
+        end
+
         # The endedAt property
         def ended_at
           @backing_store.get("endedAt")
@@ -31,6 +40,24 @@ module Sphericon
 
         def ended_at=(value)
           @backing_store.set("endedAt", value)
+        end
+
+        # Why an exited Enrollment stopped.
+        def exit_reason
+          @backing_store.get("exitReason")
+        end
+
+        def exit_reason=(value)
+          @backing_store.set("exitReason", value)
+        end
+
+        # The failure category and any diagnostics from its HTTP Step.
+        def failure
+          @backing_store.get("failure")
+        end
+
+        def failure=(value)
+          @backing_store.set("failure", value)
         end
 
         # The keyValue property
@@ -80,7 +107,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "decidingAction" => ->(n) { @backing_store.set("decidingAction", n.get_string_value) },
             "endedAt" => ->(n) { @backing_store.set("endedAt", n.get_date_time_value) },
+            "exitReason" => ->(n) { @backing_store.set("exitReason", n.get_enum_value(Sphericon::Generated::Models::EnrollmentExitReason)) },
+            "failure" => ->(n) { @backing_store.set("failure", n.get_object_value(->(pn) { Sphericon::Generated::Models::EnrollmentFailure.create_from_discriminator_value(pn) })) },
             "keyValue" => ->(n) { @backing_store.set("keyValue", n.get_string_value) },
             "progressState" => ->(n) { @backing_store.set("progressState", n.get_enum_value(Sphericon::Generated::Models::EnrollmentProgressState)) },
             "timeline" => ->(n) { @backing_store.set("timeline", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EnrollmentTimelineStep.create_from_discriminator_value(pn) })) }
@@ -93,7 +123,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_string_value("decidingAction", @backing_store.get("decidingAction"))
           writer.write_date_time_value("endedAt", @backing_store.get("endedAt"))
+          writer.write_enum_value("exitReason", @backing_store.get("exitReason"))
+          writer.write_object_value("failure", @backing_store.get("failure"))
           writer.write_string_value("keyValue", @backing_store.get("keyValue"))
           writer.write_enum_value("progressState", @backing_store.get("progressState"))
           writer.write_collection_of_object_values("timeline", @backing_store.get("timeline"))

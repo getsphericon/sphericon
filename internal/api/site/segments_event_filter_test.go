@@ -22,7 +22,7 @@ import (
 
 // clickedIn is an event test of a click of the Broadcast id whose link holds pricing, at least once.
 func clickedIn(id int64, extra string) string {
-	return `{"kind":"event","action":"email.clicked","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+	return `{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 		`{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}` + extra + `]}}`
 }
 
@@ -72,9 +72,9 @@ func TestSiteSegmentCountsOnlyTheEventsWhosePropertiesPass(t *testing.T) {
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	const paid = `{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}`
 
-	paidOnly, err := createDunderSegment(t, c, "Paid", `{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[`+paid+`]}}`)
+	paidOnly, err := createDunderSegment(t, c, "Paid", `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[`+paid+`]}}`)
 	require.NoError(t, err)
-	notPaid, err := createDunderSegment(t, c, "Not paid", `{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","not":true,"entries":[`+paid+`]}}`)
+	notPaid, err := createDunderSegment(t, c, "Not paid", `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","not":true,"entries":[`+paid+`]}}`)
 	require.NoError(t, err)
 	paidMembers, notPaidMembers := dunderMembers(t, c, paidOnly), dunderMembers(t, c, notPaid)
 
@@ -129,9 +129,9 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 
 	_, otherWorkspaces := createDunderSegment(t, c, "Acme's", clickedIn(fixtures.BroadcastArchivedID, ""))
 	_, noAutomation := createDunderSegment(t, c, "No such automation",
-		`{"kind":"event","action":"email.sent","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+strconv.FormatInt(999999, 10)+`"}]}}`)
+		`{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+strconv.FormatInt(999999, 10)+`"}]}}`)
 	_, notAMessage := createDunderSegment(t, c, "Ordered from the newsletter",
-		`{"kind":"event","action":"order.completed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(fixtures.BroadcastDunderNewsletterID, 10)+`"}]}}`)
+		`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(fixtures.BroadcastDunderNewsletterID, 10)+`"}]}}`)
 
 	refused := testhelper.SiteRefusal(t, otherWorkspaces, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noAutomation, http.StatusBadRequest)
@@ -145,7 +145,7 @@ func TestSiteTagDeleteRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	_, err := createDunderSegment(t, c, "Became a trial",
-		`{"kind":"group","combinator":"or","entries":[{"kind":"event","action":"contact.tagged","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}`)
+		`{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}`)
 	require.NoError(t, err)
 
 	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), ID: idStr(fixtures.TagDunderTrialID)})
@@ -160,7 +160,7 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	_, err := createDunderSegment(t, c, "Changed plan",
-		`{"kind":"event","action":"contact.field_changed","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"key","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
+		`{"kind":"event","selection":{"kind":"system","action":"contact.field_changed","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"customFieldKey","test":{"kind":"text","operator":"eq","value":"plan"}}]}}`)
 	require.NoError(t, err)
 	plan := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DunderID), "plan")
 
@@ -178,7 +178,7 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return opened.AddDate(0, 0, 500) }))
 	c := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
 	ctx := t.Context()
-	cond := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1}`)
+	cond := oneLeaf(t, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1}`)
 
 	seg, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened ever", Condition: cond},
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
@@ -189,7 +189,7 @@ func TestSiteSegmentMatchesAnOpen500DaysOld(t *testing.T) {
 		siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 	require.NoError(t, err)
 	within := func(days int) int32 {
-		leaf := oneLeaf(t, `{"kind":"event","action":"email.opened","operator":"atLeast","times":1,"withinDays":`+strconv.Itoa(days)+`}`)
+		leaf := oneLeaf(t, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1,"withinDays":`+strconv.Itoa(days)+`}`)
 		res, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(leaf)},
 			siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
 		require.NoError(t, err)
@@ -214,7 +214,7 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 	ctx := t.Context()
 	rule := func(leaf string) error {
 		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName("Clickers"), TriggerEvents: []string{"signed_up"},
+			Name: siteapi.NewOptName("Clickers"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signed_up"),
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
 			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
@@ -230,8 +230,8 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 
 	knownRule := rule(clickedIn(fixtures.BroadcastDunderNewsletterID, pricingLink))
 	unknownRule := rule(clickedIn(fixtures.BroadcastArchivedID, ""))
-	knownTrigger := automation("email.clicked", fixtures.BroadcastDunderNewsletterID)
-	unknownTrigger := automation("email.clicked", fixtures.BroadcastArchivedID)
+	knownTrigger := automation("message.clicked", fixtures.BroadcastDunderNewsletterID)
+	unknownTrigger := automation("message.clicked", fixtures.BroadcastArchivedID)
 	orderTrigger := automation("order.completed", fixtures.BroadcastDunderNewsletterID)
 
 	require.NoError(t, knownRule)
@@ -287,7 +287,7 @@ func TestSiteSegmentCountsMatchingEventsRatherThanMatchingElements(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.DunderID)
-	const leaf = `{"kind":"event","action":"segment_purchase_completed","operator":"atLeast","times":2,"withinDays":7,
+	const leaf = `{"kind":"event","selection":{"kind":"customer","action":"segment_purchase_completed"},"operator":"atLeast","times":2,"withinDays":7,
 		"filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},

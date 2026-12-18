@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -101,8 +102,11 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
 	// test writes: the trigger Event enrolling Bob, in the active Automation only, is the operation under test.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}})
-	require.NoError(t, err)
+	require.NoError(t, env.Publisher().Publish(ctx, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Action: trigger, OccurredAt: time.Now(),
+	}))
+	// test writes: execute the Trigger evaluations that decide which Automation enrolls Bob.
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
 	enrolled, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingID, fixtures.AutomationJobsGreetingInactiveID)).

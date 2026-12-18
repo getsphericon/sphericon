@@ -15,7 +15,7 @@ import (
 // keyedTrigger is an Event Trigger keyed by the property (ADR 0165).
 func keyedTrigger(action, key string) siteapi.AutomationTriggerInput {
 	return siteapi.AutomationTriggerInput{OneOf: siteapi.NewEventTriggerInputAutomationTriggerInputSum(siteapi.EventTriggerInput{
-		Kind: siteapi.EventTriggerInputKindEvent, Action: action, EnrollmentKey: siteapi.NewOptString(key),
+		Kind: siteapi.EventTriggerInputKindEvent, Selection: testhelper.SiteTrigger(action).OneOf.EventTriggerInput.Selection, EnrollmentKey: siteapi.NewOptString(key),
 	})}
 }
 
@@ -37,9 +37,9 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, keyed)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, keyed)
 	replaced := testhelper.JSONOf(t, &unkeyed.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
 		"a Trigger replaces its Enrollment key with it")
 }
 
@@ -53,7 +53,7 @@ func TestSiteTakesABlankEnrollmentKeyAsNone(t *testing.T) {
 	require.NoError(t, err)
 
 	trigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, trigger)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, trigger)
 }
 
 // Each of a Contact's Enrollments in a keyed Automation shows its key value (fixture Order series:

@@ -306,13 +306,11 @@ func TestAnUnblockThatLiftsTheOptOutIsAReturnInTheConsentHistory(t *testing.T) {
 	})
 	require.True(t, ok)
 	facts := lo.Map(user.Entries, func(e contactconsent.HistoryEntry, _ int) string {
-		return fmt.Sprintf("%s source=%s changed nothing=%t", e.Kind, lo.FromPtr(e.SendingSource).Kind(), e.ChangedNothing)
+		return fmt.Sprintf("%s source=%s return origin=%s changed nothing=%t", e.Kind, lo.FromPtr(e.SendingSource).Kind(), e.ReturnVia, e.ChangedNothing)
 	})
-	// Not their order: telegram.unsubscribed occurs when it is recorded, telegram.resubscribed at
-	// the update's date.
 	assert.ElementsMatch(t, []string{
-		"opted_out source=everything changed nothing=false",
-		"returned source=everything changed nothing=false",
+		"opted_out source=everything return origin= changed nothing=false",
+		"returned source=everything return origin=unblock changed nothing=false",
 	}, facts)
 }
 

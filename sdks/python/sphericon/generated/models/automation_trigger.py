@@ -8,11 +8,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .date_trigger import DateTrigger
     from .event_trigger import EventTrigger
+    from .segment_trigger import SegmentTrigger
 
 @dataclass
 class AutomationTrigger(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes DateTrigger, EventTrigger
+    Composed type wrapper for classes DateTrigger, EventTrigger, SegmentTrigger
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -21,6 +22,8 @@ class AutomationTrigger(BackedModel, ComposedTypeWrapper, Parsable):
     date_trigger: Optional[DateTrigger] = None
     # Composed type representation for type EventTrigger
     event_trigger: Optional[EventTrigger] = None
+    # Composed type representation for type SegmentTrigger
+    segment_trigger: Optional[SegmentTrigger] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationTrigger:
@@ -45,6 +48,10 @@ class AutomationTrigger(BackedModel, ComposedTypeWrapper, Parsable):
             from .event_trigger import EventTrigger
 
             result.event_trigger = EventTrigger()
+        elif mapping_value and mapping_value.casefold() == "segment".casefold():
+            from .segment_trigger import SegmentTrigger
+
+            result.segment_trigger = SegmentTrigger()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -54,11 +61,14 @@ class AutomationTrigger(BackedModel, ComposedTypeWrapper, Parsable):
         """
         from .date_trigger import DateTrigger
         from .event_trigger import EventTrigger
+        from .segment_trigger import SegmentTrigger
 
         if self.date_trigger:
             return self.date_trigger.get_field_deserializers()
         if self.event_trigger:
             return self.event_trigger.get_field_deserializers()
+        if self.segment_trigger:
+            return self.segment_trigger.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -73,5 +83,7 @@ class AutomationTrigger(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.date_trigger)
         elif self.event_trigger is not None:
             writer.write_object_value(None, self.event_trigger)
+        elif self.segment_trigger is not None:
+            writer.write_object_value(None, self.segment_trigger)
     
 

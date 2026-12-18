@@ -3,20 +3,26 @@ import { camelCase } from 'es-toolkit'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ChannelStateChannel, SystemEventAction } from '../generated/site/types.gen.ts'
+import {
+  ChannelStateChannel,
+  InstanceActivityAction,
+  WebhookOperationalAction,
+} from '../generated/site/types.gen.ts'
+import { systemEventCatalogue } from '../generated/systemEvents.ts'
 import { actionFilter } from '../utils/actionFilter.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
-import { AUDIT_ENTRY_EVENT, PAGE_VIEW_ACTION } from '../utils/systemEvents.ts'
+import { PAGE_VIEW_ACTION, isSystemEvent } from '../utils/systemEvents.ts'
 import type { WordedAction } from '../utils/systemEvents.ts'
 
-type WordedActionKey = CodeKey<WordedAction>
+type WordedActionKey = CodeKey<WordedAction | InstanceActivityAction | WebhookOperationalAction>
 
 // The actions the app words. Any other is a customer's own, shown as tracked even when its name
-// happens to camel-case to a worded one's key (`email_sent`).
+// happens to camel-case to a worded one's key (`message_sent`).
 const wordedActions = new Set<string>([
-  ...Object.values(SystemEventAction),
+  ...Object.keys(systemEventCatalogue),
   PAGE_VIEW_ACTION,
-  AUDIT_ENTRY_EVENT,
+  ...Object.values(WebhookOperationalAction),
+  ...Object.values(InstanceActivityAction),
 ])
 
 // useEventActionLabel names an Event action for a person: an action the system records (`email.*`,
@@ -43,9 +49,6 @@ export function useEventActionFilter(): OptionsFilter {
   return actionFilter(({ value }) => labelOf(value))
 }
 
-// The channel a System event's code starts with (`email.opened`), for every action the app words.
-type ActionChannel<A extends string> = A extends `${infer Channel}.${string}` ? Channel : never
-
 // The groups a picker of Event actions shows, in this order: the System events by what they happen
 // on (the Contact, each Channel, an Automation, the website, the Workspace), then the customer's
 // own actions.
@@ -53,31 +56,27 @@ const EVENT_ACTION_GROUPS = [
   'contact',
   ...Object.values(ChannelStateChannel),
   'automation',
+  'message',
   'website',
   'workspace',
   'custom',
 ] as const
 type EventActionGroupKey = (typeof EVENT_ACTION_GROUPS)[number]
 
-// The group of each worded action's channel; the compiler checks that every channel has one.
-const channelGroups: Record<ActionChannel<WordedAction>, EventActionGroupKey> = {
-  contact: 'contact',
-  marketing: 'contact',
-  email: ChannelStateChannel.EMAIL,
-  sms: ChannelStateChannel.SMS,
-  telegram: ChannelStateChannel.TELEGRAM,
-  automation: 'automation',
-  page: 'website',
-  onsite_form: 'website',
-  audit: 'workspace',
-}
-
-const isChannel = (channel: string): channel is keyof typeof channelGroups =>
-  Object.hasOwn(channelGroups, channel)
-
 function groupOf(action: string): EventActionGroupKey {
-  const channel = action.slice(0, action.indexOf('.'))
-  return wordedActions.has(action) && isChannel(channel) ? channelGroups[channel] : 'custom'
+  if (isSystemEvent(action)) {
+    return systemEventCatalogue[action].group
+  }
+  if (action === PAGE_VIEW_ACTION) {
+    return 'website'
+  }
+  if (
+    Object.values<string>(WebhookOperationalAction).includes(action) ||
+    Object.values<string>(InstanceActivityAction).includes(action)
+  ) {
+    return 'workspace'
+  }
+  return 'custom'
 }
 
 export interface EventActionGroup {

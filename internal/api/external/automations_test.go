@@ -50,7 +50,7 @@ func TestExternalAutomationsRead(t *testing.T) {
 	liveTypes := stepTypes(live.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, liveTypes)
 	assert.EqualValues(t, 1, live.Number)
-	assert.Equal(t, "signup", live.Trigger.OneOf.EventTrigger.Action)
+	assert.Equal(t, "signup", live.Trigger.OneOf.EventTrigger.Selection.OneOf.CustomerEventSelection.Action)
 	assert.Equal(t, "Welcome to CodeBasics", live.Steps.Steps[0].OneOf.EmailStep.Subject)
 	assert.EqualValues(t, 86400, live.Steps.Steps[1].OneOf.WaitStep.Seconds)
 	assert.EqualValues(t, 2, draft.Number, "the draft is the version above live")

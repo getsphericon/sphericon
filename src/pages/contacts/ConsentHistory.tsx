@@ -131,11 +131,26 @@ function EntryDetails({
   const provenances = useConfirmationProvenances()
   const trackingProvenances = useTrackingProvenances()
   const reason = entry.suppressionReason
+  const returnVias = {
+    api: t(($) => $.contacts.historyReturnVia.api),
+    confirmation: t(($) => $.contacts.historyReturnVia.confirmation),
+    page: t(($) => $.contacts.historyReturnVia.page),
+    start: t(($) => $.contacts.historyReturnVia.start),
+    unblock: t(($) => $.contacts.historyReturnVia.unblock),
+  }
+  const liftedRefusalLabel = entry.liftedRefusal
+    ? t(($) => $.contacts.historyLiftedSmsOptOutYes)
+    : t(($) => $.contacts.historyLiftedSmsOptOutNo)
   const lines: { id: string; label: string; value: ReactNode }[] = [
     {
       id: 'provenance',
       label: t(($) => $.contacts.emailProvenance),
       value: entry.provenance ? provenances[entry.provenance] : null,
+    },
+    {
+      id: 'liftedRefusal',
+      label: t(($) => $.contacts.historyLiftedSmsOptOut),
+      value: entry.liftedRefusal === null ? null : liftedRefusalLabel,
     },
     { id: 'wording', label: t(($) => $.contacts.emailWording), value: entry.wording },
     { id: 'source', label: t(($) => $.contacts.emailSource), value: entry.source },
@@ -150,7 +165,12 @@ function EntryDetails({
     {
       id: 'via',
       label: t(($) => $.contacts.emailOptOutVia),
-      value: entry.via ? vias[entry.via] : null,
+      value: entry.via && !entry.returnVia ? vias[entry.via] : null,
+    },
+    {
+      id: 'returnVia',
+      label: t(($) => $.contacts.historyReturnOrigin),
+      value: entry.returnVia ? returnVias[entry.returnVia] : null,
     },
     {
       id: 'message',

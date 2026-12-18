@@ -12,17 +12,20 @@ const (
 	OnsiteFormClicked                 = "onsite_form.clicked"
 	OnsiteFormSubmitted               = "onsite_form.submitted"
 	ContactCreated                    = "contact.created"
-	ContactErased                     = "contact.erased"
-	EmailSent                         = "email.sent"
-	EmailDelivered                    = "email.delivered"
+	MessageClicked                    = "message.clicked"
+	MessageSent                       = "message.sent"
+	MessageSkipped                    = "message.skipped"
+	MessageFailed                     = "message.failed"
+	MessageUnconfirmed                = "message.unconfirmed"
+	MessageDelivered                  = "message.delivered"
+	MessageUndelivered                = "message.undelivered"
 	EmailDelayed                      = "email.delayed"
 	EmailDropped                      = "email.dropped"
 	EmailOpened                       = "email.opened"
-	EmailClicked                      = "email.clicked"
 	EmailUnsubscribed                 = "email.unsubscribed"
 	EmailBounced                      = "email.bounced"
 	EmailComplained                   = "email.complained"
-	MarketingConfirmed                = "marketing.confirmed"
+	EmailConfirmed                    = "email.confirmed"
 	ContactTagged                     = "contact.tagged"
 	ContactUntagged                   = "contact.untagged"
 	ContactFieldChanged               = "contact.field_changed"
@@ -30,19 +33,14 @@ const (
 	AutomationCompleted               = "automation.completed"
 	AutomationGoalReached             = "automation.goal_reached"
 	AutomationExited                  = "automation.exited"
+	AutomationFailed                  = "automation.failed"
 	TelegramBound                     = "telegram.bound"
 	TelegramUnbound                   = "telegram.unbound"
 	TelegramReceived                  = "telegram.received"
-	TelegramSent                      = "telegram.sent"
-	TelegramClicked                   = "telegram.clicked"
 	TelegramUnsubscribed              = "telegram.unsubscribed"
 	TelegramResubscribed              = "telegram.resubscribed"
 	SmsReceived                       = "sms.received"
-	SmsSent                           = "sms.sent"
-	SmsDelivered                      = "sms.delivered"
-	SmsUndelivered                    = "sms.undelivered"
 	SmsConfirmed                      = "sms.confirmed"
-	SmsClicked                        = "sms.clicked"
 	SmsUnsubscribed                   = "sms.unsubscribed"
 	EmailEngagementTrackingGranted    = "email.engagement_tracking_granted"
 	EmailEngagementTrackingDenied     = "email.engagement_tracking_denied"
@@ -51,6 +49,7 @@ const (
 	TelegramEngagementTrackingGranted = "telegram.engagement_tracking_granted"
 	TelegramEngagementTrackingDenied  = "telegram.engagement_tracking_denied"
 	EmailResubscribed                 = "email.resubscribed"
+	ContactErased                     = "contact.erased"
 	ContactConsentSuperseded          = "contact.consent_superseded"
 	ContactOptOutsCarried             = "contact.opt_outs_carried"
 )
@@ -62,17 +61,20 @@ var Actions = []string{
 	OnsiteFormClicked,
 	OnsiteFormSubmitted,
 	ContactCreated,
-	ContactErased,
-	EmailSent,
-	EmailDelivered,
+	MessageClicked,
+	MessageSent,
+	MessageSkipped,
+	MessageFailed,
+	MessageUnconfirmed,
+	MessageDelivered,
+	MessageUndelivered,
 	EmailDelayed,
 	EmailDropped,
 	EmailOpened,
-	EmailClicked,
 	EmailUnsubscribed,
 	EmailBounced,
 	EmailComplained,
-	MarketingConfirmed,
+	EmailConfirmed,
 	ContactTagged,
 	ContactUntagged,
 	ContactFieldChanged,
@@ -80,19 +82,14 @@ var Actions = []string{
 	AutomationCompleted,
 	AutomationGoalReached,
 	AutomationExited,
+	AutomationFailed,
 	TelegramBound,
 	TelegramUnbound,
 	TelegramReceived,
-	TelegramSent,
-	TelegramClicked,
 	TelegramUnsubscribed,
 	TelegramResubscribed,
 	SmsReceived,
-	SmsSent,
-	SmsDelivered,
-	SmsUndelivered,
 	SmsConfirmed,
-	SmsClicked,
 	SmsUnsubscribed,
 	EmailEngagementTrackingGranted,
 	EmailEngagementTrackingDenied,
@@ -101,6 +98,7 @@ var Actions = []string{
 	TelegramEngagementTrackingGranted,
 	TelegramEngagementTrackingDenied,
 	EmailResubscribed,
+	ContactErased,
 	ContactConsentSuperseded,
 	ContactOptOutsCarried,
 }

@@ -67,7 +67,7 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 	shop := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	rule, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name:          "Repeat buyer",
-		TriggerEvents: []string{"Order Completed"},
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "Order Completed"),
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}]}`)),
 		Actions: []externalapi.RuleActionInput{applyTagAction("repeat-buyer")},
@@ -100,7 +100,7 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 	shop := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	rule, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name:          "Every order",
-		TriggerEvents: []string{"Order Completed"},
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "Order Completed"),
 		Actions:       []externalapi.RuleActionInput{applyTagAction("ordered")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)

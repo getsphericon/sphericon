@@ -1,16 +1,20 @@
 package contacts_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func TestACreatedContactKeepsTheDoorItCameThrough(t *testing.T) {
@@ -42,4 +46,28 @@ func TestALaterUpsertLeavesTheSourceUnchanged(t *testing.T) {
 	assert.False(t, again.Created)
 	assert.EqualValues(t, fixtures.ContactStarkManualID, again.Contact.ID)
 	assert.Equal(t, contact.SourceManual, again.Contact.Source)
+}
+
+func TestRolledBackContactUpdatePublishesNoProfileFacts(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	m := testhelper.Module[*contacts.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+	before, err := m.Get(ctx, acme, fixtures.ContactAliceID)
+	require.NoError(t, err)
+	rollback := errors.New("roll back profile change")
+	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *ent.Scoped, _ events.Publisher) error {
+		_, err := m.UpsertIn(ctx, scope, contact.SourceAPI, contacts.UpsertInput{
+			Email: new(fixtures.ContactAliceEmail),
+			Core:  contacts.Core{FirstName: patch.Set("Rolled Back")},
+		})
+		require.NoError(t, err)
+		return rollback
+	})
+	require.ErrorIs(t, err, rollback)
+	after, err := m.Get(ctx, acme, fixtures.ContactAliceID)
+	require.NoError(t, err)
+	assert.Equal(t, before.FirstName, after.FirstName)
+	queued := env.QueuedMessages(t, systemevent.ContactFieldChanged)
+	assert.Empty(t, queued)
 }

@@ -139,7 +139,7 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	assert.True(t, consented.Eligible)
 	silent := emailDecisionIn(t, env, fixtures.ConfirmingID, "silent@example.com")
 	assert.Equal(t, skipreason.Unconfirmed, silent.Reason)
-	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{
+	env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{
 		"email": "consented@example.com", "provenance": "imported", "wording": "Send me the newsletter", "brand": "Acme",
 	})
 }

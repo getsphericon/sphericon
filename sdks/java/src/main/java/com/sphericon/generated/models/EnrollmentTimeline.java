@@ -60,6 +60,14 @@ public class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore;
     }
     /**
+     * Gets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getDecidingAction() {
+        return this.backingStore.get("decidingAction");
+    }
+    /**
      * Gets the endedAt property value. The endedAt property
      * @return a {@link OffsetDateTime}
      */
@@ -68,13 +76,32 @@ public class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("endedAt");
     }
     /**
+     * Gets the exitReason property value. Why an exited Enrollment stopped.
+     * @return a {@link EnrollmentExitReason}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollmentExitReason getExitReason() {
+        return this.backingStore.get("exitReason");
+    }
+    /**
+     * Gets the failure property value. The failure category and any diagnostics from its HTTP Step.
+     * @return a {@link EnrollmentFailure}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollmentFailure getFailure() {
+        return this.backingStore.get("failure");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        deserializerMap.put("decidingAction", (n) -> { this.setDecidingAction(n.getStringValue()); });
         deserializerMap.put("endedAt", (n) -> { this.setEndedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("exitReason", (n) -> { this.setExitReason(n.getEnumValue(EnrollmentExitReason::forValue)); });
+        deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(EnrollmentFailure::createFromDiscriminatorValue)); });
         deserializerMap.put("keyValue", (n) -> { this.setKeyValue(n.getStringValue()); });
         deserializerMap.put("progressState", (n) -> { this.setProgressState(n.getEnumValue(EnrollmentProgressState::forValue)); });
         deserializerMap.put("timeline", (n) -> { this.setTimeline(n.getCollectionOfObjectValues(EnrollmentTimelineStep::createFromDiscriminatorValue)); });
@@ -110,7 +137,10 @@ public class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Pa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeStringValue("decidingAction", this.getDecidingAction());
         writer.writeOffsetDateTimeValue("endedAt", this.getEndedAt());
+        writer.writeEnumValue("exitReason", this.getExitReason());
+        writer.writeObjectValue("failure", this.getFailure());
         writer.writeStringValue("keyValue", this.getKeyValue());
         writer.writeEnumValue("progressState", this.getProgressState());
         writer.writeCollectionOfObjectValues("timeline", this.getTimeline());
@@ -132,11 +162,32 @@ public class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore = value;
     }
     /**
+     * Sets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @param value Value to set for the decidingAction property.
+     */
+    public void setDecidingAction(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("decidingAction", value);
+    }
+    /**
      * Sets the endedAt property value. The endedAt property
      * @param value Value to set for the endedAt property.
      */
     public void setEndedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("endedAt", value);
+    }
+    /**
+     * Sets the exitReason property value. Why an exited Enrollment stopped.
+     * @param value Value to set for the exitReason property.
+     */
+    public void setExitReason(@jakarta.annotation.Nullable final EnrollmentExitReason value) {
+        this.backingStore.set("exitReason", value);
+    }
+    /**
+     * Sets the failure property value. The failure category and any diagnostics from its HTTP Step.
+     * @param value Value to set for the failure property.
+     */
+    public void setFailure(@jakarta.annotation.Nullable final EnrollmentFailure value) {
+        this.backingStore.set("failure", value);
     }
     /**
      * Sets the keyValue property value. The keyValue property

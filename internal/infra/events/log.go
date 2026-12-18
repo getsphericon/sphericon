@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -46,11 +47,18 @@ func PropertyKeys(ctx context.Context, s *ent.Scoped, action string) ([]string, 
 	return slices.Sorted(maps.Keys(keys)), nil
 }
 
+// OnChannel matches a cross-Channel System event by its occurrence's recorded Channel.
+func OnChannel(channel channels.Channel) predicate.Event {
+	return func(sel *sql.Selector) {
+		sel.Where(sqljson.ValueEQ(sel.C(event.FieldProperties), string(channel), sqljson.Path("channel")))
+	}
+}
+
 // OutboundMessageID is the Outbound message an email Event is about, from the id the send or the
 // Delivery notice stamped on it; false for any other Event, whose own property of that name is
 // the customer's.
 func OutboundMessageID(e *ent.Event) (int64, bool) {
-	if !strings.HasPrefix(e.Action, "email.") {
+	if !strings.HasPrefix(e.Action, "email.") && !slices.Contains(systemevent.MessageActions, e.Action) {
 		return 0, false
 	}
 	return messageIDOf(e)
@@ -113,10 +121,10 @@ func TopicOf(e *ent.Event) (int64, bool) {
 	return id, id > 0
 }
 
-// ClickedMessageID is the Outbound message a click Event (systemevent.ClickActions) was on, from the id the
+// ClickedMessageID is the Outbound message a click Event (message.clicked) was on, from the id the
 // recorder stamped on it; false for any other Event and for a click that names none.
 func ClickedMessageID(e *ent.Event) (int64, bool) {
-	if !slices.Contains(systemevent.ClickActions, e.Action) {
+	if e.Action != systemevent.MessageClicked {
 		return 0, false
 	}
 	return messageIDOf(e)

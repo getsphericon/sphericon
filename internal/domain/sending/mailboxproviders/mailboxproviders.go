@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -121,7 +122,8 @@ func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 	var rows []namedDomain
 	err := m.client.Event.Query().
 		Where(
-			event.ActionIn(systemevent.EmailDeliveryActions...),
+			event.Or(event.ActionIn(systemevent.EmailDeliveryActions...),
+				event.And(event.ActionIn(systemevent.MessageSent, systemevent.MessageDelivered), events.OnChannel(channels.Email))),
 			event.CreatedAtGTE(since),
 			event.EmailNotNil(),
 			events.NotCaptured(),

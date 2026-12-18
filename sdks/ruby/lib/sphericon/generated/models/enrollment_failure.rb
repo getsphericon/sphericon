@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+      # The failure category and any diagnostics from its HTTP Step.
       class EnrollmentFailure
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel

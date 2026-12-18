@@ -22,6 +22,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
+	// FieldSegmentEntry holds the string denoting the segment_entry field in the database.
+	FieldSegmentEntry = "segment_entry"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
 	// FieldContactID holds the string denoting the contact_id field in the database.
@@ -30,6 +32,10 @@ const (
 	FieldVersionID = "version_id"
 	// FieldProgressState holds the string denoting the progress_state field in the database.
 	FieldProgressState = "progress_state"
+	// FieldExitReason holds the string denoting the exit_reason field in the database.
+	FieldExitReason = "exit_reason"
+	// FieldDecidingAction holds the string denoting the deciding_action field in the database.
+	FieldDecidingAction = "deciding_action"
 	// FieldBeganAt holds the string denoting the began_at field in the database.
 	FieldBeganAt = "began_at"
 	// FieldEventAction holds the string denoting the event_action field in the database.
@@ -141,10 +147,13 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
+	FieldSegmentEntry,
 	FieldAutomationID,
 	FieldContactID,
 	FieldVersionID,
 	FieldProgressState,
+	FieldExitReason,
+	FieldDecidingAction,
 	FieldBeganAt,
 	FieldEventAction,
 	FieldEventProperties,
@@ -215,6 +224,33 @@ func ProgressStateValidator(ps ProgressState) error {
 	}
 }
 
+// ExitReason defines the type for the "exit_reason" enum field.
+type ExitReason string
+
+// ExitReason values.
+const (
+	ExitReasonConfigured   ExitReason = "configured"
+	ExitReasonDeactivated  ExitReason = "deactivated"
+	ExitReasonDirect       ExitReason = "direct"
+	ExitReasonTelegramLink ExitReason = "telegram_link"
+	ExitReasonReply        ExitReason = "reply"
+	ExitReasonMerged       ExitReason = "merged"
+)
+
+func (er ExitReason) String() string {
+	return string(er)
+}
+
+// ExitReasonValidator is a validator for the "exit_reason" field enum values. It is called by the builders before save.
+func ExitReasonValidator(er ExitReason) error {
+	switch er {
+	case ExitReasonConfigured, ExitReasonDeactivated, ExitReasonDirect, ExitReasonTelegramLink, ExitReasonReply, ExitReasonMerged:
+		return nil
+	default:
+		return fmt.Errorf("automationrun: invalid enum value for exit_reason field: %q", er)
+	}
+}
+
 // DeferralCauseValidator is a validator for the "deferral_cause" field enum values. It is called by the builders before save.
 func DeferralCauseValidator(dc deferralcause.Cause) error {
 	switch dc {
@@ -230,6 +266,7 @@ type FailureKind string
 
 // FailureKind values.
 const (
+	FailureKindExecution      FailureKind = "execution"
 	FailureKindInvalidBody    FailureKind = "invalid_body"
 	FailureKindTimeout        FailureKind = "timeout"
 	FailureKindBlockedAddress FailureKind = "blocked_address"
@@ -244,7 +281,7 @@ func (fk FailureKind) String() string {
 // FailureKindValidator is a validator for the "failure_kind" field enum values. It is called by the builders before save.
 func FailureKindValidator(fk FailureKind) error {
 	switch fk {
-	case FailureKindInvalidBody, FailureKindTimeout, FailureKindBlockedAddress, FailureKindHTTPStatus, FailureKindNetwork:
+	case FailureKindExecution, FailureKindInvalidBody, FailureKindTimeout, FailureKindBlockedAddress, FailureKindHTTPStatus, FailureKindNetwork:
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for failure_kind field: %q", fk)
@@ -292,6 +329,16 @@ func ByVersionID(opts ...sql.OrderTermOption) OrderOption {
 // ByProgressState orders the results by the progress_state field.
 func ByProgressState(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProgressState, opts...).ToFunc()
+}
+
+// ByExitReason orders the results by the exit_reason field.
+func ByExitReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldExitReason, opts...).ToFunc()
+}
+
+// ByDecidingAction orders the results by the deciding_action field.
+func ByDecidingAction(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDecidingAction, opts...).ToFunc()
 }
 
 // ByBeganAt orders the results by the began_at field.
@@ -524,7 +571,12 @@ func (ProgressState) Values() []string {
 	return []string{"active", "completed", "failed", "exited", "goal_reached"}
 }
 
+// Values is every value of the ExitReason enum, in the schema's order.
+func (ExitReason) Values() []string {
+	return []string{"configured", "deactivated", "direct", "telegram_link", "reply", "merged"}
+}
+
 // Values is every value of the FailureKind enum, in the schema's order.
 func (FailureKind) Values() []string {
-	return []string{"invalid_body", "timeout", "blocked_address", "http_status", "network"}
+	return []string{"execution", "invalid_body", "timeout", "blocked_address", "http_status", "network"}
 }

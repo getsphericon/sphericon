@@ -27,6 +27,7 @@ func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.Creat
 	if err != nil {
 		return nil, err
 	}
+	in.Trigger = withSegmentReadAccess(in.Trigger)
 	view, err := h.AutomationViews.Create(ctx, ws, in)
 	if err != nil {
 		return nil, err
@@ -52,11 +53,21 @@ func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteU
 	if err != nil {
 		return nil, err
 	}
+	in.Trigger = withSegmentReadAccess(in.Trigger)
 	view, err := h.AutomationViews.Update(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
 	return editedAutomation(view)
+}
+
+// Like SiteSegments.get, the enclosing Workspace route permits every authenticated Member.
+func withSegmentReadAccess(trigger automations.Trigger) automations.Trigger {
+	if segment, selected := trigger.(automations.SegmentTrigger); selected {
+		segment.AuthorizeRead = func() error { return nil }
+		return segment
+	}
+	return trigger
 }
 
 // editedAutomation maps an Automation as its editor reads or saves it, with the lint warnings of

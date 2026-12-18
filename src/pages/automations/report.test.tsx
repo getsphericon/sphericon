@@ -74,7 +74,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -160,7 +160,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -283,7 +283,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -344,7 +344,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -400,7 +400,7 @@ const PENDING: SiteAutomationResource = {
     number: 1,
     trigger: {
       kind: 'event' as const,
-      action: 'signup',
+      selection: { kind: 'customer' as const, action: 'signup' },
       entryPolicy: 'once' as const,
       cooldownHours: 1,
       enrollmentKey: '',
@@ -413,7 +413,7 @@ const PENDING: SiteAutomationResource = {
     number: 2,
     trigger: {
       kind: 'event' as const,
-      action: 'signup',
+      selection: { kind: 'customer' as const, action: 'signup' },
       entryPolicy: 'once' as const,
       cooldownHours: 1,
       enrollmentKey: '',
@@ -493,13 +493,13 @@ test('shows what the live version does, its exit and goal events included, not t
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'signup',
+            selection: { kind: 'customer' as const, action: 'signup' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
           },
-          exitEvents: [{ action: 'account_closed' }],
-          goalEvent: { action: 'course_started' },
+          exitEvents: [{ selection: { kind: 'customer', action: 'account_closed' } }],
+          goalEvent: { selection: { kind: 'customer', action: 'course_started' } },
           steps: {
             id: stepId(1),
             steps: [
@@ -532,7 +532,7 @@ test('shows what the live version does, its exit and goal events included, not t
           number: 2,
           trigger: {
             kind: 'event' as const,
-            action: 'course_completed',
+            selection: { kind: 'customer' as const, action: 'course_completed' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -591,7 +591,7 @@ test('a send step through a deleted Integration names it as deleted', async () =
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'signup',
+            selection: { kind: 'customer' as const, action: 'signup' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -973,7 +973,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
     number: 2,
     trigger: {
       kind: 'event' as const,
-      action: 'signup',
+      selection: { kind: 'customer' as const, action: 'signup' },
       entryPolicy: 'once' as const,
       cooldownHours: 1,
       enrollmentKey: '',
@@ -1156,7 +1156,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
           number: 1,
           trigger: {
             kind: 'event' as const,
-            action: 'contact.created',
+            selection: { kind: 'system', action: 'contact.created' },
             entryPolicy: 'once' as const,
             cooldownHours: 1,
             enrollmentKey: '',
@@ -1191,7 +1191,7 @@ test('shows what each Set field, Notify, Enroll and Record opt-out step did and 
     number: 1,
     trigger: {
       kind: 'event' as const,
-      action: 'signup',
+      selection: { kind: 'customer' as const, action: 'signup' },
       entryPolicy: 'once' as const,
       cooldownHours: 1,
       enrollmentKey: '',
@@ -1299,7 +1299,7 @@ const NESTED_LIVE: AutomationVersion = {
   number: 2,
   trigger: {
     kind: 'event',
-    action: 'signup',
+    selection: { kind: 'customer' as const, action: 'signup' },
     entryPolicy: 'once',
     cooldownHours: 1,
     enrollmentKey: '',

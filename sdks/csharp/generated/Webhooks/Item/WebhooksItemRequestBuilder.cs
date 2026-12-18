@@ -91,7 +91,7 @@ namespace Sphericon.Generated.Webhooks.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookResource>(requestInfo, global::Sphericon.Generated.Models.WebhookResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookResource"/></returns>
         /// <param name="body">Request body for updating a webhook endpoint</param>
@@ -154,7 +154,7 @@ namespace Sphericon.Generated.Webhooks.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for updating a webhook endpoint</param>

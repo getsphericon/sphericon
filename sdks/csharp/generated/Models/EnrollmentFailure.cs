@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+    /// The failure category and any diagnostics from its HTTP Step.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EnrollmentFailure : IAdditionalDataHolder, IBackedModel, IParsable

@@ -42,6 +42,15 @@ enum OptOutVia {
   action,
 }
 
+/** How a person returned to a Sending source */
+enum ConsentReturnVia {
+  confirmation,
+  page,
+  api,
+  start,
+  unblock,
+}
+
 /** What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276) */
 enum SendingSourceKind {
   everything,

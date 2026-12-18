@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -119,6 +120,16 @@ func TestCompileRefusesWhatTheTreeDoesNotAllow(t *testing.T) {
 	}
 }
 
+func TestCompilePointsToTheMissingEventAction(t *testing.T) {
+	env := testhelper.Setup(t)
+	for _, action := range []string{"", "  "} {
+		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(eventLeaf(action, "atLeast", 1, 0)))
+		var fields *validation.FieldsError
+		require.ErrorAs(t, err, &fields)
+		assert.Contains(t, fields.Messages()["entries[0].selection"], "event action is required")
+	}
+}
+
 func TestCompileRefusesAnEventLeafOutOfRange(t *testing.T) {
 	env := testhelper.Setup(t)
 	withoutTimes := eventLeaf("signup", "atLeast", 1, 0)
@@ -130,8 +141,6 @@ func TestCompileRefusesAnEventLeafOutOfRange(t *testing.T) {
 		leaf leaf
 		msg  string
 	}{
-		"no action":                {eventLeaf("", "atLeast", 1, 0), "event action is required"},
-		"a blank action":           {eventLeaf("  ", "atLeast", 1, 0), "event action is required"},
 		"no times":                 {withoutTimes, "times is required"},
 		"at least none":            {eventLeaf("signup", "atLeast", 0, 0), "atLeast takes times of 1 or more"},
 		"at most a negative count": {eventLeaf("signup", "atMost", -1, 0), "times must be at least 0"},

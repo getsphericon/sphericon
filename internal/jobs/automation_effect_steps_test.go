@@ -97,7 +97,7 @@ func recordOfStep(t *testing.T, env *testhelper.TestEnv, runID int64, pos int) *
 func fieldChangesOf(t *testing.T, env *testhelper.TestEnv, contactID int64) []any {
 	t.Helper()
 	rows := env.Unscoped.Event.Query().Where(event.ContactID(contactID), event.Action("contact.field_changed")).AllX(t.Context())
-	return lo.Map(rows, func(e *ent.Event, _ int) any { return e.Properties["key"] })
+	return lo.Map(rows, func(e *ent.Event, _ int) any { return e.Properties["customFieldKey"] })
 }
 
 // A recorded `demo.requested` with `plan: "pro"` enters an Automation that sets `plan` from `event`
@@ -300,7 +300,9 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 	// test writes: the entry and the Steps run, but not the mail jobs the Notify queued: the Erasure comes before them
 	steps := testhelper.Module[*automations.StepExecution](env)
 	// test writes: the entry is the operation under test here, it enrolls and queues the first Step
-	require.NoError(t, steps.OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, steps.OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
 	env.RunQueuedSteps(t, steps)
 
 	// test writes: the Erasure under test

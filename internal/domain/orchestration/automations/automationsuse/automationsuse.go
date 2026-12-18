@@ -55,7 +55,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // Custom field key against a retype to type t, in id order: its date Trigger or a Wait until waits
 // on its date (ADR 0126), which only a datetime field holds; its Trigger's, exit's, goal's or Wait
 // for event's matcher filter names it (ADR 0133), a contact.field_changed matcher that tests its
-// `key`, which any retype breaks; or a Branch's or Wait for event's Condition tests it with a leaf
+// `customFieldKey`, which any retype breaks; or a Branch's or Wait for event's Condition tests it with a leaf
 // a field of type t does not take (ADR 0124) or names it in an event test's filter (ADR 0153), the
 // check a Rule's Condition holds a field by (condition.HoldsCustomField); or a Set field step writes
 // it (ADR 0125), which any retype breaks, as the Set field of a Rule does.
@@ -96,7 +96,7 @@ func datesField(v *ent.AutomationVersion, key string) bool {
 		if t.Date.Field == field {
 			return true
 		}
-	case automations.EventTrigger:
+	case automations.EventTrigger, automations.SegmentTrigger:
 	}
 	for _, d := range automationstep.OnDates(v.Steps) {
 		if d.Field == field {
@@ -110,6 +110,9 @@ func datesField(v *ent.AutomationVersion, key string) bool {
 // every Branch, and of every Wait for event (ADR 0124).
 func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
 	var out []conditiontree.Group
+	if v.TriggerSegment != nil {
+		out = append(out, v.TriggerSegment.Condition.Group)
+	}
 	for _, st := range automationstep.All(v.Steps) {
 		switch p := st.Payload.(type) {
 		case automationstep.Branch:
@@ -155,7 +158,7 @@ func matcherNames(v *ent.AutomationVersion) condition.Definitions {
 	switch t := automations.TriggerOf(v).(type) {
 	case automations.EventTrigger:
 		matchers = append(matchers, t.Matcher)
-	case automations.DateTrigger:
+	case automations.DateTrigger, automations.SegmentTrigger:
 	}
 	matchers = append(matchers, automations.ExitsOf(v)...)
 	if v.Goal != nil {

@@ -230,7 +230,7 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 	w := env.Serve(req)
 	require.Equal(t, http.StatusNoContent, w.Code)
 
-	confirmed := env.QueuedMessages(t, systemevent.MarketingConfirmed)
+	confirmed := env.QueuedMessages(t, systemevent.EmailConfirmed)
 	confirmedEmails := queuedEmails(confirmed)
 	require.Equal(t, []any{c.Email.String()}, confirmedEmails)
 	ip := confirmed[0].Data["ip"]
@@ -316,13 +316,14 @@ func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 
 	fromAutomation := check(sendingsource.Automation(fixtures.AutomationReachActiveID))
 	fromBroadcasts := check(sendingsource.Broadcasts())
-	queued := env.QueuedMessages(t, systemevent.EmailResubscribed, systemevent.MarketingConfirmed)
+	queued := env.QueuedMessages(t, systemevent.EmailResubscribed, systemevent.EmailConfirmed)
 	assert.True(t, fromAutomation.Eligible, "the opt-out of everything is lifted")
 	assert.Equal(t, skipreason.UnsubscribedSource, fromBroadcasts.Reason, "the per-source opt-out stays")
 	names := lo.Map(queued, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
-	require.Equal(t, []string{systemevent.EmailResubscribed, systemevent.MarketingConfirmed}, names, "the return comes before the Confirmation")
+	require.Equal(t, []string{"email.resubscribed", "email.confirmed"}, names, "the return comes before the Confirmation")
 	assert.Equal(t, string(sendingsource.KindEverything), queued[0].Data["source"])
 	assert.Equal(t, events.ResubscribedViaConfirmation, queued[0].Data["via"])
+	assert.Equal(t, "double_opt_in", queued[1].Data["provenance"])
 
 	err = anon.SitePublicConfirmationsPerform(ctx, params)
 	require.NoError(t, err)

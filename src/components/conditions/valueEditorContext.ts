@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 
 import type { Refusal } from '../../forms/refusals.ts'
+import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import type { AnyCondition, ConditionDraft } from './condition.ts'
 
 // The values offered for a property's text test, by the property's key.
@@ -13,6 +14,7 @@ export interface EventFilterEditorProps {
   // The builder's name to assistive technology (ConditionBuilder's label).
   label: string
   action: string
+  channels?: readonly ChannelStateChannel[]
   value: AnyCondition | ConditionDraft
   onChange: (filter: ConditionDraft) => void
   // The form's errors of the filter, each at its path below it (ConditionBuilder's errors).

@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -78,8 +79,10 @@ func TestTheAutomationEvaluationSaysWhenTheEventOccurred(t *testing.T) {
 func TestAnEventThatTriggersNothingQueuesNoAutomationOrRuleJob(t *testing.T) {
 	machine := aliceOpened()
 	machine.Machine = true
-	machineClick := aliceOpened()
-	machineClick.Action, machineClick.Machine = systemevent.EmailClicked, true
+	machineClick := &sendingevents.MessageClick{
+		Channel: channels.Email, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+		Email: fixtures.ContactAliceEmail, Machine: true,
+	}
 	for name, ev := range map[string]events.DomainEvent{
 		"machine open":  machine,
 		"machine click": machineClick,

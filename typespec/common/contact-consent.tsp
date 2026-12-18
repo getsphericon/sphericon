@@ -82,6 +82,9 @@ model ConsentHistoryEntry {
   /** How a Confirmation was obtained; null on every other kind */
   provenance: ConfirmationProvenance | null;
 
+  /** Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say */
+  liftedRefusal: boolean | null;
+
   /** The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one */
   @untrusted
   wording: string | null;
@@ -99,6 +102,9 @@ model ConsentHistoryEntry {
 
   /** How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say */
   via: OptOutVia | null;
+
+  /** How the opt-out was lifted, if the Event records a return origin */
+  returnVia: ConsentReturnVia | null;
 
   /** The message whose link or button an opt-out used; null when it names none */
   message: OptOutMessage | null;

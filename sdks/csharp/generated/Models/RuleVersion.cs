@@ -63,16 +63,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Event actions that make the Rule fire; any one of them does</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? TriggerEvents
+        public List<global::Sphericon.Generated.Models.RuleTriggerEvent>? TriggerEvents
         {
-            get { return BackingStore?.Get<List<string>?>("triggerEvents"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.RuleTriggerEvent>?>("triggerEvents"); }
             set { BackingStore?.Set("triggerEvents", value); }
         }
 #nullable restore
 #else
-        public List<string> TriggerEvents
+        public List<global::Sphericon.Generated.Models.RuleTriggerEvent> TriggerEvents
         {
-            get { return BackingStore?.Get<List<string>>("triggerEvents"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.RuleTriggerEvent>>("triggerEvents"); }
             set { BackingStore?.Set("triggerEvents", value); }
         }
 #endif
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.Models
                 { "actions", n => { Actions = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleAction>(global::Sphericon.Generated.Models.RuleAction.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.RuleCondition>(global::Sphericon.Generated.Models.RuleCondition.CreateFromDiscriminatorValue); } },
                 { "number", n => { Number = n.GetIntValue(); } },
-                { "triggerEvents", n => { TriggerEvents = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "triggerEvents", n => { TriggerEvents = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleTriggerEvent>(global::Sphericon.Generated.Models.RuleTriggerEvent.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleAction>("actions", Actions);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleCondition>("condition", Condition);
             writer.WriteIntValue("number", Number);
-            writer.WriteCollectionOfPrimitiveValues<string>("triggerEvents", TriggerEvents);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleTriggerEvent>("triggerEvents", TriggerEvents);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

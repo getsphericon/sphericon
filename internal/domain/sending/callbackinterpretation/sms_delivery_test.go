@@ -55,11 +55,11 @@ func TestADeliveredReportStampsTheTextAndRecordsSmsDelivered(t *testing.T) {
 	assert.NotNil(t, got.DeliveredAt)
 	assert.Nil(t, got.UndeliveredAt)
 	// A redelivered report records nothing more.
-	env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{
+	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{
 		"contactId": fixtures.ContactTexterID, "outboundMessageId": msg.ID, "integrationId": account.Integration.ID,
 		"destination": fixtures.ContactTexterPhone,
 	})
-	undelivered := env.QueuedMatching(t, systemevent.SmsUndelivered, nil)
+	undelivered := env.QueuedMatching(t, systemevent.MessageUndelivered, nil)
 	assert.Empty(t, undelivered)
 }
 
@@ -76,10 +76,10 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 			assert.Equal(t, "30003", lo.FromPtr(got.UndeliveredCode))
 			assert.Nil(t, got.DeliveredAt)
 			assert.Equal(t, outboundmessage.DeliveryStateSent, got.DeliveryState, "Twilio accepted it: it stays Sent")
-			env.QueuedOne(t, systemevent.SmsUndelivered, map[string]any{
+			env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{
 				"contactId": fixtures.ContactTexterID, "outboundMessageId": msg.ID, "errorCode": "30003",
 			})
-			delivered := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
+			delivered := env.QueuedMatching(t, systemevent.MessageDelivered, nil)
 			assert.Empty(t, delivered)
 			suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).IDsX(t.Context())
 			assert.Empty(t, suppressions, "an unreachable handset is no dead number")
@@ -88,18 +88,19 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 }
 
 // Reports arrive out of order: a status on the way after the final one, or the other final one
-// after it, changes neither the stamps nor the Events.
+// after it, preserves the first final state and records distinct final observations.
 func TestAReportNeverMovesATextBackwards(t *testing.T) {
 	delivered := finalState{Delivered: true}
 	undelivered := finalState{Undelivered: true, Code: "30008"}
 	cases := map[string]struct {
 		first, firstCode, then, thenCode string
 		want                             finalState
+		actions                          []string
 	}{
-		"sent after delivered":        {first: "delivered", then: "sent", want: delivered},
-		"undelivered after delivered": {first: "delivered", then: "undelivered", thenCode: "30003", want: delivered},
-		"delivered after undelivered": {first: "undelivered", firstCode: "30008", then: "delivered", want: undelivered},
-		"sending after undelivered":   {first: "undelivered", firstCode: "30008", then: "sending", want: undelivered},
+		"sent after delivered":        {first: "delivered", then: "sent", want: delivered, actions: []string{systemevent.MessageDelivered}},
+		"undelivered after delivered": {first: "delivered", then: "undelivered", thenCode: "30003", want: delivered, actions: []string{systemevent.MessageDelivered, systemevent.MessageUndelivered}},
+		"delivered after undelivered": {first: "undelivered", firstCode: "30008", then: "delivered", want: undelivered, actions: []string{systemevent.MessageUndelivered, systemevent.MessageDelivered}},
+		"sending after undelivered":   {first: "undelivered", firstCode: "30008", then: "sending", want: undelivered, actions: []string{systemevent.MessageUndelivered}},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -112,9 +113,9 @@ func TestAReportNeverMovesATextBackwards(t *testing.T) {
 			got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 			state := finalState{Delivered: got.DeliveredAt != nil, Undelivered: got.UndeliveredAt != nil, Code: lo.FromPtr(got.UndeliveredCode)}
 			assert.Equal(t, c.want, state)
-			reports := env.QueuedEnvelopes(t, systemevent.SmsDelivered, systemevent.SmsUndelivered)
+			reports := env.QueuedEnvelopes(t, systemevent.MessageDelivered, systemevent.MessageUndelivered)
 			names := lo.Map(reports, func(e events.Envelope, _ int) string { return e.Name })
-			assert.Equal(t, []string{lo.Ternary(c.want.Delivered, systemevent.SmsDelivered, systemevent.SmsUndelivered)}, names)
+			assert.Equal(t, c.actions, names)
 		})
 	}
 }
@@ -137,7 +138,7 @@ func TestAReportOfAnUnknownTextChangesNothing(t *testing.T) {
 	got := env.Unscoped.OutboundMessage.GetX(t.Context(), msg.ID)
 	assert.Nil(t, got.DeliveredAt)
 	assert.Nil(t, got.UndeliveredAt)
-	reports := env.QueuedEnvelopes(t, systemevent.SmsDelivered, systemevent.SmsUndelivered)
+	reports := env.QueuedEnvelopes(t, systemevent.MessageDelivered, systemevent.MessageUndelivered)
 	assert.Empty(t, reports)
 	suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).IDsX(t.Context())
 	assert.Empty(t, suppressions)
@@ -157,7 +158,7 @@ func TestAnUndeliveredReportOfADeadNumberSuppressesIt(t *testing.T) {
 			assert.Equal(t, fixtures.ContactTexterPhone, suppressed.Destination)
 			assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
 			assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(suppressed.ContactID))
-			env.QueuedOne(t, systemevent.SmsUndelivered, map[string]any{"errorCode": code})
+			env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{"errorCode": code})
 		})
 	}
 }

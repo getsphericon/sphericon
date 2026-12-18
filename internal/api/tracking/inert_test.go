@@ -66,7 +66,7 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, w.Code, "answered as for a live link")
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	recorded := env.QueuedMessages(t, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed)
+	recorded := env.QueuedMessages(t, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailUnsubscribed)
 	after := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
 	assert.Empty(t, recorded)
 	assert.Equal(t, before, after)
@@ -81,7 +81,7 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	assert.Equal(t, http.StatusFound, serve(http.MethodGet, pathOf(liveClick, "/e/c/")).Code)
 	messageIDOf := func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["outboundMessageId"]) }
 	opened := lo.Map(env.QueuedMessages(t, systemevent.EmailOpened), messageIDOf)
-	clicked := lo.Map(env.QueuedMessages(t, systemevent.EmailClicked), messageIDOf)
+	clicked := lo.Map(env.QueuedMessages(t, systemevent.MessageClicked), messageIDOf)
 	sample := strconv.Itoa(fixtures.OutboundMessageTrackingSampleID)
 	assert.Equal(t, []string{sample}, opened)
 	assert.Equal(t, []string{sample}, clicked)

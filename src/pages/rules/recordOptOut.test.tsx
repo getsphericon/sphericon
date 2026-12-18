@@ -31,10 +31,10 @@ import { RuleEditPage } from './resource.tsx'
 
 const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
-const DRAFT = {
+const DRAFT: NonNullable<SiteRuleResource['draft']> = {
   number: 1,
   condition: EMPTY_CONDITION,
-  triggerEvents: ['marketing_turned_off'],
+  triggerEvents: [{ selection: { kind: 'customer', action: 'marketing_turned_off' } }],
   actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
 }
 

@@ -470,6 +470,9 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.URLCleared() {
 		_spec.ClearField(event.FieldURL, field.TypeString)
 	}
+	if _u.mutation.AutomationChainCleared() {
+		_spec.ClearField(event.FieldAutomationChain, field.TypeJSON)
+	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1100,6 +1103,9 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if _u.mutation.URLCleared() {
 		_spec.ClearField(event.FieldURL, field.TypeString)
+	}
+	if _u.mutation.AutomationChainCleared() {
+		_spec.ClearField(event.FieldAutomationChain, field.TypeJSON)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

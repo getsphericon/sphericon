@@ -14,22 +14,6 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EventTriggerInput : IBackedModel, IParsable
     {
-        /// <summary>The Event action that enrolls (e.g. &quot;contact.created&quot;, &quot;email.opened&quot;, &quot;order.completed&quot;).Any customer action; of the email events only opened, clicked and unsubscribed.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Action
-        {
-            get { return BackingStore?.Get<string?>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#nullable restore
-#else
-        public string Action
-        {
-            get { return BackingStore?.Get<string>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Under `again`, the least time in hours from the beginning of a contact&apos;s previous enrollmentto the next, at least one; omitted is one</summary>
@@ -60,7 +44,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntryPolicy?>("entryPolicy"); }
             set { BackingStore?.Set("entryPolicy", value); }
         }
-        /// <summary>The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).</summary>
+        /// <summary>The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EventFilterInput? Filter
@@ -82,6 +66,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventTriggerInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>The selected System or customer Event, as a request writes it.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AutomationStartSelectionInput? Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStartSelectionInput?>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AutomationStartSelectionInput Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStartSelectionInput>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.EventTriggerInput"/> and sets the default values.
         /// </summary>
@@ -109,12 +109,12 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "action", n => { Action = n.GetStringValue(); } },
                 { "cooldownHours", n => { CooldownHours = n.GetIntValue(); } },
                 { "enrollmentKey", n => { EnrollmentKey = n.GetStringValue(); } },
                 { "entryPolicy", n => { EntryPolicy = n.GetEnumValue<global::Sphericon.Generated.Models.EntryPolicy>(); } },
                 { "filter", n => { Filter = n.GetObjectValue<global::Sphericon.Generated.Models.EventFilterInput>(global::Sphericon.Generated.Models.EventFilterInput.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.EventTriggerInput_kind>(); } },
+                { "selection", n => { Selection = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationStartSelectionInput>(global::Sphericon.Generated.Models.AutomationStartSelectionInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -124,12 +124,12 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("action", Action);
             writer.WriteIntValue("cooldownHours", CooldownHours);
             writer.WriteStringValue("enrollmentKey", EnrollmentKey);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EntryPolicy>("entryPolicy", EntryPolicy);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventFilterInput>("filter", Filter);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EventTriggerInput_kind>("kind", Kind);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationStartSelectionInput>("selection", Selection);
         }
     }
 }

@@ -241,7 +241,15 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   const condition: SegmentCondition = {
     kind: 'group',
     combinator: 'and',
-    entries: [{ kind: 'event', action: 'purchased', operator: 'atLeast', times: 2, withinDays: 7 }],
+    entries: [
+      {
+        kind: 'event',
+        selection: { kind: 'customer', action: 'purchased' },
+        operator: 'atLeast',
+        times: 2,
+        withinDays: 7,
+      },
+    ],
   }
   serveCatalogue()
   worker.use(
@@ -292,7 +300,13 @@ test('an unfinished Condition is refused, then saves its completed structured ed
           kind: 'group',
           combinator: 'and',
           entries: [
-            { kind: 'event', action: 'purchased', operator: 'atLeast', times: 3, withinDays: 7 },
+            {
+              kind: 'event',
+              selection: { kind: 'customer', action: 'purchased' },
+              operator: 'atLeast',
+              times: 3,
+              withinDays: 7,
+            },
           ],
         },
         authors: [],
@@ -437,7 +451,13 @@ const EVERY_LEAF: SegmentCondition = {
       entries: [
         { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'gte', value: 10 } },
         { kind: 'customField', key: 'seats', test: { kind: 'presence', operator: 'set' } },
-        { kind: 'event', action: 'purchased', operator: 'atLeast', times: 3, withinDays: 7 },
+        {
+          kind: 'event',
+          selection: { kind: 'customer', action: 'purchased' },
+          operator: 'atLeast',
+          times: 3,
+          withinDays: 7,
+        },
       ],
     },
   ],
@@ -604,7 +624,14 @@ test('a stored Channel state test reads as its Channel, is or is not, and its st
 // A stored Segment that counts purchases over all time.
 const BOUGHT_TWICE: SegmentCondition = {
   ...EMPTY_CONDITION,
-  entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 2 }],
+  entries: [
+    {
+      kind: 'event',
+      selection: { kind: 'customer', action: 'purchase' },
+      operator: 'atLeast',
+      times: 2,
+    },
+  ],
 }
 const BUYERS = {
   archivedAt: null,
@@ -638,7 +665,14 @@ test('the preview counts the Contacts the Condition being edited matches, once i
       {
         condition: {
           ...EMPTY_CONDITION,
-          entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 3 }],
+          entries: [
+            {
+              kind: 'event',
+              selection: { kind: 'customer', action: 'purchase' },
+              operator: 'atLeast',
+              times: 3,
+            },
+          ],
         },
       },
     ])
@@ -668,11 +702,18 @@ const WEAK_OPEN_WARNING =
 
 test.each([
   ['email.opened', [WEAK_OPEN_WARNING]],
-  ['email.clicked', []],
+  ['message.clicked', []],
 ] as const)('saving a Segment that counts %s explains weak opens', async (action, warnings) => {
   const condition: SegmentCondition = {
     ...EMPTY_CONDITION,
-    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+    entries: [
+      {
+        kind: 'event',
+        selection: { kind: 'system', action, channels: ['email'] },
+        operator: 'atLeast',
+        times: 1,
+      },
+    ],
   }
   const stored = {
     archivedAt: null,
@@ -701,7 +742,7 @@ test.each([
 const purchasesWithQuantityOver = (quantity: number): SegmentCondition =>
   and({
     kind: 'event',
-    action: 'purchase',
+    selection: { kind: 'customer', action: 'purchase' },
     operator: 'atLeast',
     times: 2,
     withinDays: 7,

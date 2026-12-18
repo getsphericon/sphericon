@@ -10,15 +10,6 @@ module Sphericon
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").Any customer action; of the email events only opened, clicked and unsubscribed.
-        def action
-          @backing_store.get("action")
-        end
-
-        def action=(value)
-          @backing_store.set("action", value)
-        end
-
         # Stores model information.
         attr_accessor :backing_store
 
@@ -49,7 +40,7 @@ module Sphericon
           @backing_store.set("entryPolicy", value)
         end
 
-        # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+        # The tests of the Event's own properties it must pass; omitted, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
         def filter
           @backing_store.get("filter")
         end
@@ -65,6 +56,15 @@ module Sphericon
 
         def kind=(value)
           @backing_store.set("kind", value)
+        end
+
+        # The selected System or customer Event, as a request writes it.
+        def selection
+          @backing_store.get("selection")
+        end
+
+        def selection=(value)
+          @backing_store.set("selection", value)
         end
 
         # Instantiates a new EventTriggerInput and sets the default values.
@@ -88,12 +88,12 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "action" => ->(n) { @backing_store.set("action", n.get_string_value) },
             "cooldownHours" => ->(n) { @backing_store.set("cooldownHours", n.get_number_value) },
             "enrollmentKey" => ->(n) { @backing_store.set("enrollmentKey", n.get_string_value) },
             "entryPolicy" => ->(n) { @backing_store.set("entryPolicy", n.get_enum_value(Sphericon::Generated::Models::EntryPolicy)) },
             "filter" => ->(n) { @backing_store.set("filter", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventFilterInput.create_from_discriminator_value(pn) })) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::EventTriggerInputKind)) }
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::EventTriggerInputKind)) },
+            "selection" => ->(n) { @backing_store.set("selection", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationStartSelectionInput.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -103,12 +103,12 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("action", @backing_store.get("action"))
           writer.write_number_value("cooldownHours", @backing_store.get("cooldownHours"))
           writer.write_string_value("enrollmentKey", @backing_store.get("enrollmentKey"))
           writer.write_enum_value("entryPolicy", @backing_store.get("entryPolicy"))
           writer.write_object_value("filter", @backing_store.get("filter"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_object_value("selection", @backing_store.get("selection"))
         end
       end
     end

@@ -121,14 +121,14 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @return array<string>|null
+     * Gets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @return array<WebhookEventSelection>|null
     */
     public function getEventTypes(): ?array {
         $val = $this->getBackingStore()->get('eventTypes');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, WebhookEventSelection::class);
+            /** @var array<WebhookEventSelection>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'eventTypes'");
@@ -158,14 +158,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
             'disabledAt' => fn(ParseNode $n) => $o->setDisabledAt($n->getDateTimeValue()),
             'disabledReason' => fn(ParseNode $n) => $o->setDisabledReason($n->getEnumValue(WebhookDisabledReason::class)),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
-            'eventTypes' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setEventTypes($val);
-            },
+            'eventTypes' => fn(ParseNode $n) => $o->setEventTypes($n->getCollectionOfObjectValues([WebhookEventSelection::class, 'createFromDiscriminatorValue'])),
             'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([WebhookFailure::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
@@ -232,7 +225,7 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeDateTimeValue('disabledAt', $this->getDisabledAt());
         $writer->writeEnumValue('disabledReason', $this->getDisabledReason());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
-        $writer->writeCollectionOfPrimitiveValues('eventTypes', $this->getEventTypes());
+        $writer->writeCollectionOfObjectValues('eventTypes', $this->getEventTypes());
         $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeIntegerValue('revision', $this->getRevision());
@@ -298,8 +291,8 @@ class WebhookResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @param array<string>|null $value Value to set for the eventTypes property.
+     * Sets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @param array<WebhookEventSelection>|null $value Value to set for the eventTypes property.
     */
     public function setEventTypes(?array $value): void {
         $this->getBackingStore()->set('eventTypes', $value);

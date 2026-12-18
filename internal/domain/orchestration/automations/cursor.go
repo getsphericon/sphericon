@@ -46,6 +46,8 @@ const (
 type observed struct {
 	workspaceZone *string
 	contactsSeen  *time.Time
+	segmentAt     *time.Time
+	segmentGap    bool
 }
 
 // moveCursor moves the cursor id from where it was read to to, keeping what the move observed. A
@@ -74,6 +76,12 @@ func moveCursor(ctx context.Context, s *ent.Scoped, id int64, move string, from,
 				upd.ClearContactsSeenThrough()
 			} else {
 				upd.SetContactsSeenThrough(*seen.contactsSeen)
+			}
+			if seen.segmentAt != nil {
+				upd.SetSegmentObservedAt(*seen.segmentAt)
+				if seen.segmentGap {
+					upd.SetSegmentGapAt(*seen.segmentAt)
+				}
 			}
 			n, err := upd.Save(ctx)
 			return n == 1, err

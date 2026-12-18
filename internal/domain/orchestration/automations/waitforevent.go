@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -37,7 +38,7 @@ import (
 // validateWaitForEvent checks a Wait for event on its own (ADR 0124, ADR 0136): its timeout and its
 // name are within the contract's bounds (automationversionbounds.WaitForEventTimeout, and the name's form in the
 // kernel's form); and it awaits at least one Event matcher, each one a matcher an
-// Automation may start or end on (matcherProblem), and none twice. What the matchers' filters and
+// Automation may wait on, and none twice. What the matchers' filters and
 // its Condition name in the Workspace is checkWaits'. Whether its name is its own across the
 // Automation is checkStepNames' and checkStepNamesHeld's, and whether an exit or goal ends the
 // Enrollment on what it awaits is checkAwaitedEndings'. One on an Event takes no unknown path, which
@@ -61,12 +62,24 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		}
 		var seen []eventmatcher.Matcher
 		for i, matcher := range a.Matchers {
-			if field, problem := matcherProblem(matcher); problem != "" {
-				return refuseAt(st, matcherField(i, field), "an awaited event: "+problem)
-			}
 			matcher = normalizeMatcher(matcher)
+			if field, problem := validateSelection(matcher, systemevent.UseWait); problem != "" {
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, field)), "an awaited event: "+problem)
+			}
+			if matcher.Filter != nil {
+				if size := matcher.Filter.Size(); size > rules.MaxConditionNodes {
+					return refuseAt(st, matcherField(i, fieldname.Filter), fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size))
+				}
+				if _, err := compileSelectedFilter(matcher, *matcher.Filter); err != nil {
+					at := matcherField(i, fieldname.Filter)
+					if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+						return refuseContent(st, fields.Under(at))
+					}
+					return refuseAt(st, at, "an awaited event filter: "+err.Error())
+				}
+			}
 			if slices.ContainsFunc(seen, func(o eventmatcher.Matcher) bool { return sameMatcher(o, matcher) }) {
-				return refuseAt(st, matcherField(i, fieldname.Action), fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), fmt.Sprintf("it awaits %q with the same filter twice", matcher.Action))
 			}
 			seen = append(seen, matcher)
 		}
@@ -184,16 +197,16 @@ func checkAwaitedEndings(def definition) error {
 	if def.goal != nil {
 		ending = append(ending, *def.goal)
 	}
-	unfiltered := map[string]bool{}
-	for _, m := range ending {
-		if m.Filter == nil && !m.CoversAutomationEmail {
-			unfiltered[m.Action] = true
-		}
-	}
 	for st, w := range automationstep.WaitsForEvents(def.steps) {
 		for i, matcher := range w.Matchers() {
-			if unfiltered[matcher.Action] {
-				return refuseAt(st, matcherField(i, fieldname.Action), fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", matcher.Action))
+			covered := slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
+				return m.Action == matcher.Action && m.Filter == nil && !m.CoversAutomationEmail &&
+					!slices.ContainsFunc(selectedChannels(matcher), func(channel string) bool {
+						return !slices.Contains(selectedChannels(m), channel)
+					})
+			})
+			if covered {
+				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", matcher.Action))
 			}
 		}
 	}
@@ -202,14 +215,20 @@ func checkAwaitedEndings(def definition) error {
 
 // anyMatcher is the predicate that a stored Event matches one of the matchers (matching): its
 // action and its properties passing the matcher's filter, which Postgres runs (ADR 0180).
-func anyMatcher(matchers []eventmatcher.Matcher) (predicate.Event, error) {
-	preds := make([]predicate.Event, len(matchers))
-	for i, m := range matchers {
-		p, err := matching(m)
+func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.Event, error) {
+	preds := make([]predicate.Event, 0, len(matchers))
+	for _, m := range matchers {
+		if _, problem := validateSelection(m, systemevent.UseWait); problem != "" {
+			continue
+		}
+		p, err := matching(workspaceID, m)
 		if err != nil {
 			return nil, err
 		}
-		preds[i] = p
+		preds = append(preds, p)
+	}
+	if len(preds) == 0 {
+		return event.ID(0), nil
 	}
 	return event.Or(preds...), nil
 }
@@ -261,9 +280,8 @@ func satisfying(w awaitWindow) []predicate.Event {
 		w.matched,
 		event.OccurredAtGTE(w.reached),
 		event.OccurredAtLTE(w.deadline),
-		events.Live(),
+		liveOccurrence(),
 		event.SendLocked(false),
-		events.HumanOnly(),
 	}
 	if w.begunOn != "" {
 		where = append(where, event.Or(event.SourceIDIsNil(), event.SourceIDNEQ(w.begunOn)))
@@ -294,7 +312,7 @@ func (m *StepExecution) windowOf(ctx context.Context, s *ent.Scoped, run *ent.Au
 	if err != nil {
 		return awaitWindow{}, false, err
 	}
-	matched, err := anyMatcher(w.Matchers())
+	matched, err := anyMatcher(s.WorkspaceID(), w.Matchers())
 	if err != nil {
 		return awaitWindow{}, false, err
 	}
@@ -379,7 +397,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 		if err != nil || !locked {
 			return err
 		}
-		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, nil)
+		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return true, nil

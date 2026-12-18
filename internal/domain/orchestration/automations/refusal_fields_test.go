@@ -138,12 +138,12 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 			"steps.steps[1].paths[0].condition.entries[0].of.name",
 		},
 		"an awaited event that is infrastructure": {
-			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.EmailSent})),
-			"steps.steps[0].awaits.matchers[1].action",
+			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.MessageSent})),
+			"steps.steps[0].awaits.matchers[1].selection.action",
 		},
 		"an awaited event that repeats another": {
 			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: "paid"})),
-			"steps.steps[0].awaits.matchers[1].action",
+			"steps.steps[0].awaits.matchers[1].selection.action",
 		},
 		"an awaited event's filter of a tag the workspace lacks": {
 			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: propertyEq(t, "tag", "no-such-tag")})),
@@ -179,14 +179,14 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 		in    automations.CreateInput
 		field string
 	}{
-		"a blank trigger event":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: " "}}}, "trigger.action"},
-		"an infrastructure trigger":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.EmailSent}}}, "trigger.action"},
+		"a blank trigger event":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: " "}}}, "trigger.selection.action"},
+		"an infrastructure trigger":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.MessageSent}}}, "trigger.selection.action"},
 		"a trigger filter of a tag":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "trigger.filter"},
-		"an exit that is blank":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, {Action: " "}}}, "exitEvents[1].action"},
-		"an exit that is blank after a repeat": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, paid, {Action: " "}}}, "exitEvents[2].action"},
+		"an exit that is blank":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, {Action: " "}}}, "exitEvents[1].selection.action"},
+		"an exit that is blank after a repeat": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, paid, {Action: " "}}}, "exitEvents[2].selection.action"},
 		"an exit filter of a tag":              {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "exitEvents[0].filter"},
-		"an awaited event an exit ends on":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: "refunded"}}, Steps: new(automationstep.Root(awaiting(paid, eventmatcher.Matcher{Action: "refunded"})))}, "steps.steps[0].awaits.matchers[1].action"},
-		"a goal that is infrastructure":        {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, "goalEvent.action"},
+		"an awaited event an exit ends on":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: "refunded"}}, Steps: new(automationstep.Root(awaiting(paid, eventmatcher.Matcher{Action: "refunded"})))}, "steps.steps[0].awaits.matchers[1].selection.action"},
+		"a goal that is infrastructure":        {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelayed}}, "goalEvent.selection.action"},
 		"a goal filter of a tag":               {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}, "goalEvent.filter"},
 		"a cooldown out of its bounds":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "again", CooldownHours: new(0)}}, "trigger.cooldownHours"},
 		"an entry policy nobody knows":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "sometimes"}}, "trigger.entryPolicy"},
@@ -222,4 +222,19 @@ func awaiting(matchers ...eventmatcher.Matcher) automationstep.Step {
 		Name: "purchase", TimeoutSeconds: int(waitTimeout / time.Second), Awaits: automationstep.AwaitedEvent{Matchers: matchers},
 		Arrived: automationstep.Root(), TimedOut: automationstep.Root(),
 	})
+}
+
+func TestAutomationGoalRefusesCustomerImpersonation(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+		Name:      "Goal selection",
+		Trigger:   automations.EventTrigger{Matcher: eventmatcher.Matcher{Kind: "customer", Action: "signup_started"}},
+		GoalEvent: &eventmatcher.Matcher{Kind: "customer", Action: systemevent.EmailConfirmed},
+	})
+
+	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
+	fields := refusedFields(t, err)
+	assert.Equal(t, []string{"goalEvent.selection.action"}, fields)
 }

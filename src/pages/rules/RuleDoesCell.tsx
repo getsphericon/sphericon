@@ -48,7 +48,7 @@ export function RuleDoesCell({ version }: { version: SiteRuleVersion }) {
     <Stack gap={2}>
       <Line icon={<IconBolt size={16} stroke={1.5} aria-hidden />}>
         <Text span inherit truncate="end">
-          {version.triggerEvents.map((action, index) => (
+          {version.triggerEvents.map(({ selection: { action } }, index) => (
             <Fragment key={action}>
               {index > 0 ? ` ${t(($) => $.rules.or)} ` : null}
               <TriggerEvent action={action} />

@@ -10,19 +10,10 @@ module Sphericon
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
-        # The Event action counted
-        def action
-          @backing_store.get("action")
-        end
-
-        def action=(value)
-          @backing_store.set("action", value)
-        end
-
         # Stores model information.
         attr_accessor :backing_store
 
-        # Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
+        # Count only the Events whose properties pass these tests, as an Event matcher's filter does;absent, every Event of the action counts. On a message's sent, delivery and engagement Eventsit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` ofcontact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,name a Tag or Custom field, which is then kept from removal while the Condition names it.
         def filter
           @backing_store.get("filter")
         end
@@ -47,6 +38,15 @@ module Sphericon
 
         def operator=(value)
           @backing_store.set("operator", value)
+        end
+
+        # The Event action and applicable Channels counted
+        def selection
+          @backing_store.get("selection")
+        end
+
+        def selection=(value)
+          @backing_store.set("selection", value)
         end
 
         # The bound: atLeast takes 1 or more, atMost 0 or more
@@ -86,10 +86,10 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "action" => ->(n) { @backing_store.set("action", n.get_string_value) },
             "filter" => ->(n) { @backing_store.set("filter", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventFilterInput.create_from_discriminator_value(pn) })) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::EventLeafInputKind)) },
             "operator" => ->(n) { @backing_store.set("operator", n.get_enum_value(Sphericon::Generated::Models::EventCountOperator)) },
+            "selection" => ->(n) { @backing_store.set("selection", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventCountSelectionInput.create_from_discriminator_value(pn) })) },
             "times" => ->(n) { @backing_store.set("times", n.get_number_value) },
             "withinDays" => ->(n) { @backing_store.set("withinDays", n.get_number_value) }
           }
@@ -101,10 +101,10 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_string_value("action", @backing_store.get("action"))
           writer.write_object_value("filter", @backing_store.get("filter"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_enum_value("operator", @backing_store.get("operator"))
+          writer.write_object_value("selection", @backing_store.get("selection"))
           writer.write_number_value("times", @backing_store.get("times"))
           writer.write_number_value("withinDays", @backing_store.get("withinDays"))
         end

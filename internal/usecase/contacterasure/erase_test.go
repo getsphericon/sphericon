@@ -113,7 +113,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	assert.False(t, awaited.Clone().ExistX(ctx), "no copy of an awaited Event is left")
 	assert.False(t, responses.Clone().ExistX(ctx), "no response an HTTP step kept is left")
 
-	// Events: customer-tracked and marketing.confirmed are deleted ...
+	// Events: customer-tracked and email.confirmed are deleted ...
 	for _, id := range []int64{
 		fixtures.EventErasableCustomID, fixtures.EventErasableAnonymousID, fixtures.EventErasableConfirmedID,
 	} {
@@ -136,10 +136,10 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		assert.NotNilf(t, e.OccurredAt, "event %d keeps its time", id)
 	}
 	// Only the non-personal delivery facts the rates are computed from survive.
-	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
+	assert.Equal(t, map[string]any{"channel": "email", "surface": "broadcast", "sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
 	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain, "bounceKind": "hard"}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableBouncedID).Properties)
 	clicked := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableClickedID)
-	assert.Empty(t, clicked.Properties, "the clicked url is gone")
+	assert.Equal(t, map[string]any{"channel": "email", "machine": false}, clicked.Properties, "the clicked URL is gone")
 	assert.Nil(t, clicked.URL, "and so is its column")
 	assert.Nil(t, clicked.BroadcastID, "the provenance goes with the properties")
 	assert.Nil(t, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableOpenedID).BroadcastID)

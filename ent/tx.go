@@ -32,6 +32,8 @@ type Tx struct {
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
 	AutomationRun *AutomationRunClient
+	// AutomationSegmentObservation is the client for interacting with the AutomationSegmentObservation builders.
+	AutomationSegmentObservation *AutomationSegmentObservationClient
 	// AutomationSkippedEntry is the client for interacting with the AutomationSkippedEntry builders.
 	AutomationSkippedEntry *AutomationSkippedEntryClient
 	// AutomationStepRecord is the client for interacting with the AutomationStepRecord builders.
@@ -416,6 +418,7 @@ func (tx *Tx) init() {
 	tx.AutomationAuthor = NewAutomationAuthorClient(tx.config)
 	tx.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(tx.config)
 	tx.AutomationRun = NewAutomationRunClient(tx.config)
+	tx.AutomationSegmentObservation = NewAutomationSegmentObservationClient(tx.config)
 	tx.AutomationSkippedEntry = NewAutomationSkippedEntryClient(tx.config)
 	tx.AutomationStepRecord = NewAutomationStepRecordClient(tx.config)
 	tx.AutomationVersion = NewAutomationVersionClient(tx.config)

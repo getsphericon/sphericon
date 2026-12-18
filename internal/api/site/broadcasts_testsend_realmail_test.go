@@ -101,7 +101,7 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 
 	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	unsubscribesAfter := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)
-	recorded := env.Unscoped.Event.Query().Where(event.IDNotIn(eventsBefore...), event.ActionIn(systemevent.EmailSent, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed)).IDsX(ctx)
+	recorded := env.Unscoped.Event.Query().Where(event.IDNotIn(eventsBefore...), event.ActionIn(systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailUnsubscribed)).IDsX(ctx)
 	recipientsAfter := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(ctx)
 	broadcastAfter := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexReaderLinkID)
 	assert.ElementsMatch(t, messagesBefore, messagesAfter, "no Outbound message")

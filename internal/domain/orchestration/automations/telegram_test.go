@@ -105,14 +105,14 @@ func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing
 	require.NoError(t, err)
 	assert.NotZero(t, created.ID)
 
-	// test writes: the Create under test: it refuses telegram.sent as a Trigger
-	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Sent", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramSent}}, ExitEvents: []eventmatcher.Matcher{}})
+	// test writes: the Create under test: it refuses message.sent as a Trigger
+	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Sent", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.MessageSent}}, ExitEvents: []eventmatcher.Matcher{}})
 	require.ErrorIs(t, err, automations.ErrInvalidTrigger)
-	// test writes: the Create under test: it refuses telegram.sent as an exit
-	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.TelegramSent}}})
+	// test writes: the Create under test: it refuses message.sent as an exit
+	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.MessageSent}}})
 	require.ErrorIs(t, err, automations.ErrInvalidExitEvent)
-	sent := systemevent.TelegramSent
-	// test writes: the Create under test: it refuses telegram.sent as a goal
+	sent := systemevent.MessageSent
+	// test writes: the Create under test: it refuses message.sent as a goal
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: sent}})
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
 }

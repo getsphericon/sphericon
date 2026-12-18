@@ -20,7 +20,7 @@ func TestErasingAContactLeavesItsAddressInNoSourceIdOfItsDeliveryNotices(t *test
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	address := fixtures.ContactBobEmail
-	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.EmailDelivery{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
 		Email: address, Provider: "ses", BounceKind: systemevent.BounceKindHard, DedupID: "sns-erasure/" + address,
 	}))

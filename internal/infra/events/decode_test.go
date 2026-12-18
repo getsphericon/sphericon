@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -18,19 +19,18 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 	for _, name := range []string{
 		systemevent.ContactCreated,
 		systemevent.ContactErased,
-		systemevent.EmailSent,
-		systemevent.EmailDelivered,
+		systemevent.MessageSent,
+		systemevent.MessageDelivered,
 		systemevent.EmailDelayed,
 		systemevent.EmailDropped,
 		systemevent.EmailOpened,
-		systemevent.EmailClicked,
+		systemevent.MessageClicked,
 		systemevent.EmailUnsubscribed,
 		systemevent.EmailBounced,
 		systemevent.EmailComplained,
-		systemevent.MarketingConfirmed,
+		systemevent.EmailConfirmed,
 		systemevent.SmsConfirmed,
-		systemevent.SmsDelivered,
-		systemevent.SmsUndelivered,
+		systemevent.MessageUndelivered,
 		events.NameCollected,
 		events.NameAuditEntry,
 		sendingevents.NameTrackingDomainChanged,
@@ -67,10 +67,10 @@ func TestEventsReportTheirEnvelopeMetadata(t *testing.T) {
 	for _, ev := range []events.Projected{
 		&contactevents.ContactCreated{WorkspaceID: 7},
 		&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
-		&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
-		&contactevents.MarketingConfirmed{WorkspaceID: 7},
+		&sendingevents.MessageDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
+		&contactevents.EmailConfirmed{WorkspaceID: 7},
 		&contactevents.SmsConfirmed{WorkspaceID: 7},
-		&sendingevents.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
+		&sendingevents.MessageDelivery{Action: systemevent.MessageUndelivered, WorkspaceID: 7},
 		&events.CollectedEvent{WorkspaceID: 7, Action: "page_view"},
 	} {
 		assert.EqualValues(t, 7, ev.Workspace(), "%T", ev)
@@ -94,5 +94,28 @@ func TestAVersion1DisabledEndpointDecodesWithoutARunOfFailures(t *testing.T) {
 		require.True(t, ok, stored)
 		assert.Equal(t, reason, e.Reason, stored)
 		assert.False(t, e.Measured(), stored)
+	}
+}
+
+func TestAQueuedEmailConfirmationUsesTheCurrentActionWhenDelivered(t *testing.T) {
+	delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+		Name: "marketing.confirmed", Version: 1, WorkspaceID: 7,
+		Data: []byte(`{"workspaceId":7,"email":"person@example.com","provenance":"double_opt_in"}`),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "email.confirmed", delivery.Name)
+	assert.Equal(t, "email", delivery.Channel)
+}
+
+func TestQueuedClicksKeepTheirChannelAndPublicAction(t *testing.T) {
+	for _, ch := range channels.All() {
+		channel := string(ch)
+		delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+			Name: channel + ".clicked", Version: 1, WorkspaceID: 7,
+			Data: []byte(`{"workspaceId":7,"contactId":5,"outboundMessageId":3,"destination":"subject","email":"person@example.com","url":"https://example.com/offer","machine":true}`),
+		})
+		require.NoError(t, err, channel)
+		assert.Equal(t, "message.clicked", delivery.Name, channel)
+		assert.Equal(t, channel, delivery.Channel)
 	}
 }

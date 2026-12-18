@@ -860,12 +860,11 @@ func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateI
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
 		rulesCreateInput.Name = c.externalapiNameToString((*source).Name)
-		if (*source).TriggerEvents != nil {
-			rulesCreateInput.TriggerEvents = make([]string, len((*source).TriggerEvents))
-			for i := 0; i < len((*source).TriggerEvents); i++ {
-				rulesCreateInput.TriggerEvents[i] = (*source).TriggerEvents[i]
-			}
+		eventmatcherMatcherList, err := ruleTriggersIn((*source).TriggerEvents)
+		if err != nil {
+			return rulesCreateInput, err
 		}
+		rulesCreateInput.TriggerEvents = eventmatcherMatcherList
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
 		if err != nil {
 			return rulesCreateInput, err
@@ -884,7 +883,11 @@ func (c *InputsImpl) RuleUpdate(source *external.UpdateRuleInput, context string
 		}
 		rulesUpdateInput.Revision = pInt64
 		rulesUpdateInput.Name = namePtrIn((*source).Name)
-		rulesUpdateInput.TriggerEvents = listPtrIn((*source).TriggerEvents)
+		pEventmatcherMatcherList, err := ruleTriggersSetIn((*source).TriggerEvents)
+		if err != nil {
+			return rulesUpdateInput, err
+		}
+		rulesUpdateInput.TriggerEvents = pEventmatcherMatcherList
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
 		if err != nil {
 			return rulesUpdateInput, err
@@ -1297,13 +1300,9 @@ func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhooke
 	var webhookendpointsCreateInput webhookendpoints.CreateInput
 	if source != nil {
 		webhookendpointsCreateInput.URL = (*source).URL
-		if (*source).EventTypes != nil {
-			webhookendpointsCreateInput.EventTypes = make([]string, len((*source).EventTypes))
-			for i := 0; i < len((*source).EventTypes); i++ {
-				webhookendpointsCreateInput.EventTypes[i] = (*source).EventTypes[i]
-			}
-		}
+		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn((*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
+		// webhookendpointsCreateInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsCreateInput
 }
@@ -1316,8 +1315,9 @@ func (c *InputsImpl) WebhookUpdate(source *external.UpdateWebhookInput, context 
 		}
 		webhookendpointsUpdateInput.Revision = pInt64
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
-		webhookendpointsUpdateInput.EventTypes = listPatch((*source).EventTypes)
+		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
+		// webhookendpointsUpdateInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsUpdateInput, nil
 }

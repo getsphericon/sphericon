@@ -13,13 +13,16 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // place is what the tree of one place admits (ADR 0181): the kinds of entry, the contract's union
@@ -84,12 +87,14 @@ type customFieldLeaf struct {
 // over all time or within the last withinDays days (nil for all time), of the Events whose
 // properties pass filter (nil for every one), compiled to path (ADR 0153, ADR 0180).
 type eventCountLeaf struct {
-	action     string
-	count      eventCount
-	times      int
-	withinDays *int
-	filter     *conditiontree.EventFilter
-	path       *Path
+	channels         []string
+	instanceActivity bool
+	action           string
+	count            eventCount
+	times            int
+	withinDays       *int
+	filter           *conditiontree.EventFilter
+	path             *Path
 }
 
 // stepMessageLeaf tests the message the send Step step sent to the Enrollment (ADR 0122): whether
@@ -125,6 +130,8 @@ type textTest struct {
 
 // presenceTest asks whether a value is set (or a Tag had), or not.
 type presenceTest struct{ set bool }
+
+type booleanPropertyTest struct{ value bool }
 
 // numberTest compares a number with value by op, as its comparison says.
 type numberTest struct {
@@ -183,6 +190,9 @@ func decode(g conditiontree.Group, p place) (group, error) {
 	for i, raw := range g.Entries {
 		n, err := decodeEntry(raw, p, func(sub conditiontree.Group) (node, error) { return decode(sub, p) })
 		if err != nil {
+			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+				return group{}, fields.Under(fieldpath.Index(fieldname.Entries, i))
+			}
 			return group{}, fmt.Errorf("entry %d: %w", i, err)
 		}
 		d.entries = append(d.entries, n)
@@ -268,7 +278,7 @@ type entry struct {
 	Key        *string                      `json:"key"`
 	Of         *source                      `json:"of"`
 	Test       json.RawMessage              `json:"test"`
-	Action     string                       `json:"action"`
+	Selection  eventCountSelection          `json:"selection"`
 	Times      *int                         `json:"times"`
 	WithinDays *int                         `json:"withinDays"`
 	Filter     *conditiontree.EventFilter   `json:"filter"`
@@ -473,6 +483,9 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		}
 		group, err := decodeFilterOf(*t.Filter, elementFilter)
 		if err != nil {
+			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+				return nil, fields.Under(fieldname.Filter)
+			}
 			return nil, fmt.Errorf("filter: %w", err)
 		}
 		return listTest{filter: group}, nil
@@ -487,6 +500,14 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 			return nil, err
 		}
 		return textTest{op: op, meaning: meaning, value: value}, nil
+	case conditiontree.TestBoolean:
+		switch conditiontree.BooleanPropertyOperator(t.Operator) {
+		case conditiontree.BooleanIsTrue:
+			return booleanPropertyTest{value: true}, nil
+		case conditiontree.BooleanIsFalse:
+			return booleanPropertyTest{value: false}, nil
+		}
+		return nil, fmt.Errorf("unknown boolean property operator %q", t.Operator)
 	case conditiontree.TestNumber:
 		var value float64
 		if err := json.Unmarshal(t.Value, &value); err != nil {
@@ -527,12 +548,56 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 	return nil, fmt.Errorf("unknown test kind %q", t.Kind)
 }
 
+func eventFieldError(path, message string) *validation.FieldsError {
+	refusal := &validation.FieldsError{Summary: message}
+	refusal.Add(path, i18n.ID{}, message)
+	return refusal
+}
+
+type eventCountSelection struct {
+	Kind     string   `json:"kind"`
+	Action   string   `json:"action"`
+	Channels []string `json:"channels"`
+}
+
+func (s eventCountSelection) validate() error {
+	if strings.TrimSpace(s.Action) == "" {
+		return errors.New("event action is required")
+	}
+	switch s.Kind {
+	case "customer":
+		if s.Channels != nil || events.ReservedAction(s.Action) {
+			return errors.New("a customer action must use a customer namespace and has no Channels")
+		}
+	case "instanceActivity":
+		if s.Channels != nil || !systemevent.IsInstanceActivity(s.Action) {
+			return errors.New("an Instance activity count requires a declared action and no Channels")
+		}
+	case "system":
+		capability, known := systemevent.ForAction(s.Action)
+		if !known || !capability.Allows(systemevent.UseCount, s.Channels) {
+			return fmt.Errorf("action %q does not permit Count on the selected Channels", s.Action)
+		}
+		if s.Channels == nil || (len(s.Channels) == 0 && len(capability.ChannelUses) != 0) {
+			return errors.New("a System count requires an explicit Channel set")
+		}
+		for i, channel := range s.Channels {
+			if slices.Contains(s.Channels[:i], channel) {
+				return fmt.Errorf("duplicate Channel %q", channel)
+			}
+		}
+	default:
+		return fmt.Errorf("unknown event selection kind %q", s.Kind)
+	}
+	return nil
+}
+
 // decodeEvent reads an `event` leaf: a count of the Contact's Events of one action.
 func decodeEvent(l entry) (node, error) {
-	action := strings.TrimSpace(l.Action)
-	if action == "" {
-		return nil, errors.New("event action is required")
+	if err := l.Selection.validate(); err != nil {
+		return nil, eventFieldError(fieldname.Selection, err.Error())
 	}
+	action := strings.TrimSpace(l.Selection.Action)
 	count, err := eventCountOf(conditiontree.EventCountOperator(l.Operator))
 	if err != nil {
 		return nil, err
@@ -552,10 +617,13 @@ func decodeEvent(l entry) (node, error) {
 			return nil, boundError{err}
 		}
 	}
-	leaf := eventCountLeaf{action: action, count: count, times: times, withinDays: l.WithinDays}
+	leaf := eventCountLeaf{action: action, channels: l.Selection.Channels, instanceActivity: l.Selection.Kind == "instanceActivity", count: count, times: times, withinDays: l.WithinDays}
 	if l.Filter != nil {
-		path, err := CompileEventFilter(action, *l.Filter)
+		path, err := CompileSelectedEventFilter(action, l.Selection.Channels, *l.Filter)
 		if err != nil {
+			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+				return nil, fields.Under(fieldname.Filter)
+			}
 			return nil, fmt.Errorf("filter: %w", err)
 		}
 		leaf.filter, leaf.path = l.Filter, &path

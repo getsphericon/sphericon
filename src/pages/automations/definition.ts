@@ -18,6 +18,7 @@ import type {
   DateRecurrence,
   EmailBlock,
   EntryPolicy,
+  AutomationExitMatcher,
   AutomationExitMatcherInput,
   EventMatcher,
   EventMatcherInput,
@@ -25,10 +26,13 @@ import type {
   MessageEngagement,
   MessageStyle,
   SendingSourceKind,
+  SegmentTrigger,
   SetFieldStepPropertyInput,
   SetFieldStepValue,
   SetFieldStepValueInput,
   TelegramButton,
+  WaitEventMatcher,
+  WaitEventMatcherInput,
   WaitForEventAwaitsInput,
   WaitForEventConditionInput,
   WaitForEventStep as WaitForEventStepRead,
@@ -46,6 +50,7 @@ import {
   zWaitUntilTimeOfDayInput,
 } from '../../generated/site/zod.gen.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
+import { automationEventSelection, automationStartSelection } from './eventSelection.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -255,7 +260,9 @@ export type EventFilterDraft = z.input<typeof zEventFilterInput>
 
 // An Event matcher as a panel holds it (ADR 0133): an exit or goal event of the Trigger node, or one a
 // Wait for event awaits. Its action, and its filter as the builder leaves it.
-export type EndingDraft = Pick<AutomationExitMatcherInput, 'action' | 'coversAutomationEmail'> & {
+export type EndingDraft = Pick<AutomationExitMatcherInput, 'coversAutomationEmail'> & {
+  action: string
+  channels?: ChannelStateChannel[] | undefined
   filter: EventFilterDraft
 }
 
@@ -267,11 +274,13 @@ export type EndingDraft = Pick<AutomationExitMatcherInput, 'action' | 'coversAut
 export interface TriggerDraft {
   kind: AutomationTriggerInput['kind']
   action: string
+  channels?: ChannelStateChannel[] | undefined
   filter: EventFilterDraft
   entryPolicy: EntryPolicy
   cooldownHours: number | null
   enrollmentKey: string
   date: DateDraft
+  segment?: { id: string; reviewed?: SegmentTrigger; refresh?: boolean } | undefined
   exits: EndingDraft[]
   goal: EndingDraft | null
 }
@@ -521,6 +530,19 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
     })),
     goal: version.goalEvent === null ? null : endingDraft(version.goalEvent),
   }
+  if (trigger.kind === 'segment') {
+    return {
+      kind: 'segment',
+      action: '',
+      filter: emptyGroup,
+      entryPolicy: trigger.entryPolicy,
+      cooldownHours: trigger.cooldownHours,
+      enrollmentKey: '',
+      date: newDateDraft(),
+      segment: { id: trigger.segmentId, reviewed: trigger },
+      ...endings,
+    }
+  }
   if (trigger.kind === 'date') {
     return {
       kind: 'date',
@@ -535,7 +557,8 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   }
   return {
     kind: 'event',
-    action: trigger.action,
+    action: trigger.selection.action,
+    channels: trigger.selection.kind === 'system' ? trigger.selection.channels : undefined,
     filter: trigger.filter ?? emptyGroup,
     entryPolicy: trigger.entryPolicy,
     cooldownHours: trigger.cooldownHours,
@@ -698,8 +721,15 @@ export function holdsKept(flow: Flow): boolean {
 }
 
 // endingDraft is the draft of a stored exit or goal event.
-function endingDraft(matcher: EventMatcher): EndingDraft {
-  return { action: matcher.action, filter: matcher.filter ?? emptyGroup }
+function endingDraft(
+  matcher: EventMatcher | AutomationExitMatcher | WaitEventMatcher,
+): EndingDraft {
+  return {
+    action: matcher.selection.action,
+    ...(matcher.selection.kind === 'system' &&
+      matcher.selection.channels && { channels: matcher.selection.channels }),
+    filter: matcher.filter ?? emptyGroup,
+  }
 }
 
 // entryPolicyOf reads an Entry policy off a picker's value: `once` for anything that is none.
@@ -714,8 +744,8 @@ export function entryPolicyOf(value: unknown): EntryPolicy {
 function matcherOf(
   action: string,
   filter: EventFilterDraft,
-): { matcher: EventMatcherInput; incomplete: boolean } {
-  const matcher: EventMatcherInput = { action }
+): { matcher: { action: string; filter?: EventMatcherInput['filter'] }; incomplete: boolean } {
+  const matcher = { action }
   if (testsNothing(filter)) {
     return { matcher, incomplete: false }
   }
@@ -728,16 +758,24 @@ function matcherOf(
 
 // endingRead is an exit or goal event read off its draft (matcherOf): none for no draft or a blank
 // action.
-function endingRead(
-  draft: EndingDraft | null,
-): { matcher: EventMatcherInput; incomplete: boolean }[] {
-  return draft === null || draft.action.trim() === '' ? [] : [matcherOf(draft.action, draft.filter)]
+function endingRead<U extends 'exit' | 'goal' | 'wait'>(draft: EndingDraft | null, use: U) {
+  if (draft === null || draft.action.trim() === '') {
+    return []
+  }
+  const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
+  const selection = automationEventSelection(use, matcher.action, draft.channels)
+  return [
+    {
+      matcher: { selection, ...(matcher.filter !== undefined && { filter: matcher.filter }) },
+      incomplete,
+    },
+  ]
 }
 
 // draftRowOf is the place among the drafts of the exit or awaited event a Save sent at the place
 // given: the two differ below a blank row, which is not sent (endingRead).
 function draftRowOf(drafts: EndingDraft[], sentAt: number): number {
-  const rows = [...drafts.entries()].filter(([, draft]) => endingRead(draft).length > 0)
+  const rows = [...drafts.entries()].filter(([, draft]) => draft.action.trim() !== '')
   return rows[sentAt]?.[0] ?? sentAt
 }
 
@@ -765,10 +803,26 @@ function triggerOf(draft: TriggerDraft): {
     const date = dateOccurrenceOf(draft.date)
     return { trigger: date === null ? null : { kind: 'date', ...date }, incomplete: false }
   }
+  if (draft.kind === 'segment') {
+    const segment = draft.segment
+    return {
+      trigger: segment
+        ? {
+            kind: 'segment',
+            segmentId: segment.id,
+            ...(segment.refresh && { refresh: true }),
+            entryPolicy: draft.entryPolicy,
+            ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
+          }
+        : null,
+      incomplete: false,
+    }
+  }
   const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
   const trigger: AutomationTriggerInput = {
     kind: 'event',
-    ...matcher,
+    selection: automationStartSelection(matcher.action, draft.channels),
+    ...(matcher.filter !== undefined && { filter: matcher.filter }),
     entryPolicy: draft.entryPolicy,
     enrollmentKey: draft.enrollmentKey,
     ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
@@ -891,8 +945,8 @@ export function waitForEventConditionOf(
 // The matchers a Wait for event's drafts save (matcherOf): a row whose action is blank is none.
 export function awaitedMatchersOf(
   drafts: EndingDraft[],
-): { matcher: EventMatcherInput; incomplete: boolean }[] {
-  return drafts.flatMap((draft) => endingRead(draft))
+): { matcher: WaitEventMatcherInput; incomplete: boolean }[] {
+  return drafts.flatMap((draft) => endingRead(draft, 'wait'))
 }
 
 // What a Wait for event's draft awaits, by its form; null while it is not one to save: no matcher,
@@ -1008,7 +1062,7 @@ export interface FlowDefinition {
 export function definitionOf(flow: Flow): FlowDefinition {
   const { trigger, incomplete } = triggerOf(flow.trigger)
   const exits = flow.trigger.exits.flatMap((draft) =>
-    endingRead(draft).map((result) => ({
+    endingRead(draft, 'exit').map((result) => ({
       ...result,
       matcher: {
         ...result.matcher,
@@ -1016,7 +1070,7 @@ export function definitionOf(flow: Flow): FlowDefinition {
       },
     })),
   )
-  const [goal] = endingRead(flow.trigger.goal)
+  const [goal] = endingRead(flow.trigger.goal, 'goal')
   const steps = pathInputOf(flow)
   return {
     trigger: trigger === null ? { holds: flow.trigger } : { sends: trigger },
@@ -1070,6 +1124,7 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
   // An Event Trigger's controls are the draft's own parts, named as the body names them.
   event: {},
   date: { names: { offsetDays: 'days' } },
+  segment: {},
 }
 
 // Whether a type a body names a node by is a Step's.
@@ -1078,6 +1133,7 @@ export function isStepType(type: unknown): type is AutomationStepInput['type'] {
     typeof type === 'string' &&
     type !== 'event' &&
     type !== 'date' &&
+    type !== 'segment' &&
     Object.hasOwn(DRAFT_NAMES, type)
   )
 }

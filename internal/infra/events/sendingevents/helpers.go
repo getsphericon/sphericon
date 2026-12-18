@@ -5,17 +5,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// automationStepData is the version and the Step of the Automation message an Event is about.
-type automationStepData struct {
-	Version int               `json:"version"`
-	StepID  automationstep.ID `json:"stepId"`
-}
-
-func automationStepOrNull(s *automationstep.Sent) *automationStepData {
+func automationStepOrNull(s *automationstep.Sent) *webhookAutomationStep {
 	if s == nil {
 		return nil
 	}
-	return &automationStepData{Version: s.Version, StepID: s.StepID}
+	return &webhookAutomationStep{Version: int32(s.Version), StepID: s.StepID.String()}
 }
 
 // setAutomationStep names on an Event's properties the version, by its number, and the Step id of

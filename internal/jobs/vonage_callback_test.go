@@ -105,13 +105,13 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			require.Equal(t, http.StatusForbidden, forged)
 			wrongRoute := post(other.HookUrl, body)
 			require.Equal(t, http.StatusOK, wrongRoute)
-			before := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
+			before := env.QueuedMatching(t, systemevent.MessageDelivered, nil)
 			assert.Empty(t, before)
 			verified := post(route.HookUrl, body)
 			require.Equal(t, http.StatusOK, verified)
 			repeated := post(route.HookUrl, body)
 			require.Equal(t, http.StatusOK, repeated)
-			env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
+			env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
 		})
 	}
 }

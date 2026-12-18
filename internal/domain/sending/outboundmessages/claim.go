@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The unique constraints of the Outbound messages and their tracked links (ADR 0106): no client can
@@ -117,10 +118,6 @@ func (m *Module) decidedNew(ctx context.Context, s *ent.Scoped, req Request, n n
 	if !n.until.IsZero() {
 		return claimed{}, &Result{Outcome: Deferral, Cause: deferralcause.FrequencyCap, Until: n.until}, nil
 	}
-	if n.skip != "" {
-		res, err := decidedSkipped(ctx, s, req, n.id, n.skip)
-		return claimed{}, &res, err
-	}
 	msg, err := s.OutboundMessage().Get(ctx, n.id)
 	if err != nil {
 		return claimed{}, nil, err
@@ -139,7 +136,6 @@ type newRow struct {
 	id      int64
 	holder  *ent.OutboundMessage
 	targets []target
-	skip    skipreason.Reason
 	stopped *Result
 	until   time.Time
 }
@@ -206,7 +202,11 @@ func (m *Module) decideOverCap(ctx context.Context, s *ent.Scoped, req Request, 
 		return newRow{holder: holder}, nil
 	}
 	id, holder, err := m.insert(ctx, s, req, m.skippedMessage(s, req, dest, g, over.skip))
-	return newRow{id: id, holder: holder, skip: over.skip}, err
+	if err != nil || holder != nil {
+		return newRow{holder: holder}, err
+	}
+	result, err := m.decidedSkipped(ctx, s, req, id, over.skip)
+	return newRow{stopped: &result}, err
 }
 
 // capOutcome is what the Frequency cap makes of a send none of whose targets has a place: Skipped
@@ -295,7 +295,7 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 			if err != nil || holder != nil {
 				return Result{}, err
 			}
-			return decidedSkipped(ctx, ts, req, id, reason)
+			return m.decidedSkipped(ctx, ts, req, id, reason)
 		})
 		if err != nil || holder == nil {
 			return res, err
@@ -320,16 +320,16 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 
 // beforePendingOutcome fences a pending recipient's decision against its source's Hold.
 func (m *Module) beforePendingOutcome(ctx context.Context, s *ent.Scoped, req Request, decide func(*ent.Scoped) (Result, error)) (Result, error) {
-	if req.BeforePendingOutcome == nil {
-		return decide(s)
-	}
 	var result Result
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		stop, err := req.BeforePendingOutcome(ctx, ts)
-		if stop != nil || err != nil {
-			result = lo.FromPtr(stop)
-			return err
+	err := m.withinOutcome(ctx, s, func(ts *ent.Scoped) error {
+		if req.BeforePendingOutcome != nil {
+			stop, err := req.BeforePendingOutcome(ctx, ts)
+			if stop != nil || err != nil {
+				result = lo.FromPtr(stop)
+				return err
+			}
 		}
+		var err error
 		result, err = decide(ts)
 		return err
 	})
@@ -338,10 +338,13 @@ func (m *Module) beforePendingOutcome(ctx context.Context, s *ent.Scoped, req Re
 
 // decidedSkipped is the Result of a Skipped row written before any claim, once written: the source's
 // stop is asked (Request.Stopped), and a stopped source has the row withdrawn.
-func decidedSkipped(ctx context.Context, s *ent.Scoped, req Request, id int64, reason skipreason.Reason) (Result, error) {
+func (m *Module) decidedSkipped(ctx context.Context, s *ent.Scoped, req Request, id int64, reason skipreason.Reason) (Result, error) {
 	withdrawn, err := withdrawIfStopped(ctx, s, req.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped))
 	if err != nil || withdrawn {
 		return lo.FromPtr(withdrawnResult(withdrawn)), err
+	}
+	if err := m.publishOutcome(ctx, s, id, systemevent.MessageSkipped, string(reason), ""); err != nil {
+		return Result{}, err
 	}
 	return Result{Outcome: Skipped, SkippedReason: reason, MessageID: id}, nil
 }
@@ -448,12 +451,14 @@ func (m *Module) takeUnconfirmed(ctx context.Context, s *ent.Scoped, claim *ent.
 // Unconfirmed, fenced by its attempt and its lapsed lease. The message counts from when it was handed
 // over.
 func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) error {
-	return move(ctx, s, claim, []predicate.OutboundMessage{
-		outboundmessage.Attempt(claim.Attempt),
-		outboundmessage.HandedOverAtNotNil(),
-		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
-	}, outboundmessage.DeliveryStateUnconfirmed, func(u *ent.OutboundMessageScopedUpdate) {
-		u.SetSentAt(lo.FromPtr(claim.HandedOverAt))
+	return m.moveToOutcome(ctx, s, claim, outboundmessage.DeliveryStateUnconfirmed, systemevent.MessageUnconfirmed, outcomeLeaseExpired, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+		return move(ctx, ts, claim, []predicate.OutboundMessage{
+			outboundmessage.Attempt(claim.Attempt),
+			outboundmessage.HandedOverAtNotNil(),
+			outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
+		}, state, func(u *ent.OutboundMessageScopedUpdate) {
+			u.SetSentAt(lo.FromPtr(claim.HandedOverAt))
+		})
 	})
 }
 
@@ -507,7 +512,7 @@ func (m *Module) handOver(ctx context.Context, s *ent.Scoped, req Request, msg *
 		case Skipped:
 			decided, err = m.skip(ctx, ts, msg, stopped.SkippedReason)
 		case Failed:
-			decided, err = m.fail(ctx, ts, msg, stopped.Failure)
+			decided, err = m.fail(ctx, ts, msg, stopped.Failure, outcomeProviderRefused)
 		default:
 			return nil
 		}
@@ -542,7 +547,9 @@ func (m *Module) unmark(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMes
 // unconfirm records the claimed message Unconfirmed: the provider's answer never came, at, the time
 // it was handed over, is when it counts from.
 func (m *Module) unconfirm(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, at time.Time) (Result, error) {
-	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateUnconfirmed, func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) }); err != nil {
+	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateUnconfirmed, systemevent.MessageUnconfirmed, outcomeAnswerUnknown, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) })
+	}); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Unconfirmed, MessageID: msg.ID}, nil
@@ -737,15 +744,19 @@ func (m *Module) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 // skip records the claimed message Skipped with its reason.
 func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	// A lost fence means the claim was taken over while we worked.
-	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateSkipped, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) }); err != nil {
+	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateSkipped, systemevent.MessageSkipped, string(reason), func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) })
+	}); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Skipped, SkippedReason: reason, MessageID: msg.ID}, nil
 }
 
 // fail records the claimed message Failed with what it failed with.
-func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) (Result, error) {
-	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
+func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure, kind string) (Result, error) {
+	if err := m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateFailed, systemevent.MessageFailed, kind, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
+	}); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil

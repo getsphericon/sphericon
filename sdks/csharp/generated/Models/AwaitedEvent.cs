@@ -47,16 +47,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Event matchers it waits for: an Event of a matcher&apos;s action whose properties pass itsfilter</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.EventMatcher>? Matchers
+        public List<global::Sphericon.Generated.Models.WaitEventMatcher>? Matchers
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EventMatcher>?>("matchers"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.WaitEventMatcher>?>("matchers"); }
             set { BackingStore?.Set("matchers", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.EventMatcher> Matchers
+        public List<global::Sphericon.Generated.Models.WaitEventMatcher> Matchers
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EventMatcher>>("matchers"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.WaitEventMatcher>>("matchers"); }
             set { BackingStore?.Set("matchers", value); }
         }
 #endif
@@ -88,7 +88,7 @@ namespace Sphericon.Generated.Models
             {
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.WaitForEventCondition>(global::Sphericon.Generated.Models.WaitForEventCondition.CreateFromDiscriminatorValue); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AwaitedEvent_kind>(); } },
-                { "matchers", n => { Matchers = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcher>(global::Sphericon.Generated.Models.EventMatcher.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "matchers", n => { Matchers = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.WaitEventMatcher>(global::Sphericon.Generated.Models.WaitEventMatcher.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -100,7 +100,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.WaitForEventCondition>("condition", Condition);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AwaitedEvent_kind>("kind", Kind);
-            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EventMatcher>("matchers", Matchers);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.WaitEventMatcher>("matchers", Matchers);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -121,7 +121,12 @@ func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 	t.Helper()
 	trigger := triggerOf(t, env, automationID)
 	// test writes: the Automation's own trigger Event is the entry the callers check, as the trigger job hands it: it begins the Enrollment whose due moment, Step records or queue they assert, or which they then step, so it is not a fixture row
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: contactID,
+		Event:     automations.Event{Action: trigger, OccurredAt: time.Now()},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
 	return enrollmentOf(t, env, automationID, contactID)
 }
 
@@ -144,17 +149,17 @@ func recordStepIDs(records []*ent.AutomationStepRecord) []automationstep.ID {
 	return lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })
 }
 
-// emailSend is who a queued email.sent went to and the Automation that sent it.
+// emailSend is who a queued message.sent went to and the Automation that sent it.
 type emailSend struct {
 	To           string
 	AutomationID int64
 }
 
-// emailSends are the queued email.sent Events, in the order they were published.
+// emailSends are the queued message.sent Events, in the order they were published.
 func emailSends(t *testing.T, env *testhelper.TestEnv) []emailSend {
 	t.Helper()
-	sent := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailSent)
-	return lo.Map(sent, func(e *sendingevents.EmailEngagement, _ int) emailSend {
+	sent := testhelper.Queued[*sendingevents.MessageOutcome](t, env, systemevent.MessageSent)
+	return lo.Map(sent, func(e *sendingevents.MessageOutcome, _ int) emailSend {
 		return emailSend{To: e.Email, AutomationID: e.AutomationID}
 	})
 }
@@ -176,7 +181,12 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 	// Enroll-once: a second matching event creates no new run.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
 	// test writes: a second matching Event is the operation under test: enroll-once means it must create no new run
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: alice.ID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: alice.ID,
+		Event:     automations.Event{Action: trigger, OccurredAt: time.Now()},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 	assert.Equal(t, []int64{runID}, runIDs)
 
@@ -191,7 +201,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 
-	// Each automation send publishes email.sent, so an
+	// Each automation send publishes message.sent, so an
 	// automation send is segmentable through the same Event log as broadcast sends.
 	// Two email steps mean two send facts for this contact.
 	sends := emailSends(t, env)
@@ -239,7 +249,12 @@ func TestAutomationInactiveDoesNotEnroll(t *testing.T) {
 
 	trigger := triggerOf(t, env, fixtures.AutomationWinBackID)
 	// test writes: the Event of the inactive Automation's trigger is the operation under test: it must enroll no one
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: fixtures.ContactAliceID,
+		Event:     automations.Event{Action: trigger, OccurredAt: time.Now()},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationWinBackID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the win-back automation is a draft")
 }
@@ -360,9 +375,9 @@ func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 	trigger := triggerOf(t, env, auto)
 
 	// test writes: Cleo's entry is the operation under test: an Enrollment begun on a live version of no Steps completes as it begins.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeDatedID), automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeDatedID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeDatedID, automations.OnEventInput{
 		ContactID: fixtures.ContactJeDatedCleoID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()},
-	})
+	}))
 	require.NoError(t, err)
 	runID := enrollmentOf(t, env, auto, fixtures.ContactJeDatedCleoID)
 
@@ -674,7 +689,12 @@ func TestAGoalEventEndsTheEnrollmentBeforeItsNextStep(t *testing.T) {
 	paid := time.Now().Add(-time.Minute)
 
 	// test writes: the payment_succeeded goal Event is the operation under test: it ends the Enrollment before its next step, though it came after the failure that enrolled Pia and before her first step ran
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, payGoal, automations.OnEventInput{ContactID: fixtures.ContactPayGoalPiaID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.PayGoalID, automations.OnEventInput{
+		ContactID: fixtures.ContactPayGoalPiaID,
+		Event:     automations.Event{Action: "payment_succeeded", OccurredAt: paid},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, payGoal, occurrence))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
@@ -695,9 +715,19 @@ func TestAGoalEventHandledBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *testi
 	failed := time.Now().Add(-4 * 24 * time.Hour) // the fixture's payment_succeeded is 3 days ago
 
 	// test writes: the goal Event handled before the trigger is the out-of-order input under test: it finds no Enrollment to end
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: failed.Add(24 * time.Hour)}}))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: contactID,
+		Event:     automations.Event{Action: "payment_succeeded", OccurredAt: failed.Add(24 * time.Hour)},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, occurrence))
 	// test writes: the late trigger Event is the operation under test: it must make the Enrollment already at its goal and queue no step
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}}))
+	startingOccurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: contactID,
+		Event:     automations.Event{Action: "payment_failed", OccurredAt: failed},
+	})
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, startingOccurrence))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 

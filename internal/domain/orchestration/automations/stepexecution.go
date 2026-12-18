@@ -166,7 +166,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 	if err := m.wakeOnMessage(ctx, s, contactID, ev); err != nil {
 		return err
 	}
-	triggered, err := triggeredBy(ctx, s, ev)
+	triggered, err := triggeredBy(ctx, s, ev, contactID)
 	if err != nil {
 		return err
 	}
@@ -875,8 +875,8 @@ func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, runID int64, ca
 // leaving of the Step it stood on commit together (moved).
 func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, runID int64, f failure) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return failRun(ctx, ts, runID, now, f)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		return failRun(ctx, ts, pub, runID, now, f)
 	})
 }
 

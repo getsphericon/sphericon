@@ -73,11 +73,11 @@ func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int
 	})
 }
 
-// clickPhones is the phone of each of Lacuna's sms.clicked Events: a column no surface shows, read
+// clickPhones is the phone of each of Lacuna's message.clicked Events: a column no surface shows, read
 // from the table as an Erasure test reads what it erased.
 func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*string {
 	t.Helper()
-	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.SmsClicked)).All(t.Context())
+	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.MessageClicked)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(clicks, func(e *ent.Event, _ int) *string { return e.Phone })
 }
@@ -87,14 +87,14 @@ func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*st
 func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	number := fixtures.ContactLumenBeaPhone
-	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.SmsClicked)
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
 	require.Equal(t, []string{number}, logged, "the click names the number")
 	phones := clickPhones(t, env, fixtures.LumenID)
 	require.Equal(t, []*string{&number}, phones, "the click's phone is the number")
 
 	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenBeaID)
 
-	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.SmsClicked)
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
 	assert.Equal(t, []string{""}, logged, "the click keeps no number")
 	phones = clickPhones(t, env, fixtures.LumenID)
 	assert.Equal(t, []*string{nil}, phones, "nor a phone")
@@ -104,12 +104,12 @@ func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 // click stays, a count with no user id.
 func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.TelegramClicked)
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
 	require.ElementsMatch(t, []string{tiaChat, benChat, fayChat}, logged, "each click names the user its message went to")
 
 	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenTiaID)
 
-	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.TelegramClicked)
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.MessageClicked)
 	assert.ElementsMatch(t, []string{"", benChat, fayChat}, logged, "Tia's click keeps no user id, the others' clicks keep theirs")
 }
 

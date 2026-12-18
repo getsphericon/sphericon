@@ -208,7 +208,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	known := idStr(fixtures.WebhookCodebasicsID)
 	missing := idStr(99999)
-	events := []string{systemevent.ContactCreated}
+	events := []siteapi.WebhookEventSelectionInput{testhelper.SiteSystemWebhook(systemevent.ContactCreated)}
 
 	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -247,7 +247,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "https://new.test/h", hook.URL)
 	assert.NotNil(t, hook.DisabledAt)
-	assert.Equal(t, events, hook.EventTypes)
+	assert.Equal(t, []string{systemevent.ContactCreated}, hook.EventTypes)
 
 	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: foreign, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -26,7 +27,7 @@ func TestSmsReceivedTriggersExitsAndCompletesButSmsSentDoesNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	received, confirmed, sent := systemevent.SmsReceived, systemevent.SmsConfirmed, systemevent.SmsSent
+	received, confirmed, sent := systemevent.SmsReceived, systemevent.SmsConfirmed, systemevent.MessageSent
 
 	// test writes: the Create under test: it accepts the sms Events that are what the person does as a Trigger, an exit and a goal
 	onReply, err := m.Create(t.Context(), s, automations.CreateInput{
@@ -41,13 +42,13 @@ func TestSmsReceivedTriggersExitsAndCompletesButSmsSentDoesNot(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotZero(t, ending.ID)
 
-	// test writes: the Create under test: it refuses sms.sent as a Trigger
+	// test writes: the Create under test: it refuses message.sent as a Trigger
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Sent", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: sent}}, ExitEvents: []eventmatcher.Matcher{}})
 	require.ErrorIs(t, err, automations.ErrInvalidTrigger)
-	// test writes: the Create under test: it refuses sms.sent as an exit
+	// test writes: the Create under test: it refuses message.sent as an exit
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: received}}, ExitEvents: []eventmatcher.Matcher{{Action: sent}}})
 	require.ErrorIs(t, err, automations.ErrInvalidExitEvent)
-	// test writes: the Create under test: it refuses sms.sent as a goal
+	// test writes: the Create under test: it refuses message.sent as a goal
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: received}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: sent}})
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
 }
@@ -58,17 +59,26 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	delivered, undelivered := systemevent.SmsDelivered, systemevent.SmsUndelivered
+	delivered, undelivered := systemevent.MessageDelivered, systemevent.MessageUndelivered
+	sms := []string{string(channels.SMS)}
+
+	for _, selection := range [][]string{nil, {string(channels.Email)}, {string(channels.Email), string(channels.SMS)}} {
+		// test writes: the create request checks the selected Channels before accepting the Trigger.
+		_, err := m.Create(t.Context(), s, automations.CreateInput{
+			Name: "Invalid delivery", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: selection}},
+		})
+		require.Error(t, err)
+	}
 
 	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onUndelivered, err := m.Create(t.Context(), s, automations.CreateInput{
-		Name: "Undelivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: undelivered}}, ExitEvents: []eventmatcher.Matcher{{Action: delivered}},
+		Name: "Undelivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: undelivered, Channels: sms}}, ExitEvents: []eventmatcher.Matcher{{Action: delivered, Channels: sms}},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onUndelivered.ID)
 	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onDelivered, err := m.Create(t.Context(), s, automations.CreateInput{
-		Name: "Delivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: undelivered},
+		Name: "Delivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: sms}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: undelivered, Channels: sms},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onDelivered.ID)

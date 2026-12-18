@@ -44,12 +44,12 @@ class TestWebhookInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the eventType property value. The event name the sample carries, for example `contact.created`
-     * @return string|null
+     * Gets the eventType property value. The Event to sample. Select one Channel when narrowing a System sample.
+     * @return WebhookEventSelectionInput|null
     */
-    public function getEventType(): ?string {
+    public function getEventType(): ?WebhookEventSelectionInput {
         $val = $this->getBackingStore()->get('eventType');
-        if (is_null($val) || is_string($val)) {
+        if (is_null($val) || $val instanceof WebhookEventSelectionInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'eventType'");
@@ -62,7 +62,7 @@ class TestWebhookInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'eventType' => fn(ParseNode $n) => $o->setEventType($n->getStringValue()),
+            'eventType' => fn(ParseNode $n) => $o->setEventType($n->getObjectValue([WebhookEventSelectionInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -71,7 +71,7 @@ class TestWebhookInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('eventType', $this->getEventType());
+        $writer->writeObjectValue('eventType', $this->getEventType());
     }
 
     /**
@@ -83,10 +83,10 @@ class TestWebhookInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the eventType property value. The event name the sample carries, for example `contact.created`
-     * @param string|null $value Value to set for the eventType property.
+     * Sets the eventType property value. The Event to sample. Select one Channel when narrowing a System sample.
+     * @param WebhookEventSelectionInput|null $value Value to set for the eventType property.
     */
-    public function setEventType(?string $value): void {
+    public function setEventType(?WebhookEventSelectionInput $value): void {
         $this->getBackingStore()->set('eventType', $value);
     }
 

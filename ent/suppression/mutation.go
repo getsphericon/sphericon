@@ -22,6 +22,7 @@ type Mutation struct {
 	channel          *channels.Channel
 	destination      *string
 	reason           *Reason
+	origin           *Origin
 	lifted_at        *time.Time
 	clearedFields    map[string]struct{}
 	workspace        *int64
@@ -157,6 +158,38 @@ func (m *Mutation) Reason() (r Reason, exists bool) {
 // ResetReason resets all changes to the "reason" field.
 func (m *Mutation) ResetReason() {
 	m.reason = nil
+}
+
+// SetOrigin sets the "origin" field.
+func (m *Mutation) SetOrigin(s Origin) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *Mutation) Origin() (r Origin, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearOrigin clears the value of the "origin" field.
+func (m *Mutation) ClearOrigin() {
+	m.origin = nil
+	m.clearedFields[FieldOrigin] = struct{}{}
+}
+
+// OriginCleared returns if the "origin" field was cleared in this mutation.
+func (m *Mutation) OriginCleared() bool {
+	_, ok := m.clearedFields[FieldOrigin]
+	return ok
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *Mutation) ResetOrigin() {
+	m.origin = nil
+	delete(m.clearedFields, FieldOrigin)
 }
 
 // SetContactID sets the "contact_id" field.
@@ -311,7 +344,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -329,6 +362,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.reason != nil {
 		fields = append(fields, FieldReason)
+	}
+	if m.origin != nil {
+		fields = append(fields, FieldOrigin)
 	}
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
@@ -356,6 +392,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Destination()
 	case FieldReason:
 		return m.Reason()
+	case FieldOrigin:
+		return m.Origin()
 	case FieldContactID:
 		return m.ContactID()
 	case FieldLiftedAt:
@@ -418,6 +456,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetReason(v)
 		return nil
+	case FieldOrigin:
+		v, ok := value.(Origin)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
+		return nil
 	case FieldContactID:
 		v, ok := value.(int64)
 		if !ok {
@@ -465,6 +510,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldOrigin) {
+		fields = append(fields, FieldOrigin)
+	}
 	if m.FieldCleared(FieldContactID) {
 		fields = append(fields, FieldContactID)
 	}
@@ -485,6 +533,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldOrigin:
+		m.ClearOrigin()
+		return nil
 	case FieldContactID:
 		m.ClearContactID()
 		return nil
@@ -516,6 +567,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldReason:
 		m.ResetReason()
+		return nil
+	case FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	case FieldContactID:
 		m.ResetContactID()

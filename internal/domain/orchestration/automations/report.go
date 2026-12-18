@@ -183,7 +183,7 @@ type ReportInput struct {
 }
 
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
-// (`email.clicked`, `telegram.clicked`, `sms.clicked`) that carry the Automation, and the clicks by link, and reads its Results
+// (message.clicked) that carry the Automation, and the clicks by link, and reads its Results
 // over the period in names. Its Splits are read on the version number in names, the live one when
 // it names none.
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {

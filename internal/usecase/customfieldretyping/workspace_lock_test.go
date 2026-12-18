@@ -61,7 +61,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	}}
 	r.saveRule = testhelper.Writer{Name: "save", Run: func() error {
 		// test writes: the save of a Rule is the writer that races the retype for the Workspace's lock
-		rl, err := ruleset.Create(ctx, s, rules.CreateInput{Name: "Has it lately", TriggerEvents: []string{"x"}, Condition: new(testhelper.RuleCondition(t, dateHasIt))})
+		rl, err := ruleset.Create(ctx, s, rules.CreateInput{Name: "Has it lately", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, dateHasIt))})
 		if rl != nil {
 			*r.savedID = rl.ID
 		}

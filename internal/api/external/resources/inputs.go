@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -272,9 +273,13 @@ type Inputs interface {
 	// The Contact a Data export names by its id or its email.
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
+	// goverter:map EventTypes | webhookEventTypesIn
+	// goverter:ignore AuthorizeSuppressions
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:ignore AuthorizeSuppressions
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
@@ -390,10 +395,12 @@ type Inputs interface {
 	// The call of an http Action: its URL, headers, body and signing secret.
 	HttpActionCall(source externalapi.HttpActionInput) httpspec.Call
 	// goverter:map Condition | ruleConditionIn
+	// goverter:map TriggerEvents | ruleTriggersIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// goverter:map TriggerEvents | ruleTriggersSetIn
 	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
@@ -839,7 +846,7 @@ func waitForEventAwaitsIn(c Inputs, in externalapi.WaitForEventAwaitsInput) (aut
 func awaitedEventIn(in externalapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m.Action, m.Filter)
+		matcher, err := eventMatcherIn(&m.Selection, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -943,7 +950,26 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		if err != nil {
 			return nil, err
 		}
-		return automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: ev.Action, Filter: filter}}, nil
+		matcher := eventmatcher.Matcher{Filter: filter}
+		switch ev.Selection.OneOf.Type {
+		case externalapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
+			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
+			matcher.Kind, matcher.Action = "system", string(selection.Action)
+			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) string {
+				return string(channel)
+			})
+		case externalapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "instanceActivity", string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
+		case externalapi.CustomerEventSelectionInputAutomationStartSelectionInputSum:
+			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
+		}
+		return automations.EventTrigger{Matcher: matcher}, nil
+	case externalapi.SegmentTriggerInputAutomationTriggerInputSum:
+		seg := t.OneOf.SegmentTriggerInput
+		refresh, _ := seg.Refresh.Get()
+		return automations.SegmentTrigger{
+			Snapshot: segmenttrigger.Snapshot{SegmentID: EntityKey(seg.SegmentId)}, Refresh: refresh,
+		}, nil
 	case externalapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -969,6 +995,17 @@ func dateOffsetDaysIn(days externalapi.DateOffsetDays) int { return int(days) }
 // automationEntryIn is the Entry policy and the Enrollment key a write gives with its Trigger, an
 // Event Trigger's: an omitted field is left to the module's default, which for the key is none.
 func automationEntryIn(c Inputs, t externalapi.AutomationTriggerInput) automations.Entry {
+	if t.OneOf.Type == externalapi.SegmentTriggerInputAutomationTriggerInputSum {
+		seg := t.OneOf.SegmentTriggerInput
+		var e automations.Entry
+		if policy, ok := seg.EntryPolicy.Get(); ok {
+			e.Policy = c.EntryPolicy(policy)
+		}
+		if hours, ok := seg.CooldownHours.Get(); ok {
+			e.CooldownHours = new(int(hours))
+		}
+		return e
+	}
 	if t.OneOf.Type != externalapi.EventTriggerInputAutomationTriggerInputSum {
 		return automations.Entry{}
 	}
@@ -998,12 +1035,20 @@ func automationEntryPtrIn(c Inputs, o externalapi.OptAutomationTriggerInput) *au
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(action string, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+func eventMatcherIn(inputSelection json.Marshaler, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
 	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
+	raw, err := inputSelection.MarshalJSON()
+	if err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	var selection eventmatcher.Selection
+	if err := json.Unmarshal(raw, &selection); err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	return eventmatcher.Matcher{Kind: selection.Kind, Action: selection.Action, Channels: selection.Channels, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
@@ -1013,7 +1058,7 @@ func automationExitsIn(exits []externalapi.AutomationExitMatcherInput) ([]eventm
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(e.Action, e.Filter)
+		m, err := eventMatcherIn(&e.Selection, e.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1039,7 +1084,7 @@ func automationGoalIn(o externalapi.OptNilEventMatcherInput) (*eventmatcher.Matc
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g.Action, g.Filter)
+	m, err := eventMatcherIn(&g.Selection, g.Filter)
 	if err != nil {
 		return nil, err
 	}

@@ -67,7 +67,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationResource|null>
@@ -103,7 +103,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

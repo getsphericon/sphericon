@@ -28,6 +28,8 @@ const (
 	FieldDestination = "destination"
 	// FieldReason holds the string denoting the reason field in the database.
 	FieldReason = "reason"
+	// FieldOrigin holds the string denoting the origin field in the database.
+	FieldOrigin = "origin"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
 	// FieldLiftedAt holds the string denoting the lifted_at field in the database.
@@ -63,6 +65,7 @@ var Columns = []string{
 	FieldChannel,
 	FieldDestination,
 	FieldReason,
+	FieldOrigin,
 	FieldContactID,
 	FieldLiftedAt,
 }
@@ -123,6 +126,30 @@ func ReasonValidator(r Reason) error {
 	}
 }
 
+// Origin defines the type for the "origin" enum field.
+type Origin string
+
+// Origin values.
+const (
+	OriginManual   Origin = "manual"
+	OriginProvider Origin = "provider"
+	OriginImported Origin = "imported"
+)
+
+func (o Origin) String() string {
+	return string(o)
+}
+
+// OriginValidator is a validator for the "origin" field enum values. It is called by the builders before save.
+func OriginValidator(o Origin) error {
+	switch o {
+	case OriginManual, OriginProvider, OriginImported:
+		return nil
+	default:
+		return fmt.Errorf("suppression: invalid enum value for origin field: %q", o)
+	}
+}
+
 // OrderOption defines the ordering options for the Suppression queries.
 type OrderOption func(*sql.Selector)
 
@@ -159,6 +186,11 @@ func ByDestination(opts ...sql.OrderTermOption) OrderOption {
 // ByReason orders the results by the reason field.
 func ByReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReason, opts...).ToFunc()
+}
+
+// ByOrigin orders the results by the origin field.
+func ByOrigin(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrigin, opts...).ToFunc()
 }
 
 // ByContactID orders the results by the contact_id field.
@@ -213,4 +245,9 @@ const (
 // Values is every value of the Reason enum, in the schema's order.
 func (Reason) Values() []string {
 	return []string{"bounce", "soft_bounce_run", "complaint", "manual"}
+}
+
+// Values is every value of the Origin enum, in the schema's order.
+func (Origin) Values() []string {
+	return []string{"manual", "provider", "imported"}
 }

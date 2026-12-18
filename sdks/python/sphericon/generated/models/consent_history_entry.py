@@ -9,9 +9,11 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .confirmation_provenance import ConfirmationProvenance
     from .consent_history_entry_brand import ConsentHistoryEntry_brand
+    from .consent_history_entry_lifted_refusal import ConsentHistoryEntry_liftedRefusal
     from .consent_history_entry_source import ConsentHistoryEntry_source
     from .consent_history_entry_wording import ConsentHistoryEntry_wording
     from .consent_history_kind import ConsentHistoryKind
+    from .consent_return_via import ConsentReturnVia
     from .engagement_tracking_provenance import EngagementTrackingProvenance
     from .opt_out_message import OptOutMessage
     from .opt_out_via import OptOutVia
@@ -34,12 +36,16 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
     changed_nothing: Optional[bool] = None
     # What the fact is
     kind: Optional[ConsentHistoryKind] = None
+    # Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+    lifted_refusal: Optional[ConsentHistoryEntry_liftedRefusal] = None
     # The message whose link or button an opt-out used; null when it names none
     message: Optional[OptOutMessage] = None
     # When it occurred
     occurred_at: Optional[datetime.datetime] = None
     # How a Confirmation was obtained; null on every other kind
     provenance: Optional[ConfirmationProvenance] = None
+    # How the opt-out was lifted, if the Event records a return origin
+    return_via: Optional[ConsentReturnVia] = None
     # The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
     sending_source: Optional[SendingSource] = None
     # Where a Confirmation's consent was collected, as an import or the API brought it; null without one
@@ -71,9 +77,11 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .confirmation_provenance import ConfirmationProvenance
         from .consent_history_entry_brand import ConsentHistoryEntry_brand
+        from .consent_history_entry_lifted_refusal import ConsentHistoryEntry_liftedRefusal
         from .consent_history_entry_source import ConsentHistoryEntry_source
         from .consent_history_entry_wording import ConsentHistoryEntry_wording
         from .consent_history_kind import ConsentHistoryKind
+        from .consent_return_via import ConsentReturnVia
         from .engagement_tracking_provenance import EngagementTrackingProvenance
         from .opt_out_message import OptOutMessage
         from .opt_out_via import OptOutVia
@@ -82,9 +90,11 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
 
         from .confirmation_provenance import ConfirmationProvenance
         from .consent_history_entry_brand import ConsentHistoryEntry_brand
+        from .consent_history_entry_lifted_refusal import ConsentHistoryEntry_liftedRefusal
         from .consent_history_entry_source import ConsentHistoryEntry_source
         from .consent_history_entry_wording import ConsentHistoryEntry_wording
         from .consent_history_kind import ConsentHistoryKind
+        from .consent_return_via import ConsentReturnVia
         from .engagement_tracking_provenance import EngagementTrackingProvenance
         from .opt_out_message import OptOutMessage
         from .opt_out_via import OptOutVia
@@ -95,9 +105,11 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
             "brand": lambda n : setattr(self, 'brand', n.get_object_value(ConsentHistoryEntry_brand)),
             "changedNothing": lambda n : setattr(self, 'changed_nothing', n.get_bool_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(ConsentHistoryKind)),
+            "liftedRefusal": lambda n : setattr(self, 'lifted_refusal', n.get_object_value(ConsentHistoryEntry_liftedRefusal)),
             "message": lambda n : setattr(self, 'message', n.get_object_value(OptOutMessage)),
             "occurredAt": lambda n : setattr(self, 'occurred_at', n.get_datetime_value()),
             "provenance": lambda n : setattr(self, 'provenance', n.get_enum_value(ConfirmationProvenance)),
+            "returnVia": lambda n : setattr(self, 'return_via', n.get_enum_value(ConsentReturnVia)),
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "source": lambda n : setattr(self, 'source', n.get_object_value(ConsentHistoryEntry_source)),
             "suppressionReason": lambda n : setattr(self, 'suppression_reason', n.get_enum_value(SuppressionReason)),
@@ -118,9 +130,11 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("brand", self.brand)
         writer.write_bool_value("changedNothing", self.changed_nothing)
         writer.write_enum_value("kind", self.kind)
+        writer.write_object_value("liftedRefusal", self.lifted_refusal)
         writer.write_object_value("message", self.message)
         writer.write_datetime_value("occurredAt", self.occurred_at)
         writer.write_enum_value("provenance", self.provenance)
+        writer.write_enum_value("returnVia", self.return_via)
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_object_value("source", self.source)
         writer.write_enum_value("suppressionReason", self.suppression_reason)

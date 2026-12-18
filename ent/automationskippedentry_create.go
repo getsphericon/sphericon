@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationSkippedEntryCreate is the builder for creating a AutomationSkippedEntry entity.
@@ -60,6 +61,12 @@ func (_c *AutomationSkippedEntryCreate) SetNillableUpdatedAt(v *time.Time) *Auto
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *AutomationSkippedEntryCreate) SetWorkspaceID(v int64) *AutomationSkippedEntryCreate {
 	_c.mutation.SetWorkspaceID(v)
+	return _c
+}
+
+// SetSegmentEntry sets the "segment_entry" field.
+func (_c *AutomationSkippedEntryCreate) SetSegmentEntry(v *segmenttrigger.Entry) *AutomationSkippedEntryCreate {
+	_c.mutation.SetSegmentEntry(v)
 	return _c
 }
 
@@ -325,6 +332,10 @@ func (_c *AutomationSkippedEntryCreate) createSpec() (*AutomationSkippedEntry, *
 		_spec.SetField(automationskippedentry.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.SegmentEntry(); ok {
+		_spec.SetField(automationskippedentry.FieldSegmentEntry, field.TypeJSON, value)
+		_node.SegmentEntry = value
+	}
 	if value, ok := _c.mutation.SourceID(); ok {
 		_spec.SetField(automationskippedentry.FieldSourceID, field.TypeString, value)
 		_node.SourceID = &value
@@ -520,6 +531,9 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		}
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(automationskippedentry.FieldWorkspaceID)
+		}
+		if _, exists := u.create.mutation.SegmentEntry(); exists {
+			s.SetIgnore(automationskippedentry.FieldSegmentEntry)
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationskippedentry.FieldAutomationID)
@@ -783,6 +797,9 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			}
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(automationskippedentry.FieldWorkspaceID)
+			}
+			if _, exists := b.mutation.SegmentEntry(); exists {
+				s.SetIgnore(automationskippedentry.FieldSegmentEntry)
 			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationskippedentry.FieldAutomationID)

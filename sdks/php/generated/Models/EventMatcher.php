@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,and an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same actionwhere `status` is `paid` reaches the goal. The Event that began the enrollment never ends it.
+ * An Event matcher that reaches the Enrollment's goal (ADR 0133).
 */
 class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -35,18 +35,6 @@ class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     */
     public static function createFromDiscriminatorValue(ParseNode $parseNode): EventMatcher {
         return new EventMatcher();
-    }
-
-    /**
-     * Gets the action property value. The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of theemail events only opened, clicked and unsubscribed.
-     * @return string|null
-    */
-    public function getAction(): ?string {
-        $val = $this->getBackingStore()->get('action');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'action'");
     }
 
     /**
@@ -77,13 +65,13 @@ class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'action' => fn(ParseNode $n) => $o->setAction($n->getStringValue()),
             'filter' => fn(ParseNode $n) => $o->setFilter($n->getObjectValue([EventFilter::class, 'createFromDiscriminatorValue'])),
+            'selection' => fn(ParseNode $n) => $o->setSelection($n->getObjectValue([AutomationGoalSelection::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the filter property value. The tests of the Event's own properties it must pass; absent, every Event of the actionmatches. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Gets the filter property value. An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. Aproperty the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
      * @return EventFilter|null
     */
     public function getFilter(): ?EventFilter {
@@ -95,21 +83,25 @@ class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the selection property value. The selection property
+     * @return AutomationGoalSelection|null
+    */
+    public function getSelection(): ?AutomationGoalSelection {
+        $val = $this->getBackingStore()->get('selection');
+        if (is_null($val) || $val instanceof AutomationGoalSelection) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'selection'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('action', $this->getAction());
         $writer->writeObjectValue('filter', $this->getFilter());
+        $writer->writeObjectValue('selection', $this->getSelection());
         $writer->writeAdditionalData($this->getAdditionalData());
-    }
-
-    /**
-     * Sets the action property value. The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of theemail events only opened, clicked and unsubscribed.
-     * @param string|null $value Value to set for the action property.
-    */
-    public function setAction(?string $value): void {
-        $this->getBackingStore()->set('action', $value);
     }
 
     /**
@@ -129,11 +121,19 @@ class EventMatcher implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the filter property value. The tests of the Event's own properties it must pass; absent, every Event of the actionmatches. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Sets the filter property value. An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. Aproperty the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
      * @param EventFilter|null $value Value to set for the filter property.
     */
     public function setFilter(?EventFilter $value): void {
         $this->getBackingStore()->set('filter', $value);
+    }
+
+    /**
+     * Sets the selection property value. The selection property
+     * @param AutomationGoalSelection|null $value Value to set for the selection property.
+    */
+    public function setSelection(?AutomationGoalSelection $value): void {
+        $this->getBackingStore()->set('selection', $value);
     }
 
 }

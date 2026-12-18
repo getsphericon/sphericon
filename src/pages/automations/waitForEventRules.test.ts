@@ -97,7 +97,11 @@ test('a wait for a message names a send Step before it, and an open only of an e
 // The panel says it twice: in words under the part, and at the leaf that is blank.
 test('a Condition and a filter still being typed are refused at what they lack', async () => {
   const schema = await schemaOf()
-  const typing = and({ kind: 'event', action: 'order.created', operator: 'atLeast' })
+  const typing = and({
+    kind: 'event',
+    selection: { kind: 'customer', action: 'order.created' },
+    operator: 'atLeast',
+  })
   const keyless = and({ kind: 'property', test: { kind: 'text', operator: 'eq', value: 'paid' } })
 
   const condition = refusals(schema.safeParse({ ...PURCHASE, condition: typing }))

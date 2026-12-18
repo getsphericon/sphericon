@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .boolean_property_test_input import BooleanPropertyTestInput
     from .list_test_input import ListTestInput
     from .number_test_input import NumberTestInput
     from .presence_test_input import PresenceTestInput
@@ -14,11 +15,13 @@ if TYPE_CHECKING:
 @dataclass
 class EventPropertyTestInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
+    Composed type wrapper for classes BooleanPropertyTestInput, ListTestInput, NumberTestInput, PresenceTestInput, TextTestInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Composed type representation for type BooleanPropertyTestInput
+    boolean_property_test_input: Optional[BooleanPropertyTestInput] = None
     # Composed type representation for type ListTestInput
     list_test_input: Optional[ListTestInput] = None
     # Composed type representation for type NumberTestInput
@@ -43,7 +46,11 @@ class EventPropertyTestInput(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = EventPropertyTestInput()
-        if mapping_value and mapping_value.casefold() == "list".casefold():
+        if mapping_value and mapping_value.casefold() == "boolean".casefold():
+            from .boolean_property_test_input import BooleanPropertyTestInput
+
+            result.boolean_property_test_input = BooleanPropertyTestInput()
+        elif mapping_value and mapping_value.casefold() == "list".casefold():
             from .list_test_input import ListTestInput
 
             result.list_test_input = ListTestInput()
@@ -66,11 +73,14 @@ class EventPropertyTestInput(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .boolean_property_test_input import BooleanPropertyTestInput
         from .list_test_input import ListTestInput
         from .number_test_input import NumberTestInput
         from .presence_test_input import PresenceTestInput
         from .text_test_input import TextTestInput
 
+        if self.boolean_property_test_input:
+            return self.boolean_property_test_input.get_field_deserializers()
         if self.list_test_input:
             return self.list_test_input.get_field_deserializers()
         if self.number_test_input:
@@ -89,7 +99,9 @@ class EventPropertyTestInput(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.list_test_input is not None:
+        if self.boolean_property_test_input is not None:
+            writer.write_object_value(None, self.boolean_property_test_input)
+        elif self.list_test_input is not None:
             writer.write_object_value(None, self.list_test_input)
         elif self.number_test_input is not None:
             writer.write_object_value(None, self.number_test_input)

@@ -220,7 +220,7 @@ model SiteAnalyticsSubscribedPoint {
   /** Report day, YYYY-MM-DD in the Workspace time zone */
   date: string;
 
-  /** People who subscribed to the Channel that day: `marketing.confirmed` on email,
+  /** People who subscribed to the Channel that day: `email.confirmed` on email,
    * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram */
   subscribed: int32;
 
@@ -312,7 +312,7 @@ model SiteAnalyticsClicksByLink {
 
 /** One action of the Events report */
 model SiteAnalyticsEventAction {
-  /** The Event action: a System event of any Channel, such as `email.clicked`, `sms.clicked` or
+  /** The Event action: a System event of any Channel, such as `message.clicked` or
    * `telegram.received`, or one tracked by the customer */
   action: string;
 

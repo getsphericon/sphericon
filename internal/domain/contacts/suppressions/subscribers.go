@@ -24,7 +24,7 @@ func Subscribers() []events.Subscriber {
 			if !ok {
 				return nil
 			}
-			changed, err := add(ctx, s, Entry{Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: entsuppression.ReasonBounce})
+			_, changed, err := add(ctx, s, pub, Entry{Origin: entsuppression.OriginProvider, Channel: channels.SMS, Destination: e.Phone, ContactID: e.ContactID, Reason: entsuppression.ReasonBounce}, env.OccurredAt)
 			if err != nil || !changed {
 				return err
 			}
@@ -36,11 +36,11 @@ func Subscribers() []events.Subscriber {
 func emailSubscriber() events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			e, ok := ev.(*sendingevents.EmailDelivery)
+			e, ok := ev.(*sendingevents.MessageDelivery)
 			return ok && (e.Action == systemevent.EmailBounced || e.Action == systemevent.EmailComplained)
 		},
 		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
-			e, ok := ev.(*sendingevents.EmailDelivery)
+			e, ok := ev.(*sendingevents.MessageDelivery)
 			if !ok {
 				return nil
 			}

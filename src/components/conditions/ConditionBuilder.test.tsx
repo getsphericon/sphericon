@@ -147,7 +147,7 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
 test('an event field names a System event by its words and a tracked action as it was tracked', async () => {
   worker.use(
     handleSiteEventsActions({
-      body: eventActions(['purchase', 'email.opened']),
+      body: eventActions(['purchase', 'email.opened', 'contact.consent_superseded']),
     }),
   )
   const { screen } = await renderBuilder(emailContains)
@@ -156,6 +156,14 @@ test('an event field names a System event by its words and a tracked action as i
 
   await expect.element(screen.getByRole('option', { name: 'Opened an email' })).toBeVisible()
   await expect.element(screen.getByRole('option', { name: 'Did "purchase"' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('option', { name: 'Submitted an on-site form' }))
+    .toBeVisible()
+  await expect
+    .element(
+      screen.getByRole('option', { name: 'Consent change that arrived late and changed nothing' }),
+    )
+    .not.toBeInTheDocument()
 })
 
 test("a Rule's builder offers the test of the triggering Event, with its key", async () => {
@@ -222,7 +230,7 @@ test('adding a rule emits the typed Condition', async () => {
 
 const counted: SegmentCondition = and({
   kind: 'event',
-  action: 'purchase',
+  selection: { kind: 'customer', action: 'purchase' },
   operator: 'atLeast',
   times: 2,
   withinDays: 7,
@@ -238,7 +246,15 @@ test('an event rule edits its count and its window', async () => {
   await expect.element(screen.getByLabelText('In the last (days)')).toHaveValue('14')
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 3, withinDays: 14 }])
+    .toEqual([
+      {
+        kind: 'event',
+        selection: { kind: 'customer', action: 'purchase' },
+        operator: 'atLeast',
+        times: 3,
+        withinDays: 14,
+      },
+    ])
 })
 
 // The operator the user picked stays picked while the count is typed: "at least 1" on the way to
@@ -263,13 +279,20 @@ test('a count is typed digit by digit and can be emptied', async () => {
     .toHaveValue('at least (times)')
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'event', action: 'purchase', operator: 'atLeast', withinDays: 7 }])
+    .toEqual([
+      {
+        kind: 'event',
+        selection: { kind: 'customer', action: 'purchase' },
+        operator: 'atLeast',
+        withinDays: 7,
+      },
+    ])
 })
 
 test('a loaded count of at least once shows as the performed preset, with only its window', async () => {
   const value: SegmentCondition = and({
     kind: 'event',
-    action: 'purchase',
+    selection: { kind: 'customer', action: 'purchase' },
     operator: 'atLeast',
     times: 1,
   })
@@ -374,7 +397,7 @@ test('a loaded Tag shows its name and is edited as the Tag it tests', async () =
 // all time: it counts only the Events kept (ADR 0153).
 const clickedLastMonth: SegmentCondition = and({
   kind: 'event',
-  action: 'email.clicked',
+  selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
   operator: 'atLeast',
   times: 2,
   filter: and(
@@ -392,7 +415,7 @@ const clickedLastMonth: SegmentCondition = and({
 function serveClicks() {
   worker.use(
     handleSiteEventsActions({
-      body: eventActions(['email.clicked'], { messageActions: ['email.clicked'] }),
+      body: eventActions(['message.clicked'], { messageActions: ['message.clicked'] }),
     }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: ['url'] } }),
@@ -453,7 +476,7 @@ test("an event test's filter keeps what was typed in it when it is opened again"
   expect(onChange.mock.lastCall?.[0].entries).toEqual([
     {
       kind: 'event',
-      action: 'purchase',
+      selection: { kind: 'customer', action: 'purchase' },
       operator: 'atLeast',
       times: 2,
       withinDays: 7,

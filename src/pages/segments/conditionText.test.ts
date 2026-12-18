@@ -19,6 +19,20 @@ const WORDS: ConditionWords = {
 const CASES: [string, SegmentCondition, string][] = [
   ['an empty condition', EMPTY_CONDITION, 'Every contact'],
   [
+    'Boolean Event properties use their own operators without a value',
+    and({
+      kind: 'event',
+      selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+      filter: and(
+        { kind: 'property', key: 'machine', test: { kind: 'boolean', operator: 'isFalse' } },
+        { kind: 'property', key: 'captured', test: { kind: 'boolean', operator: 'isTrue' } },
+      ),
+    }),
+    'Did "email.opened", where machine is false and captured is true',
+  ],
+  [
     'the order tests',
     and(
       { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
@@ -72,7 +86,13 @@ const CASES: [string, SegmentCondition, string][] = [
         ],
       },
       { kind: 'channelState', channel: 'email', operator: 'is', states: ['may_receive'] },
-      { kind: 'event', action: 'viewed_pricing', operator: 'atLeast', times: 3, withinDays: 30 },
+      {
+        kind: 'event',
+        selection: { kind: 'customer', action: 'viewed_pricing' },
+        operator: 'atLeast',
+        times: 3,
+        withinDays: 30,
+      },
     ),
     'Has tag "newsletter" and (plan is "pro" or City is set) and Email state is one of Can receive and Did "viewed_pricing" at least 3 times in the last 30 days',
   ],

@@ -70,6 +70,16 @@ func WorkspaceID(v int64) predicate.AutomationOccurrenceCursor {
 	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
+// SegmentObservedAt applies equality check predicate on the "segment_observed_at" field. It's identical to SegmentObservedAtEQ.
+func SegmentObservedAt(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSegmentObservedAt, v))
+}
+
+// SegmentGapAt applies equality check predicate on the "segment_gap_at" field. It's identical to SegmentGapAtEQ.
+func SegmentGapAt(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSegmentGapAt, v))
+}
+
 // AutomationID applies equality check predicate on the "automation_id" field. It's identical to AutomationIDEQ.
 func AutomationID(v int64) predicate.AutomationOccurrenceCursor {
 	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldAutomationID, v))
@@ -193,6 +203,106 @@ func WorkspaceIDIn(vs ...int64) predicate.AutomationOccurrenceCursor {
 // WorkspaceIDNotIn applies the NotIn predicate on the "workspace_id" field.
 func WorkspaceIDNotIn(vs ...int64) predicate.AutomationOccurrenceCursor {
 	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldWorkspaceID, vs...))
+}
+
+// SegmentObservedAtEQ applies the EQ predicate on the "segment_observed_at" field.
+func SegmentObservedAtEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtNEQ applies the NEQ predicate on the "segment_observed_at" field.
+func SegmentObservedAtNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtIn applies the In predicate on the "segment_observed_at" field.
+func SegmentObservedAtIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldSegmentObservedAt, vs...))
+}
+
+// SegmentObservedAtNotIn applies the NotIn predicate on the "segment_observed_at" field.
+func SegmentObservedAtNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldSegmentObservedAt, vs...))
+}
+
+// SegmentObservedAtGT applies the GT predicate on the "segment_observed_at" field.
+func SegmentObservedAtGT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtGTE applies the GTE predicate on the "segment_observed_at" field.
+func SegmentObservedAtGTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtLT applies the LT predicate on the "segment_observed_at" field.
+func SegmentObservedAtLT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtLTE applies the LTE predicate on the "segment_observed_at" field.
+func SegmentObservedAtLTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldSegmentObservedAt, v))
+}
+
+// SegmentObservedAtIsNil applies the IsNil predicate on the "segment_observed_at" field.
+func SegmentObservedAtIsNil() predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIsNull(FieldSegmentObservedAt))
+}
+
+// SegmentObservedAtNotNil applies the NotNil predicate on the "segment_observed_at" field.
+func SegmentObservedAtNotNil() predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotNull(FieldSegmentObservedAt))
+}
+
+// SegmentGapAtEQ applies the EQ predicate on the "segment_gap_at" field.
+func SegmentGapAtEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldEQ(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtNEQ applies the NEQ predicate on the "segment_gap_at" field.
+func SegmentGapAtNEQ(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNEQ(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtIn applies the In predicate on the "segment_gap_at" field.
+func SegmentGapAtIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIn(FieldSegmentGapAt, vs...))
+}
+
+// SegmentGapAtNotIn applies the NotIn predicate on the "segment_gap_at" field.
+func SegmentGapAtNotIn(vs ...time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotIn(FieldSegmentGapAt, vs...))
+}
+
+// SegmentGapAtGT applies the GT predicate on the "segment_gap_at" field.
+func SegmentGapAtGT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGT(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtGTE applies the GTE predicate on the "segment_gap_at" field.
+func SegmentGapAtGTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldGTE(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtLT applies the LT predicate on the "segment_gap_at" field.
+func SegmentGapAtLT(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLT(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtLTE applies the LTE predicate on the "segment_gap_at" field.
+func SegmentGapAtLTE(v time.Time) predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldLTE(FieldSegmentGapAt, v))
+}
+
+// SegmentGapAtIsNil applies the IsNil predicate on the "segment_gap_at" field.
+func SegmentGapAtIsNil() predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldIsNull(FieldSegmentGapAt))
+}
+
+// SegmentGapAtNotNil applies the NotNil predicate on the "segment_gap_at" field.
+func SegmentGapAtNotNil() predicate.AutomationOccurrenceCursor {
+	return predicate.AutomationOccurrenceCursor(sql.FieldNotNull(FieldSegmentGapAt))
 }
 
 // AutomationIDEQ applies the EQ predicate on the "automation_id" field.

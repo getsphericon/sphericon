@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+ * The failure category and any diagnostics from its HTTP Step.
 */
 class EnrollmentFailure implements AdditionalDataHolder, BackedModel, Parsable 
 {

@@ -15,7 +15,13 @@ const VIP: BranchConditionDraft = {
 const TYPING: BranchConditionDraft = {
   kind: 'group',
   combinator: 'and',
-  entries: [{ kind: 'event', action: 'order.created', operator: 'atLeast' }],
+  entries: [
+    {
+      kind: 'event',
+      selection: { kind: 'customer', action: 'order.created' },
+      operator: 'atLeast',
+    },
+  ],
 }
 
 // A Branch whose listed paths hold these Conditions as the builder leaves them, with no Steps.

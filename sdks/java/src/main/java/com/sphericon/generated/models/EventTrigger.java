@@ -38,14 +38,6 @@ public class EventTrigger implements AdditionalDataHolder, BackedModel, Parsable
         return new EventTrigger();
     }
     /**
-     * Gets the action property value. The Event action that enrolls (e.g. &quot;contact.created&quot;, &quot;email.opened&quot;, &quot;order.completed&quot;).Any customer action; of the email events only opened, clicked and unsubscribed.
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getAction() {
-        return this.backingStore.get("action");
-    }
-    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return a {@link Map<String, Object>}
      */
@@ -97,16 +89,16 @@ public class EventTrigger implements AdditionalDataHolder, BackedModel, Parsable
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("action", (n) -> { this.setAction(n.getStringValue()); });
         deserializerMap.put("cooldownHours", (n) -> { this.setCooldownHours(n.getIntegerValue()); });
         deserializerMap.put("enrollmentKey", (n) -> { this.setEnrollmentKey(n.getStringValue()); });
         deserializerMap.put("entryPolicy", (n) -> { this.setEntryPolicy(n.getEnumValue(EntryPolicy::forValue)); });
         deserializerMap.put("filter", (n) -> { this.setFilter(n.getObjectValue(EventFilter::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(EventTriggerKind::forValue)); });
+        deserializerMap.put("selection", (n) -> { this.setSelection(n.getObjectValue(AutomationStartSelection::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Gets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @return a {@link EventFilter}
      */
     @jakarta.annotation.Nullable
@@ -122,25 +114,26 @@ public class EventTrigger implements AdditionalDataHolder, BackedModel, Parsable
         return this.backingStore.get("kind");
     }
     /**
+     * Gets the selection property value. The System or customer Event that starts an Automation.
+     * @return a {@link AutomationStartSelection}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationStartSelection getSelection() {
+        return this.backingStore.get("selection");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("action", this.getAction());
         writer.writeIntegerValue("cooldownHours", this.getCooldownHours());
         writer.writeStringValue("enrollmentKey", this.getEnrollmentKey());
         writer.writeEnumValue("entryPolicy", this.getEntryPolicy());
         writer.writeObjectValue("filter", this.getFilter());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeObjectValue("selection", this.getSelection());
         writer.writeAdditionalData(this.getAdditionalData());
-    }
-    /**
-     * Sets the action property value. The Event action that enrolls (e.g. &quot;contact.created&quot;, &quot;email.opened&quot;, &quot;order.completed&quot;).Any customer action; of the email events only opened, clicked and unsubscribed.
-     * @param value Value to set for the action property.
-     */
-    public void setAction(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("action", value);
     }
     /**
      * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -179,7 +172,7 @@ public class EventTrigger implements AdditionalDataHolder, BackedModel, Parsable
         this.backingStore.set("entryPolicy", value);
     }
     /**
-     * Sets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+     * Sets the filter property value. The tests of the Event&apos;s own properties it must pass; absent, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message&apos;s sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
      * @param value Value to set for the filter property.
      */
     public void setFilter(@jakarta.annotation.Nullable final EventFilter value) {
@@ -191,5 +184,12 @@ public class EventTrigger implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void setKind(@jakarta.annotation.Nullable final EventTriggerKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the selection property value. The System or customer Event that starts an Automation.
+     * @param value Value to set for the selection property.
+     */
+    public void setSelection(@jakarta.annotation.Nullable final AutomationStartSelection value) {
+        this.backingStore.set("selection", value);
     }
 }

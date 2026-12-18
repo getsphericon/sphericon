@@ -43,7 +43,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.Equal(t, "Hold demo, edited", edited.Name, "the name is not versioned")
 	assert.Equal(t, before.Live.Value, edited.Live.Value, "the live version is untouched")
 	assert.EqualValues(t, 2, edited.Draft.Value.Number)
-	assert.Equal(t, "hold_demo_v2", edited.Draft.Value.Trigger.OneOf.EventTrigger.Action)
+	assert.Equal(t, "hold_demo_v2", edited.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.CustomerEventSelection.Action)
 	draftSteps := edited.Draft.Value.Steps.Steps
 	draftTypes := stepTypes(draftSteps)
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, draftTypes)

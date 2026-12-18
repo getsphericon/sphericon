@@ -9,7 +9,7 @@ model WebhookEventOf<Type extends string, Data> {
   /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
   id: string;
 
-  /** The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action */
+  /** The event type: a System event's action, an operational subscription, or a customer's own action */
   type: Type;
 
   /** When the event happened */
@@ -43,6 +43,9 @@ model ContactCreatedWebhookData {
 
   /** The Contact's email address */
   email: string;
+
+  /** How the Contact first came to exist. */
+  source: ContactExportSource;
 }
 
 /** What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User */
@@ -86,7 +89,7 @@ model ContactErasedWebhookData {
   phoneHash: string | null;
 }
 
-/** The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends */
+/** The data of `email.opened`, which `email.unsubscribed` extends */
 model EmailEngagementWebhookData {
   /** When the provider or the tracker observed it; null when it was not observed apart from the event */
   observedAt: Timestamp | null;
@@ -141,7 +144,7 @@ model EmailUnsubscribedWebhookData {
   topicId: EntityId | null;
 }
 
-/** The data of `email.delivered`, `email.delayed`, `email.dropped`, `email.bounced` and `email.complained` */
+/** The data of `email.delayed`, `email.dropped`, `email.bounced` and `email.complained` */
 model EmailDeliveryWebhookData {
   /** When the provider observed it */
   observedAt: Timestamp | null;
@@ -185,8 +188,8 @@ model EmailDeliveryWebhookData {
   captured: boolean;
 }
 
-/** The data of `marketing.confirmed` (ADR 0013) */
-model MarketingConfirmedWebhookData {
+/** The data of `email.confirmed` (ADR 0013) */
+model EmailConfirmedWebhookData {
   contactId: EntityId | null;
 
   /** The confirmed address */
@@ -210,6 +213,9 @@ model MarketingConfirmedWebhookData {
 /** The data of `sms.confirmed` (ADR 0077) */
 model SmsConfirmedWebhookData {
   contactId: EntityId | null;
+
+  /** Whether a keyword Confirmation also lifted an SMS opt-out. Null for imported and earlier proof. */
+  liftedRefusal: boolean | null;
 
   /** The confirmed number in E.164 */
   phone: string;
@@ -269,19 +275,35 @@ model ContactTagWebhookData {
 model ContactFieldChangedWebhookData {
   contactId: EntityId;
   email: string | null;
-
-  /** The Custom field's key */
-  key: string;
-
-  /** The new value; null when the field was cleared */
-  value: unknown | null;
+  ...ContactFieldEventProperties;
 }
 
-/** The data of `automation.enrolled`, `automation.completed`, `automation.goal_reached` and `automation.exited` */
+/** The Enrollment identity carried by its beginning and every terminal outcome. */
 model EnrollmentWebhookData {
   contactId: EntityId;
   email: string | null;
   automationId: EntityId;
+  ...EnrollmentIdentityProperties;
+}
+
+model EnrollmentCompletedWebhookData {
+  ...EnrollmentWebhookData;
+  ...EnrollmentTerminalProperties;
+}
+
+model EnrollmentGoalWebhookData {
+  ...EnrollmentCompletedWebhookData;
+  ...EnrollmentDecisionProperties;
+}
+
+model EnrollmentExitWebhookData {
+  ...EnrollmentCompletedWebhookData;
+  ...EnrollmentExitProperties;
+}
+
+model EnrollmentFailedWebhookData {
+  ...EnrollmentCompletedWebhookData;
+  ...EnrollmentFailedProperties;
 }
 
 /** The data of `telegram.bound` and `telegram.unbound` */
@@ -317,7 +339,46 @@ model SmsReceivedWebhookData {
   text: string;
 }
 
-/** The data of `telegram.sent` and `sms.sent` */
+/** The final outcome of one logical Outbound message. */
+model MessageOutcomeWebhookData {
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
+  channel: ChannelStateChannel;
+  contactId: EntityId | null;
+  email: string | null;
+  destination: string | null;
+  integrationId: EntityId | null;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  outboundMessageId: EntityId;
+  surface: string;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  providerMessageId: string | null;
+  reason: MessageOutcomeReason | null;
+  captured: boolean;
+}
+
+model MessageSentWebhookEvent is WebhookEventOf<
+  "message.sent",
+  MessageOutcomeWebhookData
+>;
+
+model MessageSkippedWebhookEvent is WebhookEventOf<
+  "message.skipped",
+  MessageOutcomeWebhookData
+>;
+
+model MessageFailedWebhookEvent is WebhookEventOf<
+  "message.failed",
+  MessageOutcomeWebhookData
+>;
+
+model MessageUnconfirmedWebhookEvent is WebhookEventOf<
+  "message.unconfirmed",
+  MessageOutcomeWebhookData
+>;
+
 model MessageSentWebhookData {
   contactId: EntityId;
   email: string | null;
@@ -338,22 +399,46 @@ model MessageSentWebhookData {
   sendingSource: SendingSourceKind | null;
 }
 
-/** The data of `sms.delivered` and `sms.undelivered` */
-model SmsDeliveryWebhookData {
-  ...MessageSentWebhookData;
+/** A delivery observation and the message references known when it was recorded. */
+model MessageDeliveryWebhookData {
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
+  providerMessageId: string | null;
+  channel: MessageDeliveryChannel;
+  observedAt: Timestamp | null;
+  contactId: EntityId | null;
+  email: string | null;
+  destination: string | null;
+  integrationId: EntityId | null;
+  outboundMessageId: EntityId | null;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  surface: string | null;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  reason: string | null;
+  captured: boolean;
 
   /** The provider's code of an undelivered text */
   errorCode: string | null;
 }
 
-/** The data of `sms.clicked` and `telegram.clicked` */
-model LinkClickWebhookData {
+/** A tracked link visit correlated with its Outbound message. */
+model MessageClickWebhookData {
+  channel: ChannelStateChannel;
+  email: string | null;
+  enrollmentId: EntityId | null;
+  surface: string | null;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  providerMessageId: string | null;
+
   /** When the click was observed */
   observedAt: Timestamp | null;
 
-  contactId: EntityId;
+  contactId: EntityId | null;
 
-  /** Where the message went: the number in E.164, the Telegram user id */
+  /** Where the message went: an email address, a phone number in E.164, or a Telegram user ID */
   destination: string;
 
   integrationId: EntityId | null;
@@ -369,6 +454,11 @@ model LinkClickWebhookData {
   /** Whether software, not the person, clicked */
   machine: boolean;
 }
+
+model MessageClickedWebhookEvent is WebhookEventOf<
+  "message.clicked",
+  MessageClickWebhookData
+>;
 
 /** The Sending source the Telegram user left. Chat and provider stops cover everything. */
 model TelegramOptOutWebhookScope {
@@ -420,7 +510,7 @@ model EmailResubscribedWebhookData {
   topicId: EntityId | null;
 
   /** How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
-  via: string;
+  via: ConsentReturnVia;
 
   observedAt: Timestamp;
 }
@@ -436,8 +526,8 @@ model TelegramResubscribedWebhookData {
   /** The Sending source the person returned to */
   source: SendingSourceKind;
 
-  /** `page` for a Preference page return, absent for a Channel return. */
-  via?: string;
+  /** How it returned, when the Event records the origin */
+  via?: ConsentReturnVia;
 
   observedAt: Timestamp;
 }
@@ -559,25 +649,17 @@ model ContactErasedWebhookEvent is WebhookEventOf<
   "contact.erased",
   ContactErasedWebhookData
 >;
-model EmailSentWebhookEvent is WebhookEventOf<
-  "email.sent",
-  EmailEngagementWebhookData
->;
 model EmailOpenedWebhookEvent is WebhookEventOf<
   "email.opened",
-  EmailEngagementWebhookData
->;
-model EmailClickedWebhookEvent is WebhookEventOf<
-  "email.clicked",
   EmailEngagementWebhookData
 >;
 model EmailUnsubscribedWebhookEvent is WebhookEventOf<
   "email.unsubscribed",
   EmailUnsubscribedWebhookData
 >;
-model EmailDeliveredWebhookEvent is WebhookEventOf<
-  "email.delivered",
-  EmailDeliveryWebhookData
+model MessageDeliveredWebhookEvent is WebhookEventOf<
+  "message.delivered",
+  MessageDeliveryWebhookData
 >;
 model EmailDelayedWebhookEvent is WebhookEventOf<
   "email.delayed",
@@ -595,9 +677,9 @@ model EmailComplainedWebhookEvent is WebhookEventOf<
   "email.complained",
   EmailDeliveryWebhookData
 >;
-model MarketingConfirmedWebhookEvent is WebhookEventOf<
-  "marketing.confirmed",
-  MarketingConfirmedWebhookData
+model EmailConfirmedWebhookEvent is WebhookEventOf<
+  "email.confirmed",
+  EmailConfirmedWebhookData
 >;
 model ContactTaggedWebhookEvent is WebhookEventOf<
   "contact.tagged",
@@ -617,15 +699,19 @@ model AutomationEnrolledWebhookEvent is WebhookEventOf<
 >;
 model AutomationCompletedWebhookEvent is WebhookEventOf<
   "automation.completed",
-  EnrollmentWebhookData
+  EnrollmentCompletedWebhookData
 >;
 model AutomationGoalReachedWebhookEvent is WebhookEventOf<
   "automation.goal_reached",
-  EnrollmentWebhookData
+  EnrollmentGoalWebhookData
 >;
 model AutomationExitedWebhookEvent is WebhookEventOf<
   "automation.exited",
-  EnrollmentWebhookData
+  EnrollmentExitWebhookData
+>;
+model AutomationFailedWebhookEvent is WebhookEventOf<
+  "automation.failed",
+  EnrollmentFailedWebhookData
 >;
 model TelegramBoundWebhookEvent is WebhookEventOf<
   "telegram.bound",
@@ -639,14 +725,6 @@ model TelegramReceivedWebhookEvent is WebhookEventOf<
   "telegram.received",
   TelegramReceivedWebhookData
 >;
-model TelegramSentWebhookEvent is WebhookEventOf<
-  "telegram.sent",
-  MessageSentWebhookData
->;
-model TelegramClickedWebhookEvent is WebhookEventOf<
-  "telegram.clicked",
-  LinkClickWebhookData
->;
 model TelegramUnsubscribedWebhookEvent is WebhookEventOf<
   "telegram.unsubscribed",
   TelegramUnsubscribedWebhookData
@@ -659,22 +737,13 @@ model SmsReceivedWebhookEvent is WebhookEventOf<
   "sms.received",
   SmsReceivedWebhookData
 >;
-model SmsSentWebhookEvent is WebhookEventOf<"sms.sent", MessageSentWebhookData>;
-model SmsDeliveredWebhookEvent is WebhookEventOf<
-  "sms.delivered",
-  SmsDeliveryWebhookData
->;
-model SmsUndeliveredWebhookEvent is WebhookEventOf<
-  "sms.undelivered",
-  SmsDeliveryWebhookData
+model MessageUndeliveredWebhookEvent is WebhookEventOf<
+  "message.undelivered",
+  MessageDeliveryWebhookData
 >;
 model SmsConfirmedWebhookEvent is WebhookEventOf<
   "sms.confirmed",
   SmsConfirmedWebhookData
->;
-model SmsClickedWebhookEvent is WebhookEventOf<
-  "sms.clicked",
-  LinkClickWebhookData
 >;
 model SmsUnsubscribedWebhookEvent is WebhookEventOf<
   "sms.unsubscribed",
@@ -720,6 +789,27 @@ model AuditEntryWebhookEvent is WebhookEventOf<
   "audit.entry",
   AuditEntryWebhookData
 >;
+/** An effective transition in the Workspace's Suppression registry. */
+model SuppressionWebhookData {
+  /** Shared by the addition and lift, including when the lift arrives first. */
+  suppressionId: EntityId;
+
+  channel: SuppressionChannel;
+  reason: SuppressionReason;
+
+  /** Who or what caused this transition. */
+  origin: SuppressionOrigin;
+}
+
+model SuppressionAddedWebhookEvent is WebhookEventOf<
+  "suppression.added",
+  SuppressionWebhookData
+>;
+model SuppressionLiftedWebhookEvent is WebhookEventOf<
+  "suppression.lifted",
+  SuppressionWebhookData
+>;
+
 model AttentionOpenedWebhookEvent is WebhookEventOf<
   "needs_attention.opened",
   AttentionWebhookData
@@ -742,16 +832,19 @@ union WebhookEvent {
   `onsite_form.submitted`: OnsiteFormSubmittedWebhookEvent,
   `contact.created`: ContactCreatedWebhookEvent,
   `contact.erased`: ContactErasedWebhookEvent,
-  `email.sent`: EmailSentWebhookEvent,
   `email.opened`: EmailOpenedWebhookEvent,
-  `email.clicked`: EmailClickedWebhookEvent,
   `email.unsubscribed`: EmailUnsubscribedWebhookEvent,
-  `email.delivered`: EmailDeliveredWebhookEvent,
+  `message.clicked`: MessageClickedWebhookEvent,
+  `message.sent`: MessageSentWebhookEvent,
+  `message.skipped`: MessageSkippedWebhookEvent,
+  `message.failed`: MessageFailedWebhookEvent,
+  `message.unconfirmed`: MessageUnconfirmedWebhookEvent,
+  `message.delivered`: MessageDeliveredWebhookEvent,
   `email.delayed`: EmailDelayedWebhookEvent,
   `email.dropped`: EmailDroppedWebhookEvent,
   `email.bounced`: EmailBouncedWebhookEvent,
   `email.complained`: EmailComplainedWebhookEvent,
-  `marketing.confirmed`: MarketingConfirmedWebhookEvent,
+  `email.confirmed`: EmailConfirmedWebhookEvent,
   `contact.tagged`: ContactTaggedWebhookEvent,
   `contact.untagged`: ContactUntaggedWebhookEvent,
   `contact.field_changed`: ContactFieldChangedWebhookEvent,
@@ -759,19 +852,15 @@ union WebhookEvent {
   `automation.completed`: AutomationCompletedWebhookEvent,
   `automation.goal_reached`: AutomationGoalReachedWebhookEvent,
   `automation.exited`: AutomationExitedWebhookEvent,
+  `automation.failed`: AutomationFailedWebhookEvent,
   `telegram.bound`: TelegramBoundWebhookEvent,
   `telegram.unbound`: TelegramUnboundWebhookEvent,
   `telegram.received`: TelegramReceivedWebhookEvent,
-  `telegram.sent`: TelegramSentWebhookEvent,
-  `telegram.clicked`: TelegramClickedWebhookEvent,
   `telegram.unsubscribed`: TelegramUnsubscribedWebhookEvent,
   `telegram.resubscribed`: TelegramResubscribedWebhookEvent,
   `sms.received`: SmsReceivedWebhookEvent,
-  `sms.sent`: SmsSentWebhookEvent,
-  `sms.delivered`: SmsDeliveredWebhookEvent,
-  `sms.undelivered`: SmsUndeliveredWebhookEvent,
+  `message.undelivered`: MessageUndeliveredWebhookEvent,
   `sms.confirmed`: SmsConfirmedWebhookEvent,
-  `sms.clicked`: SmsClickedWebhookEvent,
   `sms.unsubscribed`: SmsUnsubscribedWebhookEvent,
   `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedWebhookEvent,
   `email.engagement_tracking_denied`: EmailEngagementTrackingDeniedWebhookEvent,
@@ -785,5 +874,7 @@ union WebhookEvent {
   `audit.entry`: AuditEntryWebhookEvent,
   `needs_attention.opened`: AttentionOpenedWebhookEvent,
   `needs_attention.resolved`: AttentionResolvedWebhookEvent,
+  `suppression.added`: SuppressionAddedWebhookEvent,
+  `suppression.lifted`: SuppressionLiftedWebhookEvent,
   CustomerWebhookEvent,
 }

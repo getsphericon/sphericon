@@ -243,7 +243,7 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 		return err
 	}
 	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && stopped.ContactID() != 0 {
-		if _, err := u.automations.Exit(ctx, sc, automationID, stopped.ContactID()); err != nil {
+		if _, err := u.automations.ExitOnTelegramLink(ctx, sc, automationID, stopped.ContactID()); err != nil {
 			return err
 		}
 	}

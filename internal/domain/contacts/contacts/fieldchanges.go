@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"slices"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -33,6 +34,48 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 		}
 	}
 	return nil
+}
+
+// Only explicit profile changes are recorded. Browser guesses can fill the time zone and locale
+// during Identify, but are derived data and do not produce a profile fact.
+func (m *Module) publishCoreChanges(ctx context.Context, s *ent.Scoped, before, after *ent.Contact, core Core) error {
+	fields := []struct {
+		name     string
+		explicit bool
+		was, now *string
+	}{
+		{"firstName", core.FirstName.Changes(), before.FirstName, after.FirstName},
+		{"lastName", core.LastName.Changes(), before.LastName, after.LastName},
+		{"timeZone", core.TimeZone.Changes(), before.TimeZone, after.TimeZone},
+		{"country", core.Country.Changes(), before.Country, after.Country},
+		{"locale", core.Locale.Changes(), before.Locale, after.Locale},
+		{"birthday", core.Birthday.Changes(), birthdayValue(before.Birthday), birthdayValue(after.Birthday)},
+		{"city", core.City.Changes(), before.City, after.City},
+		{"avatar", core.Avatar.Changes(), before.Avatar, after.Avatar},
+	}
+	for _, f := range fields {
+		if !f.explicit || reflect.DeepEqual(f.was, f.now) {
+			continue
+		}
+		change := &contactevents.ContactFieldChanged{
+			WorkspaceID: s.WorkspaceID(), ContactID: after.ID,
+			Email: lo.FromPtr(after.Email).String(), CoreField: f.name,
+		}
+		if f.now != nil {
+			change.Value = *f.now
+		}
+		if err := m.bus.PublishIn(ctx, s, change); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func birthdayValue(birthday *time.Time) *string {
+	if birthday == nil {
+		return nil
+	}
+	return new(birthday.Format(time.DateOnly))
 }
 
 // storedValue is a Custom field value as it reads back from the stored JSON, so a value given as

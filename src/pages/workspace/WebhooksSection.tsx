@@ -1,5 +1,6 @@
 import {
   Alert,
+  Autocomplete,
   Badge,
   Button,
   HoverCard,
@@ -7,79 +8,173 @@ import {
   Modal,
   ScrollArea,
   Stack,
+  TagsInput,
   Text,
 } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { IconInfoCircle, IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
+import {
+  IconInfoCircle,
+  IconKey,
+  IconPencil,
+  IconPower,
+  IconSend,
+  IconTrash,
+} from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
+import * as z from 'zod'
 
+import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
-import { EventActionName, EventActionOption } from '../../components/EventActionName.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { BlockSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { useBoundField } from '../../forms/useBoundField.ts'
 import {
+  siteEventsActionsOptions,
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
   siteWebhooksRegenerateSecretMutation,
   siteWebhooksTestMutation,
   siteWebhooksUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { SystemEventAction } from '../../generated/site/types.gen.ts'
+import {
+  ChannelStateChannel,
+  InstanceActivityAction,
+  SystemEventAction,
+  WebhookOperationalAction,
+} from '../../generated/site/types.gen.ts'
 import type {
-  CreateWebhookInput,
   SiteWebhookEndpointResource,
   WebhookErrorKind,
   WebhookFailure,
+  WebhookEventSelection,
+  WebhookEventSelectionInput,
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
-import { zCreateWebhookInput, zSiteWebhooksTestBody } from '../../generated/site/zod.gen.ts'
+import { zCreateWebhookInput, zTestWebhookInput } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
+import {
+  codeGroups,
+  useEventActionLabel,
+  useEventActionGroups,
+} from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { labelledActionFilter } from '../../utils/actionFilter.ts'
+import { actionFilter } from '../../utils/actionFilter.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
 import { webhooksListQuery } from '../../utils/listQueries.ts'
-import {
-  AUDIT_ENTRY_EVENT,
-  CONTACT_CHANGE_ACTIONS,
-  EMAIL_ENGAGEMENT_ACTIONS,
-  ENROLLMENT_ACTIONS,
-  SMS_ACTIONS,
-  TELEGRAM_ACTIONS,
-} from '../../utils/systemEvents.ts'
+import { can } from '../../utils/permissions.ts'
+import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 
-// The domain events an endpoint can subscribe to. An empty selection means all customer
-// events; audit.entry (Enterprise) is never included and must be chosen explicitly.
-const EVENT_OPTIONS = [
-  SystemEventAction.CONTACT_CREATED,
-  SystemEventAction.CONTACT_ERASED,
-  ...CONTACT_CHANGE_ACTIONS,
-  ...EMAIL_ENGAGEMENT_ACTIONS,
-  ...ENROLLMENT_ACTIONS,
-  ...TELEGRAM_ACTIONS,
-  ...SMS_ACTIONS,
-  AUDIT_ENTRY_EVENT,
-] as const
+function useWebhookOptions(workspaceId: string) {
+  const auditOffered = useAuditLogOffered(workspaceId)
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const suppressionsOffered = can(workspace, 'suppressions:manage')
+  const groups = useEventActionGroups()
+  const recorded = useSuspenseQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const customerActions = recorded.data.actions.filter(
+    (action) => eventSelection(action).kind === 'customer',
+  )
+  return codeGroups(
+    groups([
+      ...Object.values(SystemEventAction),
+      ...customerActions,
+      ...Object.values(InstanceActivityAction),
+      ...Object.values(WebhookOperationalAction).filter((action) => {
+        if (action === WebhookOperationalAction.AUDIT_ENTRY) {
+          return auditOffered
+        }
+        if (
+          action === WebhookOperationalAction.SUPPRESSION_ADDED ||
+          action === WebhookOperationalAction.SUPPRESSION_LIFTED
+        ) {
+          return suppressionsOffered
+        }
+        return true
+      }),
+    ]),
+  ).flatMap(({ group, items }) => {
+    const values = items.flatMap((action) => {
+      if (!isSystemEvent(action)) {
+        return [action]
+      }
+      const anyChannel = permitsSystemEvent(action, 'webhook')
+      const channels = Object.values(ChannelStateChannel).filter((channel) =>
+        permitsSystemEvent(action, 'webhook', [channel]),
+      )
+      return [
+        ...(anyChannel ? [action] : []),
+        ...(!anyChannel || channels.length > 1
+          ? channels.map((channel) => selectionKey({ kind: 'system', action, channels: [channel] }))
+          : []),
+      ]
+    })
+    return values.length > 0 ? [{ group, items: values }] : []
+  })
+}
+
+function useWebhookOptionLabel() {
+  const { t } = useTranslation()
+  const labelOf = useEventActionLabel()
+  return (value: string) => {
+    const selection = eventSelection(value)
+    const label = labelOf(selection.action)
+    if (selection.kind === 'system' && selection.channels?.length) {
+      const channels = selection.channels.map((channel) => t(($) => $.eventActionGroups[channel]))
+      return `${label} (${channels.join(', ')})`
+    }
+    return label
+  }
+}
+
+function selectionKey(selection: WebhookEventSelection) {
+  return selection.kind === 'system' && selection.channels?.length
+    ? `${selection.action}:${selection.channels.join(',')}`
+    : selection.action
+}
+
+function eventSelection(value: string): WebhookEventSelectionInput {
+  const delimiter = value.indexOf(':')
+  const action = delimiter < 0 ? value : value.slice(0, delimiter)
+  if (isSystemEvent(action)) {
+    if (delimiter < 0) {
+      return { kind: 'system', action }
+    }
+    const requested = value.slice(delimiter + 1).split(',')
+    const channels = Object.values(ChannelStateChannel).filter((channel) =>
+      requested.includes(channel),
+    )
+    if (channels.length === requested.length) {
+      return { kind: 'system', action, channels }
+    }
+  }
+  const activity = Object.values(InstanceActivityAction).find((item) => item === value)
+  if (activity) {
+    return { kind: 'instanceActivity', action: activity }
+  }
+  const operational = Object.values(WebhookOperationalAction).find((item) => item === value)
+  return operational
+    ? { kind: 'operational', action: operational }
+    : { kind: 'customer', action: value }
+}
 
 // useDeliveryErrorText says why a delivery failed, from its kind and the status the receiver
 // answered.
@@ -150,10 +245,7 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
   )
 }
 
-// A sample can be sent for any customer event; audit.entry is Enterprise and has no sample.
-const TEST_EVENT_OPTIONS = EVENT_OPTIONS.filter((name) => name !== AUDIT_ENTRY_EVENT)
-
-type TestEventValues = z.input<typeof zSiteWebhooksTestBody>
+type TestEventValues = z.input<typeof zTestWebhookInput>
 
 function TestResultAlert({ result }: { result: WebhookTestResult }) {
   const { t } = useTranslation()
@@ -176,23 +268,61 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
 // The test event's own small form (ADR 0203): the event type a sample is sent for, the first one
 // to start with. A refusal of it shows under it, and one that names no field is the toast; what
 // the receiver answered is the result under the form. Send waits only for an endpoint to test.
+function sampleSelection(selection: WebhookEventSelection | undefined): WebhookEventSelectionInput {
+  if (!selection) {
+    return { kind: 'system', action: SystemEventAction.CONTACT_CREATED }
+  }
+  const channel = selection.kind === 'system' ? selection.channels?.[0] : undefined
+  return selection.kind === 'system' && channel !== undefined
+    ? { ...selection, channels: [channel] }
+    : selection
+}
+
 function TestEventModal({
   workspaceId,
   id,
+  initialAction,
   onClose,
 }: {
   workspaceId: string
   id: string | null
+  initialAction: WebhookEventSelectionInput
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const eventGroups = useEventActionGroups()
+  return (
+    <Modal
+      opened={id !== null}
+      onClose={onClose}
+      title={t(($) => $.settings.webhooks.sendTestTitle)}
+    >
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.webhooks.loadError)}
+      >
+        <TestEventForm workspaceId={workspaceId} id={id} initialAction={initialAction} />
+      </QueryBoundary>
+    </Modal>
+  )
+}
+
+function TestEventForm({
+  workspaceId,
+  id,
+  initialAction,
+}: {
+  workspaceId: string
+  id: string | null
+  initialAction: WebhookEventSelectionInput
+}) {
+  const { t } = useTranslation()
+  const options = useWebhookOptions(workspaceId)
   const [result, setResult] = useState<WebhookTestResult | null>(null)
-  const start: TestEventValues = { eventType: TEST_EVENT_OPTIONS[0] ?? '' }
+  const start: TestEventValues = { eventType: initialAction }
   const form = useAppForm({
     defaultValues: start,
     validators: {
-      onDynamic: zSiteWebhooksTestBody,
+      onDynamic: zTestWebhookInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, send(value)),
     },
@@ -205,48 +335,66 @@ function TestEventModal({
   })
   async function send(value: TestEventValues) {
     if (id !== null) {
-      await testMutation.mutateAsync({ path: { workspaceId, id }, body: value })
+      await testMutation.mutateAsync({
+        path: { workspaceId, id },
+        body: value,
+      })
     }
   }
 
   return (
-    <Modal
-      opened={id !== null}
-      onClose={() => {
-        onClose()
-        setResult(null)
-      }}
-      title={t(($) => $.settings.webhooks.sendTestTitle)}
-    >
+    <>
       <SaveForm form={form} pending={testMutation.isPending}>
         <Stack gap="sm">
           <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.webhooks.sendTestHint)}
           </Text>
           <form.AppField name="eventType">
-            {(f) => (
-              <f.SelectField
-                label={t(($) => $.settings.webhooks.testEventLabel)}
-                data={eventGroups(TEST_EVENT_OPTIONS)}
-                renderOption={({ option }) => <EventActionOption action={option.value} />}
-                searchable
-                filter={labelledActionFilter}
-                allowDeselect={false}
-              />
-            )}
+            {() => <WebhookTestSelection options={options} />}
           </form.AppField>
-          <Button type="submit" loading={testMutation.isPending} disabled={id === null}>
-            {t(($) => $.settings.webhooks.sendTestSubmit)}
-          </Button>
+          <form.Subscribe selector={(state) => state.values.eventType.action}>
+            {(action) => (
+              <Button
+                type="submit"
+                loading={testMutation.isPending}
+                disabled={id === null || action.trim() === ''}
+              >
+                {t(($) => $.settings.webhooks.sendTestSubmit)}
+              </Button>
+            )}
+          </form.Subscribe>
         </Stack>
       </SaveForm>
       {result ? <TestResultAlert result={result} /> : null}
-    </Modal>
+    </>
   )
 }
 
-export function WebhookEvents({ eventTypes }: { eventTypes: readonly string[] }) {
+type WebhookOptions = ReturnType<typeof useWebhookOptions>
+
+function WebhookTestSelection({ options }: { options: WebhookOptions }) {
   const { t } = useTranslation()
+  const { field, error } = useBoundField<WebhookEventSelectionInput>()
+  const labelOf = useWebhookOptionLabel()
+  return (
+    <Autocomplete
+      name={field.name}
+      label={t(($) => $.settings.webhooks.testEventLabel)}
+      data={options}
+      value={selectionKey(field.state.value)}
+      error={error}
+      renderOption={({ option }) => (
+        <ActionOption action={option.value} label={labelOf(option.value)} />
+      )}
+      filter={actionFilter((option) => labelOf(option.value))}
+      onChange={(value) => field.handleChange(eventSelection(value))}
+    />
+  )
+}
+
+export function WebhookEvents({ eventTypes }: { eventTypes: readonly WebhookEventSelection[] }) {
+  const { t } = useTranslation()
+  const labelOf = useWebhookOptionLabel()
   if (eventTypes.length === 0) {
     return <Text size="sm">{t(($) => $.settings.webhooks.allEvents)}</Text>
   }
@@ -273,8 +421,12 @@ export function WebhookEvents({ eventTypes }: { eventTypes: readonly string[] })
       <HoverCard.Dropdown>
         <ScrollArea.Autosize mah="50dvh" viewportProps={{ tabIndex: 0 }}>
           <Stack gap={4} fz="sm">
-            {eventTypes.map((action) => (
-              <EventActionName key={action} action={action} />
+            {eventTypes.map((selection) => (
+              <ActionName
+                key={selectionKey(selection)}
+                action={selectionKey(selection)}
+                label={labelOf(selectionKey(selection))}
+              />
             ))}
           </Stack>
         </ScrollArea.Autosize>
@@ -353,6 +505,7 @@ export function WebhookActions({
 }) {
   const { t } = useTranslation()
   const [testing, setTesting] = useState(false)
+  const [editing, setEditing] = useState(false)
   const sendTest = t(($) => $.settings.webhooks.sendTest)
   const openTest = () => setTesting(true)
   const confirm = useConfirmation()
@@ -387,6 +540,9 @@ export function WebhookActions({
           targetId={record.id}
         />
       ) : null}
+      <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => setEditing(true)}>
+        {t(($) => $.settings.webhooks.edit)}
+      </Menu.Item>
       {onPage ? null : (
         <Menu.Item leftSection={<IconSend size={16} />} onClick={openTest}>
           {sendTest}
@@ -442,11 +598,23 @@ export function WebhookActions({
       ) : (
         <RowActionsMenu>{items}</RowActionsMenu>
       )}
-      <TestEventModal
-        workspaceId={workspaceId}
-        id={testing ? record.id : null}
-        onClose={() => setTesting(false)}
-      />
+      <Modal
+        opened={editing}
+        onClose={() => setEditing(false)}
+        title={t(($) => $.settings.webhooks.edit)}
+      >
+        {editing ? (
+          <WebhookForm workspaceId={workspaceId} record={record} onDone={() => setEditing(false)} />
+        ) : null}
+      </Modal>
+      {testing ? (
+        <TestEventModal
+          workspaceId={workspaceId}
+          id={record.id}
+          initialAction={sampleSelection(record.eventTypes[0])}
+          onClose={() => setTesting(false)}
+        />
+      ) : null}
     </>
   )
 }
@@ -476,7 +644,7 @@ export function WebhooksSection({
         onClose={closeCreate}
         title={t(($) => $.settings.webhooks.create)}
       >
-        <WebhookCreate workspaceId={workspaceId} onDone={closeCreate} />
+        <WebhookForm workspaceId={workspaceId} onDone={closeCreate} />
       </Modal>
     </Stack>
   )
@@ -484,15 +652,35 @@ export function WebhooksSection({
 
 // The form always names its events (none is every customer event); a new endpoint starts enabled.
 const webhookCreate = zCreateWebhookInput.pick({ url: true, eventTypes: true }).required()
-type WebhookValues = Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>
+type WebhookValues = z.input<typeof webhookCreate>
 const blankWebhook: WebhookValues = { url: '', eventTypes: [] }
 
 // WebhookCreate adds an endpoint, its URL sent as typed: the server trims it (ADR 0206).
-function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+function WebhookForm(props: Parameters<typeof LoadedWebhookForm>[0]) {
   const { t } = useTranslation()
-  const eventGroups = useEventActionGroups()
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.webhooks.loadError)}
+    >
+      <LoadedWebhookForm {...props} />
+    </QueryBoundary>
+  )
+}
+
+function LoadedWebhookForm({
+  workspaceId,
+  record,
+  onDone,
+}: {
+  workspaceId: string
+  record?: SiteWebhookEndpointResource
+  onDone: () => void
+}) {
+  const { t } = useTranslation()
+  const options = useWebhookOptions(workspaceId)
   const form = useAppForm({
-    defaultValues: blankWebhook,
+    defaultValues: record ? { url: record.url, eventTypes: record.eventTypes } : blankWebhook,
     validators: {
       onDynamic: webhookCreate,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
@@ -505,13 +693,25 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
     form,
     onDone,
   })
+  const update = useResourceMutation({
+    mutation: siteWebhooksUpdateMutation(),
+    errorTitle: t(($) => $.settings.webhooks.saveError),
+    form,
+    onDone,
+  })
+  const pending = mutation.isPending || update.isPending
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  async function save(body: WebhookValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+  async function save(values: WebhookValues) {
+    const body = values
+    if (record) {
+      await update.mutateAsync({ path: { workspaceId, id: record.id }, body })
+    } else {
+      await mutation.mutateAsync({ path: { workspaceId }, body })
+    }
   }
 
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <form.AppField name="url">
           {(field) => (
@@ -524,21 +724,34 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
           )}
         </form.AppField>
         <form.AppField name="eventTypes">
-          {(field) => (
-            <field.MultiSelectField
-              label={t(($) => $.settings.webhooks.eventsLabel)}
-              description={t(($) => $.settings.webhooks.eventsHint)}
-              data={eventGroups(EVENT_OPTIONS)}
-              renderOption={({ option }) => <EventActionOption action={option.value} />}
-              searchable
-              filter={labelledActionFilter}
-            />
-          )}
+          {() => <WebhookSelections options={options} />}
         </form.AppField>
-        <Button type="submit" loading={mutation.isPending}>
-          {t(($) => $.settings.webhooks.create)}
+        <Button type="submit" loading={pending}>
+          {record ? t(($) => $.actions.save) : t(($) => $.settings.webhooks.create)}
         </Button>
       </Stack>
     </SaveForm>
+  )
+}
+
+function WebhookSelections({ options }: { options: WebhookOptions }) {
+  const { t } = useTranslation()
+  const { field, error } = useBoundField<WebhookEventSelectionInput[]>()
+  const labelOf = useWebhookOptionLabel()
+  return (
+    <TagsInput
+      name={field.name}
+      label={t(($) => $.settings.webhooks.eventsLabel)}
+      description={t(($) => $.settings.webhooks.eventsHint)}
+      splitChars={[]}
+      data={options}
+      value={field.state.value.map(selectionKey)}
+      error={error}
+      renderOption={({ option }) => (
+        <ActionOption action={option.value} label={labelOf(option.value)} />
+      )}
+      filter={actionFilter((option) => labelOf(option.value))}
+      onChange={(values) => field.handleChange(values.map((value) => eventSelection(value)))}
+    />
   )
 }

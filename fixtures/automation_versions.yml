@@ -162,7 +162,7 @@
 - id: 108 # fixture: AutomationPaymentRecoveryVersion
   automation_id: 108
   trigger_action: payment_failed
-  exits: '[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"email.clicked"}]'
+  exits: '[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"message.clicked"}]'
   goal: '{"action":"payment_succeeded"}'
   version: 1
   publication_state: live
@@ -861,9 +861,9 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
-- id: 7421 # fixture: AutomationOnMarketingConfirmedVersion
+- id: 7421 # fixture: AutomationOnEmailConfirmedVersion
   automation_id: 7421
-  trigger_action: marketing.confirmed
+  trigger_action: email.confirmed
   version: 1
   publication_state: live
   steps: '{"id":"dc6968c6-59b7-553a-82ed-3eb5c1230310","steps":[{"id":"8c88ccf0-8c3a-5798-82e2-990030695b8d","type":"wait","seconds":3600}]}'
@@ -885,7 +885,7 @@
   cooldown_seconds: 3600
 - id: 7423 # fixture: AutomationOnSmsClickedVersion
   automation_id: 7423
-  trigger_action: sms.clicked
+  trigger_action: message.clicked
   version: 1
   publication_state: live
   steps: '{"id":"8b0b6da4-4a55-56a7-8c29-299c6ce912f9","steps":[{"id":"511eeae6-74ab-58b5-ab67-e923678cccef","type":"wait","seconds":3600}]}'
@@ -896,7 +896,9 @@
   cooldown_seconds: 3600
 - id: 7424 # fixture: AutomationOnSmsUndeliveredVersion
   automation_id: 7424
-  trigger_action: sms.undelivered
+  trigger_action: message.undelivered
+  trigger_channels: '["sms"]'
+  trigger_channel_snapshot: '["sms"]'
   version: 1
   publication_state: live
   steps: '{"id":"94ebba48-d466-5df3-84d2-e11b511b56df","steps":[{"id":"8de0fa0c-4879-5e79-8188-91331a68a4fe","type":"wait","seconds":3600}]}'
@@ -918,7 +920,7 @@
   cooldown_seconds: 3600
 - id: 7426 # fixture: AutomationOnTelegramClickedVersion
   automation_id: 7426
-  trigger_action: telegram.clicked
+  trigger_action: message.clicked
   version: 1
   publication_state: live
   steps: '{"id":"d2fee385-a605-586a-be14-e32af9cb157d","steps":[{"id":"ced46901-a8a5-5022-a1ac-6ffc14cb288a","type":"wait","seconds":3600}]}'
@@ -1042,7 +1044,9 @@
   cooldown_seconds: 3600
 - id: 7740 # fixture: AutomationLacunaOnSmsUndeliveredVersion
   automation_id: 7740
-  trigger_action: sms.undelivered
+  trigger_action: message.undelivered
+  trigger_channels: '["sms"]'
+  trigger_channel_snapshot: '["sms"]'
   version: 1
   publication_state: live
   steps: '{"id":"0f100a00-206e-5c41-81a9-94595c36d25b","steps":[{"id":"722d5797-daf9-5206-824d-5f335d5603fe","type":"wait","seconds":3600}]}'
@@ -1156,7 +1160,7 @@
   cooldown_seconds: 3600
 - id: 9905 # fixture: AutomationHalcyonOnConfirmedVersion
   automation_id: 9905
-  trigger_action: marketing.confirmed
+  trigger_action: email.confirmed
   version: 1
   publication_state: live
   steps: '{"id":"832abcc5-2b7c-4d17-a3f8-9de734b35e8b","steps":[{"id":"a2887b9a-3f75-4448-95ab-c3f2c71c7e52","type":"wait","seconds":3600}]}'
@@ -1235,7 +1239,7 @@
   cooldown_seconds: 3600
 - id: 15536 # fixture: AutomationOuroborosOnClickVersion
   automation_id: 15536
-  trigger_action: email.clicked
+  trigger_action: message.clicked
   version: 1
   publication_state: live
   steps: '{"id":"b41bd6ba-d3c8-4507-a2dd-3086d539e425","steps":[{"id":"ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11","type":"wait","seconds":3600}]}'
@@ -1471,9 +1475,9 @@
   entry_policy: once
   cooldown_seconds: 3600
 # Optin: the Automation versions.
-- id: 975050 # fixture: AutomationOptinOnMarketingConfirmedVersion
+- id: 975050 # fixture: AutomationOptinOnEmailConfirmedVersion
   automation_id: 975050
-  trigger_action: marketing.confirmed
+  trigger_action: email.confirmed
   version: 1
   publication_state: live
   steps: '{"id":"6a1f0c52-0a53-5b6d-9a52-5e1a0d0c9001","steps":[{"id":"6a1f0c52-0a53-5b6d-9a52-5e1a0d0c9002","type":"wait","seconds":3600}]}'
@@ -2098,7 +2102,7 @@
   trigger_action: waits_opens_started
   version: 1
   publication_state: live
-  steps: '{"id":"200ac7c9-bb87-4595-8cb8-ad9371c1f8f7","steps":[{"arrived":{"id":"afa87b2d-67be-49fe-95be-0e9edfa928b3","steps":[{"id":"acbcbb98-2fe6-4402-ba63-501adda2d354","tag":"buyer","type":"apply_tag"}]},"awaits":{"condition":{"kind":"group","combinator":"and","entries":[{"kind":"group","entries":[{"kind":"event","times":1,"action":"email.opened","operator":"atLeast"},{"kind":"event","times":0,"action":"email.opened","operator":"atMost"}],"combinator":"or"}]},"kind":"event","matchers":[{"action":"order.completed"}]},"id":"fb6b6b08-8817-45e3-9b84-c6b77f1e671e","name":"purchase","timedOut":{"id":"a95d4fe3-b328-4887-93ef-fd6f29505a70","steps":[{"id":"c06b73a9-129b-4c56-bc07-fb7aeec75990","tag":"reminded","type":"apply_tag"}]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"e5791f30-74fb-42a5-af9a-cdf27e99ebc1","seconds":3600,"type":"wait"}]}'
+  steps: '{"id":"200ac7c9-bb87-4595-8cb8-ad9371c1f8f7","steps":[{"arrived":{"id":"afa87b2d-67be-49fe-95be-0e9edfa928b3","steps":[{"id":"acbcbb98-2fe6-4402-ba63-501adda2d354","tag":"buyer","type":"apply_tag"}]},"awaits":{"condition":{"kind":"group","combinator":"and","entries":[{"kind":"group","entries":[{"kind":"event","times":1,"selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast"},{"kind":"event","times":0,"selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost"}],"combinator":"or"}]},"kind":"event","matchers":[{"action":"order.completed"}]},"id":"fb6b6b08-8817-45e3-9b84-c6b77f1e671e","name":"purchase","timedOut":{"id":"a95d4fe3-b328-4887-93ef-fd6f29505a70","steps":[{"id":"c06b73a9-129b-4c56-bc07-fb7aeec75990","tag":"reminded","type":"apply_tag"}]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"e5791f30-74fb-42a5-af9a-cdf27e99ebc1","seconds":3600,"type":"wait"}]}'
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -2186,7 +2190,7 @@
   trigger_action: signed_up
   version: 1
   publication_state: live
-  steps: '{"id":"95209cae-525f-4e18-9e45-6a1e3012b47e","steps":[{"id":"b6143219-391a-4863-9c56-5931e96fcf55","otherwise":{"id":"2bee719c-5ba2-4057-bd2d-99a7004aee2e","steps":[]},"paths":[{"id":"ac3c1b9a-c1d4-42ce-bdda-2d995fae595f","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"action":"contact.field_changed","filter":{"kind":"group","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"tier","operator":"eq"}}],"combinator":"and"},"operator":"atLeast"}]},"steps":[]}],"type":"branch"}]}'
+  steps: '{"id":"95209cae-525f-4e18-9e45-6a1e3012b47e","steps":[{"id":"b6143219-391a-4863-9c56-5931e96fcf55","otherwise":{"id":"2bee719c-5ba2-4057-bd2d-99a7004aee2e","steps":[]},"paths":[{"id":"ac3c1b9a-c1d4-42ce-bdda-2d995fae595f","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"selection":{"kind":"system","action":"contact.field_changed","channels":[]},"filter":{"kind":"group","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"tier","operator":"eq"}}],"combinator":"and"},"operator":"atLeast"}]},"steps":[]}],"type":"branch"}]}'
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -2242,7 +2246,7 @@
 - id: 930109 # fixture: AutomationDefinitionsOnTriggerFlagVersion
   automation_id: 930109
   trigger_action: contact.field_changed
-  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"trigger_flag","operator":"eq"}}]}'
+  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"trigger_flag","operator":"eq"}}]}'
   version: 1
   publication_state: live
   steps: '{"id":"cac74875-7213-46e4-88b8-452a3eec0db5","steps":[]}'
@@ -2254,7 +2258,7 @@
 - id: 930110 # fixture: AutomationDefinitionsDraftOnTriggerFlagVersion
   automation_id: 930110
   trigger_action: contact.field_changed
-  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"trigger_flag","operator":"eq"}}]}'
+  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"trigger_flag","operator":"eq"}}]}'
   version: 1
   publication_state: draft
   steps: '{"id":"de9cb2bf-8328-41b1-95f1-d5d1dead8fc0","steps":[]}'
@@ -2293,7 +2297,7 @@
   version: 1
   publication_state: live
   steps: '{"id":"2137f2c6-c37e-410a-8762-9100b095f3e1","steps":[]}'
-  exits: '[{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"ending_flag","operator":"eq"}}]}}]'
+  exits: '[{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"ending_flag","operator":"eq"}}]}}]'
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -2305,7 +2309,7 @@
   version: 1
   publication_state: draft
   steps: '{"id":"71750309-06ce-4d31-b220-d88e7f251ad9","steps":[]}'
-  goal: '{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"ending_flag","operator":"eq"}}]}}'
+  goal: '{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"ending_flag","operator":"eq"}}]}}'
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -2371,7 +2375,7 @@
   trigger_action: signed_up
   version: 1
   publication_state: live
-  steps: '{"id":"fbbe35c5-803e-438b-8023-75cb709ee0ac","steps":[{"arrived":{"id":"0d495c73-b00a-4e27-bfd1-d72247f69821","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"key","kind":"property","test":{"kind":"text","value":"wait_plan","operator":"eq"}}]}}]},"id":"f20988de-9db9-4c0b-8fe8-dc2a1dd35af4","name":"awaited","timedOut":{"id":"d324cb91-54ca-4b48-be77-1edf70780ba4","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"}]}'
+  steps: '{"id":"fbbe35c5-803e-438b-8023-75cb709ee0ac","steps":[{"arrived":{"id":"0d495c73-b00a-4e27-bfd1-d72247f69821","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"wait_plan","operator":"eq"}}]}}]},"id":"f20988de-9db9-4c0b-8fe8-dc2a1dd35af4","name":"awaited","timedOut":{"id":"d324cb91-54ca-4b48-be77-1edf70780ba4","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"}]}'
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -2699,7 +2703,7 @@
   trigger_action: jb_branch_bought_during_wait
   version: 1
   publication_state: live
-  steps: '{"id":"4511c23d-3555-41dd-be90-3ef360396bb7","steps":[{"id":"1b499bdb-cc96-47b0-899f-8306c7e8afd1","seconds":3600,"type":"wait"},{"id":"af0ecc3f-eeb7-49aa-a672-e7f3556e248b","otherwise":{"id":"7f17f102-0a28-44e7-8fdd-71acd9381445","steps":[{"id":"1a1149a8-67f2-40a8-9daa-e389fbaf15f5","tag":"reminded","type":"apply_tag"}]},"paths":[{"id":"438fd692-c15e-425d-a102-2722fb186403","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"action":"bought_during_wait","operator":"atLeast"}]},"steps":[{"id":"9276a2a2-1d34-45b5-a627-0bb48b01d9f7","tag":"thanked","type":"apply_tag"}]}],"type":"branch"}]}'
+  steps: '{"id":"4511c23d-3555-41dd-be90-3ef360396bb7","steps":[{"id":"1b499bdb-cc96-47b0-899f-8306c7e8afd1","seconds":3600,"type":"wait"},{"id":"af0ecc3f-eeb7-49aa-a672-e7f3556e248b","otherwise":{"id":"7f17f102-0a28-44e7-8fdd-71acd9381445","steps":[{"id":"1a1149a8-67f2-40a8-9daa-e389fbaf15f5","tag":"reminded","type":"apply_tag"}]},"paths":[{"id":"438fd692-c15e-425d-a102-2722fb186403","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"selection":{"kind":"customer","action":"bought_during_wait"},"operator":"atLeast"}]},"steps":[{"id":"9276a2a2-1d34-45b5-a627-0bb48b01d9f7","tag":"thanked","type":"apply_tag"}]}],"type":"branch"}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2744,7 +2748,7 @@
   goal: '{"action":"fork.goal"}'
   version: 1
   publication_state: live
-  steps: '{"id":"00bec9dd-00ab-42bf-a469-5106afd3e28a","steps":[{"id":"9cb75dd0-a205-4c53-ba5c-8af62612f1bc","otherwise":{"id":"a151f092-9de6-4697-88b1-7247762d11be","steps":[{"id":"55b278e4-2059-47b6-9e32-980be6fc09e5","tag":"took-otherwise","type":"apply_tag"}]},"paths":[{"id":"d71dd701-06f5-4f91-a3e4-3b5956851117","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"fork-first","operator":"has"}]},"steps":[{"id":"a8d3bdf9-21b3-4a8b-aa5c-59cd435340d3","tag":"took-first","type":"apply_tag"}]},{"id":"3df5f071-ecc4-408f-9020-76913f9b6917","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"fork-second","operator":"has"},{"kind":"event","times":1,"action":"email.opened","operator":"atLeast"}]},"steps":[{"id":"576e3b79-0a22-4c65-b040-e04496fbfc1f","tag":"took-second","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"0b5c875b-1a1f-469f-9be6-fd8858bbfc20","steps":[]}},{"body":"{\"ok\":true}","id":"385ee188-b027-4070-9389-7c184114c0d5","name":"notify","type":"http","url":"AZnMUwYYOQu0cR6rX5vXKcffucamVgdRxMjtgdshLFDP22CEi0+jzyeM1IZE9pUVVaN4RA94bKfzrXXQFoutdKk="}]}'
+  steps: '{"id":"00bec9dd-00ab-42bf-a469-5106afd3e28a","steps":[{"id":"9cb75dd0-a205-4c53-ba5c-8af62612f1bc","otherwise":{"id":"a151f092-9de6-4697-88b1-7247762d11be","steps":[{"id":"55b278e4-2059-47b6-9e32-980be6fc09e5","tag":"took-otherwise","type":"apply_tag"}]},"paths":[{"id":"d71dd701-06f5-4f91-a3e4-3b5956851117","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"fork-first","operator":"has"}]},"steps":[{"id":"a8d3bdf9-21b3-4a8b-aa5c-59cd435340d3","tag":"took-first","type":"apply_tag"}]},{"id":"3df5f071-ecc4-408f-9020-76913f9b6917","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"fork-second","operator":"has"},{"kind":"event","times":1,"selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast"}]},"steps":[{"id":"576e3b79-0a22-4c65-b040-e04496fbfc1f","tag":"took-second","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"0b5c875b-1a1f-469f-9be6-fd8858bbfc20","steps":[]}},{"body":"{\"ok\":true}","id":"385ee188-b027-4070-9389-7c184114c0d5","name":"notify","type":"http","url":"AZnMUwYYOQu0cR6rX5vXKcffucamVgdRxMjtgdshLFDP22CEi0+jzyeM1IZE9pUVVaN4RA94bKfzrXXQFoutdKk="}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2865,7 +2869,7 @@
   trigger_action: jb_await_click_thanks
   version: 1
   publication_state: live
-  steps: '{"id":"5cae4786-dc95-42a6-be52-32e15b23384c","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"4cabfa7d-2d9e-47d0-b7f2-7039f1080c9c","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"ecf2484b-8992-48a6-b0cd-d4f81ba0eab6","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"email.clicked"}]},"id":"dceda9d2-3658-4150-a1a2-89faa64d0972","name":"click","timedOut":{"id":"e3fa17a4-d426-4fe7-b760-46e43a133da9","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"b9bcf00a-264b-42ba-a533-044ee3af9358","seconds":3600,"type":"wait"},{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Clicked [{{`{{ awaited.click.action }}`}}]</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Clicked [{{`{{ awaited.click.action }}`}}]","type":"text","styles":{}}]}],"id":"28bd22ae-a8a7-42f6-855c-02af52f6e957","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Thanks","type":"email"}]}'
+  steps: '{"id":"5cae4786-dc95-42a6-be52-32e15b23384c","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"4cabfa7d-2d9e-47d0-b7f2-7039f1080c9c","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"ecf2484b-8992-48a6-b0cd-d4f81ba0eab6","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"message.clicked"}]},"id":"dceda9d2-3658-4150-a1a2-89faa64d0972","name":"click","timedOut":{"id":"e3fa17a4-d426-4fe7-b760-46e43a133da9","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"b9bcf00a-264b-42ba-a533-044ee3af9358","seconds":3600,"type":"wait"},{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Clicked [{{`{{ awaited.click.action }}`}}]</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Clicked [{{`{{ awaited.click.action }}`}}]","type":"text","styles":{}}]}],"id":"28bd22ae-a8a7-42f6-855c-02af52f6e957","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Thanks","type":"email"}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2887,7 +2891,7 @@
   trigger_action: jb_await_click
   version: 1
   publication_state: live
-  steps: '{"id":"34c65f1a-4d1a-4034-93a5-e5b7b3faccf4","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"cae10187-ea9c-440b-9281-ef57f3fc69ba","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"769af971-bb03-4160-a401-3d339657d449","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"email.clicked"}]},"id":"7d02a99c-6e16-45fe-a27f-65b47dc5275a","name":"click","timedOut":{"id":"60594388-e005-4755-b242-81233ff9a4f7","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"84a8b2b6-3808-4e7e-935f-1e011b64e959","seconds":3600,"type":"wait"}]}'
+  steps: '{"id":"34c65f1a-4d1a-4034-93a5-e5b7b3faccf4","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"cae10187-ea9c-440b-9281-ef57f3fc69ba","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"769af971-bb03-4160-a401-3d339657d449","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"message.clicked"}]},"id":"7d02a99c-6e16-45fe-a27f-65b47dc5275a","name":"click","timedOut":{"id":"60594388-e005-4755-b242-81233ff9a4f7","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"84a8b2b6-3808-4e7e-935f-1e011b64e959","seconds":3600,"type":"wait"}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2931,7 +2935,7 @@
   trigger_action: jb_massive_branch_one_path
   version: 1
   publication_state: live
-  steps: '{"id":"00774d73-244d-4282-980d-2ec51979468d","steps":[{"id":"53c19c99-294f-484c-a0c7-1f3c0fc14815","otherwise":{"id":"f12f2dd0-708d-4d95-bc59-2b9ffad39ee7","steps":[{"id":"d3ca6b15-0e39-47dd-b85f-bfc698766b3b","tag":"took-b","type":"apply_tag"}]},"paths":[{"id":"0fe41767-a8b7-45ed-8720-8d484e3eaa26","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"action":"email.opened","operator":"atLeast"}]},"steps":[{"id":"bb4d4eba-a423-4eef-b296-8b7afc14a8a3","tag":"took-a","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"37a237c0-b26b-467e-bbc7-9d09e94c4c52","steps":[{"id":"0da7fa38-d035-482b-9cab-cf46526c9c07","tag":"took-u","type":"apply_tag"}]}}]}'
+  steps: '{"id":"00774d73-244d-4282-980d-2ec51979468d","steps":[{"id":"53c19c99-294f-484c-a0c7-1f3c0fc14815","otherwise":{"id":"f12f2dd0-708d-4d95-bc59-2b9ffad39ee7","steps":[{"id":"d3ca6b15-0e39-47dd-b85f-bfc698766b3b","tag":"took-b","type":"apply_tag"}]},"paths":[{"id":"0fe41767-a8b7-45ed-8720-8d484e3eaa26","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast"}]},"steps":[{"id":"bb4d4eba-a423-4eef-b296-8b7afc14a8a3","tag":"took-a","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"37a237c0-b26b-467e-bbc7-9d09e94c4c52","steps":[{"id":"0da7fa38-d035-482b-9cab-cf46526c9c07","tag":"took-u","type":"apply_tag"}]}}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2942,7 +2946,7 @@
   trigger_action: jb_massive_branch_later_path
   version: 1
   publication_state: live
-  steps: '{"id":"a65c21b2-009a-44eb-8392-b3919bb67280","steps":[{"id":"8dbb47b4-1f00-4fb2-bc47-117bef577bb0","otherwise":{"id":"f12f2dd0-708d-4d95-bc59-2b9ffad39ee7","steps":[{"id":"31225852-3fb2-40ab-9f04-ff5725675604","tag":"took-b","type":"apply_tag"}]},"paths":[{"id":"0fe41767-a8b7-45ed-8720-8d484e3eaa26","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"action":"email.opened","operator":"atLeast"}]},"steps":[{"id":"4542e1f5-c549-4e0f-821e-dad26ddc5e17","tag":"took-a","type":"apply_tag"}]},{"id":"cffd0fc5-a78c-401e-8679-68dd6ebe4ee8","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"VIP","operator":"has"}]},"steps":[{"id":"c13f0819-e7d7-4560-abaa-cc2ddbc9b1e1","tag":"took-c","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"37a237c0-b26b-467e-bbc7-9d09e94c4c52","steps":[{"id":"3cdaf430-e949-47a3-ade5-636713348cce","tag":"took-u","type":"apply_tag"}]}}]}'
+  steps: '{"id":"a65c21b2-009a-44eb-8392-b3919bb67280","steps":[{"id":"8dbb47b4-1f00-4fb2-bc47-117bef577bb0","otherwise":{"id":"f12f2dd0-708d-4d95-bc59-2b9ffad39ee7","steps":[{"id":"31225852-3fb2-40ab-9f04-ff5725675604","tag":"took-b","type":"apply_tag"}]},"paths":[{"id":"0fe41767-a8b7-45ed-8720-8d484e3eaa26","condition":{"kind":"group","combinator":"and","entries":[{"kind":"event","times":1,"selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast"}]},"steps":[{"id":"4542e1f5-c549-4e0f-821e-dad26ddc5e17","tag":"took-a","type":"apply_tag"}]},{"id":"cffd0fc5-a78c-401e-8679-68dd6ebe4ee8","condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"VIP","operator":"has"}]},"steps":[{"id":"c13f0819-e7d7-4560-abaa-cc2ddbc9b1e1","tag":"took-c","type":"apply_tag"}]}],"type":"branch","unknown":{"id":"37a237c0-b26b-467e-bbc7-9d09e94c4c52","steps":[{"id":"3cdaf430-e949-47a3-ade5-636713348cce","tag":"took-u","type":"apply_tag"}]}}]}'
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -2975,7 +2979,7 @@
 # JcClickAgain: the version of the on-a-click Automation again.
 - id: 915140 # fixture: AutomationJbOuroborosOnClickAgainVersion
   automation_id: 915140
-  trigger_action: email.clicked
+  trigger_action: message.clicked
   entry_policy: again
   cooldown_seconds: 3600
   version: 1
@@ -3790,7 +3794,7 @@
   cooldown_seconds: 3600
 - id: 911001 # fixture: AutomationJtTelegramOnClickedVersion
   automation_id: 911001
-  trigger_action: telegram.clicked
+  trigger_action: message.clicked
   version: 1
   publication_state: live
   steps: '{"id":"2eb3a20c-e34f-5eea-9d9f-cdc6a81ed560","steps":[{"id":"a625a191-45e9-5d21-912c-bad301e6e78b","type":"wait","seconds":3600}]}'
@@ -3831,7 +3835,7 @@
   trigger_action: jl_await_click
   version: 1
   publication_state: live
-  steps: '{"id":"34c65f1a-4d1a-4034-93a5-e5b7b3faccf4","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"cae10187-ea9c-440b-9281-ef57f3fc69ba","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"769af971-bb03-4160-a401-3d339657d449","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"email.clicked"}]},"id":"7d02a99c-6e16-45fe-a27f-65b47dc5275a","name":"click","timedOut":{"id":"60594388-e005-4755-b242-81233ff9a4f7","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"84a8b2b6-3808-4e7e-935f-1e011b64e959","seconds":3600,"type":"wait"}]}'
+  steps: '{"id":"34c65f1a-4d1a-4034-93a5-e5b7b3faccf4","steps":[{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, sans-serif;color:#202124;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Hello","type":"text","styles":{}}]}],"id":"cae10187-ea9c-440b-9281-ef57f3fc69ba","style":{"backgroundColor":"#ffffff","textColor":"#202124","accentColor":"#1a73e8","buttonTextColor":"#ffffff","headingFont":"Arial, sans-serif","bodyFont":"Arial, sans-serif","buttonRadius":4},"subject":"Welcome","type":"email"},{"arrived":{"id":"769af971-bb03-4160-a401-3d339657d449","steps":[]},"awaits":{"kind":"event","matchers":[{"action":"message.clicked"}]},"id":"7d02a99c-6e16-45fe-a27f-65b47dc5275a","name":"click","timedOut":{"id":"60594388-e005-4755-b242-81233ff9a4f7","steps":[]},"timeoutSeconds":3600,"type":"wait_for_event"},{"id":"84a8b2b6-3808-4e7e-935f-1e011b64e959","seconds":3600,"type":"wait"}]}'
   workspace_id: 922010
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -4164,7 +4168,7 @@
 - id: 1020001 # fixture: AutomationPgRecoveryVersion
   automation_id: 1020001
   trigger_action: payment_failed
-  exits: '[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"email.clicked"}]'
+  exits: '[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"message.clicked"}]'
   goal: '{"action":"payment_succeeded"}'
   version: 1
   publication_state: live

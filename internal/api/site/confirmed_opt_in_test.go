@@ -167,10 +167,10 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	owner := env.SiteActor(t, fixtures.OptinOwnerOlgaEmail)
 	before := emailAudienceOf(t, env, fixtures.OptinID)
 	require.NotEmpty(t, before)
-	// historyOf are the addresses of Optin's marketing.confirmed Events stored as history.
+	// historyOf are the addresses of Optin's email.confirmed Events stored as history.
 	historyOf := func() []string {
 		stored, err := env.Unscoped.Event.Query().
-			Where(event.WorkspaceID(fixtures.OptinID), event.Action(systemevent.MarketingConfirmed), event.Not(events.Live())).
+			Where(event.WorkspaceID(fixtures.OptinID), event.Action(systemevent.EmailConfirmed), event.Not(events.Live())).
 			All(t.Context())
 		require.NoError(t, err)
 		return lo.Map(stored, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email).String() })
@@ -194,16 +194,16 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	assert.ElementsMatch(t, grandfathered, history, "each Confirmation has its Event, as history")
 
 	for _, args := range env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.MarketingConfirmed, args["action"], "no Automation starts")
+		assert.NotEqual(t, systemevent.EmailConfirmed, args["action"], "no Automation starts")
 	}
 	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
-		assert.NotEqual(t, systemevent.MarketingConfirmed, queued.Name, "no webhook endpoint receives it")
+		assert.NotEqual(t, systemevent.EmailConfirmed, queued.Name, "no webhook endpoint receives it")
 	}
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	enrolled, err := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationOptinOnMarketingConfirmedID)).IDs(t.Context())
+		Where(automationrun.AutomationID(fixtures.AutomationOptinOnEmailConfirmedID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, enrolled, "the Automation triggered by marketing.confirmed enrolls nobody")
+	assert.Empty(t, enrolled, "the Automation triggered by email.confirmed enrolls nobody")
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	switches := lo.Map(entries, func(e *events.AuditEntry, _ int) any { return e.Diff["require_confirmed_opt_in"] })

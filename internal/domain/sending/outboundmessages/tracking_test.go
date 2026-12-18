@@ -23,7 +23,7 @@ func TestAWithdrawnMessageIsNotStamped(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	const id = fixtures.OutboundMessageTrackingWithdrawnID
 
-	for _, action := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
+	for _, action := range []string{systemevent.EmailOpened, systemevent.MessageClicked} {
 		require.NoError(t, m.RecordObservation(t.Context(), s, outboundmessages.Observation{MessageID: id, Action: action, ObservedAt: time.Now()}))
 	}
 

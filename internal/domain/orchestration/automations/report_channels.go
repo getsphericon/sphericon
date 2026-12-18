@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -132,6 +134,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messageOrigin]ChannelFigures, error) {
 	var rows []struct {
 		Action    string             `json:"action"`
+		Channel   *string            `json:"occurrence_channel"`
 		Machine   bool               `json:"machine"`
 		VersionID *int64             `json:"sending_version"`
 		StepID    *automationstep.ID `json:"sending_step"`
@@ -140,7 +143,7 @@ func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messa
 	err := s.Event().Query().
 		Where(event.AutomationID(id), event.Or(
 			event.ActionEQ(systemevent.EmailOpened),
-			event.And(event.ActionIn(systemevent.ClickActions...), events.HumanOnly()),
+			event.And(event.Action(systemevent.MessageClicked), events.HumanOnly()),
 		)).
 		Modify(func(sel *sql.Selector) {
 			msg := sql.Table(outboundmessage.Table)
@@ -153,19 +156,20 @@ func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messa
 			sel.Select(sel.C(event.FieldAction), sel.C(event.FieldMachine)).
 				AppendSelectExprAs(coalesceColumns(sel.C(event.FieldAutomationVersionID), msg.C(outboundmessage.FieldAutomationVersionID)), "sending_version").
 				AppendSelectExprAs(coalesceColumns(sel.C(event.FieldAutomationStepID), msg.C(outboundmessage.FieldAutomationStepID)), "sending_step").
+				AppendSelectExprAs(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path("channel"), sqljson.Unquote(true)), "occurrence_channel").
 				AppendSelectAs(sql.Count("*"), "count").
-				GroupBy(sel.C(event.FieldAction), sel.C(event.FieldMachine), "sending_version", "sending_step")
+				GroupBy(sel.C(event.FieldAction), sel.C(event.FieldMachine), "sending_version", "sending_step", "occurrence_channel")
 		}).Scan(ctx, &rows)
 	if err != nil {
 		return nil, err
 	}
 	out := make(map[messageOrigin]ChannelFigures, len(rows))
 	for _, row := range rows {
-		channel, ok := events.EngagementChannel(row.Action)
-		if !ok {
+		channel := systemevent.ChannelOf(row.Action, lo.FromPtr(row.Channel))
+		if channel == "" {
 			continue
 		}
-		figures := ChannelFigures{Channel: channel}
+		figures := ChannelFigures{Channel: channels.Channel(channel)}
 		switch {
 		case row.Action != systemevent.EmailOpened:
 			figures.Clicks = row.Count

@@ -96,7 +96,7 @@ type Invoker interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate invokes Automations_create operation.
 	//
-	// Create a resource.
+	// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
@@ -181,8 +181,7 @@ type Invoker interface {
 	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate invokes Automations_update operation.
 	//
-	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
-	// archived. Needs the automations:write scope.
+	// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 	//
 	// PATCH /automations/{id}
 	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error)
@@ -359,7 +358,7 @@ type Invoker interface {
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
 	// verification service), as an `imported` confirmation with its evidence: the wording shown, where it
-	// was collected and the brand. The evidence is kept in the immutable `marketing.confirmed` or
+	// was collected and the brand. The evidence is kept in the immutable `email.confirmed` or
 	// `sms.confirmed` event. A destination already confirmed keeps its confirmation unless the new one is
 	// stronger, so the answer is the confirmation that stands. It does not lift an opt-out: only the
 	// person can, by a confirmation link or by texting START. Consent given before the destination last
@@ -1151,7 +1150,7 @@ type Invoker interface {
 	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error)
 	// WebhooksCreate invokes Webhooks_create operation.
 	//
-	// Create a resource.
+	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 	//
 	// POST /webhooks
 	WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error)
@@ -1189,8 +1188,7 @@ type Invoker interface {
 	WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResultHeaders, error)
 	// WebhooksUpdate invokes Webhooks_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 	//
 	// PATCH /webhooks/{id}
 	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error)
@@ -2754,7 +2752,7 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 
 // AutomationsCreate invokes Automations_create operation.
 //
-// Create a resource.
+// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 //
 // POST /automations
 func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error) {
@@ -4268,8 +4266,7 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 
 // AutomationsUpdate invokes Automations_update operation.
 //
-// Update an automation: its name, and its definition written to the draft. 409 when the automation is
-// archived. Needs the automations:write scope.
+// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 //
 // PATCH /automations/{id}
 func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error) {
@@ -7242,7 +7239,7 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 //
 // Record consent an email address or a phone number gave outside sphericon (a form of your own, a
 // verification service), as an `imported` confirmation with its evidence: the wording shown, where it
-// was collected and the brand. The evidence is kept in the immutable `marketing.confirmed` or
+// was collected and the brand. The evidence is kept in the immutable `email.confirmed` or
 // `sms.confirmed` event. A destination already confirmed keeps its confirmation unless the new one is
 // stronger, so the answer is the confirmation that stands. It does not lift an opt-out: only the
 // person can, by a confirmation link or by texting START. Consent given before the destination last
@@ -23139,7 +23136,7 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 
 // WebhooksCreate invokes Webhooks_create operation.
 //
-// Create a resource.
+// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 //
 // POST /webhooks
 func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error) {
@@ -24000,8 +23997,7 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 
 // WebhooksUpdate invokes Webhooks_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 //
 // PATCH /webhooks/{id}
 func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error) {

@@ -119,7 +119,7 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	})
 	require.NoError(t, err)
 	resubscribed := env.QueuedMessages(t, systemevent.EmailResubscribed)
-	confirmed := env.QueuedMessages(t, systemevent.MarketingConfirmed)
+	confirmed := env.QueuedMessages(t, systemevent.EmailConfirmed)
 	assert.True(t, d.Eligible, "the opt-out is lifted")
 	assert.Equal(t, []any{fixtures.ContactSqConfirmerLeftEmail}, queuedEmails(resubscribed))
 	assert.Equal(t, []any{fixtures.ContactSqConfirmerLeftEmail}, queuedEmails(confirmed))

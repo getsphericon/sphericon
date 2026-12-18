@@ -24,7 +24,7 @@ import (
 
 // deliveryNames are every action a Delivery notice becomes.
 var deliveryNames = []string{
-	systemevent.EmailDelivered, systemevent.EmailDelayed, systemevent.EmailDropped,
+	systemevent.MessageDelivered, systemevent.EmailDelayed, systemevent.EmailDropped,
 	systemevent.EmailBounced, systemevent.EmailComplained,
 }
 
@@ -54,7 +54,7 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailDelivered}, actions)
+	require.Equal(t, []string{systemevent.MessageDelivered}, actions)
 	assert.EqualValues(t, fixtures.OutboundMessageSesAliceID, got[0].OutboundMessageID)
 	assert.Equal(t, sesAliceProviderMessageID, got[0].ProviderMessageID)
 	assert.Equal(t, "transactional", got[0].Surface)
@@ -85,7 +85,7 @@ func TestSESDeliveryStampIsSetOnce(t *testing.T) {
 	assert.True(t, first.Equal(*m.DeliveredAt), "the first stamp is never replaced")
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(got)
-	assert.Equal(t, []string{systemevent.EmailDelivered}, actions)
+	assert.Equal(t, []string{systemevent.MessageDelivered}, actions)
 }
 
 // A delay and a drop are Events with a reason, linked to the message, and stamp nothing.
@@ -98,7 +98,7 @@ func TestSESDelayAndDropAreEventsWithAReasonAndStampNothing(t *testing.T) {
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(got)
 	require.ElementsMatch(t, []string{systemevent.EmailDelayed, systemevent.EmailDropped}, actions)
-	byAction := lo.KeyBy(got, func(ev sendingevents.EmailDelivery) string { return ev.Action })
+	byAction := lo.KeyBy(got, func(ev sendingevents.MessageDelivery) string { return ev.Action })
 	assert.Equal(t, "smtp; 451 4.7.1 try again later", byAction[systemevent.EmailDelayed].Reason)
 	assert.Equal(t, "Bad content", byAction[systemevent.EmailDropped].Reason)
 	for _, ev := range byAction {
@@ -121,7 +121,7 @@ func TestSESNoticeWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) {
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailDelivered, systemevent.EmailBounced}, actions)
+	require.Equal(t, []string{systemevent.MessageDelivered, systemevent.EmailBounced}, actions)
 	for _, ev := range got {
 		assert.Zero(t, ev.OutboundMessageID)
 	}

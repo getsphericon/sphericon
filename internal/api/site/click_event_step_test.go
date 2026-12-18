@@ -28,13 +28,13 @@ func followTextOf(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 	env.FollowShortLink(t, link.Token)
 }
 
-// textClickOf is the one sms.clicked Event of the Contact in the Workspace, as its Owner's Event list
+// textClickOf is the one message.clicked Event of the Contact in the Workspace, as its Owner's Event list
 // shows it.
 func textClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JsonObject {
 	t.Helper()
 	lena := env.SiteActor(t, owner)
 	page, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(systemevent.SmsClicked),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
 		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
 	})
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ const (
 // quoted is a property's value as JSON text.
 func quoted(s string) string { return `"` + s + `"` }
 
-// exportedTextClickOf is the one sms.clicked Event of the Contact in the Workspace, as the Contact's
+// exportedTextClickOf is the one message.clicked Event of the Contact in the Workspace, as the Contact's
 // export shows it.
 func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JsonObject {
 	t.Helper()
@@ -72,7 +72,7 @@ func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, wo
 	})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
-	clicks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.SmsClicked })
+	clicks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.MessageClicked })
 	clicks = lo.Filter(clicks, func(e siteapi.ContactExportEvent, _ int) bool {
 		return !e.Properties.Null && isClickOfText(e.Properties.Value, messageID)
 	})
@@ -90,6 +90,8 @@ func TestAClickOfAnAutomationTextNamesItsVersionAndStep(t *testing.T) {
 	exported := exportedTextClickOf(t, env, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID, fixtures.ContactCartwheelAdaID, cartwheelAdaCartText)
 
 	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationCartwheelCartID, 10), string(listed[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, `"sms"`, string(listed["channel"]))
+	assert.JSONEq(t, `false`, string(listed["machine"]))
 	assert.JSONEq(t, `1`, string(listed[systemevent.AutomationVersionProperty]), "the version by its number")
 	step := testhelper.LatestSteps(t.Context(), t, env.Unscoped, fixtures.AutomationCartwheelCartID).Steps[0].ID
 	assert.JSONEq(t, quoted(step.String()), string(listed[systemevent.AutomationStepIDProperty]), "the Step that texted Ada, the cart Automation's only one")

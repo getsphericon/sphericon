@@ -14,10 +14,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // deliveryBody publishes ev through the real bus and works the webhooks job it inserted, so the
@@ -74,6 +76,11 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	ctx := t.Context()
 
 	byID := deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
+	enrollmentExit := deliveryBody(t, env, &orchestrationevents.EnrollmentChange{
+		Action: systemevent.AutomationExited, WorkspaceID: fixtures.InitechID,
+		ContactID: fixtures.ContactErasableID, EnrollmentID: "43", AutomationID: fixtures.AutomationInitechID,
+		AutomationVersion: 2, Reason: "deactivated",
+	})
 	byAddress := deliveryBody(t, env, &events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "page_view", Email: "Erin@Initech.test"})
 	// Consent the Contact's number gave before any Contact had it names the number alone.
 	byNumber := deliveryBody(t, env, &contactevents.SmsConfirmed{WorkspaceID: fixtures.InitechID, Phone: erasablePhone, Provenance: "keyword"})
@@ -112,7 +119,7 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 	require.NoError(t, json.Unmarshal(byNumber, &numbered))
 	assert.Equal(t, erasablePhone, numbered.Data.Phone)
 
-	names := make([]string, 0, 10)
+	names := make([]string, 0, 11)
 	for _, d := range []struct {
 		workspace int64
 		endpoint  int64
@@ -120,6 +127,7 @@ func TestPurgeWebhookJobsMatchesTheBodyDispatchBuilds(t *testing.T) {
 		body      []byte
 	}{
 		{fixtures.InitechID, fixtures.WebhookInitechID, "by-id", byID},
+		{fixtures.InitechID, fixtures.WebhookInitechID, "enrollment-exit", enrollmentExit},
 		{fixtures.InitechID, fixtures.WebhookInitechID, "by-address", byAddress},
 		{fixtures.InitechID, fixtures.WebhookInitechID, "by-number", byNumber},
 		{fixtures.InitechID, fixtures.WebhookInitechID, "by-destination", byDestination},

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -114,7 +115,7 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 		}, extra...)
 		return countByDomain(ctx, s.Event().Query().Where(preds...))
 	}
-	sent, err := count(systemevent.EmailSent)
+	sent, err := count(systemevent.MessageSent, events.OnChannel(channels.Email))
 	if err != nil {
 		return nil, err
 	}
@@ -126,11 +127,11 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 	if err != nil {
 		return nil, err
 	}
-	delivered, err := count(systemevent.EmailDelivered)
+	delivered, err := count(systemevent.MessageDelivered, events.OnChannel(channels.Email))
 	if err != nil {
 		return nil, err
 	}
-	counted, err := count(systemevent.EmailDelivered, m.counted()...)
+	counted, err := count(systemevent.MessageDelivered, append(m.counted(), events.OnChannel(channels.Email))...)
 	if err != nil {
 		return nil, err
 	}
@@ -259,7 +260,7 @@ func (m *Module) BusiestDay(ctx context.Context, s *ent.Scoped, domain string, w
 func (m *Module) DailySends(ctx context.Context, s *ent.Scoped, domain string, w reportday.Window) (map[string]int, error) {
 	var rows []dayCount
 	err := s.Event().Query().
-		Where(event.Action(systemevent.EmailSent), counts(Window{Since: w.Since, Until: w.Until}, []string{domain})).
+		Where(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email), counts(Window{Since: w.Since, Until: w.Until}, []string{domain})).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sql.As(sql.Count("*"), "count")).
 				AppendSelectExprAs(reportday.Label(sel.C(event.FieldOccurredAt), w.Loc), "day").

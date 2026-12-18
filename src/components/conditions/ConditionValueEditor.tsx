@@ -12,10 +12,12 @@ import {
   namedOperator,
   orderMeasureOf,
   propertyValue,
+  typedPropertyKey,
   propertyValueOf,
 } from './condition.ts'
+import { ErrorLine } from './ErrorLine.tsx'
 import { EventCountEditor } from './EventCountEditor.tsx'
-import { isPresence } from './fieldOperators.ts'
+import { usesPropertyValue } from './fieldOperators.ts'
 import { FilterDialog } from './FilterDialog.tsx'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
 import { OrderLastEditor } from './OrderLastEditor.tsx'
@@ -87,18 +89,23 @@ function OrderEditor(props: MantineValueEditorProps) {
 function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const context: ValueEditorContext = props.context ?? {}
-  const { key, value } = propertyValue(props.value)
+  const property = propertyValue(props.value)
+  const fixedKey = typedPropertyKey(props.field)
+  const key = fixedKey ?? property.key
+  const value = property.value
   const keyLabel =
     props.field === elementPropertyField
       ? t(($) => $.conditions.elementPropertyName)
       : t(($) => $.segments.propertyKeyLabel)
-  const presence = isPresence(props.operator)
+  const needsValue = usesPropertyValue(props.operator)
   const filterPath = 'test.filter'
   const errors = ruleErrors(props.validation, ['key', filterPath])
-  const keyError = errors.at('key') ?? (presence ? errors.rest : undefined)
+  const keyError = errors.at('key') ?? (needsValue ? undefined : errors.rest)
   const keys = context.propertyKeys ?? []
   let keyEditor: ReactNode
-  if (keys.length === 0) {
+  if (fixedKey !== undefined) {
+    keyEditor = <ErrorLine message={keyError} />
+  } else if (keys.length === 0) {
     keyEditor = (
       <TextInput
         aria-label={keyLabel}
@@ -137,7 +144,7 @@ function PropertyEditor(props: MantineValueEditorProps) {
   let valueEditor: ReactNode
   if (props.operator === listOperator) {
     valueEditor = <ElementFilterButton {...props} propertyKey={key} value={value} />
-  } else if (!presence) {
+  } else if (needsValue) {
     valueEditor = (
       <PropertyValueEditor {...props} propertyKey={key} value={value} error={errors.rest} />
     )

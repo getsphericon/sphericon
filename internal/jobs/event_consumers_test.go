@@ -43,8 +43,8 @@ func publishEvent(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 }
 
 // notice is a provider's Delivery notice of email in Acme.
-func notice(action, bounceKind, email string) *sendingevents.EmailDelivery {
-	return &sendingevents.EmailDelivery{
+func notice(action, bounceKind, email string) *sendingevents.MessageDelivery {
+	return &sendingevents.MessageDelivery{
 		Action: action, WorkspaceID: fixtures.AcmeID, Email: email, BounceKind: bounceKind, DedupID: action + "/" + email,
 	}
 }

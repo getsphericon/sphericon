@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .automation_start_selection import AutomationStartSelection
     from .entry_policy import EntryPolicy
     from .event_filter import EventFilter
     from .event_trigger_kind import EventTrigger_kind
@@ -20,18 +21,18 @@ class EventTrigger(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The Event action that enrolls (e.g. "contact.created", "email.opened", "order.completed").Any customer action; of the email events only opened, clicked and unsubscribed.
-    action: Optional[str] = None
     # Under `again`, the least time in hours from the beginning of a contact's previous enrollmentto the next; an entry sooner is skipped as `cooldown`
     cooldown_hours: Optional[int] = None
     # The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, bywhose value a contact may have several active enrollments at once, one per value; the entrypolicy and the cooldown count per value. An Event without the property enrolls no one and isskipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in aday, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying theproperty ends only the enrollment of its value. Empty, a contact has one active enrollment.
     enrollment_key: Optional[str] = None
     # Whether a contact enrolls again, after its previous enrollment ended, on a later Event or arule's enroll action
     entry_policy: Optional[EntryPolicy] = None
-    # The tests of the Event's own properties it must pass; absent, every Event of the actionenrolls. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message's sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).
+    # The tests of the Event's own properties it must pass; absent, every Event of the actionenrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag ofthe Workspace. Equality tests of `customFieldKey` on contact.field_changed must name aCustom field of the Workspace. On a message's sent, delivery and engagement Events it mayname the Broadcast or Automation thatsent the message (`sentBy`).
     filter: Optional[EventFilter] = None
     # The kind property
     kind: Optional[EventTrigger_kind] = None
+    # The System or customer Event that starts an Automation.
+    selection: Optional[AutomationStartSelection] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> EventTrigger:
@@ -49,21 +50,23 @@ class EventTrigger(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .automation_start_selection import AutomationStartSelection
         from .entry_policy import EntryPolicy
         from .event_filter import EventFilter
         from .event_trigger_kind import EventTrigger_kind
 
+        from .automation_start_selection import AutomationStartSelection
         from .entry_policy import EntryPolicy
         from .event_filter import EventFilter
         from .event_trigger_kind import EventTrigger_kind
 
         fields: dict[str, Callable[[Any], None]] = {
-            "action": lambda n : setattr(self, 'action', n.get_str_value()),
             "cooldownHours": lambda n : setattr(self, 'cooldown_hours', n.get_int_value()),
             "enrollmentKey": lambda n : setattr(self, 'enrollment_key', n.get_str_value()),
             "entryPolicy": lambda n : setattr(self, 'entry_policy', n.get_enum_value(EntryPolicy)),
             "filter": lambda n : setattr(self, 'filter', n.get_object_value(EventFilter)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(EventTrigger_kind)),
+            "selection": lambda n : setattr(self, 'selection', n.get_object_value(AutomationStartSelection)),
         }
         return fields
     
@@ -75,12 +78,12 @@ class EventTrigger(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("action", self.action)
         writer.write_int_value("cooldownHours", self.cooldown_hours)
         writer.write_str_value("enrollmentKey", self.enrollment_key)
         writer.write_enum_value("entryPolicy", self.entry_policy)
         writer.write_object_value("filter", self.filter)
         writer.write_enum_value("kind", self.kind)
+        writer.write_object_value("selection", self.selection)
         writer.write_additional_data_value(self.additional_data)
     
 

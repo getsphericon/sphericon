@@ -131,7 +131,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID), broadcastrecipient.ContactID(fixtures.ContactJobsNoEmailID)).
 		ExistX(ctx), "a contact without an email is not a recipient")
 
-	// Each send publishes an email.sent event, so the send fact reaches the Event log (Events
+	// Each send publishes an message.sent event, so the send fact reaches the Event log (Events
 	// are the source of truth). One per sent recipient, no more (exactly-once).
 	published := sentEmailsOf(t, env, fixtures.BroadcastDraftID)
 	assert.ElementsMatch(t, got, published)
@@ -144,11 +144,11 @@ func messageDestinations(t *testing.T, env *testhelper.TestEnv, broadcastID int6
 	return lo.Map(msgs, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
 }
 
-// sentEmailsOf is the address of each email.sent the test published for the given broadcast, in
+// sentEmailsOf is the address of each message.sent the test published for the given broadcast, in
 // the order they were published.
 func sentEmailsOf(t *testing.T, env *testhelper.TestEnv, broadcastID int64) []string {
 	t.Helper()
-	published := env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"broadcastId": broadcastID})
+	published := env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"broadcastId": broadcastID})
 	return lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["email"]) })
 }
 
@@ -458,12 +458,12 @@ func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
 }
 
 // A send failure marks the recipient rows failed, finalizes the broadcast with
-// failed_count == audience (and sent_count 0), and publishes no email.sent event.
+// failed_count == audience (and sent_count 0), and publishes no message.sent event.
 func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	// test writes: the send with an erroring sender is the operation under test: the recipients fail, the Broadcast finalizes failed and no email.sent is published
+	// test writes: the send with an erroring sender is the operation under test: the recipients fail, the Broadcast finalizes failed and no message.sent is published
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(erroringSender{})), fixtures.BroadcastScheduledID)
 	require.NoError(t, err)
 
@@ -492,7 +492,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	}
 
 	published := sentEmailsOf(t, env, fixtures.BroadcastScheduledID)
-	assert.Empty(t, published, "no email.sent event when the send fails")
+	assert.Empty(t, published, "no message.sent event when the send fails")
 }
 
 func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {

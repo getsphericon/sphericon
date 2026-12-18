@@ -27,7 +27,7 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 		t.Helper()
 		r, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 			Name:          siteapi.NewOptName(siteapi.Name(name)),
-			TriggerEvents: []string{"list_probe"},
+			TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_probe"),
 			Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "probe")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 		require.NoError(t, err)
@@ -101,7 +101,7 @@ func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
 
 	never, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Never fired"),
-		TriggerEvents: []string{"never_sent"},
+		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "never_sent"),
 		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)

@@ -71,7 +71,7 @@ const STORED: SiteRuleResource = ruleRead({
   live: null,
   draft: {
     number: 1,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     condition: CONDITION,
     actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
@@ -86,13 +86,13 @@ const EDITED: SiteRuleResource = ruleRead({
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'live' })],
   },
   draft: {
     number: 2,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'drafted' })],
   },
 })
@@ -148,7 +148,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
     .toEqual([
       {
         name: 'Tag signups',
-        triggerEvents: ['signed_up'],
+        triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
         condition: EMPTY_CONDITION,
         actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
       },
@@ -185,7 +185,12 @@ test('editing shows the stored rule and saves a change, a removed action include
         ruleRead({
           ...STORED,
           name: 'Renamed',
-          draft: { number: 1, triggerEvents: ['signed_up'], condition: CONDITION, actions: [] },
+          draft: {
+            number: 1,
+            triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+            condition: CONDITION,
+            actions: [],
+          },
         }),
       ),
     ),
@@ -276,7 +281,7 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
     number: 1,
     trigger: {
       kind: 'event',
-      action: 'signed_up',
+      selection: { kind: 'customer', action: 'signed_up' },
       entryPolicy: 'once',
       cooldownHours: 1,
       enrollmentKey: '',
@@ -294,7 +299,7 @@ const ENROLLING = ruleRead({
   ...STORED,
   draft: {
     number: 1,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     condition: CONDITION,
     actions: [ruleAction({ type: 'enroll', automationId: testId(5) })],
   },
@@ -405,7 +410,7 @@ test('a stored enroll action shows the name of an automation that a date starts 
         ...STORED,
         draft: {
           number: 1,
-          triggerEvents: ['signed_up'],
+          triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
           condition: CONDITION,
           actions: [ruleAction({ type: 'enroll', automationId: birthdays.id })],
         },
@@ -434,7 +439,7 @@ const NOTIFYING = ruleRead({
   ...STORED,
   draft: {
     number: 1,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     condition: CONDITION,
     actions: [ruleAction({ type: 'notify', membershipIds: [testId(21), testId(99)], text: 'Hi' })],
   },
@@ -481,7 +486,7 @@ test('a notify action with no Member shows the refusal under its Members', async
         ...STORED,
         draft: {
           number: 1,
-          triggerEvents: ['signed_up'],
+          triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
           condition: CONDITION,
           actions: [ruleAction({ type: 'notify', membershipIds: [], text: 'Hi' })],
         },
@@ -610,7 +615,7 @@ test('after a revert the editor shows the live version', async () => {
     draft: {
       number: 2,
       condition: CONDITION,
-      triggerEvents: ['signed_up'],
+      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
       actions: [ruleAction({ type: 'apply_tag', tag: 'drafted' })],
     },
   })
@@ -775,7 +780,12 @@ const WITH_PROPERTY: RuleCondition = {
           attribute: 'email',
           test: { kind: 'text', operator: 'contains', value: '@x' },
         },
-        { kind: 'event', action: 'purchased', operator: 'atMost', times: 0 },
+        {
+          kind: 'event',
+          selection: { kind: 'customer', action: 'purchased' },
+          operator: 'atMost',
+          times: 0,
+        },
       ],
     },
   ],
@@ -785,7 +795,12 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
   const bodies: unknown[] = []
   const withProperty = ruleRead({
     ...STORED,
-    draft: { number: 1, triggerEvents: ['signed_up'], condition: WITH_PROPERTY, actions: [] },
+    draft: {
+      number: 1,
+      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+      condition: WITH_PROPERTY,
+      actions: [],
+    },
   })
   serveCatalogue()
   worker.use(
@@ -841,7 +856,12 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
   }
   const keyedRule = ruleRead({
     ...STORED,
-    draft: { number: 1, triggerEvents: ['signed_up'], condition: keyed, actions: [] },
+    draft: {
+      number: 1,
+      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+      condition: keyed,
+      actions: [],
+    },
   })
   serveCatalogue()
   worker.use(
@@ -886,15 +906,27 @@ const WEAK_OPEN_WARNING =
 
 test.each([
   ['email.opened', [WEAK_OPEN_WARNING]],
-  ['email.clicked', []],
+  ['message.clicked', []],
 ] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
   const condition: RuleCondition = {
     ...EMPTY_CONDITION,
-    entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
+    entries: [
+      {
+        kind: 'event',
+        selection: { kind: 'system', action, channels: ['email'] },
+        operator: 'atLeast',
+        times: 1,
+      },
+    ],
   }
   const stored = ruleRead({
     ...STORED,
-    draft: { number: 1, triggerEvents: ['signed_up'], condition, actions: [] },
+    draft: {
+      number: 1,
+      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+      condition,
+      actions: [],
+    },
   })
   const bodies: unknown[] = []
   serveCatalogue()

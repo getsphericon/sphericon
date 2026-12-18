@@ -42,12 +42,19 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.True(t, draft.Live.IsNull())
 
 	record := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
-	requireInternalContact(t, reader, fixtures.ActivityDestinationID, record)
+	requireInternalContact(t, reader, fixtures.ActivityDestinationID, &record)
 	assert.True(t, record.Email.IsNull())
 	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
 	assert.Equal(t, strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10)), string(record.Properties.Value["automationId"]))
 	source := activitySourceWorkspace(t, &record)
 	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
+
+	selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"instanceActivity","action":"instance_activity.automation_created"},"operator":"atLeast","times":1}]}`)
+	count, err := reader.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(selection),
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID)})
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), count.Count)
 
 	inSource := env.ActivityEvents(t, author, fixtures.AcmeID, action)
 	assert.Empty(t, inSource)

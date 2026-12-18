@@ -20,6 +20,10 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
+	// FieldSegmentObservedAt holds the string denoting the segment_observed_at field in the database.
+	FieldSegmentObservedAt = "segment_observed_at"
+	// FieldSegmentGapAt holds the string denoting the segment_gap_at field in the database.
+	FieldSegmentGapAt = "segment_gap_at"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
 	// FieldSpanStartedAt holds the string denoting the span_started_at field in the database.
@@ -58,6 +62,8 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
+	FieldSegmentObservedAt,
+	FieldSegmentGapAt,
 	FieldAutomationID,
 	FieldSpanStartedAt,
 	FieldDecidedThroughAt,
@@ -105,6 +111,16 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByWorkspaceID orders the results by the workspace_id field.
 func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
+}
+
+// BySegmentObservedAt orders the results by the segment_observed_at field.
+func BySegmentObservedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentObservedAt, opts...).ToFunc()
+}
+
+// BySegmentGapAt orders the results by the segment_gap_at field.
+func BySegmentGapAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentGapAt, opts...).ToFunc()
 }
 
 // ByAutomationID orders the results by the automation_id field.

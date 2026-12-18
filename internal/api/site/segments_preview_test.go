@@ -60,11 +60,38 @@ func TestSiteSegmentsPreviewEventCondition(t *testing.T) {
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 
 	// DunderEventPreview signed up a day ago; no other Dunder contact did.
-	once := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":30}`)
-	twice := previewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":2,"withinDays":30}`)
+	once := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}`)
+	twice := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":2,"withinDays":30}`)
 
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, once)
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, twice, "one signup is not two")
+}
+
+func TestSiteSegmentsPreviewRefusesReservedCustomerAction(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+
+	_, err := tryPreviewOne(t, c, `{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","selection":{"kind":"customer","action":" Contact.Consent_Superseded "},"operator":"atMost","times":0}]}`)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/entries/0/selection")
+}
+
+func TestSiteSegmentsPreviewRefusesWrongTypeInNegatedSystemEventFilter(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+
+	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/filter/entries/0/entries/0/test")
+}
+
+func TestSiteSegmentsPreviewRefusesChannelOutsideTheSystemSelection(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+
+	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email","sms"]},"operator":"atMost","times":0}`)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/selection")
 }
 
 // A count or a window outside the contract's range is refused at the edge (400); atLeast 0 is in
@@ -73,24 +100,24 @@ func TestSiteSegmentsPreviewRefusesAnEventCountOutOfRange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 
-	_, negative := tryPreviewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atMost","times":-1}`)
-	_, noWindow := tryPreviewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":1,"withinDays":0}`)
-	_, atLeastNone := tryPreviewOne(t, c, `{"kind":"event","action":"signed_up","operator":"atLeast","times":0}`)
+	_, negative := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atMost","times":-1}`)
+	_, noWindow := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":0}`)
+	_, atLeastNone := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":0}`)
 
 	testhelper.SiteRefusal(t, negative, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noWindow, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, atLeastNone, http.StatusBadRequest)
 }
 
-// A Segment stores an event count as it was sent and reads it back.
+// A Segment stores a System event count and its selected Channel and reads it back.
 func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"pricing_viewed","operator":"atLeast","times":2,"withinDays":7}]}`
+	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`
 	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
 
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Pricing twice", Condition: sent},
+	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened twice", Condition: sent},
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
@@ -388,8 +415,8 @@ func TestSiteSegmentsPreviewReportsTheContactsLeftOutForUnknownEngagement(t *tes
 		require.NoError(t, err)
 		return res
 	}
-	const unengaged = `{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atMost","times":0,"withinDays":90}]}`
-	const engaged = `{"kind":"group","combinator":"and","not":true,"entries":[{"kind":"event","action":"email.opened","operator":"atMost","times":0,"withinDays":90}]}`
+	const unengaged = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
+	const engaged = `{"kind":"group","combinator":"and","not":true,"entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
 	const withAddress = `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}`
 	const everyone = `{"kind":"group","combinator":"and","entries":[]}`
 	tracked := preview(unengaged)

@@ -140,11 +140,11 @@ func submitRate(submits, views int64) *float64 {
 func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			confirmed, ok := ev.(*contactevents.MarketingConfirmed)
+			confirmed, ok := ev.(*contactevents.EmailConfirmed)
 			return ok && confirmed.Form != nil
 		},
 		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
-			confirmed, _ := ev.(*contactevents.MarketingConfirmed) // Wants established the type.
+			confirmed, _ := ev.(*contactevents.EmailConfirmed) // Wants established the type.
 			form := confirmed.Form
 			first, err := bus.ClaimReceiptIn(ctx, s, "onsite_form.email_confirmation_report", form.Filling)
 			if err != nil || !first {

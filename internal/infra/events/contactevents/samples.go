@@ -1,6 +1,7 @@
 package contactevents
 
 import (
+	"cmp"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -12,7 +13,7 @@ import (
 // set, the way a real event sets it.
 
 func (e *ContactCreated) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail}
+	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Source: "api"}
 	return e
 }
 
@@ -25,18 +26,19 @@ func (e *ContactErased) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
-func (e *MarketingConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = MarketingConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: "imported", IP: "192.0.2.1",
-		Wording: "Send me offers", Source: "checkout", Brand: "Example",
+func (e *EmailConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = EmailConfirmed{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: "double_opt_in", IP: "192.0.2.1",
+		ObservedAt: s.At,
 	}
 	return e
 }
 
 func (e *SmsConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
+	lifted := true
 	*e = SmsConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: "imported",
-		Wording: "Text me offers", Source: "checkout", Brand: "Example",
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: "keyword",
+		ObservedAt: s.At, LiftedRefusal: &lifted,
 	}
 	return e
 }
@@ -105,21 +107,31 @@ func (e *TelegramResubscribed) WebhookSample(s events.Sample) events.DomainEvent
 
 func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = ConsentSuperseded{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone, Channel: string(channels.Email),
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		Observation: events.ObservationStop, Via: events.UnsubscribedByLink, Provenance: "page", IntegrationID: sampleIntegration, ObservedAt: s.At,
 	}
-	return e
+	channel, destination := sampleDestination(s.Channel)
+	return e.On(channel, destination)
 }
 
 // WebhookSample is the sample of contact.opt_outs_carried: a Broadcasts and an Automation opt-out
 // carried to a new address.
 func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = OptOutsCarried{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: string(channels.Email), Email: events.SampleEmail,
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}, {Kind: sendingsource.KindTopic, TopicID: sampleTopic}},
 		Via:     CarriedByAddressChange, ObservedAt: s.At,
 	}
-	return e
+	channel, destination := sampleDestination(s.Channel)
+	return e.On(channel, destination)
+}
+
+func sampleDestination(selected string) (channels.Channel, string) {
+	channel := cmp.Or(channels.Channel(selected), channels.Email)
+	if channel == channels.SMS {
+		return channel, events.SamplePhone
+	}
+	return channel, events.SampleEmail
 }
 
 func (e *EngagementTrackingGranted) WebhookSample(s events.Sample) events.DomainEvent {

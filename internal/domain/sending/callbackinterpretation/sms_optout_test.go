@@ -143,6 +143,11 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	assert.Nil(t, stop.ContactID)
 	dec := textable(t, env, fixtures.AcmeID, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
+	// A distinct, repeated START cannot create another proof.
+	repeated := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
+	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
+	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
 	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter, "a stranger's STOP creates no Contact")
 	unsubscribed := env.QueuedMatching(t, systemevent.SmsUnsubscribed, nil)
@@ -198,10 +203,10 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
 	assert.Equal(t, int64(fixtures.ContactKrustyConfirmedID), lo.FromPtr(consent.ContactID))
 	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
-		"provenance": "keyword", "contactId": fixtures.ContactKrustyConfirmedID,
+		"provenance": "keyword", "contactId": fixtures.ContactKrustyConfirmedID, "liftedRefusal": true,
 	})
-	marketingConfirmed := env.QueuedMatching(t, systemevent.MarketingConfirmed, nil)
-	assert.Empty(t, marketingConfirmed, "SMS consent is not email's")
+	emailConfirmed := env.QueuedMatching(t, systemevent.EmailConfirmed, nil)
+	assert.Empty(t, emailConfirmed, "SMS consent is not email's")
 	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
 	assert.Empty(t, replies, "a START is no reply")
 
@@ -253,6 +258,23 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	require.NotNil(t, consent)
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
+	// A distinct, repeated START cannot create another proof.
+	repeated := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
+	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
+	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
 	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter)
+}
+
+func TestSTARTWithoutARefusalRecordsKeywordProof(t *testing.T) {
+	env := testhelper.Setup(t)
+	sms := env.AcmeTwilio(t)
+
+	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+		twilioInbound(sms, "SM3094", "+14155550198", "START"))
+
+	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
+	proof := env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550198", "provenance": "keyword"})
+	assert.Equal(t, false, proof.Data["liftedRefusal"])
 }

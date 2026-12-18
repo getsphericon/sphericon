@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsBroadcastContentInput_channel?>("channel"); }
             set { BackingStore?.Set("channel", value); }
         }
-        /// <summary>Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.</summary>
+        /// <summary>Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.</summary>
         public bool? LinkTracking
         {
             get { return BackingStore?.Get<bool?>("linkTracking"); }

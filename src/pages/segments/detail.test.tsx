@@ -259,7 +259,7 @@ test('the segment actions menu archives the segment, and its archived page resto
 test('shows which tests share a list element in the Segment Condition', async () => {
   const condition: SiteSegmentResource['condition'] = and({
     kind: 'event',
-    action: 'purchase',
+    selection: { kind: 'customer', action: 'purchase' },
     operator: 'atLeast',
     times: 2,
     filter: and(

@@ -285,14 +285,14 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 	assert.True(t, idle.ComplaintRate.Rate.Null)
 }
 
-// The send volume is the number of email.sent Events of the Workspace in the window, read
+// The send volume is the number of message.sent Events of the Workspace in the window, read
 // straight from the Events, not derived from the rates it sits beside.
 func TestTheSendVolumeIsTheCountOfSentEventsInTheWindow(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 	ctx := t.Context()
 	s := h.env.DB.Scoped(fixtures.SoylentID)
-	sent := s.Event().Query().Where(event.Action(systemevent.EmailSent))
+	sent := s.Event().Query().Where(event.Action(systemevent.MessageSent))
 	windowStart := time.Now().Add(-abusedetector.Window)
 	older, err := sent.Clone().Where(event.OccurredAtLT(windowStart)).Select(event.FieldEmail).Strings(ctx)
 	require.NoError(t, err)

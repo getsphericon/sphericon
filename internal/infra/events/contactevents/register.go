@@ -13,12 +13,15 @@ import (
 // Register adds the contacts context's event types to r.
 func Register(r *events.Registry) {
 	r.Register(NameSmsOptOutRecorded, func() events.DomainEvent { return &SmsOptOutRecorded{} })
+	r.Register(NameSuppressionAdded, func() events.DomainEvent { return &SuppressionChange{} })
+	r.Register(NameSuppressionLifted, func() events.DomainEvent { return &SuppressionChange{} })
 	r.Register(NameEmailSuppressionRecorded, func() events.DomainEvent { return &EmailSuppressionRecorded{} })
 	r.Register(NameSmsSuppressionRecorded, func() events.DomainEvent { return &SmsSuppressionRecorded{} })
 	r.Register(NameMessageUnsubscribed, func() events.DomainEvent { return &MessageUnsubscribed{} })
 	r.Register(systemevent.ContactCreated, func() events.DomainEvent { return &ContactCreated{} })
 	r.Register(systemevent.ContactErased, func() events.DomainEvent { return &ContactErased{} })
-	r.Register(systemevent.MarketingConfirmed, func() events.DomainEvent { return &MarketingConfirmed{} })
+	r.Register(systemevent.EmailConfirmed, func() events.DomainEvent { return &EmailConfirmed{} })
+	r.Alias("marketing.confirmed", systemevent.EmailConfirmed)
 	r.Register(systemevent.SmsConfirmed, func() events.DomainEvent { return &SmsConfirmed{} })
 	r.Register(systemevent.ContactTagged, func() events.DomainEvent { return &ContactTagChange{} })
 	r.Register(systemevent.ContactUntagged, func() events.DomainEvent { return &ContactTagChange{} })

@@ -13,9 +13,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -231,12 +233,76 @@ type containsTest struct {
 // is no message's System event), and compiles it to its path. An empty group holds for every
 // object, an empty negated group for none.
 func CompileEventFilter(action string, f conditiontree.EventFilter) (Path, error) {
+	return compileEventFilter(action, f, nil)
+}
+
+// CompileSelectedEventFilter compiles an Event filter under its System action and Channel policy.
+// Customer actions keep open property keys.
+func CompileSelectedEventFilter(action string, channels []string, f conditiontree.EventFilter) (Path, error) {
+	var check func(filterGroup) error
+	if capability, known := systemevent.ForAction(action); known {
+		check = func(g filterGroup) error {
+			return checkSystemFilter(g, capability, channels, "")
+		}
+	}
+	return compileEventFilter(action, f, check)
+}
+
+func checkSystemFilter(g filterGroup, capability systemevent.Capability, channels []string, path string) error {
+	for i, node := range g.entries {
+		at := path + fieldpath.Index(fieldname.Entries, i)
+		switch n := node.(type) {
+		case filterGroup:
+			if err := checkSystemFilter(n, capability, channels, at+"."); err != nil {
+				return err
+			}
+		case filterLeaf:
+			kind := capability.FilterKind(n.key, channels)
+			if kind == "" {
+				return eventFieldError(validation.Nested(at, fieldname.Key),
+					fmt.Sprintf("property %q is unavailable on the selected Channels", n.key))
+			}
+			if !testFitsProperty(n.test, kind) {
+				return eventFieldError(validation.Nested(at, fieldname.Test),
+					fmt.Sprintf("property %q does not accept this test", n.key))
+			}
+		case sentByLeaf:
+			// checkSenders validates this typed reference for the action.
+		}
+	}
+	return nil
+}
+
+func testFitsProperty(test propertyTest, kind string) bool {
+	kinds := strings.Split(kind, "|")
+	if slices.Contains(kinds, "json") {
+		return true
+	}
+	switch test.(type) {
+	case textTest, presenceTest:
+		return slices.Contains(kinds, "string")
+	case numberTest:
+		return slices.Contains(kinds, "integer") || slices.Contains(kinds, "number")
+	case booleanPropertyTest:
+		return slices.Contains(kinds, "boolean")
+	case listTest:
+		return slices.Contains(kinds, "array")
+	}
+	return false
+}
+
+func compileEventFilter(action string, f conditiontree.EventFilter, check func(filterGroup) error) (Path, error) {
 	tree, err := decodeFilter(f.Group)
 	if err != nil {
 		return Path{}, err
 	}
 	if err := checkSenders(action, tree); err != nil {
 		return Path{}, err
+	}
+	if check != nil {
+		if err := check(tree); err != nil {
+			return Path{}, err
+		}
 	}
 	b := newPathBuilder()
 	return b.path(b.group(tree))
@@ -438,11 +504,12 @@ func (b *pathBuilder) path(expr string) (Path, error) {
 type Definitions struct {
 	Tags         []string
 	CustomFields []string
+	Forms        []string
 }
 
 // NamedDefinitions is what the filter of a matcher on action names (Definitions): the value of each
 // eq and neq test, at any depth, of the property of action that holds a definition's name, the
-// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed. A contains or
+// `tag` of contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed. A contains or
 // beginsWith test names a pattern, not a definition. A filter that does not read names nothing.
 func NamedDefinitions(action string, f conditiontree.EventFilter) Definitions {
 	var d Definitions
@@ -450,7 +517,9 @@ func NamedDefinitions(action string, f conditiontree.EventFilter) Definitions {
 	case systemevent.ContactTagged, systemevent.ContactUntagged:
 		d.Tags = namesOf(f, "tag")
 	case systemevent.ContactFieldChanged:
-		d.CustomFields = namesOf(f, "key")
+		d.CustomFields = namesOf(f, "customFieldKey")
+	case systemevent.OnsiteFormSubmitted:
+		d.Forms = namesOf(f, "formId")
 	}
 	return d
 }
@@ -557,4 +626,28 @@ func (p Path) Holds(column string) func(*sql.Selector) {
 	return func(sel *sql.Selector) {
 		sel.Where(p.On(func(b *sql.Builder) { b.Ident(sel.C(column)) }))
 	}
+}
+
+// CheckRuleTriggerProperties validates the Condition's tests of the triggering Event
+// against one selected System action and its Channels, including tests under negation.
+func CheckRuleTriggerProperties(g conditiontree.Rule, action string, channels []string) error {
+	policy, known := systemevent.ForAction(action)
+	if !known {
+		return nil
+	}
+	refusal := &validation.FieldsError{Summary: "a Trigger property test is unavailable"}
+	walkPropertySources(g.Group, "", func(leaf propertyLeaf, at string) {
+		kind := policy.FilterKind(leaf.key, channels)
+		if kind == "" {
+			refusal.Add(validation.Nested(at, fieldname.Key), i18n.ID{},
+				fmt.Sprintf("property %q is unavailable for %s on the selected Channels", leaf.key, action))
+		} else if !testFitsProperty(leaf.test, kind) {
+			refusal.Add(validation.Nested(at, fieldname.Test), i18n.ID{},
+				fmt.Sprintf("property %q does not accept this test", leaf.key))
+		}
+	})
+	if len(refusal.Fields) == 0 {
+		return nil
+	}
+	return refusal
 }

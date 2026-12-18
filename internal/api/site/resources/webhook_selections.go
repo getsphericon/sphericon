@@ -1,0 +1,76 @@
+package resources
+
+import (
+	"github.com/getsphericon/sphericon/ent"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+)
+
+// WebhookEventType converts a wire selection to its stored form. An invalid
+// selection is passed as empty so the endpoint reports the refusal on its field.
+func WebhookEventType(input siteapi.WebhookEventSelectionInput) string {
+	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
+		channels := make([]string, 0, len(system.Channels))
+		for _, channel := range system.Channels {
+			channels = append(channels, string(channel))
+		}
+		return (webhookendpoints.Selection{Kind: "system", Action: string(system.Action), Channels: channels}).EventType()
+	}
+	if customer, ok := input.OneOf.GetCustomerWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "customer", Action: customer.Action}).EventType()
+	}
+	if operational, ok := input.OneOf.GetOperationalWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "operational", Action: string(operational.Action)}).EventType()
+	}
+	if activity, ok := input.OneOf.GetInstanceActivityWebhookSelectionInput(); ok {
+		return (webhookendpoints.Selection{Kind: "instanceActivity", Action: string(activity.Action)}).EventType()
+	}
+	return ""
+}
+
+func webhookEventTypesIn(inputs []siteapi.WebhookEventSelectionInput) []string {
+	if inputs == nil {
+		return nil
+	}
+	names := make([]string, len(inputs))
+	for i, input := range inputs {
+		names[i] = WebhookEventType(input)
+	}
+	return names
+}
+
+func webhookEventTypesPatch(inputs []siteapi.WebhookEventSelectionInput) patch.Field[[]string] {
+	return convert.ListPatch(webhookEventTypesIn(inputs))
+}
+
+func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSelection {
+	selections := make([]siteapi.WebhookEventSelection, len(endpoint.EventTypes))
+	for i, name := range endpoint.EventTypes {
+		s := webhookendpoints.SelectionOf(name)
+		switch s.Kind {
+		case "system":
+			var channels []siteapi.ChannelStateChannel
+			for _, channel := range s.Channels {
+				channels = append(channels, siteapi.ChannelStateChannel(channel))
+			}
+			selections[i].OneOf = siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
+				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: channels,
+			})
+		case "operational":
+			selections[i].OneOf = siteapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(siteapi.OperationalWebhookSelection{
+				Kind: siteapi.OperationalWebhookSelectionKindOperational, Action: siteapi.WebhookOperationalAction(s.Action),
+			})
+		case "instanceActivity":
+			selections[i].OneOf = siteapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(siteapi.InstanceActivityWebhookSelection{
+				Kind: siteapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: siteapi.InstanceActivityAction(s.Action),
+			})
+		default:
+			selections[i].OneOf = siteapi.NewCustomerEventSelectionWebhookEventSelectionSum(siteapi.CustomerEventSelection{
+				Kind: siteapi.CustomerEventSelectionKindCustomer, Action: s.Action,
+			})
+		}
+	}
+	return selections
+}

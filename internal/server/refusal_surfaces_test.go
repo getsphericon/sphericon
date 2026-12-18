@@ -212,13 +212,13 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 			name: "refused with a detail",
 			site: func(ctx context.Context, c *siteapi.Client) error {
 				// test writes: the site create of a rule with 6 http actions is refused with 400 "a Rule has at most 5 http Actions"
-				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"a"}, Actions: hooks},
+				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "a"), Actions: hooks},
 					siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
 				// test writes: the API create of a rule with 6 http actions is refused with 400 "a Rule has at most 5 http Actions"
-				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: hooksExt}, externalapi.RulesCreateParams{})
+				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "a"), Actions: hooksExt}, externalapi.RulesCreateParams{})
 				return err
 			},
 			status: http.StatusBadRequest,

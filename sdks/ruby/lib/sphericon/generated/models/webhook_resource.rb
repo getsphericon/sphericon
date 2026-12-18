@@ -69,7 +69,7 @@ module Sphericon
           @backing_store.set("enabled", value)
         end
 
-        # Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+        # Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
         def event_types
           @backing_store.get("eventTypes")
         end
@@ -148,7 +148,7 @@ module Sphericon
             "disabledAt" => ->(n) { @backing_store.set("disabledAt", n.get_date_time_value) },
             "disabledReason" => ->(n) { @backing_store.set("disabledReason", n.get_enum_value(Sphericon::Generated::Models::WebhookDisabledReason)) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
-            "eventTypes" => ->(n) { @backing_store.set("eventTypes", n.get_collection_of_primitive_values(String)) },
+            "eventTypes" => ->(n) { @backing_store.set("eventTypes", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::WebhookEventSelection.create_from_discriminator_value(pn) })) },
             "failure" => ->(n) { @backing_store.set("failure", n.get_object_value(->(pn) { Sphericon::Generated::Models::WebhookFailure.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
@@ -168,7 +168,7 @@ module Sphericon
           writer.write_date_time_value("disabledAt", @backing_store.get("disabledAt"))
           writer.write_enum_value("disabledReason", @backing_store.get("disabledReason"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
-          writer.write_collection_of_primitive_values("eventTypes", @backing_store.get("eventTypes"))
+          writer.write_collection_of_object_values("eventTypes", @backing_store.get("eventTypes"))
           writer.write_object_value("failure", @backing_store.get("failure"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_number_value("revision", @backing_store.get("revision"))

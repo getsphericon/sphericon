@@ -30,7 +30,7 @@ func TestEventsOfTheExternalAPIAreCountedReceivedWrittenAndRefused(t *testing.T)
 	repeated := apiEvent("Plan Viewed")
 	repeated.ClientEventId = externalapi.NewOptNilClientEventId("evt-1")
 	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
-		apiEvent("Plan Viewed"), repeated, repeated, apiEvent("email.sent"), apiEvent(" "),
+		apiEvent("Plan Viewed"), repeated, repeated, apiEvent("message.sent"), apiEvent(" "),
 	}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 

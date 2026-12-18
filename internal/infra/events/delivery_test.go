@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// Publishing an EmailDelivery with a long natural id must succeed: the
+// Publishing an MessageDelivery with a long natural id must succeed: the
 // id becomes the envelope DedupKey and the Event's source id, while the envelope keeps a short
 // ULID of its own.
 func TestPublishDeliveryFailureWithLongDedupID(t *testing.T) {
@@ -22,7 +22,7 @@ func TestPublishDeliveryFailureWithLongDedupID(t *testing.T) {
 	ctx := t.Context()
 
 	err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(ctx, &sendingevents.EmailDelivery{
+		return pub.Publish(ctx, &sendingevents.MessageDelivery{
 			Action:      systemevent.EmailBounced,
 			WorkspaceID: fixtures.AcmeID,
 			Email:       "recipient@example.com",

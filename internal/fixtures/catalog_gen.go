@@ -740,7 +740,7 @@ const (
 	// AutomationHalcyonOnConfirmedID is from fixtures/automations.
 	AutomationHalcyonOnConfirmedID = 9905
 	// AutomationHalcyonOnConfirmedName is from fixtures/automations.
-	AutomationHalcyonOnConfirmedName = "On marketing confirmed"
+	AutomationHalcyonOnConfirmedName = "On email confirmed"
 	// AutomationHalcyonOnConfirmedVersionID is from fixtures/automation_versions.
 	AutomationHalcyonOnConfirmedVersionID = 9905
 	// AutomationHalcyonOnCreatedID is from fixtures/automations.
@@ -1683,12 +1683,12 @@ const (
 	AutomationOnContactTaggedName = "On contact tagged"
 	// AutomationOnContactTaggedVersionID is from fixtures/automation_versions.
 	AutomationOnContactTaggedVersionID = 7420
-	// AutomationOnMarketingConfirmedID is from fixtures/automations.
-	AutomationOnMarketingConfirmedID = 7421
-	// AutomationOnMarketingConfirmedName is from fixtures/automations.
-	AutomationOnMarketingConfirmedName = "On marketing confirmed"
-	// AutomationOnMarketingConfirmedVersionID is from fixtures/automation_versions.
-	AutomationOnMarketingConfirmedVersionID = 7421
+	// AutomationOnEmailConfirmedID is from fixtures/automations.
+	AutomationOnEmailConfirmedID = 7421
+	// AutomationOnEmailConfirmedName is from fixtures/automations.
+	AutomationOnEmailConfirmedName = "On email confirmed"
+	// AutomationOnEmailConfirmedVersionID is from fixtures/automation_versions.
+	AutomationOnEmailConfirmedVersionID = 7421
 	// AutomationOnOpenID is from fixtures/automations.
 	AutomationOnOpenID = 5570
 	// AutomationOnOpenName is from fixtures/automations.
@@ -1745,12 +1745,12 @@ const (
 	AutomationOneQualifyingProductName = "One qualifying product"
 	// AutomationOneQualifyingProductVersionID is from fixtures/automation_versions.
 	AutomationOneQualifyingProductVersionID = 930043
-	// AutomationOptinOnMarketingConfirmedID is from fixtures/automations.
-	AutomationOptinOnMarketingConfirmedID = 975050
-	// AutomationOptinOnMarketingConfirmedName is from fixtures/automations.
-	AutomationOptinOnMarketingConfirmedName = "On marketing confirmed"
-	// AutomationOptinOnMarketingConfirmedVersionID is from fixtures/automation_versions.
-	AutomationOptinOnMarketingConfirmedVersionID = 975050
+	// AutomationOptinOnEmailConfirmedID is from fixtures/automations.
+	AutomationOptinOnEmailConfirmedID = 975050
+	// AutomationOptinOnEmailConfirmedName is from fixtures/automations.
+	AutomationOptinOnEmailConfirmedName = "On email confirmed"
+	// AutomationOptinOnEmailConfirmedVersionID is from fixtures/automation_versions.
+	AutomationOptinOnEmailConfirmedVersionID = 975050
 	// AutomationOrDatedBirthdayDraftID is from fixtures/automations.
 	AutomationOrDatedBirthdayDraftID = 938007
 	// AutomationOrDatedBirthdayDraftName is from fixtures/automations.
@@ -8490,19 +8490,19 @@ const (
 	// EventBystanderCustomID is from fixtures/events.
 	EventBystanderCustomID = 970
 	// EventBystanderSentAction is from fixtures/events.
-	EventBystanderSentAction = "email.sent"
+	EventBystanderSentAction = "message.sent"
 	// EventBystanderSentEmail is from fixtures/events.
 	EventBystanderSentEmail = "ben@initech.test"
 	// EventBystanderSentID is from fixtures/events.
 	EventBystanderSentID = 971
 	// EventCarrySegmentConfirmedAction is from fixtures/events.
-	EventCarrySegmentConfirmedAction = "marketing.confirmed"
+	EventCarrySegmentConfirmedAction = "email.confirmed"
 	// EventCarrySegmentConfirmedEmail is from fixtures/events.
 	EventCarrySegmentConfirmedEmail = "seg-old@carried.example.com"
 	// EventCarrySegmentConfirmedID is from fixtures/events.
 	EventCarrySegmentConfirmedID = 2786001
 	// EventClickerBroadcastClickAction is from fixtures/events.
-	EventClickerBroadcastClickAction = "email.clicked"
+	EventClickerBroadcastClickAction = "message.clicked"
 	// EventClickerBroadcastClickEmail is from fixtures/events.
 	EventClickerBroadcastClickEmail = "broadcast@emporium.test"
 	// EventClickerBroadcastClickID is from fixtures/events.
@@ -8534,7 +8534,7 @@ const (
 	// EventErasableBouncedID is from fixtures/events.
 	EventErasableBouncedID = 955
 	// EventErasableClickedAction is from fixtures/events.
-	EventErasableClickedAction = "email.clicked"
+	EventErasableClickedAction = "message.clicked"
 	// EventErasableClickedEmail is from fixtures/events.
 	EventErasableClickedEmail = "erin@initech.test"
 	// EventErasableClickedID is from fixtures/events.
@@ -8548,7 +8548,7 @@ const (
 	// EventErasableComplainedID is from fixtures/events.
 	EventErasableComplainedID = 956
 	// EventErasableConfirmedAction is from fixtures/events.
-	EventErasableConfirmedAction = "marketing.confirmed"
+	EventErasableConfirmedAction = "email.confirmed"
 	// EventErasableConfirmedEmail is from fixtures/events.
 	EventErasableConfirmedEmail = "erin@initech.test"
 	// EventErasableConfirmedID is from fixtures/events.
@@ -8574,7 +8574,7 @@ const (
 	// EventErasableDelayedID is from fixtures/events.
 	EventErasableDelayedID = 961
 	// EventErasableDeliveredAction is from fixtures/events.
-	EventErasableDeliveredAction = "email.delivered"
+	EventErasableDeliveredAction = "message.delivered"
 	// EventErasableDeliveredEmail is from fixtures/events.
 	EventErasableDeliveredEmail = "erin@initech.test"
 	// EventErasableDeliveredID is from fixtures/events.
@@ -8592,7 +8592,7 @@ const (
 	// EventErasableOpenedID is from fixtures/events.
 	EventErasableOpenedID = 953
 	// EventErasableSentAction is from fixtures/events.
-	EventErasableSentAction = "email.sent"
+	EventErasableSentAction = "message.sent"
 	// EventErasableSentEmail is from fixtures/events.
 	EventErasableSentEmail = "erin@initech.test"
 	// EventErasableSentID is from fixtures/events.
@@ -8604,7 +8604,7 @@ const (
 	// EventErasableUnsubscribedID is from fixtures/events.
 	EventErasableUnsubscribedID = 957
 	// EventEventideClickPricingAction is from fixtures/events.
-	EventEventideClickPricingAction = "email.clicked"
+	EventEventideClickPricingAction = "message.clicked"
 	// EventEventideClickPricingID is from fixtures/events.
 	EventEventideClickPricingID = 970111
 	// EventEventideClickPricingURL is from fixtures/events.
@@ -8644,7 +8644,7 @@ const (
 	// EventGlobexID is from fixtures/events.
 	EventGlobexID = 900
 	// EventGothamDeliveredNotLookedUpAction is from fixtures/events.
-	EventGothamDeliveredNotLookedUpAction = "email.delivered"
+	EventGothamDeliveredNotLookedUpAction = "message.delivered"
 	// EventGothamDeliveredNotLookedUpEmail is from fixtures/events.
 	EventGothamDeliveredNotLookedUpEmail = "dan@not-looked-up.test"
 	// EventGothamDeliveredNotLookedUpID is from fixtures/events.
@@ -8668,31 +8668,31 @@ const (
 	// EventGothamSmsUnsubscribedOnThe8thPhone is from fixtures/events.
 	EventGothamSmsUnsubscribedOnThe8thPhone = "+12125550931"
 	// EventGothamSubscribedAtMidnightOnThe8thAction is from fixtures/events.
-	EventGothamSubscribedAtMidnightOnThe8thAction = "marketing.confirmed"
+	EventGothamSubscribedAtMidnightOnThe8thAction = "email.confirmed"
 	// EventGothamSubscribedAtMidnightOnThe8thEmail is from fixtures/events.
 	EventGothamSubscribedAtMidnightOnThe8thEmail = "b@gotham.test"
 	// EventGothamSubscribedAtMidnightOnThe8thID is from fixtures/events.
 	EventGothamSubscribedAtMidnightOnThe8thID = 9301
 	// EventGothamSubscribedBackfilledAction is from fixtures/events.
-	EventGothamSubscribedBackfilledAction = "marketing.confirmed"
+	EventGothamSubscribedBackfilledAction = "email.confirmed"
 	// EventGothamSubscribedBackfilledEmail is from fixtures/events.
 	EventGothamSubscribedBackfilledEmail = "g@gotham.test"
 	// EventGothamSubscribedBackfilledID is from fixtures/events.
 	EventGothamSubscribedBackfilledID = 9306
 	// EventGothamSubscribedLateOnThe7thAction is from fixtures/events.
-	EventGothamSubscribedLateOnThe7thAction = "marketing.confirmed"
+	EventGothamSubscribedLateOnThe7thAction = "email.confirmed"
 	// EventGothamSubscribedLateOnThe7thEmail is from fixtures/events.
 	EventGothamSubscribedLateOnThe7thEmail = "a@gotham.test"
 	// EventGothamSubscribedLateOnThe7thID is from fixtures/events.
 	EventGothamSubscribedLateOnThe7thID = 9300
 	// EventGothamSubscribedLateOnThe8thAction is from fixtures/events.
-	EventGothamSubscribedLateOnThe8thAction = "marketing.confirmed"
+	EventGothamSubscribedLateOnThe8thAction = "email.confirmed"
 	// EventGothamSubscribedLateOnThe8thEmail is from fixtures/events.
 	EventGothamSubscribedLateOnThe8thEmail = "c@gotham.test"
 	// EventGothamSubscribedLateOnThe8thID is from fixtures/events.
 	EventGothamSubscribedLateOnThe8thID = 9302
 	// EventGothamSubscribedOnThe6thAction is from fixtures/events.
-	EventGothamSubscribedOnThe6thAction = "marketing.confirmed"
+	EventGothamSubscribedOnThe6thAction = "email.confirmed"
 	// EventGothamSubscribedOnThe6thEmail is from fixtures/events.
 	EventGothamSubscribedOnThe6thEmail = "f@gotham.test"
 	// EventGothamSubscribedOnThe6thID is from fixtures/events.
@@ -8784,7 +8784,7 @@ const (
 	// EventJcSmsTessConfirmedPhone is from fixtures/events.
 	EventJcSmsTessConfirmedPhone = "+14155550920"
 	// EventJlWithdrawalClickedAction is from fixtures/events.
-	EventJlWithdrawalClickedAction = "email.clicked"
+	EventJlWithdrawalClickedAction = "message.clicked"
 	// EventJlWithdrawalClickedEmail is from fixtures/events.
 	EventJlWithdrawalClickedEmail = "alice@jlwithdrawal.example.com"
 	// EventJlWithdrawalClickedID is from fixtures/events.
@@ -8804,7 +8804,7 @@ const (
 	// EventJtTelegramErasableBoundID is from fixtures/events.
 	EventJtTelegramErasableBoundID = 911002
 	// EventJtTelegramErasableClickedAction is from fixtures/events.
-	EventJtTelegramErasableClickedAction = "telegram.clicked"
+	EventJtTelegramErasableClickedAction = "message.clicked"
 	// EventJtTelegramErasableClickedEmail is from fixtures/events.
 	EventJtTelegramErasableClickedEmail = "mason@jttelegram.test"
 	// EventJtTelegramErasableClickedID is from fixtures/events.
@@ -8818,13 +8818,13 @@ const (
 	// EventJtTelegramErasableReceivedID is from fixtures/events.
 	EventJtTelegramErasableReceivedID = 911003
 	// EventJtTelegramErasableSentAction is from fixtures/events.
-	EventJtTelegramErasableSentAction = "telegram.sent"
+	EventJtTelegramErasableSentAction = "message.sent"
 	// EventJtTelegramErasableSentEmail is from fixtures/events.
 	EventJtTelegramErasableSentEmail = "mason@jttelegram.test"
 	// EventJtTelegramErasableSentID is from fixtures/events.
 	EventJtTelegramErasableSentID = 911000
 	// EventLedgerAutomationClickedAction is from fixtures/events.
-	EventLedgerAutomationClickedAction = "email.clicked"
+	EventLedgerAutomationClickedAction = "message.clicked"
 	// EventLedgerAutomationClickedEmail is from fixtures/events.
 	EventLedgerAutomationClickedEmail = "bo@ledger.test"
 	// EventLedgerAutomationClickedID is from fixtures/events.
@@ -8874,19 +8874,19 @@ const (
 	// EventLedgerUnsubscribedByHandID is from fixtures/events.
 	EventLedgerUnsubscribedByHandID = 15567
 	// EventLinkClickBroadcastPricingAction is from fixtures/events.
-	EventLinkClickBroadcastPricingAction = "email.clicked"
+	EventLinkClickBroadcastPricingAction = "message.clicked"
 	// EventLinkClickBroadcastPricingID is from fixtures/events.
 	EventLinkClickBroadcastPricingID = 9320
 	// EventLinkClickBroadcastPricingURL is from fixtures/events.
 	EventLinkClickBroadcastPricingURL = "https://codebasics.dev/pricing"
 	// EventLinkClickMachineAction is from fixtures/events.
-	EventLinkClickMachineAction = "email.clicked"
+	EventLinkClickMachineAction = "message.clicked"
 	// EventLinkClickMachineID is from fixtures/events.
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
 	// EventOldClickAction is from fixtures/events.
-	EventOldClickAction = "email.clicked"
+	EventOldClickAction = "message.clicked"
 	// EventOldClickEmail is from fixtures/events.
 	EventOldClickEmail = "old316@example.com"
 	// EventOldClickID is from fixtures/events.
@@ -8900,7 +8900,7 @@ const (
 	// EventOldComplainedID is from fixtures/events.
 	EventOldComplainedID = 304
 	// EventOldConfirmedAction is from fixtures/events.
-	EventOldConfirmedAction = "marketing.confirmed"
+	EventOldConfirmedAction = "email.confirmed"
 	// EventOldConfirmedEmail is from fixtures/events.
 	EventOldConfirmedEmail = "old303@example.com"
 	// EventOldConfirmedID is from fixtures/events.
@@ -8912,7 +8912,7 @@ const (
 	// EventOldDelayedID is from fixtures/events.
 	EventOldDelayedID = 308
 	// EventOldDeliveredAction is from fixtures/events.
-	EventOldDeliveredAction = "email.delivered"
+	EventOldDeliveredAction = "message.delivered"
 	// EventOldDeliveredEmail is from fixtures/events.
 	EventOldDeliveredEmail = "old307@example.com"
 	// EventOldDeliveredID is from fixtures/events.
@@ -8936,7 +8936,7 @@ const (
 	// EventOldPageViewID is from fixtures/events.
 	EventOldPageViewID = 300
 	// EventOldSentAction is from fixtures/events.
-	EventOldSentAction = "email.sent"
+	EventOldSentAction = "message.sent"
 	// EventOldSentEmail is from fixtures/events.
 	EventOldSentEmail = "old301@example.com"
 	// EventOldSentID is from fixtures/events.
@@ -9056,7 +9056,7 @@ const (
 	// EventRazedCustomID is from fixtures/events.
 	EventRazedCustomID = 902200
 	// EventReachbackClickAction is from fixtures/events.
-	EventReachbackClickAction = "email.clicked"
+	EventReachbackClickAction = "message.clicked"
 	// EventReachbackClickEmail is from fixtures/events.
 	EventReachbackClickEmail = "click@reachback.test"
 	// EventReachbackClickID is from fixtures/events.
@@ -9064,7 +9064,7 @@ const (
 	// EventReachbackClickURL is from fixtures/events.
 	EventReachbackClickURL = "https://shop.test/"
 	// EventReaderMailClickedAction is from fixtures/events.
-	EventReaderMailClickedAction = "email.clicked"
+	EventReaderMailClickedAction = "message.clicked"
 	// EventReaderMailClickedEmail is from fixtures/events.
 	EventReaderMailClickedEmail = "reader@readermail.test"
 	// EventReaderMailClickedID is from fixtures/events.
@@ -9124,7 +9124,7 @@ const (
 	// EventRuledDoneID is from fixtures/events.
 	EventRuledDoneID = 933513
 	// EventSentSmsBroadcastAction is from fixtures/events.
-	EventSentSmsBroadcastAction = "sms.sent"
+	EventSentSmsBroadcastAction = "message.sent"
 	// EventSentSmsBroadcastEmail is from fixtures/events.
 	EventSentSmsBroadcastEmail = "feed.names@example.com"
 	// EventSentSmsBroadcastID is from fixtures/events.
@@ -9146,7 +9146,7 @@ const (
 	// EventSincePendingThenPaidPlacedID is from fixtures/events.
 	EventSincePendingThenPaidPlacedID = 933505
 	// EventSoukClickAction is from fixtures/events.
-	EventSoukClickAction = "email.clicked"
+	EventSoukClickAction = "message.clicked"
 	// EventSoukClickEmail is from fixtures/events.
 	EventSoukClickEmail = "buyer@souk.test"
 	// EventSoukClickID is from fixtures/events.
@@ -9260,7 +9260,7 @@ const (
 	// EventTelegramErasableBoundID is from fixtures/events.
 	EventTelegramErasableBoundID = 20432
 	// EventTelegramErasableClickedAction is from fixtures/events.
-	EventTelegramErasableClickedAction = "telegram.clicked"
+	EventTelegramErasableClickedAction = "message.clicked"
 	// EventTelegramErasableClickedEmail is from fixtures/events.
 	EventTelegramErasableClickedEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableClickedID is from fixtures/events.
@@ -9274,7 +9274,7 @@ const (
 	// EventTelegramErasableReceivedID is from fixtures/events.
 	EventTelegramErasableReceivedID = 20433
 	// EventTelegramErasableSentAction is from fixtures/events.
-	EventTelegramErasableSentAction = "telegram.sent"
+	EventTelegramErasableSentAction = "message.sent"
 	// EventTelegramErasableSentEmail is from fixtures/events.
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
@@ -9362,35 +9362,35 @@ const (
 	// EventWayneComplainedYahooHostedID is from fixtures/events.
 	EventWayneComplainedYahooHostedID = 60102
 	// EventWayneDeliveredErasedAction is from fixtures/events.
-	EventWayneDeliveredErasedAction = "email.delivered"
+	EventWayneDeliveredErasedAction = "message.delivered"
 	// EventWayneDeliveredErasedID is from fixtures/events.
 	EventWayneDeliveredErasedID = 60106
 	// EventWayneDeliveredFreshAction is from fixtures/events.
-	EventWayneDeliveredFreshAction = "email.delivered"
+	EventWayneDeliveredFreshAction = "message.delivered"
 	// EventWayneDeliveredFreshEmail is from fixtures/events.
 	EventWayneDeliveredFreshEmail = "eve@fresh.test"
 	// EventWayneDeliveredFreshID is from fixtures/events.
 	EventWayneDeliveredFreshID = 60104
 	// EventWayneDeliveredGoogleHostedAction is from fixtures/events.
-	EventWayneDeliveredGoogleHostedAction = "email.delivered"
+	EventWayneDeliveredGoogleHostedAction = "message.delivered"
 	// EventWayneDeliveredGoogleHostedEmail is from fixtures/events.
 	EventWayneDeliveredGoogleHostedEmail = "ann@hosted-by-google.test"
 	// EventWayneDeliveredGoogleHostedID is from fixtures/events.
 	EventWayneDeliveredGoogleHostedID = 60100
 	// EventWayneDeliveredLapsedAction is from fixtures/events.
-	EventWayneDeliveredLapsedAction = "email.delivered"
+	EventWayneDeliveredLapsedAction = "message.delivered"
 	// EventWayneDeliveredLapsedEmail is from fixtures/events.
 	EventWayneDeliveredLapsedEmail = "dan@lapsed.test"
 	// EventWayneDeliveredLapsedID is from fixtures/events.
 	EventWayneDeliveredLapsedID = 60103
 	// EventWayneDeliveredOutlookComAction is from fixtures/events.
-	EventWayneDeliveredOutlookComAction = "email.delivered"
+	EventWayneDeliveredOutlookComAction = "message.delivered"
 	// EventWayneDeliveredOutlookComEmail is from fixtures/events.
 	EventWayneDeliveredOutlookComEmail = "bob@outlook.com"
 	// EventWayneDeliveredOutlookComID is from fixtures/events.
 	EventWayneDeliveredOutlookComID = 60101
 	// EventWayneSentStaleAction is from fixtures/events.
-	EventWayneSentStaleAction = "email.sent"
+	EventWayneSentStaleAction = "message.sent"
 	// EventWayneSentStaleEmail is from fixtures/events.
 	EventWayneSentStaleEmail = "fay@stale.test"
 	// EventWayneSentStaleID is from fixtures/events.
@@ -15793,6 +15793,10 @@ const (
 	SegmentMassiveUnengagedID = 5800
 	// SegmentMassiveUnengagedName is from fixtures/segments.
 	SegmentMassiveUnengagedName = "Opened no email in 90 days"
+	// SegmentMessageSentAudienceID is from fixtures/segments.
+	SegmentMessageSentAudienceID = 108
+	// SegmentMessageSentAudienceName is from fixtures/segments.
+	SegmentMessageSentAudienceName = "Accepted message audience"
 	// SegmentMutedAllID is from fixtures/segments.
 	SegmentMutedAllID = 903200
 	// SegmentMutedAllName is from fixtures/segments.

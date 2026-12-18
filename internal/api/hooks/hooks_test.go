@@ -101,7 +101,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 	acceptedB := postFeedback(t, env, fixtures.IntegrationAcmeGenericBIngestKey, secretB, body)
 	require.Equal(t, http.StatusOK, acceptedB.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
-	dedupIDs := lo.Map(got, func(event sendingevents.EmailDelivery, _ int) string { return event.DedupID })
+	dedupIDs := lo.Map(got, func(event sendingevents.MessageDelivery, _ int) string { return event.DedupID })
 	require.ElementsMatch(t, []string{
 		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericAID, fixtures.ContactAliceEmail),
 		fmt.Sprintf("email:%d:evt_1/%s", fixtures.IntegrationAcmeGenericBID, fixtures.ContactAliceEmail),

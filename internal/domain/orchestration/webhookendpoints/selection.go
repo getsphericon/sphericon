@@ -1,0 +1,78 @@
+package webhookendpoints
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+)
+
+// Selection identifies one subscription, including the applicable Channels when narrowed.
+type Selection struct {
+	Kind, Action string
+	Channels     []string
+}
+
+func (s Selection) valid() bool {
+	if strings.TrimSpace(s.Action) == "" {
+		return false
+	}
+	switch s.Kind {
+	case "system":
+		v, known := systemevent.ForAction(s.Action)
+		return known && v.Allows(systemevent.UseWebhook, s.Channels)
+	case "instanceActivity":
+		return len(s.Channels) == 0 && systemevent.IsInstanceActivity(s.Action)
+	case "operational":
+		return len(s.Channels) == 0 && slices.Contains(systemevent.OperationalWebhookActions, s.Action)
+	case "customer":
+		return len(s.Channels) == 0 && !events.ReservedAction(s.Action)
+	default:
+		return false
+	}
+}
+
+// EventType stores a selection under its action, with an optional Channel suffix for System
+// actions. Customer actions own arbitrary strings, so the suffix is read only after a known
+// System action. The JSON array remains directly searchable by the operational action's name.
+func (s Selection) EventType() string {
+	if !s.valid() {
+		return ""
+	}
+	if len(s.Channels) == 0 {
+		return s.Action
+	}
+	channels := slices.Compact(slices.Sorted(slices.Values(s.Channels)))
+	return s.Action + ":" + strings.Join(channels, ",")
+}
+
+// SelectionOf reads a stored selection.
+func SelectionOf(value string) Selection {
+	action, suffix, scoped := strings.Cut(value, ":")
+	if _, known := systemevent.ForAction(action); known {
+		s := Selection{Kind: "system", Action: action}
+		if scoped {
+			s.Channels = strings.Split(suffix, ",")
+		}
+		return s
+	}
+	if systemevent.IsInstanceActivity(value) {
+		return Selection{Kind: "instanceActivity", Action: value}
+	}
+	if slices.Contains(systemevent.OperationalWebhookActions, value) {
+		return Selection{Kind: "operational", Action: value}
+	}
+	return Selection{Kind: "customer", Action: value}
+}
+
+// IsSuppressionAction reports whether a subscription or sample needs Suppression management.
+func IsSuppressionAction(action string) bool {
+	return action == contactevents.NameSuppressionAdded || action == contactevents.NameSuppressionLifted
+}
+
+// SelectsSuppression reports whether the endpoint explicitly selects a Suppression transition.
+func SelectsSuppression(types []string) bool {
+	return slices.ContainsFunc(types, IsSuppressionAction)
+}

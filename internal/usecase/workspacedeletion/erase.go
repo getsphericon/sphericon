@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -323,6 +324,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).EmailTemplateAuthor, emailtemplateauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationAuthor, automationauthor.IDIn),
 		stepOf((*ent.Scoped).AutomationSkippedEntry, automationskippedentry.IDIn),
+		stepOf((*ent.Scoped).AutomationSegmentObservation, automationsegmentobservation.IDIn),
 		stepOf((*ent.Scoped).AutomationOccurrenceCursor, automationoccurrencecursor.IDIn),
 		stepOf((*ent.Scoped).Notify, notify.IDIn),
 		stepOf((*ent.Scoped).OnsiteFormAuthor, onsiteformauthor.IDIn),

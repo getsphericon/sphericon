@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -28,7 +29,9 @@ func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebh
 func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWebhookInput, _ siteapi.SiteWebhooksCreateParams) (*siteapi.SiteWebhookEndpointResource, error) {
 	scoped := workspaceScope(ctx)
 
-	e, err := h.Webhooks.Create(ctx, scoped, inputs.WebhookCreate(req))
+	in := inputs.WebhookCreate(req)
+	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	e, err := h.Webhooks.Create(ctx, scoped, in)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +54,9 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 
 	id := resources.EntityKey(params.ID)
 
-	e, err := h.Webhooks.Update(ctx, scoped, id, inputs.WebhookUpdate(req))
+	in := inputs.WebhookUpdate(req)
+	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	e, err := h.Webhooks.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -63,4 +68,8 @@ func (h *Handlers) SiteWebhooksDelete(ctx context.Context, params siteapi.SiteWe
 
 	id := resources.EntityKey(params.ID)
 	return h.Webhooks.Delete(ctx, scoped, id)
+}
+
+func requireSuppressionSubscription(ctx context.Context) error {
+	return memberships.Require(callerOf(ctx).Role(), memberships.PermSuppressionsManage)
 }

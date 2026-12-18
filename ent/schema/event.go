@@ -155,6 +155,22 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// Segment observers may evaluate the fact after its original job and journal entry are gone.
+		field.JSON("automation_chain", []int64{}).Optional().Immutable(),
+		// Linkage at recording is immutable even when Identify later stitches the Event.
+		field.Bool("linked_on_recording").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
+		// Operational evidence can remain live and linked without driving reactions.
+		field.Bool("reaction_suppressed").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
+		field.Bool("rule_caused").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
 	}
 }
 

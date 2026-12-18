@@ -83,13 +83,15 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("brand", (n) -> { this.setBrand(n.getObjectValue(ConsentHistoryEntryBrand::createFromDiscriminatorValue)); });
         deserializerMap.put("changedNothing", (n) -> { this.setChangedNothing(n.getBooleanValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(ConsentHistoryKind::forValue)); });
+        deserializerMap.put("liftedRefusal", (n) -> { this.setLiftedRefusal(n.getObjectValue(ConsentHistoryEntryLiftedRefusal::createFromDiscriminatorValue)); });
         deserializerMap.put("message", (n) -> { this.setMessage(n.getObjectValue(OptOutMessage::createFromDiscriminatorValue)); });
         deserializerMap.put("occurredAt", (n) -> { this.setOccurredAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("provenance", (n) -> { this.setProvenance(n.getEnumValue(ConfirmationProvenance::forValue)); });
+        deserializerMap.put("returnVia", (n) -> { this.setReturnVia(n.getEnumValue(ConsentReturnVia::forValue)); });
         deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("source", (n) -> { this.setSource(n.getObjectValue(ConsentHistoryEntrySource::createFromDiscriminatorValue)); });
         deserializerMap.put("suppressionReason", (n) -> { this.setSuppressionReason(n.getEnumValue(SuppressionReason::forValue)); });
@@ -105,6 +107,14 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
     @jakarta.annotation.Nullable
     public ConsentHistoryKind getKind() {
         return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the liftedRefusal property value. Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+     * @return a {@link ConsentHistoryEntryLiftedRefusal}
+     */
+    @jakarta.annotation.Nullable
+    public ConsentHistoryEntryLiftedRefusal getLiftedRefusal() {
+        return this.backingStore.get("liftedRefusal");
     }
     /**
      * Gets the message property value. The message whose link or button an opt-out used; null when it names none
@@ -129,6 +139,14 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
     @jakarta.annotation.Nullable
     public ConfirmationProvenance getProvenance() {
         return this.backingStore.get("provenance");
+    }
+    /**
+     * Gets the returnVia property value. How the opt-out was lifted, if the Event records a return origin
+     * @return a {@link ConsentReturnVia}
+     */
+    @jakarta.annotation.Nullable
+    public ConsentReturnVia getReturnVia() {
+        return this.backingStore.get("returnVia");
     }
     /**
      * Gets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
@@ -187,9 +205,11 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
         writer.writeObjectValue("brand", this.getBrand());
         writer.writeBooleanValue("changedNothing", this.getChangedNothing());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeObjectValue("liftedRefusal", this.getLiftedRefusal());
         writer.writeObjectValue("message", this.getMessage());
         writer.writeOffsetDateTimeValue("occurredAt", this.getOccurredAt());
         writer.writeEnumValue("provenance", this.getProvenance());
+        writer.writeEnumValue("returnVia", this.getReturnVia());
         writer.writeObjectValue("sendingSource", this.getSendingSource());
         writer.writeObjectValue("source", this.getSource());
         writer.writeEnumValue("suppressionReason", this.getSuppressionReason());
@@ -235,6 +255,13 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("kind", value);
     }
     /**
+     * Sets the liftedRefusal property value. Whether the keyword Confirmation also lifted an SMS opt-out; null if the proof does not say
+     * @param value Value to set for the liftedRefusal property.
+     */
+    public void setLiftedRefusal(@jakarta.annotation.Nullable final ConsentHistoryEntryLiftedRefusal value) {
+        this.backingStore.set("liftedRefusal", value);
+    }
+    /**
      * Sets the message property value. The message whose link or button an opt-out used; null when it names none
      * @param value Value to set for the message property.
      */
@@ -254,6 +281,13 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
      */
     public void setProvenance(@jakarta.annotation.Nullable final ConfirmationProvenance value) {
         this.backingStore.set("provenance", value);
+    }
+    /**
+     * Sets the returnVia property value. How the opt-out was lifted, if the Event records a return origin
+     * @param value Value to set for the returnVia property.
+     */
+    public void setReturnVia(@jakarta.annotation.Nullable final ConsentReturnVia value) {
+        this.backingStore.set("returnVia", value);
     }
     /**
      * Sets the sendingSource property value. The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
@@ -397,6 +431,108 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
          */
         public void setString(@jakarta.annotation.Nullable final String value) {
             this.backingStore.set("string", value);
+        }
+    }
+    /**
+     * Composed type wrapper for classes {@link Boolean}, {@link ConsentHistoryEntryLiftedRefusalMember1}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class ConsentHistoryEntryLiftedRefusal implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link ConsentHistoryEntryLiftedRefusal} and sets the default values.
+         */
+        public ConsentHistoryEntryLiftedRefusal() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link ConsentHistoryEntryLiftedRefusal}
+         */
+        @jakarta.annotation.Nonnull
+        public static ConsentHistoryEntryLiftedRefusal createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final ConsentHistoryEntryLiftedRefusal result = new ConsentHistoryEntryLiftedRefusal();
+            if (parseNode.getBooleanValue() != null) {
+                result.setBoolean(parseNode.getBooleanValue());
+            } else {
+                result.setConsentHistoryEntryLiftedRefusalMember1(new ConsentHistoryEntryLiftedRefusalMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * Gets the boolean property value. Composed type representation for type {@link Boolean}
+         * @return a {@link Boolean}
+         */
+        @jakarta.annotation.Nullable
+        public Boolean getBoolean() {
+            return this.backingStore.get("boolean");
+        }
+        /**
+         * Gets the ConsentHistoryEntry_liftedRefusalMember1 property value. Composed type representation for type {@link ConsentHistoryEntryLiftedRefusalMember1}
+         * @return a {@link ConsentHistoryEntryLiftedRefusalMember1}
+         */
+        @jakarta.annotation.Nullable
+        public ConsentHistoryEntryLiftedRefusalMember1 getConsentHistoryEntryLiftedRefusalMember1() {
+            return this.backingStore.get("consentHistoryEntryLiftedRefusalMember1");
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getConsentHistoryEntryLiftedRefusalMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getConsentHistoryEntryLiftedRefusalMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getBoolean() != null) {
+                writer.writeBooleanValue(null, this.getBoolean());
+            } else {
+                writer.writeObjectValue(null, this.getConsentHistoryEntryLiftedRefusalMember1());
+            }
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the boolean property value. Composed type representation for type {@link Boolean}
+         * @param value Value to set for the boolean property.
+         */
+        public void setBoolean(@jakarta.annotation.Nullable final Boolean value) {
+            this.backingStore.set("boolean", value);
+        }
+        /**
+         * Sets the ConsentHistoryEntry_liftedRefusalMember1 property value. Composed type representation for type {@link ConsentHistoryEntryLiftedRefusalMember1}
+         * @param value Value to set for the ConsentHistoryEntry_liftedRefusalMember1 property.
+         */
+        public void setConsentHistoryEntryLiftedRefusalMember1(@jakarta.annotation.Nullable final ConsentHistoryEntryLiftedRefusalMember1 value) {
+            this.backingStore.set("consentHistoryEntryLiftedRefusalMember1", value);
         }
     }
     /**

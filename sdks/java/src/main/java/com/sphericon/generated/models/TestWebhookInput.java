@@ -44,11 +44,11 @@ public class TestWebhookInput implements BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the eventType property value. The event name the sample carries, for example `contact.created`
-     * @return a {@link String}
+     * Gets the eventType property value. The Event to sample. Select one Channel when narrowing a System sample.
+     * @return a {@link WebhookEventSelectionInput}
      */
     @jakarta.annotation.Nullable
-    public String getEventType() {
+    public WebhookEventSelectionInput getEventType() {
         return this.backingStore.get("eventType");
     }
     /**
@@ -58,7 +58,7 @@ public class TestWebhookInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
-        deserializerMap.put("eventType", (n) -> { this.setEventType(n.getStringValue()); });
+        deserializerMap.put("eventType", (n) -> { this.setEventType(n.getObjectValue(WebhookEventSelectionInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -67,7 +67,7 @@ public class TestWebhookInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeStringValue("eventType", this.getEventType());
+        writer.writeObjectValue("eventType", this.getEventType());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -78,10 +78,10 @@ public class TestWebhookInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the eventType property value. The event name the sample carries, for example `contact.created`
+     * Sets the eventType property value. The Event to sample. Select one Channel when narrowing a System sample.
      * @param value Value to set for the eventType property.
      */
-    public void setEventType(@jakarta.annotation.Nullable final String value) {
+    public void setEventType(@jakarta.annotation.Nullable final WebhookEventSelectionInput value) {
         this.backingStore.set("eventType", value);
     }
 }

@@ -27,10 +27,57 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
+
+func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	editor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	formID := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
+
+	// test writes: expose the form whose submissions the Automation must match.
+	_, err := editor.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: 1},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: formID})
+	require.NoError(t, err)
+	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
+	require.NotEmpty(t, version)
+
+	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, fmt.Sprintf(
+		`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"formId","test":{"kind":"text","operator":"eq","value":%q}}]}`, formID))
+	// test writes: save and arm the Automation before a submission has been recorded.
+	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Submitted the newsletter form", Trigger: testhelper.SiteTrigger(systemevent.OnsiteFormSubmitted, filter),
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.SitePath(siteapi.WaitStepInput{Seconds: 60})),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: activate the Trigger so the actual worker can make an Enrollment.
+	_, err = editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, ID: created.ID})
+	require.NoError(t, err)
+
+	for range 2 {
+		// test writes: a duplicate of the same submission must have the same effect as one submission.
+		submitted := submitDisplayedForm(t, env, formID, version, fixtures.AcmeCollectKey,
+			"first-welcome-form", "", fixtures.ContactAliceEmail, false)
+		require.Equal(t, http.StatusNoContent, submitted.Code, submitted.Body.String())
+	}
+	// test writes: execute the form Trigger evaluation whose Enrollment the test asserts.
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+
+	enrollments, err := editor.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
+		WorkspaceId: workspace, AutomationId: created.ID,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)},
+		lo.Map(enrollments.Items, func(enrollment siteapi.EnrollmentResource, _ int) siteapi.EntityId {
+			return enrollment.ContactId
+		}))
+}
 
 func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))

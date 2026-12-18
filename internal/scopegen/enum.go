@@ -130,9 +130,21 @@ var InstanceActivityActions = Table{
 	Out:     "internal/vocabulary/systemevent/instance_activity_gen.go",
 	Package: "systemevent",
 	Decls: Enum{
-		Schema: "InstanceActivityAction",
-		Type:   "ActivityKind",
-		Doc:    []string{"ActivityKind is the action of an Event the Instance records in its Activity Workspace (ADR 0225, ADR 0231)."},
+		Schema:  "InstanceActivityAction",
+		Type:    "ActivityKind",
+		Doc:     []string{"ActivityKind is the action of an Event the Instance records in its Activity Workspace (ADR 0225, ADR 0231)."},
+		List:    "ActivityKinds",
+		ListDoc: []string{"ActivityKinds is every action recorded by the Instance activity projection."},
+	}.Decls,
+}
+
+// WebhookOperationalActions names the events delivered only by explicit subscription.
+var WebhookOperationalActions = Table{
+	Spec: externalSpec, Out: "internal/vocabulary/systemevent/webhook_operational_gen.go", Package: "systemevent",
+	Decls: Enum{
+		Schema:  "WebhookOperationalAction",
+		List:    "OperationalWebhookActions",
+		ListDoc: []string{"OperationalWebhookActions names every explicit webhook subscription."},
 	}.Decls,
 }
 
@@ -301,6 +313,7 @@ var ConditionOperators = Table{
 	Decls: Enums(
 		operatorEnum("TextOperator", "Text", "how a text test compares the value with its own"),
 		operatorEnum("NumberOperator", "Number", "how a number test compares the value with its own"),
+		operatorEnum("BooleanPropertyOperator", "Boolean", "whether a boolean Event property must be true or false"),
 		operatorEnum("MomentOperator", "Moment", "which side of its day a moment test asks for"),
 		operatorEnum("PresenceOperator", "Presence", "whether a presence test asks for a value set or not"),
 		operatorEnum("StateOperator", "State", "how a test of a Contact's Engagement tracking consent compares it with a state"),

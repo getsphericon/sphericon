@@ -34,7 +34,7 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 		{"type":"apply_tag","tag":"welcomed"},
 		{"type":"end"}
 	]}`), &steps))
-	created := call(t, s, "automations_create", map[string]any{"name": "Agent's welcome", "trigger": map[string]any{"kind": "event", "action": "signup"}, "steps": steps})
+	created := call(t, s, "automations_create", map[string]any{"name": "Agent's welcome", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}}, "steps": steps})
 	require.False(t, created.IsError, created.Text)
 	var made struct {
 		ID string `json:"id"`
@@ -111,7 +111,7 @@ func TestMCPWritesAndReadsBackAWaitUntil(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	until := map[string]any{"form": "time_of_day", "localTime": "09:00", "weekdays": []any{"monday", "friday"}}
-	created := call(t, s, "automations_create", map[string]any{"name": "Agent's mornings", "trigger": map[string]any{"kind": "event", "action": "signup"},
+	created := call(t, s, "automations_create", map[string]any{"name": "Agent's mornings", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": until}}}})
 	require.False(t, created.IsError, created.Text)
 	var made struct {
@@ -142,7 +142,7 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	until := map[string]any{"form": "date", "field": map[string]any{"kind": "customField", "key": "trial_ends_at"},
 		"recurrence": "once", "offsetDays": float64(-3), "localTime": "10:00"}
-	created := call(t, s, "automations_create", map[string]any{"name": "Trial ending", "trigger": map[string]any{"kind": "event", "action": "signup"},
+	created := call(t, s, "automations_create", map[string]any{"name": "Trial ending", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": until}}}})
 	require.False(t, created.IsError, created.Text)
 	var made struct {
@@ -153,7 +153,7 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 		"recurrence": "once", "offsetDays": 0, "localTime": "10:00"}
 
 	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
-	refused := call(t, s, "automations_create", map[string]any{"name": "On the plan", "trigger": map[string]any{"kind": "event", "action": "signup"},
+	refused := call(t, s, "automations_create", map[string]any{"name": "On the plan", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{"type": "wait_until", "until": onPlan}}}})
 
 	require.False(t, got.IsError, got.Text)
@@ -175,9 +175,9 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	awaits := map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "order.created"}}}
+	awaits := map[string]any{"kind": "event", "matchers": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.created"}}}}
 	thanks := map[string]any{"type": "apply_tag", "tag": "buyer"}
-	created := call(t, s, "automations_create", map[string]any{"name": "Agent's purchase wait", "trigger": map[string]any{"kind": "event", "action": "signup"},
+	created := call(t, s, "automations_create", map[string]any{"name": "Agent's purchase wait", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{
 			"type": "wait_for_event", "name": "purchase", "timeoutSeconds": 259200, "awaits": awaits,
 			"arrived": map[string]any{"steps": []any{thanks}}, "timedOut": map[string]any{"steps": []any{}},
@@ -221,7 +221,7 @@ func TestMCPWritesAndReadsBackASetFieldAndANotifyStep(t *testing.T) {
 	member := string(testhelper.EID[externalapi.EntityId](fixtures.AcmeOwnerMembershipID))
 	setField := map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{"kind": "literal", "value": "pro"}}
 	notify := map[string]any{"type": "notify", "membershipIds": []any{member}, "text": "A lead asked for a demo"}
-	created := call(t, s, "automations_create", map[string]any{"name": "Agent's hand-off", "trigger": map[string]any{"kind": "event", "action": "demo.requested"},
+	created := call(t, s, "automations_create", map[string]any{"name": "Agent's hand-off", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "demo.requested"}},
 		"steps": map[string]any{"steps": []any{setField, notify}}})
 	require.False(t, created.IsError, created.Text)
 	var made struct {
@@ -254,7 +254,7 @@ func TestMCPWritesAndReadsBackASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	setField := map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{
 		"kind": "property", "key": "coupon", "subject": map[string]any{"kind": "http", "name": "shop"}}}
 	write := func(steps ...any) toolReply {
-		return call(t, s, "automations_create", map[string]any{"name": "Coupon", "trigger": map[string]any{"kind": "event", "action": "demo.requested"},
+		return call(t, s, "automations_create", map[string]any{"name": "Coupon", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "demo.requested"}},
 			"steps": map[string]any{"steps": steps}})
 	}
 
@@ -284,7 +284,7 @@ func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	wait := map[string]any{
 		"type": "wait_for_event", "name": "purchase", "timeoutSeconds": 3600,
-		"awaits":  map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "order.created"}}},
+		"awaits":  map[string]any{"kind": "event", "matchers": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.created"}}}},
 		"arrived": map[string]any{"steps": []any{}}, "timedOut": map[string]any{"steps": []any{}},
 	}
 	setField := func(name string) map[string]any {
@@ -292,7 +292,7 @@ func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
 			"kind": "property", "subject": map[string]any{"kind": "awaited", "name": name}, "key": "product"}}
 	}
 	write := func(name string) toolReply {
-		return call(t, s, "automations_create", map[string]any{"name": "Agent's copy", "trigger": map[string]any{"kind": "event", "action": "demo.requested"},
+		return call(t, s, "automations_create", map[string]any{"name": "Agent's copy", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "demo.requested"}},
 			"steps": map[string]any{"steps": []any{wait, setField(name)}}})
 	}
 	created := write("purchase")
@@ -327,13 +327,13 @@ func TestMCPWritesAndReadsBackAnAwaitedListTest(t *testing.T) {
 	]}`
 	var steps map[string]any
 	require.NoError(t, json.Unmarshal([]byte(`{"steps":[
-		{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},
+		{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},
 			"arrived":{"steps":[]},"timedOut":{"steps":[]}},
-		{"type":"wait_for_event","name":"review","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"review.posted"}],"condition":`+condition+`},
+		{"type":"wait_for_event","name":"review","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}],"condition":`+condition+`},
 			"arrived":{"steps":[]},"timedOut":{"steps":[]}}
 	]}`), &steps))
 	created := call(t, s, "automations_create", map[string]any{
-		"name": "Reviews after a purchase", "trigger": map[string]any{"kind": "event", "action": "signup"}, "steps": steps,
+		"name": "Reviews after a purchase", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}}, "steps": steps,
 	})
 	require.False(t, created.IsError, created.Text)
 	var made struct {

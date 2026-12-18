@@ -556,10 +556,7 @@ export type SoleOwnedWorkspace = {
 };
 
 /**
- * The action of a System event: an Event sphericon itself records, never a customer. An Event's
- * `action`, an Automation's trigger and a condition carry one of these or a customer's own action,
- * which may not take a System event's namespace; a webhook's event types may also name the Audit
- * log's `audit.entry`.
+ * The action of an Event that Sphericon records.
  */
 export const SystemEventAction = {
   ONSITE_FORM_SHOWN: 'onsite_form.shown',
@@ -567,17 +564,20 @@ export const SystemEventAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  CONTACT_ERASED: 'contact.erased',
-  EMAIL_SENT: 'email.sent',
-  EMAIL_DELIVERED: 'email.delivered',
+  MESSAGE_CLICKED: 'message.clicked',
+  MESSAGE_SENT: 'message.sent',
+  MESSAGE_SKIPPED: 'message.skipped',
+  MESSAGE_FAILED: 'message.failed',
+  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
-  EMAIL_CLICKED: 'email.clicked',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
-  MARKETING_CONFIRMED: 'marketing.confirmed',
+  EMAIL_CONFIRMED: 'email.confirmed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
@@ -585,19 +585,14 @@ export const SystemEventAction = {
   AUTOMATION_COMPLETED: 'automation.completed',
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_FAILED: 'automation.failed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_SENT: 'telegram.sent',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_SENT: 'sms.sent',
-  SMS_DELIVERED: 'sms.delivered',
-  SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_CLICKED: 'sms.clicked',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
@@ -606,15 +601,13 @@ export const SystemEventAction = {
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
+  CONTACT_ERASED: 'contact.erased',
   CONTACT_CONSENT_SUPERSEDED: 'contact.consent_superseded',
   CONTACT_OPT_OUTS_CARRIED: 'contact.opt_outs_carried'
 } as const;
 
 /**
- * The action of a System event: an Event sphericon itself records, never a customer. An Event's
- * `action`, an Automation's trigger and a condition carry one of these or a customer's own action,
- * which may not take a System event's namespace; a webhook's event types may also name the Audit
- * log's `audit.entry`.
+ * The action of an Event that Sphericon records.
  */
 export type SystemEventAction = typeof SystemEventAction[keyof typeof SystemEventAction];
 

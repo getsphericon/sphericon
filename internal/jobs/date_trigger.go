@@ -15,7 +15,7 @@ import (
 // --- the date scheduler (ADR 0126): a tick every minute, a job per Automation ---
 
 // DateTickArgs is the scheduler's tick: every minute it queues the decision of each active
-// Automation whose live version has a date Trigger.
+// Automation whose live version has a date or Segment Trigger.
 type DateTickArgs struct{}
 
 func (DateTickArgs) Kind() string { return "automation_date_tick" }
@@ -40,7 +40,7 @@ func (w *DateTickWorker) Work(ctx context.Context, _ *river.Job[DateTickArgs]) e
 		return err
 	}
 	return jobextension.QueueEach(ctx, due, func(a *ent.Automation) river.JobArgs {
-		return DecideOccurrencesArgs{WorkspaceID: a.WorkspaceID, AutomationID: a.ID}
+		return DecideOccurrencesArgs{Workspace: jobkind.Workspace{WorkspaceID: a.WorkspaceID}, AutomationID: a.ID}
 	})
 }
 

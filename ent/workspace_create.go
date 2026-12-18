@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -1517,6 +1518,21 @@ func (_c *WorkspaceCreate) AddAutomationOccurrenceCursors(v ...*AutomationOccurr
 		ids[i] = v[i].ID
 	}
 	return _c.AddAutomationOccurrenceCursorIDs(ids...)
+}
+
+// AddAutomationSegmentObservationIDs adds the "automation_segment_observations" edge to the AutomationSegmentObservation entity by IDs.
+func (_c *WorkspaceCreate) AddAutomationSegmentObservationIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAutomationSegmentObservationIDs(ids...)
+	return _c
+}
+
+// AddAutomationSegmentObservations adds the "automation_segment_observations" edges to the AutomationSegmentObservation entity.
+func (_c *WorkspaceCreate) AddAutomationSegmentObservations(v ...*AutomationSegmentObservation) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAutomationSegmentObservationIDs(ids...)
 }
 
 // AddEmailTemplateIDs adds the "email_templates" edge to the EmailTemplate entity by IDs.
@@ -3414,6 +3430,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationoccurrencecursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationSegmentObservationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

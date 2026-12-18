@@ -18,6 +18,7 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -95,6 +96,7 @@ type Entry struct {
 	Channel     channels.Channel
 	Destination string
 	Reason      entsuppression.Reason
+	Origin      entsuppression.Origin
 	ContactID   int64
 }
 
@@ -128,29 +130,60 @@ var _ = db.Declare(
 // idempotent per (channel, destination): an existing active entry keeps its reason. A
 // lifted entry does not count (ADR 0049): the destination is suppressed anew in a new row.
 func (m *Module) Add(ctx context.Context, s *ent.Scoped, e Entry) error {
-	_, err := add(ctx, s, e)
+	_, err := m.addLocked(ctx, s, e)
 	return err
 }
 
-func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
+func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Suppression, error) {
 	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
-		return false, err
+		return nil, err
 	}
-	channel := e.Channel
-	if channel == "" {
-		channel = channels.Email
+	if e.Channel == "" {
+		e.Channel = channels.Email
 	}
-	dest, err := destinationOf(channel, e.Destination)
+	var err error
+	e.Destination, err = destinationOf(e.Channel, e.Destination)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	if !ValidDestination(channel, dest) {
-		return false, ErrDestinationInvalid
+	if e.Origin == "" {
+		e.Origin = entsuppression.OriginManual
 	}
+
+	var row *ent.Suppression
+	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked, pub events.Publisher, _ events.Enqueuer) error {
+		var err error
+		row, _, err = add(ctx, l.Scope(), pub, e, m.now())
+		return err
+	})
+	return row, err
+}
+
+// add is used inside the Destination lock's transaction, including by provider subscribers.
+func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at time.Time) (*ent.Suppression, bool, error) {
+	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
+		return nil, false, err
+	}
+	if !ValidDestination(e.Channel, e.Destination) {
+		return nil, false, ErrDestinationInvalid
+	}
+	destinations := []string{e.Destination}
+	if e.Channel == channels.SMS {
+		destinations = append(destinations, phone.Hash(e.Destination))
+	}
+	active := query(s, false).Where(entsuppression.ChannelEQ(e.Channel), entsuppression.DestinationIn(destinations...))
+	// An erased number's Suppression still stands under its hash. Adding that number again
+	// keeps the standing id without restoring the number to the registry.
+	existing, err := active.Order(ent.Desc(entsuppression.FieldID)).First(ctx)
+	if !ent.IsNotFound(err) {
+		return existing, false, err
+	}
+
 	create := s.Suppression().Create().
-		SetChannel(channel).
-		SetDestination(dest).
-		SetReason(e.Reason)
+		SetChannel(e.Channel).
+		SetDestination(e.Destination).
+		SetReason(e.Reason).
+		SetOrigin(e.Origin)
 	if e.ContactID != 0 {
 		create.SetContactID(e.ContactID)
 	}
@@ -159,7 +192,22 @@ func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
 			entsuppression.FieldWorkspaceID, entsuppression.FieldChannel, entsuppression.FieldDestination).
 		DoNothing().
 		Exec(ctx)
-	return db.Inserted(err)
+	changed, err := db.Inserted(err)
+	if err != nil {
+		return nil, false, err
+	}
+	row, err := active.First(ctx)
+	if err != nil || !changed {
+		return row, false, err
+	}
+	return row, true, publishChange(ctx, pub, row, e.Origin, at, false)
+}
+
+func publishChange(ctx context.Context, pub events.Publisher, row *ent.Suppression, origin entsuppression.Origin, at time.Time, lifted bool) error {
+	return pub.Publish(ctx, &contactevents.SuppressionChange{
+		WorkspaceID: row.WorkspaceID, SuppressionID: row.ID, Channel: row.Channel,
+		Reason: string(row.Reason), Origin: string(origin), OccurredAt: at, Lifted: lifted,
+	})
 }
 
 // destinationOf is raw as a Destination on the Channel is stored: an email address parsed into
@@ -209,19 +257,7 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	case channels.Telegram:
 		// A user id is checked by Add.
 	}
-	var row *ent.Suppression
-	err := m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, channel, destination)}, func(l *ent.DestinationLocked) error {
-		ts := l.Scope()
-		if err := m.Add(ctx, ts, Entry{Channel: channel, Destination: destination, Reason: entsuppression.ReasonManual}); err != nil {
-			return err
-		}
-		var err error
-		row, err = ts.Suppression().Query().
-			Where(entsuppression.ChannelEQ(channel), entsuppression.DestinationEQ(destination), entsuppression.LiftedAtIsNil()).
-			Only(ctx)
-		return err
-	})
-	return row, err
+	return m.addLocked(ctx, s, Entry{Channel: channel, Destination: destination, Reason: entsuppression.ReasonManual})
 }
 
 type ListFilter struct {
@@ -271,12 +307,16 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked) error {
-		return m.lift(ctx, l.Scope(), row)
+	return m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked, pub events.Publisher, _ events.Enqueuer) error {
+		current, err := m.Get(ctx, l.Scope(), id)
+		if err != nil {
+			return err
+		}
+		return m.lift(ctx, l.Scope(), pub, current)
 	})
 }
 
-func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) error {
+func (m *Module) lift(ctx context.Context, s *ent.Scoped, pub events.Publisher, row *ent.Suppression) error {
 	lifted := entsuppression.ID(row.ID)
 	switch row.Channel {
 	case channels.SMS:
@@ -286,17 +326,25 @@ func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) 
 		}
 	case channels.Email, channels.Telegram: // Lift only the selected row.
 	}
+	rows, err := query(s, false).Where(lifted).All(ctx)
+	if err != nil {
+		return err
+	}
 	at := m.now()
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.Suppression().Update().
 			Where(lifted, entsuppression.LiftedAtIsNil()).
 			SetLiftedAt(at).
 			Save(ctx)
 		return n > 0, err
 	})
-	// Lifted meanwhile: the active Suppression is gone, as for one lifted before the read.
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return ErrNotFound
+	if err != nil {
+		return err
 	}
-	return err
+	for _, entry := range rows {
+		if err := publishChange(ctx, pub, entry, entsuppression.OriginManual, at, true); err != nil {
+			return err
+		}
+	}
+	return nil
 }

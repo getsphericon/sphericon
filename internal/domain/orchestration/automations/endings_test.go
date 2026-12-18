@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -27,7 +28,7 @@ import (
 )
 
 // The Payment recovery fixture's live version: trigger payment_failed, exit events account_closed,
-// plan_downgraded and email.clicked, goal event payment_succeeded (#751).
+// plan_downgraded and message.clicked, goal event payment_succeeded (#751).
 const (
 	recoveryExit = "account_closed"
 	recoveryGoal = "payment_succeeded"
@@ -47,7 +48,9 @@ func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action st
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
+	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
 }
 
 // onlyRun is the Contact's one Enrollment in the Automation: the test fails unless exactly one is
@@ -105,6 +108,31 @@ func TestTheGoalEventEndsTheEnrollmentAsGoalReached(t *testing.T) {
 	assert.Equal(t, automationrun.ProgressStateGoalReached, status)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "no later step runs")
+}
+
+func TestConcurrentGoalDeliveryEndsTheEnrollmentOnceUnderSendLock(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	runID, contactID := recoveryRun(t, env)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	evaluator := testhelper.Module[*automations.StepExecution](env)
+	occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: contactID,
+		Event:     automations.Event{Action: recoveryGoal, OccurredAt: time.Now(), SendLocked: true},
+	})
+
+	var evaluations errgroup.Group
+	for range 2 {
+		evaluations.Go(func() error { return evaluator.OnEvent(ctx, scope, occurrence) })
+	}
+	require.NoError(t, evaluations.Wait())
+	require.NoError(t, evaluator.OnEvent(ctx, scope, occurrence))
+
+	state := statusOf(t, env, runID)
+	endings := env.QueuedEnvelopes(t, systemevent.AutomationGoalReached)
+	lockedEnds := lo.Map(endings, func(e events.Envelope, _ int) bool { return e.SendLocked })
+	assert.Equal(t, []bool{true}, lockedEnds)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, state)
 }
 
 func TestAnExitEventEndsTheEnrollmentAsExited(t *testing.T) {
@@ -243,7 +271,7 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 // The exit or goal Event was handled before the Enrollment was made, with nothing to end: the
 // Enrollment is made already ended by the first such Event recorded since the trigger, and no step
 // is to run. A machine click and a backfilled Event end nothing (ADR 0053). The Contact's Events
-// (fixture): account_closed 5 days ago, payment_succeeded 3 days ago, a machine email.clicked and a
+// (fixture): account_closed 5 days ago, payment_succeeded 3 days ago, a machine message.clicked and a
 // backfilled plan_downgraded a day ago.
 func TestAnEnrollmentIsMadeEndedByAnExitOrGoalEventRecordedSinceTheTrigger(t *testing.T) {
 	day := 24 * time.Hour
@@ -375,15 +403,15 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 		want error
 	}{
 		{"an empty exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: " "}}}, automations.ErrInvalidExitEvent},
-		{"an infrastructure exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.EmailSent}}}, automations.ErrInvalidExitEvent},
-		{"an infrastructure goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, automations.ErrInvalidGoalEvent},
+		{"an infrastructure exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.MessageSent}}}, automations.ErrInvalidExitEvent},
+		{"an infrastructure goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.MessageDelivered}}, automations.ErrInvalidGoalEvent},
 		{"a carried opt-outs exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactOptOutsCarried}}}, automations.ErrInvalidExitEvent},
 		{"a carried opt-outs goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactOptOutsCarried}}, automations.ErrInvalidGoalEvent},
 		{"a carried opt-outs trigger", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactOptOutsCarried}}}, automations.ErrInvalidTrigger},
 		{"an exit naming a Tag the Workspace lacks", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger},
 			ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: propertyEq(t, "tag", "no-such-tag")}}}, automations.ErrInvalidExitEvent},
 		{"a goal naming a Custom field the Workspace lacks", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger},
-			GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactFieldChanged, Filter: propertyEq(t, "key", "no_such_field")}}, automations.ErrInvalidGoalEvent},
+			GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactFieldChanged, Filter: propertyEq(t, "customFieldKey", "no_such_field")}}, automations.ErrInvalidGoalEvent},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -456,7 +484,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	require.NotNil(t, draft)
 	assert.Empty(t, draft.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: "invoice_paid"}, draft.Goal)
-	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.EmailClicked}}, live.Exits)
+	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.MessageClicked}}, live.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: recoveryGoal}, live.Goal)
 
 	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)), GoalEvent: patch.Clear[eventmatcher.Matcher]()})

@@ -59,10 +59,10 @@ func mailgunPost(t *testing.T, env *testhelper.TestEnv, key, signingKey, eventDa
 }
 
 // failuresFor is every delivery failure published for an address.
-func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []sendingevents.EmailDelivery {
+func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []sendingevents.MessageDelivery {
 	t.Helper()
-	var out []sendingevents.EmailDelivery
-	for _, f := range testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...) {
+	var out []sendingevents.MessageDelivery
+	for _, f := range testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...) {
 		if f.Email == email {
 			out = append(out, *f)
 		}
@@ -70,8 +70,8 @@ func failuresFor(t *testing.T, env *testhelper.TestEnv, email string) []sendinge
 	return out
 }
 
-func deliveryActions(deliveries []sendingevents.EmailDelivery) []string {
-	return lo.Map(deliveries, func(event sendingevents.EmailDelivery, _ int) string { return event.Action })
+func deliveryActions(deliveries []sendingevents.MessageDelivery) []string {
+	return lo.Map(deliveries, func(event sendingevents.MessageDelivery, _ int) string { return event.Action })
 }
 
 func postmarkBody(recordType, id, typeName, email string) string {
@@ -223,8 +223,8 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	assert.Equal(t, systemevent.EmailComplained, complaint[0].Action)
 	fine := failuresFor(t, env, "fine@example.com")
 	fineActions := deliveryActions(fine)
-	require.Equal(t, []string{systemevent.EmailDelivered}, fineActions)
-	assert.Equal(t, systemevent.EmailDelivered, fine[0].Action)
+	require.Equal(t, []string{systemevent.MessageDelivered}, fineActions)
+	assert.Equal(t, systemevent.MessageDelivered, fine[0].Action)
 
 	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
 	assert.True(t, aliceSuppressed)
@@ -277,8 +277,8 @@ func TestPostmarkDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	gotActions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
-	assert.Equal(t, systemevent.EmailDelivered, got[0].Action)
+	require.Equal(t, []string{systemevent.MessageDelivered}, gotActions)
+	assert.Equal(t, systemevent.MessageDelivered, got[0].Action)
 	assert.Equal(t, "postmark", got[0].Provider)
 	assert.Equal(t, "pm-msg-alice-1", got[0].ProviderMessageID)
 	assert.EqualValues(t, fixtures.OutboundMessagePostmarkAliceID, got[0].OutboundMessageID)
@@ -327,7 +327,7 @@ func TestPostmarkDeliveryWithoutAMatchingMessageStaysAtTheAddress(t *testing.T) 
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	gotActions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
+	require.Equal(t, []string{systemevent.MessageDelivered}, gotActions)
 	assert.Zero(t, got[0].OutboundMessageID)
 	message := messageOf(t, env, fixtures.OutboundMessagePostmarkAliceID)
 	assert.Nil(t, message.DeliveredAt)
@@ -342,8 +342,8 @@ func TestMailgunNoticesLinkToTheMessageByItsMessageIDAndStampIt(t *testing.T) {
 	require.Equal(t, http.StatusOK, delivered.Code)
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)
 	gotActions := deliveryActions(got)
-	require.Equal(t, []string{systemevent.EmailDelivered}, gotActions)
-	assert.Equal(t, systemevent.EmailDelivered, got[0].Action)
+	require.Equal(t, []string{systemevent.MessageDelivered}, gotActions)
+	assert.Equal(t, systemevent.MessageDelivered, got[0].Action)
 	assert.Equal(t, "mailgun", got[0].Provider)
 	assert.Equal(t, "<"+mid+">", got[0].ProviderMessageID)
 	assert.EqualValues(t, fixtures.OutboundMessageMailgunAliceID, got[0].OutboundMessageID)

@@ -52,11 +52,11 @@ public class CreateWebhookInput implements BackedModel, Parsable {
         return this.backingStore.get("enabled");
     }
     /**
-     * Gets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-     * @return a {@link java.util.List<String>}
+     * Gets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
+     * @return a {@link java.util.List<WebhookEventSelectionInput>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getEventTypes() {
+    public java.util.List<WebhookEventSelectionInput> getEventTypes() {
         return this.backingStore.get("eventTypes");
     }
     /**
@@ -67,7 +67,7 @@ public class CreateWebhookInput implements BackedModel, Parsable {
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
-        deserializerMap.put("eventTypes", (n) -> { this.setEventTypes(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("eventTypes", (n) -> { this.setEventTypes(n.getCollectionOfObjectValues(WebhookEventSelectionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("url", (n) -> { this.setUrl(n.getStringValue()); });
         return deserializerMap;
     }
@@ -86,7 +86,7 @@ public class CreateWebhookInput implements BackedModel, Parsable {
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeBooleanValue("enabled", this.getEnabled());
-        writer.writeCollectionOfPrimitiveValues("eventTypes", this.getEventTypes());
+        writer.writeCollectionOfObjectValues("eventTypes", this.getEventTypes());
         writer.writeStringValue("url", this.getUrl());
     }
     /**
@@ -105,10 +105,10 @@ public class CreateWebhookInput implements BackedModel, Parsable {
         this.backingStore.set("enabled", value);
     }
     /**
-     * Sets the eventTypes property value. Event names to receive. An empty filter receives all Workspace Events.`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+     * Sets the eventTypes property value. Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.
      * @param value Value to set for the eventTypes property.
      */
-    public void setEventTypes(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setEventTypes(@jakarta.annotation.Nullable final java.util.List<WebhookEventSelectionInput> value) {
         this.backingStore.set("eventTypes", value);
     }
     /**

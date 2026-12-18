@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -339,13 +340,28 @@ func init() {
 	// automationrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	automationrun.UpdateDefaultUpdatedAt = automationrunDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// automationrunDescBeganAt is the schema descriptor for began_at field.
-	automationrunDescBeganAt := automationrunFields[5].Descriptor()
+	automationrunDescBeganAt := automationrunFields[8].Descriptor()
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[13].Descriptor()
+	automationrunDescChain := automationrunFields[16].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
+	automationsegmentobservationMixin := schema.AutomationSegmentObservation{}.Mixin()
+	automationsegmentobservationMixinFields0 := automationsegmentobservationMixin[0].Fields()
+	_ = automationsegmentobservationMixinFields0
+	automationsegmentobservationFields := schema.AutomationSegmentObservation{}.Fields()
+	_ = automationsegmentobservationFields
+	// automationsegmentobservationDescCreatedAt is the schema descriptor for created_at field.
+	automationsegmentobservationDescCreatedAt := automationsegmentobservationMixinFields0[0].Descriptor()
+	// automationsegmentobservation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	automationsegmentobservation.DefaultCreatedAt = automationsegmentobservationDescCreatedAt.Default.(func() time.Time)
+	// automationsegmentobservationDescUpdatedAt is the schema descriptor for updated_at field.
+	automationsegmentobservationDescUpdatedAt := automationsegmentobservationMixinFields0[1].Descriptor()
+	// automationsegmentobservation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	automationsegmentobservation.DefaultUpdatedAt = automationsegmentobservationDescUpdatedAt.Default.(func() time.Time)
+	// automationsegmentobservation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	automationsegmentobservation.UpdateDefaultUpdatedAt = automationsegmentobservationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()
 	automationskippedentryMixinFields0 := automationskippedentryMixin[0].Fields()
 	_ = automationskippedentryMixinFields0
@@ -398,7 +414,7 @@ func init() {
 	// automationversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	automationversion.VersionValidator = automationversionDescVersion.Validators[0].(func(int) error)
 	// automationversionDescExits is the schema descriptor for exits field.
-	automationversionDescExits := automationversionFields[5].Descriptor()
+	automationversionDescExits := automationversionFields[8].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
 	bindingMixin := schema.Binding{}.Mixin()
@@ -1025,6 +1041,18 @@ func init() {
 	eventDescSendLocked := eventFields[22].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
+	// eventDescLinkedOnRecording is the schema descriptor for linked_on_recording field.
+	eventDescLinkedOnRecording := eventFields[24].Descriptor()
+	// event.DefaultLinkedOnRecording holds the default value on creation for the linked_on_recording field.
+	event.DefaultLinkedOnRecording = eventDescLinkedOnRecording.Default.(bool)
+	// eventDescReactionSuppressed is the schema descriptor for reaction_suppressed field.
+	eventDescReactionSuppressed := eventFields[25].Descriptor()
+	// event.DefaultReactionSuppressed holds the default value on creation for the reaction_suppressed field.
+	event.DefaultReactionSuppressed = eventDescReactionSuppressed.Default.(bool)
+	// eventDescRuleCaused is the schema descriptor for rule_caused field.
+	eventDescRuleCaused := eventFields[26].Descriptor()
+	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
+	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
 	eventjournalentryMixinFields0 := eventjournalentryMixin[0].Fields()
 	_ = eventjournalentryMixinFields0

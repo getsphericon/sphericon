@@ -3,10 +3,14 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step&apos;s body did not renderto valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an addressthis instance does not permit), `http_status` (a non-2xx answer, see `status`) and`network` (any other transport failure).</summary>
+    /// <summary>Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step&apos;s body did not renderto valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an addressthis instance does not permit), `http_status` (a non-2xx answer, see `status`) and`network` (any other transport failure) and `execution` (another Step execution failure).</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum EnrollmentFailureKind
     {
+        [EnumMember(Value = "execution")]
+        #pragma warning disable CS1591
+        Execution,
+        #pragma warning restore CS1591
         [EnumMember(Value = "invalid_body")]
         #pragma warning disable CS1591
         Invalid_body,

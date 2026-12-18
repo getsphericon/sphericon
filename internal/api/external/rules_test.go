@@ -45,7 +45,8 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	require.True(t, published)
 	assert.True(t, rule.Response.Draft.Null, "no unpublished changes")
 	assert.EqualValues(t, 1, live.Number)
-	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
+	liveActions := testhelper.RuleTriggerActions(t, live.TriggerEvents)
+	assert.Equal(t, []string{"rule_vip"}, liveActions)
 	condition := testhelper.JSONOf(t, &live.Condition)
 	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`, condition)
 	require.NotEmpty(t, live.Actions)
@@ -77,7 +78,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	res, err := author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Tag who clicks",
-		TriggerEvents: []string{systemevent.EmailClicked},
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Actions:       []externalapi.RuleActionInput{applyTagAction("clicker")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
@@ -92,7 +93,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Typo",
-		TriggerEvents: []string{systemevent.EmailClicked},
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
 	}, externalapi.RulesCreateParams{})
@@ -100,10 +101,10 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Clicked twice this week",
-		TriggerEvents: []string{systemevent.EmailClicked},
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Actions:       []externalapi.RuleActionInput{applyTagAction("keen")},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.clicked","operator":"atLeast","times":2,"withinDays":7}]}`)),
+			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`)),
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 
@@ -124,7 +125,7 @@ func TestExternalRuleRefusesTheEarlierSpellingOfAnEnrollAction(t *testing.T) {
 	}))
 
 	_, err := edited.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
-		Name: "Enroll", TriggerEvents: []string{"checkout"},
+		Name: "Enroll", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 		Actions: []externalapi.RuleActionInput{{OneOf: externalapi.NewEnrollActionInputRuleActionInputSum(externalapi.EnrollActionInput{
 			Type: externalapi.EnrollActionInputTypeEnroll, AutomationId: entityIDString(fixtures.AutomationJobsGreetingID),
 		})}},

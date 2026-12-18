@@ -84,7 +84,7 @@ func TestExternalContactsExportByIDReturnsTheFullBundle(t *testing.T) {
 	assert.ElementsMatch(t, []string{"vis-export-laptop", "vis-export-phone"}, visitors)
 
 	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
-	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
+	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.MessageSent, systemevent.EmailConfirmed}, actions)
 
 	unsubscribed := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string {
 		return u.Destination + " " + string(u.SendingSource.Kind)
@@ -149,12 +149,14 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		"workspace_id", "contact_id", "updated_at",
 		// The input identifies the Workspace's delivery route. Visitor identity belongs to the platform.
 		event.FieldEventSourceInputID, event.FieldEmailInComplaintRate,
+		// Internal reaction eligibility and cycle protection are not personal attributes.
+		event.FieldAutomationChain, event.FieldLinkedOnRecording, event.FieldRuleCaused, event.FieldReactionSuppressed,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
 	// The Automation or the Topic an opt-out names is exported inside its sendingSource, not as a field of its own.
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at",
 		unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID)
-	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")
+	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at", suppression.FieldOrigin)
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportOutboundMessage](), outboundmessage.Columns,
 		"workspace_id", "contact_id", "updated_at", "idempotency_key", "broadcast_recipient_id", "automation_run_id", "automation_version_id", "integration_id", "app_origin",
@@ -211,7 +213,7 @@ func TestExternalContactsExportByEmailMatchesByID(t *testing.T) {
 
 	assert.Equal(t, entityIDString(fixtures.ContactExportSubjectID), doc.Contact.ID)
 	actions := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) string { return e.Action })
-	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.EmailSent, systemevent.MarketingConfirmed}, actions)
+	assert.ElementsMatch(t, []string{"export_subject_custom", systemevent.MessageSent, systemevent.EmailConfirmed}, actions)
 }
 
 func TestExternalContactsExportEmptyMembersAreArrays(t *testing.T) {

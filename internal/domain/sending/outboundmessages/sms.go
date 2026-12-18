@@ -291,6 +291,9 @@ func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *e
 		}); err != nil {
 			return err
 		}
+		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageFailed, outcomeProviderRefused, ""); err != nil {
+			return err
+		}
 		if msg.BroadcastID != nil {
 			return pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
 		}
@@ -300,24 +303,6 @@ func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *e
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil
-}
-
-// publishSent publishes sms.sent, with the Broadcast or Automation the message came from.
-func (smsAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	e := &sendingevents.SmsSent{
-		WorkspaceID:       f.workspaceID,
-		ContactID:         f.contactID,
-		Destination:       f.dest,
-		Email:             f.req.contactEmail(),
-		IntegrationID:     f.integrationID,
-		BroadcastID:       f.req.broadcastID(),
-		AutomationID:      f.req.automationID(),
-		OutboundMessageID: f.messageID,
-		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source().Kind(),
-		DedupID:           fmt.Sprintf("%s:%d", systemevent.SmsSent, f.messageID),
-	}
-	return pub.Publish(ctx, e)
 }
 
 // sendSMSTest is the Test send of an SMS Broadcast's content to the number raw, which the author

@@ -63,7 +63,7 @@ class AutomationItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,body: UpdateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """
-        Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+        Update an Automation draft. Sending a Segment Trigger also requires segments:read.
         param body: Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationResource]
@@ -97,7 +97,7 @@ class AutomationItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,body: UpdateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+        Update an Automation draft. Sending a Segment Trigger also requires segments:read.
         param body: Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

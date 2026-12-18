@@ -65,12 +65,14 @@ function AutomationVersionSummary({
         </Text>
         {version.trigger.kind === 'event' ? (
           <>
-            <EventActionBadge action={version.trigger.action} color="gray" />
+            <EventActionBadge action={version.trigger.selection.action} color="gray" />
             {version.trigger.filter ? (
               <Text size="sm">{t(($) => $.automations.triggerFiltered)}</Text>
             ) : null}
           </>
-        ) : (
+        ) : null}
+        {version.trigger.kind === 'segment' && <Text size="sm">{version.trigger.segmentName}</Text>}
+        {version.trigger.kind === 'date' && (
           <Text size="sm">{t(($) => $.automations.triggerOnDate)}</Text>
         )}
       </Group>
@@ -84,7 +86,7 @@ function AutomationVersionSummary({
           // The server keeps one of each matcher, so its JSON is a key of its own.
           version.exitEvents.map((exit) => (
             <Group key={JSON.stringify(exit)} gap={4}>
-              <EventActionBadge action={exit.action} color="gray" />
+              <EventActionBadge action={exit.selection.action} color="gray" />
               {exit.coversAutomationEmail ? (
                 <Text size="sm">{t(($) => $.automations.exitCoversAutomationEmail)}</Text>
               ) : null}
@@ -103,7 +105,7 @@ function AutomationVersionSummary({
           <Text size="sm">{t(($) => $.automations.noEndEvent)}</Text>
         ) : (
           <>
-            <EventActionBadge action={version.goalEvent.action} color="teal" />
+            <EventActionBadge action={version.goalEvent.selection.action} color="teal" />
             {version.goalEvent.filter ? (
               <Text size="sm">{t(($) => $.automations.triggerFiltered)}</Text>
             ) : null}

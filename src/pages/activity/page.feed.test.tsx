@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
+import type { SiteEventResource } from '../../generated/site/types.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -15,10 +16,17 @@ import { ActivityPage } from './page.tsx'
 const WORKSPACE_ID = '101'
 const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 
-const event = (n: number, over: Record<string, unknown> = {}) => ({
+const event = (n: number, over: Partial<SiteEventResource> = {}): SiteEventResource => ({
   id: testId(n),
   subjectId: `anon:${n}`,
   email: null,
+  contactId: null,
+  emailSubject: null,
+  tag: null,
+  customField: null,
+  automation: null,
+  topic: null,
+  broadcast: null,
   action: 'page_view',
   properties: {},
   occurredAt: '2026-01-02T00:00:00Z',
@@ -74,6 +82,53 @@ test('picking a System event by its name puts its action in the URL, on the firs
   expect(router.state.location.pathname).toBe(mount.initialPath)
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
+})
+
+test('history offers a System event before it occurs', async () => {
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([]) }),
+    handleSiteEventsList({
+      body: { items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 },
+    }),
+  )
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+  await screen.getByRole('button', { name: 'Action', exact: true }).click()
+  await expect.element(screen.getByRole('radio', { name: 'Opened an email' })).toBeVisible()
+})
+
+test('a redacted System event shows its Channel and only retained details', async () => {
+  worker.use(
+    handleSiteEventsActions({ body: eventActions([]) }),
+    handleSiteEventsList({
+      body: {
+        items: [
+          event(1, {
+            action: 'message.clicked',
+            channel: 'email',
+            system: {
+              action: 'message.clicked',
+              channel: 'email',
+              properties: { channel: 'email', machine: false, sendingDomain: 'example.com' },
+              redacted: true,
+            },
+            properties: { legacyField: 'Unretained detail' },
+          }),
+        ],
+        page: 1,
+        pageSize: 25,
+        totalItems: 1,
+        totalPages: 1,
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+  await screen.getByRole('button', { name: 'Expand row' }).click()
+  await expect.element(screen.getByText('Channel', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Personal properties were erased.')).toBeVisible()
+  await expect.element(screen.getByText(/example\.com/)).toBeVisible()
+  await expect.element(screen.getByText(/Unretained detail/)).not.toBeInTheDocument()
 })
 
 test('the page in the URL is the page of the feed requested', async () => {

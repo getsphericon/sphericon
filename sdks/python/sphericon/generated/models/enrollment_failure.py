@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class EnrollmentFailure(AdditionalDataHolder, BackedModel, Parsable):
     """
-    What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+    The failure category and any diagnostics from its HTTP Step.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

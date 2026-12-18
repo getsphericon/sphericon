@@ -75,7 +75,7 @@ func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, trigg
 	id := int64(fixtures.RuleTagClickedID)
 	c := env.SiteActor(t, email)
 	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
-	edit.TriggerEvents = triggers
+	edit.TriggerEvents = testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, triggers...)
 	// test writes: the Rule draft edit is the operation under test: every caller asserts the authors the review lists, publish approves or revert clears
 	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)

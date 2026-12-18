@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -26,15 +27,6 @@ import (
 // eraseChunk bounds how many ids go into one IN (...) list of an Erasure, well below the driver's
 // bind-parameter limit.
 const eraseChunk = 10_000
-
-// anonymousKeep lists the Event properties an anonymized system Event keeps: the
-// non-personal delivery facts the complaint and bounce rates are computed from
-// (ADR 0011). Everything else a system Event carries (urls, provider and message ids,
-// provenance) is dropped, and so are the columns that copy them (url, broadcast_id,
-// automation_id, automation_version_id, automation_step_id) and the source id, which may name the destination or the provider's reference
-// (an email notice's address, an SMS report's SID); machine and captured stay, facts about the
-// send and not the person.
-var anonymousKeep = []string{"sendingDomain", systemevent.BounceKindProperty}
 
 // Module holds the Events steps of the operations that remove Events: a Contact's Erasure and a
 // refusal's reach-back. It holds nothing: every call takes the scope of its caller's transaction.
@@ -57,7 +49,7 @@ type Subject struct {
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
 // contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
 // (Events not yet stitched, each matched with its Event source), for the Contact's phone by the sms.confirmed, SMS Engagement
-// tracking and sms.clicked Events of the number that name no Contact: consent the number gave before
+// tracking and SMS click Events of the number that name no Contact: consent the number gave before
 // any Contact had it (by the API or a START), a click of a text sent to the number alone, and
 // for its addresses by the Engagement tracking Events of an address that name no Contact, for the
 // same reason. Run it inside the Erasure's transaction.
@@ -96,14 +88,17 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	if phone != "" {
 		matches = append(matches, event.And(
 			event.ContactIDIsNil(),
-			event.ActionIn(systemevent.SmsConfirmed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
-				systemevent.SmsClicked),
+			event.Or(event.ActionIn(systemevent.SmsConfirmed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied),
+				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)),
+				event.ActionIn(systemevent.MessageOutcomeActions...)),
 			event.Phone(phone)))
 	}
 	if len(addresses) > 0 {
 		matches = append(matches, event.And(
 			event.ContactIDIsNil(),
-			event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
+			event.Or(event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
+				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.Email)),
+				event.ActionIn(systemevent.MessageOutcomeActions...)),
 			event.EmailIn(addresses...)))
 	}
 	for _, v := range visitors {
@@ -131,7 +126,8 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 			doomed = append(doomed, e.ID)
 			continue
 		}
-		props := lo.PickByKeys(e.Properties, anonymousKeep)
+		capability, _ := systemevent.ForAction(e.Action)
+		props := lo.PickByKeys(e.Properties, capability.AnonymousProperties)
 		key, err := json.Marshal(props) // map keys marshal sorted: a stable group key
 		if err != nil {
 			return err

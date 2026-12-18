@@ -82,7 +82,8 @@ test('says an email event of a send through a Test inbox was captured, not deliv
           id: testId(3),
           subjectId: 'user:cy@example.com',
           email: 'cy@example.com',
-          action: 'email.delivered',
+          action: 'message.delivered',
+          channel: 'email',
           properties: { captured: true },
           occurredAt: '2026-01-03T00:00:00Z',
           createdAt: '2026-01-03T00:00:00Z',
@@ -93,7 +94,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
-  await expect.element(screen.getByText('Received an email')).toBeInTheDocument()
+  await expect.element(screen.getByText('Message delivered')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .not.toBeInTheDocument()

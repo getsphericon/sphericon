@@ -38,11 +38,14 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -52,9 +55,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -140,11 +146,17 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	return m.CompileSegmentAt(ctx, s, g, m.now(), nil)
+}
+
+// CompileSegmentAt evaluates the Segment at an observation time. A reviewed time zone takes
+// precedence over the current Workspace setting for rolling Event counts.
+func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditiontree.Segment, at time.Time, zone *time.Location) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, invalid(err)
 	}
-	p, err := (&compiler{s: s, now: m.now()}).group(ctx, tree)
+	p, err := (&compiler{s: s, now: at, eventWindowZone: zone}).group(ctx, tree)
 	return p, invalid(err)
 }
 
@@ -209,8 +221,9 @@ func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s   *ent.Scoped
-	now time.Time
+	s               *ent.Scoped
+	now             time.Time
+	eventWindowZone *time.Location
 	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
 	cat *catalog
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
@@ -262,6 +275,9 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	for i, n := range g.entries {
 		p, err := n.compile(ctx, c)
 		if err != nil {
+			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+				return nil, fields.Under(fieldpath.Index(fieldname.Entries, i))
+			}
 			return nil, fmt.Errorf("entry %d: %w", i, err)
 		}
 		preds = append(preds, p)
@@ -314,7 +330,16 @@ func (c *compiler) birthday(l birthdayLeaf) (predicate.Contact, error) {
 // since is the start of a window of the last days up to now. A window reaching back past the first
 // year starts there: no moment is older, and a cutoff before it would overflow a stored timestamp.
 func (c *compiler) since(days int) time.Time {
-	since := c.now.AddDate(0, 0, -days)
+	return windowStart(c.now, days)
+}
+
+// EventWindowStart is the inclusive lower bound of a rolling Event count in its time zone.
+func EventWindowStart(at time.Time, days int, zone *time.Location) time.Time {
+	return windowStart(at.In(zone), days)
+}
+
+func windowStart(at time.Time, days int) time.Time {
+	since := at.AddDate(0, 0, -days)
 	if since.Year() < 1 {
 		since = time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC)
 	}
@@ -472,16 +497,58 @@ func eventCountOf(op conditiontree.EventCountOperator) (eventCount, error) {
 // of the count is not tracked now (ADR 0123): its Engagement tracking consent, else the
 // Workspace's default; a Contact with no Destination there keeps the count.
 func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Contact, error) {
+	named := filterNames(l)
+	for _, name := range named.Tags {
+		exists, err := tags.New().Stored(ctx, c.s, name)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errStorage, err)
+		}
+		if !exists {
+			return nil, eventFieldError(fieldname.Filter, fmt.Sprintf("the filter names an unknown Tag %q", name))
+		}
+	}
+	for _, key := range named.CustomFields {
+		if _, err := c.customFieldType(ctx, key); err != nil {
+			if errors.Is(err, errStorage) {
+				return nil, err
+			}
+			return nil, eventFieldError(fieldname.Filter, err.Error())
+		}
+	}
 	preds := []predicate.Event{event.Action(l.action)}
-	channel, engagement := events.EngagementChannel(l.action)
+	if l.instanceActivity {
+		// The Instance's natural ids are always in its own namespace.
+		prefix := events.Envelope{
+			Name:     events.NameCollected,
+			DedupKey: events.DedupKey(events.SourceInstance, c.s.WorkspaceID(), ""),
+		}
+		preds = append(preds, event.SourceIDHasPrefix(prefix.SourceID()))
+	}
+	capability, _ := systemevent.ForAction(l.action)
+	if len(capability.ChannelUses) > 1 {
+		preds = append(preds, func(s *sql.Selector) {
+			selected := make([]*sql.Predicate, 0, len(l.channels))
+			for _, channel := range l.channels {
+				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, channel, sqljson.Path("channel")))
+			}
+			s.Where(sql.Or(selected...))
+		})
+	}
+	engagement := events.IsEngagement(l.action)
 	if engagement {
 		// A machine open or click is in the log and in no count (ADR 0053).
 		preds = append(preds, events.HumanOnly())
 	}
 	if l.withinDays != nil {
-		// A window reaching back past the first year starts there (since), which counts all time:
-		// no Event is older.
-		preds = append(preds, event.OccurredAtGTE(c.since(*l.withinDays)))
+		zone := c.eventWindowZone
+		if zone == nil {
+			var err error
+			zone, err = c.location(ctx)
+			if err != nil {
+				return nil, err
+			}
+		}
+		preds = append(preds, event.OccurredAtGTE(EventWindowStart(c.now, *l.withinDays, zone)))
 	}
 	if l.path != nil {
 		// Only the Events whose properties pass the filter are counted (ADR 0153): its path runs
@@ -507,7 +574,11 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	}
 	dflt := ws.EngagementTrackingDefault
 	return predicate.Contact(func(s *sql.Selector) {
-		unknown, holds := engagementtracking.UntrackedOf(s, channel, dflt), counted(s)
+		unknowns := make([]*sql.Predicate, 0, len(l.channels))
+		for _, channel := range l.channels {
+			unknowns = append(unknowns, engagementtracking.UntrackedOf(s, channels.Channel(channel), dflt))
+		}
+		unknown, holds := sql.Or(unknowns...), counted(s)
 		// raw sql: ent has no CASE. The NULL stays inside the leaf, around the count's EXISTS (which
 		// is never NULL), so the tree above carries it by Kleene's rules.
 		s.Where(sql.P(func(b *sql.Builder) {
@@ -854,7 +925,7 @@ func HoldsCustomField(g conditiontree.Group, key string, t customfield.Type) boo
 }
 
 // NamesCustomField reports whether the filter of an event test of the group, at any depth, names
-// the Custom field key (NamedDefinitions, ADR 0153): the `key` of contact.field_changed. Such a
+// the Custom field key (NamedDefinitions, ADR 0153): the `customFieldKey` of contact.field_changed. Such a
 // Condition holds the field against any retype, the change that removes the field it names. A
 // malformed entry names nothing.
 func NamesCustomField(g conditiontree.Group, key string) bool {

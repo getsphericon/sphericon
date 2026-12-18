@@ -16,13 +16,18 @@ import (
 // bus names no event type but through it. An unknown name stays an error.
 type Registry struct {
 	ctors   map[string]func() DomainEvent
-	aliases map[string]string // an old name to the name now registered
-	clashes []error           // a name registered twice, found by Validate
+	aliases map[string]decodeAlias
+	clashes []error // a name registered twice, found by Validate
 }
 
 // NewRegistry is an empty Registry.
+type decodeAlias struct {
+	name      string
+	normalize func(DomainEvent)
+}
+
 func NewRegistry() *Registry {
-	return &Registry{ctors: map[string]func() DomainEvent{}, aliases: map[string]string{}}
+	return &Registry{ctors: map[string]func() DomainEvent{}, aliases: map[string]decodeAlias{}}
 }
 
 // Register adds the constructor of the type that bus event name is. A name already registered,
@@ -39,11 +44,18 @@ func (r *Registry) Register(name string, newEvent func() DomainEvent) {
 // so a job or a journal entry written under it still decodes. The name must be registered when
 // Validate runs.
 func (r *Registry) Alias(oldName, name string) {
+	r.DecodeAlias(oldName, name, nil)
+}
+
+// DecodeAlias keeps an older envelope readable, supplying values the old bus name
+// implied or adapting fields whose meaning has changed. Only the current name is
+// listed for producers and subscriptions.
+func (r *Registry) DecodeAlias(oldName, name string, normalize func(DomainEvent)) {
 	if r.taken(oldName) {
 		r.clashes = append(r.clashes, fmt.Errorf("events: alias %q is registered twice", oldName))
 		return
 	}
-	r.aliases[oldName] = name
+	r.aliases[oldName] = decodeAlias{name: name, normalize: normalize}
 }
 
 func (r *Registry) taken(name string) bool {
@@ -55,7 +67,7 @@ func (r *Registry) taken(name string) bool {
 // lookup is the constructor of the type name (or an alias of it) is.
 func (r *Registry) lookup(name string) (func() DomainEvent, bool) {
 	if target, aliased := r.aliases[name]; aliased {
-		name = target
+		name = target.name
 	}
 	newEvent, ok := r.ctors[name]
 	return newEvent, ok
@@ -76,6 +88,9 @@ func (r *Registry) Decode(env Envelope) (DomainEvent, error) {
 	if err := json.Unmarshal(env.Data, ev); err != nil {
 		return nil, fmt.Errorf("events: decode %q: %w", env.Name, err)
 	}
+	if alias, ok := r.aliases[env.Name]; ok && alias.normalize != nil {
+		alias.normalize(ev)
+	}
 	return ev, nil
 }
 
@@ -92,9 +107,9 @@ type SharedNames interface {
 // that declares no erasure policy (ErasurePolicy). nil when it is sound.
 func (r *Registry) Validate() error {
 	errs := slices.Clone(r.clashes)
-	for oldName, name := range r.aliases {
-		if _, ok := r.ctors[name]; !ok {
-			errs = append(errs, fmt.Errorf("events: alias %q names %q, which is not registered", oldName, name))
+	for oldName, alias := range r.aliases {
+		if _, ok := r.ctors[alias.name]; !ok {
+			errs = append(errs, fmt.Errorf("events: alias %q names %q, which is not registered", oldName, alias.name))
 		}
 	}
 	for _, name := range r.Names() {
@@ -152,7 +167,10 @@ func namesContact(ev DomainEvent) bool {
 // contactEventNames are the names of the events that name a Contact, sorted: the ones Erasure
 // purges the queued jobs of.
 func (r *Registry) contactEventNames() []string {
-	return slices.DeleteFunc(r.Names(), func(name string) bool { return !r.NamesContact(name) })
+	names := slices.AppendSeq(r.Names(), maps.Keys(r.aliases))
+	names = slices.DeleteFunc(names, func(name string) bool { return !r.NamesContact(name) })
+	slices.Sort(names)
+	return names
 }
 
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row

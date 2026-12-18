@@ -339,7 +339,7 @@ func TestSESFormsRefuseEachOthersCallbacks(t *testing.T) {
 	eventPublishingAtEventPublishing := postFeedback(t, env, eventPublishing, secretA, failureBody("evt_2", fixtures.ContactAliceEmail, true))
 	require.Equal(t, http.StatusOK, eventPublishingAtEventPublishing.Code)
 	accepted := failuresFor(t, env, fixtures.ContactAliceEmail)
-	providers := lo.Map(accepted, func(e sendingevents.EmailDelivery, _ int) string { return e.Provider })
+	providers := lo.Map(accepted, func(e sendingevents.MessageDelivery, _ int) string { return e.Provider })
 	assert.ElementsMatch(t, []string{"ses", "ses"}, providers)
 }
 
@@ -439,7 +439,7 @@ func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.
 	}
 	facts := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(facts)
-	require.Equal(t, []string{systemevent.EmailDelivered, systemevent.EmailDelivered, systemevent.EmailBounced}, actions)
+	require.Equal(t, []string{systemevent.MessageDelivered, systemevent.MessageDelivered, systemevent.EmailBounced}, actions)
 	assert.Equal(t, "ses-msg-unknown", facts[1].ProviderMessageID)
 	require.EqualValues(t, fixtures.OutboundMessageSesAliceLiveID, facts[0].OutboundMessageID)
 	require.False(t, facts[0].EmailRunAt.IsZero())

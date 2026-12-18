@@ -1,8 +1,8 @@
 namespace Sphericon;
 
 /** Instance activity actions recorded in the Workspace selected by Staff.
- * These actions are available for Event reads. They cannot be submitted as Events and do not
- * run Rules or Automations or send Webhooks.
+ * Only the Instance can write these actions. They enter the Activity Workspace as ordinary
+ * Events and pass through its usual Rule, Automation and Webhook checks.
  */
 enum InstanceActivityAction {
   signup_started: "instance_activity.signup_started",

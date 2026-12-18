@@ -566,7 +566,7 @@ func TestFinishErrors(t *testing.T) {
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
 			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
 				// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
-				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
+				testhelper.UnscopedOf(m.Client()).OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
 					AddAttempt(1).ExecX(ctx)
 			}
 			return next.Mutate(ctx, m)
@@ -587,7 +587,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 		if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateFailed {
 			// Another attempt takes the claim over just before this one writes.
 			// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
-			env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
+			testhelper.UnscopedOf(m.Client()).OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 				AddAttempt(1).ExecX(ctx)
 		}
 		return next.Mutate(ctx, m)

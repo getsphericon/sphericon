@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/infra/events"
 
 func (*ContactCreated) OnErasure() events.Erasure            { return events.ErasureKept }
 func (*ContactErased) OnErasure() events.Erasure             { return events.ErasureDeleted }
-func (*MarketingConfirmed) OnErasure() events.Erasure        { return events.ErasureDeleted }
+func (*EmailConfirmed) OnErasure() events.Erasure            { return events.ErasureDeleted }
 func (*SmsConfirmed) OnErasure() events.Erasure              { return events.ErasureDeleted }
 func (*EngagementTrackingGranted) OnErasure() events.Erasure { return events.ErasureDeleted }
 func (*EngagementTrackingDenied) OnErasure() events.Erasure  { return events.ErasureKept }

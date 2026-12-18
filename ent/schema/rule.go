@@ -132,9 +132,16 @@ func (RuleVersionTrigger) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.Int64("version_id"),
-		// The Event.action that triggers the version (e.g. "email.clicked", a custom event).
+		// The Event.action that triggers the version (e.g. "message.clicked", a custom event).
 		field.String("action").
 			NotEmpty().
+			Annotations(Authored{}),
+		field.Strings("channels").
+			Optional().
+			Annotations(Authored{}),
+		field.Strings("channel_snapshot").Optional(),
+		field.JSON("filter", &conditiontree.EventFilter{}).
+			Optional().
 			Annotations(Authored{}),
 	}
 }

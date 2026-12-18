@@ -69,6 +69,10 @@ func stored(t *testing.T, e *realEnv, ev events.DomainEvent) {
 func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
+	failed := time.Now().Add(-time.Minute)
+	paid := failed.Add(30 * time.Second)
+	// test writes: publish the occurrence before the queue holds the Enrollment write.
+	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, e.env, fixtures.AcmeID, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}})
 	hold := newHoldingQueue()
 	t.Cleanup(hold.release) // a failed assertion must not leave the enrollment blocked
 	e.queueThrough(t, func(q events.JobQueue) events.JobQueue {
@@ -76,13 +80,11 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 		return hold
 	})
 	probe := e.env.SQLDB
-	failed := time.Now().Add(-time.Minute)
-	paid := failed.Add(30 * time.Second)
 
 	enrolled := make(chan error, 1)
 	go func() {
 		// test writes: the payment_failed trigger is the Enrollment write held uncommitted while the goal Event is handled: the test asserts the goal still ends it
-		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}})
+		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, occurrence)
 	}()
 	testhelper.Receive(t, hold.reached, "the held write is reached")
 	stored(t, e, &events.CollectedEvent{

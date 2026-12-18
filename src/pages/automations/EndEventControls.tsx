@@ -7,6 +7,7 @@ import {
   Fieldset,
   Group,
   Input,
+  MultiSelect,
   Paper,
   Stack,
 } from '@mantine/core'
@@ -19,9 +20,12 @@ import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
 import { SystemEventAction } from '../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
+import { automationEventChannels } from './eventSelection.ts'
+import type { AutomationEventUse } from './eventSelection.ts'
 import { useTriggerEventGroups } from './triggerEvents.ts'
 import { useControlError, useFilterErrors } from './useFilterErrors.ts'
 
@@ -35,6 +39,8 @@ function EndingEditor({
   onChange,
   onRemove,
   actionError,
+  channelsError,
+  use,
   filterErrors,
   canScopeEmailOptOut,
 }: {
@@ -45,13 +51,17 @@ function EndingEditor({
   onRemove: () => void
   // What the server refused of its action.
   actionError?: string | undefined
+  channelsError?: string | undefined
+  use: Exclude<AutomationEventUse, 'start'>
   // What is wrong with its filter, each at its path below the filter.
   filterErrors: readonly Refusal[]
   canScopeEmailOptOut?: boolean | undefined
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
-  const events = useTriggerEventGroups()
+  const events = useTriggerEventGroups(use)
+  const choices = automationEventChannels(draft.action, use)
+  const channelNames = useAnalyticsChannelNames()
 
   return (
     <Fieldset variant="unstyled" m={0} aria-label={label}>
@@ -68,6 +78,7 @@ function EndingEditor({
               onChange({
                 ...draft,
                 action: action.trim(),
+                channels: undefined,
                 coversAutomationEmail:
                   action.trim() === SystemEventAction.EMAIL_UNSUBSCRIBED &&
                   draft.coversAutomationEmail === true,
@@ -87,6 +98,22 @@ function EndingEditor({
               </Group>
             )}
           />
+          {choices.channels.length > 0 && (
+            <MultiSelect
+              label={t(($) => $.automations.triggerChannels)}
+              data={choices.channels.map((channel) => ({
+                value: channel,
+                label: channelNames[channel],
+              }))}
+              value={draft.channels ?? []}
+              required={choices.required}
+              error={channelsError}
+              onChange={(picked) => {
+                const channels = choices.channels.filter((channel) => picked.includes(channel))
+                onChange({ ...draft, channels: channels.length > 0 ? channels : undefined })
+              }}
+            />
+          )}
           {canScopeEmailOptOut && draft.action === SystemEventAction.EMAIL_UNSUBSCRIBED ? (
             <Checkbox
               label={t(($) => $.automations.exitCoversAutomationEmail)}
@@ -101,6 +128,7 @@ function EndingEditor({
             <EventFilterField
               label={t(($) => $.automations.triggerFilterLabel)}
               action={draft.action}
+              channels={draft.channels}
               value={draft.filter}
               onChange={(filter) => onChange({ ...draft, filter })}
               errors={filterErrors}
@@ -122,6 +150,8 @@ export function MatcherListControl({
   addLabel,
   error,
   actionErrorOf,
+  channelsErrorOf,
+  use,
   filterErrorsOf,
   value: drafts,
   onChange: write,
@@ -135,6 +165,8 @@ export function MatcherListControl({
   error?: ReactNode
   // What the server refused of the action of the event at the place given, counted from 0.
   actionErrorOf?: (at: number) => string | undefined
+  channelsErrorOf?: (at: number) => string | undefined
+  use: 'exit' | 'wait'
   // What is wrong with the filter of the event at the place given, counted from 0.
   filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
   value: EndingDraft[]
@@ -155,6 +187,8 @@ export function MatcherListControl({
             draft={draft}
             canScopeEmailOptOut={canScopeEmailOptOut}
             actionError={actionErrorOf?.(i)}
+            channelsError={channelsErrorOf?.(i)}
+            use={use}
             filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
             onRemove={() => {
@@ -196,7 +230,9 @@ export function ExitEventsControl({
       description={t(($) => $.automations.exitEventsHint)}
       addLabel={t(($) => $.automations.exitEventAdd)}
       canScopeEmailOptOut
-      actionErrorOf={(at) => errorOf(`exitEvents[${at}].action`)}
+      use="exit"
+      actionErrorOf={(at) => errorOf(`exitEvents[${at}].selection.action`)}
+      channelsErrorOf={(at) => errorOf(`exitEvents[${at}].selection.channels`)}
       filterErrorsOf={(draft, at) => filterErrorsOf(draft, `exitEvents[${at}].filter`)}
       value={value}
       onChange={onChange}
@@ -236,7 +272,9 @@ export function GoalEventControl({
           <EndingEditor
             label={t(($) => $.automations.goalEventLabel)}
             draft={draft}
-            actionError={errorOf('goalEvent.action')}
+            use="goal"
+            actionError={errorOf('goalEvent.selection.action')}
+            channelsError={errorOf('goalEvent.selection.channels')}
             filterErrors={filterErrorsOf(draft, 'goalEvent.filter')}
             onChange={write}
             onRemove={() => write(null)}

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -20,7 +21,7 @@ import (
 
 // filteredAction is the action of the Events the filters below are about: a message's System event,
 // so a sent-by test is one of its tests too.
-const filteredAction = systemevent.EmailClicked
+const filteredAction = systemevent.MessageClicked
 
 // filterHolds compiles f and runs its path in Postgres on doc, a JSON object.
 func filterHolds(t *testing.T, env *testhelper.TestEnv, f conditiontree.EventFilter, doc string) bool {
@@ -66,6 +67,32 @@ func operatorHolds(t *testing.T, test leaf, cases map[string]filterCase) {
 
 		assert.Equal(t, tc.want, plain, "%s: %s", name, tc.doc)
 		assert.Equal(t, !tc.want, negated, "not, %s: %s", name, tc.doc)
+	}
+}
+
+func TestContactFieldNewValueFilterRejectsListsAndComparesBooleans(t *testing.T) {
+	list := filterOf(prop("newValue", leaf{"kind": "list", "filter": groupOf(conditiontree.And, false)}))
+	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, list)
+	var refusal *validation.FieldsError
+	require.ErrorAs(t, err, &refusal)
+	assert.Contains(t, refusal.Summary, "does not accept this test")
+
+	env := testhelper.Setup(t)
+	f := filterOf(prop("newValue", leaf{"kind": "boolean", "operator": "isFalse"}))
+	path, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, f)
+	require.NoError(t, err)
+	for _, scenario := range []filterCase{
+		{doc: `{"newValue":false}`, want: true},
+		{doc: `{"newValue":true}`},
+		{doc: `{"newValue":"false"}`},
+		{doc: `{"newValue":[false]}`},
+		{doc: `{"operation":"cleared"}`},
+	} {
+		on := condition.Document(json.RawMessage(scenario.doc))
+		holds := predicate.Contact(func(s *sql.Selector) { s.Where(path.On(on)) })
+		matched, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactAliceID), holds).Exist(t.Context())
+		require.NoError(t, err)
+		assert.Equal(t, scenario.want, matched, "%s", scenario.doc)
 	}
 }
 

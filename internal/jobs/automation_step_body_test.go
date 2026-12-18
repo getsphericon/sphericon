@@ -38,6 +38,8 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
 	require.NoError(t, err)
 	in := automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "preheaded.signup", OccurredAt: time.Now()}}
+	// test writes: record the Event whose matching Enrollment the test exercises.
+	in = testhelper.PublishedAutomationOccurrence(t.Context(), t, env, s.WorkspaceID(), in)
 	// test writes: the signup Event enrolling Alice is the entry the test follows: the sent message must carry the body the save rendered
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, in))
 

@@ -76,7 +76,7 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
      * @param WebhooksItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
@@ -127,7 +127,7 @@ class WebhooksItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
      * @param WebhooksItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

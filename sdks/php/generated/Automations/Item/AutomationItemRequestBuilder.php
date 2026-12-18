@@ -126,7 +126,7 @@ class AutomationItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param UpdateAutomationInput $body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
      * @param AutomationItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationResource|null>
@@ -159,7 +159,7 @@ class AutomationItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
+     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
      * @param UpdateAutomationInput $body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
      * @param AutomationItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

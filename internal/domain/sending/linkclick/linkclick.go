@@ -1,6 +1,6 @@
 // Package linkclick counts the Link clicks (GLOSSARY) of the messages of one Broadcast or Automation, or of the
 // whole Workspace, by link. It is a leaf the per-owner reports and the Clicks by link report share,
-// each holding the Module the wiring built: the count reads the click Events of every Channel (`email.clicked`, `telegram.clicked`, `sms.clicked`), machine clicks left out (ADR 0053), and takes a
+// each holding the Module the wiring built: the count reads the click Events of every Channel (`message.clicked`), machine clicks left out (ADR 0053), and takes a
 // scoped client like every Workspace read.
 package linkclick
 
@@ -108,7 +108,7 @@ func Total(links []Clicks) int {
 
 // clicks is the human click Events inside the span that owner narrows to.
 func clicks(s *ent.Scoped, in Between, owner predicate.Event) *ent.EventQuery {
-	q := s.Event().Query().Where(event.ActionIn(systemevent.ClickActions...), events.HumanOnly(), owner)
+	q := s.Event().Query().Where(event.Action(systemevent.MessageClicked), events.HumanOnly(), owner)
 	if in != (Between{}) {
 		q.Where(event.OccurredAtGTE(in.Since), event.OccurredAtLT(in.Until))
 	}

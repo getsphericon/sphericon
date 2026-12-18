@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -88,7 +89,7 @@ func hourOf(sel *sql.Selector) string {
 // left out. The counts are read by the hour, so the span begins at the hour of its start.
 func (m *Module) RejectionsSince(ctx context.Context, u *ent.Unscoped, w Window, ids []int64) (map[int64]time.Time, error) {
 	where := realMail(Window{Since: w.Since.Add(-WarningWindow), Until: w.Until}, ids)
-	sent, err := groupByWorkspaceDomainProviderHour(ctx, u, event.And(event.Action(systemevent.EmailSent), where))
+	sent, err := groupByWorkspaceDomainProviderHour(ctx, u, event.And(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email), where))
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +219,7 @@ func (m *Module) Bursts(ctx context.Context, u *ent.Unscoped, days int, ids []in
 		Last        time.Time `sql:"last"`
 	}
 	err := u.Event.Query().
-		Where(event.Action(systemevent.EmailSent), realMail(Window{Since: first, Until: now.Add(time.Nanosecond)}, ids)).
+		Where(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email), realMail(Window{Since: first, Until: now.Add(time.Nanosecond)}, ids)).
 		Modify(func(sel *sql.Selector) {
 			workspace := sel.C(event.FieldWorkspaceID)
 			domain := sendingDomainOf(sel)

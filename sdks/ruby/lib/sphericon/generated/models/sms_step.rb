@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("integrationId", value)
         end
 
-        # Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+        # Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
         def link_tracking
           @backing_store.get("linkTracking")
         end

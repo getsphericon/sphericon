@@ -80,14 +80,7 @@ class UpdateRuleInput implements BackedModel, Parsable
             'actions' => fn(ParseNode $n) => $o->setActions($n->getCollectionOfObjectValues([RuleActionInput::class, 'createFromDiscriminatorValue'])),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([RuleConditionInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'triggerEvents' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setTriggerEvents($val);
-            },
+            'triggerEvents' => fn(ParseNode $n) => $o->setTriggerEvents($n->getCollectionOfObjectValues([RuleTriggerEventInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -105,13 +98,13 @@ class UpdateRuleInput implements BackedModel, Parsable
 
     /**
      * Gets the triggerEvents property value. The Event actions that make the Rule fire; at least one
-     * @return array<string>|null
+     * @return array<RuleTriggerEventInput>|null
     */
     public function getTriggerEvents(): ?array {
         $val = $this->getBackingStore()->get('triggerEvents');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, RuleTriggerEventInput::class);
+            /** @var array<RuleTriggerEventInput>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'triggerEvents'");
@@ -125,7 +118,7 @@ class UpdateRuleInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('actions', $this->getActions());
         $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeCollectionOfPrimitiveValues('triggerEvents', $this->getTriggerEvents());
+        $writer->writeCollectionOfObjectValues('triggerEvents', $this->getTriggerEvents());
     }
 
     /**
@@ -162,7 +155,7 @@ class UpdateRuleInput implements BackedModel, Parsable
 
     /**
      * Sets the triggerEvents property value. The Event actions that make the Rule fire; at least one
-     * @param array<string>|null $value Value to set for the triggerEvents property.
+     * @param array<RuleTriggerEventInput>|null $value Value to set for the triggerEvents property.
     */
     public function setTriggerEvents(?array $value): void {
         $this->getBackingStore()->set('triggerEvents', $value);

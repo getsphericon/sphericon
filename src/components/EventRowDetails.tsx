@@ -17,11 +17,18 @@ export function EventRowDetails({
 }) {
   const { formatDateTime } = useFormat()
   const { t } = useTranslation()
+  const channel = record.system?.channel ?? record.channel
   return (
     <Stack p="md" gap="xs">
       {detailed ? <Text fw={700}>{t(($) => $.activity.details)}</Text> : null}
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <DataList>
+          {channel ? (
+            <DataList.Item>
+              <DataList.ItemLabel>{t(($) => $.activity.channel)}</DataList.ItemLabel>
+              <DataList.ItemValue>{t(($) => $.broadcasts.channels[channel])}</DataList.ItemValue>
+            </DataList.Item>
+          ) : null}
           <DataList.Item>
             <DataList.ItemLabel>{t(($) => $.activity.subjectId)}</DataList.ItemLabel>
             <DataList.ItemValue>{record.subjectId}</DataList.ItemValue>
@@ -41,7 +48,15 @@ export function EventRowDetails({
           <Text size="sm" fw={500}>
             {t(($) => $.activity.properties)}
           </Text>
-          <JsonViewer value={record.properties} withChevrons />
+          {record.system?.redacted ? (
+            <Text size="sm" c="dimmed">
+              {t(($) => $.activity.erasedProperties)}
+            </Text>
+          ) : null}
+          <JsonViewer
+            value={record.system ? record.system.properties : record.properties}
+            withChevrons
+          />
         </Stack>
       </SimpleGrid>
     </Stack>

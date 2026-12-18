@@ -6,11 +6,16 @@ import type {
   AutomationStructuralWarning,
   AutomationTriggerInput,
 } from '../../generated/site/types.gen.ts'
-import { zDateTriggerInput, zEventTriggerInput } from '../../generated/site/zod.gen.ts'
+import {
+  zDateTriggerInput,
+  zEventTriggerInput,
+  zSegmentTriggerInput,
+} from '../../generated/site/zod.gen.ts'
 import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
 import { DateOccurrenceForm } from './MomentForms.tsx'
+import { SegmentTriggerControl } from './SegmentTriggerControl.tsx'
 import { PanelNode } from './stepValidator.ts'
 import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { TriggerControl } from './TriggerControl.tsx'
@@ -21,6 +26,7 @@ import { useControlError } from './useFilterErrors.ts'
 const TRIGGER_KINDS = [
   ...zEventTriggerInput.shape.kind.options,
   ...zDateTriggerInput.shape.kind.options,
+  ...zSegmentTriggerInput.shape.kind.options,
 ]
 
 // The Trigger node's panel: what enrolls a contact, an Event or a date. An Event Trigger has the
@@ -54,6 +60,7 @@ export function TriggerPanel({
   const kinds: Record<AutomationTriggerInput['kind'], string> = {
     event: t(($) => $.automations.triggerKind.event),
     date: t(($) => $.automations.triggerKind.date),
+    segment: t(($) => $.automations.triggerKind.segment),
   }
 
   return (
@@ -71,22 +78,41 @@ export function TriggerPanel({
           }}
         />
       </Input.Wrapper>
-      {trigger.kind === 'date' ? (
+      {trigger.kind === 'date' && (
         <PanelNode value={{ ...panel, refusals: dateRefusals }}>
           <DateOccurrenceForm value={trigger.date} onChange={(date) => onEdit({ date })} />
         </PanelNode>
-      ) : (
+      )}
+      {trigger.kind === 'segment' && (
+        <SegmentTriggerControl
+          segment={trigger.segment}
+          onChange={(segment) =>
+            change('segmentId', segment ? { segment } : { segment: undefined })
+          }
+        />
+      )}
+      {trigger.kind === 'event' && (
         <>
           <TriggerControl
             value={trigger.action}
-            error={errorOf('action')}
-            onChange={(action) => change('action', { action })}
+            channels={trigger.channels}
+            channelsError={errorOf('selection.channels')}
+            error={errorOf('selection.action')}
+            onChange={(action) => change('selection', { action, channels: undefined })}
+            onChannelsChange={(channels) =>
+              change('selection', { channels: channels.length > 0 ? channels : undefined })
+            }
           />
           <TriggerFilterControl
             action={trigger.action}
+            channels={trigger.channels}
             value={trigger.filter}
             onChange={(filter) => change('filter', { filter })}
           />
+        </>
+      )}
+      {trigger.kind !== 'date' && (
+        <>
           <EntryPolicyControl
             value={trigger.entryPolicy}
             error={errorOf('entryPolicy')}
@@ -100,6 +126,10 @@ export function TriggerPanel({
               onChange={(cooldownHours) => change('cooldownHours', { cooldownHours })}
             />
           )}
+        </>
+      )}
+      {trigger.kind === 'event' && (
+        <>
           <EnrollmentKeyControl
             action={trigger.action}
             value={trigger.enrollmentKey}

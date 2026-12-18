@@ -29,7 +29,7 @@ import (
 
 // Clicks in Telegram messages (ADR 0083): every link of the text and every button URL of a sent
 // message is a short link on the Tracking domain or the Instance's host, and following one records
-// telegram.clicked before it redirects.
+// message.clicked before it redirects.
 
 const (
 	textLink   = "https://shop.test/offer?a=1&b=2"
@@ -114,12 +114,12 @@ func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecord
 		resp := follow(t, env, path, browserUA)
 		assert.Equal(t, http.StatusFound, resp.Code)
 		assert.Equal(t, target, resp.Header().Get("Location"))
-		env.QueuedOne(t, systemevent.TelegramClicked, map[string]any{
+		env.QueuedOne(t, systemevent.MessageClicked, map[string]any{
 			"contactId": fixtures.ContactJtTelegramBobID, "url": target, "automationId": automationID, "integrationId": bot.Integration.ID,
 		})
 	}
-	clicks := testhelper.Queued[*sendingevents.TelegramClicked](t, env, systemevent.TelegramClicked)
-	clickedURLs := lo.Map(clicks, func(c *sendingevents.TelegramClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.MessageClick, _ int) string { return c.URL })
 	require.ElementsMatch(t, []string{textLink, buttonLink}, clickedURLs, "the links are followed in the map's order")
 	assert.NotZero(t, clicks[0].OutboundMessageID)
 	assert.False(t, clicks[0].Machine)
@@ -138,13 +138,13 @@ func TestAClickOfAnAutomationTelegramMessageNamesItsVersionAndStep(t *testing.T)
 
 	john := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), Action: siteapi.NewOptString(systemevent.TelegramClicked),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), Action: siteapi.NewOptString(systemevent.MessageClicked),
 		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactJtTelegramBobID)),
 	})
 	require.NoError(t, err)
 
 	actions := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
-	require.Equal(t, []string{systemevent.TelegramClicked}, actions, "the one click")
+	require.Equal(t, []string{systemevent.MessageClicked}, actions, "the one click")
 	click := page.Items[0].Properties.Value
 	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationJtTelegramJobsLinkAndButtonID, 10), string(click[systemevent.AutomationIDProperty]))
 	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
@@ -189,7 +189,7 @@ func TestAnUnknownShortLinkLeadsNowhereAndRecordsNothing(t *testing.T) {
 
 	resp := follow(t, env, "/c/nosuchtoken", browserUA)
 	leadsNowhere(t, resp, "an unknown short link")
-	clicks := env.QueuedMatching(t, systemevent.TelegramClicked, nil)
+	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
 	assert.Empty(t, clicks)
 }
 
@@ -224,8 +224,8 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.Equal(t, 1, report.Clicked, "the Telegram report shows clicked")
 	assert.Nil(t, report.Opened)
 
-	clicks := testhelper.Queued[*sendingevents.TelegramClicked](t, env, systemevent.TelegramClicked)
-	clickedURLs := lo.Map(clicks, func(c *sendingevents.TelegramClicked, _ int) string { return c.URL })
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicks, func(c *sendingevents.MessageClick, _ int) string { return c.URL })
 	require.Equal(t, []string{textLink, buttonLink}, clickedURLs)
 	assert.True(t, clicks[0].Machine)
 	assert.False(t, clicks[1].Machine)
@@ -233,9 +233,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.Equal(t, benChat, clicks[1].Destination, "the click names the chat the message went to")
 }
 
-// telegram.clicked is a Trigger like email.clicked: a person's click enrolls the Contact, and a hit
-// by software starts nothing (ADR 0053, 0083). Fixture: the Automation the fixtures trigger on
-// telegram.clicked.
+// A person's Telegram click can start an Automation; a preview fetch by software cannot.
 func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -244,7 +242,7 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	runSteps(t, env)
 	text, _ := shortPaths(t, env, "70001") // Liam's fixture chat
 	consume := func() []jobs.EvaluateTriggerArgs {
-		return triggersOn(t, env, systemevent.TelegramClicked)
+		return triggersOn(t, env, systemevent.MessageClicked)
 	}
 
 	follow(t, env, text[0], telegramUA)
@@ -258,6 +256,6 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationJtTelegramOnClickedID), automationrun.ContactID(fixtures.ContactJtTelegramLiamID)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, systemevent.TelegramClicked, *run.EventAction)
+	assert.Equal(t, systemevent.MessageClicked, *run.EventAction)
 	assert.Equal(t, textLink, run.EventProperties["url"])
 }

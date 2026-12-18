@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // Mutation represents an operation that mutates the AutomationRun nodes in the graph.
@@ -21,7 +22,10 @@ type Mutation struct {
 	typ                      string
 	created_at               *time.Time
 	updated_at               *time.Time
+	segment_entry            **segmenttrigger.Entry
 	progress_state           *ProgressState
+	exit_reason              *ExitReason
+	deciding_action          *string
 	began_at                 *time.Time
 	event_action             *string
 	event_properties         *map[string]interface{}
@@ -136,6 +140,38 @@ func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
 }
 
+// SetSegmentEntry sets the "segment_entry" field.
+func (m *Mutation) SetSegmentEntry(s *segmenttrigger.Entry) {
+	m.segment_entry = &s
+}
+
+// SegmentEntry returns the value of the "segment_entry" field in the mutation.
+func (m *Mutation) SegmentEntry() (r *segmenttrigger.Entry, exists bool) {
+	v := m.segment_entry
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSegmentEntry clears the value of the "segment_entry" field.
+func (m *Mutation) ClearSegmentEntry() {
+	m.segment_entry = nil
+	m.clearedFields[FieldSegmentEntry] = struct{}{}
+}
+
+// SegmentEntryCleared returns if the "segment_entry" field was cleared in this mutation.
+func (m *Mutation) SegmentEntryCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentEntry]
+	return ok
+}
+
+// ResetSegmentEntry resets all changes to the "segment_entry" field.
+func (m *Mutation) ResetSegmentEntry() {
+	m.segment_entry = nil
+	delete(m.clearedFields, FieldSegmentEntry)
+}
+
 // SetAutomationID sets the "automation_id" field.
 func (m *Mutation) SetAutomationID(i int64) {
 	m.automation = &i
@@ -210,6 +246,70 @@ func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
 // ResetProgressState resets all changes to the "progress_state" field.
 func (m *Mutation) ResetProgressState() {
 	m.progress_state = nil
+}
+
+// SetExitReason sets the "exit_reason" field.
+func (m *Mutation) SetExitReason(ar ExitReason) {
+	m.exit_reason = &ar
+}
+
+// ExitReason returns the value of the "exit_reason" field in the mutation.
+func (m *Mutation) ExitReason() (r ExitReason, exists bool) {
+	v := m.exit_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (m *Mutation) ClearExitReason() {
+	m.exit_reason = nil
+	m.clearedFields[FieldExitReason] = struct{}{}
+}
+
+// ExitReasonCleared returns if the "exit_reason" field was cleared in this mutation.
+func (m *Mutation) ExitReasonCleared() bool {
+	_, ok := m.clearedFields[FieldExitReason]
+	return ok
+}
+
+// ResetExitReason resets all changes to the "exit_reason" field.
+func (m *Mutation) ResetExitReason() {
+	m.exit_reason = nil
+	delete(m.clearedFields, FieldExitReason)
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (m *Mutation) SetDecidingAction(s string) {
+	m.deciding_action = &s
+}
+
+// DecidingAction returns the value of the "deciding_action" field in the mutation.
+func (m *Mutation) DecidingAction() (r string, exists bool) {
+	v := m.deciding_action
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (m *Mutation) ClearDecidingAction() {
+	m.deciding_action = nil
+	m.clearedFields[FieldDecidingAction] = struct{}{}
+}
+
+// DecidingActionCleared returns if the "deciding_action" field was cleared in this mutation.
+func (m *Mutation) DecidingActionCleared() bool {
+	_, ok := m.clearedFields[FieldDecidingAction]
+	return ok
+}
+
+// ResetDecidingAction resets all changes to the "deciding_action" field.
+func (m *Mutation) ResetDecidingAction() {
+	m.deciding_action = nil
+	delete(m.clearedFields, FieldDecidingAction)
 }
 
 // SetBeganAt sets the "began_at" field.
@@ -1156,7 +1256,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1165,6 +1265,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
+	}
+	if m.segment_entry != nil {
+		fields = append(fields, FieldSegmentEntry)
 	}
 	if m.automation != nil {
 		fields = append(fields, FieldAutomationID)
@@ -1177,6 +1280,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.progress_state != nil {
 		fields = append(fields, FieldProgressState)
+	}
+	if m.exit_reason != nil {
+		fields = append(fields, FieldExitReason)
+	}
+	if m.deciding_action != nil {
+		fields = append(fields, FieldDecidingAction)
 	}
 	if m.began_at != nil {
 		fields = append(fields, FieldBeganAt)
@@ -1249,6 +1358,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
+	case FieldSegmentEntry:
+		return m.SegmentEntry()
 	case FieldAutomationID:
 		return m.AutomationID()
 	case FieldContactID:
@@ -1257,6 +1368,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.VersionID()
 	case FieldProgressState:
 		return m.ProgressState()
+	case FieldExitReason:
+		return m.ExitReason()
+	case FieldDecidingAction:
+		return m.DecidingAction()
 	case FieldBeganAt:
 		return m.BeganAt()
 	case FieldEventAction:
@@ -1332,6 +1447,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkspaceID(v)
 		return nil
+	case FieldSegmentEntry:
+		v, ok := value.(*segmenttrigger.Entry)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentEntry(v)
+		return nil
 	case FieldAutomationID:
 		v, ok := value.(int64)
 		if !ok {
@@ -1359,6 +1481,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProgressState(v)
+		return nil
+	case FieldExitReason:
+		v, ok := value.(ExitReason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExitReason(v)
+		return nil
+	case FieldDecidingAction:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDecidingAction(v)
 		return nil
 	case FieldBeganAt:
 		v, ok := value.(time.Time)
@@ -1574,6 +1710,15 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldSegmentEntry) {
+		fields = append(fields, FieldSegmentEntry)
+	}
+	if m.FieldCleared(FieldExitReason) {
+		fields = append(fields, FieldExitReason)
+	}
+	if m.FieldCleared(FieldDecidingAction) {
+		fields = append(fields, FieldDecidingAction)
+	}
 	if m.FieldCleared(FieldEventAction) {
 		fields = append(fields, FieldEventAction)
 	}
@@ -1636,6 +1781,15 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldSegmentEntry:
+		m.ClearSegmentEntry()
+		return nil
+	case FieldExitReason:
+		m.ClearExitReason()
+		return nil
+	case FieldDecidingAction:
+		m.ClearDecidingAction()
+		return nil
 	case FieldEventAction:
 		m.ClearEventAction()
 		return nil
@@ -1701,6 +1855,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
+	case FieldSegmentEntry:
+		m.ResetSegmentEntry()
+		return nil
 	case FieldAutomationID:
 		m.ResetAutomationID()
 		return nil
@@ -1712,6 +1869,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldProgressState:
 		m.ResetProgressState()
+		return nil
+	case FieldExitReason:
+		m.ResetExitReason()
+		return nil
+	case FieldDecidingAction:
+		m.ResetDecidingAction()
 		return nil
 	case FieldBeganAt:
 		m.ResetBeganAt()

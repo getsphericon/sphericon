@@ -205,19 +205,19 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	e := newRiverEnv(t)
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
 	kinds := e.queued(t)
 	assert.Equal(t, []string{jobkind.DeliverWebhook.Kind}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
@@ -228,12 +228,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
@@ -257,12 +257,12 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	e.clearQueue(t)
-	require.NoError(t, jobs.NewWebhookDispatcher(registry).Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
+	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }
@@ -628,9 +628,14 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 
 	c := e.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
 	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
+	at := time.Now()
+	// test writes: publish the Event to exercise the evaluation through the actual stored occurrence.
+	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: at, DedupID: "evt-liam-greeting",
+	}))
 
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv)).Work(ctx, job(jobs.EvaluateTriggerArgs{
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: time.Now(), SourceID: "evt-liam-greeting",
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: at, SourceID: (events.Envelope{Name: events.NameCollected, DedupKey: "evt-liam-greeting"}).SourceID(),
 	})))
 	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(c.ID)).OnlyX(ctx)
 	first, wait, last := e.StepIDAt(t, run.ID, 0), e.StepIDAt(t, run.ID, 1), e.StepIDAt(t, run.ID, 2)
@@ -684,8 +689,12 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 		ContactID:   fixtures.ContactLiamID,
 		Action:      triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID),
 		OccurredAt:  time.Now(),
-		SourceID:    "evt-liam-greeting",
+		SourceID:    (events.Envelope{Name: events.NameCollected, DedupKey: "evt-liam-greeting"}).SourceID(),
 	}
+	// test writes: the retry must evaluate the same live Event already persisted.
+	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
+		WorkspaceID: args.WorkspaceID, ContactID: args.ContactID, Action: args.Action, OccurredAt: args.OccurredAt, DedupID: "evt-liam-greeting",
+	}))
 	realQueue, err := jobs.NewInserter(e.SQLDB)
 	require.NoError(t, err)
 	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))
@@ -793,5 +802,5 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 
 // emptyDelivery is a webhook delivery of name under id with an empty body.
 func emptyDelivery(name, id string) events.WebhookDelivery {
-	return events.WebhookDelivery{Name: name, ID: id, Body: func(context.Context) ([]byte, error) { return []byte(`{}`), nil }}
+	return events.WebhookDelivery{Name: name, Explicit: name == events.NameAuditEntry, ID: id, Body: func(context.Context) ([]byte, error) { return []byte(`{}`), nil }}
 }

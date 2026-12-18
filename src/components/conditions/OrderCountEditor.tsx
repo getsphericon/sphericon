@@ -23,7 +23,7 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
   const count = eventCount(props.value)
   const context: ValueEditorContext = props.context ?? {}
   const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
-    props.handleOnChange(eventCountOf(times, withinDays, filter))
+    props.handleOnChange(eventCountOf({ times, withinDays, filter }))
   const errors = ruleErrors(props.validation, ['test.times', 'test.withinDays', 'test.line'])
   return (
     <Stack gap={4}>

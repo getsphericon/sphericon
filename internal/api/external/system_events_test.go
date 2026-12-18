@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -79,6 +80,73 @@ func TestContactUpdateRecordsFieldChanges(t *testing.T) {
 		{"key": "plan", "value": nil},
 		{"key": "seats", "value": json.Number("5")},
 	}, changes)
+}
+
+func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
+	ctx := t.Context()
+	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
+		Email:        externalapi.NewOptNilEmailAddress("profile-events@example.com"),
+		FirstName:    externalapi.NewOptNilString("Taylor"),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
+	}, externalapi.ContactsCreateParams{})
+	require.NoError(t, err)
+	id := testhelper.Key(created.Response.ID)
+	update := func(in *externalapi.UpdateContactInput) {
+		t.Helper()
+		_, err := c.ContactsUpdate(ctx, in, externalapi.ContactsUpdateParams{
+			ID:      created.Response.ID,
+			IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, id)),
+		})
+		require.NoError(t, err)
+	}
+	change := &externalapi.UpdateContactInput{
+		FirstName:    externalapi.NewOptNilString("Jordan"),
+		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
+	}
+	update(change)
+	update(change)
+	update(&externalapi.UpdateContactInput{Email: externalapi.NewOptNilEmailAddress("profile-new-address@example.com")})
+	update(&externalapi.UpdateContactInput{FirstName: externalapi.OptNilString{Set: true, Null: true}})
+
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	page, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ContactId:   siteapi.NewOptEntityId(siteapi.EntityId(created.Response.ID)),
+	})
+	require.NoError(t, err)
+	history := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) map[string]any {
+		t.Helper()
+		system, ok := item.System.Get()
+		require.True(t, ok, item.Action)
+		raw, err := system.MarshalJSON()
+		require.NoError(t, err)
+		var fact map[string]any
+		require.NoError(t, json.Unmarshal(raw, &fact))
+		return fact
+	})
+	assert.ElementsMatch(t, []map[string]any{
+		{"action": systemevent.ContactCreated, "channel": nil, "properties": map[string]any{"source": "api"}},
+		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "custom", "customFieldKey": "plan", "operation": "set", "newValue": "pro"}},
+		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "core", "coreField": "firstName", "operation": "set", "newValue": "Jordan"}},
+		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "custom", "customFieldKey": "plan", "operation": "set", "newValue": "team"}},
+		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "core", "coreField": "firstName", "operation": "cleared"}},
+	}, history)
+
+	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: created.Response.ID}))
+	activity, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(systemevent.ContactFieldChanged),
+		PageSize:    siteapi.NewOptInt32(100),
+	})
+	require.NoError(t, err)
+	remaining := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityId { return item.ID })
+	for _, item := range lo.Filter(page.Items, func(item siteapi.SiteEventResource, _ int) bool {
+		return item.Action == systemevent.ContactFieldChanged
+	}) {
+		assert.NotContains(t, remaining, item.ID)
+	}
 }
 
 // An import brings earlier state: it records no Custom field change (#897), only the Contacts it

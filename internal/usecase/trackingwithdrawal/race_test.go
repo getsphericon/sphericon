@@ -89,7 +89,7 @@ func requireNothingRecorded(t *testing.T, env *testhelper.TestEnv, errs map[stri
 	}
 	s := env.DB.Scoped(fixtures.EmporiumID)
 	engaged, err := s.Event().Query().Where(
-		event.ContactID(clicker), event.ActionIn(systemevent.EmailOpened, systemevent.EmailClicked), events.NamesMessageIn([]int64{message}),
+		event.ContactID(clicker), event.ActionIn(systemevent.EmailOpened, systemevent.MessageClicked), events.NamesMessageIn([]int64{message}),
 	).IDs(ctx)
 	require.NoError(t, err)
 	msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(message)).Only(ctx)

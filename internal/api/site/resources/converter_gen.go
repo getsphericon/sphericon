@@ -796,6 +796,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -859,7 +860,11 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 }
 func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (site.AutomationExitMatcher, error) {
 	var siteapiAutomationExitMatcher site.AutomationExitMatcher
-	siteapiAutomationExitMatcher.Action = source.Action
+	siteapiAutomationExitSelection, err := automationExitSelection(source)
+	if err != nil {
+		return siteapiAutomationExitMatcher, err
+	}
+	siteapiAutomationExitMatcher.Selection = siteapiAutomationExitSelection
 	siteapiOptEventFilter, err := eventFilter(source.Filter)
 	if err != nil {
 		return siteapiAutomationExitMatcher, err
@@ -928,6 +933,7 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -1156,6 +1162,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+		siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source)
 		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
@@ -2073,11 +2080,13 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	siteapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
 	siteapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
 	siteapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	siteapiConsentHistoryEntry.LiftedRefusal = site.NewNilBoolFromPtr(source.LiftedRefusal)
 	siteapiConsentHistoryEntry.Wording = site.NewNilStringFromPtr(source.Wording)
 	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.EvidenceSource)
 	siteapiConsentHistoryEntry.Brand = site.NewNilStringFromPtr(source.Brand)
 	siteapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
 	siteapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	siteapiConsentHistoryEntry.ReturnVia = nilConsentReturnVia(source.ReturnVia)
 	siteapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	siteapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	siteapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
@@ -2985,6 +2994,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -3338,11 +3348,33 @@ func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) site
 	siteapiEnrollStep.AutomationId = EntityID(source.AutomationID)
 	return siteapiEnrollStep
 }
+func (c *ConverterImpl) EnrollmentExitReasonToResource(source automationrun.ExitReason) site.EnrollmentExitReason {
+	var siteapiEnrollmentExitReason site.EnrollmentExitReason
+	switch source {
+	case automationrun.ExitReasonConfigured:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonConfigured
+	case automationrun.ExitReasonDeactivated:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDeactivated
+	case automationrun.ExitReasonDirect:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDirect
+	case automationrun.ExitReasonMerged:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonMerged
+	case automationrun.ExitReasonReply:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonReply
+	case automationrun.ExitReasonTelegramLink:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonTelegramLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEnrollmentExitReason
+}
 func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) site.EnrollmentFailureKind {
 	var siteapiEnrollmentFailureKind site.EnrollmentFailureKind
 	switch source {
 	case automationrun.FailureKindBlockedAddress:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindBlockedAddress
+	case automationrun.FailureKindExecution:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindExecution
 	case automationrun.FailureKindHTTPStatus:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindHTTPStatus
 	case automationrun.FailureKindInvalidBody:
@@ -3381,9 +3413,12 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		siteapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
 		siteapiEnrollmentResource.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		siteapiEnrollmentResource.ExitReason = optEnrollmentExitReason(c, (*source).ExitReason)
+		siteapiEnrollmentResource.DecidingAction = site.NewOptStringFromPtr((*source).DecidingAction)
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
+		siteapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		siteapiEnrollmentResource.CurrentStepId = optStepID((*source).CurrentStepID)
 		siteapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		siteapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)
@@ -3483,6 +3518,8 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	if pString2 != nil {
 		siteapiSiteEventResource.Action = *pString2
 	}
+	siteapiSiteEventResource.Channel = eventChannel(source.Event)
+	siteapiSiteEventResource.System = eventSystem(source.Event)
 	siteapiSiteEventResource.Properties = eventProperties(source.Event)
 	siteapiSiteEventResource.EmailSubject = site.NewNilStringFromPtr(source.EmailSubject)
 	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
@@ -5727,7 +5764,11 @@ func (c *ConverterImpl) RuleListedToResource(source rules.Listed) (site.SiteRule
 	if pString != nil {
 		siteapiSiteRuleResource.Name = site.Name(*pString)
 	}
-	siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source.Rule)
+	siteapiRuleTriggerEventList, err := ruleEditedTriggerEvents(source.Rule)
+	if err != nil {
+		return siteapiSiteRuleResource, err
+	}
+	siteapiSiteRuleResource.TriggerEvents = siteapiRuleTriggerEventList
 	siteapiRuleCondition, err := ruleEditedCondition(source.Rule)
 	if err != nil {
 		return siteapiSiteRuleResource, err
@@ -5794,7 +5835,11 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	if source != nil {
 		siteapiSiteRuleResource.ID = EntityID((*source).ID)
 		siteapiSiteRuleResource.Name = site.Name((*source).Name)
-		siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source)
+		siteapiRuleTriggerEventList, err := ruleEditedTriggerEvents(source)
+		if err != nil {
+			return siteapiSiteRuleResource, err
+		}
+		siteapiSiteRuleResource.TriggerEvents = siteapiRuleTriggerEventList
 		siteapiRuleCondition, err := ruleEditedCondition(source)
 		if err != nil {
 			return siteapiSiteRuleResource, err
@@ -5825,7 +5870,11 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.Sit
 	var siteapiSiteRuleVersion site.SiteRuleVersion
 	if source != nil {
 		siteapiSiteRuleVersion.Number = count((*source).Version)
-		siteapiSiteRuleVersion.TriggerEvents = ruleTriggerEvents(source)
+		siteapiRuleTriggerEventList, err := ruleTriggerEvents(source)
+		if err != nil {
+			return siteapiSiteRuleVersion, err
+		}
+		siteapiSiteRuleVersion.TriggerEvents = siteapiRuleTriggerEventList
 		siteapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
 			return siteapiSiteRuleVersion, err
@@ -7768,16 +7817,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		siteapiSiteWebhookEndpointResource.URL = *pString
 	}
 	siteapiSiteWebhookEndpointResource.Secret = source.Secret
-	var pStringList *[]string
-	if source.WebhookEndpoint != nil {
-		pStringList = &source.WebhookEndpoint.EventTypes
-	}
-	if pStringList != nil {
-		siteapiSiteWebhookEndpointResource.EventTypes = make([]string, len((*pStringList)))
-		for i := 0; i < len((*pStringList)); i++ {
-			siteapiSiteWebhookEndpointResource.EventTypes[i] = (*pStringList)[i]
-		}
-	}
+	siteapiSiteWebhookEndpointResource.EventTypes = webhookSelections(source.WebhookEndpoint)
 	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
 	var pTimeTime *time.Time
 	if source.WebhookEndpoint != nil {

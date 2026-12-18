@@ -43,7 +43,7 @@ func TestAnIntakeThatFailsWithNoRefusalIsCountedFailed(t *testing.T) {
 func TestAnIntakeThatIsRefusedIsCountedUnderTheReasonOfTheRefusal(t *testing.T) {
 	metricstest.StartMetrics(t)
 
-	for _, err := range []error{eventintake.Reject("no"), eventintake.CheckAction("email.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
+	for _, err := range []error{eventintake.Reject("no"), eventintake.CheckAction("message.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
 		require.Error(t, eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }))
 	}
 

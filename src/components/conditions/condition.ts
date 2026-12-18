@@ -26,7 +26,6 @@ import type {
   BranchPropertySource,
   AttributeLeafInput,
   AwaitedMessageInput,
-  EventMatcherInput,
   BirthdayLeafInput,
   BranchCondition,
   BranchPropertyLeafInput,
@@ -81,10 +80,16 @@ import {
   zOrderLastWhenInput,
   zOrderRevenueTestInput,
   zPropertyTestInput,
+  zBooleanPropertyTestInput,
   zRuleConditionInput,
   zSegmentConditionInput,
   zWaitForEventConditionInput,
 } from '../../generated/site/zod.gen.ts'
+import {
+  isCountSystemEvent,
+  isInstanceActivity,
+  systemEventChannels,
+} from '../../utils/systemEvents.ts'
 
 // The places a Condition is edited in (ADR 0181): a Segment's tests the Contact, a Rule's also the
 // Event that fired it, a Branch path's and a Wait for event's also the Event its Enrollment began
@@ -142,6 +147,16 @@ export const subjectFields = {
   tag: 'tag',
   property: 'property',
 } as const
+const typedPropertyPrefix = 'eventProperty:'
+
+export function typedPropertyField(key: string): string {
+  return typedPropertyPrefix + key
+}
+
+export function typedPropertyKey(field: string): string | undefined {
+  return field.startsWith(typedPropertyPrefix) ? field.slice(typedPropertyPrefix.length) : undefined
+}
+
 export const elementPropertyField = 'elementProperty'
 export const elementValueField = 'elementValue'
 export const listOperator = 'list'
@@ -298,7 +313,10 @@ const zConditionDraft = z.custom<ConditionDraft>(
 const zEventCount = zEventLeaf
   .pick({ times: true, withinDays: true })
   .partial()
-  .extend({ filter: zConditionDraft.optional() })
+  .extend({
+    filter: zConditionDraft.optional(),
+    channels: z.array(z.enum(ChannelStateChannel)).optional(),
+  })
 type EventCount = z.infer<typeof zEventCount>
 
 export function eventCount(value: unknown): EventCount {
@@ -308,12 +326,9 @@ export function eventCount(value: unknown): EventCount {
 
 // eventCountOf is the value of an event rule, leaving out what is blank and a filter that tests
 // nothing.
-export function eventCountOf(
-  times?: number,
-  withinDays?: number,
-  filter?: ConditionDraft,
-): EventCount {
+export function eventCountOf({ times, withinDays, filter, channels }: EventCount): EventCount {
   return {
+    ...(channels === undefined ? {} : { channels }),
     ...(times === undefined ? {} : { times }),
     ...(withinDays === undefined ? {} : { withinDays }),
     ...(filter === undefined || testsNothing(filter) ? {} : { filter }),
@@ -396,13 +411,14 @@ function presetOf(leaf: EventCountLeaf): string | undefined {
 function toEventRule(leaf: EventCountLeaf): Omit<RuleType, 'id'> {
   const preset = presetOf(leaf)
   return {
-    field: eventFieldId(leaf.action),
+    field: eventFieldId(leaf.selection.action),
     operator: preset ?? leaf.operator,
-    value: eventCountOf(
-      preset === undefined ? leaf.times : undefined,
-      leaf.withinDays,
-      leaf.filter,
-    ),
+    value: eventCountOf({
+      times: preset === undefined ? leaf.times : undefined,
+      withinDays: leaf.withinDays,
+      filter: leaf.filter,
+      channels: leaf.selection.kind === 'system' ? leaf.selection.channels : undefined,
+    }),
   }
 }
 
@@ -433,12 +449,15 @@ export const withinLastOperator = 'withinLast'
 
 // A builder operator as the test it names: every operator of the contract's typed tests by its
 // name, read once from the generated enums, and withinLast.
+const booleanPropertyOperators = zBooleanPropertyTestInput.shape.operator
+
 export type NamedOperator =
   | { kind: 'text'; operator: TextOperator }
   | { kind: 'number'; operator: NumberOperator }
   | { kind: 'moment'; operator: MomentOperator }
   | { kind: 'withinLast' }
   | { kind: 'presence'; operator: PresenceOperator }
+  | { kind: 'boolean'; operator: z.infer<typeof booleanPropertyOperators> }
 export type TestKind = NamedOperator['kind']
 
 // Every test's operators, each named by its builder operator, in the contract's order of each enum.
@@ -448,6 +467,7 @@ export const testOperators: { [K in TestKind]: Extract<NamedOperator, { kind: K 
   moment: Object.values(MomentOperator).map((operator) => ({ kind: 'moment', operator })),
   withinLast: [{ kind: 'withinLast' }],
   presence: Object.values(PresenceOperator).map((operator) => ({ kind: 'presence', operator })),
+  boolean: booleanPropertyOperators.options.map((operator) => ({ kind: 'boolean', operator })),
 }
 
 // The builder operator's name of a test's operator.
@@ -477,6 +497,7 @@ export const leafTests = {
   birthday: kindsOf(zBirthdayTestInput),
   customField: kindsOf(zCustomFieldTestInput),
   property: kindsOf(zPropertyTestInput),
+  eventProperty: [...kindsOf(zPropertyTestInput), 'boolean'] satisfies TestKind[],
   engagementTracking: kindsOf(zEngagementTrackingTestInput),
   orderLast: kindsOf(zOrderLastWhenInput),
 }
@@ -488,6 +509,7 @@ type AnyTest =
   | MomentTestInput
   | WithinLastTestInput
   | PresenceTestInput
+  | z.input<typeof zBooleanPropertyTestInput>
 
 // The switches below narrow a union of the contract by its kind, one case per member, and return
 // once after the switch: tsc refuses the read of the result while a case is missing, so a kind
@@ -509,6 +531,7 @@ function testRule(test: AnyTest | TestDraft): Pick<RuleType, 'operator' | 'value
     case 'withinLast':
       rule = { operator: withinLastOperator, value: test.days }
       break
+    case 'boolean':
     case 'presence':
       rule = { operator: test.operator, value: '' }
       break
@@ -529,7 +552,7 @@ function toOrderRule(node: OrderNode): Omit<RuleType, 'id'> {
       rule = {
         field: orderFields.count,
         operator: test.operator,
-        value: eventCountOf(test.times, test.withinDays, test.line),
+        value: eventCountOf({ times: test.times, withinDays: test.withinDays, filter: test.line }),
       }
       break
     case 'revenue':
@@ -565,7 +588,13 @@ type AnyNode =
   | ElementFilterNode
   | NodeDraft
 
-function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string, element: boolean): RuleType {
+type PropertyMode = 'plain' | 'element' | 'system'
+
+function toRule(
+  node: Exclude<AnyNode, { kind: 'group' }>,
+  id: string,
+  mode: PropertyMode,
+): RuleType {
   let rule: Omit<RuleType, 'id'>
   switch (node.kind) {
     case 'attribute':
@@ -602,7 +631,9 @@ function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string, element: 
           ? { operator: listOperator, value: node.test.filter }
           : testRule(node.test)
       let field = propertyFieldOf('of' in node ? node.of : undefined)
-      if (element) {
+      if (mode === 'system' && node.key !== undefined) {
+        field = typedPropertyField(node.key)
+      } else if (mode === 'element') {
         field = node.key === undefined ? elementValueField : elementPropertyField
       }
       rule = {
@@ -630,7 +661,7 @@ function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string, element: 
 export function toQuery(
   condition: AnyCondition | ConditionDraft,
   id = 'root',
-  element = false,
+  mode: PropertyMode = 'plain',
 ): RuleGroupType {
   const entries: readonly AnyNode[] = condition.entries
   return {
@@ -639,8 +670,8 @@ export function toQuery(
     ...(condition.not === undefined ? {} : { not: condition.not }),
     rules: entries.map((node, at) =>
       node.kind === 'group'
-        ? toQuery(node, `${id}.${at}`, element)
-        : toRule(node, `${id}.${at}`, element),
+        ? toQuery(node, `${id}.${at}`, mode)
+        : toRule(node, `${id}.${at}`, mode),
     ),
   }
 }
@@ -652,6 +683,7 @@ type Blank<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 type TestDraft =
   | TextTestInput
   | PresenceTestInput
+  | z.input<typeof zBooleanPropertyTestInput>
   | Blank<NumberTestInput, 'value'>
   | Blank<MomentTestInput, 'day'>
   | Blank<WithinLastTestInput, 'days'>
@@ -747,6 +779,9 @@ function toTest(operator: string, value: unknown): TestDraft | undefined {
       test = { kind: 'withinLast', ...(days === undefined ? {} : { days }) }
       break
     }
+    case 'boolean':
+      test = { kind: 'boolean', operator: named.operator }
+      break
     case 'presence':
       test = { kind: 'presence', operator: named.operator }
       break
@@ -775,7 +810,17 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
   }
   const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
   const filtered = count.filter === undefined ? {} : { filter: count.filter }
-  return [{ kind: 'event', action, ...bound, ...span, ...filtered }]
+  let selection: EventLeaf['selection'] = { kind: 'customer', action }
+  if (isCountSystemEvent(action)) {
+    selection = {
+      kind: 'system',
+      action,
+      channels: count.channels ?? systemEventChannels(action, 'count'),
+    }
+  } else if (isInstanceActivity(action)) {
+    selection = { kind: 'instanceActivity', action }
+  }
+  return [{ kind: 'event', selection, ...bound, ...span, ...filtered }]
 }
 
 // toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
@@ -874,11 +919,12 @@ function toChannelStateLeaf(rule: RuleType): NodeDraft[] {
 
 function toPropertyLeaf(rule: RuleType): NodeDraft[] {
   const { key, value } = propertyValue(rule.value)
+  const fixedKey = typedPropertyKey(rule.field)
   const test =
     rule.operator === listOperator
       ? { kind: 'list' as const, filter: elementFilterDraft(value) }
       : takes(
-          leafTests.property,
+          leafTests.eventProperty,
           toTest(rule.operator, rule.field === elementValueField ? rule.value : value),
         )
   if (test === undefined) {
@@ -887,8 +933,8 @@ function toPropertyLeaf(rule: RuleType): NodeDraft[] {
   if (rule.field === elementValueField) {
     return [{ kind: 'property', test }]
   }
-  if (rule.field === elementPropertyField) {
-    return [{ kind: 'property', key, test }]
+  if (rule.field === elementPropertyField || fixedKey !== undefined) {
+    return [{ kind: 'property', key: fixedKey ?? key, test }]
   }
   return [
     { kind: 'property', of: propertySourceOf(rule.field), ...(key === '' ? {} : { key }), test },
@@ -973,6 +1019,7 @@ export function leafKindOf(field: string): LeafKind | undefined {
   if (
     field === elementValueField ||
     field === elementPropertyField ||
+    typedPropertyKey(field) !== undefined ||
     field.startsWith(awaitedFieldPrefix) ||
     field.startsWith(httpFieldPrefix)
   ) {
@@ -1041,13 +1088,16 @@ export function ruleTestsOpen(rule: Pick<RuleType, 'field' | 'operator'>): boole
 
 // A Condition, Event matcher or awaited message whose result depends on an open (ADR 0189).
 export function testsOpen(
-  test: NodeDraft | EventMatcherInput | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
+  test: NodeDraft | { action: string } | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
 ): boolean {
   if ('action' in test) {
     return test.action === SystemEventAction.EMAIL_OPENED
   }
   if (test.kind === 'group') {
     return test.entries.some(testsOpen)
+  }
+  if (test.kind === 'event') {
+    return test.selection.action === SystemEventAction.EMAIL_OPENED
   }
   return 'engagement' in test && test.engagement === MessageEngagement.OPENED
 }

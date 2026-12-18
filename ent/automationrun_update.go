@@ -68,6 +68,46 @@ func (_u *AutomationRunUpdate) SetNillableProgressState(v *automationrun.Progres
 	return _u
 }
 
+// SetExitReason sets the "exit_reason" field.
+func (_u *AutomationRunUpdate) SetExitReason(v automationrun.ExitReason) *AutomationRunUpdate {
+	_u.mutation.SetExitReason(v)
+	return _u
+}
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetExitReason(*v)
+	}
+	return _u
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (_u *AutomationRunUpdate) ClearExitReason() *AutomationRunUpdate {
+	_u.mutation.ClearExitReason()
+	return _u
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (_u *AutomationRunUpdate) SetDecidingAction(v string) *AutomationRunUpdate {
+	_u.mutation.SetDecidingAction(v)
+	return _u
+}
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableDecidingAction(v *string) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetDecidingAction(*v)
+	}
+	return _u
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (_u *AutomationRunUpdate) ClearDecidingAction() *AutomationRunUpdate {
+	_u.mutation.ClearDecidingAction()
+	return _u
+}
+
 // SetEndedAt sets the "ended_at" field.
 func (_u *AutomationRunUpdate) SetEndedAt(v time.Time) *AutomationRunUpdate {
 	_u.mutation.SetEndedAt(v)
@@ -366,6 +406,11 @@ func (_u *AutomationRunUpdate) check() error {
 			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ExitReason(); ok {
+		if err := automationrun.ExitReasonValidator(v); err != nil {
+			return &ValidationError{Name: "exit_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.exit_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.DeferralCause(); ok {
 		if err := automationrun.DeferralCauseValidator(v); err != nil {
 			return &ValidationError{Name: "deferral_cause", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.deferral_cause": %w`, err)}
@@ -412,8 +457,23 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.SegmentEntryCleared() {
+		_spec.ClearField(automationrun.FieldSegmentEntry, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.ExitReason(); ok {
+		_spec.SetField(automationrun.FieldExitReason, field.TypeEnum, value)
+	}
+	if _u.mutation.ExitReasonCleared() {
+		_spec.ClearField(automationrun.FieldExitReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DecidingAction(); ok {
+		_spec.SetField(automationrun.FieldDecidingAction, field.TypeString, value)
+	}
+	if _u.mutation.DecidingActionCleared() {
+		_spec.ClearField(automationrun.FieldDecidingAction, field.TypeString)
 	}
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)
@@ -659,6 +719,46 @@ func (_u *AutomationRunUpdateOne) SetNillableProgressState(v *automationrun.Prog
 	if v != nil {
 		_u.SetProgressState(*v)
 	}
+	return _u
+}
+
+// SetExitReason sets the "exit_reason" field.
+func (_u *AutomationRunUpdateOne) SetExitReason(v automationrun.ExitReason) *AutomationRunUpdateOne {
+	_u.mutation.SetExitReason(v)
+	return _u
+}
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetExitReason(*v)
+	}
+	return _u
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (_u *AutomationRunUpdateOne) ClearExitReason() *AutomationRunUpdateOne {
+	_u.mutation.ClearExitReason()
+	return _u
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (_u *AutomationRunUpdateOne) SetDecidingAction(v string) *AutomationRunUpdateOne {
+	_u.mutation.SetDecidingAction(v)
+	return _u
+}
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableDecidingAction(v *string) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetDecidingAction(*v)
+	}
+	return _u
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (_u *AutomationRunUpdateOne) ClearDecidingAction() *AutomationRunUpdateOne {
+	_u.mutation.ClearDecidingAction()
 	return _u
 }
 
@@ -973,6 +1073,11 @@ func (_u *AutomationRunUpdateOne) check() error {
 			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ExitReason(); ok {
+		if err := automationrun.ExitReasonValidator(v); err != nil {
+			return &ValidationError{Name: "exit_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.exit_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.DeferralCause(); ok {
 		if err := automationrun.DeferralCauseValidator(v); err != nil {
 			return &ValidationError{Name: "deferral_cause", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.deferral_cause": %w`, err)}
@@ -1036,8 +1141,23 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.SegmentEntryCleared() {
+		_spec.ClearField(automationrun.FieldSegmentEntry, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.ExitReason(); ok {
+		_spec.SetField(automationrun.FieldExitReason, field.TypeEnum, value)
+	}
+	if _u.mutation.ExitReasonCleared() {
+		_spec.ClearField(automationrun.FieldExitReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DecidingAction(); ok {
+		_spec.SetField(automationrun.FieldDecidingAction, field.TypeString, value)
+	}
+	if _u.mutation.DecidingActionCleared() {
+		_spec.ClearField(automationrun.FieldDecidingAction, field.TypeString)
 	}
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)

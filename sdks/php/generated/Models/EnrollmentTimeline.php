@@ -61,6 +61,18 @@ class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @return string|null
+    */
+    public function getDecidingAction(): ?string {
+        $val = $this->getBackingStore()->get('decidingAction');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'decidingAction'");
+    }
+
+    /**
      * Gets the endedAt property value. The endedAt property
      * @return DateTime|null
     */
@@ -73,13 +85,40 @@ class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the exitReason property value. Why an exited Enrollment stopped.
+     * @return EnrollmentExitReason|null
+    */
+    public function getExitReason(): ?EnrollmentExitReason {
+        $val = $this->getBackingStore()->get('exitReason');
+        if (is_null($val) || $val instanceof EnrollmentExitReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'exitReason'");
+    }
+
+    /**
+     * Gets the failure property value. The failure category and any diagnostics from its HTTP Step.
+     * @return EnrollmentFailure|null
+    */
+    public function getFailure(): ?EnrollmentFailure {
+        $val = $this->getBackingStore()->get('failure');
+        if (is_null($val) || $val instanceof EnrollmentFailure) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'failure'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'decidingAction' => fn(ParseNode $n) => $o->setDecidingAction($n->getStringValue()),
             'endedAt' => fn(ParseNode $n) => $o->setEndedAt($n->getDateTimeValue()),
+            'exitReason' => fn(ParseNode $n) => $o->setExitReason($n->getEnumValue(EnrollmentExitReason::class)),
+            'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([EnrollmentFailure::class, 'createFromDiscriminatorValue'])),
             'keyValue' => fn(ParseNode $n) => $o->setKeyValue($n->getStringValue()),
             'progressState' => fn(ParseNode $n) => $o->setProgressState($n->getEnumValue(EnrollmentProgressState::class)),
             'timeline' => fn(ParseNode $n) => $o->setTimeline($n->getCollectionOfObjectValues([EnrollmentTimelineStep::class, 'createFromDiscriminatorValue'])),
@@ -129,7 +168,10 @@ class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('decidingAction', $this->getDecidingAction());
         $writer->writeDateTimeValue('endedAt', $this->getEndedAt());
+        $writer->writeEnumValue('exitReason', $this->getExitReason());
+        $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeStringValue('keyValue', $this->getKeyValue());
         $writer->writeEnumValue('progressState', $this->getProgressState());
         $writer->writeCollectionOfObjectValues('timeline', $this->getTimeline());
@@ -153,11 +195,35 @@ class EnrollmentTimeline implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @param string|null $value Value to set for the decidingAction property.
+    */
+    public function setDecidingAction(?string $value): void {
+        $this->getBackingStore()->set('decidingAction', $value);
+    }
+
+    /**
      * Sets the endedAt property value. The endedAt property
      * @param DateTime|null $value Value to set for the endedAt property.
     */
     public function setEndedAt(?DateTime $value): void {
         $this->getBackingStore()->set('endedAt', $value);
+    }
+
+    /**
+     * Sets the exitReason property value. Why an exited Enrollment stopped.
+     * @param EnrollmentExitReason|null $value Value to set for the exitReason property.
+    */
+    public function setExitReason(?EnrollmentExitReason $value): void {
+        $this->getBackingStore()->set('exitReason', $value);
+    }
+
+    /**
+     * Sets the failure property value. The failure category and any diagnostics from its HTTP Step.
+     * @param EnrollmentFailure|null $value Value to set for the failure property.
+    */
+    public function setFailure(?EnrollmentFailure $value): void {
+        $this->getBackingStore()->set('failure', $value);
     }
 
     /**

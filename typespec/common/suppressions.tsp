@@ -17,3 +17,10 @@ enum SuppressionReason {
   complaint,
   manual,
 }
+
+/** The origin of an effective Suppression transition. */
+enum SuppressionOrigin {
+  manual,
+  provider,
+  imported,
+}

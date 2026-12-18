@@ -90,7 +90,7 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("integrationId");
     }
     /**
-     * Gets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+     * Gets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
      * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
@@ -156,7 +156,7 @@ public class SmsStep implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore.set("integrationId", value);
     }
     /**
-     * Sets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+     * Sets the linkTracking property value. Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
      * @param value Value to set for the linkTracking property.
      */
     public void setLinkTracking(@jakarta.annotation.Nullable final Boolean value) {

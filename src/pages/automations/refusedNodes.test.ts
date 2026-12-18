@@ -108,12 +108,15 @@ test("a refusal of the Trigger as a whole lands on the Trigger's node, and one o
 // An Event Trigger's controls are no form's fields, but they take a message by the name of their
 // part of the body, as do its exit events and its goal, which the body holds beside the Trigger.
 test("a refusal of an Event Trigger's part, an exit or the goal lands under the control of that part", () => {
-  const sent = { ...SENT, trigger: { kind: 'event', action: 'paid' } }
+  const sent = {
+    ...SENT,
+    trigger: { kind: 'event', selection: { kind: 'customer', action: 'paid' } },
+  }
   const nodes = refusedNodes(
     refusal({
       'trigger.cooldownHours': ['too long'],
-      'trigger.action': ['the event is empty'],
-      'exitEvents[1].action': ['infrastructure'],
+      'trigger.selection.action': ['the event is empty'],
+      'exitEvents[1].selection.action': ['infrastructure'],
       'goalEvent.filter': ['the filter: no key'],
     }),
     sent,
@@ -127,8 +130,8 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
       null,
       {
         cooldownHours: ['too long'],
-        action: ['the event is empty'],
-        'exitEvents[1].action': ['infrastructure'],
+        'selection.action': ['the event is empty'],
+        'exitEvents[1].selection.action': ['infrastructure'],
         'goalEvent.filter': ['the filter: no key'],
       },
     ],
@@ -159,7 +162,7 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
     refusal({
       'steps.steps[0].value.key': ['blank'],
       'steps.steps[0].field': ['unknown'],
-      'steps.steps[1].awaits.matchers[0].action': ['blank'],
+      'steps.steps[1].awaits.matchers[0].selection.action': ['blank'],
       'steps.steps[1].timeoutSeconds': ['too short'],
     }),
     sent,
@@ -168,7 +171,7 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
   const placedFields = nodes && [...nodes].map(([node, { fields }]) => [node, fields])
   expect(placedFields).toEqual([
     [stepId(2), { key: ['blank'], field: ['unknown'] }],
-    [stepId(3), { 'matchers[0].action': ['blank'], timeoutSeconds: ['too short'] }],
+    [stepId(3), { 'matchers[0].selection.action': ['blank'], timeoutSeconds: ['too short'] }],
   ])
 })
 

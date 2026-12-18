@@ -16,19 +16,19 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The event name the sample carries, for example `contact.created`</summary>
+        /// <summary>The Event to sample. Select one Channel when narrowing a System sample.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? EventType
+        public global::Sphericon.Generated.Models.WebhookEventSelectionInput? EventType
         {
-            get { return BackingStore?.Get<string?>("eventType"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WebhookEventSelectionInput?>("eventType"); }
             set { BackingStore?.Set("eventType", value); }
         }
 #nullable restore
 #else
-        public string EventType
+        public global::Sphericon.Generated.Models.WebhookEventSelectionInput EventType
         {
-            get { return BackingStore?.Get<string>("eventType"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.WebhookEventSelectionInput>("eventType"); }
             set { BackingStore?.Set("eventType", value); }
         }
 #endif
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "eventType", n => { EventType = n.GetStringValue(); } },
+                { "eventType", n => { EventType = n.GetObjectValue<global::Sphericon.Generated.Models.WebhookEventSelectionInput>(global::Sphericon.Generated.Models.WebhookEventSelectionInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -67,7 +67,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("eventType", EventType);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.WebhookEventSelectionInput>("eventType", EventType);
         }
     }
 }

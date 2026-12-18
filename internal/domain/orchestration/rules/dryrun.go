@@ -2,7 +2,6 @@ package rules
 
 import (
 	"context"
-	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -68,15 +67,24 @@ func (m *Module) DryRun(ctx context.Context, s *ent.Scoped, ruleID, eventID int6
 	if stored.Machine {
 		return DryRun{Outcome: Machine}, nil
 	}
-	if stored.ContactID == nil {
+	if stored.ContactID == nil || !stored.LinkedOnRecording {
 		return DryRun{Outcome: NoContact}, nil
 	}
-	ev := Event{ContactID: *stored.ContactID, Action: stored.Action, Properties: events.BoundedProperties(stored.Properties)}
+	if stored.SendLocked || stored.RuleCaused || stored.ReactionSuppressed {
+		return DryRun{Outcome: NotTriggered}, nil
+	}
+	ev := Event{RowID: stored.ID, ContactID: *stored.ContactID, Action: stored.Action, Properties: events.BoundedProperties(stored.Properties)}
 
 	// The draft is what the author is editing, so it is what a dry run tries; with none, the live
 	// version (ADR 0065).
 	v := versioneddefinition.Base(r)
-	triggered := v != nil && slices.Contains(Triggers(v), ev.Action)
+	if v == nil {
+		return DryRun{Outcome: NotTriggered}, nil
+	}
+	triggered, err := matchesTrigger(ctx, s, v, ev)
+	if err != nil {
+		return DryRun{}, err
+	}
 	if !triggered {
 		return DryRun{Outcome: NotTriggered}, nil
 	}

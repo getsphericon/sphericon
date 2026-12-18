@@ -31,7 +31,7 @@ const (
 			{"kind":"customField","key":"plan","test":{"kind":"presence","operator":"set"}},
 			{"kind":"birthday","test":{"kind":"withinLast","days":30}}
 		]},
-		{"kind":"event","action":"order.placed","operator":"atLeast","times":2,"withinDays":7},
+		{"kind":"event","selection":{"kind":"customer","action":"order.placed"},"operator":"atLeast","times":2,"withinDays":7},
 		{"kind":"order","test":{"measure":"count","operator":"atMost","times":0,"withinDays":90}},
 		{"kind":"order","test":{"measure":"last","when":{"kind":"moment","operator":"before","day":"2000-01-02"}}},
 		{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":30}}}
@@ -66,7 +66,7 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	ruled, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: []string{"checkout"},
+		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "checkout"),
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 		Condition: siteapi.NewOptRuleConditionInput(rule),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -114,7 +114,7 @@ func TestSiteConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T) {
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
-			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+			`{"kind":"event","selection":{"kind":"customer","action":"order.created"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
 			"/condition/entries/1/entries/1/filter/entries/0/of",
 		},
@@ -195,7 +195,7 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 			}))
 
 			_, err := edited.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-				Name: siteapi.NewOptName("Misplaced"), TriggerEvents: []string{"checkout"},
+				Name: siteapi.NewOptName("Misplaced"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "checkout"),
 				Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 			}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

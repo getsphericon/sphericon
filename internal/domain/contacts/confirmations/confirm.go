@@ -24,7 +24,7 @@ import (
 )
 
 // RecordConfirmation writes the derived Confirmation read-model row (provenance
-// double_opt_in) and publishes the immutable marketing.confirmed Event in one
+// double_opt_in) and publishes the immutable email.confirmed Event in one
 // transaction (ADR 0013) — the positive mirror of the unsubscribe link. The click on an unexpired
 // link is the person's own act on fresh proof, so before the Confirmation it lifts the address's
 // opt-out of everything (liftEverything); a per-source opt-out stays. It is keyed

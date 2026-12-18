@@ -17,7 +17,7 @@ import (
 // gives it (ADR 0127, ADR 0206).
 func againTrigger(action string, hours int32) siteapi.AutomationTriggerInput {
 	return siteapi.AutomationTriggerInput{OneOf: siteapi.NewEventTriggerInputAutomationTriggerInputSum(siteapi.EventTriggerInput{
-		Kind: siteapi.EventTriggerInputKindEvent, Action: action,
+		Kind: siteapi.EventTriggerInputKindEvent, Selection: testhelper.SiteTrigger(action).OneOf.EventTriggerInput.Selection,
 		EntryPolicy:   siteapi.NewOptEntryPolicy(siteapi.EntryPolicyAgain),
 		CooldownHours: siteapi.NewOptEntryCooldownHours(siteapi.EntryCooldownHours(hours)),
 	})}
@@ -40,11 +40,11 @@ func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 
-	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldownHours":2,"enrollmentKey":""}`
+	want := `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"again","cooldownHours":2,"enrollmentKey":""}`
 	stored := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
 	assert.JSONEq(t, want, stored)
 	replaced := testhelper.JSONOf(t, &reset.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
 		"a Trigger replaces its Entry policy with it")
 }
 

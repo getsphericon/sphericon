@@ -1,6 +1,7 @@
 import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
+import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import type { EventFilterDraft } from './definition.ts'
 
@@ -10,6 +11,7 @@ import type { EventFilterDraft } from './definition.ts'
 export function EventFilterField({
   label,
   action,
+  channels,
   value,
   onChange,
   errors,
@@ -17,6 +19,7 @@ export function EventFilterField({
   // The filter's name to assistive technology, the label its form shows above it.
   label: string
   action: string
+  channels?: ChannelStateChannel[] | undefined
   value: EventFilterDraft
   onChange: (filter: EventFilterDraft) => void
   // What is wrong with the filter, each at its path below it.
@@ -31,6 +34,7 @@ export function EventFilterField({
         workspaceId={workspaceId}
         label={label}
         action={action}
+        {...(channels ? { channels } : {})}
         value={value}
         onChange={onChange}
         errors={errors}

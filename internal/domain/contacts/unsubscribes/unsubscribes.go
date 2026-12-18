@@ -420,11 +420,11 @@ func (m *Module) AddSMS(ctx context.Context, s *ent.Scoped, in AddSMSInput) (Cha
 
 // LiftSMS lifts the Channel-wide opt-out of a phone number: the person texted START, at at. Nothing
 // to lift is a no-op. It records no consent: the START's Confirmation is the caller's to record.
-// It reports false and lifts nothing for a START older than the number's opt-out state: the
+// It reports an unadmitted return for a START older than the number's opt-out state: the
 // person stopped after it (ADR 0154).
-func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentstamps.Occurrence) (bool, error) {
-	admitted, _, err := m.liftEverything(ctx, s, channels.SMS, number, at)
-	return admitted, err
+func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at consentstamps.Occurrence) (Lift, error) {
+	admitted, n, err := m.liftEverything(ctx, s, channels.SMS, number, at)
+	return Lift{Admitted: admitted, Lifted: n > 0}, err
 }
 
 // LiftEmailInput identifies an email return from the opt-out of everything.

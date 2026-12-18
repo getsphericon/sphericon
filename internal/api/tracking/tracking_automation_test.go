@@ -55,14 +55,18 @@ func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, linkA, resp.Header().Get("Location"))
 
-	for _, name := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
-		got := testhelper.Queued[*sendingevents.EmailEngagement](t, env, name)
-		messageIDs := lo.Map(got, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.OutboundMessageID })
-		require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, messageIDs, name)
-		e := got[0]
-		assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, e.AutomationID)
-		assert.Zero(t, e.BroadcastID, "an Automation email belongs to no Broadcast")
-	}
+	opens := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
+	clicks := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, lo.Map(opens, func(e *sendingevents.EmailEngagement, _ int) int64 {
+		return e.OutboundMessageID
+	}))
+	require.Equal(t, []int64{fixtures.OutboundMessageAutomationTrackedID}, lo.Map(clicks, func(e *sendingevents.MessageClick, _ int) int64 {
+		return e.OutboundMessageID
+	}))
+	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, opens[0].AutomationID)
+	assert.EqualValues(t, fixtures.AutomationWelcomeSeriesID, clicks[0].AutomationID)
+	assert.Zero(t, opens[0].BroadcastID)
+	assert.Zero(t, clicks[0].BroadcastID)
 }
 
 // The click Event of an Automation email names the version and the Step id that sent it (ADR 0191),
@@ -73,7 +77,7 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.EmailClicked),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.MessageClicked),
 		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),
 	})
 	require.NoError(t, err)

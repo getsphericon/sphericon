@@ -189,12 +189,26 @@ model ListTestOf<Filter> {
 model ListTest is ListTestOf<ElementFilter>;
 model ListTestInput is ListTestOf<ElementFilterInput>;
 
+/** Compare a boolean Event property with true or false. */
+enum BooleanPropertyOperator {
+  isTrue,
+  isFalse,
+}
+
+model BooleanPropertyTest {
+  kind: "boolean";
+  operator: BooleanPropertyOperator;
+}
+
+model BooleanPropertyTestInput is BooleanPropertyTest;
+
 /** What a test asks of an Event property, including a filter of one list element. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union EventPropertyTest {
   text: TextTest,
   number: NumberTest,
   presence: PresenceTest,
+  boolean: BooleanPropertyTest,
   list: ListTest,
 }
 
@@ -204,6 +218,7 @@ union EventPropertyTestInput {
   text: TextTestInput,
   number: NumberTestInput,
   presence: PresenceTestInput,
+  boolean: BooleanPropertyTestInput,
   list: ListTestInput,
 }
 
@@ -351,16 +366,41 @@ enum EventCountOperator {
   atMost,
 }
 
+/** A System action and the explicit set of Channels to count. An action without a Channel takes an empty set. */
+model CountSystemEventSelection {
+  kind: "system";
+  action: CountSystemEventAction;
+  channels: ChannelStateChannel[];
+}
+
+/** A System action or a customer action to count. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventCountSelection {
+  system: CountSystemEventSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+model CountSystemEventSelectionInput is CountSystemEventSelection;
+model CountCustomerEventSelectionInput is CustomerEventSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventCountSelectionInput {
+  system: CountSystemEventSelectionInput,
+  customer: CountCustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
 /** A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
  * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
  * (ADR 0215). */
-model EventLeafOf<Filter> {
+model EventLeafOf<Filter, Selection> {
   kind: "event";
 
-  /** The Event action counted */
-  action: string;
+  /** The Event action and applicable Channels counted */
+  selection: Selection;
 
   /** How the count is bounded */
   operator: EventCountOperator;
@@ -376,7 +416,7 @@ model EventLeafOf<Filter> {
   /** Count only the Events whose properties pass these tests, as an Event matcher's filter does;
    * absent, every Event of the action counts. On a message's sent, delivery and engagement Events
    * it may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of
-   * contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,
+   * contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed, tested by eq or neq,
    * name a Tag or Custom field, which is then kept from removal while the Condition names it. */
   filter?: Filter;
 }
@@ -590,8 +630,8 @@ model EngagementTrackingLeafInput
   is EngagementTrackingLeafOf<EngagementTrackingTestInput>;
 model CustomFieldLeaf is CustomFieldLeafOf<CustomFieldTest>;
 model CustomFieldLeafInput is CustomFieldLeafOf<CustomFieldTestInput>;
-model EventLeaf is EventLeafOf<EventFilter>;
-model EventLeafInput is EventLeafOf<EventFilterInput>;
+model EventLeaf is EventLeafOf<EventFilter, EventCountSelection>;
+model EventLeafInput is EventLeafOf<EventFilterInput, EventCountSelectionInput>;
 
 /** A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
  * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which

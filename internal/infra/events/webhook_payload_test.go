@@ -10,12 +10,14 @@ import (
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // webhookContract is the contract's WebhookEvent union: each type's variant, and the variant of a
@@ -50,7 +52,7 @@ func loadWebhookContract(t *testing.T) webhookContract {
 }
 
 // validate checks body against the variant of its type, closed: beyond the schema's own types and
-// required keys, a key the schema does not declare and a declared key that is missing both fail.
+// required keys, any key the schema does not declare also fails.
 func (c webhookContract) validate(body []byte) error {
 	var value map[string]any
 	if err := json.Unmarshal(body, &value); err != nil {
@@ -70,8 +72,8 @@ func (c webhookContract) validate(body []byte) error {
 	return closed(schema.Value, value, "")
 }
 
-// closed reports a key of value that s does not declare, or one it declares that value lacks, at
-// any depth; a JSON object open by its schema (additionalProperties) is not walked.
+// closed reports any key the schema does not declare. A JSON object open by its
+// schema (additionalProperties) is not walked. VisitJSON checks required keys.
 func closed(s *openapi3.Schema, value any, at string) error {
 	if len(s.AnyOf) > 0 {
 		if value == nil {
@@ -97,11 +99,7 @@ func closed(s *openapi3.Schema, value any, at string) error {
 				return err
 			}
 		}
-		for key := range s.Properties {
-			if _, present := v[key]; !present {
-				return fmt.Errorf("%s/%s is missing", at, key)
-			}
-		}
+
 	case []any:
 		for i, item := range v {
 			if err := closed(s.Items.Value, item, fmt.Sprintf("%s/%d", at, i)); err != nil {
@@ -130,6 +128,105 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 		})
 	}
 	require.Equal(t, types, slices.Sorted(maps.Keys(contract.mapping)))
+	selectable := slices.DeleteFunc(slices.Clone(systemevent.Actions), func(action string) bool {
+		capability, known := systemevent.ForAction(action)
+		require.True(t, known)
+		return !capability.Allows(systemevent.UseWebhook, nil) && !slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
+			return capability.Allows(systemevent.UseWebhook, []string{channel})
+		})
+	})
+	operational := contract.doc.Components.Schemas["WebhookOperationalAction"].Value.Enum
+	for _, action := range operational {
+		selectable = append(selectable, action.(string))
+	}
+	require.ElementsMatch(t, types, selectable, "every selectable action has a registered, conforming payload")
+
+}
+
+// The registry samples go through the same projection methods as live occurrences.
+func TestRegisteredSystemProjectionsMatchTheirHistorySchema(t *testing.T) {
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	doc, err := openapi3.NewLoader().LoadFromFile("../../../openapi/site.openapi.json")
+	require.NoError(t, err)
+	history := doc.Components.Schemas["SystemHistoryEvent"].Value
+	for _, action := range systemevent.Actions {
+		policy, known := systemevent.ForAction(action)
+		require.True(t, known, action)
+		for _, channel := range historyChannels(policy) {
+			t.Run(action+"/"+channel, func(t *testing.T) {
+				require.True(t, policy.Allows(systemevent.UseHistory, channelSelection(channel)))
+				sample := events.ProjectionSample(registry, 7, action, channel, at)
+				projection, ok := events.ProjectionOf(sample)
+				require.True(t, ok, "the event must project into history")
+				require.Equal(t, action, projection.Action)
+				require.Equal(t, channel, systemevent.ChannelOf(action, projection.Properties["channel"]))
+				variant := history.Discriminator.Mapping[action].Ref
+				schema := doc.Components.Schemas[strings.TrimPrefix(variant, "#/components/schemas/")]
+				require.NotNil(t, schema, "the projected action must have a variant")
+				wire, err := json.Marshal(map[string]any{
+					"action": action, "channel": lo.EmptyableToPtr(channel),
+					"properties": lo.Ternary(len(projection.Properties) == 0, nil, projection.Properties),
+				})
+				require.NoError(t, err)
+				var properties map[string]any
+				require.NoError(t, json.Unmarshal(wire, &properties))
+				require.NoError(t, schema.Value.VisitJSON(properties, openapi3.EnableFormatValidation()), "%s", wire)
+				require.NoError(t, closed(schema.Value, properties, ""))
+			})
+		}
+	}
+}
+
+func historyChannels(policy systemevent.Capability) []string {
+	channels := policy.ApplicableChannels()
+	return lo.Ternary(len(channels) == 0, []string{""}, channels)
+}
+
+func channelSelection(channel string) []string {
+	if channel == "" {
+		return nil
+	}
+	return []string{channel}
+}
+
+func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {
+	contract := loadWebhookContract(t)
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for _, scenario := range []struct {
+		channel, destination string
+	}{
+		{channel: "email", destination: events.SampleEmail},
+		{channel: "sms", destination: events.SamplePhone},
+		{channel: "telegram", destination: "123456789"},
+	} {
+		t.Run(scenario.channel, func(t *testing.T) {
+			for _, action := range systemevent.MessageOutcomeActions {
+				d, err := registry.SampleWebhookFor(7, "evt_1", action, scenario.channel, at)
+				require.NoError(t, err)
+				require.Equal(t, scenario.channel, d.Channel)
+				body, err := d.Body(t.Context())
+				require.NoError(t, err)
+				require.NoError(t, contract.validate(body))
+				var payload struct {
+					Data struct {
+						Channel        string `json:"channel"`
+						Destination    string `json:"destination"`
+						EnrollmentID   string `json:"enrollmentId"`
+						AutomationStep struct {
+							Version int    `json:"version"`
+							StepID  string `json:"stepId"`
+						} `json:"automationStep"`
+					} `json:"data"`
+				}
+				require.NoError(t, json.Unmarshal(body, &payload))
+				require.Equal(t, scenario.channel, payload.Data.Channel)
+				require.Equal(t, scenario.destination, payload.Data.Destination)
+				require.NotEmpty(t, payload.Data.EnrollmentID)
+				require.Positive(t, payload.Data.AutomationStep.Version)
+				require.NotEmpty(t, payload.Data.AutomationStep.StepID)
+			}
+		})
+	}
 }
 
 func TestTelegramOptOutWebhookNamesTheScopeIndependentlyOfTheOrigin(t *testing.T) {
@@ -183,6 +280,41 @@ func TestWebhookPayloadNamesItsTypeAndIDs(t *testing.T) {
 	require.JSONEq(t, `{
 		"id": "evt_1", "type": "contact.created", "occurredAt": "2026-03-01T12:00:00Z",
 		"workspaceId": "7", "subject": "person@example.com", "contactId": "1001",
-		"data": {"contactId": "1001", "email": "person@example.com"}
+		"data": {"contactId": "1001", "email": "person@example.com", "source": "api"}
 	}`, string(body))
+}
+
+func TestContactFieldWebhookPreservesTheNewValueAndOmitsItOnClear(t *testing.T) {
+	contract := loadWebhookContract(t)
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for _, scenario := range []struct {
+		name, key, coreField string
+		newValue             any
+		want                 string
+	}{
+		{"false is still a set", "renewal_enabled", "", false, `{"contactId":"1001","email":null,"fieldKind":"custom","customFieldKey":"renewal_enabled","operation":"set","newValue":false}`},
+		{"clear a core field", "", "city", nil, `{"contactId":"1001","email":null,"fieldKind":"core","coreField":"city","operation":"cleared"}`},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			ev := &contactevents.ContactFieldChanged{
+				WorkspaceID: 7, ContactID: events.SampleContactID,
+				Key: scenario.key, CoreField: scenario.coreField, Value: scenario.newValue,
+			}
+			data, err := json.Marshal(ev)
+			require.NoError(t, err)
+			delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+				ID: "evt_1", Name: ev.EventName(), Version: ev.EventVersion(), WorkspaceID: ev.WorkspaceID,
+				OccurredAt: at, RecordedAt: at, Data: data,
+			})
+			require.NoError(t, err)
+			body, err := delivery.Body(t.Context())
+			require.NoError(t, err)
+			require.NoError(t, contract.validate(body), "%s", body)
+			var payload struct {
+				Data json.RawMessage `json:"data"`
+			}
+			require.NoError(t, json.Unmarshal(body, &payload))
+			require.JSONEq(t, scenario.want, string(payload.Data))
+		})
+	}
 }

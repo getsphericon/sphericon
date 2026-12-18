@@ -192,15 +192,11 @@ func permitted(op externalapi.OperationName, auth *TokenAuth) error {
 	if !declared {
 		return ErrClosedToTokens.With(op)
 	}
-	missing := lo.Reject(required, func(s apitokens.Scope, _ int) bool { return HasScope(auth, s) })
-	if len(missing) > 0 {
-		return ErrScopeRequired.With(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", "))
+	if err := requireScopes(auth, required); err != nil {
+		return err
 	}
 	if auth.Membership == nil {
 		return nil
-	}
-	if err := memberships.MayGrant(auth.Membership.Role, lo.Map(required, func(s apitokens.Scope, _ int) string { return string(s) })); err != nil {
-		return err
 	}
 	for _, p := range ExternalOperationPermissions[op] {
 		if err := memberships.Require(auth.Membership.Role, p); err != nil {
@@ -208,6 +204,22 @@ func permitted(op externalapi.OperationName, auth *TokenAuth) error {
 		}
 	}
 	return nil
+}
+
+// RequireTokenScopes checks the additional scopes a specific request body needs.
+func RequireTokenScopes(ctx context.Context, required ...apitokens.Scope) error {
+	return requireScopes(GetTokenAuth(ctx), required)
+}
+
+func requireScopes(auth *TokenAuth, required []apitokens.Scope) error {
+	missing := lo.Reject(required, func(s apitokens.Scope, _ int) bool { return HasScope(auth, s) })
+	if len(missing) > 0 {
+		return ErrScopeRequired.With(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", "))
+	}
+	if auth.Membership == nil {
+		return nil
+	}
+	return memberships.MayGrant(auth.Membership.Role, lo.Map(required, func(s apitokens.Scope, _ int) string { return string(s) }))
 }
 
 // ErrScopeRequired refuses a valid API token an operation it lacks a scope of (403), with the

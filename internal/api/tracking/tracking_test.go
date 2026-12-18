@@ -64,7 +64,7 @@ func confirmPath(t *testing.T, tr *messagetoken.Tracker, target linktarget.Confi
 // Double opt-in (ADR 0013): GET /e/confirm/{token} renders the SPA page and records
 // nothing (scanner-safe); only the site API's POST /site/confirmations/{token}
 // records the confirmation, and it is idempotent and publishes exactly one
-// marketing.confirmed event.
+// email.confirmed event.
 func TestConfirmEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -121,8 +121,8 @@ func TestConfirmEndpoint(t *testing.T) {
 	require.NoError(t, err, "repeated POST does not duplicate the confirmation")
 	assert.Equal(t, row.ID, again.ID, "repeated POST does not duplicate the confirmation")
 
-	// Exactly one marketing.confirmed event was published: one confirmation event, published once.
-	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{"email": *c.Email})
+	// Exactly one email.confirmed event was published: one confirmation event, published once.
+	env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": *c.Email})
 }
 
 func TestDestinationRoutesRefuseAlteredWrongPurposeAndFormerSignedTokens(t *testing.T) {
@@ -342,7 +342,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	})
 	names := lo.Map(forRecipient, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
 	assert.Contains(t, names, systemevent.EmailOpened)
-	assert.Contains(t, names, systemevent.EmailClicked)
+	assert.Contains(t, names, systemevent.MessageClicked)
 	assert.Contains(t, names, systemevent.EmailUnsubscribed)
 }
 

@@ -17,8 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // The Enrollment key (ADR 0165): a version keyed by a property of its Trigger Event runs one
@@ -92,6 +94,38 @@ func TestAnEventWithoutTheKeyPropertyRecordsNoEnrollmentKey(t *testing.T) {
 	assert.Empty(t, runs)
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonNoEnrollmentKey}, reasons)
+}
+
+func TestKeyedEnrollmentOutcomesPairWhenOrdersEndInReverse(t *testing.T) {
+	env := testhelper.Setup(t)
+	contact := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	order(t, env, contact.ID, orderPlaced, moment(50), keyed("A"))
+	order(t, env, contact.ID, orderPlaced, moment(40), keyed("B"))
+	order(t, env, contact.ID, orderCancelled, moment(30), keyed("B"))
+	order(t, env, contact.ID, orderPaid, moment(20), keyed("A"))
+	order(t, env, contact.ID, orderCancelled, moment(10), keyed("A"))
+
+	starts := testhelper.Queued[*orchestrationevents.EnrollmentChange](t, env, systemevent.AutomationEnrolled)
+	exits := testhelper.Queued[*orchestrationevents.EnrollmentChange](t, env, systemevent.AutomationExited)
+	goals := testhelper.Queued[*orchestrationevents.EnrollmentChange](t, env, systemevent.AutomationGoalReached)
+	ids := func(changes []*orchestrationevents.EnrollmentChange) []string {
+		return lo.Map(changes, func(change *orchestrationevents.EnrollmentChange, _ int) string {
+			return change.EnrollmentID
+		})
+	}
+	startIDs, exitIDs, goalIDs := ids(starts), ids(exits), ids(goals)
+	paired := append(slices.Clone(goalIDs), exitIDs...)
+	require.Equal(t, startIDs, paired)
+	require.NotEmpty(t, goals)
+	require.NotEmpty(t, exits)
+	assert.NotEmpty(t, goals[0].EnrollmentID)
+	assert.NotEqual(t, goals[0].EnrollmentID, exits[0].EnrollmentID)
+	assert.Equal(t, starts[1].AutomationVersion, exits[0].AutomationVersion)
+	assert.Equal(t, starts[1].AutomationID, exits[0].AutomationID)
+	assert.Equal(t, "configured", exits[0].Reason)
+	assert.Equal(t, orderCancelled, exits[0].DecidingAction)
+	assert.Equal(t, orderPaid, goals[0].DecidingAction)
+	assert.NotNil(t, exits[0].StepID)
 }
 
 // Keyed by order_id, orders A and B make two active Enrollments, each keeping its value; a cancel

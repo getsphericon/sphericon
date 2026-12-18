@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -33,18 +34,18 @@ func checkObservationSelection(t *rapid.T) {
 	}
 	cases := []sample{
 		{&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, OutboundMessageID: id, Machine: machine}, systemevent.EmailOpened, true},
-		{&sendingevents.EmailEngagement{Action: systemevent.EmailClicked, OutboundMessageID: id, Machine: machine}, systemevent.EmailClicked, true},
-		{&sendingevents.SmsClicked{OutboundMessageID: id, Machine: machine}, systemevent.SmsClicked, true},
-		{&sendingevents.TelegramClicked{OutboundMessageID: id, Machine: machine}, systemevent.TelegramClicked, true},
-		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
-		{&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
-		{&sendingevents.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
+		{&sendingevents.MessageClick{Channel: channels.Email, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
+		{&sendingevents.MessageClick{Channel: channels.SMS, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
+		{&sendingevents.MessageClick{Channel: channels.Telegram, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
+		{&sendingevents.MessageDelivery{Action: systemevent.MessageDelivered, OutboundMessageID: id}, systemevent.MessageDelivered, false},
+		{&sendingevents.MessageDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
+		{&sendingevents.MessageDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},
 		{&contactevents.MessageUnsubscribed{OutboundMessageID: id}, contactevents.NameMessageUnsubscribed, false},
 		{&sendingevents.EmailEngagement{Action: noise, OutboundMessageID: id}, "", false},
-		{&sendingevents.EmailDelivery{Action: noise, OutboundMessageID: id}, "", false},
-		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},
-		{&sendingevents.EmailDelivery{Action: systemevent.EmailDropped, OutboundMessageID: id}, "", false},
-		{&sendingevents.SmsDelivery{Action: systemevent.SmsDelivered, OutboundMessageID: id}, "", false},
+		{&sendingevents.MessageDelivery{Action: noise, OutboundMessageID: id}, "", false},
+		{&sendingevents.MessageDelivery{Action: systemevent.EmailDelayed, OutboundMessageID: id}, "", false},
+		{&sendingevents.MessageDelivery{Action: systemevent.EmailDropped, OutboundMessageID: id}, "", false},
+		{&sendingevents.MessageDelivery{Action: systemevent.MessageDelivered, Channel: channels.SMS, OutboundMessageID: id}, "", false},
 		{&sendingevents.SmsStopObserved{OutboundMessageID: id}, "", false},
 	}
 	selected := rapid.SampledFrom(cases).Draw(t, "event")

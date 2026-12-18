@@ -30,7 +30,8 @@ func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 	assert.Equal(t, "rule-clicked", live.Actions[0].Tag)
 	assert.EqualValues(t, 2, draft.Number)
 	assert.Equal(t, "rule-clicked-v2", draft.Actions[0].Tag)
-	assert.Equal(t, []string{"rule_click"}, draft.TriggerEvents)
+	draftActions := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
+	assert.Equal(t, []string{"rule_click"}, draftActions)
 }
 
 // The editor sends every field on save, the empty group for no Condition: saving a live Rule
@@ -41,7 +42,7 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 
 	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.SiteUpdateRuleInput{
 		Name:          "Either of two events",
-		TriggerEvents: []string{"rule_multi_a", "rule_multi_b"},
+		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_multi_a", "rule_multi_b"),
 		Condition:     testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
 		Actions: []siteapi.SiteRuleActionEdit{
 			actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi")),

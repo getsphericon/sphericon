@@ -38,7 +38,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Create a resource
+        # Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
         # @param body Request body for creating a webhook endpoint
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of webhook_resource
@@ -68,7 +68,7 @@ module Sphericon
           request_info
         end
 
-        # Create a resource
+        # Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
         # @param body Request body for creating a webhook endpoint
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

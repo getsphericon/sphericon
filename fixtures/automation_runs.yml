@@ -4233,7 +4233,7 @@
   ordinal: 1
   workspace_id: 928104
   progress_state: active
-  event_action: email.clicked
+  event_action: message.clicked
   current_step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
   resume_at: '{{hoursAhead 1}}'
   began_at: '{{hoursAgo 3}}'
@@ -4248,7 +4248,7 @@
   ordinal: 1
   workspace_id: 928105
   progress_state: exited
-  event_action: email.clicked
+  event_action: message.clicked
   current_step_id: 'ff98b46d-d5c6-433b-bd2c-7fbbddbbcf11'
   began_at: '{{hoursAgo 3}}'
   ended_at: '{{hoursAgo 2}}'

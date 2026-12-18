@@ -170,7 +170,7 @@ func TestDeletingAContactKeepsItsEvents(t *testing.T) {
 // error, and it is neither stored nor published again.
 func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	bounce := &sendingevents.EmailDelivery{
+	bounce := &sendingevents.MessageDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, Email: "repeat@example.com",
 		BounceKind: systemevent.BounceKindHard, DedupID: "sns-1/repeat@example.com",
 	}
@@ -181,8 +181,8 @@ func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	stored, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SourceID(systemevent.EmailBounced+":sns-1/repeat@example.com")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, bounce.Action, stored.Action)
-	published := testhelper.Queued[*sendingevents.EmailDelivery](t, env, systemevent.EmailBounced)
-	assert.Equal(t, []*sendingevents.EmailDelivery{bounce}, published)
+	published := testhelper.Queued[*sendingevents.MessageDelivery](t, env, systemevent.EmailBounced)
+	assert.Equal(t, []*sendingevents.MessageDelivery{bounce}, published)
 	recorded := testhelper.Queued[*contactevents.EmailSuppressionRecorded](t, env, contactevents.NameEmailSuppressionRecorded)
 	addresses := lo.Map(recorded, func(e *contactevents.EmailSuppressionRecorded, _ int) string { return e.Email })
 	assert.Equal(t, []string{bounce.Email}, addresses)

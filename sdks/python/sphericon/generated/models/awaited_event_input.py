@@ -7,7 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .awaited_event_input_kind import AwaitedEventInput_kind
-    from .event_matcher_input import EventMatcherInput
+    from .wait_event_matcher_input import WaitEventMatcherInput
     from .wait_for_event_condition_input import WaitForEventConditionInput
 
 @dataclass
@@ -23,7 +23,7 @@ class AwaitedEventInput(BackedModel, Parsable):
     # The kind property
     kind: Optional[AwaitedEventInput_kind] = None
     # The Event matchers it waits for, at least one, none twice: an Event of a matcher's action whoseproperties pass its filter. A matcher on an action an exit or the goal of the version matcheswith no filter refuses the save, naming the Step: that Event would end the enrollment, nevertake `arrived`.
-    matchers: Optional[list[EventMatcherInput]] = None
+    matchers: Optional[list[WaitEventMatcherInput]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AwaitedEventInput:
@@ -42,17 +42,17 @@ class AwaitedEventInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .awaited_event_input_kind import AwaitedEventInput_kind
-        from .event_matcher_input import EventMatcherInput
+        from .wait_event_matcher_input import WaitEventMatcherInput
         from .wait_for_event_condition_input import WaitForEventConditionInput
 
         from .awaited_event_input_kind import AwaitedEventInput_kind
-        from .event_matcher_input import EventMatcherInput
+        from .wait_event_matcher_input import WaitEventMatcherInput
         from .wait_for_event_condition_input import WaitForEventConditionInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(WaitForEventConditionInput)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AwaitedEventInput_kind)),
-            "matchers": lambda n : setattr(self, 'matchers', n.get_collection_of_object_values(EventMatcherInput)),
+            "matchers": lambda n : setattr(self, 'matchers', n.get_collection_of_object_values(WaitEventMatcherInput)),
         }
         return fields
     

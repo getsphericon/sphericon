@@ -159,7 +159,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
-	_, err = m.written(ctx, s, contact.SourceInstance, before, q.Save, true)
+	_, err = m.written(ctx, s, contact.SourceInstance, before, q.Save, true, Core{})
 	return err
 }
 

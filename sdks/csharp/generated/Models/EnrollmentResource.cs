@@ -82,6 +82,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<Guid?>("currentStepId"); }
             set { BackingStore?.Set("currentStepId", value); }
         }
+        /// <summary>The Event action that decided the exit or goal, when one did.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? DecidingAction
+        {
+            get { return BackingStore?.Get<string?>("decidingAction"); }
+            set { BackingStore?.Set("decidingAction", value); }
+        }
+#nullable restore
+#else
+        public string DecidingAction
+        {
+            get { return BackingStore?.Get<string>("decidingAction"); }
+            set { BackingStore?.Set("decidingAction", value); }
+        }
+#endif
         /// <summary>Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is</summary>
         public global::Sphericon.Generated.Models.DeferralCause? DeferralCause
         {
@@ -100,7 +116,13 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("endedAt"); }
             set { BackingStore?.Set("endedAt", value); }
         }
-        /// <summary>Present on a failed Enrollment whose failure an HTTP step recorded</summary>
+        /// <summary>Why an exited Enrollment stopped.</summary>
+        public global::Sphericon.Generated.Models.EnrollmentExitReason? ExitReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentExitReason?>("exitReason"); }
+            set { BackingStore?.Set("exitReason", value); }
+        }
+        /// <summary>Present when the Enrollment failed.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EnrollmentFailure? Failure
@@ -198,6 +220,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("resumeAt"); }
             set { BackingStore?.Set("resumeAt", value); }
         }
+        /// <summary>The reviewed Segment revision and observation that started this Enrollment.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SegmentEnrollmentEntry? SegmentEntry
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentEnrollmentEntry?>("segmentEntry"); }
+            set { BackingStore?.Set("segmentEntry", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SegmentEnrollmentEntry SegmentEntry
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>("segmentEntry"); }
+            set { BackingStore?.Set("segmentEntry", value); }
+        }
+#endif
         /// <summary>The Steps the Enrollment reached, in order.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -251,9 +289,11 @@ namespace Sphericon.Generated.Models
                 { "contactId", n => { ContactId = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "currentStepId", n => { CurrentStepId = n.GetGuidValue(); } },
+                { "decidingAction", n => { DecidingAction = n.GetStringValue(); } },
                 { "deferralCause", n => { DeferralCause = n.GetEnumValue<global::Sphericon.Generated.Models.DeferralCause>(); } },
                 { "deferredSince", n => { DeferredSince = n.GetDateTimeOffsetValue(); } },
                 { "endedAt", n => { EndedAt = n.GetDateTimeOffsetValue(); } },
+                { "exitReason", n => { ExitReason = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentExitReason>(); } },
                 { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>(global::Sphericon.Generated.Models.EnrollmentFailure.CreateFromDiscriminatorValue); } },
                 { "http", n => { Http = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.KeptResponse>(global::Sphericon.Generated.Models.KeptResponse.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
@@ -262,6 +302,7 @@ namespace Sphericon.Generated.Models
                 { "ordinal", n => { Ordinal = n.GetIntValue(); } },
                 { "progressState", n => { ProgressState = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>(); } },
                 { "resumeAt", n => { ResumeAt = n.GetDateTimeOffsetValue(); } },
+                { "segmentEntry", n => { SegmentEntry = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>(global::Sphericon.Generated.Models.SegmentEnrollmentEntry.CreateFromDiscriminatorValue); } },
                 { "timeline", n => { Timeline = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>(global::Sphericon.Generated.Models.EnrollmentTimelineStep.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -278,9 +319,11 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("contactId", ContactId);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteGuidValue("currentStepId", CurrentStepId);
+            writer.WriteStringValue("decidingAction", DecidingAction);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.DeferralCause>("deferralCause", DeferralCause);
             writer.WriteDateTimeOffsetValue("deferredSince", DeferredSince);
             writer.WriteDateTimeOffsetValue("endedAt", EndedAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentExitReason>("exitReason", ExitReason);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>("failure", Failure);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.KeptResponse>("http", Http);
             writer.WriteStringValue("id", Id);
@@ -289,6 +332,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("ordinal", Ordinal);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>("progressState", ProgressState);
             writer.WriteDateTimeOffsetValue("resumeAt", ResumeAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>("segmentEntry", SegmentEntry);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>("timeline", Timeline);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

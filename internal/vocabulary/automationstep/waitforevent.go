@@ -55,7 +55,8 @@ func (AwaitedEvent) AwaitsKind() AwaitsKind { return AwaitsEvent }
 func (a AwaitedEvent) stored() Awaits {
 	matchers := make([]eventmatcher.Matcher, len(a.Matchers))
 	for i, m := range a.Matchers {
-		matchers[i] = eventmatcher.Matcher{Action: strings.TrimSpace(m.Action), Filter: m.Filter}
+		m.Action = strings.TrimSpace(m.Action)
+		matchers[i] = m
 	}
 	return AwaitedEvent{Matchers: matchers, Condition: a.Condition}
 }

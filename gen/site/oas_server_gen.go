@@ -313,9 +313,8 @@ type Handler interface {
 	//
 	// The opens and clicks of an automation's messages, with a count per clicked link, and its results
 	// over a period. The engagement figures are the automation's whole history: opens come from the
-	// `email.opened` Events and clicks from the click Events of every Channel (`email.clicked`,
-	// `telegram.clicked`, `sms.clicked`). The results are read from its enrollments for the chosen period
-	// and the one before it.
+	// `email.opened` Events and clicks from the click Events of every Channel (`message.clicked`). The
+	// results are read from its enrollments for the chosen period and the one before it.
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/report
 	SiteAutomationReportsGet(ctx context.Context, params SiteAutomationReportsGetParams) (*AutomationReport, error)
@@ -437,9 +436,8 @@ type Handler interface {
 	// SiteBroadcastLinksList implements SiteBroadcastLinks_list operation.
 	//
 	// The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
-	// from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
-	// `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
-	// broadcast's stats counts each clicked message once.
+	// from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the
+	// unique click figure in the broadcast's stats counts each clicked message once.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 	SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error)
@@ -2170,7 +2168,8 @@ type Handler interface {
 	SiteUserUpdateMe(ctx context.Context, req *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
 	// SiteWebhooksCreate implements SiteWebhooks_create operation.
 	//
-	// Create a webhook endpoint. Owners and admins only.
+	// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
+	// Suppression management permission.
 	//
 	// POST /workspaces/{workspaceId}/webhooks
 	SiteWebhooksCreate(ctx context.Context, req *CreateWebhookInput, params SiteWebhooksCreateParams) (*SiteWebhookEndpointResource, error)
@@ -2208,7 +2207,8 @@ type Handler interface {
 	SiteWebhooksTest(ctx context.Context, req *TestWebhookInput, params SiteWebhooksTestParams) (*WebhookTestResult, error)
 	// SiteWebhooksUpdate implements SiteWebhooks_update operation.
 	//
-	// Update a webhook endpoint. Owners and admins only.
+	// Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires
+	// Suppression management permission.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
@@ -2341,7 +2341,7 @@ type Handler interface {
 	// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
 	// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
 	// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-	// yet), each with its `marketing.confirmed` Event recorded as history that starts no Automation and
+	// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
 	// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
 	// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
 	// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.

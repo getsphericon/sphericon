@@ -90,8 +90,8 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	account := env.LacunaTwilio(t)
 	text := acceptedText(account, fixtures.OutboundLacunaSmsDeliveryAdaID, fixtures.ContactLacunaAdaPhone)
 	reportStatus(t, env, account, text, "undelivered", "30007")
-	onlyEnvelope(t, env, systemevent.SmsUndelivered)
-	triggers := triggersOn(t, env, systemevent.SmsUndelivered)
+	onlyEnvelope(t, env, systemevent.MessageUndelivered)
+	triggers := triggersOn(t, env, systemevent.MessageUndelivered)
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactLacunaAdaID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
@@ -100,6 +100,21 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 		Where(automationrun.AutomationID(fixtures.AutomationLacunaOnSmsUndeliveredID), automationrun.ContactID(fixtures.ContactLacunaAdaID)).
 		Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, systemevent.SmsUndelivered, *run.EventAction)
+	assert.Equal(t, systemevent.MessageUndelivered, *run.EventAction)
 	assert.Equal(t, "30007", run.EventProperties["errorCode"])
+}
+
+func TestALosingSMSDeliveryReportRemainsVisibleWithoutEnrollingTheContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	account := env.LacunaTwilio(t)
+	text := acceptedText(account, fixtures.OutboundLacunaSmsDeliveryAdaID, fixtures.ContactLacunaAdaPhone)
+	reportStatus(t, env, account, text, "delivered", "")
+	reportStatus(t, env, account, text, "undelivered", "30003")
+
+	env.QueuedOne(t, systemevent.MessageUndelivered, map[string]any{"contactId": fixtures.ContactLacunaAdaID})
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	assert.False(t, env.Unscoped.AutomationRun.Query().
+		Where(automationrun.AutomationID(fixtures.AutomationLacunaOnSmsUndeliveredID), automationrun.ContactID(fixtures.ContactLacunaAdaID)).
+		ExistX(ctx))
 }

@@ -1,8 +1,10 @@
 package site_test
 
 import (
+	"errors"
 	"net/http"
 	"sort"
+	"strconv"
 	"testing"
 	"time"
 
@@ -10,11 +12,153 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
+
+func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	const link = "https://example.com/catalogue-history"
+	click := &sendingevents.MessageClick{
+		Channel: channels.Email, WorkspaceID: fixtures.AcmeID,
+		DedupID: "catalogue-history", ContactID: fixtures.ContactAliceID,
+		Email: fixtures.ContactAliceEmail, Destination: fixtures.ContactAliceEmail, URL: link,
+		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, SendingDomain: "example.com", ProviderMessageID: "catalogue-provider",
+	}
+
+	read := func(contactID siteapi.OptEntityId) []siteapi.SiteEventResource {
+		t.Helper()
+		page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			Action:      siteapi.NewOptString(systemevent.MessageClicked),
+			ContactId:   contactID,
+		})
+		require.NoError(t, err)
+		return lo.Filter(page.Items, func(item siteapi.SiteEventResource, _ int) bool {
+			return string(item.Properties.Value["url"]) == `"`+link+`"`
+		})
+	}
+
+	rollback := errors.New("roll back the change")
+	err := env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
+		if err := pub.Publish(ctx, click); err != nil {
+			return err
+		}
+		return rollback
+	})
+	require.ErrorIs(t, err, rollback)
+	assert.Empty(t, read(siteapi.OptEntityId{}))
+
+	require.NoError(t, env.Bus.Publish(ctx, click))
+	require.NoError(t, env.Bus.Publish(ctx, click))
+	workspace := read(siteapi.OptEntityId{})
+	require.Equal(t, []string{`"` + link + `"`}, lo.Map(workspace, func(item siteapi.SiteEventResource, _ int) string {
+		return string(item.Properties.Value["url"])
+	}))
+	contactID := testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)
+	assert.Equal(t, workspace, read(siteapi.NewOptEntityId(contactID)))
+	assert.Equal(t, contactID, workspace[0].ContactId.Value)
+	assert.Equal(t, siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail), workspace[0].Channel)
+	assert.NotContains(t, workspace[0].Properties.Value, "via")
+	typed, ok := workspace[0].System.Get()
+	require.True(t, ok)
+	data, err := typed.MarshalJSON()
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","properties":{"channel":"email","url":"https://example.com/catalogue-history","sendingDomain":"example.com","providerMessageId":"catalogue-provider","destination":"alice@example.com","machine":false,"outboundMessageId":`+strconv.FormatInt(fixtures.OutboundMessageTrackingSampleID, 10)+`}}`, string(data))
+
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageClick{Channel: channels.Telegram,
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+		Destination: "214365879", URL: link,
+	}))
+	telegram, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
+		ContactId:   siteapi.NewOptEntityId(contactID),
+	})
+	require.NoError(t, err)
+	before, found := lo.Find(telegram.Items, func(item siteapi.SiteEventResource) bool {
+		return item.Channel.Value == siteapi.ChannelStateChannelTelegram && string(item.Properties.Value["url"]) == `"`+link+`"`
+	})
+	require.True(t, found)
+	require.True(t, before.System.IsSet())
+
+	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
+	// test writes: Erasure must redact both click projections in the public history.
+	err = eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)})
+	require.NoError(t, err)
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
+	})
+	require.NoError(t, err)
+	erased, found := lo.Find(page.Items, func(item siteapi.SiteEventResource) bool { return item.ID == workspace[0].ID })
+	require.True(t, found)
+	assert.True(t, erased.ContactId.Null)
+	typed, ok = erased.System.Get()
+	require.True(t, ok)
+	data, err = typed.MarshalJSON()
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","redacted":true,"properties":{"channel":"email","machine":false,"sendingDomain":"example.com"}}`, string(data))
+	telegram, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
+	})
+	require.NoError(t, err)
+	erased, found = lo.Find(telegram.Items, func(item siteapi.SiteEventResource) bool { return item.ID == before.ID })
+	require.True(t, found)
+	typed, ok = erased.System.Get()
+	require.True(t, ok)
+	data, err = typed.MarshalJSON()
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"telegram","redacted":true,"properties":{"channel":"telegram","machine":false}}`, string(data))
+	t.Run("channel-less and uncorrelated facts", testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations)
+}
+
+func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const email = "catalogue-history@example.com"
+
+	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	// test writes: creating the Contact publishes the Channel-less fact under test.
+	_, err := writer.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{Email: externalapi.NewOptNilEmailAddress(email)},
+	}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageDelivery{
+		WorkspaceID: fixtures.AcmeID, Action: systemevent.EmailBounced, Email: email,
+		BounceKind: systemevent.BounceKindHard, ProviderMessageID: "unmatched-provider-message",
+	}))
+
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Email:       siteapi.NewOptString(email),
+	})
+	require.NoError(t, err)
+	typed := make(map[string]string)
+	for i := range page.Items {
+		item := &page.Items[i]
+		fact, ok := item.System.Get()
+		require.True(t, ok, item.Action)
+		body, err := fact.MarshalJSON()
+		require.NoError(t, err)
+		typed[item.Action] = string(body)
+	}
+	assert.JSONEq(t, `{"action":"contact.created","channel":null,"properties":{"source":"api"}}`, typed[systemevent.ContactCreated])
+	assert.JSONEq(t, `{"action":"email.bounced","channel":"email","properties":{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}}`, typed[systemevent.EmailBounced])
+}
 
 func TestSiteEventsListMostRecentFirst(t *testing.T) {
 	env := testhelper.Setup(t)

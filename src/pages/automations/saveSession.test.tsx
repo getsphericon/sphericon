@@ -43,7 +43,7 @@ beforeEach(async () => {
 
 const LIVE: AutomationVersion = {
   number: 1,
-  trigger: eventTrigger('email.clicked'),
+  trigger: eventTrigger('message.clicked'),
   exitEvents: [],
   goalEvent: null,
   steps: { id: stepId(1), steps: [] },
@@ -201,7 +201,7 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('email.clicked')
+    .toHaveValue('message.clicked')
   await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeEnabled()
 })
 

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -327,13 +328,17 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (externalapi.WaitF
 // awaitedEvent maps a Wait for event's Event matchers and its Condition into the typed DTO, each
 // checked as a stored Condition is (convert.Document).
 func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, error) {
-	ev := externalapi.AwaitedEvent{Kind: externalapi.AwaitedEventKindEvent, Matchers: make([]externalapi.EventMatcher, len(a.Matchers))}
+	ev := externalapi.AwaitedEvent{Kind: externalapi.AwaitedEventKindEvent, Matchers: make([]externalapi.WaitEventMatcher, len(a.Matchers))}
 	for i, m := range a.Matchers {
-		matcher, err := eventMatcher(m)
+		selection, err := convert.Document[externalapi.AutomationWaitSelection](m.Selection())
 		if err != nil {
 			return externalapi.AwaitedEvent{}, err
 		}
-		ev.Matchers[i] = matcher
+		filter, err := eventFilter(m.Filter)
+		if err != nil {
+			return externalapi.AwaitedEvent{}, err
+		}
+		ev.Matchers[i] = externalapi.WaitEventMatcher{Selection: selection, Filter: filter}
 	}
 	if a.Condition != nil {
 		cond, err := convert.Document[externalapi.WaitForEventCondition](*a.Condition)
@@ -425,6 +430,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilMailboxProvider
 // goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
+// goverter:extend optEnrollmentExitReason
 // goverter:extend auditDiff
 // goverter:extend nilAuditCredential
 // goverter:extend optWebhookDisabledReason
@@ -950,6 +956,7 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
+	// goverter:map . SegmentObservation | segmentObservation
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
 	// goverter:map Ended | noEnded
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
@@ -957,6 +964,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | endedCount
 	AutomationDeactivatedToResource(source automations.Deactivated) (externalapi.AutomationResource, error)
 	// An Automation a Deactivate answers: its Revision is the ETag (ADR 0222).
@@ -976,6 +984,7 @@ type Converter interface {
 	AutomationVersionToResource(source *ent.AutomationVersion) (externalapi.AutomationVersion, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]externalapi.AutomationExitMatcher, error)
+	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (externalapi.AutomationExitMatcher, error)
@@ -1164,7 +1173,7 @@ type Converter interface {
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
-	// goverter:map . TriggerEvents | github.com/getsphericon/sphericon/internal/domain/orchestration/rules:Triggers
+	// goverter:map . TriggerEvents | ruleTriggerEvents
 	RuleVersionToResource(source *ent.RuleVersion) (externalapi.RuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
@@ -1177,11 +1186,13 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
+	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) externalapi.EnrollmentResource
 	// goverter:map . Timeline | enrollmentTimeline
+	// goverter:map . Failure | enrollmentFailure
 	EnrollmentTimelineToResource(source *ent.AutomationRun) externalapi.EnrollmentTimeline
 	// goverter:map StepID StepId
 	// goverter:map PathID PathId
@@ -1235,6 +1246,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map EventTypes EventTypes | webhookSelections
 	WebhookToResource(source *ent.WebhookEndpoint) externalapi.WebhookResource
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
@@ -1342,6 +1354,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) externalapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
+	// goverter:map ReturnVia | nilConsentReturnVia
+	// goverter:map LiftedRefusal | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) externalapi.ConsentHistoryEntry
 	// goverter:enum:transform value
 	ConsentHistoryKindToResource(source contactconsent.HistoryKind) externalapi.ConsentHistoryKind
@@ -1491,6 +1505,8 @@ type Converter interface {
 	CustomFieldTypeToResource(source customfield.Type) externalapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) externalapi.EnrollmentFailureKind
+	// goverter:enum:transform value
+	EnrollmentExitReasonToResource(source automationrun.ExitReason) externalapi.EnrollmentExitReason
 	// goverter:enum:transform value
 	EnrollmentProgressStateToResource(source automationrun.ProgressState) externalapi.EnrollmentProgressState
 	// goverter:enum:transform value
@@ -1869,11 +1885,28 @@ func segmentCondition(g conditiontree.Segment) (externalapi.SegmentCondition, er
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
+	case automations.SegmentTrigger:
+		snapshot := t.Snapshot
+		condition, err := segmentCondition(snapshot.Condition)
+		if err != nil {
+			return externalapi.AutomationTrigger{}, err
+		}
+		trigger := externalapi.SegmentTrigger{
+			Kind:      externalapi.SegmentTriggerKindSegment,
+			SegmentId: EntityID(snapshot.SegmentID), SegmentName: externalapi.Name(snapshot.Name),
+			SegmentRevision: externalapi.Revision(snapshot.Revision), Condition: condition,
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+		}
+		return externalapi.AutomationTrigger{OneOf: externalapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
+		selection, err := convert.Document[externalapi.AutomationStartSelection](t.Matcher.Selection())
+		if err != nil {
+			return externalapi.AutomationTrigger{}, err
+		}
 		ev := externalapi.EventTrigger{
-			Kind: externalapi.EventTriggerKindEvent, Action: t.Matcher.Action,
+			Kind: externalapi.EventTriggerKindEvent, Selection: selection,
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
@@ -1937,12 +1970,17 @@ func optTrue(value bool) externalapi.OptBool {
 	return externalapi.OptBool{}
 }
 
+func automationExitSelection(m eventmatcher.Matcher) (externalapi.AutomationExitSelection, error) {
+	return convert.Document[externalapi.AutomationExitSelection](m.Selection())
+}
+
 func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
 	f, err := eventFilter(m.Filter)
 	if err != nil {
 		return externalapi.EventMatcher{}, err
 	}
-	return externalapi.EventMatcher{Action: m.Action, Filter: f}, nil
+	selection, err := convert.Document[externalapi.AutomationGoalSelection](m.Selection())
+	return externalapi.EventMatcher{Selection: selection, Filter: f}, err
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.
@@ -1992,6 +2030,10 @@ func messageDeliveryState(c Converter, m *ent.OutboundMessage) externalapi.Messa
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
+}
+
+func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) externalapi.OptEnrollmentExitReason {
+	return convert.OptVia[externalapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -2227,6 +2269,14 @@ func setFieldValue(v ruleaction.Value) externalapi.SetFieldValue {
 	case ruleaction.Clear:
 	}
 	return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldClearSetFieldValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})}
+}
+
+func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
+	var via externalapi.ConsentReturnVia
+	if err := via.UnmarshalText([]byte(value)); err != nil {
+		return externalapi.NilConsentReturnVia{Null: true}
+	}
+	return externalapi.NewNilConsentReturnVia(via)
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
@@ -2831,4 +2881,33 @@ func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
 
 func connectionLocation(id externalapi.EntityId) string {
 	return apilinks.ConnectionsGet(string(id)).String()
+}
+
+func segmentObservation(a *ent.Automation) externalapi.OptSegmentObservation {
+	c := a.Edges.OccurrenceCursor
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+		return externalapi.OptSegmentObservation{}
+	}
+	return externalapi.NewOptSegmentObservation(externalapi.SegmentObservation{
+		StartedAt:  timestamp(c.SpanStartedAt),
+		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
+		GapAt:      segmentObservationTime(c.SegmentGapAt),
+	})
+}
+
+func segmentObservationTime(t *time.Time) externalapi.OptTimestamp {
+	if t == nil {
+		return externalapi.OptTimestamp{}
+	}
+	return externalapi.NewOptTimestamp(timestamp(*t))
+}
+
+func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentEnrollmentEntry {
+	if entry == nil {
+		return externalapi.OptSegmentEnrollmentEntry{}
+	}
+	return externalapi.NewOptSegmentEnrollmentEntry(externalapi.SegmentEnrollmentEntry{
+		Revision:   revision(entry.Revision),
+		ObservedAt: timestamp(entry.ObservedAt),
+	})
 }

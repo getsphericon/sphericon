@@ -19,32 +19,30 @@ import (
 
 // Subscriptions reads which endpoints receive an event, for the dispatcher that queues their
 // deliveries. It needs nothing but the scope it is given.
-type Subscriptions struct{ registry *events.Registry }
+type Subscriptions struct{}
 
-// NewSubscriptions builds the reader of the endpoints' subscriptions.
-func NewSubscriptions(registry *events.Registry) *Subscriptions {
-	return &Subscriptions{registry: registry}
-}
-
-// Subscribed returns the Workspace's enabled endpoints that receive the event named eventName: an
-// endpoint with no filter receives every customer-facing Event, and an event that is not Projected
-// (an Audit entry, ADR 0022) only when its filter names it.
-func (subs *Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, eventName string) ([]*ent.WebhookEndpoint, error) {
+// Subscribed returns the Workspace's enabled endpoints that receive the delivery. A filter that
+// names no Event receives ordinary live Events. An operational event requires explicit selection.
+func (Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
 	endpoints, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	return slices.DeleteFunc(endpoints, func(e *ent.WebhookEndpoint) bool {
-		return !receives(subs.registry, e.EventTypes, eventName)
+		return !receives(e.EventTypes, delivery)
 	}), nil
 }
 
 // receives reports whether an endpoint with the given filter receives the event.
-func receives(registry *events.Registry, filter []string, name string) bool {
+func receives(filter []string, delivery events.WebhookDelivery) bool {
 	if len(filter) == 0 {
-		return !registry.IsUnprojected(name)
+		return !delivery.Explicit
 	}
-	return slices.Contains(filter, name)
+	return slices.ContainsFunc(filter, func(value string) bool {
+		selection := SelectionOf(value)
+		return selection.Action == delivery.Name &&
+			(len(selection.Channels) == 0 || slices.Contains(selection.Channels, delivery.Channel))
+	})
 }
 
 // AttentionSubscriber selects enabled endpoints whose filter explicitly names an attention event.

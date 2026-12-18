@@ -1,6 +1,7 @@
 import { Input } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import type { EventFilterDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
 import { useFilterErrors } from './useFilterErrors.ts'
@@ -10,10 +11,12 @@ import { useFilterErrors } from './useFilterErrors.ts'
 // the panel opens again, and is refused at the Save until it is complete.
 export function TriggerFilterControl({
   action,
+  channels,
   value,
   onChange,
 }: {
   action: string
+  channels?: ChannelStateChannel[] | undefined
   value: EventFilterDraft
   onChange: (filter: EventFilterDraft) => void
 }) {
@@ -29,6 +32,7 @@ export function TriggerFilterControl({
       <EventFilterField
         label={t(($) => $.automations.triggerFilterLabel)}
         action={action}
+        channels={channels}
         value={value}
         onChange={onChange}
         errors={errorsOf({ action, filter: value }, 'filter')}

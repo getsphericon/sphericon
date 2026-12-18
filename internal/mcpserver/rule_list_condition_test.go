@@ -35,7 +35,7 @@ func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 		]}}}
 	]}`)
 	created := call(t, session, "rules_create", map[string]any{
-		"name": "Qualifying products", "triggerEvents": []string{"checkout"}, "condition": condition,
+		"name": "Qualifying products", "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "checkout"}}}, "condition": condition,
 		"actions": []any{map[string]any{"type": "apply_tag", "tag": "qualified"}},
 	})
 	require.False(t, created.IsError, created.Text)

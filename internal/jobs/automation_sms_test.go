@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -72,10 +73,13 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
-	env.QueuedOne(t, systemevent.SmsSent, map[string]any{
+	env.QueuedOne(t, systemevent.MessageSent, map[string]any{
 		"contactId": fixtures.ContactTexterConfirmedID, "automationId": automationID, "destination": fixtures.ContactTexterConfirmedPhone,
-		"integrationId": account.Integration.ID, "outboundMessageId": msg.ID,
+		"integrationId": account.Integration.ID, "outboundMessageId": msg.ID, "enrollmentId": runID,
 	})
+	row := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent), event.ContactID(fixtures.ContactTexterConfirmedID)).OnlyX(t.Context())
+	assert.Equal(t, msg.AutomationVersionID, row.AutomationVersionID)
+	assert.Equal(t, msg.AutomationStepID, row.AutomationStepID)
 }
 
 func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
@@ -123,7 +127,7 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
 			assert.Equal(t, channels.SMS, skipped.Channel)
 			assert.Equal(t, tc.reason, lo.FromPtr(skipped.SkippedReason))
-			smsSent := env.QueuedMatching(t, systemevent.SmsSent, nil)
+			smsSent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Empty(t, smsSent)
 		})
 	}

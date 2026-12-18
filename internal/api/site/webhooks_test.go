@@ -27,12 +27,15 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	// Create with an event filter.
 	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{
 		URL:        "https://example.com/hook",
-		EventTypes: []string{systemevent.ContactCreated},
+		EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteSystemWebhook(systemevent.ContactCreated)},
 	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
 	assert.Equal(t, "https://example.com/hook", res.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated}, res.EventTypes)
+	require.NotEmpty(t, res.EventTypes)
+	selection, ok := res.EventTypes[0].OneOf.GetSystemEventSelection()
+	require.True(t, ok)
+	assert.Equal(t, siteapi.SystemEventActionContactCreated, selection.Action)
 	assert.True(t, res.Enabled)
 	assert.NotEmpty(t, res.Secret, "signing secret is returned for verification")
 
@@ -44,7 +47,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	// Update: disable and broaden to all events.
 	updRes, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		Enabled:    siteapi.NewOptBool(false),
-		EventTypes: []string{},
+		EventTypes: []siteapi.WebhookEventSelectionInput{},
 	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.False(t, updRes.Enabled)

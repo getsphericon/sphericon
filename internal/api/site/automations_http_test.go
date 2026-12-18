@@ -138,18 +138,41 @@ func TestSiteHTTPStepRefusedAtSaveIsABadRequest(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
+func TestSiteAutomationDeliveryTriggerRequiresSMS(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	for _, action := range []string{systemevent.MessageDelivered, systemevent.MessageUndelivered} {
+		t.Run(action, func(t *testing.T) {
+			filter := testhelper.ConditionInput[siteapi.EventFilterInput](t,
+				`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"channel","test":{"kind":"text","operator":"eq","value":"sms"}}]}`)
+			for _, channels := range [][]siteapi.ChannelStateChannel{nil, {siteapi.ChannelStateChannelEmail}, {siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS}} {
+				trigger := testhelper.SiteTrigger(action, filter)
+				trigger.OneOf.EventTriggerInput.Selection.OneOf.AutomationStartSystemSelectionInput.Channels = channels
+				_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: siteapi.Name(action), Trigger: trigger}, params)
+				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			}
+
+			trigger := testhelper.SiteTrigger(action)
+			trigger.OneOf.EventTriggerInput.Selection.OneOf.AutomationStartSystemSelectionInput.Channels = []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS}
+			_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: siteapi.Name(action), Trigger: trigger}, params)
+			require.NoError(t, err)
+		})
+	}
+}
+
 func TestSiteAutomationRefusesInfrastructureEventsAsTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 
-	for _, trigger := range []string{systemevent.EmailDelivered, systemevent.EmailDelayed, systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailSent} {
+	for _, trigger := range []string{systemevent.EmailDelayed, systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.MessageSent} {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: siteapi.Name("From " + trigger), Trigger: testhelper.SiteTrigger(trigger)}, params)
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, trigger)
 	}
 
-	for _, trigger := range []string{systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed} {
+	for _, trigger := range []string{systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailUnsubscribed} {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: siteapi.Name("From " + trigger), Trigger: testhelper.SiteTrigger(trigger)}, params)
 		require.NoError(t, err, trigger)
 	}

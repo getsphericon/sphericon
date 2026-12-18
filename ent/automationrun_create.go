@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationRunCreate is the builder for creating a AutomationRun entity.
@@ -66,6 +67,12 @@ func (_c *AutomationRunCreate) SetWorkspaceID(v int64) *AutomationRunCreate {
 	return _c
 }
 
+// SetSegmentEntry sets the "segment_entry" field.
+func (_c *AutomationRunCreate) SetSegmentEntry(v *segmenttrigger.Entry) *AutomationRunCreate {
+	_c.mutation.SetSegmentEntry(v)
+	return _c
+}
+
 // SetAutomationID sets the "automation_id" field.
 func (_c *AutomationRunCreate) SetAutomationID(v int64) *AutomationRunCreate {
 	_c.mutation.SetAutomationID(v)
@@ -87,6 +94,34 @@ func (_c *AutomationRunCreate) SetVersionID(v int64) *AutomationRunCreate {
 // SetProgressState sets the "progress_state" field.
 func (_c *AutomationRunCreate) SetProgressState(v automationrun.ProgressState) *AutomationRunCreate {
 	_c.mutation.SetProgressState(v)
+	return _c
+}
+
+// SetExitReason sets the "exit_reason" field.
+func (_c *AutomationRunCreate) SetExitReason(v automationrun.ExitReason) *AutomationRunCreate {
+	_c.mutation.SetExitReason(v)
+	return _c
+}
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunCreate {
+	if v != nil {
+		_c.SetExitReason(*v)
+	}
+	return _c
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (_c *AutomationRunCreate) SetDecidingAction(v string) *AutomationRunCreate {
+	_c.mutation.SetDecidingAction(v)
+	return _c
+}
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableDecidingAction(v *string) *AutomationRunCreate {
+	if v != nil {
+		_c.SetDecidingAction(*v)
+	}
 	return _c
 }
 
@@ -474,6 +509,11 @@ func (_c *AutomationRunCreate) check() error {
 			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.ExitReason(); ok {
+		if err := automationrun.ExitReasonValidator(v); err != nil {
+			return &ValidationError{Name: "exit_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.exit_reason": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.BeganAt(); !ok {
 		return &ValidationError{Name: "began_at", err: errors.New(`ent: missing required field "AutomationRun.began_at"`)}
 	}
@@ -546,9 +586,21 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.SegmentEntry(); ok {
+		_spec.SetField(automationrun.FieldSegmentEntry, field.TypeJSON, value)
+		_node.SegmentEntry = value
+	}
 	if value, ok := _c.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
 		_node.ProgressState = value
+	}
+	if value, ok := _c.mutation.ExitReason(); ok {
+		_spec.SetField(automationrun.FieldExitReason, field.TypeEnum, value)
+		_node.ExitReason = &value
+	}
+	if value, ok := _c.mutation.DecidingAction(); ok {
+		_spec.SetField(automationrun.FieldDecidingAction, field.TypeString, value)
+		_node.DecidingAction = &value
 	}
 	if value, ok := _c.mutation.BeganAt(); ok {
 		_spec.SetField(automationrun.FieldBeganAt, field.TypeTime, value)
@@ -827,6 +879,42 @@ func (u *AutomationRunUpsert) UpdateProgressState() *AutomationRunUpsert {
 	return u
 }
 
+// SetExitReason sets the "exit_reason" field.
+func (u *AutomationRunUpsert) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsert {
+	u.Set(automationrun.FieldExitReason, v)
+	return u
+}
+
+// UpdateExitReason sets the "exit_reason" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateExitReason() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldExitReason)
+	return u
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (u *AutomationRunUpsert) ClearExitReason() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldExitReason)
+	return u
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (u *AutomationRunUpsert) SetDecidingAction(v string) *AutomationRunUpsert {
+	u.Set(automationrun.FieldDecidingAction, v)
+	return u
+}
+
+// UpdateDecidingAction sets the "deciding_action" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateDecidingAction() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldDecidingAction)
+	return u
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (u *AutomationRunUpsert) ClearDecidingAction() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldDecidingAction)
+	return u
+}
+
 // SetEndedAt sets the "ended_at" field.
 func (u *AutomationRunUpsert) SetEndedAt(v time.Time) *AutomationRunUpsert {
 	u.Set(automationrun.FieldEndedAt, v)
@@ -1000,6 +1088,9 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(automationrun.FieldWorkspaceID)
 		}
+		if _, exists := u.create.mutation.SegmentEntry(); exists {
+			s.SetIgnore(automationrun.FieldSegmentEntry)
+		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationrun.FieldAutomationID)
 		}
@@ -1109,6 +1200,48 @@ func (u *AutomationRunUpsertOne) SetProgressState(v automationrun.ProgressState)
 func (u *AutomationRunUpsertOne) UpdateProgressState() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.UpdateProgressState()
+	})
+}
+
+// SetExitReason sets the "exit_reason" field.
+func (u *AutomationRunUpsertOne) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetExitReason(v)
+	})
+}
+
+// UpdateExitReason sets the "exit_reason" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateExitReason() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateExitReason()
+	})
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (u *AutomationRunUpsertOne) ClearExitReason() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearExitReason()
+	})
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (u *AutomationRunUpsertOne) SetDecidingAction(v string) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetDecidingAction(v)
+	})
+}
+
+// UpdateDecidingAction sets the "deciding_action" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateDecidingAction() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateDecidingAction()
+	})
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (u *AutomationRunUpsertOne) ClearDecidingAction() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearDecidingAction()
 	})
 }
 
@@ -1475,6 +1608,9 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(automationrun.FieldWorkspaceID)
 			}
+			if _, exists := b.mutation.SegmentEntry(); exists {
+				s.SetIgnore(automationrun.FieldSegmentEntry)
+			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationrun.FieldAutomationID)
 			}
@@ -1585,6 +1721,48 @@ func (u *AutomationRunUpsertBulk) SetProgressState(v automationrun.ProgressState
 func (u *AutomationRunUpsertBulk) UpdateProgressState() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.UpdateProgressState()
+	})
+}
+
+// SetExitReason sets the "exit_reason" field.
+func (u *AutomationRunUpsertBulk) SetExitReason(v automationrun.ExitReason) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetExitReason(v)
+	})
+}
+
+// UpdateExitReason sets the "exit_reason" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateExitReason() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateExitReason()
+	})
+}
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (u *AutomationRunUpsertBulk) ClearExitReason() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearExitReason()
+	})
+}
+
+// SetDecidingAction sets the "deciding_action" field.
+func (u *AutomationRunUpsertBulk) SetDecidingAction(v string) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetDecidingAction(v)
+	})
+}
+
+// UpdateDecidingAction sets the "deciding_action" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateDecidingAction() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateDecidingAction()
+	})
+}
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (u *AutomationRunUpsertBulk) ClearDecidingAction() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearDecidingAction()
 	})
 }
 
