@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
 // render serializes a built message to its raw MIME wire form for assertion.
@@ -123,7 +124,7 @@ func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
 		t.Run(string(source), func(t *testing.T) {
 			raw := render(t, messaging.EmailMessage{
 				From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
-				Origin: &messaging.Origin{Surface: messaging.SurfaceTest}, FeedbackAdapter: source,
+				Origin: &messaging.Origin{Surface: messagesurface.Test}, FeedbackAdapter: source,
 			})
 			require.Contains(t, raw, "X-Sphericon-Origin: test")
 			require.Contains(t, raw, want)
@@ -132,7 +133,7 @@ func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
 	t.Run("none", func(t *testing.T) {
 		raw := render(t, messaging.EmailMessage{
 			From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
-			Origin: &messaging.Origin{Surface: messaging.SurfaceTest},
+			Origin: &messaging.Origin{Surface: messagesurface.Test},
 		})
 		require.Contains(t, raw, "X-Sphericon-Origin: test")
 		require.NotContains(t, raw, "Metadata")

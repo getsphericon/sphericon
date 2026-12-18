@@ -22,9 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -197,7 +197,7 @@ func notTestSend() predicate.Event {
 		var b sql.Builder
 		b.SetDialect(s.Dialect())
 		surface := b.Join(sqljson.ValuePath(s.C(event.FieldProperties), sqljson.Path(systemevent.SurfaceProperty), sqljson.Unquote(true))).String()
-		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messaging.SurfaceTest))))
+		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messagesurface.Test))))
 	}
 }
 

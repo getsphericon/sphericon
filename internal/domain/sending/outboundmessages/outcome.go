@@ -50,7 +50,7 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	}
 	outcome := &sendingevents.MessageOutcome{
 		Action: action, Reason: reason, ObservedAt: m.now(), Channel: msg.Channel, WorkspaceID: s.WorkspaceID(),
-		OutboundMessageID: id, Surface: string(msg.Kind), ContactID: lo.FromPtr(msg.ContactID), Email: contactEmail,
+		OutboundMessageID: id, Surface: SurfaceOf(msg.Kind), ContactID: lo.FromPtr(msg.ContactID), Email: contactEmail,
 		Destination: msg.Destination, SendingSource: lo.FromPtr(msg.SendingSource), SendingDomain: lo.FromPtr(msg.SendingDomain),
 		ProviderMessageID: lo.FromPtr(msg.ProviderMessageID), IntegrationID: lo.FromPtr(msg.IntegrationID),
 		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), Captured: msg.Captured,

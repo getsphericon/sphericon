@@ -271,7 +271,7 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 			got := failuresFor(t, env, "preview@example.com")
 			actions := deliveryActions(got)
 			require.Equal(t, []string{systemevent.EmailBounced}, actions)
-			assert.Equal(t, "test", got[0].Surface)
+			assert.Equal(t, "test", string(got[0].Surface))
 			assert.Equal(t, tc.kind, string(got[0].BounceKind))
 			isSuppressed := isListedSuppressed(t, env, "preview@example.com")
 			assert.Equal(t, tc.suppressed, isSuppressed)

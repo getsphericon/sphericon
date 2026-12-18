@@ -31846,7 +31846,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -32351,7 +32351,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -33044,7 +33044,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -36724,7 +36724,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -37295,7 +37295,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -37664,7 +37664,7 @@
             "$ref": "#/components/schemas/EntityId"
           },
           "surface": {
-            "type": "string"
+            "$ref": "#/components/schemas/MessageSurface"
           },
           "sendingSource": {
             "anyOf": [
@@ -38033,7 +38033,7 @@
           "surface": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/MessageSurface"
               },
               {
                 "type": "null"
@@ -38321,6 +38321,11 @@
         },
         "description": "The style of an email message as a request writes it: a model of its own beside MessageStyle,\nwhich a response gives (ADR 0148)",
         "additionalProperties": false
+      },
+      "MessageSurface": {
+        "type": "string",
+        "enum": ["broadcast", "automation", "transactional", "confirmation", "preference", "test"],
+        "description": "The part of the product that asked for a send: the kind of its Outbound message, or a Test send"
       },
       "MessageUnconfirmedHistoryEvent": {
         "type": "object",

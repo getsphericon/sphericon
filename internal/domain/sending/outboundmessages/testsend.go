@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -312,7 +313,7 @@ func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route
 		}
 		pending = row
 	}
-	receipt, err := route.Sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest})
+	receipt, err := route.Sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messagesurface.Test})
 	if pending != nil {
 		if finishErr := finishTestSend(ctx, s, pending.ID, receipt.MessageID, err == nil); finishErr != nil {
 			return Result{}, errors.Join(err, finishErr)

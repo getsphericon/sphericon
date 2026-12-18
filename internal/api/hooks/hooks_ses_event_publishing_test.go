@@ -276,7 +276,7 @@ func TestSESEventPublishingHookRecognizesATestSendByTagOrHeaderWithoutAMessageID
 
 			require.Equal(t, http.StatusOK, rec.Code)
 			got := failuresFor(t, env, "preview@example.com")
-			surfaces := lo.Map(got, func(e sendingevents.MessageDelivery, _ int) string { return e.Surface })
+			surfaces := lo.Map(got, func(e sendingevents.MessageDelivery, _ int) string { return string(e.Surface) })
 			assert.Equal(t, []string{"test"}, surfaces)
 		})
 	}
