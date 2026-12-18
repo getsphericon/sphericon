@@ -120,13 +120,18 @@ export function partSchema({
 }
 
 // The look of the form is made from the schema, never written per Provider: RJSF does not read
-// `writeOnly`, so a secret is asked for as a password, and the form's own button is not drawn (the
+// `writeOnly`, so a secret is asked for as a password, a field with `examples` is drawn by ours, and the form's own button is not drawn (the
 // step's Save is).
 export function uiSchemaOf(schema: RJSFSchema): UiSchema<Data> {
   const ui: UiSchema<Data> = { 'ui:submitButtonOptions': { norender: true } }
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
-    if (typeof property !== 'boolean' && property.writeOnly) {
+    if (typeof property === 'boolean') {
+      continue
+    }
+    if (property.writeOnly) {
       ui[name] = { 'ui:widget': 'password' }
+    } else if (Array.isArray(property.examples) && property.examples.length > 0) {
+      ui[name] = { 'ui:widget': 'examples' }
     }
   }
   return ui

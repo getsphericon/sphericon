@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
+import { ExamplesWidget } from './ExamplesWidget.tsx'
 import {
   extraErrorsOf,
   parseSchema,
@@ -18,6 +19,9 @@ import {
 import type { Data, Editing, SchemaParts, Values } from './schemaForm.ts'
 import { useBoundField } from './useBoundField.ts'
 import { useRefusals } from './useRefusals.ts'
+
+// Hoisted: RJSF compares its props shallowly.
+const widgets = { examples: ExamplesWidget }
 
 interface SchemaFieldProps {
   schema: string
@@ -85,6 +89,7 @@ function SchemaPart({ schema: manifest, parts, names, whole = true, editing }: S
       tagName="div"
       schema={drawn.schema}
       uiSchema={drawn.uiSchema}
+      widgets={widgets}
       validator={validator}
       formData={shown}
       // A blank value is no value: the key is dropped, as a field never filled is absent.
