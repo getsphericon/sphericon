@@ -108,36 +108,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 		})
 		testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	}
-	shown := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormShown)
-	shownVisitors := lo.Map(shown, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
-	require.Equal(t, []string{"popup-viewer-a", "popup-viewer-b"}, shownVisitors)
-	assert.Equal(t, "mobile", shown[0].Properties["device"])
-	assert.Equal(t, "capture", shown[0].Properties["step"])
-	assert.Equal(t, "https://example.com/signup", shown[0].Properties["page"])
-	closed := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClosed)
-	closedVisitors := lo.Map(closed, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
-	assert.Equal(t, []string{"popup-viewer-a"}, closedVisitors)
-
-	clicked := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClicked)
-	require.Equal(t, []string{string(collectapi.OnsiteFormObservationStepSuccess), string(collectapi.OnsiteFormObservationStepCapture)}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
-		return fmt.Sprint(ev.Properties["step"])
-	}))
-	assert.Equal(t, "popup-viewer-b", clicked[0].VisitorID)
-	assert.Equal(t, string(form), clicked[0].Properties["formId"])
-	assert.Equal(t, original, clicked[0].Properties["versionId"])
-	assert.Equal(t, "mobile", clicked[0].Properties["device"])
-	assert.Equal(t, replacement, clicked[1].Properties["versionId"])
-	assert.Equal(t, "desktop", clicked[1].Properties["device"])
-
-	events := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
-	require.Equal(t, []string{email, fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail},
-		lo.Map(events, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
-	assert.Equal(t, events[0].ContactID, clicked[0].ContactID)
-	assert.Equal(t, original, events[0].Properties["versionId"])
-	assert.Equal(t, original, events[1].Properties["versionId"])
-	assert.Equal(t, replacement, events[2].Properties["versionId"])
-	assert.Equal(t, "capture", events[2].Properties["step"])
-	assert.Empty(t, events[2].VisitorID)
+	assertPopupReportEvents(t, env, form, original, replacement, email)
 
 	read := func() *siteapi.OnsiteFormReport {
 		t.Helper()
@@ -188,5 +159,38 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	lateReport := read()
 	assert.EqualValues(t, 2, lateReport.Totals.Closes)
 	assert.EqualValues(t, 3, lateReport.Totals.Clicks)
+}
 
+func assertPopupReportEvents(t *testing.T, env *testhelper.TestEnv, form siteapi.EntityId, original, replacement, email string) {
+	t.Helper()
+	shown := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormShown)
+	shownVisitors := lo.Map(shown, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
+	require.Equal(t, []string{"popup-viewer-a", "popup-viewer-b"}, shownVisitors)
+	assert.Equal(t, "mobile", shown[0].Properties["device"])
+	assert.Equal(t, "capture", shown[0].Properties["step"])
+	assert.Equal(t, "https://example.com/signup", shown[0].Properties["page"])
+	closed := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClosed)
+	closedVisitors := lo.Map(closed, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
+	assert.Equal(t, []string{"popup-viewer-a"}, closedVisitors)
+
+	clicked := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClicked)
+	require.Equal(t, []string{string(collectapi.OnsiteFormObservationStepSuccess), string(collectapi.OnsiteFormObservationStepCapture)}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
+		return fmt.Sprint(ev.Properties["step"])
+	}))
+	assert.Equal(t, "popup-viewer-b", clicked[0].VisitorID)
+	assert.Equal(t, string(form), clicked[0].Properties["formId"])
+	assert.Equal(t, original, clicked[0].Properties["versionId"])
+	assert.Equal(t, "mobile", clicked[0].Properties["device"])
+	assert.Equal(t, replacement, clicked[1].Properties["versionId"])
+	assert.Equal(t, "desktop", clicked[1].Properties["device"])
+
+	events := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
+	require.Equal(t, []string{email, fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail},
+		lo.Map(events, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
+	assert.Equal(t, events[0].ContactID, clicked[0].ContactID)
+	assert.Equal(t, original, events[0].Properties["versionId"])
+	assert.Equal(t, original, events[1].Properties["versionId"])
+	assert.Equal(t, replacement, events[2].Properties["versionId"])
+	assert.Equal(t, "capture", events[2].Properties["step"])
+	assert.Empty(t, events[2].VisitorID)
 }

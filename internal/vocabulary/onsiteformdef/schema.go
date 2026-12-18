@@ -17,6 +17,7 @@ import (
 )
 
 const (
+	labelProperty   = "label"
 	stepMaxBlocks   = 50
 	headingBlock    = "Heading"
 	textBlock       = "Text"
@@ -48,15 +49,15 @@ func blocks() []blockSchema {
 	return []blockSchema{
 		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
 		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},
-		{name: emailBlock, single: true, required: true, properties: map[string]*spec.Schema{"label": label}, capture: true},
-		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{"label": label}, capture: true},
-		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{"label": text}, capture: true},
+		{name: emailBlock, single: true, required: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{labelProperty: text}, capture: true},
 		{name: buttonBlock, single: true, required: true, properties: map[string]*spec.Schema{
-			"label": label, "action": {Const: new(any("submit"))},
+			labelProperty: label, "action": {Const: new(any("submit"))},
 		}, capture: true},
 		{name: imageBlock, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
-		{name: urlButtonBlock, properties: map[string]*spec.Schema{"url": url, "label": label}, capture: true, success: true},
-		{name: closeBlock, properties: map[string]*spec.Schema{"label": label}, capture: true, success: true},
+		{name: urlButtonBlock, properties: map[string]*spec.Schema{"url": url, labelProperty: label}, capture: true, success: true},
+		{name: closeBlock, properties: map[string]*spec.Schema{labelProperty: label}, capture: true, success: true},
 	}
 }
 

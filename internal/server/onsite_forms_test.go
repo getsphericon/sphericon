@@ -80,8 +80,8 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
 
-	config := request("config"+acme, empty.Header().Get("ETag"))
-	require.Equal(t, http.StatusOK, config.Code)
+	publishedConfig := request("config"+acme, empty.Header().Get("ETag"))
+	require.Equal(t, http.StatusOK, publishedConfig.Code)
 	findForm := func(response *httptest.ResponseRecorder) formsapi.PublishedForm {
 		t.Helper()
 		var state formsapi.FormConfig
@@ -90,7 +90,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		require.True(t, found, "published form %s is listed", created.ID)
 		return form
 	}
-	first := findForm(config)
+	first := findForm(publishedConfig)
 	assert.Equal(t, formsapi.SiteOnsiteFormFormatEmbedded, first.Format)
 	assert.Equal(t, formsapi.FormPublicAudienceEveryone, first.Audience)
 	rules, err := first.Rules.MarshalJSON()
@@ -100,7 +100,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	end := time.Time(first.EndsAt.Value).UTC()
 	assert.Equal(t, time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC), start)
 	assert.Equal(t, time.Date(2027, 4, 2, 9, 30, 0, 0, time.UTC), end)
-	assert.NotContains(t, config.Body.String(), "Join the newsletter")
+	assert.NotContains(t, publishedConfig.Body.String(), "Join the newsletter")
 
 	contentPath := "content" + acme + "&id=" + string(first.ID) + "&version=" + string(first.Version)
 	content := request(contentPath, "")
@@ -130,7 +130,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: published.ID})
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, config.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
 	assert.Equal(t, content.Body.String(), request(contentPath, "").Body.String())
 	require.True(t, updated.Definition.Set)
 	reopened, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
@@ -144,7 +144,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, config.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
 
 	review, err = owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
 	require.NoError(t, err)
@@ -154,7 +154,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
-	replaced := request("config"+acme, config.Header().Get("ETag"))
+	replaced := request("config"+acme, publishedConfig.Header().Get("ETag"))
 	require.Equal(t, http.StatusOK, replaced.Code)
 	second := findForm(replaced)
 	assert.NotEqual(t, first.Version, second.Version)
@@ -362,12 +362,13 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 	next := siteapi.ReviewHost{Host: siteapi.NewOptString("next.example.test"), New: true, Uses: []siteapi.HostUse{siteapi.HostUseLink}}
 	assert.ElementsMatch(t, []siteapi.ReviewHost{media, offer, next}, review.Hosts)
 
-	// test writes: a saved destination change invalidates the revision previously reviewed.
 	definition.Content = testFormDocument(capture, strings.Replace(success, "next.example.test", "changed.example.test", 1))
+	// test writes: a saved destination change invalidates the revision previously reviewed.
 	edited, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Offer", Definition: definition,
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
+	// test writes: publishing the stale review must reject the changed destination.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision}, publishPath)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
@@ -428,9 +429,9 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 		env.AppURL+"/forms/config?key="+fixtures.GothamCollectKey, nil)
 	response := env.Serve(request)
 	require.Equal(t, http.StatusOK, response.Code)
-	var config formsapi.FormConfig
-	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &config))
-	form, found := lo.Find(config.Forms, func(form formsapi.PublishedForm) bool {
+	var publishedConfig formsapi.FormConfig
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &publishedConfig))
+	form, found := lo.Find(publishedConfig.Forms, func(form formsapi.PublishedForm) bool {
 		return string(form.ID) == string(draft.ID)
 	})
 	require.True(t, found, "an active form remains in public configuration before its display window")

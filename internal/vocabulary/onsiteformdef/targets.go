@@ -11,7 +11,7 @@ import (
 	"golang.org/x/net/idna"
 )
 
-var numericLabel = regexp.MustCompile(`(?i)^(?:[0-9]+|0x[0-9a-f]*)$`)
+var numericLabel = regexp.MustCompile(`(?i)^(?:\d+|0x[0-9a-f]*)$`)
 
 // targetHost verifies an HTTP destination and returns the hostname the browser reaches.
 func targetHost(raw string) string {
