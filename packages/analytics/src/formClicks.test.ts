@@ -48,7 +48,7 @@ test('tracks keyboard and pointer activation of URL buttons on both steps withou
     http.get('/forms/content', () =>
       HttpResponse.json({ id: '51', version: '82', content: document }),
     ),
-    formChallenge,
+    http.get('/forms/challenge', formChallenge),
     http.post('/forms/submit', () => new HttpResponse(null, { status: 204 })),
     http.post<never, OnsiteFormObservationInput>(
       '/collect/onsite-form-observations',

@@ -1,5 +1,3 @@
-import { http, HttpResponse } from 'msw'
-
 import type { FormBlock, FormDocument } from './formBlocks.tsx'
 
 export function formTestDocument(title: string, fields: FormBlock[] = []): FormDocument {
@@ -20,16 +18,16 @@ export const signupFields: FormBlock[] = [
   { type: 'Button', props: { id: 'submit', label: 'Submit', action: 'submit' } },
 ]
 
-export const formChallenge = http.get('/forms/challenge', async () => {
+export async function formChallenge() {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('test0'))
   const challenge = Array.from(new Uint8Array(hash), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('')
-  return HttpResponse.json({
+  return Response.json({
     algorithm: 'SHA-256',
     salt: 'test',
     challenge,
     signature: 'test',
     maxNumber: 0,
   })
-})
+}

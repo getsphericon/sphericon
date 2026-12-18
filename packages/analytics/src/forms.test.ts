@@ -116,7 +116,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
       })
     }),
     http.get('https://media.example/:image', () => HttpResponse.error()),
-    formChallenge,
+    http.get('/forms/challenge', formChallenge),
     http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
       const payload = await request.json()
       fillingIds.push(payload.submissionId)
@@ -216,7 +216,7 @@ test('keeps invalid draft targets out of the DOM and restores focus after a clos
 
 test('shows a final message when the displayed version is closed', async () => {
   worker.use(
-    formChallenge,
+    http.get('/forms/challenge', formChallenge),
     http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
       const answers = await request.json()
       expect(answers).not.toHaveProperty('firstName')
@@ -314,7 +314,7 @@ test.each([
       () => new HttpResponse(null, { status: 204 }),
     )
     worker.use(
-      formChallenge,
+      http.get('/forms/challenge', formChallenge),
       http.post<never, FormSubmitInput>('/forms/submit', async ({ request }) => {
         sent.push(await request.json())
         return replies()
