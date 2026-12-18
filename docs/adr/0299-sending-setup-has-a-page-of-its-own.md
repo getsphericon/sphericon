@@ -5,6 +5,10 @@ build: [3026]
 
 # Sending setup has a page of its own
 
+> Amended by [[0306-retrying-sender-setup-keeps-the-saved-account]]. A submission
+> records its outcome for retries. The account page still derives the remaining setup
+> from the saved resources.
+
 ADR 0298 asks for one resumable setup flow and names no container for it. Built as a modal, it holds an
 account form, a review, a sender form, DNS records, delivery notices and business details: the form
 scrolls inside the dialog, and a person who leaves to publish DNS has no address to come back to. This
