@@ -16,14 +16,14 @@ func onPlatform(platform Platform) predicate.EventSourceInput {
 }
 
 // SetEnabled changes admission of new deliveries without changing any credential.
-func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, enabled bool) error {
+func (m *Module) SetEnabled(ctx context.Context, s *ent.Scoped, ref InputRef, enabled bool) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		err := l.Scope().EventSourceInput().UpdateOneID(inputID).
-			Where(onPlatform(platform), eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
+		err := l.Scope().EventSourceInput().UpdateOneID(ref.InputID).
+			Where(onPlatform(ref.Platform), eventsourceinput.ArchivedAtIsNil()).SetEnabled(enabled).Exec(ctx)
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		archived, err := l.Scope().EventSourceInput().QueryArchived().Where(eventsourceinput.ID(inputID), onPlatform(platform)).Exist(ctx)
+		archived, err := l.Scope().EventSourceInput().QueryArchived().Where(eventsourceinput.ID(ref.InputID), onPlatform(ref.Platform)).Exist(ctx)
 		if err != nil {
 			return err
 		}

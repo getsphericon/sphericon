@@ -46,8 +46,14 @@ func createInput(ctx context.Context, s *ent.Scoped, source *ent.EventSource, na
 	return input, nil
 }
 
+// InputRef identifies an input on the platform in the request path.
+type InputRef struct {
+	Platform Platform
+	InputID  int64
+}
+
 // RenameInput changes the display name while preserving the input's identity.
-func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, name string) (InputView, error) {
+func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, ref InputRef, name string) (InputView, error) {
 	name, err := validation.Name(name)
 	if err != nil {
 		return InputView{}, err
@@ -55,7 +61,7 @@ func (m *Module) RenameInput(ctx context.Context, s *ent.Scoped, platform Platfo
 	var out InputView
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		input, err := findInput(ctx, ts, platform, inputID, m.now())
+		input, err := findInput(ctx, ts, ref.Platform, ref.InputID, m.now())
 		if err != nil {
 			return err
 		}
