@@ -96,6 +96,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	}
 	manifest.AccountSchemaJson = `{
 		"type":"object","additionalProperties":false,"required":["apiKey","apiSecret","region"],
+		"x-identity":["apiKey"],
 		"properties":{
 			"apiKey":{"type":"string","writeOnly":true,"minLength":1},
 			"apiSecret":{"type":"string","writeOnly":true,"minLength":1},
