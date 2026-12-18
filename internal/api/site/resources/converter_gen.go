@@ -3967,14 +3967,14 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderInbox
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
+	case providers.SMS:
+		siteapiIntegrationProvider = site.IntegrationProviderSMS
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
 	case providers.Telegram:
 		siteapiIntegrationProvider = site.IntegrationProviderTelegram
 	case providers.Twilio:
 		siteapiIntegrationProvider = site.IntegrationProviderTwilio
-	case providers.Vonage:
-		siteapiIntegrationProvider = site.IntegrationProviderVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5569,8 +5569,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupUnsupportedProvider
 	case providercatalog.SetupUpgradeRequired:
 		siteapiProviderSetup = site.ProviderSetupUpgradeRequired
-	case providercatalog.SetupVonage:
-		siteapiProviderSetup = site.ProviderSetupVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6015,6 +6013,15 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]site.SiteRuleRes
 		siteapiSiteRuleResourceList[i] = siteapiSiteRuleResource
 	}
 	return siteapiSiteRuleResourceList, nil
+}
+func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) site.ConnectedSmsConfig {
+	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
+	siteapiConnectedSmsConfig.Kind = smsConfigKind(source)
+	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
+	siteapiConnectedSmsConfig.From = site.SmsSender(source.From)
+	siteapiConnectedSmsConfig.Dependencies = smsDependencies(source.Dependencies)
+	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	return siteapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) site.SiteEmailTemplateResource {
 	var siteapiSiteEmailTemplateResource site.SiteEmailTemplateResource
@@ -7830,15 +7837,6 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportV
 		siteapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportVisitor
-}
-func (c *ConverterImpl) VonageConfigToResource(source integrations.VonageConfig) site.ConnectedSmsConfig {
-	var siteapiConnectedSmsConfig site.ConnectedSmsConfig
-	siteapiConnectedSmsConfig.Kind = vonageConfigKind(source)
-	siteapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	siteapiConnectedSmsConfig.From = site.SmsSender(source.From)
-	siteapiConnectedSmsConfig.Dependencies = vonageDependencies(source.Dependencies)
-	siteapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
-	return siteapiConnectedSmsConfig
 }
 func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEventView) (site.WaitForEventStep, error) {
 	var siteapiWaitForEventStep site.WaitForEventStep

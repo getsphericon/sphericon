@@ -985,10 +985,10 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
-	// goverter:map . Kind | vonageConfigKind
+	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
-	// goverter:map Dependencies Dependencies | vonageDependencies
-	VonageConfigToResource(source integrations.VonageConfig) siteapi.ConnectedSmsConfig
+	// goverter:map Dependencies Dependencies | smsDependencies
+	SMSConfigToResource(source integrations.SMSConfig) siteapi.ConnectedSmsConfig
 
 	OptionPageToResource(source providercatalog.OptionsPage) siteapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) siteapi.ConnectionOption
@@ -2809,14 +2809,14 @@ func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
 	return siteapi.SiteSesConfigurationSet(s)
 }
 
-func vonageDependencies(values map[string]string) siteapi.OptIntegrationOptionDependencies {
+func smsDependencies(values map[string]string) siteapi.OptIntegrationOptionDependencies {
 	if len(values) == 0 {
 		return siteapi.OptIntegrationOptionDependencies{}
 	}
 	return siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies(values))
 }
 
-func vonageConfigKind(integrations.VonageConfig) siteapi.ConnectedSmsConfigKind {
+func smsConfigKind(integrations.SMSConfig) siteapi.ConnectedSmsConfigKind {
 	return siteapi.ConnectedSmsConfigKindConnectedSms
 }
 
@@ -3356,8 +3356,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 			return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedTelegramConfigSiteIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
 		}
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
-	case integrations.KindVonage:
-		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.VonageConfigToResource(*cfg.Vonage))}, nil
+	case integrations.KindSMS:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewConnectedSmsConfigSiteIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	case integrations.KindTwilioAPIKey:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:

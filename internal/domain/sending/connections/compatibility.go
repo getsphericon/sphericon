@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -125,7 +125,7 @@ func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, 
 	}
 	for _, use := range row.Edges.Integrations {
 		switch use.Provider {
-		case providers.Vonage:
+		case providers.SMS:
 			if status := c.checkSMSUse(ctx, scope, check, from, use); status != "" {
 				return status
 			}
@@ -168,7 +168,7 @@ func routeSetup(provider providers.Provider) providercatalog.SetupStatus {
 		return providercatalog.SetupSMTP
 	case providers.Telegram:
 		return providercatalog.SetupTelegram
-	case providers.Vonage, providers.Inbox, providers.Twilio:
+	case providers.SMS, providers.Inbox, providers.Twilio:
 		return ""
 	}
 	return ""
@@ -198,7 +198,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	if check.setup.SMS == nil {
 		return providerexecutor.SettingsIncompatible
 	}
-	config, err := secrets.OpenJSON[vonagesms.Config](c.cipher, row.ConfigEncrypted)
+	config, err := secrets.OpenJSON[smsroute.Config](c.cipher, row.ConfigEncrypted)
 	if err != nil {
 		return providerexecutor.SettingsIncompatible
 	}
@@ -211,7 +211,7 @@ func (c *Compatibility) checkSMSUse(ctx context.Context, scope *ent.Scoped, chec
 	}
 	options := check.setup.SMS.Properties["from"].Options
 	exclusive := options != nil && options.Exclusive
-	if check.setup.SMS.Validate(selected) != nil || (check.kind == providercatalog.SetupVonage && !vonagesms.ValidFrom(selected["from"])) ||
+	if check.setup.SMS.Validate(selected) != nil ||
 		exclusive != (config.ClaimProvider != "") || (exclusive && !maps.Equal(settings, selected)) {
 		return providerexecutor.SettingsIncompatible
 	}

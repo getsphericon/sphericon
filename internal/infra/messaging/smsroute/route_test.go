@@ -1,4 +1,4 @@
-package vonagesms_test
+package smsroute_test
 
 import (
 	"net/http"
@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
@@ -32,7 +32,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			require.NoError(t, registry.Register(vonage.New(server.Client(), server.URL)))
 			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{})
 			require.NoError(t, err)
-			built, err := vonagesms.Descriptor().Build([]byte(`{"from":"Example"}`), messaging.Deps{
+			built, err := smsroute.Descriptor().Build([]byte(`{"from":"Example"}`), messaging.Deps{
 				ProviderExecutor: router,
 				SMSAuthorization: messaging.SMSAuthorization{
 					Provider: vonage.ID, SettingsVersion: 1,

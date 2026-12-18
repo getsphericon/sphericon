@@ -7,7 +7,6 @@ class ProviderSetup(str, Enum):
     Smtp = "smtp",
     Ses = "ses",
     Sms = "sms",
-    Vonage = "vonage",
     EventSource = "eventSource",
     UnsupportedProvider = "unsupportedProvider",
     Unavailable = "unavailable",

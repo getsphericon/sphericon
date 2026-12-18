@@ -11436,7 +11436,7 @@ const (
 	// IntegrationJcSmsKeyName is from fixtures/integrations.
 	IntegrationJcSmsKeyName = "Jc sms Twilio key"
 	// IntegrationJcSmsKeyProvider is from fixtures/integrations.
-	IntegrationJcSmsKeyProvider = "vonage"
+	IntegrationJcSmsKeyProvider = "sms"
 	// IntegrationJcSmsNumberID is from fixtures/integrations.
 	IntegrationJcSmsNumberID = 928020
 	// IntegrationJcSmsNumberIngestKey is from fixtures/integrations.

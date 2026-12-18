@@ -11,7 +11,6 @@ class ProviderSetup extends Enum {
     public const SMTP = "smtp";
     public const SES = "ses";
     public const SMS = "sms";
-    public const VONAGE = "vonage";
     public const EVENT_SOURCE = "eventSource";
     public const UNSUPPORTED_PROVIDER = "unsupportedProvider";
     public const UNAVAILABLE = "unavailable";

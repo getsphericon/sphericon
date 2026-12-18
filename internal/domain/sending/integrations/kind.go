@@ -116,8 +116,8 @@ func kindOf(p providers.Provider) (providerKind, error) {
 			},
 			held: &heldHook{holds: holdsTelegramWebhook, release: (*Module).releaseTelegramWebhook},
 		}, nil
-	case providers.Vonage:
-		return providerKind{redact: redactVonage}, nil
+	case providers.SMS:
+		return providerKind{redact: redactSMS}, nil
 	case providers.Twilio:
 		return providerKind{
 			// A Twilio Integration always reads its callbacks with the `twilio` adapter, its Auth Token
@@ -180,7 +180,7 @@ const (
 	KindTelegram        ConfigKind = "telegram"
 	KindTwilioAPIKey    ConfigKind = "twilioApiKey"
 	KindTwilioAuthToken ConfigKind = "twilioAuthToken"
-	KindVonage          ConfigKind = "vonage"
+	KindSMS             ConfigKind = "vonage"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
@@ -194,8 +194,8 @@ func (c RedactedConfig) Kind() ConfigKind {
 		return KindInbox
 	case c.Telegram != nil:
 		return KindTelegram
-	case c.Vonage != nil:
-		return KindVonage
+	case c.SMS != nil:
+		return KindSMS
 	case c.Twilio != nil:
 		return twilioKind(c.Twilio.APIKeySID)
 	}

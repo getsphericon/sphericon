@@ -16,13 +16,13 @@ import (
 
 var errSenderOption = validation.Unprocessable("sender option unavailable for connection", i18n.ErrorsProviderSettingsInvalid)
 
-type VonageSenderOptions struct {
+type SMSSenderOptions struct {
 	From         string
 	Dependencies map[string]string
 }
 
-// ValidateVonageSender verifies the selected resource again during create or edit.
-func (m *Module) ValidateVonageSender(ctx context.Context, scope *ent.Scoped, id int64, settings VonageSenderOptions) error {
+// ValidateSender verifies the selected resource again during create or edit.
+func (m *Module) ValidateSender(ctx context.Context, scope *ent.Scoped, id int64, settings SMSSenderOptions) error {
 	account, err := m.AuthorizeSMS(ctx, scope, id, false)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (m *Module) ValidateVonageSender(ctx context.Context, scope *ent.Scoped, id
 	return m.validateSMSSender(ctx, account, settings)
 }
 
-func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, settings VonageSenderOptions) error {
+func (m *Module) validateSMSSender(ctx context.Context, account SMSAccount, settings SMSSenderOptions) error {
 	setup := account.Setup
 	if _, exists := settings.Dependencies["from"]; exists {
 		return errSenderOption

@@ -372,7 +372,7 @@ const vonage: SiteProviderCatalogEntry = {
   description: 'Text through Vonage.',
   categories: ['sms'],
   capabilities: ['smsSend'],
-  setup: 'vonage',
+  setup: 'sms',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['apiKey'],

@@ -1115,10 +1115,10 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
-	// goverter:map . Kind | vonageConfigKind
+	// goverter:map . Kind | smsConfigKind
 	// goverter:map ConnectionID ConnectionId
-	// goverter:map Dependencies Dependencies | vonageDependencies
-	VonageConfigToResource(source integrations.VonageConfig) externalapi.ConnectedSmsConfig
+	// goverter:map Dependencies Dependencies | smsDependencies
+	SMSConfigToResource(source integrations.SMSConfig) externalapi.ConnectedSmsConfig
 
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
@@ -2205,14 +2205,14 @@ func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatible
 	return externalapi.SesCompatibleConfigKindSesCompatible
 }
 
-func vonageDependencies(values map[string]string) externalapi.OptIntegrationOptionDependencies {
+func smsDependencies(values map[string]string) externalapi.OptIntegrationOptionDependencies {
 	if len(values) == 0 {
 		return externalapi.OptIntegrationOptionDependencies{}
 	}
 	return externalapi.NewOptIntegrationOptionDependencies(externalapi.IntegrationOptionDependencies(values))
 }
 
-func vonageConfigKind(integrations.VonageConfig) externalapi.ConnectedSmsConfigKind {
+func smsConfigKind(integrations.SMSConfig) externalapi.ConnectedSmsConfigKind {
 	return externalapi.ConnectedSmsConfigKindConnectedSms
 }
 
@@ -2756,8 +2756,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 			return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedTelegramConfigIntegrationConfigSum(c.ConnectedTelegramConfigToResource(*cfg.Telegram))}, nil
 		}
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
-	case integrations.KindVonage:
-		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.VonageConfigToResource(*cfg.Vonage))}, nil
+	case integrations.KindSMS:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewConnectedSmsConfigIntegrationConfigSum(c.SMSConfigToResource(*cfg.SMS))}, nil
 	case integrations.KindTwilioAPIKey:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:

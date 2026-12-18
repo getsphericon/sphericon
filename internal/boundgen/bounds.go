@@ -55,10 +55,6 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ElementPropertyLeafInput", Property: "key", Owners: []string{conditionOwner},
 	},
 	{
-		Name: "VonageSender", Doc: "is the sender on a Vonage SMS route.",
-		Spec: site, Schema: "SmsSender", Owners: []string{"internal/infra/messaging/vonagesms"},
-	},
-	{
 		Name: "Name", Doc: "is what a person calls a named row (a Tag, a Segment, a Template, ...), trimmed.",
 		Spec: site, Schema: "Name", Owners: []string{"internal/kernel/validation"},
 	},
@@ -515,6 +511,10 @@ var TransportOnly = []TransportBound{
 	},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
+	{
+		Spec: site, Schema: "SmsSender",
+		Doc: "limits the sender sent on an SMS route: its form is the rule of the `from` field in the Provider's manifest, which a write checks it against.",
+	},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
 	{

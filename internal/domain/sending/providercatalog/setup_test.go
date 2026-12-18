@@ -39,12 +39,31 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 		}
 	}`
 	catalog := providercatalog.New(executorFixture{manifest: manifest})
-	setup, err := catalog.VonageSetup(t.Context())
+	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"}
 	require.Error(t, setup.Account.Validate(values))
 	values["region"] = "eu"
 	require.NoError(t, setup.Account.Validate(values))
+}
+
+// A connected SMS route has one setup flow, whatever the provider: Vonage's sender rule is the
+// manifest's own, not one the app keeps for it.
+func TestVonageSenderRuleComesFromItsManifest(t *testing.T) {
+	catalog := providercatalog.New(executorFixture{manifest: vonage.New(nil, "").Manifest()})
+	entries, err := catalog.Entries(t.Context())
+	require.NoError(t, err)
+	entry, found := lo.Find(entries, func(e providercatalog.Entry) bool { return e.ProviderID == vonage.ID })
+	require.True(t, found)
+	require.Equal(t, providercatalog.SetupSMS, entry.Setup)
+	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
+	require.NoError(t, err)
+	for from, valid := range map[string]bool{
+		"Acme": true, "+14155550100": true, "Acme Shop": true,
+		"": false, "has!": false, "TwelveChars12": false, "+0123456": false,
+	} {
+		require.Equal(t, valid, setup.SMS.Validate(map[string]string{"from": from}) == nil, from)
+	}
 }
 
 func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
@@ -62,7 +81,7 @@ func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 			return entry
 		}
 		before := read()
-		require.Equal(t, providercatalog.SetupVonage, before.Setup)
+		require.Equal(t, providercatalog.SetupSMS, before.Setup)
 		remote.stalled = true
 		after := read()
 		require.Equal(t, providercatalog.SetupExecutorUnavailable, after.Setup)

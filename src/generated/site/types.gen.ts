@@ -8334,7 +8334,7 @@ export const IntegrationProvider = {
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
   TWILIO: 'twilio',
-  VONAGE: 'vonage'
+  SMS: 'sms'
 } as const;
 
 /**
@@ -10622,7 +10622,6 @@ export const ProviderSetup = {
   SMTP: 'smtp',
   SES: 'ses',
   SMS: 'sms',
-  VONAGE: 'vonage',
   EVENT_SOURCE: 'eventSource',
   UNSUPPORTED_PROVIDER: 'unsupportedProvider',
   UNAVAILABLE: 'unavailable',

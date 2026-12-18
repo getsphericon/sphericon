@@ -68,7 +68,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) (Answer, error) {
 	if in.URL == "" {
 		in.URL = m.integ.HookURL(row)
 	}
-	if row.Provider == providers.Vonage {
+	if row.Provider == providers.SMS {
 		return m.receiveDeliveryCallback(ctx, row, in, receivedAt)
 	}
 	if in.Method != http.MethodPost {

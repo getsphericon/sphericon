@@ -1271,7 +1271,7 @@ func integrationConfigIn(_ Inputs, in externalapi.IntegrationConfigInput) (integ
 	switch in.OneOf.Type {
 	case externalapi.ConnectedSmsConfigInputIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
 	case externalapi.ConnectedSesConfigInputIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSesConfigInput
 		return integrations.ConfigInput{SES: &integrations.SESConfig{
@@ -1295,7 +1295,7 @@ func integrationCreateConfigIn(_ Inputs, in externalapi.CreateIntegrationConfigI
 	switch in.OneOf.Type {
 	case externalapi.ConnectedSmsConfigInputCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
 	case externalapi.ConnectedSesConfigInputCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSesConfigInput
 		return integrations.ConfigInput{SES: &integrations.SESConfig{

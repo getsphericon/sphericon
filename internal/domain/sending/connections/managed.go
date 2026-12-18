@@ -48,7 +48,7 @@ func (m *Module) PrepareManagedVonage(ctx context.Context, in ManagedVonageInput
 type ManagedVonageInput struct {
 	Name          string
 	Authorization map[string]string
-	Sender        VonageSenderOptions
+	Sender        SMSSenderOptions
 	Controls      MemberControls
 }
 

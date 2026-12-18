@@ -1395,7 +1395,7 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		}}, nil
 	case siteapi.ConnectedSmsConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
 	case siteapi.SiteConnectedSmtpConfigInputSiteIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSmtpConfigInput
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil
@@ -1419,7 +1419,7 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		}}, nil
 	case siteapi.ConnectedSmsConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.ConnectedSmsConfigInput
-		return integrations.ConfigInput{Vonage: &integrations.VonageConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
+		return integrations.ConfigInput{SMS: &integrations.SMSConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), Dependencies: cfg.Dependencies.Or(nil)}}, nil
 	case siteapi.SiteConnectedSmtpConfigInputSiteCreateIntegrationConfigInputSum:
 		cfg := in.OneOf.SiteConnectedSmtpConfigInput
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{ConnectionID: convert.Key(cfg.ConnectionId), From: string(cfg.From), FromName: cfg.FromName}}, nil

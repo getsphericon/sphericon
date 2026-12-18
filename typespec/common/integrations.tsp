@@ -185,8 +185,8 @@ enum IntegrationProvider {
   /** A Twilio account, on the `sms` channel */
   twilio,
 
-  /** A Vonage Connection on the SMS Channel. */
-  vonage,
+  /** An SMS route through a Connection, whichever provider the Connection is of. */
+  sms,
 }
 
 /** Where an effective Provider limit comes from */

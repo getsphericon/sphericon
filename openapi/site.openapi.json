@@ -37897,7 +37897,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "vonage"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "sms"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -41515,7 +41515,6 @@
           "smtp",
           "ses",
           "sms",
-          "vonage",
           "eventSource",
           "unsupportedProvider",
           "unavailable",

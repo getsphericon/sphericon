@@ -2720,14 +2720,14 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderInbox
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
+	case providers.SMS:
+		externalapiIntegrationProvider = external.IntegrationProviderSMS
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
 	case providers.Telegram:
 		externalapiIntegrationProvider = external.IntegrationProviderTelegram
 	case providers.Twilio:
 		externalapiIntegrationProvider = external.IntegrationProviderTwilio
-	case providers.Vonage:
-		externalapiIntegrationProvider = external.IntegrationProviderVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3536,8 +3536,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupUnsupportedProvider
 	case providercatalog.SetupUpgradeRequired:
 		externalapiProviderSetup = external.ProviderSetupUpgradeRequired
-	case providercatalog.SetupVonage:
-		externalapiProviderSetup = external.ProviderSetupVonage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3829,6 +3827,15 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]external.RuleRes
 		externalapiRuleResourceList[i] = externalapiRuleResource
 	}
 	return externalapiRuleResourceList, nil
+}
+func (c *ConverterImpl) SMSConfigToResource(source integrations.SMSConfig) external.ConnectedSmsConfig {
+	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
+	externalapiConnectedSmsConfig.Kind = smsConfigKind(source)
+	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
+	externalapiConnectedSmsConfig.From = external.SmsSender(source.From)
+	externalapiConnectedSmsConfig.Dependencies = smsDependencies(source.Dependencies)
+	externalapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
+	return externalapiConnectedSmsConfig
 }
 func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
 	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
@@ -5025,15 +5032,6 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExp
 		externalapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportVisitor
-}
-func (c *ConverterImpl) VonageConfigToResource(source integrations.VonageConfig) external.ConnectedSmsConfig {
-	var externalapiConnectedSmsConfig external.ConnectedSmsConfig
-	externalapiConnectedSmsConfig.Kind = vonageConfigKind(source)
-	externalapiConnectedSmsConfig.ConnectionId = EntityID(source.ConnectionID)
-	externalapiConnectedSmsConfig.From = external.SmsSender(source.From)
-	externalapiConnectedSmsConfig.Dependencies = vonageDependencies(source.Dependencies)
-	externalapiConnectedSmsConfig.CallbacksSet = source.CallbacksSet
-	return externalapiConnectedSmsConfig
 }
 func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEventView) (external.WaitForEventStep, error) {
 	var externalapiWaitForEventStep external.WaitForEventStep

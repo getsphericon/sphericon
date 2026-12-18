@@ -27,9 +27,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Twilio,
         #pragma warning restore CS1591
-        [EnumMember(Value = "vonage")]
+        [EnumMember(Value = "sms")]
         #pragma warning disable CS1591
-        Vonage,
+        Sms,
         #pragma warning restore CS1591
     }
 }

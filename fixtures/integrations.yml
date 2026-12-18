@@ -640,7 +640,7 @@
   name: Workshop reminders
   channel: sms
   # Connection-backed SMS routes use the same storage provider (see IntegrationJcSmsKey).
-  provider: vonage
+  provider: sms
   connection_id: 22001
   config_encrypted: '{{ encrypt "{\"from\":\"+13125550100\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true
@@ -2459,7 +2459,7 @@
   channel: sms
   # A sender of the Connection ConnectionJcSmsTwilioKey: the row's provider is the one every
   # Connection-backed SMS sender is stored with.
-  provider: vonage
+  provider: sms
   connection_id: 928022
   config_encrypted: '{{ encrypt "{\"from\":\"+12025550192\",\"dependencies\":{\"senderKind\":\"number\"},\"claimProvider\":\"twilio\",\"callbacksSet\":true}" }}'
   enabled: true

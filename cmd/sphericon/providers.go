@@ -64,7 +64,7 @@ func managedVonageCommand(env string) *cli.Command {
 				Account: connections.ManagedVonageInput{
 					Name:          cmd.StringArg(flagConnectionName),
 					Authorization: authorization,
-					Sender:        connections.VonageSenderOptions{From: cmd.StringArg(flagSender)},
+					Sender:        connections.SMSSenderOptions{From: cmd.StringArg(flagSender)},
 					Controls: connections.MemberControls{
 						ChangeAuthorization: cmd.Bool(flagAllowRotation),
 						SetPause:            cmd.Bool(flagAllowPause),
@@ -75,7 +75,7 @@ func managedVonageCommand(env string) *cli.Command {
 			if err != nil {
 				return err
 			}
-			_, err = fmt.Fprintf(out(cmd), "Connection %d, sender %d\n", sender.Config.Vonage.ConnectionID, sender.Row.ID)
+			_, err = fmt.Fprintf(out(cmd), "Connection %d, sender %d\n", sender.Config.SMS.ConnectionID, sender.Row.ID)
 			return err
 		}),
 	}

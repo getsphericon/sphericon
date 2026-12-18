@@ -142,7 +142,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			})
 		}
 		providerID := string(row.Provider)
-		if row.Provider == providers.Vonage && row.ConnectionID != nil {
+		if row.Provider == providers.SMS && row.ConnectionID != nil {
 			providerID = providerIDs[*row.ConnectionID]
 		}
 		out[i] = View{
@@ -189,7 +189,7 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]string, error) {
 	var ids []int64
 	for _, row := range rows {
-		if row.Provider == providers.Vonage && row.ConnectionID != nil {
+		if row.Provider == providers.SMS && row.ConnectionID != nil {
 			ids = append(ids, *row.ConnectionID)
 		}
 	}

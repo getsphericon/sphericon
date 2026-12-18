@@ -249,9 +249,6 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
 	identity := setup.Account.Identity
-	if len(identity) == 0 && current.ProviderID == VonageProviderID {
-		identity = []string{"apiKey"}
-	}
 	if current.ProviderID == telegram.ID {
 		if token, changed := changes["token"]; changed {
 			savedBot, _, _ := strings.Cut(authorization["token"], ":")

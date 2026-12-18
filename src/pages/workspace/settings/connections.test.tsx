@@ -49,7 +49,7 @@ const vonage: SiteProviderCatalogEntry = {
   maturity: 'stable',
   categories: ['sms'],
   capabilities: ['smsSend'],
-  setup: 'vonage',
+  setup: 'sms',
   smsSendSchema: '',
   accountSchema: '',
   logoHash: '',
@@ -81,7 +81,7 @@ test('validates the manifest fields and connects the account, its sender chosen 
           maturity: 'beta',
           categories: ['messaging', 'sms'],
           capabilities: ['smsSend'],
-          setup: 'vonage',
+          setup: 'sms',
           smsSendSchema: '',
           logoHash: '',
           accountSchema: JSON.stringify({

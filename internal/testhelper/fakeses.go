@@ -11,10 +11,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 )
 
 // FakeSES stands in for the SES account behind every "ses" Integration the server
@@ -141,5 +141,5 @@ func catalogWith(fake *FakeSES, telegramExecutor providerexec.TelegramExecutor, 
 		}
 		return quotaSender{EmailSender: sender, fake: fake}, nil
 	}
-	return messaging.NewCatalog(smtp.Descriptor(), descriptor, inbox.Descriptor(), telegram.Descriptor(telegramExecutor), twilio.Descriptor(executor), vonagesms.Descriptor())
+	return messaging.NewCatalog(smtp.Descriptor(), descriptor, inbox.Descriptor(), telegram.Descriptor(telegramExecutor), twilio.Descriptor(executor), smsroute.Descriptor())
 }

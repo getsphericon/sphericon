@@ -13,7 +13,6 @@ const (
 	SetupSMTP                SetupStatus = "smtp"
 	SetupSES                 SetupStatus = "ses"
 	SetupSMS                 SetupStatus = "sms"
-	SetupVonage              SetupStatus = "vonage"
 	SetupEventSource         SetupStatus = "eventSource"
 	SetupUnsupportedProvider SetupStatus = "unsupportedProvider"
 	// SetupUnavailable is a deprecated adapter.

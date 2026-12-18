@@ -36,8 +36,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/vonagesms"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -191,7 +191,7 @@ type ConfigInput struct {
 	SES      *SESConfig
 	Inbox    *InboxConfig
 	Telegram *TelegramConfig
-	Vonage   *VonageConfig
+	SMS      *SMSConfig
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
@@ -323,7 +323,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, mana
 				if err != nil {
 					return err
 				}
-				in.Config.Vonage.ConnectionID = account.ID
+				in.Config.SMS.ConnectionID = account.ID
 			}
 			return insert(wl.Scope(), q, isDefault)
 		})
@@ -544,9 +544,9 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, kind p
 	if err := m.validate(provider, plaintext); err != nil {
 		return nil, err
 	}
-	if vonage := cfg.Vonage; vonage != nil {
-		options := connections.VonageSenderOptions{From: vonage.From, Dependencies: vonage.Dependencies}
-		if err := m.accounts.ValidateVonageSender(ctx, scope, vonage.ConnectionID, options); err != nil {
+	if route := cfg.SMS; route != nil {
+		options := connections.SMSSenderOptions{From: route.From, Dependencies: route.Dependencies}
+		if err := m.accounts.ValidateSender(ctx, scope, route.ConnectionID, options); err != nil {
 			return nil, err
 		}
 	}
@@ -753,13 +753,13 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (pr
 		return providers.SES, providers.SES.Channel(), plaintext, err
 	case in.Inbox != nil:
 		return providers.Inbox, providers.Inbox.Channel(), []byte("{}"), nil
-	case in.Vonage != nil:
-		from := strings.TrimSpace(in.Vonage.From)
+	case in.SMS != nil:
+		from := strings.TrimSpace(in.SMS.From)
 		if from == "" {
-			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.From), i18n.ErrorsIntegrationVonageFrom, nil)
+			return "", "", nil, refuse(validation.Nested(fieldname.Config, fieldname.From), i18n.ErrorsIntegrationSmsFrom, nil)
 		}
-		plaintext, err := json.Marshal(vonagesms.Config{From: from, Dependencies: in.Vonage.Dependencies})
-		return providers.Vonage, providers.Vonage.Channel(), plaintext, err
+		plaintext, err := json.Marshal(smsroute.Config{From: from, Dependencies: in.SMS.Dependencies})
+		return providers.SMS, providers.SMS.Channel(), plaintext, err
 	case in.Telegram != nil:
 		return providers.Telegram, providers.Telegram.Channel(), []byte("{}"), nil
 	}
@@ -800,7 +800,7 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 			requiredField(fieldname.Region, c.Region, 1),
 			requiredField("accessKeyId", c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
-	case providers.Inbox, providers.Telegram, providers.Twilio, providers.Vonage:
+	case providers.Inbox, providers.Telegram, providers.Twilio, providers.SMS:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
 	}
 	return nil
@@ -842,8 +842,8 @@ func defaultName(c RedactedConfig) string {
 		return "Test inbox"
 	case c.Telegram != nil:
 		return "Telegram bot"
-	case c.Vonage != nil:
-		return "SMS (" + c.Vonage.From + ")"
+	case c.SMS != nil:
+		return "SMS (" + c.SMS.From + ")"
 	}
 	return ""
 }
@@ -877,7 +877,7 @@ type RedactedConfig struct {
 	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
 	Twilio   *RedactedTwilio
-	Vonage   *VonageConfig
+	SMS      *SMSConfig
 }
 
 type (
@@ -929,11 +929,11 @@ func (m *Module) Redact(row *ent.Integration) (RedactedConfig, error) {
 			cfg.Telegram.ConnectionID = *row.ConnectionID
 		}
 	}
-	if err == nil && cfg.Vonage != nil {
+	if err == nil && cfg.SMS != nil {
 		if row.ConnectionID == nil {
 			return RedactedConfig{}, messaging.ErrUnusableConfig
 		}
-		cfg.Vonage.ConnectionID = *row.ConnectionID
+		cfg.SMS.ConnectionID = *row.ConnectionID
 	}
 	return cfg, err
 }
@@ -990,8 +990,8 @@ func senderConnection(in *ConfigInput) *int64 {
 		return nil
 	case in.SMTP != nil:
 		return &in.SMTP.ConnectionID
-	case in.Vonage != nil:
-		return &in.Vonage.ConnectionID
+	case in.SMS != nil:
+		return &in.SMS.ConnectionID
 	case in.SES != nil:
 		return &in.SES.ConnectionID
 	case in.Telegram != nil:
@@ -1036,10 +1036,10 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if hook != nil {
 		return hook.connect(m, ctx, ts, c)
 	}
-	if config.Vonage == nil {
+	if config.SMS == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, ts, config.Vonage.ConnectionID, false)
+	account, err := m.accounts.AuthorizeSMS(ctx, ts, config.SMS.ConnectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1049,7 +1049,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, inb inboundSide, edit *configEdit) (*int64, error) {
 	connectionID := senderConnection(cfg)
-	if cfg != nil && cfg.Vonage != nil {
+	if cfg != nil && cfg.SMS != nil {
 		if err := m.claimEditedSender(ctx, scope, row, *connectionID, edit); err != nil {
 			return nil, err
 		}
@@ -1094,11 +1094,11 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 }
 
 func (m *Module) validateNewSender(ctx context.Context, s *ent.Scoped, config ConfigInput, managed *connections.PreparedManagedVonage) error {
-	cfg := config.Vonage
+	cfg := config.SMS
 	if cfg == nil || managed != nil {
 		return nil
 	}
-	return m.accounts.ValidateVonageSender(ctx, s, cfg.ConnectionID, connections.VonageSenderOptions{From: cfg.From, Dependencies: cfg.Dependencies})
+	return m.accounts.ValidateSender(ctx, s, cfg.ConnectionID, connections.SMSSenderOptions{From: cfg.From, Dependencies: cfg.Dependencies})
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {
