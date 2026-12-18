@@ -98,6 +98,7 @@ export function ConnectProviderForm({
   const fields = Object.entries(schema?.properties ?? {})
   const smsFields =
     tile === 'connectedSms' ? readSetup(provider.smsSendSchema)?.properties : undefined
+  const bot = tile === 'connectedTelegram'
   const deferred = senderChosenAfterAccount(tile, smsFields?.from)
   const isMain = (name: string, field: SetupField) =>
     (schema?.required.includes(name) ?? false) && field.default === undefined
@@ -199,7 +200,7 @@ export function ConnectProviderForm({
         path: { workspaceId },
         body: {
           ...omit(value, ['name', 'authorization', SENDER_NAME]),
-          name: value[SENDER_NAME] ?? '',
+          name: bot ? value.name : (value[SENDER_NAME] ?? ''),
           config: withConnection(value.config, account.id),
         },
       })
@@ -241,7 +242,7 @@ export function ConnectProviderForm({
     smsFieldsFor: smsFields ? () => smsFields : undefined,
   }
   const advancedNames = [
-    'name',
+    ...(bot ? [] : ['name']),
     ...advanced.map(([name]) => `authorization.${name}`),
     ...(deferred
       ? []
@@ -260,18 +261,27 @@ export function ConnectProviderForm({
               {intro.description}
             </Text>
           )}
+          {bot && (
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField label={t(($) => $.settings.connections.name)} required />
+              )}
+            </form.AppField>
+          )}
           {main.map((field) => accountField(field))}
           {!deferred && <SenderFields {...senderProps} section="required" />}
           <AdvancedSettings form={form} fields={advancedNames}>
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.sendingProviders.connect.accountName)}
-                  description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
-                  required
-                />
-              )}
-            </form.AppField>
+            {!bot && (
+              <form.AppField name="name">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.sendingProviders.connect.accountName)}
+                    description={t(($) => $.settings.sendingProviders.connect.accountNameHint)}
+                    required
+                  />
+                )}
+              </form.AppField>
+            )}
             {advanced.map((field) => accountField(field))}
             {!deferred && <SenderFields {...senderProps} section="advanced" />}
           </AdvancedSettings>

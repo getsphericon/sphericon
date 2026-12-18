@@ -50,6 +50,7 @@ import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
+import { useMakeDefault } from './useMakeDefault.ts'
 
 const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   smtp: true,
@@ -60,7 +61,7 @@ const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   connectedSms: true,
   inbox: false,
   telegram: true,
-  connectedTelegram: true,
+  connectedTelegram: false,
   twilioApiKey: false,
   twilioAuthToken: false,
 }
@@ -106,9 +107,14 @@ function IntegrationsList({
   const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
   const selected = records.find((record) => record.id === issuesId)
-  // A row opens the form of its credentials, which a manager reaches; the Test inbox has none, so its
-  // row opens its page, which anyone reads.
-  const credentials = (record: SiteIntegrationResource) => {
+  // A sender without a Connection still needs the form that attaches it to one.
+  const senderLink = (record: SiteIntegrationResource) => {
+    if ('connectionId' in record.config) {
+      return linkOptions({
+        to: accountRoute.to,
+        params: { workspaceId, connectionId: record.config.connectionId },
+      })
+    }
     if (record.config.kind === 'inbox') {
       return linkOptions({ to: testInboxRoute.to, params: { workspaceId } })
     }
@@ -183,14 +189,14 @@ function IntegrationsList({
               refreshQueryKey={listOptions.queryKey}
               data={rows}
               getRowId={(record) => record.id}
-              rowClick={{ link: credentials }}
+              rowClick={{ link: senderLink }}
               columns={[
                 {
                   accessorKey: 'name',
                   header: t(($) => $.settings.integrations.nameLabel),
                   cell: ({ row: { original: record } }) => (
                     <Stack gap={4} align="flex-start">
-                      <RowLink link={credentials(record)}>
+                      <RowLink link={senderLink(record)}>
                         <span>{record.name}</span>
                       </RowLink>
                       <ProviderIssueBadge
@@ -274,13 +280,16 @@ function IntegrationsList({
                   cell: ({ row: { original: record } }) =>
                     canManage || historyOffered ? (
                       <Group gap="xs" wrap="nowrap">
-                        {canManage && account && !account.connection.paused && (
-                          <ContinueSenderSetupButton
-                            workspaceId={workspaceId}
-                            connectionId={account.connection.id}
-                            sender={record}
-                          />
-                        )}
+                        {canManage &&
+                          account &&
+                          !account.connection.paused &&
+                          senderDomain(record) !== '' && (
+                            <ContinueSenderSetupButton
+                              workspaceId={workspaceId}
+                              connectionId={account.connection.id}
+                              sender={record}
+                            />
+                          )}
                         <RowActionsMenu>
                           {historyOffered ? (
                             <HistoryMenuItem
@@ -385,11 +394,7 @@ function ContinueSenderSetupButton({
   sender: SiteIntegrationResource
 }) {
   const { t } = useTranslation()
-  const domain = senderDomain(sender)
-  const { data } = useQuery({
-    ...senderSetupOptions(workspaceId),
-    enabled: domain !== '',
-  })
+  const { data } = useQuery(senderSetupOptions(workspaceId))
   const readiness = data?.senders.find(({ id }) => id === sender.id)
   if (!readiness || readiness.status === 'unavailable') {
     return null
@@ -459,13 +464,7 @@ export function IntegrationsSection({
     consequence: t(($) => $.settings.integrations.deleteConsequence),
   })
 
-  // Promoting a provider clears the channel's current default on the server; the QueryClient then
-  // reads the list again.
-  const defaultMutation = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.defaultChanged),
-    errorTitle: t(($) => $.settings.integrations.defaultError),
-  })
+  const defaultMutation = useMakeDefault()
 
   const senderMutation = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),

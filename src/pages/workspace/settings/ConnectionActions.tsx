@@ -25,6 +25,7 @@ export function ConnectionActions({
   connection,
   canManage,
   menuLabel,
+  accessOnPage = false,
   onReauthorize,
   onDelete,
 }: {
@@ -33,6 +34,7 @@ export function ConnectionActions({
   canManage: boolean
   // The label of a page header's menu button (a ResourceActionsMenu); a row's menu has none.
   menuLabel?: string
+  accessOnPage?: boolean
   onReauthorize?: () => void
   onDelete?: () => void
 }) {
@@ -49,7 +51,7 @@ export function ConnectionActions({
 
   const items = (
     <>
-      {canManage && (
+      {canManage && !accessOnPage && (
         <>
           <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
             {t(($) => $.settings.connections.edit)}

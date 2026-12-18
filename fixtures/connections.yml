@@ -158,3 +158,74 @@
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\",\"apiKeySid\":\"SK00000000000000000000000000928022\",\"apiKeySecret\":\"fixturejcsmskeysecret928022\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Brightpath's sending accounts. Each SMTP relay has its own credentials.
+- id: 20001
+  workspace_id: 20
+  name: Amazon SES relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: smtp
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"email-smtp.eu-west-1.amazonaws.com\",\"port\":\"587\"}" }}'
+  created_at: '{{daysAgo 110}}'
+  updated_at: '{{daysAgo 110}}'
+- id: 20002
+  workspace_id: 20
+  name: Postmark relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: smtp
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.postmarkapp.com\",\"port\":\"587\"}" }}'
+  created_at: '{{daysAgo 110}}'
+  updated_at: '{{daysAgo 110}}'
+- id: 20003
+  workspace_id: 20
+  name: Mailpit
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: smtp
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
+  created_at: '{{daysAgo 110}}'
+  updated_at: '{{daysAgo 110}}'
+- id: 22001
+  workspace_id: 20
+  name: Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: twilio
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000022001\",\"authToken\":\"fixturebrightpathtwilioauthtoken\"}" }}'
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'
+- id: 22002
+  workspace_id: 20
+  name: Study club bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: inactive
+  provider_id: telegram
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\"}" }}'
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'

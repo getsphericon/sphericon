@@ -445,7 +445,11 @@ const telegram: SiteProviderCatalogEntry = {
   categories: ['chat'],
   capabilities: ['telegramBot'],
   setup: 'telegram',
-  accountSchema: '',
+  accountSchema: JSON.stringify({
+    type: 'object',
+    required: ['token'],
+    properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+  }),
 }
 const twilio: SiteProviderCatalogEntry = {
   ...vonage,
@@ -630,6 +634,53 @@ test('adds a sender with a Provider limit', async () => {
   await expect.poll(() => bodies).toMatchObject([{ maxPerSecond: 5, maxPerDay: 1000 }])
 })
 
+test('connects a second Telegram bot with its own name and token, leaving the default alone', async () => {
+  const first = accountOf(telegram)
+  const second = { ...first, id: testId(51), name: 'Study club' }
+  const bot = emailIntegration(testId(7), 'News', {
+    channel: 'telegram',
+    provider: 'telegram',
+    isDefault: true,
+    config: { kind: 'connectedTelegram', connectionId: first.id, botId: 7, username: 'news_bot' },
+  })
+  const accounts: unknown[] = []
+  const senders: unknown[] = []
+  const { screen, router } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({ body: [telegram] }),
+      handleSiteConnectionsList({ body: [first] }),
+      handleSiteIntegrationsList({ body: [bot] }),
+      handleSiteConnectionsCreate(async ({ request }) => {
+        accounts.push(await request.json())
+        return HttpResponse.json(second, { status: 201 })
+      }),
+      recordSenders(senders),
+    ],
+    { providerId: 'telegram' },
+  )
+  await expect.element(screen.getByRole('link', { name: '@news_bot' })).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Study club')
+  await screen.getByLabelText(/^Bot token/).fill('123:fixture')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Connect', exact: true }).click()
+  await expect
+    .poll(() => senders)
+    .toMatchObject([
+      {
+        name: 'Study club',
+        isDefault: false,
+        config: { kind: 'connectedTelegram', connectionId: second.id },
+      },
+    ])
+  expect(accounts).toEqual([
+    { name: 'Study club', providerId: 'telegram', authorization: { token: '123:fixture' } },
+  ])
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/${workspaceId}/settings/sending-providers/accounts/${second.id}`)
+})
+
 test('a Telegram bot warns that connecting replaces its webhook', async () => {
   const bodies: unknown[] = []
   const { screen, account } = await addSenderTo(telegram, [recordSenders(bodies)])
@@ -643,7 +694,7 @@ test('a Telegram bot warns that connecting replaces its webhook', async () => {
     .poll(() => bodies)
     .toEqual([
       {
-        name: '',
+        name: 'Example account',
         isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,

@@ -60,7 +60,7 @@ export const SENDER_FIELDS = {
 // ones always there, and the config fields the contract's schema does not ask for up front.
 export function advancedSenderFields(tile: ConnectTile, hasActive: boolean) {
   return [
-    'name',
+    ...(tile === 'connectedTelegram' ? [] : ['name']),
     'maxPerSecond',
     'maxPerDay',
     ...(hasActive ? ['isDefault'] : []),
@@ -126,14 +126,16 @@ export const SenderFields = withFieldGroup({
           smsFieldsFor={smsFieldsFor}
         />
         <FromNameField form={group} fields={{ config: 'config' }} section="advanced" />
-        <group.AppField name="name">
-          {(field) => (
-            <field.TextField
-              label={t(($) => $.settings.integrations.nameLabel)}
-              description={t(($) => $.settings.integrations.nameHint)}
-            />
-          )}
-        </group.AppField>
+        {tile !== 'connectedTelegram' && (
+          <group.AppField name="name">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.integrations.nameLabel)}
+                description={t(($) => $.settings.integrations.nameHint)}
+              />
+            )}
+          </group.AppField>
+        )}
         <ProviderLimitFields
           form={group}
           fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}

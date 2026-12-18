@@ -29,6 +29,7 @@ export function ConnectionForm({
   onDone: (connection: ConnectionResource) => void
 }) {
   const { i18n, t } = useTranslation()
+  const bot = record.providerId === 'telegram'
   const schema = readSetup(accountSchema)
   const language = i18n.resolvedLanguage ?? i18n.language
   const fields = Object.entries(schema?.properties ?? {})
@@ -88,7 +89,9 @@ export function ConnectionForm({
             </form.AppField>
             {fields.length > 0 && (
               <Text size="sm" c="dimmed">
-                {t(($) => $.settings.connections.rotationHelp)}
+                {bot
+                  ? t(($) => $.settings.connections.rotateBot)
+                  : t(($) => $.settings.connections.rotationHelp)}
               </Text>
             )}
             {fields.map(([name, definition]) => {
@@ -96,7 +99,10 @@ export function ConnectionForm({
               const props = {
                 label: text.title ?? name,
                 description: definition.writeOnly
-                  ? [text.description, t(($) => $.settings.integrations.fields.secretKeep)]
+                  ? [
+                      bot ? undefined : text.description,
+                      t(($) => $.settings.integrations.fields.secretKeep),
+                    ]
                       .filter(Boolean)
                       .join(' ')
                   : text.description,

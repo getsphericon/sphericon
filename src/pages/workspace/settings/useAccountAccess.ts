@@ -15,10 +15,9 @@ export function useAccountAccess(
   const check = useQuery(
     queryOptions({
       // Hand-written because the contract has the check as a POST, so the generated client offers
-      // it as a mutation, which is not read when a page opens. It is keyed by the version of the
-      // account's settings, so replacing the credentials checks again, and it is `static`, so the
-      // QueryClient's invalidation after every other write on the page does not run it again: the
-      // button and the version are what run it.
+      // it as a mutation, which is not read when a page opens. The settings version describes the schema and
+      // can stay the same across a credential change. The access form rechecks after a save.
+      // Unrelated writes (adding a sender, editing limits) should leave this report alone.
       queryKey: ['sending-account-check', workspaceId, connectionId, settingsVersion],
       queryFn: async ({ signal }) => {
         const response = await siteConnectionsCheck({

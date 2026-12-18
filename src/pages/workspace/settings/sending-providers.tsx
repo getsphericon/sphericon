@@ -115,7 +115,7 @@ function SendingAccounts({ workspace }: { workspace: SiteWorkspaceResource }) {
       connection,
       actions: (
         <>
-          {canManage && tile && !connection.paused && (
+          {canManage && tile && tile !== 'connectedTelegram' && !connection.paused && (
             <AddAccountSender workspaceId={workspace.id} connection={connection} />
           )}
           <ConnectionActions

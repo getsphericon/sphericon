@@ -3745,6 +3745,7 @@ export default interface Resources {
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
         "reviewUses": "Review uses",
+        "rotateBot": "Enter a new token from @BotFather for this bot. Connect another bot separately.",
         "rotationHelp": "Enter replacement credentials for the same account. To use a different account, create a new connection.",
         "save": "Save changes",
         "setupGuide": "How to connect {{provider}}",
@@ -4472,13 +4473,17 @@ export default interface Resources {
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
           "actions": "Account actions",
+          "changeToken": "Change token",
           "checkAgain": "Check again",
           "checking": "Checking access",
+          "hookInactive": "Inactive",
           "noSenders": "This account has no senders yet.",
           "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
           "sendersHeading": "Senders",
+          "sendingSettings": "Sending settings",
           "title": "Sending account",
-          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
+          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders",
+          "viewWebhook": "View webhook"
         },
         "accounts": "Accounts",
         "addSender": "Add sender",
@@ -4493,6 +4498,7 @@ export default interface Resources {
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
+          "bots": "Connected bots",
           "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
           "submit": "Connect"
         },

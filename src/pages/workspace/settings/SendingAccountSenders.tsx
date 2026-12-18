@@ -134,7 +134,7 @@ export function SendingAccountSenders({
           <CreateIntegrationForm
             workspaceId={workspace.id}
             tile={tile}
-            connectionId={connection.id}
+            connection={connection}
             hasActive={hasDefaultSender(all, tile)}
             onBack={() => setAdding(false)}
             onDone={() => {

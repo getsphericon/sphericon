@@ -6,6 +6,7 @@ import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
+  handleSiteConnectionsUpdate,
   handleSiteIntegrationsCreate,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
@@ -106,8 +107,8 @@ async function mount(
       params.id === record.id ? HttpResponse.json(record) : problem(404),
     ),
     handleSiteAuditList(() => problem(402)),
-    catalog,
     ...extra,
+    catalog,
     handleSiteSetupChecklistGet({ body: checklist() }),
     handleSiteSendingDomainsList({ body: page([]) }),
   )
@@ -158,6 +159,91 @@ test('shows the Provider, the working access and the senders of the account', as
   await expect.element(row.getByText('Email')).toBeVisible()
   await expect.element(row.getByText('Default')).toBeVisible()
   await expect.element(senders.getByText('Elsewhere')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+const bot = { ...account, name: 'Study club', providerId: 'telegram' }
+const studyBot = emailIntegration(testId(7), 'Study club', {
+  channel: 'telegram',
+  provider: 'telegram',
+  config: { kind: 'connectedTelegram', connectionId: bot.id, botId: 7, username: 'study_bot' },
+  inbound: { adapter: 'telegram' },
+  inboundAdapters: [],
+})
+
+test('replaces the token of the selected bot and checks its access again', async () => {
+  const saved: unknown[] = []
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCatalog({
+        body: [
+          {
+            providerId: 'telegram',
+            displayName: 'Telegram',
+            description: '',
+            documentationUrl: '',
+            categories: ['chat'],
+            capabilities: ['telegramBot'],
+            setup: 'telegram',
+            accountSchema: JSON.stringify({
+              type: 'object',
+              required: ['token'],
+              properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
+            }),
+            smsSendSchema: '',
+            logoHash: '',
+          },
+        ],
+      }),
+      handleSiteConnectionsCheck(
+        inTurn(
+          () =>
+            HttpResponse.json({ ...available, access: 'unavailable', issue: 'invalidCredentials' }),
+          () => HttpResponse.json(available),
+        ),
+      ),
+      handleSiteIntegrationsList({ body: [studyBot] }),
+      handleSiteConnectionsUpdate(async ({ params, request }) => {
+        saved.push([params.id, await request.json()])
+        return HttpResponse.json(bot)
+      }),
+    ],
+    { record: bot },
+  )
+  await expect.element(screen.getByText('@study_bot')).toBeVisible()
+  await expect.element(screen.getByText('Access refused')).toBeVisible()
+  await screen.getByRole('button', { name: 'Change token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await expect.element(screen.getByText('Access works')).toBeVisible()
+  expect(saved).toEqual([
+    [bot.id, { name: 'Study club', authorization: { token: '7:replacement' } }],
+  ])
+  await expectAccessible()
+})
+
+test('manages the selected bot as a single sender and opens its webhook', async () => {
+  const updates: unknown[] = []
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [studyBot] }),
+      handleSiteIntegrationsGet({ body: studyBot }),
+      handleSiteIntegrationsUpdate(async ({ params, request }) => {
+        updates.push([params.id, await request.json()])
+        return HttpResponse.json({ ...studyBot, isDefault: true })
+      }),
+    ],
+    { record: bot },
+  )
+  await screen.getByRole('button', { name: 'Set as default' }).click()
+  await expect.poll(() => updates).toEqual([[studyBot.id, { isDefault: true }]])
+  await screen.getByRole('button', { name: 'View webhook' }).click()
+  const webhook = screen.getByRole('dialog')
+  await expect.element(webhook.getByText(studyBot.hookUrl)).toBeVisible()
   await expectAccessible()
 })
 
