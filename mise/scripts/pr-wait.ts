@@ -1,21 +1,22 @@
 // Waits for a pull request's CI and says only what matters: one line when the checks are done, and
 // for every red one its name, link, the failing tests found in its failed job's log, the tail of that
 // log and whether the same job is red on main too. By default it waits until no check is pending, so
-// one report lists every failure; --fail-fast reports at the first red check instead. With --merge it
-// squashes the pull request once every check passed, after `gh pr update-branch --rebase` (and
-// another wait) when GitHub reports it behind main, which also comes before a red check is final
-// (the fix may have landed on main meanwhile). `gh` calls that fail on a connection error or a 5xx
-// are retried. Run it in the background and wait for it to exit: 0 green (merged with --merge),
-// 1 red or timed out.
+// one report lists every failure; --fail-fast reports at the first red check instead. pr:merge (the
+// same script, `merge` as its first argument) squashes the pull request once every check passed,
+// after `gh pr update-branch --rebase` (and another wait) when GitHub reports it behind main, which
+// also comes before a red check is final (the fix may have landed on main meanwhile). `gh` calls that
+// fail on a connection error or a 5xx are retried. Run it in the background and wait for it to exit:
+// 0 green (and merged, for pr:merge), 1 red or timed out.
 //
-//   mise run pr:wait -- [--merge | --now] [--fail-fast] [<pr>]
+//   mise run pr:wait -- [--fail-fast] [<pr>]
+//   mise run pr:merge -- [--now | --fail-fast] [<pr>]
 //   mise run ci:wait -- <sha>
 //
-// --now is the merge the user decided to make without CI: it rebases the pull request when it is
-// behind main, runs `gh pr merge --squash --admin` (retried while GitHub still computes the
-// mergeability), then waits for CI on main for the merge commit, as ci:wait does. ci:wait (the same
-// script, `ci` as its first argument) watches the first push run on main that holds a commit; a run
-// cancelled as superseded by a later push is covered by the next run that holds the commit.
+// pr:merge --now is the merge the user decided to make without CI: it rebases the pull request when
+// it is behind main, runs `gh pr merge --squash --admin` (retried while GitHub still computes the
+// mergeability) and prints the merge commit, whose CI on main ci:wait then waits for. ci:wait (the
+// same script, `ci` as its first argument) watches the first push run on main that holds a commit; a
+// run cancelled as superseded by a later push is covered by the next run that holds the commit.
 //
 // `gh pr checks --watch` alone exits at once when it runs before the workflows have registered their
 // checks, which is right after a push: this waits for every check the ruleset requires of main to
@@ -62,8 +63,12 @@ export function gh(args: string[]): { status: number; out: string; err: string }
   }
 }
 
+// The task this run serves: the script's first argument picks it (mise/tasks.toml).
+const tasks: Record<string, string> = { ci: 'ci:wait', merge: 'pr:merge' }
+const task = tasks[process.argv[2] ?? ''] ?? 'pr:wait'
+
 function fail(message: string): never {
-  process.stderr.write(`pr:wait: ${message}\n`)
+  process.stderr.write(`${task}: ${message}\n`)
   process.exit(1)
 }
 
@@ -567,8 +572,10 @@ function mergeNow(): never {
   if (sha === '') {
     fail(`#${pr} merged, but GitHub reports no merge commit`)
   }
-  process.stdout.write(`#${pr}: merged without CI as ${sha}, waiting for CI on main\n`)
-  return ciWait(sha)
+  process.stdout.write(
+    `#${pr}: merged without CI as ${sha}; \`mise run ci:wait -- ${sha}\` waits for CI on main\n`,
+  )
+  process.exit(0)
 }
 
 function resolvePr(): string {
@@ -590,10 +597,10 @@ function main(): void {
   if (process.argv[2] === 'ci') {
     ciWait(process.env.usage_sha ?? '')
   }
+  const merge = process.argv[2] === 'merge'
   const now = process.env.usage_now === 'true'
-  const merge = process.env.usage_merge === 'true'
-  if (now && merge) {
-    fail('--now and --merge exclude each other')
+  if (now && process.env.usage_fail_fast === 'true') {
+    fail('--now and --fail-fast exclude each other: --now waits for no check')
   }
   const failFast = process.env.usage_fail_fast === 'true'
   pr = resolvePr()
