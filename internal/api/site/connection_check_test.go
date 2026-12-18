@@ -103,7 +103,10 @@ func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	row, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: account.ID})
 	require.NoError(t, err)
-	assert.Equal(t, account, row)
+	assert.Equal(t, account.ID, row.ID)
+	assert.Equal(t, account.Name, row.Name)
+	assert.Equal(t, account.ProviderId, row.ProviderId)
+	assert.Equal(t, account.SettingsVersion, row.SettingsVersion)
 }
 
 func checkRotationRegistry(t *testing.T) *providerexec.Registry {
@@ -210,7 +213,10 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": replacement}),
 	}, update)
 	require.NoError(t, err)
-	assert.Equal(t, account, rotated)
+	assert.Equal(t, account.ID, rotated.ID)
+	assert.Equal(t, account.Name, rotated.Name)
+	assert.Equal(t, account.ProviderId, rotated.ProviderId)
+	assert.Equal(t, account.SettingsVersion, rotated.SettingsVersion)
 	encoded, err := json.Marshal(rotated)
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), replacement)

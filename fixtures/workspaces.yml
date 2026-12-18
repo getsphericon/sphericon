@@ -7,6 +7,7 @@
 - id: 1 # fixture: Acme
   revision: 1
   name: Acme
+  authoritative_order_feeds: '[{"system":"storefront","store":"event-source-diagnostics","feed":"direct"}]'
   collect_key: omck_test_acme_collect_key
   postal_country: US
   postal_line1: 100 Market Street

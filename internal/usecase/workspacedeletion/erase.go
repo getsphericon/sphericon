@@ -40,6 +40,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -335,6 +337,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).AutomationVersion, automationversion.IDIn),
 		stepOf((*ent.Scoped).Visitor, visitor.IDIn),
 		stepOf((*ent.Scoped).EventSourceIdentify, eventsourceidentify.IDIn),
+		stepOf((*ent.Scoped).EventSourceKey, eventsourcekey.IDIn),
+		keptStepOf((*ent.Scoped).EventSourceInput, (*ent.EventSourceInputScoped).QueryWithArchived, (*ent.EventSourceInputScoped).Purge, eventsourceinput.IDIn),
 		// After the rows that refer to their Event source.
 		stepOf((*ent.Scoped).EventSource, eventsource.IDIn),
 		stepOf((*ent.Scoped).Confirmation, confirmation.IDIn),

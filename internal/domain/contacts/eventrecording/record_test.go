@@ -1,6 +1,7 @@
 package eventrecording_test
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -270,12 +271,20 @@ func TestADoorHasItsOwnClientEventIDNamespace(t *testing.T) {
 func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventrecording.AnonymousInput{
-		EventSourceID: fixtures.EventSourceAcmeRudderStackID, VisitorID: "rs-anonymous",
-		Action: "Platform Viewed", ClientEventID: "rs-view-1",
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceAcmeRudderStackDefaultID)
+	require.NoError(t, err)
+	delivery := eventrecording.SourceDelivery{
+		Input: input,
+		Admit: func(context.Context, *ent.Scoped) error { return nil },
+	}
+	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), scope, delivery, eventrecording.AnonymousInput{
+		VisitorID: "rs-anonymous",
+		Action:    "Platform Viewed", ClientEventID: "rs-view-1",
 	}))
 
 	got := queuedCollected(t, env)
 	require.Equal(t, []string{"rs-anonymous"}, lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID }))
 	assert.Equal(t, visitornamespace.Rudderstack, got[0].VisitorNamespace)
+	assert.Equal(t, int64(fixtures.EventSourceAcmeRudderStackDefaultID), got[0].EventSourceInputID)
 }

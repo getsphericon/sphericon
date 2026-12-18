@@ -1,23 +1,18 @@
-// Package eventsources owns a Workspace's Event sources (ADR 0236): its door, per customer data
-// platform, for the Events and Identify calls the platform forwards. The Event source is made on the
-// platform's first connect and stays for its Visitors; what is managed is its Key, which the platform
-// sends as a bearer and which is kept as a prefix and a hash like an API token's
-// (credentials.EventSourceKey, VerifySecret). IssueKey makes the Event source if there is none, and
-// answers a new Key once, as the first connect and a regeneration alike; RevokeKey takes the Key away
-// (the disconnect) and leaves the Event source, so its Visitors and its dedup namespace continue when
-// a Key is issued again. An Event source without a Key resolves for no one. RecordDelivery keeps when an
-// Event source last delivered, and Quiet reads the ones that stopped.
-//
-// It holds the raw *ent.Client for Resolve alone: a presented Key names its Event source, and with
-// it the Workspace, before any scope exists. Every other function takes a *ent.Scoped.
+// Package eventsources owns a Workspace's platform Event sources, their inputs and Keys (ADR 0300).
 package eventsources
 
 import (
 	"context"
+	"errors"
 	"time"
+
+	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,41 +22,53 @@ import (
 )
 
 var (
-	// ErrNotFound means the Workspace has no Event source of the platform: it never connected.
-	ErrNotFound = validation.NotFound("eventsources: event source not found", i18n.ErrorsEventSourceNotFound)
-	// ErrKeyInvalid means the presented Key names no connected Event source of a live Workspace.
-	ErrKeyInvalid = validation.Unauthorized("eventsources: invalid key", i18n.ErrorsEventSourceNotFound)
+	ErrNotFound      = validation.NotFound("eventsources: event source input not found", i18n.ErrorsEventSourceNotFound)
+	ErrKeyInvalid    = validation.Unauthorized("eventsources: invalid key", i18n.ErrorsEventSourceNotFound)
+	errInputDisabled = validation.Denied("eventsources: input is disabled", i18n.ErrorsEventSourceInputDisabled)
+	errArchived      = validation.Conflict("eventsources: input is archived", i18n.ErrorsEventSourceInputArchived).Coded(validation.CodeArchived)
+	ErrKeyExists     = validation.Conflict("eventsources: input already holds an active key", i18n.ErrorsEventSourceKeyExists)
 )
 
-// The unique constraints of the table this package writes (ADR 0106).
 var constraints = db.Declare(
-	db.Fault("event_source_identifies_source_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
-	db.Fault("eventsource_workspace_id_platform", "the first connect claims the row with ON CONFLICT DO NOTHING (IssueKey), and the row that holds the platform is updated"),
-	db.Fault("event_sources_key_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
+	db.Fault("event_source_identifies_input_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
+	db.Refusal("eventsource_workspace_id_platform", ErrKeyExists),
+	db.Fault("eventsourceinput_workspace_id_event_source_id_is_default", "first connection creates Default while holding the Workspace lock"),
+	db.Fault("event_source_keys_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
 
-// Platform is a customer data platform an Event source receives from.
 type Platform = string
 
-// A Quiet Event source (GLOSSARY) delivered within quietMemory and has delivered nothing for
-// quietAfter.
 const (
 	quietAfter  = 24 * time.Hour
 	quietMemory = 7 * 24 * time.Hour
+	// Limit metadata writes for high-traffic Keys.
+	activityGranularity = time.Minute
 )
 
-// deliveryGranularity is how old the recorded delivery gets before the next one is recorded, so that a
-// platform that sends many messages a second does not queue them behind the one row.
-const deliveryGranularity = time.Minute
+// InputView is a source and the safe metadata of one of its inputs.
+type InputView struct {
+	ID              int64
+	Platform        Platform
+	CreatedAt       time.Time
+	InputID         int64
+	InputName       string
+	ServerOnly      bool
+	Enabled         bool
+	ArchivedAt      *time.Time
+	LastDeliveredAt *time.Time
+	KeyPrefix       *string
+	KeyIssuedAt     *time.Time
+	KeyExpiresAt    *time.Time
+	KeyLastUsedAt   *time.Time
+	PreviousKey     *PreviousKey
+}
 
-// Issued is an Event source with its Key, shown to the caller once: only the prefix and a hash of
-// the Key are stored.
+// Issued contains safe metadata and, when a Key was issued, its one-time secret.
 type Issued struct {
-	Source *ent.EventSource
+	Source InputView
 	Key    string
 }
 
-// Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
 	unscoped      *ent.Unscoped
 	bus           *events.Bus
@@ -69,172 +76,312 @@ type Module struct {
 	checkPlatform func(context.Context, Platform) error
 }
 
-// New builds the module.
 func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, checkPlatform func(context.Context, Platform) error) *Module {
 	return &Module{unscoped: unscoped, bus: bus, now: now, checkPlatform: checkPlatform}
 }
 
-// List returns the Workspace's Event sources, oldest first: every platform that was connected,
-// one that was disconnected since included (its Key is nil).
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.EventSource, error) {
-	return s.EventSource().Query().Order(ent.Asc(eventsource.FieldID)).All(ctx)
+func view(source *ent.EventSource, input *ent.EventSourceInput, key *ent.EventSourceKey) InputView {
+	out := InputView{ID: source.ID, Platform: source.Platform, CreatedAt: source.CreatedAt,
+		InputID: input.ID, InputName: input.Name, ServerOnly: ServerOnly(input), Enabled: input.Enabled, ArchivedAt: input.ArchivedAt, LastDeliveredAt: input.LastDeliveredAt}
+	if key != nil {
+		out.KeyPrefix, out.KeyIssuedAt = &key.Prefix, &key.IssuedAt
+		out.KeyExpiresAt, out.KeyLastUsedAt = key.ExpiresAt, key.LastUsedAt
+	}
+	return out
 }
 
-// IssueKey issues the platform's Key and returns it with its Event source: the first connect makes
-// the Event source, a later call replaces the Key it holds (the old one stops working at once) or
-// gives a disconnected one a Key again, the same row with its Visitors.
-func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform) (Issued, error) {
-	platformErr := m.checkPlatform(ctx, platform)
-	var out Issued
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return constraints.Write(ctx, ts, func() error {
-			issued := credentials.EventSourceKey.Generate()
-			hash := credentials.HashSecret(issued.Secret)
-			if platformErr == nil {
-				// The first connect claims the platform's row with its Key; a row already there (an earlier
-				// connect, a concurrent one that won the claim) takes the Key by an update, so two
-				// concurrent connects are two regenerations in a row and the later Key holds.
-				id, err := ts.EventSource().Create().
-					SetPlatform(platform).
-					SetKeyPrefix(issued.Prefix).
-					SetKeyHash(hash).
-					SetKeyIssuedAt(m.now()).
-					OnConflictColumns(eventsource.FieldWorkspaceID, eventsource.FieldPlatform).
-					DoNothing().
-					ID(ctx)
-				claimed, err := db.Inserted(err)
-				if err != nil {
-					return err
-				}
-				if claimed {
-					row, err := ts.EventSource().Get(ctx, id)
-					out = Issued{Source: row, Key: issued.Value}
-					return err
-				}
-			}
-			row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
-			if ent.IsNotFound(err) && platformErr != nil {
-				return platformErr
-			}
-			if err != nil {
-				return err
-			}
-			update := ts.EventSource().UpdateOneID(row.ID)
-			// Rotation of a connected source is local. A new connection needs an available adapter.
-			if platformErr != nil {
-				update.Where(eventsource.KeyPrefixNotNil())
-			}
-			row, err = update.
-				SetKeyPrefix(issued.Prefix).
-				SetKeyHash(hash).
-				SetKeyIssuedAt(m.now()).
-				Save(ctx)
-			if ent.IsNotFound(err) && platformErr != nil {
-				return platformErr
-			}
-			out = Issued{Source: row, Key: issued.Value}
-			return err
-		})
-	})
+func validKey(now time.Time) predicate.EventSourceKey {
+	return eventsourcekey.Or(eventsourcekey.ExpiresAtIsNil(), eventsourcekey.ExpiresAtGT(now))
+}
+
+func newestKey(q *ent.EventSourceKeyQuery, now time.Time) {
+	q.Where(validKey(now)).Order(
+		eventsourcekey.ByExpiresAt(entsql.OrderDesc(), entsql.OrderNullsFirst()),
+		eventsourcekey.ByID(entsql.OrderDesc()),
+	)
+}
+
+func inputView(input *ent.EventSourceInput) InputView {
+	var key *ent.EventSourceKey
+	if len(input.Edges.Keys) != 0 {
+		key = input.Edges.Keys[0]
+	}
+	out := view(input.Edges.EventSource, input, key)
+	out.PreviousKey = previousKey(input)
+	return out
+}
+
+func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+	now := m.now()
+	rows, err := s.EventSourceInput().QueryWithArchived().
+		WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).
+		Order(ent.Asc(eventsourceinput.FieldEventSourceID, eventsourceinput.FieldID)).All(ctx)
 	if err != nil {
-		return Issued{}, err
+		return nil, err
+	}
+	out := make([]InputView, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, inputView(row))
 	}
 	return out, nil
 }
 
-// RevokeKey takes the platform's Key away: it stops working at once. The Event source stays with its
-// Visitors, its dedup namespace and its server-only declaration. Revoking a Key that is not held is
-// a no-op; a platform that never connected is ErrNotFound.
-func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, platform Platform) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
-		if err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
-		}
-		if row.KeyPrefix == nil {
-			return nil
-		}
-		return ts.EventSource().UpdateOneID(row.ID).ClearKeyPrefix().ClearKeyHash().ClearKeyIssuedAt().Exec(ctx)
-	})
+func findInput(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
+	input, err := s.EventSourceInput().QueryWithArchived().Where(
+		eventsourceinput.ID(inputID), onPlatform(platform),
+	).WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).Only(ctx)
+	if err == nil && input.ArchivedAt != nil {
+		return nil, errArchived
+	}
+	return input, db.NotFoundAs(err, ErrNotFound)
 }
 
-// SetServerOnly sets whether the platform's Event source receives only from server-side sources:
-// its Identify calls are then proven (ADR 0236). A platform that never connected is ErrNotFound.
-func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, platform Platform, serverOnly bool) (*ent.EventSource, error) {
-	var out *ent.EventSource
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
-		if err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
-		}
-		out, err = ts.EventSource().UpdateOneID(row.ID).SetServerOnly(serverOnly).Save(ctx)
-		return err
+// IssueKey creates the source, Default and its first Key together, or issues a Key after revocation.
+// A duplicate request cannot replace the Key that won issuance.
+func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform) (Issued, error) {
+	platformErr := m.checkPlatform(ctx, platform)
+	var out Issued
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		return constraints.Write(ctx, ts, func() error {
+			now := m.now()
+			source, err := ts.EventSource().Create().SetPlatform(platform).Save(ctx)
+			if err != nil {
+				return err
+			}
+			if platformErr != nil {
+				return platformErr
+			}
+			input, err := createInput(ctx, ts, source, "Default", true)
+			if err != nil {
+				return err
+			}
+			out, err = issueIn(ctx, ts, input, now)
+			return err
+		})
 	})
 	return out, err
 }
 
-// RecordDelivery records that the Event source delivered now: the intake calls it for an Event or an
-// Identify it took. A delivery within a minute of the recorded one changes nothing.
-func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, id int64) error {
-	now := m.now()
-	return s.EventSource().Update().
-		Where(eventsource.ID(id), eventsource.Or(
-			eventsource.LastDeliveredAtIsNil(),
-			eventsource.LastDeliveredAtLTE(now.Add(-deliveryGranularity)),
-		)).
-		SetLastDeliveredAt(now).
-		Exec(ctx)
+// ReissueKey restores an input's access when no valid Key remains.
+func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) (Issued, error) {
+	var out Issued
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		return constraints.Write(ctx, ts, func() error {
+			now := m.now()
+			input, err := findInput(ctx, ts, platform, inputID, now)
+			if err != nil {
+				return err
+			}
+			if len(input.Edges.Keys) != 0 {
+				return ErrKeyExists
+			}
+			out, err = issueIn(ctx, ts, input, now)
+			return err
+		})
+	})
+	return out, err
 }
 
-// Quiet returns the Workspace's Quiet Event sources, oldest first: connected, with a last delivery in
-// the last 7 days and none for 24 hours. One without a Key is disconnected by a member's choice, and
-// one that never delivered has not stopped, so neither is quiet.
-func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]*ent.EventSource, error) {
-	now := m.now()
-	return s.EventSource().Query().
-		Where(
-			eventsource.KeyPrefixNotNil(),
-			eventsource.LastDeliveredAtLTE(now.Add(-quietAfter)),
-			eventsource.LastDeliveredAtGTE(now.Add(-quietMemory)),
-		).
-		Order(ent.Asc(eventsource.FieldID)).
-		All(ctx)
+func issueIn(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput, now time.Time) (Issued, error) {
+	issued := credentials.EventSourceKey.Generate()
+	row, err := s.EventSourceKey().Create().SetEventSourceInputID(input.ID).
+		SetPrefix(issued.Prefix).SetHash(credentials.HashSecret(issued.Secret)).SetIssuedAt(now).Save(ctx)
+	if err != nil {
+		return Issued{}, err
+	}
+	return Issued{Source: view(input.Edges.EventSource, input, row), Key: issued.Value}, nil
 }
 
-// Resolve is the connected Event source a presented Key names, with its Workspace loaded
-// (Edges.Workspace; WorkspaceID names it): the intake's way in, before any scope exists. A value
-// that is no Key, one that matches no Event source (a revoked Key is held by none) and a Workspace
-// that is not live are all ErrKeyInvalid.
+func revokeIn(ctx context.Context, s *ent.Scoped, inputID int64) error {
+	_, err := s.EventSourceKey().Delete().Where(eventsourcekey.EventSourceInputID(inputID)).Exec(ctx)
+	return err
+}
+
+// RevokeKey removes all access while preserving the input and Visitor namespace.
+func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, platform Platform, inputID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		input, err := findInput(ctx, ts, platform, inputID, m.now())
+		if err != nil {
+			return err
+		}
+		return revokeIn(ctx, ts, input.ID)
+	})
+}
+
+// ServerOnly reports whether an input can vouch for asserted identity.
+func ServerOnly(input *ent.EventSourceInput) bool {
+	return input.TrustState == eventsourceinput.TrustStateServerOnly
+}
+
+// SetServerOnlyInput identifies the input and its new trust declaration.
+type SetServerOnlyInput struct {
+	Platform   Platform
+	InputID    int64
+	ServerOnly bool
+}
+
+// SetServerOnly replaces all credentials on elevation. Lowering trust preserves them.
+func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, change SetServerOnlyInput) (Issued, error) {
+	var out Issued
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		return constraints.Write(ctx, ts, func() error {
+			now := m.now()
+			input, err := findInput(ctx, ts, change.Platform, change.InputID, now)
+			if err != nil {
+				return err
+			}
+			state := eventsourceinput.TrustStateClaim
+			if change.ServerOnly {
+				state = eventsourceinput.TrustStateServerOnly
+			}
+			if input.TrustState == state {
+				out.Source = inputView(input)
+				return nil
+			}
+			if err := changeTrustIn(ctx, ts, input, state); err != nil {
+				return err
+			}
+			input.TrustState = state
+			if !change.ServerOnly {
+				out.Source = inputView(input)
+				return nil
+			}
+			if err := revokeIn(ctx, ts, input.ID); err != nil {
+				return err
+			}
+			out, err = issueIn(ctx, ts, input, now)
+			return err
+		})
+	})
+	return out, err
+}
+
+func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, inputID int64) error {
+	now := m.now()
+	return s.EventSourceInput().Update().
+		Where(eventsourceinput.ID(inputID), eventsourceinput.Or(
+			eventsourceinput.LastDeliveredAtIsNil(), eventsourceinput.LastDeliveredAtLT(now),
+		)).SetLastDeliveredAt(now).Exec(ctx)
+}
+
+func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.EventSourceKey) error {
+	now := m.now()
+	if key.LastUsedAt != nil && key.LastUsedAt.After(now.Add(-activityGranularity)) {
+		return nil
+	}
+	return s.EventSourceKey().Update().
+		Where(eventsourcekey.ID(key.ID), eventsourcekey.Or(
+			eventsourcekey.LastUsedAtIsNil(), eventsourcekey.LastUsedAtLTE(now.Add(-activityGranularity)),
+		)).SetLastUsedAt(now).Exec(ctx)
+}
+
+func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+	now := m.now()
+	rows, err := s.EventSourceInput().Query().
+		Where(eventsourceinput.Enabled(true),
+			eventsourceinput.HasKeysWith(validKey(now)),
+			eventsourceinput.LastDeliveredAtLTE(now.Add(-quietAfter)),
+			eventsourceinput.LastDeliveredAtGTE(now.Add(-quietMemory))).
+		WithEventSource().Order(ent.Asc(eventsourceinput.FieldEventSourceID, eventsourceinput.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]InputView, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, inputView(row))
+	}
+	return out, nil
+}
+
+// Resolve returns the authenticated source of a Key independent of the intake path.
 func (m *Module) Resolve(ctx context.Context, presented string) (*ent.EventSource, error) {
+	row, err := m.resolve(ctx, presented)
+	if err != nil {
+		return nil, err
+	}
+	return row.Edges.EventSourceInput.Edges.EventSource, nil
+}
+
+func (m *Module) resolve(ctx context.Context, presented string) (*ent.EventSourceKey, error) {
 	parsed := credentials.EventSourceKey.Parse(presented)
 	if parsed == nil {
 		return nil, ErrKeyInvalid
 	}
-	row, err := m.unscoped.EventSource.Query().
-		Where(eventsource.KeyPrefix(parsed.Prefix), eventsource.HasWorkspaceWith(workspaces.Live())).
-		WithWorkspace().
-		Only(ctx)
+	row, err := m.unscoped.EventSourceKey.Query().
+		Where(eventsourcekey.Prefix(parsed.Prefix), validKey(m.now()),
+			eventsourcekey.HasEventSourceInputWith(eventsourceinput.ArchivedAtIsNil(),
+				eventsourceinput.HasEventSourceWith(eventsource.HasWorkspaceWith(workspaces.Live())))).
+		WithEventSourceInput(func(q *ent.EventSourceInputQuery) {
+			q.WithEventSource(func(q *ent.EventSourceQuery) { q.WithWorkspace() })
+		}).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrKeyInvalid
 	}
 	if err != nil {
 		return nil, err
 	}
-	if row.KeyHash == nil || !credentials.VerifySecret(parsed.Secret, *row.KeyHash) {
+	if !credentials.VerifySecret(parsed.Secret, row.Hash) {
+		return nil, ErrKeyInvalid
+	}
+	// Ent loads edges in separate queries. Recheck the Key after loading trust so
+	// a Key revoked by elevation cannot inherit its newly granted authority.
+	valid, err := m.unscoped.EventSourceKey.Query().Where(eventsourcekey.ID(row.ID), validKey(m.now())).
+		Exist(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !valid {
 		return nil, ErrKeyInvalid
 	}
 	return row, nil
 }
 
-// ResolveOn is Resolve for the intake of one platform: a Key of an Event source of another platform
-// names no Event source there, and is ErrKeyInvalid.
-func (m *Module) ResolveOn(ctx context.Context, platform Platform, presented string) (*ent.EventSource, error) {
-	row, err := m.Resolve(ctx, presented)
+// ResolveOn authenticates a Key and its input before any payload is sent to the adapter.
+func (m *Module) ResolveOn(ctx context.Context, platform Platform, presented string) (*ent.EventSourceKey, error) {
+	row, err := m.resolve(ctx, presented)
 	if err != nil {
 		return nil, err
 	}
-	if row.Platform != platform {
+	if row.Edges.EventSourceInput.Edges.EventSource.Platform != platform {
 		return nil, ErrKeyInvalid
 	}
 	return row, nil
+}
+
+// CheckDelivery refuses intake for an authenticated input whose delivery is disabled.
+func CheckDelivery(input *ent.EventSourceInput) error {
+	if !input.Enabled {
+		return errInputDisabled
+	}
+	return nil
+}
+
+// IsAdmissionRefusal reports a request-level refusal, independent of any item outcome.
+func IsAdmissionRefusal(err error) bool {
+	return errors.Is(err, ErrKeyInvalid) || errors.Is(err, errInputDisabled)
+}
+
+// AdmitIn rechecks admission and current trust in the transaction that applies a live item.
+// Lock the input before the Key, the order used by archive and trust elevation.
+func (m *Module) AdmitIn(ctx context.Context, s *ent.Scoped, inputID, keyID int64) (*ent.EventSourceInput, error) {
+	input, err := s.EventSourceInput().Query().Where(eventsourceinput.ID(inputID),
+		eventsourceinput.HasEventSourceWith(eventsource.HasWorkspaceWith(workspaces.Live()))).
+		ForShare().Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrKeyInvalid)
+	}
+	key, err := s.EventSourceKey().Query().Where(eventsourcekey.ID(keyID),
+		eventsourcekey.EventSourceInputID(inputID)).ForShare().Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrKeyInvalid)
+	}
+	// Read expiry after waiting for the lock. A previous Key may expire while it waits.
+	if key.ExpiresAt != nil && !key.ExpiresAt.After(m.now()) {
+		return nil, ErrKeyInvalid
+	}
+	return input, CheckDelivery(input)
 }

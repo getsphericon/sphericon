@@ -8178,6 +8178,7 @@
   contact_id: 974020
   visitor_id: same-anonymous-id
   event_source_id: 974020
+  event_source_input_id: 974020
   subject_id: user:sq-export-subject
   action: Platform Viewed
   workspace_id: 974020
@@ -8914,3 +8915,125 @@
   workspace_id: 2786000
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
+
+# Earlier Hushed Trigger matches from two Segment inputs. The last has no recorded input.
+- {
+    id: 904700,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-0',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904701,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-1',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904702,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-2',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904703,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-3',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904704,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-4',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904705,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-5',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904706,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-6',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904707,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-7',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904708,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904702,
+    source_id: 'fixture:hushed-source-8',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904709,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    event_source_input_id: 904700,
+    source_id: 'fixture:hushed-source-9',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }
+- {
+    id: 904710,
+    workspace_id: 904700,
+    contact_id: 904700,
+    event_source_id: 904700,
+    source_id: 'fixture:hushed-source-10',
+    action: source_onboarding,
+    occurred_at: '{{daysAgo 14}}',
+    created_at: '{{daysAgo 14}}',
+  }

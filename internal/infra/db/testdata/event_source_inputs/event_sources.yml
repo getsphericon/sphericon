@@ -1,0 +1,11 @@
+- id: 1
+  workspace_id: 1
+  platform: segment
+  server_only: true
+  key_prefix: migratedkey1
+  key_hash: '{{secretHash "migrated-event-source-secret-00000000000"}}'
+  key_issued_at: '2026-01-02T00:00:00Z'
+  last_delivered_at: '2026-01-03T00:00:00Z'
+- id: 2
+  workspace_id: 1
+  platform: rudderstack

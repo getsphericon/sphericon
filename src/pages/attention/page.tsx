@@ -117,7 +117,11 @@ const ACTIONS = {
     object: false,
     link: ({ workspaceId, subject }: Subject) =>
       subject?.type === 'eventSource'
-        ? linkOptions({ to: platformRoute.to, params: { workspaceId, platform: subject.platform } })
+        ? linkOptions({
+            to: platformRoute.to,
+            params: { workspaceId, platform: subject.platform },
+            search: { inputId: subject.inputId },
+          })
         : undefined,
   },
 } as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
@@ -201,6 +205,7 @@ function AttentionRowItem({
   const { t } = useTranslation()
   const format = useFormat()
   const [first] = items
+  const affectedAutomations = first.affectedAutomations ?? []
   const grouped = items.length > 1
   const { say } = KINDS[first.kind]
   const action = actionOf(first)
@@ -225,6 +230,22 @@ function AttentionRowItem({
               objectAction={linksObjects ? action : null}
               workspaceId={workspaceId}
             />
+          )}
+          {Boolean(first.affectedAutomations?.length) && (
+            <Stack gap={4}>
+              <Text size="sm">{t(($) => $.attention.affectedAutomations)}</Text>
+              <Group gap="xs">
+                {affectedAutomations.map((automation) => (
+                  <ActionLink
+                    key={automation.id}
+                    action="automation"
+                    workspaceId={workspaceId}
+                    subject={automation}
+                    label={automation.name}
+                  />
+                ))}
+              </Group>
+            </Stack>
           )}
           {action !== null && !(grouped && linksObjects) && (
             <ActionLink action={action} workspaceId={workspaceId} subject={first.subject} />

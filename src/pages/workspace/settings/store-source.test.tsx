@@ -14,7 +14,11 @@ import {
   handleSiteConnectionsSetOrderSubscription,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { ConnectionResource, OrderImportProgress } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionDetails,
+  ConnectionResource,
+  OrderImportProgress,
+} from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
@@ -23,7 +27,7 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { StoreSourcePage } from './store-source.tsx'
 
-const store: ConnectionResource = {
+const store: ConnectionDetails = {
   id: testId(45),
   name: 'Test store',
   providerId: 'shopify',
@@ -34,7 +38,34 @@ const store: ConnectionResource = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  oauthMetadata: {
+    account: 'example-store.myshopify.com',
+    hasAuthorization: true,
+    grantedScopes: ['read_orders'],
+  },
 }
+
+test('a Member can read store authorization and callback verification rules', async () => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
+    handleSiteConnectionsGet({ body: store }),
+  )
+
+  const { screen } = await renderWithRouter(
+    <StoreSourcePage />,
+    routeMount(Route, { workspaceId: '101', connectionId: store.id }),
+  )
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect.element(screen.getByText('Account example-store.myshopify.com')).toBeVisible()
+  await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText(/HMAC signature/)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Start live orders' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
+})
 
 test('starts live order delivery independently and resumes a failed historical import', async () => {
   let record = store
@@ -65,6 +96,9 @@ test('starts live order delivery independently and resumes a failed historical i
     routeMount(Route, { workspaceId: '101', connectionId: store.id }),
   )
   await expect.element(screen.getByRole('heading', { name: 'Test store' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
   await screen.getByRole('button', { name: 'Start live orders' }).click()
   await expect.element(screen.getByText('Live orders are on')).toBeVisible()

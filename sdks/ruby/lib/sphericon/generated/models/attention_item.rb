@@ -29,6 +29,15 @@ module Sphericon
           @backing_store.set("AdditionalData", value)
         end
 
+        # Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+        def affected_automations
+          @backing_store.get("affectedAutomations")
+        end
+
+        def affected_automations=(value)
+          @backing_store.set("affectedAutomations", value)
+        end
+
         # Stores model information.
         attr_accessor :backing_store
 
@@ -143,6 +152,7 @@ module Sphericon
         def get_field_deserializers
           {
             "abuse" => ->(n) { @backing_store.set("abuse", n.get_object_value(->(pn) { Sphericon::Generated::Models::AbuseWarning.create_from_discriminator_value(pn) })) },
+            "affectedAutomations" => ->(n) { @backing_store.set("affectedAutomations", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AttentionAutomationObject.create_from_discriminator_value(pn) })) },
             "bounces" => ->(n) { @backing_store.set("bounces", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionBounces.create_from_discriminator_value(pn) })) },
             "contentRefusals" => ->(n) { @backing_store.set("contentRefusals", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionContentRefusals.create_from_discriminator_value(pn) })) },
             "count" => ->(n) { @backing_store.set("count", n.get_number_value) },
@@ -163,6 +173,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_object_value("abuse", @backing_store.get("abuse"))
+          writer.write_collection_of_object_values("affectedAutomations", @backing_store.get("affectedAutomations"))
           writer.write_object_value("bounces", @backing_store.get("bounces"))
           writer.write_object_value("contentRefusals", @backing_store.get("contentRefusals"))
           writer.write_number_value("count", @backing_store.get("count"))

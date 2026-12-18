@@ -81,8 +81,8 @@ func (_u *EventSourceIdentifyUpdate) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.workspace"`)
 	}
-	if _u.mutation.EventSourceCleared() && len(_u.mutation.EventSourceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.event_source"`)
+	if _u.mutation.EventSourceInputCleared() && len(_u.mutation.EventSourceInputIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.event_source_input"`)
 	}
 	return nil
 }
@@ -195,8 +195,8 @@ func (_u *EventSourceIdentifyUpdateOne) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.workspace"`)
 	}
-	if _u.mutation.EventSourceCleared() && len(_u.mutation.EventSourceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.event_source"`)
+	if _u.mutation.EventSourceInputCleared() && len(_u.mutation.EventSourceInputIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "EventSourceIdentify.event_source_input"`)
 	}
 	return nil
 }

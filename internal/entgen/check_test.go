@@ -210,9 +210,11 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 	listed := map[string]string{
 		// The Event's and the Order's version references are history that a key would not make
 		// truer, and the events table is the largest: their single writers and a fixture test keep them.
-		"Event.automation+automation_version":           "history on the largest table; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
-		"Order.automation+credited_version":             "history, a copy set with the credit; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
-		"OutboundMessage.automation+automation_version": "an immutable copy of the Enrollment's version, written once with its Automation; a key adds a third whole-key index to the largest table for a value that never changes",
+		"Event.event_source+event_source_input":           "the parent names the Visitor namespace and is absent on a named Track; anonymous intake copies it from the input, and TestFixtureCopiesAgreeWithTheRowsTheyRepeat checks the fixtures",
+		"TrackingAttempt.event_source+event_source_input": "the receiver's resolved Key supplies both immutable IDs by construction; these short-lived rows need no extra owner index, and TestFixtureCopiesAgreeWithTheRowsTheyRepeat checks the fixtures",
+		"Event.automation+automation_version":             "history on the largest table; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"Order.automation+credited_version":               "history, a copy set with the credit; the writer and TestFixtureCopiesAgreeWithTheRowsTheyRepeat agree (ADR 0250)",
+		"OutboundMessage.automation+automation_version":   "an immutable copy of the Enrollment's version, written once with its Automation; a key adds a third whole-key index to the largest table for a value that never changes",
 		// Each reason names the writer that keeps the two ids in agreement, and whether anything but
 		// the writer's own code does.
 		"OutboundMessage.contact+automation_run":            "by construction: the send step reads the run's Contact (run.ContactID) and outboundmessages.AutomationStep writes it; the fixture test covers the fixtures",

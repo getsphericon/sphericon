@@ -1324,13 +1324,17 @@ func (s *AttentionContentRefusals) SetLeft(val int32) {
 	s.Left = val
 }
 
-// An Event source that needs attention.
+// An Event source input that needs attention.
 // Ref: #/components/schemas/AttentionEventSourceObject
 type AttentionEventSourceObject struct {
 	Type AttentionEventSourceObjectType `json:"type"`
 	ID   EntityId                       `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
+	// The affected input's stable id.
+	InputId EntityId `json:"inputId"`
+	// The affected input's name.
+	InputName string `json:"inputName"`
 }
 
 // GetType returns the value of Type.
@@ -1348,6 +1352,16 @@ func (s *AttentionEventSourceObject) GetPlatform() string {
 	return s.Platform
 }
 
+// GetInputId returns the value of InputId.
+func (s *AttentionEventSourceObject) GetInputId() EntityId {
+	return s.InputId
+}
+
+// GetInputName returns the value of InputName.
+func (s *AttentionEventSourceObject) GetInputName() string {
+	return s.InputName
+}
+
 // SetType sets the value of Type.
 func (s *AttentionEventSourceObject) SetType(val AttentionEventSourceObjectType) {
 	s.Type = val
@@ -1361,6 +1375,16 @@ func (s *AttentionEventSourceObject) SetID(val EntityId) {
 // SetPlatform sets the value of Platform.
 func (s *AttentionEventSourceObject) SetPlatform(val string) {
 	s.Platform = val
+}
+
+// SetInputId sets the value of InputId.
+func (s *AttentionEventSourceObject) SetInputId(val EntityId) {
+	s.InputId = val
+}
+
+// SetInputName sets the value of InputName.
+func (s *AttentionEventSourceObject) SetInputName(val string) {
+	s.InputName = val
 }
 
 type AttentionEventSourceObjectType string
@@ -1463,6 +1487,8 @@ func (s *AttentionIntegrationObjectType) UnmarshalText(data []byte) error {
 type AttentionItem struct {
 	Kind     AttentionKind     `json:"kind"`
 	Severity AttentionSeverity `json:"severity"`
+	// Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+	AffectedAutomations []AttentionAutomationObject `json:"affectedAutomations"`
 	// The affected object, null when the console's item has no individual object.
 	Object NilAttentionObject `json:"object"`
 	// When the problem began, when known.
@@ -1498,6 +1524,11 @@ func (s *AttentionItem) GetKind() AttentionKind {
 // GetSeverity returns the value of Severity.
 func (s *AttentionItem) GetSeverity() AttentionSeverity {
 	return s.Severity
+}
+
+// GetAffectedAutomations returns the value of AffectedAutomations.
+func (s *AttentionItem) GetAffectedAutomations() []AttentionAutomationObject {
+	return s.AffectedAutomations
 }
 
 // GetObject returns the value of Object.
@@ -1553,6 +1584,11 @@ func (s *AttentionItem) SetKind(val AttentionKind) {
 // SetSeverity sets the value of Severity.
 func (s *AttentionItem) SetSeverity(val AttentionSeverity) {
 	s.Severity = val
+}
+
+// SetAffectedAutomations sets the value of AffectedAutomations.
+func (s *AttentionItem) SetAffectedAutomations(val []AttentionAutomationObject) {
+	s.AffectedAutomations = val
 }
 
 // SetObject sets the value of Object.
@@ -1628,6 +1664,7 @@ const (
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
+	AttentionKindAutomationTriggerQuiet              AttentionKind = "automationTriggerQuiet"
 )
 
 // AllValues returns all AttentionKind values.
@@ -1656,6 +1693,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
+		AttentionKindAutomationTriggerQuiet,
 	}
 }
 
@@ -1707,6 +1745,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindMailboxProviderRejectsSendingDomain:
 		return []byte(s), nil
 	case AttentionKindEventSourceQuiet:
+		return []byte(s), nil
+	case AttentionKindAutomationTriggerQuiet:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1784,6 +1824,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindEventSourceQuiet:
 		*s = AttentionKindEventSourceQuiet
+		return nil
+	case AttentionKindAutomationTriggerQuiet:
+		*s = AttentionKindAutomationTriggerQuiet
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2689,6 +2732,14 @@ const (
 	AuditActionEventSourceCreate             AuditAction = "event_source.create"
 	AuditActionEventSourceUpdate             AuditAction = "event_source.update"
 	AuditActionEventSourceDelete             AuditAction = "event_source.delete"
+	AuditActionEventSourceInputCreate        AuditAction = "event_source_input.create"
+	AuditActionEventSourceInputUpdate        AuditAction = "event_source_input.update"
+	AuditActionEventSourceInputArchive       AuditAction = "event_source_input.archive"
+	AuditActionEventSourceInputUnarchive     AuditAction = "event_source_input.unarchive"
+	AuditActionEventSourceInputDelete        AuditAction = "event_source_input.delete"
+	AuditActionEventSourceKeyCreate          AuditAction = "event_source_key.create"
+	AuditActionEventSourceKeyUpdate          AuditAction = "event_source_key.update"
+	AuditActionEventSourceKeyDelete          AuditAction = "event_source_key.delete"
 	AuditActionAutomationCreate              AuditAction = "automation.create"
 	AuditActionAutomationUpdate              AuditAction = "automation.update"
 	AuditActionAutomationDelete              AuditAction = "automation.delete"
@@ -2815,6 +2866,14 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionEventSourceCreate,
 		AuditActionEventSourceUpdate,
 		AuditActionEventSourceDelete,
+		AuditActionEventSourceInputCreate,
+		AuditActionEventSourceInputUpdate,
+		AuditActionEventSourceInputArchive,
+		AuditActionEventSourceInputUnarchive,
+		AuditActionEventSourceInputDelete,
+		AuditActionEventSourceKeyCreate,
+		AuditActionEventSourceKeyUpdate,
+		AuditActionEventSourceKeyDelete,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -2986,6 +3045,22 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionEventSourceUpdate:
 		return []byte(s), nil
 	case AuditActionEventSourceDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceInputCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceInputUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceInputArchive:
+		return []byte(s), nil
+	case AuditActionEventSourceInputUnarchive:
+		return []byte(s), nil
+	case AuditActionEventSourceInputDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceKeyDelete:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -3281,6 +3356,30 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
+		return nil
+	case AuditActionEventSourceInputCreate:
+		*s = AuditActionEventSourceInputCreate
+		return nil
+	case AuditActionEventSourceInputUpdate:
+		*s = AuditActionEventSourceInputUpdate
+		return nil
+	case AuditActionEventSourceInputArchive:
+		*s = AuditActionEventSourceInputArchive
+		return nil
+	case AuditActionEventSourceInputUnarchive:
+		*s = AuditActionEventSourceInputUnarchive
+		return nil
+	case AuditActionEventSourceInputDelete:
+		*s = AuditActionEventSourceInputDelete
+		return nil
+	case AuditActionEventSourceKeyCreate:
+		*s = AuditActionEventSourceKeyCreate
+		return nil
+	case AuditActionEventSourceKeyUpdate:
+		*s = AuditActionEventSourceKeyUpdate
+		return nil
+	case AuditActionEventSourceKeyDelete:
+		*s = AuditActionEventSourceKeyDelete
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate

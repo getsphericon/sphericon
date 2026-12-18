@@ -99,5 +99,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EventSourceQuiet,
         #pragma warning restore CS1591
+        [EnumMember(Value = "automationTriggerQuiet")]
+        #pragma warning disable CS1591
+        AutomationTriggerQuiet,
+        #pragma warning restore CS1591
     }
 }

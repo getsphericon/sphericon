@@ -15,32 +15,34 @@ import (
 
 // Mutation represents an operation that mutates the TrackingAttempt nodes in the graph.
 type Mutation struct {
-	op                     ent.Op
-	typ                    string
-	created_at             *time.Time
-	updated_at             *time.Time
-	request_id             *string
-	source                 *string
-	call                   *Call
-	action                 *string
-	outcome                *string
-	reason                 *string
-	visitor_id             *string
-	subject_id             *string
-	client_event_id        *string
-	email                  *emailaddress.Address
-	phone                  *string
-	payload                *map[string]interface{}
-	identity_token_present *bool
-	identity_verification  *string
-	clearedFields          map[string]struct{}
-	workspace              *int64
-	clearedworkspace       bool
-	contact                *int64
-	clearedcontact         bool
-	event_source           *int64
-	clearedevent_source    bool
-	predicates             []predicate.TrackingAttempt
+	op                        ent.Op
+	typ                       string
+	created_at                *time.Time
+	updated_at                *time.Time
+	request_id                *string
+	source                    *string
+	call                      *Call
+	action                    *string
+	outcome                   *string
+	reason                    *string
+	visitor_id                *string
+	subject_id                *string
+	client_event_id           *string
+	email                     *emailaddress.Address
+	phone                     *string
+	payload                   *map[string]interface{}
+	identity_token_present    *bool
+	identity_verification     *string
+	clearedFields             map[string]struct{}
+	workspace                 *int64
+	clearedworkspace          bool
+	contact                   *int64
+	clearedcontact            bool
+	event_source              *int64
+	clearedevent_source       bool
+	event_source_input        *int64
+	clearedevent_source_input bool
+	predicates                []predicate.TrackingAttempt
 }
 
 // NewMutation creates a new Mutation for the TrackingAttempt entity.
@@ -350,6 +352,38 @@ func (m *Mutation) ResetEventSourceID() {
 	delete(m.clearedFields, FieldEventSourceID)
 }
 
+// SetEventSourceInputID sets the "event_source_input_id" field.
+func (m *Mutation) SetEventSourceInputID(i int64) {
+	m.event_source_input = &i
+}
+
+// EventSourceInputID returns the value of the "event_source_input_id" field in the mutation.
+func (m *Mutation) EventSourceInputID() (r int64, exists bool) {
+	v := m.event_source_input
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEventSourceInputID clears the value of the "event_source_input_id" field.
+func (m *Mutation) ClearEventSourceInputID() {
+	m.event_source_input = nil
+	m.clearedFields[FieldEventSourceInputID] = struct{}{}
+}
+
+// EventSourceInputIDCleared returns if the "event_source_input_id" field was cleared in this mutation.
+func (m *Mutation) EventSourceInputIDCleared() bool {
+	_, ok := m.clearedFields[FieldEventSourceInputID]
+	return ok
+}
+
+// ResetEventSourceInputID resets all changes to the "event_source_input_id" field.
+func (m *Mutation) ResetEventSourceInputID() {
+	m.event_source_input = nil
+	delete(m.clearedFields, FieldEventSourceInputID)
+}
+
 // SetSubjectID sets the "subject_id" field.
 func (m *Mutation) SetSubjectID(s string) {
 	m.subject_id = &s
@@ -642,6 +676,33 @@ func (m *Mutation) ResetEventSource() {
 	m.clearedevent_source = false
 }
 
+// ClearEventSourceInput clears the "event_source_input" edge to the EventSourceInput entity.
+func (m *Mutation) ClearEventSourceInput() {
+	m.clearedevent_source_input = true
+	m.clearedFields[FieldEventSourceInputID] = struct{}{}
+}
+
+// EventSourceInputCleared reports if the "event_source_input" edge to the EventSourceInput entity was cleared.
+func (m *Mutation) EventSourceInputCleared() bool {
+	return m.EventSourceInputIDCleared() || m.clearedevent_source_input
+}
+
+// EventSourceInputIDs returns the "event_source_input" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// EventSourceInputID instead. It exists only for internal usage by the builders.
+func (m *Mutation) EventSourceInputIDs() (ids []int64) {
+	if id := m.event_source_input; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetEventSourceInput resets all changes to the "event_source_input" edge.
+func (m *Mutation) ResetEventSourceInput() {
+	m.event_source_input = nil
+	m.clearedevent_source_input = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.TrackingAttempt) {
 	m.predicates = append(m.predicates, ps...)
@@ -676,7 +737,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -712,6 +773,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.event_source != nil {
 		fields = append(fields, FieldEventSourceID)
+	}
+	if m.event_source_input != nil {
+		fields = append(fields, FieldEventSourceInputID)
 	}
 	if m.subject_id != nil {
 		fields = append(fields, FieldSubjectID)
@@ -766,6 +830,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.VisitorID()
 	case FieldEventSourceID:
 		return m.EventSourceID()
+	case FieldEventSourceInputID:
+		return m.EventSourceInputID()
 	case FieldSubjectID:
 		return m.SubjectID()
 	case FieldClientEventID:
@@ -880,6 +946,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEventSourceID(v)
 		return nil
+	case FieldEventSourceInputID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventSourceInputID(v)
+		return nil
 	case FieldSubjectID:
 		v, ok := value.(string)
 		if !ok {
@@ -977,6 +1050,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldEventSourceID) {
 		fields = append(fields, FieldEventSourceID)
 	}
+	if m.FieldCleared(FieldEventSourceInputID) {
+		fields = append(fields, FieldEventSourceInputID)
+	}
 	if m.FieldCleared(FieldSubjectID) {
 		fields = append(fields, FieldSubjectID)
 	}
@@ -1023,6 +1099,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldEventSourceID:
 		m.ClearEventSourceID()
+		return nil
+	case FieldEventSourceInputID:
+		m.ClearEventSourceInputID()
 		return nil
 	case FieldSubjectID:
 		m.ClearSubjectID()
@@ -1086,6 +1165,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldEventSourceID:
 		m.ResetEventSourceID()
 		return nil
+	case FieldEventSourceInputID:
+		m.ResetEventSourceInputID()
+		return nil
 	case FieldSubjectID:
 		m.ResetSubjectID()
 		return nil
@@ -1113,7 +1195,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1122,6 +1204,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.event_source != nil {
 		edges = append(edges, EdgeEventSource)
+	}
+	if m.event_source_input != nil {
+		edges = append(edges, EdgeEventSourceInput)
 	}
 	return edges
 }
@@ -1142,13 +1227,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.event_source; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeEventSourceInput:
+		if id := m.event_source_input; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -1160,7 +1249,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1169,6 +1258,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedevent_source {
 		edges = append(edges, EdgeEventSource)
+	}
+	if m.clearedevent_source_input {
+		edges = append(edges, EdgeEventSourceInput)
 	}
 	return edges
 }
@@ -1183,6 +1275,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedcontact
 	case EdgeEventSource:
 		return m.clearedevent_source
+	case EdgeEventSourceInput:
+		return m.clearedevent_source_input
 	}
 	return false
 }
@@ -1200,6 +1294,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeEventSource:
 		m.ClearEventSource()
 		return nil
+	case EdgeEventSourceInput:
+		m.ClearEventSourceInput()
+		return nil
 	}
 	return fmt.Errorf("unknown TrackingAttempt unique edge %s", name)
 }
@@ -1216,6 +1313,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeEventSource:
 		m.ResetEventSource()
+		return nil
+	case EdgeEventSourceInput:
+		m.ResetEventSourceInput()
 		return nil
 	}
 	return fmt.Errorf("unknown TrackingAttempt edge %s", name)

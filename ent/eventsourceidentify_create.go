@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -58,9 +58,9 @@ func (_c *EventSourceIdentifyCreate) SetWorkspaceID(v int64) *EventSourceIdentif
 	return _c
 }
 
-// SetEventSourceID sets the "event_source_id" field.
-func (_c *EventSourceIdentifyCreate) SetEventSourceID(v int64) *EventSourceIdentifyCreate {
-	_c.mutation.SetEventSourceID(v)
+// SetEventSourceInputID sets the "event_source_input_id" field.
+func (_c *EventSourceIdentifyCreate) SetEventSourceInputID(v int64) *EventSourceIdentifyCreate {
+	_c.mutation.SetEventSourceInputID(v)
 	return _c
 }
 
@@ -81,9 +81,9 @@ func (_c *EventSourceIdentifyCreate) SetWorkspace(v *Workspace) *EventSourceIden
 	return _c.SetWorkspaceID(v.ID)
 }
 
-// SetEventSource sets the "event_source" edge to the EventSource entity.
-func (_c *EventSourceIdentifyCreate) SetEventSource(v *EventSource) *EventSourceIdentifyCreate {
-	return _c.SetEventSourceID(v.ID)
+// SetEventSourceInput sets the "event_source_input" edge to the EventSourceInput entity.
+func (_c *EventSourceIdentifyCreate) SetEventSourceInput(v *EventSourceInput) *EventSourceIdentifyCreate {
+	return _c.SetEventSourceInputID(v.ID)
 }
 
 // Mutation returns the EventSourceIdentifyMutation object of the builder.
@@ -142,8 +142,8 @@ func (_c *EventSourceIdentifyCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "EventSourceIdentify.workspace_id"`)}
 	}
-	if _, ok := _c.mutation.EventSourceID(); !ok {
-		return &ValidationError{Name: "event_source_id", err: errors.New(`ent: missing required field "EventSourceIdentify.event_source_id"`)}
+	if _, ok := _c.mutation.EventSourceInputID(); !ok {
+		return &ValidationError{Name: "event_source_input_id", err: errors.New(`ent: missing required field "EventSourceIdentify.event_source_input_id"`)}
 	}
 	if _, ok := _c.mutation.MessageIDHash(); !ok {
 		return &ValidationError{Name: "message_id_hash", err: errors.New(`ent: missing required field "EventSourceIdentify.message_id_hash"`)}
@@ -151,8 +151,8 @@ func (_c *EventSourceIdentifyCreate) check() error {
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "EventSourceIdentify.workspace"`)}
 	}
-	if len(_c.mutation.EventSourceIDs()) == 0 {
-		return &ValidationError{Name: "event_source", err: errors.New(`ent: missing required edge "EventSourceIdentify.event_source"`)}
+	if len(_c.mutation.EventSourceInputIDs()) == 0 {
+		return &ValidationError{Name: "event_source_input", err: errors.New(`ent: missing required edge "EventSourceIdentify.event_source_input"`)}
 	}
 	return nil
 }
@@ -216,21 +216,21 @@ func (_c *EventSourceIdentifyCreate) createSpec() (*EventSourceIdentify, *sqlgra
 		_node.WorkspaceID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.EventSourceIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.EventSourceInputIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   eventsourceidentify.EventSourceTable,
-			Columns: []string{eventsourceidentify.EventSourceColumn},
+			Table:   eventsourceidentify.EventSourceInputTable,
+			Columns: []string{eventsourceidentify.EventSourceInputColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.EventSourceID = nodes[0]
+		_node.EventSourceInputID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -320,8 +320,8 @@ func (u *EventSourceIdentifyUpsertOne) UpdateNewValues() *EventSourceIdentifyUps
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(eventsourceidentify.FieldWorkspaceID)
 		}
-		if _, exists := u.create.mutation.EventSourceID(); exists {
-			s.SetIgnore(eventsourceidentify.FieldEventSourceID)
+		if _, exists := u.create.mutation.EventSourceInputID(); exists {
+			s.SetIgnore(eventsourceidentify.FieldEventSourceInputID)
 		}
 		if _, exists := u.create.mutation.MessageIDHash(); exists {
 			s.SetIgnore(eventsourceidentify.FieldMessageIDHash)
@@ -559,8 +559,8 @@ func (u *EventSourceIdentifyUpsertBulk) UpdateNewValues() *EventSourceIdentifyUp
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(eventsourceidentify.FieldWorkspaceID)
 			}
-			if _, exists := b.mutation.EventSourceID(); exists {
-				s.SetIgnore(eventsourceidentify.FieldEventSourceID)
+			if _, exists := b.mutation.EventSourceInputID(); exists {
+				s.SetIgnore(eventsourceidentify.FieldEventSourceInputID)
 			}
 			if _, exists := b.mutation.MessageIDHash(); exists {
 				s.SetIgnore(eventsourceidentify.FieldMessageIDHash)

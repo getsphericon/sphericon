@@ -20,14 +20,14 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
-	// FieldEventSourceID holds the string denoting the event_source_id field in the database.
-	FieldEventSourceID = "event_source_id"
+	// FieldEventSourceInputID holds the string denoting the event_source_input_id field in the database.
+	FieldEventSourceInputID = "event_source_input_id"
 	// FieldMessageIDHash holds the string denoting the message_id_hash field in the database.
 	FieldMessageIDHash = "message_id_hash"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
-	// EdgeEventSource holds the string denoting the event_source edge name in mutations.
-	EdgeEventSource = "event_source"
+	// EdgeEventSourceInput holds the string denoting the event_source_input edge name in mutations.
+	EdgeEventSourceInput = "event_source_input"
 	// Table holds the table name of the eventsourceidentify in the database.
 	Table = "event_source_identifies"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -37,13 +37,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
-	// EventSourceTable is the table that holds the event_source relation/edge.
-	EventSourceTable = "event_source_identifies"
-	// EventSourceInverseTable is the table name for the EventSource entity.
-	// It exists in this package in order to avoid circular dependency with the "eventsource" package.
-	EventSourceInverseTable = "event_sources"
-	// EventSourceColumn is the table column denoting the event_source relation/edge.
-	EventSourceColumn = "event_source_id"
+	// EventSourceInputTable is the table that holds the event_source_input relation/edge.
+	EventSourceInputTable = "event_source_identifies"
+	// EventSourceInputInverseTable is the table name for the EventSourceInput entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourceinput" package.
+	EventSourceInputInverseTable = "event_source_inputs"
+	// EventSourceInputColumn is the table column denoting the event_source_input relation/edge.
+	EventSourceInputColumn = "event_source_input_id"
 )
 
 // Columns holds all SQL columns for eventsourceidentify fields.
@@ -52,7 +52,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
-	FieldEventSourceID,
+	FieldEventSourceInputID,
 	FieldMessageIDHash,
 }
 
@@ -98,9 +98,9 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
 }
 
-// ByEventSourceID orders the results by the event_source_id field.
-func ByEventSourceID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEventSourceID, opts...).ToFunc()
+// ByEventSourceInputID orders the results by the event_source_input_id field.
+func ByEventSourceInputID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEventSourceInputID, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.
@@ -110,10 +110,10 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByEventSourceField orders the results by event_source field.
-func ByEventSourceField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByEventSourceInputField orders the results by event_source_input field.
+func ByEventSourceInputField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newEventSourceStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceInputStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newWorkspaceStep() *sqlgraph.Step {
@@ -123,21 +123,21 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
-func newEventSourceStep() *sqlgraph.Step {
+func newEventSourceInputStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(EventSourceInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
+		sqlgraph.To(EventSourceInputInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
 	)
 }
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasEventSource     = ""
-	ReadsOf_HasEventSourceWith = "EventSource"
-	ReadsOf_ByEventSourceField = "EventSource"
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasEventSourceInput     = ""
+	ReadsOf_HasEventSourceInputWith = "EventSourceInput"
+	ReadsOf_ByEventSourceInputField = "EventSourceInput"
 )

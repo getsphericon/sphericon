@@ -23,6 +23,10 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
     channel: Optional[BroadcastChannel] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     id: Optional[str] = None
+    # The affected input's stable id.
+    input_id: Optional[str] = None
+    # The affected input's name.
+    input_name: Optional[str] = None
     # The platform it receives from.
     platform: Optional[str] = None
     # The type property
@@ -53,6 +57,8 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "inputId": lambda n : setattr(self, 'input_id', n.get_str_value()),
+            "inputName": lambda n : setattr(self, 'input_name', n.get_str_value()),
             "platform": lambda n : setattr(self, 'platform', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(AttentionObject_type)),
         }
@@ -68,6 +74,8 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("id", self.id)
+        writer.write_str_value("inputId", self.input_id)
+        writer.write_str_value("inputName", self.input_name)
         writer.write_str_value("platform", self.platform)
         writer.write_enum_value("type", self.type)
         writer.write_additional_data_value(self.additional_data)

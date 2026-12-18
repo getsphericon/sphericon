@@ -63,7 +63,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 }
 
-func TestSiteEventSourceKeyRotationWorksDuringAnAdapterOutage(t *testing.T) {
+func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	ctx := t.Context()
 	policy := providerexecutor.Policy{
 		Routes:    map[string]string{"segment": "cdp"},
@@ -92,9 +92,10 @@ func TestSiteEventSourceKeyRotationWorksDuringAnAdapterOutage(t *testing.T) {
 	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
 
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	params = siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: globex, Platform: "segment"}
-	// test writes: rotate the existing Key while the chosen adapter cannot answer.
-	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesIssueKey(ctx, params)
+	// test writes: replace the Key on elevation while the chosen adapter cannot answer.
+	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
+		&siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: globex, Platform: "segment", InputId: testhelper.EID[siteapi.EntityId](fixtures.EventSourceGlobexSegmentDefaultID)})
 	require.NoError(t, err)
 	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.EventSourceGlobexSegmentID), rotated.Resource.ID)
 	assert.NotEqual(t, "globexsegmnt", rotated.Resource.KeyPrefix.Value)

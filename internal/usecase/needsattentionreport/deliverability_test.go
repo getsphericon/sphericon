@@ -39,9 +39,10 @@ func warningsAt(t *testing.T, day int) []needsattentionreport.Item {
 	t.Helper()
 	env := testhelper.Setup(t, testhelper.WithoutLicense(), testhelper.WithClock(daysAgo(day)))
 	var warnings []needsattentionreport.Item
-	for _, item := range itemsOf(t, env, fixtures.VandelayID) {
-		if item.Kind == needsattentionreport.KindDeliverabilityWarning {
-			warnings = append(warnings, item)
+	items := itemsOf(t, env, fixtures.VandelayID)
+	for i := range items {
+		if items[i].Kind == needsattentionreport.KindDeliverabilityWarning {
+			warnings = append(warnings, items[i])
 		}
 	}
 	return warnings

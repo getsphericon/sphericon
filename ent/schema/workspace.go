@@ -248,6 +248,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("join_domains", JoinDomain.Type),
 		edge.To("tracking_domains", TrackingDomain.Type),
 		edge.To("event_sources", EventSource.Type),
+		edge.To("event_source_inputs", EventSourceInput.Type),
+		edge.To("event_source_keys", EventSourceKey.Type),
 		edge.To("event_source_identifies", EventSourceIdentify.Type),
 		edge.To("known_hosts", KnownHost.Type),
 		edge.To("provider_limiters", ProviderLimiter.Type),

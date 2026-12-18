@@ -505,6 +505,8 @@ func (c *ConverterImpl) AttentionEventSourceSubjectToResource(source needsattent
 	siteapiSiteAttentionEventSourceSubject.Type = attentionEventSourceType(source.Type)
 	siteapiSiteAttentionEventSourceSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionEventSourceSubject.Platform = source.Platform
+	siteapiSiteAttentionEventSourceSubject.InputId = EntityID(source.InputID)
+	siteapiSiteAttentionEventSourceSubject.InputName = source.InputName
 	return siteapiSiteAttentionEventSourceSubject
 }
 func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
@@ -528,6 +530,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	switch source {
 	case needsattentionreport.KindAutomationCannotSend:
 		siteapiAttentionKind = site.AttentionKindAutomationCannotSend
+	case needsattentionreport.KindAutomationTriggerQuiet:
+		siteapiAttentionKind = site.AttentionKindAutomationTriggerQuiet
 	case needsattentionreport.KindBroadcastFailed:
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
@@ -1862,6 +1866,98 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	}
 	siteapiConnectionDependencies.OrderSubscription = source.OrderSubscription
 	return &siteapiConnectionDependencies
+}
+func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) site.ConnectionDetails {
+	var siteapiConnectionDetails site.ConnectionDetails
+	var pInt64 *int64
+	if source.Connection != nil {
+		pInt64 = &source.Connection.ID
+	}
+	if pInt64 != nil {
+		siteapiConnectionDetails.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Connection != nil {
+		pString = &source.Connection.Name
+	}
+	if pString != nil {
+		siteapiConnectionDetails.Name = site.Name(*pString)
+	}
+	var pString2 *string
+	if source.Connection != nil {
+		pString2 = &source.Connection.ProviderID
+	}
+	if pString2 != nil {
+		siteapiConnectionDetails.ProviderId = *pString2
+	}
+	var pInt32 *int32
+	if source.Connection != nil {
+		pInt32 = &source.Connection.SettingsVersion
+	}
+	if pInt32 != nil {
+		siteapiConnectionDetails.SettingsVersion = *pInt32
+	}
+	var pBool *bool
+	if source.Connection != nil {
+		pBool = &source.Connection.Paused
+	}
+	if pBool != nil {
+		siteapiConnectionDetails.Paused = *pBool
+	}
+	var pBool2 *bool
+	if source.Connection != nil {
+		pBool2 = &source.Connection.Managed
+	}
+	if pBool2 != nil {
+		siteapiConnectionDetails.Managed = *pBool2
+	}
+	var pBool3 *bool
+	if source.Connection != nil {
+		pBool3 = &source.Connection.CanChangeAuthorization
+	}
+	if pBool3 != nil {
+		siteapiConnectionDetails.CanChangeAuthorization = *pBool3
+	}
+	var pBool4 *bool
+	if source.Connection != nil {
+		pBool4 = &source.Connection.CanSetPause
+	}
+	if pBool4 != nil {
+		siteapiConnectionDetails.CanSetPause = *pBool4
+	}
+	var pBool5 *bool
+	if source.Connection != nil {
+		pBool5 = &source.Connection.CanDelete
+	}
+	if pBool5 != nil {
+		siteapiConnectionDetails.CanDelete = *pBool5
+	}
+	var pConnectionOrderSubscriptionState *connection.OrderSubscriptionState
+	if source.Connection != nil {
+		pConnectionOrderSubscriptionState = &source.Connection.OrderSubscriptionState
+	}
+	if pConnectionOrderSubscriptionState != nil {
+		siteapiConnectionDetails.OrderSubscriptionState = c.OrderSubscriptionStateToResource(*pConnectionOrderSubscriptionState)
+	}
+	var pTimeTime *time.Time
+	if source.Connection != nil {
+		pTimeTime = source.Connection.LastOrderConflictAt
+	}
+	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
+	siteapiConnectionDetails.OauthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
+	return siteapiConnectionDetails
+}
+func (c *ConverterImpl) ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) site.ConnectionOAuthMetadata {
+	var siteapiConnectionOAuthMetadata site.ConnectionOAuthMetadata
+	if source != nil {
+		siteapiConnectionOAuthMetadata.Account = (*source).Account
+		siteapiConnectionOAuthMetadata.HasAuthorization = (*source).HasAuthorization
+		siteapiConnectionOAuthMetadata.GrantedScopes = make([]string, len((*source).GrantedScopes))
+		for i := 0; i < len((*source).GrantedScopes); i++ {
+			siteapiConnectionOAuthMetadata.GrantedScopes[i] = (*source).GrantedScopes[i]
+		}
+	}
+	return siteapiConnectionOAuthMetadata
 }
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) site.ConnectionSender {
 	var siteapiConnectionSender site.ConnectionSender
@@ -3360,20 +3456,39 @@ func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) 
 	siteapiSiteEventSourceKeyResponse.Resource = c.EventSourceToResource(source.Source)
 	return siteapiSiteEventSourceKeyResponse
 }
-func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
+func (c *ConverterImpl) EventSourcePreviousKeyToResource(source eventsources.PreviousKey) site.SiteEventSourcePreviousKey {
+	var siteapiSiteEventSourcePreviousKey site.SiteEventSourcePreviousKey
+	siteapiSiteEventSourcePreviousKey.Prefix = source.Prefix
+	siteapiSiteEventSourcePreviousKey.IssuedAt = timestamp(source.IssuedAt)
+	siteapiSiteEventSourcePreviousKey.ExpiresAt = timestamp(source.ExpiresAt)
+	siteapiSiteEventSourcePreviousKey.LastUsedAt = nilTimestamp(source.LastUsedAt)
+	return siteapiSiteEventSourcePreviousKey
+}
+func (c *ConverterImpl) EventSourceToResource(source eventsources.InputView) site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResource site.SiteEventSourceResource
-	if source != nil {
-		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
-		siteapiSiteEventSourceResource.Platform = (*source).Platform
-		siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr((*source).KeyPrefix)
-		siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp((*source).KeyIssuedAt)
-		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
-		siteapiSiteEventSourceResource.LastDeliveredAt = nilTimestamp((*source).LastDeliveredAt)
-		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
-	}
+	siteapiSiteEventSourceResource.ID = EntityID(source.ID)
+	siteapiSiteEventSourceResource.Platform = source.Platform
+	siteapiSiteEventSourceResource.InputId = EntityID(source.InputID)
+	siteapiSiteEventSourceResource.InputName = source.InputName
+	siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr(source.KeyPrefix)
+	siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp(source.KeyIssuedAt)
+	siteapiSiteEventSourceResource.KeyExpiresAt = nilTimestamp(source.KeyExpiresAt)
+	siteapiSiteEventSourceResource.KeyLastUsedAt = nilTimestamp(source.KeyLastUsedAt)
+	siteapiSiteEventSourceResource.PreviousKey = optEventSourcePreviousKey(c, source.PreviousKey)
+	siteapiSiteEventSourceResource.ServerOnly = source.ServerOnly
+	siteapiSiteEventSourceResource.Enabled = source.Enabled
+	siteapiSiteEventSourceResource.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	siteapiSiteEventSourceResource.LastDeliveredAt = nilTimestamp(source.LastDeliveredAt)
+	siteapiSiteEventSourceResource.CreatedAt = timestamp(source.CreatedAt)
 	return siteapiSiteEventSourceResource
 }
-func (c *ConverterImpl) EventSourcesToResources(source []*ent.EventSource) []site.SiteEventSourceResource {
+func (c *ConverterImpl) EventSourceTrustToResource(source eventsources.Issued) site.SiteEventSourceTrustResponse {
+	var siteapiSiteEventSourceTrustResponse site.SiteEventSourceTrustResponse
+	siteapiSiteEventSourceTrustResponse.Key = optNonEmpty(source.Key)
+	siteapiSiteEventSourceTrustResponse.Resource = c.EventSourceToResource(source.Source)
+	return siteapiSiteEventSourceTrustResponse
+}
+func (c *ConverterImpl) EventSourcesToResources(source []eventsources.InputView) []site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResourceList []site.SiteEventSourceResource
 	if source != nil {
 		siteapiSiteEventSourceResourceList = make([]site.SiteEventSourceResource, len(source))
@@ -4959,6 +5074,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
+	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
 	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
@@ -6848,6 +6964,7 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 		siteapiSiteTrackingAttempt.RequestId = (*source).RequestID
 		siteapiSiteTrackingAttempt.ReceivedAt = timestamp((*source).CreatedAt)
 		siteapiSiteTrackingAttempt.Source = (*source).Source
+		siteapiSiteTrackingAttempt.InputId = optEntityID((*source).EventSourceInputID)
 		siteapiSiteTrackingAttempt.Call = c.TrackingCallToResource((*source).Call)
 		siteapiSiteTrackingAttempt.Action = (*source).Action
 		siteapiSiteTrackingAttempt.Outcome = site.SiteTrackingOutcome((*source).Outcome)
@@ -7792,6 +7909,12 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	var siteapiSiteAttentionItem site.SiteAttentionItem
 	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
+	if source.AffectedAutomations != nil {
+		siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
+		for i := 0; i < len(source.AffectedAutomations); i++ {
+			siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
+		}
+	}
 	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
 	siteapiSiteAttentionItem.Count = count(source.Count)
 	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)

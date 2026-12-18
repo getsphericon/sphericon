@@ -143,6 +143,15 @@ enum AuditAction {
   /** Deleted an event source */
   eventSourceDelete: "event_source.delete",
 
+  eventSourceInputCreate: "event_source_input.create",
+  eventSourceInputUpdate: "event_source_input.update",
+  eventSourceInputArchive: "event_source_input.archive",
+  eventSourceInputUnarchive: "event_source_input.unarchive",
+  eventSourceInputDelete: "event_source_input.delete",
+  eventSourceKeyCreate: "event_source_key.create",
+  eventSourceKeyUpdate: "event_source_key.update",
+  eventSourceKeyDelete: "event_source_key.delete",
+
   /** Created an automation */
   automationCreate: "automation.create",
 

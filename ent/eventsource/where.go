@@ -75,31 +75,6 @@ func Platform(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldPlatform, v))
 }
 
-// KeyPrefix applies equality check predicate on the "key_prefix" field. It's identical to KeyPrefixEQ.
-func KeyPrefix(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyPrefix, v))
-}
-
-// KeyHash applies equality check predicate on the "key_hash" field. It's identical to KeyHashEQ.
-func KeyHash(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyHash, v))
-}
-
-// ServerOnly applies equality check predicate on the "server_only" field. It's identical to ServerOnlyEQ.
-func ServerOnly(v bool) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldServerOnly, v))
-}
-
-// KeyIssuedAt applies equality check predicate on the "key_issued_at" field. It's identical to KeyIssuedAtEQ.
-func KeyIssuedAt(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyIssuedAt, v))
-}
-
-// LastDeliveredAt applies equality check predicate on the "last_delivered_at" field. It's identical to LastDeliveredAtEQ.
-func LastDeliveredAt(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldLastDeliveredAt, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldCreatedAt, v))
@@ -265,266 +240,6 @@ func PlatformContainsFold(v string) predicate.EventSource {
 	return predicate.EventSource(sql.FieldContainsFold(FieldPlatform, v))
 }
 
-// KeyPrefixEQ applies the EQ predicate on the "key_prefix" field.
-func KeyPrefixEQ(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyPrefix, v))
-}
-
-// KeyPrefixNEQ applies the NEQ predicate on the "key_prefix" field.
-func KeyPrefixNEQ(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldKeyPrefix, v))
-}
-
-// KeyPrefixIn applies the In predicate on the "key_prefix" field.
-func KeyPrefixIn(vs ...string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldKeyPrefix, vs...))
-}
-
-// KeyPrefixNotIn applies the NotIn predicate on the "key_prefix" field.
-func KeyPrefixNotIn(vs ...string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldKeyPrefix, vs...))
-}
-
-// KeyPrefixGT applies the GT predicate on the "key_prefix" field.
-func KeyPrefixGT(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldKeyPrefix, v))
-}
-
-// KeyPrefixGTE applies the GTE predicate on the "key_prefix" field.
-func KeyPrefixGTE(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldKeyPrefix, v))
-}
-
-// KeyPrefixLT applies the LT predicate on the "key_prefix" field.
-func KeyPrefixLT(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldKeyPrefix, v))
-}
-
-// KeyPrefixLTE applies the LTE predicate on the "key_prefix" field.
-func KeyPrefixLTE(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldKeyPrefix, v))
-}
-
-// KeyPrefixContains applies the Contains predicate on the "key_prefix" field.
-func KeyPrefixContains(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldContains(FieldKeyPrefix, v))
-}
-
-// KeyPrefixHasPrefix applies the HasPrefix predicate on the "key_prefix" field.
-func KeyPrefixHasPrefix(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldHasPrefix(FieldKeyPrefix, v))
-}
-
-// KeyPrefixHasSuffix applies the HasSuffix predicate on the "key_prefix" field.
-func KeyPrefixHasSuffix(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldHasSuffix(FieldKeyPrefix, v))
-}
-
-// KeyPrefixIsNil applies the IsNil predicate on the "key_prefix" field.
-func KeyPrefixIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldKeyPrefix))
-}
-
-// KeyPrefixNotNil applies the NotNil predicate on the "key_prefix" field.
-func KeyPrefixNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldKeyPrefix))
-}
-
-// KeyPrefixEqualFold applies the EqualFold predicate on the "key_prefix" field.
-func KeyPrefixEqualFold(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEqualFold(FieldKeyPrefix, v))
-}
-
-// KeyPrefixContainsFold applies the ContainsFold predicate on the "key_prefix" field.
-func KeyPrefixContainsFold(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldContainsFold(FieldKeyPrefix, v))
-}
-
-// KeyHashEQ applies the EQ predicate on the "key_hash" field.
-func KeyHashEQ(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyHash, v))
-}
-
-// KeyHashNEQ applies the NEQ predicate on the "key_hash" field.
-func KeyHashNEQ(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldKeyHash, v))
-}
-
-// KeyHashIn applies the In predicate on the "key_hash" field.
-func KeyHashIn(vs ...string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldKeyHash, vs...))
-}
-
-// KeyHashNotIn applies the NotIn predicate on the "key_hash" field.
-func KeyHashNotIn(vs ...string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldKeyHash, vs...))
-}
-
-// KeyHashGT applies the GT predicate on the "key_hash" field.
-func KeyHashGT(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldKeyHash, v))
-}
-
-// KeyHashGTE applies the GTE predicate on the "key_hash" field.
-func KeyHashGTE(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldKeyHash, v))
-}
-
-// KeyHashLT applies the LT predicate on the "key_hash" field.
-func KeyHashLT(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldKeyHash, v))
-}
-
-// KeyHashLTE applies the LTE predicate on the "key_hash" field.
-func KeyHashLTE(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldKeyHash, v))
-}
-
-// KeyHashContains applies the Contains predicate on the "key_hash" field.
-func KeyHashContains(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldContains(FieldKeyHash, v))
-}
-
-// KeyHashHasPrefix applies the HasPrefix predicate on the "key_hash" field.
-func KeyHashHasPrefix(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldHasPrefix(FieldKeyHash, v))
-}
-
-// KeyHashHasSuffix applies the HasSuffix predicate on the "key_hash" field.
-func KeyHashHasSuffix(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldHasSuffix(FieldKeyHash, v))
-}
-
-// KeyHashIsNil applies the IsNil predicate on the "key_hash" field.
-func KeyHashIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldKeyHash))
-}
-
-// KeyHashNotNil applies the NotNil predicate on the "key_hash" field.
-func KeyHashNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldKeyHash))
-}
-
-// KeyHashEqualFold applies the EqualFold predicate on the "key_hash" field.
-func KeyHashEqualFold(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEqualFold(FieldKeyHash, v))
-}
-
-// KeyHashContainsFold applies the ContainsFold predicate on the "key_hash" field.
-func KeyHashContainsFold(v string) predicate.EventSource {
-	return predicate.EventSource(sql.FieldContainsFold(FieldKeyHash, v))
-}
-
-// ServerOnlyEQ applies the EQ predicate on the "server_only" field.
-func ServerOnlyEQ(v bool) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldServerOnly, v))
-}
-
-// ServerOnlyNEQ applies the NEQ predicate on the "server_only" field.
-func ServerOnlyNEQ(v bool) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldServerOnly, v))
-}
-
-// KeyIssuedAtEQ applies the EQ predicate on the "key_issued_at" field.
-func KeyIssuedAtEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtNEQ applies the NEQ predicate on the "key_issued_at" field.
-func KeyIssuedAtNEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtIn applies the In predicate on the "key_issued_at" field.
-func KeyIssuedAtIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldKeyIssuedAt, vs...))
-}
-
-// KeyIssuedAtNotIn applies the NotIn predicate on the "key_issued_at" field.
-func KeyIssuedAtNotIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldKeyIssuedAt, vs...))
-}
-
-// KeyIssuedAtGT applies the GT predicate on the "key_issued_at" field.
-func KeyIssuedAtGT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtGTE applies the GTE predicate on the "key_issued_at" field.
-func KeyIssuedAtGTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtLT applies the LT predicate on the "key_issued_at" field.
-func KeyIssuedAtLT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtLTE applies the LTE predicate on the "key_issued_at" field.
-func KeyIssuedAtLTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldKeyIssuedAt, v))
-}
-
-// KeyIssuedAtIsNil applies the IsNil predicate on the "key_issued_at" field.
-func KeyIssuedAtIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldKeyIssuedAt))
-}
-
-// KeyIssuedAtNotNil applies the NotNil predicate on the "key_issued_at" field.
-func KeyIssuedAtNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldKeyIssuedAt))
-}
-
-// LastDeliveredAtEQ applies the EQ predicate on the "last_delivered_at" field.
-func LastDeliveredAtEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldEQ(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtNEQ applies the NEQ predicate on the "last_delivered_at" field.
-func LastDeliveredAtNEQ(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNEQ(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtIn applies the In predicate on the "last_delivered_at" field.
-func LastDeliveredAtIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldIn(FieldLastDeliveredAt, vs...))
-}
-
-// LastDeliveredAtNotIn applies the NotIn predicate on the "last_delivered_at" field.
-func LastDeliveredAtNotIn(vs ...time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotIn(FieldLastDeliveredAt, vs...))
-}
-
-// LastDeliveredAtGT applies the GT predicate on the "last_delivered_at" field.
-func LastDeliveredAtGT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGT(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtGTE applies the GTE predicate on the "last_delivered_at" field.
-func LastDeliveredAtGTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldGTE(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtLT applies the LT predicate on the "last_delivered_at" field.
-func LastDeliveredAtLT(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLT(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtLTE applies the LTE predicate on the "last_delivered_at" field.
-func LastDeliveredAtLTE(v time.Time) predicate.EventSource {
-	return predicate.EventSource(sql.FieldLTE(FieldLastDeliveredAt, v))
-}
-
-// LastDeliveredAtIsNil applies the IsNil predicate on the "last_delivered_at" field.
-func LastDeliveredAtIsNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldIsNull(FieldLastDeliveredAt))
-}
-
-// LastDeliveredAtNotNil applies the NotNil predicate on the "last_delivered_at" field.
-func LastDeliveredAtNotNil() predicate.EventSource {
-	return predicate.EventSource(sql.FieldNotNull(FieldLastDeliveredAt))
-}
-
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.EventSource {
 	return predicate.EventSource(func(s *sql.Selector) {
@@ -540,6 +255,29 @@ func HasWorkspace() predicate.EventSource {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.EventSource {
 	return predicate.EventSource(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasInputs applies the HasEdge predicate on the "inputs" edge.
+func HasInputs() predicate.EventSource {
+	return predicate.EventSource(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InputsTable, InputsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInputsWith applies the HasEdge predicate on the "inputs" edge with a given conditions (other predicates).
+func HasInputsWith(preds ...predicate.EventSourceInput) predicate.EventSource {
+	return predicate.EventSource(func(s *sql.Selector) {
+		step := newInputsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

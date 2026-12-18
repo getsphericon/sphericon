@@ -3311,3 +3311,60 @@
   workspace_id: 998000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+
+# Hushed's independent quiet Trigger, with ten earlier matches.
+- id: 904700 # fixture: AutomationHushedQuiet
+  revision: 1
+  name: Quiet onboarding
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904701 # fixture: AutomationHushedSegmentOnly
+  revision: 1
+  name: Segment onboarding
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904702 # fixture: AutomationHushedMixed
+  revision: 1
+  name: Mixed-source onboarding
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904703 # fixture: AutomationHushedRecentSkip
+  revision: 1
+  name: Onboarding with recent skips
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904704 # fixture: AutomationHushedSparse
+  revision: 1
+  name: Onboarding with nine matches
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904705 # fixture: AutomationHushedInactive
+  revision: 1
+  name: Inactive onboarding
+  activity_state: inactive
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 904706 # fixture: AutomationHushedDate
+  revision: 1
+  name: Birthday onboarding
+  activity_state: active
+  workspace_id: 904700
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'

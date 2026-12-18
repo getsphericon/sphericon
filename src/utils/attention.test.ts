@@ -174,10 +174,8 @@ test.each<Row>([
     severity: 'degraded',
     names: [''],
     over: { since: '2026-06-02T10:00:00Z' },
-    title: 'No events recorded from segment for a day',
-    detail: expect.stringMatching(
-      /^No events since .*2026.*, so automations they trigger do not start\. If segment sends in batches/,
-    ),
+    title: 'No deliveries from segment (Default) for a day',
+    detail: expect.stringMatching(/^Last delivery was .*2026.*\. If this input sends in batches/),
   },
   {
     kind: 'providerLimitSpent',

@@ -66,6 +66,8 @@ var Kinds = map[string]Kind{
 	"EventReceipt":                  {Table: "event_receipts", Kind: schema.Kind{}},
 	"EventSource":                   {Table: "event_sources", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EventSourceIdentify":           {Table: "event_source_identifies", Kind: schema.Kind{WorkspaceOwned: true}},
+	"EventSourceInput":              {Table: "event_source_inputs", Kind: schema.Kind{WorkspaceOwned: true, Archivable: true}},
+	"EventSourceKey":                {Table: "event_source_keys", Kind: schema.Kind{WorkspaceOwned: true}},
 	"FrequencyCap":                  {Table: "frequency_caps", Kind: schema.Kind{WorkspaceOwned: true}},
 	"FrequencyCount":                {Table: "frequency_counts", Kind: schema.Kind{WorkspaceOwned: true}},
 	"HeldOrderEvent":                {Table: "held_order_events", Kind: schema.Kind{WorkspaceOwned: true}},
@@ -152,6 +154,7 @@ var Kinds = map[string]Kind{
 var OwnerKeys = []tablecolumn.OwnerKey{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
 	{Table: "automation_runs", Field: "firing_id", Owner: "contact_id", Child: "rule_firings", ChildOwner: "contact_id", OnUpdateCascade: true},
+	{Table: "automation_skipped_entries", Field: "trigger_version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
 	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", Child: "broadcast_recipients", ChildOwner: "broadcast_id"},
 	{Table: "outbound_messages", Field: "automation_run_id", Owner: "automation_id", Child: "automation_runs", ChildOwner: "automation_id"},
 	{Table: "rule_firings", Field: "version_id", Owner: "rule_id", Child: "rule_versions", ChildOwner: "rule_id"},

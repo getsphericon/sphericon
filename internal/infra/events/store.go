@@ -64,6 +64,7 @@ func eventCreate(unscoped *ent.Unscoped, env Envelope, p Projection) *ent.EventC
 		SetNillableURL(lo.EmptyableToPtr(p.URL)).
 		SetNillableVisitorID(lo.EmptyableToPtr(p.VisitorID)).
 		SetNillableEventSourceID(lo.EmptyableToPtr(p.EventSourceID)).
+		SetNillableEventSourceInputID(lo.EmptyableToPtr(p.EventSourceInputID)).
 		// The address is parsed into its Email case, as every stored address is, so a lookup by
 		// address (an erasure) finds it however it was typed. One that does not parse is no
 		// Contact's address and is not stored.

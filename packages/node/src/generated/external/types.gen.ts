@@ -297,7 +297,7 @@ export type AttentionContentRefusals = {
 };
 
 /**
- * An Event source that needs attention.
+ * An Event source input that needs attention.
  */
 export type AttentionEventSourceObject = {
   type: 'eventSource';
@@ -306,6 +306,14 @@ export type AttentionEventSourceObject = {
    * The platform it receives from.
    */
   platform: string;
+  /**
+   * The affected input's stable id.
+   */
+  inputId: EntityId;
+  /**
+   * The affected input's name.
+   */
+  inputName: string;
 };
 
 /**
@@ -322,6 +330,10 @@ export type AttentionIntegrationObject = {
 export type AttentionItem = {
   kind: AttentionKind;
   severity: AttentionSeverity;
+  /**
+   * Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+   */
+  affectedAutomations?: Array<AttentionAutomationObject>;
   /**
    * The affected object, null when the console's item has no individual object.
    */
@@ -386,7 +398,8 @@ export const AttentionKind = {
   CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
-  EVENT_SOURCE_QUIET: 'eventSourceQuiet'
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet',
+  AUTOMATION_TRIGGER_QUIET: 'automationTriggerQuiet'
 } as const;
 
 /**
@@ -598,6 +611,7 @@ export const AttentionWebhookKind = {
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
   EVENT_SOURCE_QUIET: 'eventSourceQuiet',
+  AUTOMATION_TRIGGER_QUIET: 'automationTriggerQuiet',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'
 } as const;
@@ -724,6 +738,14 @@ export const AuditAction = {
   EVENT_SOURCE_CREATE: 'event_source.create',
   EVENT_SOURCE_UPDATE: 'event_source.update',
   EVENT_SOURCE_DELETE: 'event_source.delete',
+  EVENT_SOURCE_INPUT_CREATE: 'event_source_input.create',
+  EVENT_SOURCE_INPUT_UPDATE: 'event_source_input.update',
+  EVENT_SOURCE_INPUT_ARCHIVE: 'event_source_input.archive',
+  EVENT_SOURCE_INPUT_UNARCHIVE: 'event_source_input.unarchive',
+  EVENT_SOURCE_INPUT_DELETE: 'event_source_input.delete',
+  EVENT_SOURCE_KEY_CREATE: 'event_source_key.create',
+  EVENT_SOURCE_KEY_UPDATE: 'event_source_key.update',
+  EVENT_SOURCE_KEY_DELETE: 'event_source_key.delete',
   AUTOMATION_CREATE: 'automation.create',
   AUTOMATION_UPDATE: 'automation.update',
   AUTOMATION_DELETE: 'automation.delete',

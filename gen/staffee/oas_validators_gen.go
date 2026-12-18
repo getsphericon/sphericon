@@ -146,6 +146,22 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "event_source.delete":
 		return nil
+	case "event_source_input.create":
+		return nil
+	case "event_source_input.update":
+		return nil
+	case "event_source_input.archive":
+		return nil
+	case "event_source_input.unarchive":
+		return nil
+	case "event_source_input.delete":
+		return nil
+	case "event_source_key.create":
+		return nil
+	case "event_source_key.update":
+		return nil
+	case "event_source_key.delete":
+		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":

@@ -23,7 +23,7 @@ func TestAQuietEventSourceIsADegradedItemSinceItsLastDelivery(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, quiet.Severity)
 	assert.Equal(t, &needsattentionreport.Subject{
-		Type: needsattentionreport.ObjectEventSource, ID: fixtures.EventSourceHushedSegmentID, Platform: "segment",
+		Type: needsattentionreport.ObjectEventSource, ID: fixtures.EventSourceHushedSegmentID, Platform: "segment", InputID: fixtures.EventSourceHushedSegmentDefaultID, InputName: fixtures.EventSourceHushedSegmentDefaultName,
 	}, quiet.Subject)
 	require.NotNil(t, quiet.Since)
 	assert.WithinDuration(t, env.FixturesNow().Add(-72*time.Hour), *quiet.Since, time.Second)

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -35,6 +36,8 @@ type AutomationSkippedEntry struct {
 	ContactID int64 `json:"contact_id,omitempty"`
 	// SourceID holds the value of the "source_id" field.
 	SourceID *string `json:"source_id,omitempty"`
+	// TriggerVersionID holds the value of the "trigger_version_id" field.
+	TriggerVersionID *int64 `json:"trigger_version_id,omitempty"`
 	// FiringID holds the value of the "firing_id" field.
 	FiringID *int64 `json:"firing_id,omitempty"`
 	// EnrollingRunID holds the value of the "enrolling_run_id" field.
@@ -59,13 +62,15 @@ type AutomationSkippedEntryEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// TriggerVersion holds the value of the trigger_version edge.
+	TriggerVersion *AutomationVersion `json:"trigger_version,omitempty"`
 	// Contact holds the value of the contact edge.
 	Contact *Contact `json:"contact,omitempty"`
 	// Firing holds the value of the firing edge.
 	Firing *RuleFiring `json:"firing,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -90,12 +95,23 @@ func (e AutomationSkippedEntryEdges) AutomationOrErr() (*Automation, error) {
 	return nil, &NotLoadedError{edge: "automation"}
 }
 
+// TriggerVersionOrErr returns the TriggerVersion value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AutomationSkippedEntryEdges) TriggerVersionOrErr() (*AutomationVersion, error) {
+	if e.TriggerVersion != nil {
+		return e.TriggerVersion, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: automationversion.Label}
+	}
+	return nil, &NotLoadedError{edge: "trigger_version"}
+}
+
 // ContactOrErr returns the Contact value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e AutomationSkippedEntryEdges) ContactOrErr() (*Contact, error) {
 	if e.Contact != nil {
 		return e.Contact, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: contact.Label}
 	}
 	return nil, &NotLoadedError{edge: "contact"}
@@ -106,7 +122,7 @@ func (e AutomationSkippedEntryEdges) ContactOrErr() (*Contact, error) {
 func (e AutomationSkippedEntryEdges) FiringOrErr() (*RuleFiring, error) {
 	if e.Firing != nil {
 		return e.Firing, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: rulefiring.Label}
 	}
 	return nil, &NotLoadedError{edge: "firing"}
@@ -119,7 +135,7 @@ func (*AutomationSkippedEntry) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationskippedentry.FieldEnrollingStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case automationskippedentry.FieldID, automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldContactID, automationskippedentry.FieldFiringID, automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldOccurrence:
+		case automationskippedentry.FieldID, automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldContactID, automationskippedentry.FieldTriggerVersionID, automationskippedentry.FieldFiringID, automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldOccurrence:
 			values[i] = new(sql.NullInt64)
 		case automationskippedentry.FieldSourceID, automationskippedentry.FieldReason:
 			values[i] = new(sql.NullString)
@@ -182,6 +198,13 @@ func (_m *AutomationSkippedEntry) assignValues(columns []string, values []any) e
 			} else if value.Valid {
 				_m.SourceID = new(string)
 				*_m.SourceID = value.String
+			}
+		case automationskippedentry.FieldTriggerVersionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field trigger_version_id", values[i])
+			} else if value.Valid {
+				_m.TriggerVersionID = new(int64)
+				*_m.TriggerVersionID = value.Int64
 			}
 		case automationskippedentry.FieldFiringID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -246,6 +269,11 @@ func (_m *AutomationSkippedEntry) QueryAutomation() *AutomationQuery {
 	return NewAutomationSkippedEntryClient(_m.config).QueryAutomation(_m)
 }
 
+// QueryTriggerVersion queries the "trigger_version" edge of the AutomationSkippedEntry entity.
+func (_m *AutomationSkippedEntry) QueryTriggerVersion() *AutomationVersionQuery {
+	return NewAutomationSkippedEntryClient(_m.config).QueryTriggerVersion(_m)
+}
+
 // QueryContact queries the "contact" edge of the AutomationSkippedEntry entity.
 func (_m *AutomationSkippedEntry) QueryContact() *ContactQuery {
 	return NewAutomationSkippedEntryClient(_m.config).QueryContact(_m)
@@ -297,6 +325,11 @@ func (_m *AutomationSkippedEntry) String() string {
 	if v := _m.SourceID; v != nil {
 		builder.WriteString("source_id=")
 		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.TriggerVersionID; v != nil {
+		builder.WriteString("trigger_version_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.FiringID; v != nil {

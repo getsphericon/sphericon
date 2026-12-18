@@ -1146,7 +1146,7 @@ func encodeSiteConnectionsDependenciesResponse(response *ConnectionDependencies,
 	return nil
 }
 
-func encodeSiteConnectionsGetResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsGetResponse(response *ConnectionDetails, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1921,6 +1921,37 @@ func encodeSiteEnrollmentsListResponse(response *SiteEnrollmentsListOK, w http.R
 	return nil
 }
 
+func encodeSiteEventSourcesAddInputResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteEventSourcesArchiveResponse(response *SiteEventSourcesArchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteEventSourcesDisableResponse(response *SiteEventSourcesDisableNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteEventSourcesEnableResponse(response *SiteEventSourcesEnableNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
@@ -1951,13 +1982,64 @@ func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w ht
 	return nil
 }
 
+func encodeSiteEventSourcesReissueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteEventSourcesRenameInputResponse(response *SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteEventSourcesRetirePreviousKeyResponse(response *SiteEventSourcesRetirePreviousKeyNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteEventSourcesRevokeKeyResponse(response *SiteEventSourcesRevokeKeyNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteEventSourcesUpdateResponse(response *SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteEventSourcesRotateKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteEventSourcesUnarchiveResponse(response *SiteEventSourcesUnarchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteEventSourcesUpdateResponse(response *SiteEventSourceTrustResponse, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

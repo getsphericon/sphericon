@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,36 +33,40 @@ import (
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
 func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
-	seen, err := u.sources.Identified(ctx, s, in.SourceID, m.MessageID)
+	seen, err := u.sources.Identified(ctx, s, in.SourceInput.ID, m.MessageID)
 	if err != nil {
 		return Result{}, err
 	}
 	if seen {
+		if err := u.checkAdmission(ctx, s, in); err != nil {
+			return Result{}, err
+		}
 		trackingintake.Duplicate(ctx)
 		return Result{Outcome: Stored}, nil
 	}
-	proven := in.ServerOnly
 	email, phone := traitText(m.Traits, "email"), traitText(m.Traits, "phone")
 	if m.UserID == "" && email == nil && phone == nil {
 		return Result{}, eventintake.Reject("an identify needs a userId, an email or a phone")
 	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
-		SubjectID:  lo.EmptyableToPtr(m.UserID),
-		Email:      email,
-		Phone:      phone,
-		Traits:     m.Traits,
-		Claimed:    !proven,
-		ServerOnly: in.ServerOnly,
-		// A proven Identify is the customer's server vouching for its keys: a new address replaces the
-		// Contact's, and one another Contact holds is left out with no warning to give (ADR 0265).
-		VouchedKeys: proven,
+		SubjectID: lo.EmptyableToPtr(m.UserID),
+		Email:     email,
+		Phone:     phone,
+		Traits:    m.Traits,
 	})
 	if err != nil {
 		return Result{}, err
 	}
 	var reason string
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceID, m.MessageID)
+		current, err := u.sources.AdmitIn(ctx, ts, in.SourceInput.ID, in.KeyID)
+		if err != nil {
+			return err
+		}
+		proven := eventsources.ServerOnly(current)
+		// A proven Identify may replace an address, except one another Contact already holds.
+		asserted.Claimed, asserted.ServerOnly, asserted.VouchedKeys = !proven, proven, proven
+		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceInput.ID, m.MessageID)
 		if err != nil {
 			return err
 		}
@@ -84,7 +89,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 		}
 		// An Event source's Visitor has no Bindings on a Channel, so a proven bind has nothing to hand over.
 		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{
-			Visitor: visitors.Ref{EventSourceID: &in.SourceID, VisitorID: m.AnonymousID}, ContactID: res.Contact.ID, Claimed: !proven,
+			Visitor: visitors.Ref{EventSourceID: &in.SourceInput.EventSourceID, VisitorID: m.AnonymousID}, ContactID: res.Contact.ID, Claimed: !proven,
 		})
 		return err
 	})

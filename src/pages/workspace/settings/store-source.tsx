@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Code, Group, List, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +13,7 @@ import {
   siteConnectionsSetOrderSubscriptionMutation,
   siteConnectionsStartOAuthMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import type { ConnectionDetails, ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/$connectionId.tsx'
@@ -66,6 +66,7 @@ function StoreSource() {
           ) : (
             <>
               <Text>{provider.displayName}</Text>
+              <StoreAuthentication store={store} oauth={provider.setup === 'oauth'} />
               {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
               {provider.providerId === 'shopify' && can(workspace, 'integrations:manage') && (
                 <>
@@ -92,6 +93,50 @@ function StoreSource() {
         </Stack>
       )}
     </SettingsFrame>
+  )
+}
+
+function StoreAuthentication({ store, oauth }: { store: ConnectionDetails; oauth: boolean }) {
+  const { t } = useTranslation()
+  const metadata = store.oauthMetadata
+  return (
+    <Stack gap="xs">
+      <Title order={2}>{t(($) => $.settings.dataSources.authentication)}</Title>
+      {oauth ? (
+        <>
+          <Text>{t(($) => $.settings.store.oauthMethod)}</Text>
+          {metadata && (
+            <Text>{t(($) => $.settings.store.oauthAccount, { account: metadata.account })}</Text>
+          )}
+          {metadata?.hasAuthorization ? (
+            <>
+              <Text>{t(($) => $.settings.store.oauthSaved)}</Text>
+              {metadata.grantedScopes.length > 0 ? (
+                <>
+                  <Title order={3}>{t(($) => $.settings.store.grantedPermissions)}</Title>
+                  <List size="sm">
+                    {metadata.grantedScopes.map((scope) => (
+                      <List.Item key={scope}>
+                        <Code>{scope}</Code>
+                      </List.Item>
+                    ))}
+                  </List>
+                </>
+              ) : (
+                <Text>{t(($) => $.settings.store.noPermissionsReported)}</Text>
+              )}
+            </>
+          ) : (
+            <Text>{t(($) => $.settings.store.oauthRequired)}</Text>
+          )}
+        </>
+      ) : (
+        <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
+      )}
+      {store.providerId === 'shopify' && (
+        <Text>{t(($) => $.settings.store.shopifyCallbackVerification)}</Text>
+      )}
+    </Stack>
   )
 }
 

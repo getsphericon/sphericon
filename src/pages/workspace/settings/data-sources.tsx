@@ -23,6 +23,7 @@ import {
 import type {
   ConnectionResource,
   SiteWorkspaceResource,
+  SiteEventSourceResource,
 } from '../../../generated/site/types.gen.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
@@ -49,12 +50,7 @@ export function DataSourcesPage() {
     >
       {(workspace) => (
         <>
-          <DataSourceCatalog
-            workspaceId={workspaceId}
-            canManageEventSources={can(workspace, 'event_sources:manage')}
-            opened={opened}
-            onClose={close}
-          />
+          <DataSourceCatalog workspaceId={workspaceId} opened={opened} onClose={close} />
           <QueryBoundary
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.settings.dataSources.loadError)}
@@ -85,18 +81,25 @@ const ROW_LOGO = 20
 const storeActivityOptions = (workspaceId: string, connectionId: string) =>
   siteConnectionsListStoreOrderEventsOptions({ path: { workspaceId, id: connectionId } })
 
+function sourcePriority(input: SiteEventSourceResource) {
+  if (input.archivedAt !== null) {
+    return 0
+  }
+  if (input.enabled && input.keyPrefix !== null) {
+    return 3
+  }
+  return input.keyPrefix === null ? 1 : 2
+}
+
 function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const path = { workspaceId }
   const connectionsOptions = siteConnectionsListOptions({ path })
   const eventSourcesOptions = siteEventSourcesListOptions({ path })
-  const [{ data: connections }, { data: catalog }] = useSuspenseQueries({
-    queries: [connectionsOptions, siteConnectionsCatalogOptions({ path })],
+  const [{ data: connections }, { data: catalog }, { data: eventSources }] = useSuspenseQueries({
+    queries: [connectionsOptions, siteConnectionsCatalogOptions({ path }), eventSourcesOptions],
   })
-  // The API refuses the Event sources to anyone who may not manage them.
-  const managedQueries = can(workspace, 'event_sources:manage') ? [eventSourcesOptions] : []
-  const [eventSources] = useSuspenseQueries({ queries: managedQueries })
   const canReadOrders = can(workspace, 'integrations:manage')
   const providers = new Map(catalog.map((entry) => [entry.providerId, entry]))
 
@@ -109,7 +112,19 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     status: <WebsiteStatus workspaceId={workspaceId} />,
     lastActivity: <WebsiteLastActivity workspaceId={workspaceId} />,
   }
-  const platforms = (eventSources?.data ?? []).map((source): DataSource => {
+  const platformSummary = new Map<string, SiteEventSourceResource>()
+  for (const input of eventSources) {
+    const current = platformSummary.get(input.platform)
+    if (
+      !current ||
+      sourcePriority(input) > sourcePriority(current) ||
+      (sourcePriority(input) === sourcePriority(current) &&
+        (input.lastDeliveredAt ?? '') > (current.lastDeliveredAt ?? ''))
+    ) {
+      platformSummary.set(input.platform, input)
+    }
+  }
+  const platforms = Array.from(platformSummary.values(), (source): DataSource => {
     const entry = providers.get(source.platform)
     return {
       id: `platform-${source.id}`,
@@ -121,6 +136,7 @@ function DataSourcesTable({ workspace }: { workspace: SiteWorkspaceResource }) {
       link: linkOptions({
         to: platformRoute.to,
         params: { workspaceId, platform: source.platform },
+        search: { inputId: source.inputId },
       }),
       status: (
         <EventSourceStatus

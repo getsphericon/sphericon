@@ -29,6 +29,7 @@ const (
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
+	AttentionAutomationTriggerQuiet              AttentionKind = "automationTriggerQuiet"
 	AttentionWorkspaceSuspended                  AttentionKind = "workspaceSuspended"
 	AttentionStaffHold                           AttentionKind = "staffHold"
 )

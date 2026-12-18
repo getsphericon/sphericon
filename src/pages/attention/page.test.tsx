@@ -662,8 +662,9 @@ test('a provider rejecting a Sending domain says the provider, the domain, the c
     .toHaveAttribute('href', '/workspaces/101/settings/domains?search=mail.acme.com')
 })
 
-test('each Quiet Event source is a row of its own that opens the affected platform', async () => {
+test('quiet inputs link to their Automations and an unexplained trigger keeps its own row', async () => {
   const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1))
+  const explained = { type: 'automation' as const, id: testId(100), name: 'Segment onboarding' }
   worker.use(
     handleSiteConnectionsCatalog({
       body: [
@@ -685,12 +686,35 @@ test('each Quiet Event source is a row of its own that opens the affected platfo
     handleSiteAttentionGet({
       body: {
         items: [
-          { ...quiet, since: '2026-06-02T10:00:00Z' },
           {
             ...quiet,
-            since: '2026-06-03T10:00:00Z',
-            subject: { type: 'eventSource', id: testId(2), platform: 'rudderstack' },
+            affectedAutomations: [explained],
+            since: '2026-06-02T10:00:00Z',
+            subject: {
+              type: 'eventSource',
+              id: testId(1),
+              platform: 'segment',
+              inputId: testId(11),
+              inputName: 'Website',
+            },
           },
+          {
+            ...quiet,
+            affectedAutomations: [explained],
+            since: '2026-06-03T10:00:00Z',
+            subject: {
+              type: 'eventSource',
+              id: testId(1),
+              platform: 'segment',
+              inputId: testId(12),
+              inputName: 'Backend',
+            },
+          },
+          attentionItem(
+            { kind: 'automationTriggerQuiet', severity: 'degraded' },
+            testId(101),
+            'Mixed-source onboarding',
+          ),
         ],
       },
     }),
@@ -699,12 +723,77 @@ test('each Quiet Event source is a row of its own that opens the affected platfo
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
   await expect
-    .element(screen.getByText('No events recorded from RudderStack for a day'))
+    .element(screen.getByText('No deliveries from Renamed Segment (Backend) for a day'))
     .toBeVisible()
   await expect
-    .element(screen.getByText('No events recorded from Renamed Segment for a day'))
+    .element(screen.getByText('No deliveries from Renamed Segment (Website) for a day'))
     .toBeVisible()
+  const website = screen.getByRole('listitem').filter({ hasText: 'Renamed Segment (Website)' })
   await expect
-    .element(screen.getByRole('link', { name: 'Open event sources' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/segment')
+    .element(website.getByRole('link', { name: 'Segment onboarding' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
+  const backend = screen.getByRole('listitem').filter({ hasText: 'Renamed Segment (Backend)' })
+  await backend.getByRole('button').click()
+  await expect
+    .element(backend.getByRole('link', { name: 'Segment onboarding' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
+  const link = backend.getByRole('link', { name: 'Open event sources' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/settings/data-sources/platforms/segment',
+    search: { inputId: testId(12) },
+  })
+  await expect
+    .element(screen.getByText('Segment onboarding has a quiet trigger'))
+    .not.toBeInTheDocument()
+  const unexplained = screen.getByRole('listitem').filter({ hasText: 'Mixed-source onboarding' })
+  await unexplained.getByRole('button').click()
+  await expect
+    .element(unexplained.getByRole('link', { name: 'Open the automation' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(101)}/report`)
+})
+
+test('a quiet Event Trigger links to the affected Automation', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          attentionItem(
+            { kind: 'automationTriggerQuiet', severity: 'degraded' },
+            testId(100),
+            'Quiet onboarding',
+          ),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect.element(screen.getByText('Quiet onboarding has a quiet trigger')).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open the automation' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
+})
+
+test('a quiet Event source links to the Automations whose triggers it explains', async () => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          {
+            ...attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1)),
+            affectedAutomations: [
+              { type: 'automation', id: testId(100), name: 'Segment onboarding' },
+            ],
+          },
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Segment onboarding' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
 })

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -152,6 +153,20 @@ func (_c *TrackingAttemptCreate) SetNillableEventSourceID(v *int64) *TrackingAtt
 	return _c
 }
 
+// SetEventSourceInputID sets the "event_source_input_id" field.
+func (_c *TrackingAttemptCreate) SetEventSourceInputID(v int64) *TrackingAttemptCreate {
+	_c.mutation.SetEventSourceInputID(v)
+	return _c
+}
+
+// SetNillableEventSourceInputID sets the "event_source_input_id" field if the given value is not nil.
+func (_c *TrackingAttemptCreate) SetNillableEventSourceInputID(v *int64) *TrackingAttemptCreate {
+	if v != nil {
+		_c.SetEventSourceInputID(*v)
+	}
+	return _c
+}
+
 // SetSubjectID sets the "subject_id" field.
 func (_c *TrackingAttemptCreate) SetSubjectID(v string) *TrackingAttemptCreate {
 	_c.mutation.SetSubjectID(v)
@@ -261,6 +276,11 @@ func (_c *TrackingAttemptCreate) SetContact(v *Contact) *TrackingAttemptCreate {
 // SetEventSource sets the "event_source" edge to the EventSource entity.
 func (_c *TrackingAttemptCreate) SetEventSource(v *EventSource) *TrackingAttemptCreate {
 	return _c.SetEventSourceID(v.ID)
+}
+
+// SetEventSourceInput sets the "event_source_input" edge to the EventSourceInput entity.
+func (_c *TrackingAttemptCreate) SetEventSourceInput(v *EventSourceInput) *TrackingAttemptCreate {
+	return _c.SetEventSourceInputID(v.ID)
 }
 
 // Mutation returns the TrackingAttemptMutation object of the builder.
@@ -491,6 +511,23 @@ func (_c *TrackingAttemptCreate) createSpec() (*TrackingAttempt, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.EventSourceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourceInputIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceInputTable,
+			Columns: []string{trackingattempt.EventSourceInputColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EventSourceInputID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -9,6 +9,7 @@ use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
  * One current item in the Workspace's Needs attention report.
@@ -60,6 +61,20 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the affectedAutomations property value. Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+     * @return array<AttentionAutomationObject>|null
+    */
+    public function getAffectedAutomations(): ?array {
+        $val = $this->getBackingStore()->get('affectedAutomations');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AttentionAutomationObject::class);
+            /** @var array<AttentionAutomationObject>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'affectedAutomations'");
     }
 
     /**
@@ -126,6 +141,7 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'abuse' => fn(ParseNode $n) => $o->setAbuse($n->getObjectValue([AbuseWarning::class, 'createFromDiscriminatorValue'])),
+            'affectedAutomations' => fn(ParseNode $n) => $o->setAffectedAutomations($n->getCollectionOfObjectValues([AttentionAutomationObject::class, 'createFromDiscriminatorValue'])),
             'bounces' => fn(ParseNode $n) => $o->setBounces($n->getObjectValue([AttentionBounces::class, 'createFromDiscriminatorValue'])),
             'contentRefusals' => fn(ParseNode $n) => $o->setContentRefusals($n->getObjectValue([AttentionContentRefusals::class, 'createFromDiscriminatorValue'])),
             'count' => fn(ParseNode $n) => $o->setCount($n->getIntegerValue()),
@@ -217,6 +233,7 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('abuse', $this->getAbuse());
+        $writer->writeCollectionOfObjectValues('affectedAutomations', $this->getAffectedAutomations());
         $writer->writeObjectValue('bounces', $this->getBounces());
         $writer->writeObjectValue('contentRefusals', $this->getContentRefusals());
         $writer->writeIntegerValue('count', $this->getCount());
@@ -244,6 +261,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setAdditionalData(?array $value): void {
         $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the affectedAutomations property value. Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+     * @param array<AttentionAutomationObject>|null $value Value to set for the affectedAutomations property.
+    */
+    public function setAffectedAutomations(?array $value): void {
+        $this->getBackingStore()->set('affectedAutomations', $value);
     }
 
     /**

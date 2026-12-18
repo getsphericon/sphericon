@@ -1,10 +1,10 @@
 import { HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteAttentionGet,
   handleSiteConnectionsCatalog,
-  handleSiteEventSourcesIssueKey,
+  handleSiteEventSourcesReissueKey,
   handleSiteEventSourcesList,
   handleSiteEventSourcesRevokeKey,
   handleSiteConnectionsList,
@@ -48,7 +48,16 @@ const segment: SiteProviderCatalogEntry = {
   maturity: 'stable',
   setup: 'eventSource',
   eventSourceAvailable: true,
+  eventSourcePaths: {
+    delivery: '/sources/segment',
+    testAuth: '/sources/segment/test-auth',
+    testDelivery: '/sources/segment/test',
+  },
 }
+
+beforeEach(() => {
+  worker.use(handleSiteEventSourcesList({ body: [] }))
+})
 
 test('a new Workspace can find Website before its first event', async () => {
   worker.use(
@@ -119,36 +128,63 @@ test('groups the available ways to add a data source', async () => {
   await expectAccessible()
 })
 
-test('a Member without permission can find HTTP API and Website without platform setup actions', async () => {
+test('a Member can open the one platform guide from the catalog without granting access', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
     handleSiteLiveEventsList({ body: page([]) }),
     handleSiteConnectionsList({ body: [] }),
     handleSiteConnectionsCatalog({ body: [segment] }),
   )
-  const { screen } = await renderWithRouter(
-    <DataSourcesPage />,
-    routeMount(dataSourcesRoute, { workspaceId: '101' }),
-  )
+  const { screen } = await renderWithRouter(<DataSourcesPage />, {
+    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    destinations: [{ route: platformRoute, ui: <PlatformSourcePage /> }],
+  })
 
   await expect.element(screen.getByRole('link', { name: 'Website' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add source' }).click()
   const catalog = screen.getByRole('dialog', { name: 'Add source' })
   await expect.element(catalog.getByRole('link', { name: /^HTTP API/ })).toBeVisible()
-  await expect.element(catalog.getByRole('link', { name: /^Segment/ })).not.toBeInTheDocument()
+  await catalog.getByRole('link', { name: /^Segment/ }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Connect Segment' }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
   let listed: SiteEventSourceResource = {
     id: testId(7),
     platform: 'segment',
+    inputId: testId(70),
+    inputName: 'Default',
+    enabled: true,
+    archivedAt: null,
+    keyExpiresAt: null,
+    keyLastUsedAt: null,
     keyPrefix: 'abcdefghij12',
     keyIssuedAt: '2026-01-01T00:00:00Z',
     serverOnly: true,
     lastDeliveredAt: '2026-01-02T00:00:00Z',
     createdAt: '2026-01-01T00:00:00Z',
   }
-  const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, listed.id)
+  const disabledSibling: SiteEventSourceResource = {
+    ...listed,
+    inputId: testId(71),
+    inputName: 'Paused backend',
+    enabled: false,
+    lastDeliveredAt: '2026-01-03T00:00:00Z',
+  }
+  const quiet = {
+    ...attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }),
+    subject: {
+      type: 'eventSource' as const,
+      id: listed.id,
+      platform: listed.platform,
+      inputId: listed.inputId,
+      inputName: listed.inputName,
+    },
+  }
   let attention = [quiet]
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
@@ -157,14 +193,14 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     handleSiteConnectionsCatalog({
       body: [segment, { ...segment, providerId: 'rudderstack', displayName: 'RudderStack' }],
     }),
-    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
+    handleSiteEventSourcesList(() => HttpResponse.json([disabledSibling, listed])),
     handleSiteAttentionGet(() => HttpResponse.json({ items: attention })),
     handleSiteEventSourcesRevokeKey(() => {
       listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
       attention = []
       return new HttpResponse(null, { status: 204 })
     }),
-    handleSiteEventSourcesIssueKey(() => {
+    handleSiteEventSourcesReissueKey(() => {
       listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
       attention = [quiet]
       return HttpResponse.json(
@@ -184,17 +220,25 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expect.element(row.getByRole('time')).toHaveAttribute('datetime', '2026-01-02T00:00:00Z')
   await screen.getByRole('link', { name: 'Segment' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Default' }))
+    .toHaveAttribute('aria-current', 'page')
   await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Source actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Disconnect' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
+  await screen
+    .getByRole('dialog')
+    .getByRole('textbox', { name: /Type Default/ })
+    .fill('Default')
+  await expectAccessible()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revoke access' }).click()
   await expect.element(screen.getByText('Not connected', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Quiet', { exact: true })).not.toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'Connect Segment' }).click()
+  await screen.getByRole('button', { name: 'Issue a Key' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_reconnect')
@@ -321,6 +365,12 @@ test('Refresh reads every query the rows are drawn from', async () => {
     {
       id: testId(7),
       platform: 'segment',
+      inputId: testId(70),
+      inputName: 'Default',
+      enabled: true,
+      archivedAt: null,
+      keyExpiresAt: null,
+      keyLastUsedAt: null,
       keyPrefix: 'abcdefghij12',
       keyIssuedAt: '2026-01-01T00:00:00Z',
       serverOnly: true,

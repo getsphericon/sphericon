@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -144,6 +145,22 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		require.NoError(t, err)
 		assertCopiesAgree(t, "event", events, func(e *ent.Event) (int64, int64, int64) {
 			return e.ID, lo.FromPtr(e.AutomationID), e.Edges.AutomationVersion.AutomationID
+		})
+	})
+	t.Run("a platform Visitor's Event source is its Event input's", func(t *testing.T) {
+		rows, err := env.Unscoped.Event.Query().
+			Where(event.EventSourceInputIDNotNil(), event.EventSourceIDNotNil()).WithEventSourceInput().All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "event", rows, func(e *ent.Event) (int64, int64, int64) {
+			return e.ID, lo.FromPtr(e.EventSourceID), e.Edges.EventSourceInput.EventSourceID
+		})
+	})
+
+	t.Run("a tracking attempt's Event source is its input's", func(t *testing.T) {
+		rows, err := env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.EventSourceInputIDNotNil()).WithEventSourceInput().All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "tracking attempt", rows, func(a *ent.TrackingAttempt) (int64, int64, int64) {
+			return a.ID, lo.FromPtr(a.EventSourceID), a.Edges.EventSourceInput.EventSourceID
 		})
 	})
 }

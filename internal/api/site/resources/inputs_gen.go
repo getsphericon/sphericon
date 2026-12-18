@@ -23,6 +23,7 @@ import (
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	eventsources "github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	suppressions "github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
@@ -989,6 +990,15 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.Entr
 	}
 	return automationversionEntryPolicy
 }
+func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
+	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
+	if source != nil {
+		// eventsourcesSetServerOnlyInput.Platform: ignore
+		// eventsourcesSetServerOnlyInput.InputID: ignore
+		eventsourcesSetServerOnlyInput.ServerOnly = (*source).ServerOnly
+	}
+	return eventsourcesSetServerOnlyInput
+}
 func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogpage.LogFilter {
 	var eventlogpageLogFilter eventlogpage.LogFilter
 	eventlogpageLogFilter.Action = stringIn(source.Action)
@@ -1141,6 +1151,7 @@ func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) even
 	eventlogpageAttemptFilter.Action = stringIn(source.Action)
 	eventlogpageAttemptFilter.Identifier = stringIn(source.Identifier)
 	eventlogpageAttemptFilter.Call = trackingCallIn(source.Call)
+	eventlogpageAttemptFilter.InputID = entityIDIn(source.InputId)
 	return eventlogpageAttemptFilter
 }
 func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {

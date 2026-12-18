@@ -321,6 +321,22 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionEventSourceUpdate
 	case AuditActionEventSourceDelete:
 		*s = AuditActionEventSourceDelete
+	case AuditActionEventSourceInputCreate:
+		*s = AuditActionEventSourceInputCreate
+	case AuditActionEventSourceInputUpdate:
+		*s = AuditActionEventSourceInputUpdate
+	case AuditActionEventSourceInputArchive:
+		*s = AuditActionEventSourceInputArchive
+	case AuditActionEventSourceInputUnarchive:
+		*s = AuditActionEventSourceInputUnarchive
+	case AuditActionEventSourceInputDelete:
+		*s = AuditActionEventSourceInputDelete
+	case AuditActionEventSourceKeyCreate:
+		*s = AuditActionEventSourceKeyCreate
+	case AuditActionEventSourceKeyUpdate:
+		*s = AuditActionEventSourceKeyUpdate
+	case AuditActionEventSourceKeyDelete:
+		*s = AuditActionEventSourceKeyDelete
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
 	case AuditActionAutomationUpdate:

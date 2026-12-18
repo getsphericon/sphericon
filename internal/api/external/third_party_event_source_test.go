@@ -58,13 +58,11 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	first, err := owner.SiteEventSourcesIssueKey(ctx, params)
 	require.NoError(t, err)
 	// test writes: an Admin can preserve the source trust declaration through the Key lifecycle.
-	updated, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: platform})
+	rotated, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: platform, InputId: first.Resource.InputId})
 	require.NoError(t, err)
-	assert.True(t, updated.ServerOnly)
-	// test writes: an Admin can rotate the Key while keeping the source ID.
-	rotated, err := admin.SiteEventSourcesIssueKey(ctx, params)
-	require.NoError(t, err)
+	assert.True(t, rotated.Resource.ServerOnly)
+	require.NotEmpty(t, rotated.Key.Value)
 	assert.Equal(t, first.Resource.ID, rotated.Resource.ID)
 
 	post := func(platform, key, body string, status int) {
@@ -77,9 +75,9 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	}
 	const track = `{"id":"same-id","operation":"track","visitor":"same-visitor","name":"Example viewed"}`
 	post(examplecdp.ID, first.Key, track, http.StatusUnauthorized)
-	post("segment", rotated.Key, track, http.StatusUnauthorized)
-	post(examplecdp.ID, rotated.Key, track, http.StatusOK)
-	post(examplecdp.ID, rotated.Key, `{"id":"bind","operation":"identify","visitor":"same-visitor","person":"example-cdp-person","email":"example-cdp-person@example.com"}`, http.StatusOK)
+	post("segment", rotated.Key.Value, track, http.StatusUnauthorized)
+	post(examplecdp.ID, rotated.Key.Value, track, http.StatusOK)
+	post(examplecdp.ID, rotated.Key.Value, `{"id":"bind","operation":"identify","visitor":"same-visitor","person":"example-cdp-person","email":"example-cdp-person@example.com"}`, http.StatusOK)
 	live, err := owner.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{
 		WorkspaceId: workspace, Source: siteapi.NewOptString(examplecdp.ID),
 	})
@@ -95,11 +93,11 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	builtin, err := owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspace, Platform: "segment"})
 	require.NoError(t, err)
 	// test writes: a trusted Segment Identify binds its Visitor to the same Contact for the export check.
-	_, err = owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: "segment"})
+	trustedBuiltin, err := owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{ServerOnly: true},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspace, Platform: "segment", InputId: builtin.Resource.InputId})
 	require.NoError(t, err)
-	post("segment", builtin.Key, `{"messageId":"same-id","type":"track","anonymousId":"same-visitor","event":"Segment viewed"}`, http.StatusOK)
-	post("segment", builtin.Key, `{"messageId":"bind","type":"identify","anonymousId":"same-visitor","userId":"example-cdp-person","traits":{"email":"example-cdp-person@example.com"}}`, http.StatusOK)
+	post("segment", trustedBuiltin.Key.Value, `{"messageId":"same-id","type":"track","anonymousId":"same-visitor","event":"Segment viewed"}`, http.StatusOK)
+	post("segment", trustedBuiltin.Key.Value, `{"messageId":"bind","type":"identify","anonymousId":"same-visitor","userId":"example-cdp-person","traits":{"email":"example-cdp-person@example.com"}}`, http.StatusOK)
 	exporter := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 	export, err := exporter.ContactExportsCreate(ctx, &externalapi.ContactExportInput{
 		Email: externalapi.NewOptEmailAddress("example-cdp-person@example.com"),
@@ -112,8 +110,8 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	}))
 
 	// test writes: deliver to two unbound Visitors with the same ID and erase each by namespace.
-	post(examplecdp.ID, rotated.Key, `{"id":"anonymous","operation":"track","visitor":"anonymous","name":"Example viewed"}`, http.StatusOK)
-	post("segment", builtin.Key, `{"messageId":"anonymous","type":"track","anonymousId":"anonymous","event":"Segment viewed"}`, http.StatusOK)
+	post(examplecdp.ID, rotated.Key.Value, `{"id":"anonymous","operation":"track","visitor":"anonymous","name":"Example viewed"}`, http.StatusOK)
+	post("segment", trustedBuiltin.Key.Value, `{"messageId":"anonymous","type":"track","anonymousId":"anonymous","event":"Segment viewed"}`, http.StatusOK)
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
 	erase := func(namespace string) error {
 		return eraser.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
@@ -124,14 +122,6 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	testhelper.ExternalRefusal(t, erase(examplecdp.ID), http.StatusNotFound)
 	require.NoError(t, erase("segment"))
 
-	clock.Advance(25 * time.Hour)
-	attention, err := owner.SiteAttentionGet(ctx, siteapi.SiteAttentionGetParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-	assert.Contains(t, lo.FilterMap(attention.Items, func(item siteapi.SiteAttentionItem, _ int) (string, bool) {
-		source, isSource := item.Subject.Value.OneOf.GetSiteAttentionEventSourceSubject()
-		return source.Platform, isSource && item.Kind == siteapi.AttentionKindEventSourceQuiet
-	}), platform)
-
 	registry.renamed.Store(true)
 	catalog, err = owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspace})
 	require.NoError(t, err)
@@ -140,7 +130,17 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	})
 	require.True(t, found)
 	assert.Equal(t, "Renamed CDP", entry.DisplayName)
-	post(examplecdp.ID, rotated.Key, track, http.StatusOK)
+	assert.Contains(t, entry.SetupInstructions.Value, "\nCatalog destination: ")
+	// Switching sender setup keeps the credential and the original message ID.
+	post(examplecdp.ID, rotated.Key.Value, track, http.StatusOK)
+	live, err = owner.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{
+		WorkspaceId: workspace, Source: siteapi.NewOptString(examplecdp.ID),
+	})
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []string{"accepted", "duplicate"},
+		lo.FilterMap(live.Items, func(attempt siteapi.SiteTrackingAttempt, _ int) (string, bool) {
+			return string(attempt.Outcome), string(attempt.Call) == "event"
+		}))
 
 	list, err := owner.SiteEventSourcesList(ctx, siteapi.SiteEventSourcesListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
@@ -148,11 +148,22 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	require.True(t, found)
 	assert.False(t, source.LastDeliveredAt.Null)
 	assert.Equal(t, rotated.Resource.ID, source.ID)
+	assert.Equal(t, rotated.Resource.KeyPrefix, source.KeyPrefix)
+	assert.Equal(t, rotated.Resource.KeyIssuedAt, source.KeyIssuedAt)
+
+	clock.Advance(25 * time.Hour)
+	attention, err := owner.SiteAttentionGet(ctx, siteapi.SiteAttentionGetParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	assert.Contains(t, lo.FilterMap(attention.Items, func(item siteapi.SiteAttentionItem, _ int) (string, bool) {
+		source, isSource := item.Subject.Value.OneOf.GetSiteAttentionEventSourceSubject()
+		return source.Platform, isSource && item.Kind == siteapi.AttentionKindEventSourceQuiet
+	}), platform)
+
 	// test writes: revoking the Key prevents its next delivery.
-	require.NoError(t, admin.SiteEventSourcesRevokeKey(ctx, siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: workspace, Platform: platform}))
-	post(examplecdp.ID, rotated.Key, track, http.StatusUnauthorized)
+	require.NoError(t, admin.SiteEventSourcesRevokeKey(ctx, siteapi.SiteEventSourcesRevokeKeyParams{WorkspaceId: workspace, Platform: platform, InputId: source.InputId}))
+	post(examplecdp.ID, rotated.Key.Value, track, http.StatusUnauthorized)
 	// test writes: reconnection keeps the source identity and trust declaration.
-	reconnected, err := owner.SiteEventSourcesIssueKey(ctx, params)
+	reconnected, err := owner.SiteEventSourcesReissueKey(ctx, siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: workspace, Platform: platform, InputId: source.InputId})
 	require.NoError(t, err)
 	assert.Equal(t, source.ID, reconnected.Resource.ID)
 	assert.True(t, reconnected.Resource.ServerOnly)
@@ -170,6 +181,7 @@ func (catalog *renamableEventSourceCatalog) ListProviders(ctx context.Context) (
 	for _, manifest := range manifests {
 		if manifest.GetProviderId() == examplecdp.ID && catalog.renamed.Load() {
 			manifest.DisplayName = "Renamed CDP"
+			manifest.SetupInstructions += "\n\nCatalog destination: Configure it with the same endpoint and bearer Key."
 		}
 	}
 	return manifests, err

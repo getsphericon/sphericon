@@ -27,7 +27,8 @@ module Sphericon
         ConsentStatementMissing: "consentStatementMissing",
         NotifyCapReached: "notifyCapReached",
         MailboxProviderRejectsSendingDomain: "mailboxProviderRejectsSendingDomain",
-        EventSourceQuiet: "eventSourceQuiet"
+        EventSourceQuiet: "eventSourceQuiet",
+        AutomationTriggerQuiet: "automationTriggerQuiet"
       }.freeze
     end
   end

@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .abuse_warning import AbuseWarning
+    from .attention_automation_object import AttentionAutomationObject
     from .attention_bounces import AttentionBounces
     from .attention_content_refusals import AttentionContentRefusals
     from .attention_item_status_code import AttentionItem_statusCode
@@ -29,6 +30,8 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
     abuse: Optional[AbuseWarning] = None
+    # Automations whose quiet Triggers are explained by this Quiet Event source (ADR 0164).
+    affected_automations: Optional[list[AttentionAutomationObject]] = None
     # The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
     bounces: Optional[AttentionBounces] = None
     # The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
@@ -67,6 +70,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .abuse_warning import AbuseWarning
+        from .attention_automation_object import AttentionAutomationObject
         from .attention_bounces import AttentionBounces
         from .attention_content_refusals import AttentionContentRefusals
         from .attention_item_status_code import AttentionItem_statusCode
@@ -78,6 +82,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         from .timestamp import Timestamp
 
         from .abuse_warning import AbuseWarning
+        from .attention_automation_object import AttentionAutomationObject
         from .attention_bounces import AttentionBounces
         from .attention_content_refusals import AttentionContentRefusals
         from .attention_item_status_code import AttentionItem_statusCode
@@ -90,6 +95,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "abuse": lambda n : setattr(self, 'abuse', n.get_object_value(AbuseWarning)),
+            "affectedAutomations": lambda n : setattr(self, 'affected_automations', n.get_collection_of_object_values(AttentionAutomationObject)),
             "bounces": lambda n : setattr(self, 'bounces', n.get_object_value(AttentionBounces)),
             "contentRefusals": lambda n : setattr(self, 'content_refusals', n.get_object_value(AttentionContentRefusals)),
             "count": lambda n : setattr(self, 'count', n.get_int_value()),
@@ -112,6 +118,7 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("abuse", self.abuse)
+        writer.write_collection_of_object_values("affectedAutomations", self.affected_automations)
         writer.write_object_value("bounces", self.bounces)
         writer.write_object_value("contentRefusals", self.content_refusals)
         writer.write_int_value("count", self.count)

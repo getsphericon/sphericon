@@ -164,6 +164,12 @@ type Mutation struct {
 	event_sources                            map[int64]struct{}
 	removedevent_sources                     map[int64]struct{}
 	clearedevent_sources                     bool
+	event_source_inputs                      map[int64]struct{}
+	removedevent_source_inputs               map[int64]struct{}
+	clearedevent_source_inputs               bool
+	event_source_keys                        map[int64]struct{}
+	removedevent_source_keys                 map[int64]struct{}
+	clearedevent_source_keys                 bool
 	event_source_identifies                  map[int64]struct{}
 	removedevent_source_identifies           map[int64]struct{}
 	clearedevent_source_identifies           bool
@@ -3392,6 +3398,114 @@ func (m *Mutation) ResetEventSources() {
 	m.event_sources = nil
 	m.clearedevent_sources = false
 	m.removedevent_sources = nil
+}
+
+// AddEventSourceInputIDs adds the "event_source_inputs" edge to the EventSourceInput entity by ids.
+func (m *Mutation) AddEventSourceInputIDs(ids ...int64) {
+	if m.event_source_inputs == nil {
+		m.event_source_inputs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.event_source_inputs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEventSourceInputs clears the "event_source_inputs" edge to the EventSourceInput entity.
+func (m *Mutation) ClearEventSourceInputs() {
+	m.clearedevent_source_inputs = true
+}
+
+// EventSourceInputsCleared reports if the "event_source_inputs" edge to the EventSourceInput entity was cleared.
+func (m *Mutation) EventSourceInputsCleared() bool {
+	return m.clearedevent_source_inputs
+}
+
+// RemoveEventSourceInputIDs removes the "event_source_inputs" edge to the EventSourceInput entity by IDs.
+func (m *Mutation) RemoveEventSourceInputIDs(ids ...int64) {
+	if m.removedevent_source_inputs == nil {
+		m.removedevent_source_inputs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.event_source_inputs, ids[i])
+		m.removedevent_source_inputs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEventSourceInputs returns the removed IDs of the "event_source_inputs" edge to the EventSourceInput entity.
+func (m *Mutation) RemovedEventSourceInputsIDs() (ids []int64) {
+	for id := range m.removedevent_source_inputs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EventSourceInputsIDs returns the "event_source_inputs" edge IDs in the mutation.
+func (m *Mutation) EventSourceInputsIDs() (ids []int64) {
+	for id := range m.event_source_inputs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEventSourceInputs resets all changes to the "event_source_inputs" edge.
+func (m *Mutation) ResetEventSourceInputs() {
+	m.event_source_inputs = nil
+	m.clearedevent_source_inputs = false
+	m.removedevent_source_inputs = nil
+}
+
+// AddEventSourceKeyIDs adds the "event_source_keys" edge to the EventSourceKey entity by ids.
+func (m *Mutation) AddEventSourceKeyIDs(ids ...int64) {
+	if m.event_source_keys == nil {
+		m.event_source_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.event_source_keys[ids[i]] = struct{}{}
+	}
+}
+
+// ClearEventSourceKeys clears the "event_source_keys" edge to the EventSourceKey entity.
+func (m *Mutation) ClearEventSourceKeys() {
+	m.clearedevent_source_keys = true
+}
+
+// EventSourceKeysCleared reports if the "event_source_keys" edge to the EventSourceKey entity was cleared.
+func (m *Mutation) EventSourceKeysCleared() bool {
+	return m.clearedevent_source_keys
+}
+
+// RemoveEventSourceKeyIDs removes the "event_source_keys" edge to the EventSourceKey entity by IDs.
+func (m *Mutation) RemoveEventSourceKeyIDs(ids ...int64) {
+	if m.removedevent_source_keys == nil {
+		m.removedevent_source_keys = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.event_source_keys, ids[i])
+		m.removedevent_source_keys[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedEventSourceKeys returns the removed IDs of the "event_source_keys" edge to the EventSourceKey entity.
+func (m *Mutation) RemovedEventSourceKeysIDs() (ids []int64) {
+	for id := range m.removedevent_source_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// EventSourceKeysIDs returns the "event_source_keys" edge IDs in the mutation.
+func (m *Mutation) EventSourceKeysIDs() (ids []int64) {
+	for id := range m.event_source_keys {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetEventSourceKeys resets all changes to the "event_source_keys" edge.
+func (m *Mutation) ResetEventSourceKeys() {
+	m.event_source_keys = nil
+	m.clearedevent_source_keys = false
+	m.removedevent_source_keys = nil
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by ids.
@@ -7502,7 +7616,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 92)
+	edges := make([]string, 0, 94)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7601,6 +7715,12 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.event_sources != nil {
 		edges = append(edges, EdgeEventSources)
+	}
+	if m.event_source_inputs != nil {
+		edges = append(edges, EdgeEventSourceInputs)
+	}
+	if m.event_source_keys != nil {
+		edges = append(edges, EdgeEventSourceKeys)
 	}
 	if m.event_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -7984,6 +8104,18 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeEventSourceInputs:
+		ids := make([]ent.Value, 0, len(m.event_source_inputs))
+		for id := range m.event_source_inputs {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeEventSourceKeys:
+		ids := make([]ent.Value, 0, len(m.event_source_keys))
+		for id := range m.event_source_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.event_source_identifies))
 		for id := range m.event_source_identifies {
@@ -8340,7 +8472,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 92)
+	edges := make([]string, 0, 94)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8439,6 +8571,12 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedevent_sources != nil {
 		edges = append(edges, EdgeEventSources)
+	}
+	if m.removedevent_source_inputs != nil {
+		edges = append(edges, EdgeEventSourceInputs)
+	}
+	if m.removedevent_source_keys != nil {
+		edges = append(edges, EdgeEventSourceKeys)
 	}
 	if m.removedevent_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -8816,6 +8954,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeEventSourceInputs:
+		ids := make([]ent.Value, 0, len(m.removedevent_source_inputs))
+		for id := range m.removedevent_source_inputs {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeEventSourceKeys:
+		ids := make([]ent.Value, 0, len(m.removedevent_source_keys))
+		for id := range m.removedevent_source_keys {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.removedevent_source_identifies))
 		for id := range m.removedevent_source_identifies {
@@ -9164,7 +9314,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 92)
+	edges := make([]string, 0, 94)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9263,6 +9413,12 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedevent_sources {
 		edges = append(edges, EdgeEventSources)
+	}
+	if m.clearedevent_source_inputs {
+		edges = append(edges, EdgeEventSourceInputs)
+	}
+	if m.clearedevent_source_keys {
+		edges = append(edges, EdgeEventSourceKeys)
 	}
 	if m.clearedevent_source_identifies {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -9514,6 +9670,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtracking_domains
 	case EdgeEventSources:
 		return m.clearedevent_sources
+	case EdgeEventSourceInputs:
+		return m.clearedevent_source_inputs
+	case EdgeEventSourceKeys:
+		return m.clearedevent_source_keys
 	case EdgeEventSourceIdentifies:
 		return m.clearedevent_source_identifies
 	case EdgeKnownHosts:
@@ -9752,6 +9912,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeEventSources:
 		m.ResetEventSources()
+		return nil
+	case EdgeEventSourceInputs:
+		m.ResetEventSourceInputs()
+		return nil
+	case EdgeEventSourceKeys:
+		m.ResetEventSourceKeys()
 		return nil
 	case EdgeEventSourceIdentifies:
 		m.ResetEventSourceIdentifies()

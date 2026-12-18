@@ -24,4 +24,5 @@ class AttentionKind(str, Enum):
     NotifyCapReached = "notifyCapReached",
     MailboxProviderRejectsSendingDomain = "mailboxProviderRejectsSendingDomain",
     EventSourceQuiet = "eventSourceQuiet",
+    AutomationTriggerQuiet = "automationTriggerQuiet",
 

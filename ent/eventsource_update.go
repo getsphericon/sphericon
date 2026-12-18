@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
 )
@@ -36,98 +37,19 @@ func (_u *EventSourceUpdate) SetUpdatedAt(v time.Time) *EventSourceUpdate {
 	return _u
 }
 
-// SetKeyPrefix sets the "key_prefix" field.
-func (_u *EventSourceUpdate) SetKeyPrefix(v string) *EventSourceUpdate {
-	_u.mutation.SetKeyPrefix(v)
+// AddInputIDs adds the "inputs" edge to the EventSourceInput entity by IDs.
+func (_u *EventSourceUpdate) AddInputIDs(ids ...int64) *EventSourceUpdate {
+	_u.mutation.AddInputIDs(ids...)
 	return _u
 }
 
-// SetNillableKeyPrefix sets the "key_prefix" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableKeyPrefix(v *string) *EventSourceUpdate {
-	if v != nil {
-		_u.SetKeyPrefix(*v)
+// AddInputs adds the "inputs" edges to the EventSourceInput entity.
+func (_u *EventSourceUpdate) AddInputs(v ...*EventSourceInput) *EventSourceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (_u *EventSourceUpdate) ClearKeyPrefix() *EventSourceUpdate {
-	_u.mutation.ClearKeyPrefix()
-	return _u
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (_u *EventSourceUpdate) SetKeyHash(v string) *EventSourceUpdate {
-	_u.mutation.SetKeyHash(v)
-	return _u
-}
-
-// SetNillableKeyHash sets the "key_hash" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableKeyHash(v *string) *EventSourceUpdate {
-	if v != nil {
-		_u.SetKeyHash(*v)
-	}
-	return _u
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (_u *EventSourceUpdate) ClearKeyHash() *EventSourceUpdate {
-	_u.mutation.ClearKeyHash()
-	return _u
-}
-
-// SetServerOnly sets the "server_only" field.
-func (_u *EventSourceUpdate) SetServerOnly(v bool) *EventSourceUpdate {
-	_u.mutation.SetServerOnly(v)
-	return _u
-}
-
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableServerOnly(v *bool) *EventSourceUpdate {
-	if v != nil {
-		_u.SetServerOnly(*v)
-	}
-	return _u
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (_u *EventSourceUpdate) SetKeyIssuedAt(v time.Time) *EventSourceUpdate {
-	_u.mutation.SetKeyIssuedAt(v)
-	return _u
-}
-
-// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceUpdate {
-	if v != nil {
-		_u.SetKeyIssuedAt(*v)
-	}
-	return _u
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (_u *EventSourceUpdate) ClearKeyIssuedAt() *EventSourceUpdate {
-	_u.mutation.ClearKeyIssuedAt()
-	return _u
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (_u *EventSourceUpdate) SetLastDeliveredAt(v time.Time) *EventSourceUpdate {
-	_u.mutation.SetLastDeliveredAt(v)
-	return _u
-}
-
-// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceUpdate {
-	if v != nil {
-		_u.SetLastDeliveredAt(*v)
-	}
-	return _u
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (_u *EventSourceUpdate) ClearLastDeliveredAt() *EventSourceUpdate {
-	_u.mutation.ClearLastDeliveredAt()
-	return _u
+	return _u.AddInputIDs(ids...)
 }
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
@@ -148,6 +70,27 @@ func (_u *EventSourceUpdate) AddVisitors(v ...*Visitor) *EventSourceUpdate {
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdate) Mutation() *EventSourceMutation {
 	return _u.mutation
+}
+
+// ClearInputs clears all "inputs" edges to the EventSourceInput entity.
+func (_u *EventSourceUpdate) ClearInputs() *EventSourceUpdate {
+	_u.mutation.ClearInputs()
+	return _u
+}
+
+// RemoveInputIDs removes the "inputs" edge to EventSourceInput entities by IDs.
+func (_u *EventSourceUpdate) RemoveInputIDs(ids ...int64) *EventSourceUpdate {
+	_u.mutation.RemoveInputIDs(ids...)
+	return _u
+}
+
+// RemoveInputs removes "inputs" edges to EventSourceInput entities.
+func (_u *EventSourceUpdate) RemoveInputs(v ...*EventSourceInput) *EventSourceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInputIDs(ids...)
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -209,16 +152,6 @@ func (_u *EventSourceUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *EventSourceUpdate) check() error {
-	if v, ok := _u.mutation.KeyPrefix(); ok {
-		if err := eventsource.KeyPrefixValidator(v); err != nil {
-			return &ValidationError{Name: "key_prefix", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_prefix": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.KeyHash(); ok {
-		if err := eventsource.KeyHashValidator(v); err != nil {
-			return &ValidationError{Name: "key_hash", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_hash": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSource.workspace"`)
 	}
@@ -246,32 +179,50 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(eventsource.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.KeyPrefix(); ok {
-		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
+	if _u.mutation.InputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if _u.mutation.KeyPrefixCleared() {
-		_spec.ClearField(eventsource.FieldKeyPrefix, field.TypeString)
+	if nodes := _u.mutation.RemovedInputsIDs(); len(nodes) > 0 && !_u.mutation.InputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if value, ok := _u.mutation.KeyHash(); ok {
-		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
-	}
-	if _u.mutation.KeyHashCleared() {
-		_spec.ClearField(eventsource.FieldKeyHash, field.TypeString)
-	}
-	if value, ok := _u.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.KeyIssuedAt(); ok {
-		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
-	}
-	if _u.mutation.KeyIssuedAtCleared() {
-		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.LastDeliveredAt(); ok {
-		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
-	}
-	if _u.mutation.LastDeliveredAtCleared() {
-		_spec.ClearField(eventsource.FieldLastDeliveredAt, field.TypeTime)
+	if nodes := _u.mutation.InputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -346,98 +297,19 @@ func (_u *EventSourceUpdateOne) SetUpdatedAt(v time.Time) *EventSourceUpdateOne 
 	return _u
 }
 
-// SetKeyPrefix sets the "key_prefix" field.
-func (_u *EventSourceUpdateOne) SetKeyPrefix(v string) *EventSourceUpdateOne {
-	_u.mutation.SetKeyPrefix(v)
+// AddInputIDs adds the "inputs" edge to the EventSourceInput entity by IDs.
+func (_u *EventSourceUpdateOne) AddInputIDs(ids ...int64) *EventSourceUpdateOne {
+	_u.mutation.AddInputIDs(ids...)
 	return _u
 }
 
-// SetNillableKeyPrefix sets the "key_prefix" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableKeyPrefix(v *string) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetKeyPrefix(*v)
+// AddInputs adds the "inputs" edges to the EventSourceInput entity.
+func (_u *EventSourceUpdateOne) AddInputs(v ...*EventSourceInput) *EventSourceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// ClearKeyPrefix clears the value of the "key_prefix" field.
-func (_u *EventSourceUpdateOne) ClearKeyPrefix() *EventSourceUpdateOne {
-	_u.mutation.ClearKeyPrefix()
-	return _u
-}
-
-// SetKeyHash sets the "key_hash" field.
-func (_u *EventSourceUpdateOne) SetKeyHash(v string) *EventSourceUpdateOne {
-	_u.mutation.SetKeyHash(v)
-	return _u
-}
-
-// SetNillableKeyHash sets the "key_hash" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableKeyHash(v *string) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetKeyHash(*v)
-	}
-	return _u
-}
-
-// ClearKeyHash clears the value of the "key_hash" field.
-func (_u *EventSourceUpdateOne) ClearKeyHash() *EventSourceUpdateOne {
-	_u.mutation.ClearKeyHash()
-	return _u
-}
-
-// SetServerOnly sets the "server_only" field.
-func (_u *EventSourceUpdateOne) SetServerOnly(v bool) *EventSourceUpdateOne {
-	_u.mutation.SetServerOnly(v)
-	return _u
-}
-
-// SetNillableServerOnly sets the "server_only" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableServerOnly(v *bool) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetServerOnly(*v)
-	}
-	return _u
-}
-
-// SetKeyIssuedAt sets the "key_issued_at" field.
-func (_u *EventSourceUpdateOne) SetKeyIssuedAt(v time.Time) *EventSourceUpdateOne {
-	_u.mutation.SetKeyIssuedAt(v)
-	return _u
-}
-
-// SetNillableKeyIssuedAt sets the "key_issued_at" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableKeyIssuedAt(v *time.Time) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetKeyIssuedAt(*v)
-	}
-	return _u
-}
-
-// ClearKeyIssuedAt clears the value of the "key_issued_at" field.
-func (_u *EventSourceUpdateOne) ClearKeyIssuedAt() *EventSourceUpdateOne {
-	_u.mutation.ClearKeyIssuedAt()
-	return _u
-}
-
-// SetLastDeliveredAt sets the "last_delivered_at" field.
-func (_u *EventSourceUpdateOne) SetLastDeliveredAt(v time.Time) *EventSourceUpdateOne {
-	_u.mutation.SetLastDeliveredAt(v)
-	return _u
-}
-
-// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableLastDeliveredAt(v *time.Time) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetLastDeliveredAt(*v)
-	}
-	return _u
-}
-
-// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
-func (_u *EventSourceUpdateOne) ClearLastDeliveredAt() *EventSourceUpdateOne {
-	_u.mutation.ClearLastDeliveredAt()
-	return _u
+	return _u.AddInputIDs(ids...)
 }
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
@@ -458,6 +330,27 @@ func (_u *EventSourceUpdateOne) AddVisitors(v ...*Visitor) *EventSourceUpdateOne
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdateOne) Mutation() *EventSourceMutation {
 	return _u.mutation
+}
+
+// ClearInputs clears all "inputs" edges to the EventSourceInput entity.
+func (_u *EventSourceUpdateOne) ClearInputs() *EventSourceUpdateOne {
+	_u.mutation.ClearInputs()
+	return _u
+}
+
+// RemoveInputIDs removes the "inputs" edge to EventSourceInput entities by IDs.
+func (_u *EventSourceUpdateOne) RemoveInputIDs(ids ...int64) *EventSourceUpdateOne {
+	_u.mutation.RemoveInputIDs(ids...)
+	return _u
+}
+
+// RemoveInputs removes "inputs" edges to EventSourceInput entities.
+func (_u *EventSourceUpdateOne) RemoveInputs(v ...*EventSourceInput) *EventSourceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveInputIDs(ids...)
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -532,16 +425,6 @@ func (_u *EventSourceUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *EventSourceUpdateOne) check() error {
-	if v, ok := _u.mutation.KeyPrefix(); ok {
-		if err := eventsource.KeyPrefixValidator(v); err != nil {
-			return &ValidationError{Name: "key_prefix", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_prefix": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.KeyHash(); ok {
-		if err := eventsource.KeyHashValidator(v); err != nil {
-			return &ValidationError{Name: "key_hash", err: fmt.Errorf(`ent: validator failed for field "EventSource.key_hash": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "EventSource.workspace"`)
 	}
@@ -586,32 +469,50 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(eventsource.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.KeyPrefix(); ok {
-		_spec.SetField(eventsource.FieldKeyPrefix, field.TypeString, value)
+	if _u.mutation.InputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if _u.mutation.KeyPrefixCleared() {
-		_spec.ClearField(eventsource.FieldKeyPrefix, field.TypeString)
+	if nodes := _u.mutation.RemovedInputsIDs(); len(nodes) > 0 && !_u.mutation.InputsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if value, ok := _u.mutation.KeyHash(); ok {
-		_spec.SetField(eventsource.FieldKeyHash, field.TypeString, value)
-	}
-	if _u.mutation.KeyHashCleared() {
-		_spec.ClearField(eventsource.FieldKeyHash, field.TypeString)
-	}
-	if value, ok := _u.mutation.ServerOnly(); ok {
-		_spec.SetField(eventsource.FieldServerOnly, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.KeyIssuedAt(); ok {
-		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
-	}
-	if _u.mutation.KeyIssuedAtCleared() {
-		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.LastDeliveredAt(); ok {
-		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
-	}
-	if _u.mutation.LastDeliveredAtCleared() {
-		_spec.ClearField(eventsource.FieldLastDeliveredAt, field.TypeTime)
+	if nodes := _u.mutation.InputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   eventsource.InputsTable,
+			Columns: []string{eventsource.InputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{

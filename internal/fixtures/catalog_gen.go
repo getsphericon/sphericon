@@ -797,6 +797,34 @@ const (
 	AutomationHoldingName = "Hold demo"
 	// AutomationHoldingVersionID is from fixtures/automation_versions.
 	AutomationHoldingVersionID = 947801
+	// AutomationHushedDateID is from fixtures/automations.
+	AutomationHushedDateID = 904706
+	// AutomationHushedDateName is from fixtures/automations.
+	AutomationHushedDateName = "Birthday onboarding"
+	// AutomationHushedInactiveID is from fixtures/automations.
+	AutomationHushedInactiveID = 904705
+	// AutomationHushedInactiveName is from fixtures/automations.
+	AutomationHushedInactiveName = "Inactive onboarding"
+	// AutomationHushedMixedID is from fixtures/automations.
+	AutomationHushedMixedID = 904702
+	// AutomationHushedMixedName is from fixtures/automations.
+	AutomationHushedMixedName = "Mixed-source onboarding"
+	// AutomationHushedQuietID is from fixtures/automations.
+	AutomationHushedQuietID = 904700
+	// AutomationHushedQuietName is from fixtures/automations.
+	AutomationHushedQuietName = "Quiet onboarding"
+	// AutomationHushedRecentSkipID is from fixtures/automations.
+	AutomationHushedRecentSkipID = 904703
+	// AutomationHushedRecentSkipName is from fixtures/automations.
+	AutomationHushedRecentSkipName = "Onboarding with recent skips"
+	// AutomationHushedSegmentOnlyID is from fixtures/automations.
+	AutomationHushedSegmentOnlyID = 904701
+	// AutomationHushedSegmentOnlyName is from fixtures/automations.
+	AutomationHushedSegmentOnlyName = "Segment onboarding"
+	// AutomationHushedSparseID is from fixtures/automations.
+	AutomationHushedSparseID = 904704
+	// AutomationHushedSparseName is from fixtures/automations.
+	AutomationHushedSparseName = "Onboarding with nine matches"
 	// AutomationInEventideArchivedWinBackID is from fixtures/automations.
 	AutomationInEventideArchivedWinBackID = 988000
 	// AutomationInEventideArchivedWinBackName is from fixtures/automations.
@@ -9125,24 +9153,68 @@ const (
 	EventSoukClickID = 7200
 	// EventSoukClickURL is from fixtures/events.
 	EventSoukClickURL = "https://shop.test/"
+	// EventSourceAcmeRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceAcmeRudderStackDefaultID = 4
+	// EventSourceAcmeRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceAcmeRudderStackDefaultName = "Default"
 	// EventSourceAcmeRudderStackID is from fixtures/event_sources.
 	EventSourceAcmeRudderStackID = 4
+	// EventSourceGlobexSegmentDefaultID is from fixtures/event_source_inputs.
+	EventSourceGlobexSegmentDefaultID = 100
+	// EventSourceGlobexSegmentDefaultName is from fixtures/event_source_inputs.
+	EventSourceGlobexSegmentDefaultName = "Default"
 	// EventSourceGlobexSegmentID is from fixtures/event_sources.
 	EventSourceGlobexSegmentID = 1
+	// EventSourceHushedRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceHushedRudderStackDefaultID = 904701
+	// EventSourceHushedRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceHushedRudderStackDefaultName = "Default"
 	// EventSourceHushedRudderStackID is from fixtures/event_sources.
 	EventSourceHushedRudderStackID = 904701
+	// EventSourceHushedSegmentDefaultID is from fixtures/event_source_inputs.
+	EventSourceHushedSegmentDefaultID = 904700
+	// EventSourceHushedSegmentDefaultName is from fixtures/event_source_inputs.
+	EventSourceHushedSegmentDefaultName = "Default"
 	// EventSourceHushedSegmentID is from fixtures/event_sources.
 	EventSourceHushedSegmentID = 904700
+	// EventSourceHushedSegmentServerID is from fixtures/event_source_inputs.
+	EventSourceHushedSegmentServerID = 904702
+	// EventSourceHushedSegmentServerName is from fixtures/event_source_inputs.
+	EventSourceHushedSegmentServerName = "Server"
+	// EventSourceSqConfirmerRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceSqConfirmerRudderStackDefaultID = 974030
+	// EventSourceSqConfirmerRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceSqConfirmerRudderStackDefaultName = "Default"
 	// EventSourceSqConfirmerRudderStackID is from fixtures/event_sources.
 	EventSourceSqConfirmerRudderStackID = 974030
+	// EventSourceSqExportSourceRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceSqExportSourceRudderStackDefaultID = 974020
+	// EventSourceSqExportSourceRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceSqExportSourceRudderStackDefaultName = "Default"
 	// EventSourceSqExportSourceRudderStackID is from fixtures/event_sources.
 	EventSourceSqExportSourceRudderStackID = 974020
+	// EventSourceSqTrackerApartSegmentDefaultID is from fixtures/event_source_inputs.
+	EventSourceSqTrackerApartSegmentDefaultID = 1090010
+	// EventSourceSqTrackerApartSegmentDefaultName is from fixtures/event_source_inputs.
+	EventSourceSqTrackerApartSegmentDefaultName = "Default"
 	// EventSourceSqTrackerApartSegmentID is from fixtures/event_sources.
 	EventSourceSqTrackerApartSegmentID = 1090010
+	// EventSourceStarkRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceStarkRudderStackDefaultID = 3
+	// EventSourceStarkRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceStarkRudderStackDefaultName = "Default"
 	// EventSourceStarkRudderStackID is from fixtures/event_sources.
 	EventSourceStarkRudderStackID = 3
+	// EventSourceStarkSegmentDefaultID is from fixtures/event_source_inputs.
+	EventSourceStarkSegmentDefaultID = 2
+	// EventSourceStarkSegmentDefaultName is from fixtures/event_source_inputs.
+	EventSourceStarkSegmentDefaultName = "Default"
 	// EventSourceStarkSegmentID is from fixtures/event_sources.
 	EventSourceStarkSegmentID = 2
+	// EventSourceVisitorNamespacesRudderStackDefaultID is from fixtures/event_source_inputs.
+	EventSourceVisitorNamespacesRudderStackDefaultID = 993000
+	// EventSourceVisitorNamespacesRudderStackDefaultName is from fixtures/event_source_inputs.
+	EventSourceVisitorNamespacesRudderStackDefaultName = "Default"
 	// EventSourceVisitorNamespacesRudderStackID is from fixtures/event_sources.
 	EventSourceVisitorNamespacesRudderStackID = 993000
 	// EventSqExportSourcePlatformViewedAction is from fixtures/events.

@@ -26,16 +26,6 @@ type EventSource struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// Platform holds the value of the "platform" field.
 	Platform string `json:"platform,omitempty"`
-	// KeyPrefix holds the value of the "key_prefix" field.
-	KeyPrefix *string `json:"key_prefix,omitempty"`
-	// KeyHash holds the value of the "key_hash" field.
-	KeyHash *string `json:"-"`
-	// ServerOnly holds the value of the "server_only" field.
-	ServerOnly bool `json:"server_only,omitempty"`
-	// KeyIssuedAt holds the value of the "key_issued_at" field.
-	KeyIssuedAt *time.Time `json:"key_issued_at,omitempty"`
-	// LastDeliveredAt holds the value of the "last_delivered_at" field.
-	LastDeliveredAt *time.Time `json:"last_delivered_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EventSourceQuery when eager-loading is set.
 	Edges        EventSourceEdges `json:"edges"`
@@ -46,11 +36,13 @@ type EventSource struct {
 type EventSourceEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Inputs holds the value of the inputs edge.
+	Inputs []*EventSourceInput `json:"inputs,omitempty"`
 	// Visitors holds the value of the visitors edge.
 	Visitors []*Visitor `json:"visitors,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -64,10 +56,19 @@ func (e EventSourceEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// InputsOrErr returns the Inputs value or an error if the edge
+// was not loaded in eager-loading.
+func (e EventSourceEdges) InputsOrErr() ([]*EventSourceInput, error) {
+	if e.loadedTypes[1] {
+		return e.Inputs, nil
+	}
+	return nil, &NotLoadedError{edge: "inputs"}
+}
+
 // VisitorsOrErr returns the Visitors value or an error if the edge
 // was not loaded in eager-loading.
 func (e EventSourceEdges) VisitorsOrErr() ([]*Visitor, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[2] {
 		return e.Visitors, nil
 	}
 	return nil, &NotLoadedError{edge: "visitors"}
@@ -78,13 +79,11 @@ func (*EventSource) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case eventsource.FieldServerOnly:
-			values[i] = new(sql.NullBool)
 		case eventsource.FieldID, eventsource.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case eventsource.FieldPlatform, eventsource.FieldKeyPrefix, eventsource.FieldKeyHash:
+		case eventsource.FieldPlatform:
 			values[i] = new(sql.NullString)
-		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt, eventsource.FieldKeyIssuedAt, eventsource.FieldLastDeliveredAt:
+		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -131,40 +130,6 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Platform = value.String
 			}
-		case eventsource.FieldKeyPrefix:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field key_prefix", values[i])
-			} else if value.Valid {
-				_m.KeyPrefix = new(string)
-				*_m.KeyPrefix = value.String
-			}
-		case eventsource.FieldKeyHash:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field key_hash", values[i])
-			} else if value.Valid {
-				_m.KeyHash = new(string)
-				*_m.KeyHash = value.String
-			}
-		case eventsource.FieldServerOnly:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field server_only", values[i])
-			} else if value.Valid {
-				_m.ServerOnly = value.Bool
-			}
-		case eventsource.FieldKeyIssuedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field key_issued_at", values[i])
-			} else if value.Valid {
-				_m.KeyIssuedAt = new(time.Time)
-				*_m.KeyIssuedAt = value.Time
-			}
-		case eventsource.FieldLastDeliveredAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field last_delivered_at", values[i])
-			} else if value.Valid {
-				_m.LastDeliveredAt = new(time.Time)
-				*_m.LastDeliveredAt = value.Time
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -181,6 +146,11 @@ func (_m *EventSource) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the EventSource entity.
 func (_m *EventSource) QueryWorkspace() *WorkspaceQuery {
 	return NewEventSourceClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryInputs queries the "inputs" edge of the EventSource entity.
+func (_m *EventSource) QueryInputs() *EventSourceInputQuery {
+	return NewEventSourceClient(_m.config).QueryInputs(_m)
 }
 
 // QueryVisitors queries the "visitors" edge of the EventSource entity.
@@ -222,26 +192,6 @@ func (_m *EventSource) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("platform=")
 	builder.WriteString(_m.Platform)
-	builder.WriteString(", ")
-	if v := _m.KeyPrefix; v != nil {
-		builder.WriteString("key_prefix=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	builder.WriteString("key_hash=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("server_only=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ServerOnly))
-	builder.WriteString(", ")
-	if v := _m.KeyIssuedAt; v != nil {
-		builder.WriteString("key_issued_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.LastDeliveredAt; v != nil {
-		builder.WriteString("last_delivered_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

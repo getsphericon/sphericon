@@ -507,6 +507,10 @@ var Bounds = []Bound{
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
 var TransportOnly = []TransportBound{
+	{
+		Spec: site, Schema: "EventSourceInputLabel",
+		Doc: "rejects a blank input in the console form; the domain trims and checks the submitted Name.",
+	},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},

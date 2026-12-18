@@ -42,8 +42,10 @@
 - id: 985000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-  request_id: 'fixture-server-delivery'
-  source: 'server'
+  request_id: fixture-event-source-delivery
+  source: rudderstack
+  event_source_id: 985000
+  event_source_input_id: 985000
   call: event
   action: Order Completed
   outcome: 'accepted'

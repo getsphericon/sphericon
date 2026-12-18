@@ -196,6 +196,9 @@ model SiteTrackingAttempt {
   /** Browser, server, backfill or the permanent platform ID of an Event source. */
   source: string;
 
+  /** The authenticated Event source input, when the attempt came through one. */
+  inputId?: EntityId;
+
   /** The call the attempt records. */
   call: SiteTrackingCall;
 
@@ -221,6 +224,9 @@ enum SiteTrackingOutcome {
   duplicate,
   rejected,
   ignored,
+  testParsed,
+  testIgnored,
+  testRejected,
 }
 
 @tag("Live Events")
@@ -233,6 +239,10 @@ namespace SiteLiveEvents {
     @path workspaceId: EntityId,
     ...PageQuery,
     @query source?: string,
+
+    /** The Event source input whose attempts are listed. */
+    @query inputId?: EntityId,
+
     @query call?: SiteTrackingCall,
     @query action?: string,
     @query outcome?: SiteTrackingOutcome,

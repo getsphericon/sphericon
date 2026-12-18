@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -54,6 +55,13 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	require.Equal(t, http.StatusUnauthorized, wrong.Code)
 	require.Zero(t, calls.Load())
 
+	auth := postSegmentAt(t, remote, "/sources/segment/test-auth", segmentKey, "")
+	require.Equal(t, http.StatusOK, auth.Code)
+	require.Empty(t, recordedSegmentDelivery(deliveries).GetBody())
+	sample := postSegmentAt(t, remote, "/sources/segment/test", segmentKey, segmentTrack)
+	require.Equal(t, http.StatusOK, sample.Code)
+	require.JSONEq(t, segmentTrack, string(recordedSegmentDelivery(deliveries).GetBody()))
+
 	second := strings.NewReplacer("segment-switch-first", "segment-switch-second", `"seats":3`, `"seats":4`).Replace(segmentTrack)
 	for _, body := range []string{segmentTrack, second} {
 		response := postSegment(t, remote, segmentKey, body)
@@ -70,15 +78,17 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	assert.NotContains(t, malformed.Body.String(), "private-field")
 
 	stop()
+	auth = postSegmentAt(t, remote, "/sources/segment/test-auth", segmentKey, "")
+	require.Equal(t, http.StatusServiceUnavailable, auth.Code)
 	third := strings.Replace(segmentTrack, "segment-switch-first", "segment-switch-third", 1)
 	unavailable := postSegment(t, remote, segmentKey, third)
 	require.Equal(t, http.StatusServiceUnavailable, unavailable.Code)
 
 	scoped := client.Scoped(fixtures.StarkID)
-	source, err := scoped.EventSource().Get(t.Context(), fixtures.EventSourceStarkSegmentID)
+	input, err := scoped.EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
-	assert.False(t, source.ServerOnly)
-	events, err := scoped.Event().Query().Where(event.EventSourceID(source.ID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
+	assert.Equal(t, eventsourceinput.TrustStateClaim, input.TrustState)
+	events, err := scoped.Event().Query().Where(event.EventSourceID(input.EventSourceID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
 	require.NoError(t, err)
 	properties := make([]string, 0, len(events))
 	for _, recorded := range events {
@@ -158,7 +168,12 @@ func segmentExecutorApp(t *testing.T, cfg *config.Config) (http.Handler, *ent.Cl
 
 func postSegment(t *testing.T, handler http.Handler, key, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(body))
+	return postSegmentAt(t, handler, "/sources/segment", key, body)
+}
+
+func postSegmentAt(t *testing.T, handler http.Handler, path, key, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", "application/json")
 	return testhelper.ServeHandler(handler, req)

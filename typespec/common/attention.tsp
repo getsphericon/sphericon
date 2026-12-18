@@ -87,10 +87,13 @@ enum AttentionKind {
    * frequent) say the rest, and it has no `since`. It is never sent to a Webhook endpoint. */
   mailboxProviderRejectsSendingDomain,
 
-  /** A Quiet Event source: a connected Event source that delivered in the last 7 days and has
-   * delivered nothing for 24 hours, so Automations its Events trigger do not start. `since` is
-   * when it last delivered. A platform that sends in batches looks quiet between them. */
+  /** An enabled, unarchived Event source input with a valid Key last delivered from 24 hours
+   * through seven days ago, inclusive. `since` is the time of its last delivery. */
   eventSourceQuiet,
+
+  /** A live Automation's Event Trigger matched nothing in the last seven days after matching at
+   * least ten Events in the preceding 28 days, including entries it skipped (ADR 0164). */
+  automationTriggerQuiet,
 }
 
 /**

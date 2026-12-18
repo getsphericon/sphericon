@@ -156,9 +156,9 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 1900, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	row, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: row.ID})
+	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ID: row.ID})
 	require.NoError(t, err)
-	assert.True(t, row.LastOrderConflictAt.IsSet())
+	assert.True(t, read.LastOrderConflictAt.IsSet())
 
 	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: workspace, ID: row.ID}
 	assertStoreOrderHistory(t, owner, jane, historyParams)

@@ -50,7 +50,8 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 			ObjectID: strconv.FormatInt(s.WorkspaceID(), 10), StartedAt: start,
 		})
 	}
-	for _, item := range items {
+	for i := range items {
+		item := &items[i]
 		if item.Severity != SeverityBlocked {
 			continue
 		}

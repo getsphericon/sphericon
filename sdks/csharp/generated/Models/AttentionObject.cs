@@ -44,6 +44,38 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("id", value); }
         }
 #endif
+        /// <summary>The affected input&apos;s stable id.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? InputId
+        {
+            get { return BackingStore?.Get<string?>("inputId"); }
+            set { BackingStore?.Set("inputId", value); }
+        }
+#nullable restore
+#else
+        public string InputId
+        {
+            get { return BackingStore?.Get<string>("inputId"); }
+            set { BackingStore?.Set("inputId", value); }
+        }
+#endif
+        /// <summary>The affected input&apos;s name.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? InputName
+        {
+            get { return BackingStore?.Get<string?>("inputName"); }
+            set { BackingStore?.Set("inputName", value); }
+        }
+#nullable restore
+#else
+        public string InputName
+        {
+            get { return BackingStore?.Get<string>("inputName"); }
+            set { BackingStore?.Set("inputName", value); }
+        }
+#endif
         /// <summary>The platform it receives from.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -94,6 +126,8 @@ namespace Sphericon.Generated.Models
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
+                { "inputId", n => { InputId = n.GetStringValue(); } },
+                { "inputName", n => { InputName = n.GetStringValue(); } },
                 { "platform", n => { Platform = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>(); } },
             };
@@ -107,6 +141,8 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>("channel", Channel);
             writer.WriteStringValue("id", Id);
+            writer.WriteStringValue("inputId", InputId);
+            writer.WriteStringValue("inputName", InputName);
             writer.WriteStringValue("platform", Platform);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);

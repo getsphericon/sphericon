@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/shopify"
+	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -129,6 +131,12 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	require.EqualValues(t, 1, exchanges.Load())
 
+	readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ID: row.ID}
+	assertShopifyOAuthMetadata(t, env, readParams)
+
+	_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ID: row.ID})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+
 	params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: row.ID}
 	report, err := owner.SiteConnectionsCheck(ctx, params)
 	require.NoError(t, err)
@@ -156,6 +164,15 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "invalidCredentials", report.Issue)
 
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	read, err := member.SiteConnectionsGet(ctx, readParams)
+	require.NoError(t, err)
+	metadata, present := read.OauthMetadata.Get()
+	require.True(t, present)
+	assert.Equal(t, shopifyFixtureShop, metadata.Account)
+	assert.False(t, metadata.HasAuthorization)
+	assert.Empty(t, metadata.GrantedScopes)
+
 	start, err = owner.SiteConnectionsStartOAuth(ctx, &siteapi.SiteStartConnectionOAuthInput{
 		ProviderId: "shopify", ConnectionId: siteapi.NewOptEntityId(row.ID),
 	}, siteapi.SiteConnectionsStartOAuthParams{WorkspaceId: acme})
@@ -168,6 +185,27 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, row.ID, reauthorized.ID)
 	require.EqualValues(t, 2, exchanges.Load())
+}
+
+func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteConnectionsGetParams) {
+	t.Helper()
+
+	var capture *bodyCapture
+	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, func(inner ht.Client) ht.Client {
+		capture = &bodyCapture{inner: inner}
+		return capture
+	})
+	_, err := member.SiteConnectionsGet(t.Context(), params)
+	require.NoError(t, err)
+	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ID)}, capture.paths)
+	body := capture.bodies[0]
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal([]byte(body), &fields))
+	assert.JSONEq(t, `{"account":"fixture-store.myshopify.com","hasAuthorization":true,"grantedScopes":["read_customers"]}`,
+		string(fields["oauthMetadata"]))
+	assert.NotContains(t, body, "fixture-access")
+	assert.NotContains(t, body, "fixture-refresh")
+	assert.NotContains(t, body, shopifyFixtureSecret)
 }
 
 func shopifyCallback(t *testing.T, account, state string) string {

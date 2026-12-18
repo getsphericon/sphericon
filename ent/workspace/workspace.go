@@ -165,6 +165,10 @@ const (
 	EdgeTrackingDomains = "tracking_domains"
 	// EdgeEventSources holds the string denoting the event_sources edge name in mutations.
 	EdgeEventSources = "event_sources"
+	// EdgeEventSourceInputs holds the string denoting the event_source_inputs edge name in mutations.
+	EdgeEventSourceInputs = "event_source_inputs"
+	// EdgeEventSourceKeys holds the string denoting the event_source_keys edge name in mutations.
+	EdgeEventSourceKeys = "event_source_keys"
 	// EdgeEventSourceIdentifies holds the string denoting the event_source_identifies edge name in mutations.
 	EdgeEventSourceIdentifies = "event_source_identifies"
 	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
@@ -523,6 +527,20 @@ const (
 	EventSourcesInverseTable = "event_sources"
 	// EventSourcesColumn is the table column denoting the event_sources relation/edge.
 	EventSourcesColumn = "workspace_id"
+	// EventSourceInputsTable is the table that holds the event_source_inputs relation/edge.
+	EventSourceInputsTable = "event_source_inputs"
+	// EventSourceInputsInverseTable is the table name for the EventSourceInput entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourceinput" package.
+	EventSourceInputsInverseTable = "event_source_inputs"
+	// EventSourceInputsColumn is the table column denoting the event_source_inputs relation/edge.
+	EventSourceInputsColumn = "workspace_id"
+	// EventSourceKeysTable is the table that holds the event_source_keys relation/edge.
+	EventSourceKeysTable = "event_source_keys"
+	// EventSourceKeysInverseTable is the table name for the EventSourceKey entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourcekey" package.
+	EventSourceKeysInverseTable = "event_source_keys"
+	// EventSourceKeysColumn is the table column denoting the event_source_keys relation/edge.
+	EventSourceKeysColumn = "workspace_id"
 	// EventSourceIdentifiesTable is the table that holds the event_source_identifies relation/edge.
 	EventSourceIdentifiesTable = "event_source_identifies"
 	// EventSourceIdentifiesInverseTable is the table name for the EventSourceIdentify entity.
@@ -1781,6 +1799,34 @@ func ByEventSources(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByEventSourceInputsCount orders the results by event_source_inputs count.
+func ByEventSourceInputsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEventSourceInputsStep(), opts...)
+	}
+}
+
+// ByEventSourceInputs orders the results by event_source_inputs terms.
+func ByEventSourceInputs(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceInputsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByEventSourceKeysCount orders the results by event_source_keys count.
+func ByEventSourceKeysCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEventSourceKeysStep(), opts...)
+	}
+}
+
+// ByEventSourceKeys orders the results by event_source_keys terms.
+func ByEventSourceKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEventSourceIdentifiesCount orders the results by event_source_identifies count.
 func ByEventSourceIdentifiesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2830,6 +2876,20 @@ func newEventSourcesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, EventSourcesTable, EventSourcesColumn),
 	)
 }
+func newEventSourceInputsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceInputsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EventSourceInputsTable, EventSourceInputsColumn),
+	)
+}
+func newEventSourceKeysStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceKeysInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EventSourceKeysTable, EventSourceKeysColumn),
+	)
+}
 func newEventSourceIdentifiesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3383,6 +3443,14 @@ const (
 	ReadsOf_HasEventSourcesWith                   = "EventSource"
 	ReadsOf_ByEventSourcesCount                   = "EventSource"
 	ReadsOf_ByEventSources                        = "EventSource"
+	ReadsOf_HasEventSourceInputs                  = "EventSourceInput"
+	ReadsOf_HasEventSourceInputsWith              = "EventSourceInput"
+	ReadsOf_ByEventSourceInputsCount              = "EventSourceInput"
+	ReadsOf_ByEventSourceInputs                   = "EventSourceInput"
+	ReadsOf_HasEventSourceKeys                    = "EventSourceKey"
+	ReadsOf_HasEventSourceKeysWith                = "EventSourceKey"
+	ReadsOf_ByEventSourceKeysCount                = "EventSourceKey"
+	ReadsOf_ByEventSourceKeys                     = "EventSourceKey"
 	ReadsOf_HasEventSourceIdentifies              = "EventSourceIdentify"
 	ReadsOf_HasEventSourceIdentifiesWith          = "EventSourceIdentify"
 	ReadsOf_ByEventSourceIdentifiesCount          = "EventSourceIdentify"

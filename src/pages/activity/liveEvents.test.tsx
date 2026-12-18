@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteConnectionsCatalog,
+  handleSiteEventSourcesList,
   handleSiteLiveEventsList,
 } from '../../generated/site/msw.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -15,7 +16,7 @@ import { worker } from '../../test/worker.ts'
 import { LiveEventsPage } from './liveEvents.tsx'
 
 beforeEach(() => {
-  worker.use(handleSiteConnectionsCatalog({ body: [] }))
+  worker.use(handleSiteConnectionsCatalog({ body: [] }), handleSiteEventSourcesList({ body: [] }))
 })
 
 const attempt = (n: number) => ({

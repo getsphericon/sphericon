@@ -4,7 +4,6 @@ package eventsourceintake
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/samber/lo"
@@ -34,13 +33,10 @@ const (
 type Input struct {
 	// Platform is the platform of the Event source, the label its messages are counted under
 	// (ADR 0260).
-	Platform eventsources.Platform
-	// SourceID is the id of the Event source, the namespace of the message's client event id.
-	SourceID int64
-	// ServerOnly is the Event source's declaration that it receives only from server-side sources:
-	// its Identify is then proven, not a claim (ADR 0236).
-	ServerOnly bool
-	Message    Message
+	Platform    eventsources.Platform
+	SourceInput *ent.EventSourceInput
+	KeyID       int64
+	Message     Message
 }
 
 // Kind is the operation an Event source adapter found.
@@ -90,10 +86,6 @@ func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Mod
 // receive applies the normalized operation and validates it against app rules.
 // Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
 // the platform of the Event source; an ignored one is received and neither.
-//
-// A stored message is a delivery of the Event source, recorded after the message's own transaction so
-// that the messages of one source do not wait for each other. A failure to record it is logged and
-// never fails the message, which is stored already: the next delivery records itself.
 func (u *UseCase) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
@@ -118,18 +110,7 @@ func (u *UseCase) receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 		}
 		return err
 	})
-	if err != nil {
-		return Result{}, err
-	}
-	switch res.Outcome {
-	case Stored:
-		if err := u.sources.RecordDelivery(ctx, s, in.SourceID); err != nil {
-			slog.WarnContext(ctx, "could not record the delivery of an Event source", "event_source_id", in.SourceID, "error", err)
-		}
-	case Ignored:
-		// Nothing was taken, so nothing was delivered.
-	}
-	return res, nil
+	return res, err
 }
 
 // CountUnreadable counts a request of an Event source whose body could not be read as a message:
@@ -151,7 +132,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 	if m.UserID == "" {
 		return u.recordAnonymous(ctx, s, in)
 	}
-	err := u.recording.RecordFromSource(ctx, s, in.SourceID, eventrecording.Input{
+	err := u.recording.RecordFromSource(ctx, s, u.sourceDelivery(in), eventrecording.Input{
 		SubjectID:     m.UserID,
 		Email:         lo.EmptyableToPtr(m.Email),
 		Phone:         lo.EmptyableToPtr(m.Phone),
@@ -170,8 +151,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 // Visitor of that id.
 func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
-	err := u.recording.RecordAnonymous(ctx, s, eventrecording.AnonymousInput{
-		EventSourceID: in.SourceID,
+	err := u.recording.RecordAnonymous(ctx, s, u.sourceDelivery(in), eventrecording.AnonymousInput{
 		VisitorID:     m.AnonymousID,
 		Action:        m.Action,
 		OccurredAt:    m.OccurredAt,
@@ -182,4 +162,21 @@ func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) 
 		return Result{}, err
 	}
 	return Result{Outcome: Stored}, nil
+}
+
+func (u *UseCase) sourceDelivery(in Input) eventrecording.SourceDelivery {
+	return eventrecording.SourceDelivery{
+		Input: in.SourceInput,
+		Admit: func(ctx context.Context, s *ent.Scoped) error {
+			_, err := u.sources.AdmitIn(ctx, s, in.SourceInput.ID, in.KeyID)
+			return err
+		},
+	}
+}
+
+// checkAdmission checks an item that has no live write transaction of its own.
+func (u *UseCase) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return u.sourceDelivery(in).Admit(ctx, ts)
+	})
 }

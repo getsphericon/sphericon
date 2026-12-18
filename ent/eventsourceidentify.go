@@ -9,8 +9,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -25,8 +25,8 @@ type EventSourceIdentify struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
-	// EventSourceID holds the value of the "event_source_id" field.
-	EventSourceID int64 `json:"event_source_id,omitempty"`
+	// EventSourceInputID holds the value of the "event_source_input_id" field.
+	EventSourceInputID int64 `json:"event_source_input_id,omitempty"`
 	// MessageIDHash holds the value of the "message_id_hash" field.
 	MessageIDHash []byte `json:"message_id_hash,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -39,8 +39,8 @@ type EventSourceIdentify struct {
 type EventSourceIdentifyEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
-	// EventSource holds the value of the event_source edge.
-	EventSource *EventSource `json:"event_source,omitempty"`
+	// EventSourceInput holds the value of the event_source_input edge.
+	EventSourceInput *EventSourceInput `json:"event_source_input,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -57,15 +57,15 @@ func (e EventSourceIdentifyEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
-// EventSourceOrErr returns the EventSource value or an error if the edge
+// EventSourceInputOrErr returns the EventSourceInput value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e EventSourceIdentifyEdges) EventSourceOrErr() (*EventSource, error) {
-	if e.EventSource != nil {
-		return e.EventSource, nil
+func (e EventSourceIdentifyEdges) EventSourceInputOrErr() (*EventSourceInput, error) {
+	if e.EventSourceInput != nil {
+		return e.EventSourceInput, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: eventsource.Label}
+		return nil, &NotFoundError{label: eventsourceinput.Label}
 	}
-	return nil, &NotLoadedError{edge: "event_source"}
+	return nil, &NotLoadedError{edge: "event_source_input"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -75,7 +75,7 @@ func (*EventSourceIdentify) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case eventsourceidentify.FieldMessageIDHash:
 			values[i] = new([]byte)
-		case eventsourceidentify.FieldID, eventsourceidentify.FieldWorkspaceID, eventsourceidentify.FieldEventSourceID:
+		case eventsourceidentify.FieldID, eventsourceidentify.FieldWorkspaceID, eventsourceidentify.FieldEventSourceInputID:
 			values[i] = new(sql.NullInt64)
 		case eventsourceidentify.FieldCreatedAt, eventsourceidentify.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -118,11 +118,11 @@ func (_m *EventSourceIdentify) assignValues(columns []string, values []any) erro
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
 			}
-		case eventsourceidentify.FieldEventSourceID:
+		case eventsourceidentify.FieldEventSourceInputID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field event_source_id", values[i])
+				return fmt.Errorf("unexpected type %T for field event_source_input_id", values[i])
 			} else if value.Valid {
-				_m.EventSourceID = value.Int64
+				_m.EventSourceInputID = value.Int64
 			}
 		case eventsourceidentify.FieldMessageIDHash:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -148,9 +148,9 @@ func (_m *EventSourceIdentify) QueryWorkspace() *WorkspaceQuery {
 	return NewEventSourceIdentifyClient(_m.config).QueryWorkspace(_m)
 }
 
-// QueryEventSource queries the "event_source" edge of the EventSourceIdentify entity.
-func (_m *EventSourceIdentify) QueryEventSource() *EventSourceQuery {
-	return NewEventSourceIdentifyClient(_m.config).QueryEventSource(_m)
+// QueryEventSourceInput queries the "event_source_input" edge of the EventSourceIdentify entity.
+func (_m *EventSourceIdentify) QueryEventSourceInput() *EventSourceInputQuery {
+	return NewEventSourceIdentifyClient(_m.config).QueryEventSourceInput(_m)
 }
 
 // Update returns a builder for updating this EventSourceIdentify.
@@ -185,8 +185,8 @@ func (_m *EventSourceIdentify) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
-	builder.WriteString("event_source_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.EventSourceID))
+	builder.WriteString("event_source_input_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.EventSourceInputID))
 	builder.WriteString(", ")
 	builder.WriteString("message_id_hash=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MessageIDHash))

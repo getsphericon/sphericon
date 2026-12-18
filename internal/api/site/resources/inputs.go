@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
@@ -151,6 +152,9 @@ import (
 // goverter:extend timeIn
 // goverter:extend branchConditionIn
 type Inputs interface {
+	// goverter:ignore Platform InputID
+	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
+
 	// goverter:enum:transform value
 	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteform.Format
 
@@ -398,6 +402,7 @@ type Inputs interface {
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn
 	// goverter:map Outcome | trackingOutcomeIn
+	// goverter:map InputId InputID | entityIDIn
 	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) eventlogpage.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.

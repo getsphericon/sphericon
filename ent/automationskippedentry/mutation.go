@@ -16,28 +16,30 @@ import (
 
 // Mutation represents an operation that mutates the AutomationSkippedEntry nodes in the graph.
 type Mutation struct {
-	op                  ent.Op
-	typ                 string
-	created_at          *time.Time
-	updated_at          *time.Time
-	source_id           *string
-	enrolling_run_id    *int64
-	addenrolling_run_id *int64
-	enrolling_step_id   *automationstep.ID
-	occurrence          *datetrigger.StoredOccurrence
-	addoccurrence       *datetrigger.StoredOccurrence
-	reason              *Reason
-	occurred_at         *time.Time
-	clearedFields       map[string]struct{}
-	workspace           *int64
-	clearedworkspace    bool
-	automation          *int64
-	clearedautomation   bool
-	contact             *int64
-	clearedcontact      bool
-	firing              *int64
-	clearedfiring       bool
-	predicates          []predicate.AutomationSkippedEntry
+	op                     ent.Op
+	typ                    string
+	created_at             *time.Time
+	updated_at             *time.Time
+	source_id              *string
+	enrolling_run_id       *int64
+	addenrolling_run_id    *int64
+	enrolling_step_id      *automationstep.ID
+	occurrence             *datetrigger.StoredOccurrence
+	addoccurrence          *datetrigger.StoredOccurrence
+	reason                 *Reason
+	occurred_at            *time.Time
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	automation             *int64
+	clearedautomation      bool
+	trigger_version        *int64
+	clearedtrigger_version bool
+	contact                *int64
+	clearedcontact         bool
+	firing                 *int64
+	clearedfiring          bool
+	predicates             []predicate.AutomationSkippedEntry
 }
 
 // NewMutation creates a new Mutation for the AutomationSkippedEntry entity.
@@ -179,6 +181,38 @@ func (m *Mutation) SourceIDCleared() bool {
 func (m *Mutation) ResetSourceID() {
 	m.source_id = nil
 	delete(m.clearedFields, FieldSourceID)
+}
+
+// SetTriggerVersionID sets the "trigger_version_id" field.
+func (m *Mutation) SetTriggerVersionID(i int64) {
+	m.trigger_version = &i
+}
+
+// TriggerVersionID returns the value of the "trigger_version_id" field in the mutation.
+func (m *Mutation) TriggerVersionID() (r int64, exists bool) {
+	v := m.trigger_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTriggerVersionID clears the value of the "trigger_version_id" field.
+func (m *Mutation) ClearTriggerVersionID() {
+	m.trigger_version = nil
+	m.clearedFields[FieldTriggerVersionID] = struct{}{}
+}
+
+// TriggerVersionIDCleared returns if the "trigger_version_id" field was cleared in this mutation.
+func (m *Mutation) TriggerVersionIDCleared() bool {
+	_, ok := m.clearedFields[FieldTriggerVersionID]
+	return ok
+}
+
+// ResetTriggerVersionID resets all changes to the "trigger_version_id" field.
+func (m *Mutation) ResetTriggerVersionID() {
+	m.trigger_version = nil
+	delete(m.clearedFields, FieldTriggerVersionID)
 }
 
 // SetFiringID sets the "firing_id" field.
@@ -443,6 +477,33 @@ func (m *Mutation) ResetAutomation() {
 	m.clearedautomation = false
 }
 
+// ClearTriggerVersion clears the "trigger_version" edge to the AutomationVersion entity.
+func (m *Mutation) ClearTriggerVersion() {
+	m.clearedtrigger_version = true
+	m.clearedFields[FieldTriggerVersionID] = struct{}{}
+}
+
+// TriggerVersionCleared reports if the "trigger_version" edge to the AutomationVersion entity was cleared.
+func (m *Mutation) TriggerVersionCleared() bool {
+	return m.TriggerVersionIDCleared() || m.clearedtrigger_version
+}
+
+// TriggerVersionIDs returns the "trigger_version" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TriggerVersionID instead. It exists only for internal usage by the builders.
+func (m *Mutation) TriggerVersionIDs() (ids []int64) {
+	if id := m.trigger_version; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTriggerVersion resets all changes to the "trigger_version" edge.
+func (m *Mutation) ResetTriggerVersion() {
+	m.trigger_version = nil
+	m.clearedtrigger_version = false
+}
+
 // ClearContact clears the "contact" edge to the Contact entity.
 func (m *Mutation) ClearContact() {
 	m.clearedcontact = true
@@ -531,7 +592,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -549,6 +610,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.source_id != nil {
 		fields = append(fields, FieldSourceID)
+	}
+	if m.trigger_version != nil {
+		fields = append(fields, FieldTriggerVersionID)
 	}
 	if m.firing != nil {
 		fields = append(fields, FieldFiringID)
@@ -588,6 +652,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ContactID()
 	case FieldSourceID:
 		return m.SourceID()
+	case FieldTriggerVersionID:
+		return m.TriggerVersionID()
 	case FieldFiringID:
 		return m.FiringID()
 	case FieldEnrollingRunID:
@@ -657,6 +723,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSourceID(v)
+		return nil
+	case FieldTriggerVersionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTriggerVersionID(v)
 		return nil
 	case FieldFiringID:
 		v, ok := value.(int64)
@@ -760,6 +833,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSourceID) {
 		fields = append(fields, FieldSourceID)
 	}
+	if m.FieldCleared(FieldTriggerVersionID) {
+		fields = append(fields, FieldTriggerVersionID)
+	}
 	if m.FieldCleared(FieldFiringID) {
 		fields = append(fields, FieldFiringID)
 	}
@@ -788,6 +864,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldSourceID:
 		m.ClearSourceID()
+		return nil
+	case FieldTriggerVersionID:
+		m.ClearTriggerVersionID()
 		return nil
 	case FieldFiringID:
 		m.ClearFiringID()
@@ -827,6 +906,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSourceID:
 		m.ResetSourceID()
 		return nil
+	case FieldTriggerVersionID:
+		m.ResetTriggerVersionID()
+		return nil
 	case FieldFiringID:
 		m.ResetFiringID()
 		return nil
@@ -851,12 +933,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.automation != nil {
 		edges = append(edges, EdgeAutomation)
+	}
+	if m.trigger_version != nil {
+		edges = append(edges, EdgeTriggerVersion)
 	}
 	if m.contact != nil {
 		edges = append(edges, EdgeContact)
@@ -879,6 +964,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeTriggerVersion:
+		if id := m.trigger_version; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeContact:
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
@@ -893,7 +982,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	return edges
 }
 
@@ -905,12 +994,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedautomation {
 		edges = append(edges, EdgeAutomation)
+	}
+	if m.clearedtrigger_version {
+		edges = append(edges, EdgeTriggerVersion)
 	}
 	if m.clearedcontact {
 		edges = append(edges, EdgeContact)
@@ -929,6 +1021,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeAutomation:
 		return m.clearedautomation
+	case EdgeTriggerVersion:
+		return m.clearedtrigger_version
 	case EdgeContact:
 		return m.clearedcontact
 	case EdgeFiring:
@@ -946,6 +1040,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeAutomation:
 		m.ClearAutomation()
+		return nil
+	case EdgeTriggerVersion:
+		m.ClearTriggerVersion()
 		return nil
 	case EdgeContact:
 		m.ClearContact()
@@ -966,6 +1063,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomation:
 		m.ResetAutomation()
+		return nil
+	case EdgeTriggerVersion:
+		m.ResetTriggerVersion()
 		return nil
 	case EdgeContact:
 		m.ResetContact()

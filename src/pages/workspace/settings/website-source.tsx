@@ -1,4 +1,4 @@
-import { Stack, Title } from '@mantine/core'
+import { Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useResourceKind } from '../../../components/resourceKind.tsx'
@@ -24,6 +24,10 @@ export function WebsiteSourcePage() {
     >
       {(workspace) => (
         <Stack gap="xl">
+          <Stack gap="xs">
+            <Title order={2}>{t(($) => $.settings.dataSources.authentication)}</Title>
+            <Text>{t(($) => $.settings.dataSources.websiteAuthentication)}</Text>
+          </Stack>
           <Stack gap="md">
             <Title order={2}>{t(($) => $.settings.dataSources.installation)}</Title>
             <TrackerSetup workspace={workspace} />

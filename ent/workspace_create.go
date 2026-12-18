@@ -47,6 +47,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1139,6 +1141,36 @@ func (_c *WorkspaceCreate) AddEventSources(v ...*EventSource) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddEventSourceIDs(ids...)
+}
+
+// AddEventSourceInputIDs adds the "event_source_inputs" edge to the EventSourceInput entity by IDs.
+func (_c *WorkspaceCreate) AddEventSourceInputIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEventSourceInputIDs(ids...)
+	return _c
+}
+
+// AddEventSourceInputs adds the "event_source_inputs" edges to the EventSourceInput entity.
+func (_c *WorkspaceCreate) AddEventSourceInputs(v ...*EventSourceInput) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEventSourceInputIDs(ids...)
+}
+
+// AddEventSourceKeyIDs adds the "event_source_keys" edge to the EventSourceKey entity by IDs.
+func (_c *WorkspaceCreate) AddEventSourceKeyIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEventSourceKeyIDs(ids...)
+	return _c
+}
+
+// AddEventSourceKeys adds the "event_source_keys" edges to the EventSourceKey entity.
+func (_c *WorkspaceCreate) AddEventSourceKeys(v ...*EventSourceKey) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEventSourceKeyIDs(ids...)
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
@@ -2966,6 +2998,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourceInputsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceInputsTable,
+			Columns: []string{workspace.EventSourceInputsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceinput.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourceKeysIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceKeysTable,
+			Columns: []string{workspace.EventSourceKeysColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

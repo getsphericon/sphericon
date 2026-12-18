@@ -31,7 +31,9 @@ type TrackingRequest struct {
 	// the visitorId of an attempt it names the Visitor, so that an anonymousId is never matched
 	// with the tracker's visitor of the same text.
 	EventSourceID *int64
-	omit          *strings.Replacer
+	// EventSourceInputID is the authenticated input, independent of the shared Visitor namespace.
+	EventSourceInputID *int64
+	omit               *strings.Replacer
 }
 
 type AttemptResult struct {
@@ -60,7 +62,8 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		}
 		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCall(r.Call).SetCreatedAt(r.Received).
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
-			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
+			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetNillableEventSourceInputID(r.EventSourceInputID).
+			SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
 			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))
 		if present {
 			w.SetIdentityTokenPresent(true).SetIdentityVerification("unverified")
@@ -114,6 +117,8 @@ func (r *TrackingRequest) redactTracking(value any) any {
 		for key, child := range v {
 			name := strings.ToLower(keySeparators.Replace(key))
 			switch {
+			case r.clean(key) != key:
+				delete(v, key)
 			case strings.HasSuffix(name, "token"), strings.HasSuffix(name, "password"), strings.HasSuffix(name, "secret"),
 				strings.HasSuffix(name, "authorization"), strings.HasSuffix(name, "credential"), strings.HasSuffix(name, "credentials"),
 				strings.HasSuffix(name, "apikey"), strings.HasSuffix(name, "collectkey"), strings.HasSuffix(name, "cookie"),

@@ -214,6 +214,8 @@ func (c *ConverterImpl) AttentionEventSourceObjectToResource(source needsattenti
 	externalapiAttentionEventSourceObject.Type = attentionEventSourceType(source.Type)
 	externalapiAttentionEventSourceObject.ID = EntityID(source.ID)
 	externalapiAttentionEventSourceObject.Platform = source.Platform
+	externalapiAttentionEventSourceObject.InputId = EntityID(source.InputID)
+	externalapiAttentionEventSourceObject.InputName = source.InputName
 	return externalapiAttentionEventSourceObject
 }
 func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
@@ -226,6 +228,12 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	var externalapiAttentionItem external.AttentionItem
 	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	externalapiAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
+	if source.AffectedAutomations != nil {
+		externalapiAttentionItem.AffectedAutomations = make([]external.AttentionAutomationObject, len(source.AffectedAutomations))
+		for i := 0; i < len(source.AffectedAutomations); i++ {
+			externalapiAttentionItem.AffectedAutomations[i] = c.AttentionAutomationObjectToResource(source.AffectedAutomations[i])
+		}
+	}
 	externalapiAttentionItem.Object = nilAttentionObject(c, source.Subject)
 	externalapiAttentionItem.Since = nilTimestamp(source.Since)
 	externalapiAttentionItem.Count = count(source.Count)
@@ -250,6 +258,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	switch source {
 	case needsattentionreport.KindAutomationCannotSend:
 		externalapiAttentionKind = external.AttentionKindAutomationCannotSend
+	case needsattentionreport.KindAutomationTriggerQuiet:
+		externalapiAttentionKind = external.AttentionKindAutomationTriggerQuiet
 	case needsattentionreport.KindBroadcastFailed:
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:

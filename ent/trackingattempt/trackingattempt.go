@@ -39,6 +39,8 @@ const (
 	FieldVisitorID = "visitor_id"
 	// FieldEventSourceID holds the string denoting the event_source_id field in the database.
 	FieldEventSourceID = "event_source_id"
+	// FieldEventSourceInputID holds the string denoting the event_source_input_id field in the database.
+	FieldEventSourceInputID = "event_source_input_id"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
 	// FieldClientEventID holds the string denoting the client_event_id field in the database.
@@ -59,6 +61,8 @@ const (
 	EdgeContact = "contact"
 	// EdgeEventSource holds the string denoting the event_source edge name in mutations.
 	EdgeEventSource = "event_source"
+	// EdgeEventSourceInput holds the string denoting the event_source_input edge name in mutations.
+	EdgeEventSourceInput = "event_source_input"
 	// Table holds the table name of the trackingattempt in the database.
 	Table = "tracking_attempts"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -82,6 +86,13 @@ const (
 	EventSourceInverseTable = "event_sources"
 	// EventSourceColumn is the table column denoting the event_source relation/edge.
 	EventSourceColumn = "event_source_id"
+	// EventSourceInputTable is the table that holds the event_source_input relation/edge.
+	EventSourceInputTable = "tracking_attempts"
+	// EventSourceInputInverseTable is the table name for the EventSourceInput entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourceinput" package.
+	EventSourceInputInverseTable = "event_source_inputs"
+	// EventSourceInputColumn is the table column denoting the event_source_input relation/edge.
+	EventSourceInputColumn = "event_source_input_id"
 )
 
 // Columns holds all SQL columns for trackingattempt fields.
@@ -99,6 +110,7 @@ var Columns = []string{
 	FieldReason,
 	FieldVisitorID,
 	FieldEventSourceID,
+	FieldEventSourceInputID,
 	FieldSubjectID,
 	FieldClientEventID,
 	FieldEmail,
@@ -222,6 +234,11 @@ func ByEventSourceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEventSourceID, opts...).ToFunc()
 }
 
+// ByEventSourceInputID orders the results by the event_source_input_id field.
+func ByEventSourceInputID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEventSourceInputID, opts...).ToFunc()
+}
+
 // BySubjectID orders the results by the subject_id field.
 func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubjectID, opts...).ToFunc()
@@ -272,6 +289,13 @@ func ByEventSourceField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newEventSourceStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByEventSourceInputField orders the results by event_source_input field.
+func ByEventSourceInputField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceInputStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -293,19 +317,29 @@ func newEventSourceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
 	)
 }
+func newEventSourceInputStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceInputInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasContact         = ""
-	ReadsOf_HasContactWith     = "Contact"
-	ReadsOf_ByContactField     = "Contact"
-	ReadsOf_HasEventSource     = ""
-	ReadsOf_HasEventSourceWith = "EventSource"
-	ReadsOf_ByEventSourceField = "EventSource"
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasContact              = ""
+	ReadsOf_HasContactWith          = "Contact"
+	ReadsOf_ByContactField          = "Contact"
+	ReadsOf_HasEventSource          = ""
+	ReadsOf_HasEventSourceWith      = "EventSource"
+	ReadsOf_ByEventSourceField      = "EventSource"
+	ReadsOf_HasEventSourceInput     = ""
+	ReadsOf_HasEventSourceInputWith = "EventSourceInput"
+	ReadsOf_ByEventSourceInputField = "EventSourceInput"
 )
 
 // Values is every value of the Call enum, in the schema's order.

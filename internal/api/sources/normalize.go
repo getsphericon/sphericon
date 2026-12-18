@@ -24,7 +24,7 @@ func (h *handler) normalize(ctx context.Context, platform eventsources.Platform,
 	req := &v1.NormalizeEventSourceRequest{ProviderId: platform, SettingsVersion: providerexecutor.EventSourceSettingsVersion, Body: body}
 	res, err := h.normalizer.NormalizeEventSource(ctx, req)
 	if err != nil {
-		return nil, err
+		return nil, errNormalization
 	}
 	results := res.GetResults()
 	if res.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED || len(results) == 0 {

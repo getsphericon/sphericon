@@ -28,6 +28,8 @@ const (
 	FieldVisitorID = "visitor_id"
 	// FieldEventSourceID holds the string denoting the event_source_id field in the database.
 	FieldEventSourceID = "event_source_id"
+	// FieldEventSourceInputID holds the string denoting the event_source_input_id field in the database.
+	FieldEventSourceInputID = "event_source_input_id"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
 	// FieldEmail holds the string denoting the email field in the database.
@@ -68,6 +70,8 @@ const (
 	EdgeContact = "contact"
 	// EdgeEventSource holds the string denoting the event_source edge name in mutations.
 	EdgeEventSource = "event_source"
+	// EdgeEventSourceInput holds the string denoting the event_source_input edge name in mutations.
+	EdgeEventSourceInput = "event_source_input"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
 	EdgeBroadcast = "broadcast"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
@@ -97,6 +101,13 @@ const (
 	EventSourceInverseTable = "event_sources"
 	// EventSourceColumn is the table column denoting the event_source relation/edge.
 	EventSourceColumn = "event_source_id"
+	// EventSourceInputTable is the table that holds the event_source_input relation/edge.
+	EventSourceInputTable = "events"
+	// EventSourceInputInverseTable is the table name for the EventSourceInput entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsourceinput" package.
+	EventSourceInputInverseTable = "event_source_inputs"
+	// EventSourceInputColumn is the table column denoting the event_source_input relation/edge.
+	EventSourceInputColumn = "event_source_input_id"
 	// BroadcastTable is the table that holds the broadcast relation/edge.
 	BroadcastTable = "events"
 	// BroadcastInverseTable is the table name for the Broadcast entity.
@@ -130,6 +141,7 @@ var Columns = []string{
 	FieldContactID,
 	FieldVisitorID,
 	FieldEventSourceID,
+	FieldEventSourceInputID,
 	FieldSubjectID,
 	FieldEmail,
 	FieldPhone,
@@ -223,6 +235,11 @@ func ByVisitorID(opts ...sql.OrderTermOption) OrderOption {
 // ByEventSourceID orders the results by the event_source_id field.
 func ByEventSourceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEventSourceID, opts...).ToFunc()
+}
+
+// ByEventSourceInputID orders the results by the event_source_input_id field.
+func ByEventSourceInputID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEventSourceInputID, opts...).ToFunc()
 }
 
 // BySubjectID orders the results by the subject_id field.
@@ -326,6 +343,13 @@ func ByEventSourceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByEventSourceInputField orders the results by event_source_input field.
+func ByEventSourceInputField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceInputStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByBroadcastField orders the results by broadcast field.
 func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -367,6 +391,13 @@ func newEventSourceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
 	)
 }
+func newEventSourceInputStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceInputInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceInputTable, EventSourceInputColumn),
+	)
+}
 func newBroadcastStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -401,6 +432,9 @@ const (
 	ReadsOf_HasEventSource           = ""
 	ReadsOf_HasEventSourceWith       = "EventSource"
 	ReadsOf_ByEventSourceField       = "EventSource"
+	ReadsOf_HasEventSourceInput      = ""
+	ReadsOf_HasEventSourceInputWith  = "EventSourceInput"
+	ReadsOf_ByEventSourceInputField  = "EventSourceInput"
 	ReadsOf_HasBroadcast             = ""
 	ReadsOf_HasBroadcastWith         = "Broadcast"
 	ReadsOf_ByBroadcastField         = "Broadcast"
