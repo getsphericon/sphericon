@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/liquid"
@@ -208,7 +209,7 @@ func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, orig
 		return messaging.Receipt{}, fmt.Errorf("outbound: %T is no SMS message", msg)
 	}
 	callback := a.statusCallback
-	if origin.Surface == messaging.SurfaceTest {
+	if origin.Surface == messagesurface.Test {
 		callback = ""
 	}
 	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback})
@@ -318,7 +319,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		}
 		return err
 	}
-	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest}); err != nil {
+	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
 			return ErrTestRefused.With(refused.Reason())
 		}

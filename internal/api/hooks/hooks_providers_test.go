@@ -407,7 +407,7 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	got := failuresFor(t, env, "preview@example.com")
 	gotActions := deliveryActions(got)
 	require.Equal(t, []string{systemevent.EmailBounced}, gotActions)
-	assert.Equal(t, "test", got[0].Surface)
+	assert.Equal(t, "test", string(got[0].Surface))
 }
 
 func TestSMTPFeedbackRejectsInvalidReportsAndDeduplicatesInBothModes(t *testing.T) {

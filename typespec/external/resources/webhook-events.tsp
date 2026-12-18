@@ -75,6 +75,16 @@ model ContactErasedWebhookData {
   phoneHash: string | null;
 }
 
+/** The part of the product that asked for a send: the kind of its Outbound message, or a Test send */
+enum MessageSurface {
+  broadcast,
+  automation,
+  transactional,
+  confirmation,
+  preference,
+  test,
+}
+
 /** The data of `email.opened`, which `email.unsubscribed` extends */
 model EmailEngagementWebhookData {
   /** When the provider or the tracker observed it; null when it was not observed apart from the event */
@@ -107,7 +117,7 @@ model EmailEngagementWebhookData {
   machine: boolean;
 
   /** The surface that sent the email */
-  surface: string | null;
+  surface: MessageSurface | null;
 
   /** The kind of the Sending source the email was sent under */
   sendingSource: SendingSourceKind | null;
@@ -163,7 +173,7 @@ model EmailDeliveryWebhookData {
   automationId: EntityId | null;
 
   /** The surface that sent the email */
-  surface: string | null;
+  surface: MessageSurface | null;
 
   sendingSource: SendingSourceKind | null;
 
@@ -337,7 +347,7 @@ model MessageOutcomeWebhookData {
   broadcastId: EntityId | null;
   automationId: EntityId | null;
   outboundMessageId: EntityId;
-  surface: string;
+  surface: MessageSurface;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   providerMessageId: string | null;
@@ -380,7 +390,7 @@ model MessageSentWebhookData {
   outboundMessageId: EntityId;
 
   /** The surface that sent the message */
-  surface: string | null;
+  surface: MessageSurface | null;
 
   sendingSource: SendingSourceKind | null;
 }
@@ -399,7 +409,7 @@ model MessageDeliveryWebhookData {
   outboundMessageId: EntityId | null;
   broadcastId: EntityId | null;
   automationId: EntityId | null;
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   reason: string | null;
@@ -414,7 +424,7 @@ model MessageClickWebhookData {
   channel: ChannelStateChannel;
   email: string | null;
   enrollmentId: EntityId | null;
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   providerMessageId: string | null;

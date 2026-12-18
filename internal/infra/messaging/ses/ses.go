@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -127,7 +128,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		return messaging.Receipt{}, messaging.ErrNoProvider
 	}
 	settings := map[string]string{"configurationSet": s.cfg.ConfigurationSet}
-	if msg.Origin != nil && msg.Origin.Surface == messaging.SurfaceTest {
+	if msg.Origin != nil && msg.Origin.Surface == messagesurface.Test {
 		settings["testSend"] = "true"
 	}
 	out, err := s.executor.SendEmail(ctx, &v1.SendEmailRequest{

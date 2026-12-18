@@ -17,6 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -53,16 +54,9 @@ type EmailMessage struct {
 // send, its Sending source. A message with no Origin is a Test send.
 type Origin struct {
 	OutboundMessageID int64
-	Surface           Surface
+	Surface           messagesurface.Surface
 	Source            sendingsource.Source
 }
-
-// Surface is the part of the product that asked for a send. Its values are those of the
-// Outbound message kinds (broadcast, automation, transactional, confirmation, preference), plus SurfaceTest.
-type Surface string
-
-// SurfaceTest is a Test send of a Broadcast or a template, which has no Outbound message.
-const SurfaceTest Surface = "test"
 
 // EmailSender is implemented by every email provider (smtp, ses, …).
 type EmailSender interface {

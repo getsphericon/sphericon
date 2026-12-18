@@ -102,7 +102,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	ev.ProviderMessageID = lo.FromPtr(msg.ProviderMessageID)
 	ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)
 	ev.BroadcastID, ev.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
-	ev.Surface, ev.SendingSource = string(msg.Kind), lo.FromPtr(msg.SendingSource)
+	ev.Surface, ev.SendingSource = outboundmessages.SurfaceOf(msg.Kind), lo.FromPtr(msg.SendingSource)
 	if msg.ContactID == nil {
 		return tx.Pub.Publish(ctx, ev)
 	}

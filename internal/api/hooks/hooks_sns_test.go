@@ -381,7 +381,7 @@ func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
 	got := failuresFor(t, env, "preview@example.com")
 	actions := deliveryActions(got)
 	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Equal(t, "test", got[0].Surface)
+	assert.Equal(t, "test", string(got[0].Surface))
 }
 
 func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
@@ -393,7 +393,7 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 			got := failuresFor(t, env, "preview@example.com")
 			actions := deliveryActions(got)
 			require.Equal(t, []string{systemevent.EmailBounced}, actions)
-			assert.Equal(t, "test", got[0].Surface)
+			assert.Equal(t, "test", string(got[0].Surface))
 		})
 	}
 }
@@ -427,7 +427,7 @@ func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 	got := failuresFor(t, env, "preview@example.com")
 	actions := deliveryActions(got)
 	require.Equal(t, []string{systemevent.EmailBounced}, actions)
-	assert.Equal(t, "test", got[0].Surface)
+	assert.Equal(t, "test", string(got[0].Surface))
 }
 
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {
