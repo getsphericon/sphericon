@@ -58,6 +58,35 @@
       "parts": 11
     },
     {
+      "name": "an extension character cannot straddle two GSM-7 parts",
+      "text": [["€", 153]],
+      "encoding": "GSM-7",
+      "characters": 306,
+      "parts": 3
+    },
+    {
+      "name": "an escape at the very end of a part still fits with its character",
+      "text": [
+        ["a", 151],
+        ["€", 1],
+        ["a", 153]
+      ],
+      "encoding": "GSM-7",
+      "characters": 306,
+      "parts": 2
+    },
+    {
+      "name": "one free septet cannot hold an extension character",
+      "text": [
+        ["a", 152],
+        ["€", 1],
+        ["a", 152]
+      ],
+      "encoding": "GSM-7",
+      "characters": 306,
+      "parts": 3
+    },
+    {
       "name": "the euro sign counts two",
       "text": [
         ["a", 159],
@@ -214,6 +243,13 @@
       "encoding": "UCS-2",
       "characters": 72,
       "parts": 2
+    },
+    {
+      "name": "a surrogate pair cannot straddle two UCS-2 parts",
+      "text": [["🙂", 67]],
+      "encoding": "UCS-2",
+      "characters": 134,
+      "parts": 3
     },
     {
       "name": "a merge tag counts as written, its braces two each",

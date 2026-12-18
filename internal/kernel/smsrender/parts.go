@@ -2,6 +2,7 @@ package smsrender
 
 import (
 	"fmt"
+	"unicode/utf16"
 
 	"github.com/getsphericon/sphericon/internal/kernel/editorlength"
 )
@@ -60,18 +61,36 @@ func Measure(text string) Size {
 		septets += w
 	}
 	if gsm {
-		return Size{Encoding: GSM7, Characters: septets, Parts: parts(septets, 160, 153)}
+		return Size{Encoding: GSM7, Characters: septets, Parts: parts(text, septets, GSM7)}
 	}
 	units := editorlength.Of(text)
-	return Size{Encoding: UCS2, Characters: units, Parts: parts(units, 70, 67)}
+	return Size{Encoding: UCS2, Characters: units, Parts: parts(text, units, UCS2)}
 }
 
-// parts is how many parts n characters take: one up to single, else n split into parts of each.
-func parts(n, single, each int) int {
-	if n <= single {
-		return min(n, 1)
+// A GSM-7 escape and its character, or a UTF-16 surrogate pair, must fit in the same part.
+func parts(text string, units int, encoding Encoding) int {
+	single, capacity := 160, 153
+	if encoding == UCS2 {
+		single, capacity = 70, 67
 	}
-	return (n + each - 1) / each
+	if units <= single {
+		return min(units, 1)
+	}
+	count, used := 1, 0
+	for _, r := range text {
+		var width int
+		if encoding == GSM7 {
+			width = gsm7Width[r]
+		} else {
+			width = utf16.RuneLen(r)
+		}
+		if used+width > capacity {
+			count++
+			used = 0
+		}
+		used += width
+	}
+	return count
 }
 
 // Limit is the longest text a provider sends, in characters of each encoding as Measure counts them
