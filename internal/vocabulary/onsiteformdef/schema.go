@@ -68,7 +68,7 @@ func Schema() *spec.Schema {
 		"background": color, "text": color, "accent": color, "accentText": color,
 	})
 	root := closed(map[string]*spec.Schema{
-		"props": closed(map[string]*spec.Schema{"theme": theme, "capture": capture, "success": success}),
+		"props": closed(map[string]*spec.Schema{"theme": theme, string(StepCapture): capture, string(StepSuccess): success}),
 	})
 	schema := closed(map[string]*spec.Schema{
 		"root": root, "content": {Type: "array", MaxItems: new(0)},
@@ -166,8 +166,8 @@ func (c Content) Check(requireSignup bool) (*Issue, error) {
 }
 
 func checkBlocks(doc document, requireSignup bool) *Issue {
-	const capturePath = ".root.props.capture"
-	const successPath = ".root.props.success"
+	const capturePath = ".root.props." + string(StepCapture)
+	const successPath = ".root.props." + string(StepSuccess)
 	capture, success := doc.Root.Props.Capture, doc.Root.Props.Success
 	ids := make(map[string]bool, len(capture)+len(success))
 	controls := map[string]bool{}

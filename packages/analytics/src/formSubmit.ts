@@ -1,3 +1,4 @@
+import type { FormStep } from './formDocument.ts'
 import { formChallengeCreatePath, formSubmitCreatePath } from './generated/forms/paths.gen.ts'
 import type {
   FormChallenge,
@@ -16,7 +17,7 @@ interface LiveFormSubmission {
   getResponseContext?: () => FormResponseContext
   getVisitorId?: () => string | undefined
   onComplete?: () => void
-  onClick?: (step: 'capture' | 'success') => void
+  onClick?: (step: FormStep) => void
   preview?: false
 }
 

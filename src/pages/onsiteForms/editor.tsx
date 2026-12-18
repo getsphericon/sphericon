@@ -4,7 +4,7 @@ import type { Viewports } from '@puckeditor/core'
 
 import '@puckeditor/core/puck.css'
 import type { FormDocument } from '@sphericon/analytics/form-blocks'
-import { isFormDocument } from '@sphericon/analytics/form-document'
+import { FormStep, isFormDocument } from '@sphericon/analytics/form-document'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -123,7 +123,7 @@ function DraftEditor({
     ],
     [t],
   )
-  const [step, setStep] = useState<'capture' | 'success'>('capture')
+  const [step, setStep] = useState<FormStep>('capture')
   const defaults = { name: form.name, definition: { ...definition, content: document } }
   const [saved, setSaved] = useState({ definition: defaults.definition, revision: form.revision })
   const draft = useAppForm({
@@ -187,10 +187,10 @@ function DraftEditor({
                     aria-label={t(($) => $.onsiteForms.step)}
                     value={step}
                     onChange={(value) => setStep(value === 'success' ? 'success' : 'capture')}
-                    data={[
-                      { value: 'capture', label: stepLabel(t, 'capture') },
-                      { value: 'success', label: stepLabel(t, 'success') },
-                    ]}
+                    data={Object.values(FormStep).map((value) => ({
+                      value,
+                      label: stepLabel(t, value),
+                    }))}
                   />
                   <Button disabled={!dirty} loading={save.isPending} type="submit">
                     {t(($) => $.onsiteForms.saveDraft)}

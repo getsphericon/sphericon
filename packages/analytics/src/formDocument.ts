@@ -1,3 +1,5 @@
+export { OnsiteFormObservationStep as FormStep } from './generated/collect/types.gen.ts'
+
 interface Leaf<Type extends string, Props> {
   type: Type
   props: Props & { id: string }

@@ -129,7 +129,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	assert.Equal(t, []string{"popup-viewer-a"}, closedVisitors)
 
 	clicked := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClicked)
-	require.Equal(t, []string{"success", "capture"}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
+	require.Equal(t, []string{string(collectapi.OnsiteFormObservationStepSuccess), string(collectapi.OnsiteFormObservationStepCapture)}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
 		return fmt.Sprint(ev.Properties["step"])
 	}))
 	assert.Equal(t, "popup-viewer-b", clicked[0].VisitorID)

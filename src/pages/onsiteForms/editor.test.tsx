@@ -1,3 +1,4 @@
+import type { FormStep } from '@sphericon/analytics/form-document'
 import { HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
@@ -231,7 +232,7 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   const frame = browser.frameLocator(browser.getByTitle('Form canvas'))
   const save = browser.getByRole('button', { name: 'Save draft' })
 
-  async function authorStep(step: 'capture' | 'success', label: string) {
+  async function authorStep(step: FormStep, label: string) {
     await browser.getByText(stepNames[step], { exact: true }).first().click()
     const canvas = frame.getByTestId(`dropzone:root:${step}`)
     await addBlock('Image', 'Image', canvas)
@@ -264,7 +265,7 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   await expect.element(browser.getByText('On-site form draft saved')).toBeVisible()
   await screen.unmount()
   await mount()
-  async function expectSavedStep(step: 'capture' | 'success', label: string) {
+  async function expectSavedStep(step: FormStep, label: string) {
     await browser.getByText(stepNames[step], { exact: true }).first().click()
     const canvas = frame.getByTestId(`dropzone:root:${step}`)
     await expect

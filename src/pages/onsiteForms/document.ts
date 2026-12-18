@@ -1,9 +1,9 @@
 import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
-import { formBlockURL } from '@sphericon/analytics/form-document'
+import { FormStep, formBlockURL } from '@sphericon/analytics/form-document'
 import type { TFunction } from 'i18next'
 import { createContext } from 'react'
 
-export const CanvasStep = createContext<'capture' | 'success'>('capture')
+export const CanvasStep = createContext<FormStep>('capture')
 
 export function starterDocument(
   t: TFunction,
@@ -30,7 +30,7 @@ export function starterDocument(
   }
 }
 
-export function stepLabel(t: TFunction, step: 'capture' | 'success') {
+export function stepLabel(t: TFunction, step: FormStep) {
   return step === 'capture'
     ? t(($) => $.onsiteForms.captureStep)
     : t(($) => $.onsiteForms.successStep)
@@ -50,7 +50,7 @@ export function documentError(t: TFunction, document: FormDocument): string | un
   if (capture.length > 50 || success.length > 50) {
     return t(($) => $.onsiteForms.tooManyBlocks)
   }
-  for (const step of ['capture', 'success'] as const) {
+  for (const step of Object.values(FormStep)) {
     for (const block of document.root.props[step]) {
       const { props } = block
       const value = plainText(props)
