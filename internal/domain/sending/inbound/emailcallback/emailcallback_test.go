@@ -21,7 +21,7 @@ func TestNoticesReadsTheNoticesOfAnEmailCallback(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []inbound.DeliveryNotice{{
-		ID: "evt-1", MessageID: "m-1", Kind: inbound.Delivery, Destination: "alice@example.com",
+		ID: "evt-1", MessageID: "m-1", Kind: inbound.Delivery, Channel: inbound.EmailChannel, Destination: "alice@example.com",
 	}}, res.Notices)
 }
 
