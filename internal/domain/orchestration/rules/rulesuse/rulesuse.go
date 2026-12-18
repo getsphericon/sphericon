@@ -41,6 +41,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 	return lo.Filter(kept, func(r *ent.Rule, _ int) bool {
 		return lo.SomeBy(versions(r), func(v *ent.RuleVersion) bool {
 			return condition.HoldsCustomField(v.Condition.Group, key, t) ||
+				triggerNames(v, func(d condition.Definitions) bool { return slices.Contains(d.CustomFields, key) }) ||
 				slices.ContainsFunc(v.Actions, func(a ruleaction.Action) bool { return a.SetsField(key) })
 		})
 	}), nil
@@ -62,7 +63,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // keptWithVersions returns the Workspace's kept Rules in id order, each with its live version and
 // its draft.
 func keptWithVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
-	return l.Rule().Query().WithLiveAndDraftVersions().Order(ent.Asc(rule.FieldID)).All(ctx)
+	return l.Rule().Query().WithLiveAndDraftVersions(func(q *ent.RuleVersionQuery) { q.WithTriggers() }).Order(ent.Asc(rule.FieldID)).All(ctx)
 }
 
 // versions are the Rule's live and draft versions that exist.
@@ -71,5 +72,12 @@ func versions(r *ent.Rule) []*ent.RuleVersion { return versioneddefinition.Versi
 // namesTag reports whether the version names the Tag in its Condition or in a tag Action.
 func namesTag(v *ent.RuleVersion, name string) bool {
 	return condition.NamesTag(v.Condition.Group, name) ||
+		triggerNames(v, func(d condition.Definitions) bool { return slices.Contains(d.Tags, name) }) ||
 		slices.ContainsFunc(v.Actions, func(a ruleaction.Action) bool { return a.NamesTag(name) })
+}
+
+func triggerNames(v *ent.RuleVersion, names func(condition.Definitions) bool) bool {
+	return slices.ContainsFunc(v.Edges.Triggers, func(trigger *ent.RuleVersionTrigger) bool {
+		return trigger.Filter != nil && names(condition.NamedDefinitions(trigger.Action, *trigger.Filter))
+	})
 }

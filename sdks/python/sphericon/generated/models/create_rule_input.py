@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .rule_action_input import RuleActionInput
     from .rule_condition_input import RuleConditionInput
+    from .rule_trigger_event_input import RuleTriggerEventInput
 
 @dataclass
 class CreateRuleInput(BackedModel, Parsable):
@@ -24,7 +25,7 @@ class CreateRuleInput(BackedModel, Parsable):
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
     # The Event actions that make the Rule fire; at least one
-    trigger_events: Optional[list[str]] = None
+    trigger_events: Optional[list[RuleTriggerEventInput]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateRuleInput:
@@ -44,15 +45,17 @@ class CreateRuleInput(BackedModel, Parsable):
         """
         from .rule_action_input import RuleActionInput
         from .rule_condition_input import RuleConditionInput
+        from .rule_trigger_event_input import RuleTriggerEventInput
 
         from .rule_action_input import RuleActionInput
         from .rule_condition_input import RuleConditionInput
+        from .rule_trigger_event_input import RuleTriggerEventInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "actions": lambda n : setattr(self, 'actions', n.get_collection_of_object_values(RuleActionInput)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(RuleConditionInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "triggerEvents": lambda n : setattr(self, 'trigger_events', n.get_collection_of_primitive_values(str)),
+            "triggerEvents": lambda n : setattr(self, 'trigger_events', n.get_collection_of_object_values(RuleTriggerEventInput)),
         }
         return fields
     
@@ -67,6 +70,6 @@ class CreateRuleInput(BackedModel, Parsable):
         writer.write_collection_of_object_values("actions", self.actions)
         writer.write_object_value("condition", self.condition)
         writer.write_str_value("name", self.name)
-        writer.write_collection_of_primitive_values("triggerEvents", self.trigger_events)
+        writer.write_collection_of_object_values("triggerEvents", self.trigger_events)
     
 

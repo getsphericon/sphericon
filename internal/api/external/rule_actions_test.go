@@ -56,7 +56,7 @@ func setFieldClear() externalapi.SetFieldValueInput {
 func createSetFieldRule(t *testing.T, client *externalapi.Client, actions ...externalapi.RuleActionInput) (*externalapi.RuleResource, error) {
 	t.Helper()
 	// test writes: the Create under test of a Rule whose Actions set Custom fields
-	res, err := client.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "Set fields", TriggerEvents: []string{"plan_chosen"}, Actions: actions}, externalapi.RulesCreateParams{})
+	res, err := client.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "Set fields", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "plan_chosen"), Actions: actions}, externalapi.RulesCreateParams{})
 	if err != nil {
 		return nil, err
 	}

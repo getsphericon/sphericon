@@ -60,7 +60,7 @@ public class AwaitedEventInput implements BackedModel, Parsable {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(WaitForEventConditionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AwaitedEventInputKind::forValue)); });
-        deserializerMap.put("matchers", (n) -> { this.setMatchers(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("matchers", (n) -> { this.setMatchers(n.getCollectionOfObjectValues(WaitEventMatcherInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -73,10 +73,10 @@ public class AwaitedEventInput implements BackedModel, Parsable {
     }
     /**
      * Gets the matchers property value. The Event matchers it waits for, at least one, none twice: an Event of a matcher&apos;s action whoseproperties pass its filter. A matcher on an action an exit or the goal of the version matcheswith no filter refuses the save, naming the Step: that Event would end the enrollment, nevertake `arrived`.
-     * @return a {@link java.util.List<EventMatcherInput>}
+     * @return a {@link java.util.List<WaitEventMatcherInput>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<EventMatcherInput> getMatchers() {
+    public java.util.List<WaitEventMatcherInput> getMatchers() {
         return this.backingStore.get("matchers");
     }
     /**
@@ -115,7 +115,7 @@ public class AwaitedEventInput implements BackedModel, Parsable {
      * Sets the matchers property value. The Event matchers it waits for, at least one, none twice: an Event of a matcher&apos;s action whoseproperties pass its filter. A matcher on an action an exit or the goal of the version matcheswith no filter refuses the save, naming the Step: that Event would end the enrollment, nevertake `arrived`.
      * @param value Value to set for the matchers property.
      */
-    public void setMatchers(@jakarta.annotation.Nullable final java.util.List<EventMatcherInput> value) {
+    public void setMatchers(@jakarta.annotation.Nullable final java.util.List<WaitEventMatcherInput> value) {
         this.backingStore.set("matchers", value);
     }
 }

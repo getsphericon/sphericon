@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -40,8 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/rulebounds"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
@@ -51,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -149,7 +149,8 @@ type Module struct {
 	// conditions compiles a Rule's Condition.
 	conditions *condition.Module
 	// tags changes a Contact's Tags for a tag Action.
-	tags *contacts.Module
+	tags         *contacts.Module
+	tagCatalogue *tags.Module
 	// senders answers for the Broadcasts and Automations an event test's filter names.
 	senders *messagesenders.Module
 	// client makes the call of an http Action.
@@ -165,12 +166,12 @@ type Module struct {
 
 // New builds the Rules module. The cipher seals an http Action's secrets; the bus runs a Firing
 // and the job that executes it in one transaction, and each move of a Rule's definition
-// (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
+// (internal/domain/orchestration/versioneddefinition); people is the Contacts module a tag Action changes a
 // Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
 // 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
 // Instance clock; notify is the Notify module a notify Action is checked and run by.
-func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, client webhook.Doer, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
+func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, client webhook.Doer, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -184,7 +185,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *
 // CreateInput is a new Rule, always inactive: its definition is the draft, version 1.
 type CreateInput struct {
 	Name          string
-	TriggerEvents []string
+	TriggerEvents []eventmatcher.Matcher
 	// Condition is the tree; nil is the empty group, which matches every Contact.
 	Condition *conditiontree.Rule
 	Actions   []ruleaction.Action
@@ -198,7 +199,7 @@ type UpdateInput struct {
 	// (ADR 0205).
 	Revision      *int64
 	Name          *string
-	TriggerEvents *[]string
+	TriggerEvents *[]eventmatcher.Matcher
 	Condition     *conditiontree.Rule
 	Actions       *[]ruleaction.Action
 }
@@ -206,7 +207,7 @@ type UpdateInput struct {
 // definition is the content of a Rule version as stored: its Trigger events, its Condition and its
 // Actions.
 type definition struct {
-	triggers  []string
+	triggers  []eventmatcher.Matcher
 	condition conditiontree.Rule
 	actions   []ruleaction.Action
 }
@@ -214,11 +215,11 @@ type definition struct {
 // equal compares the documents by value (ADR 0169): a Condition spelled with its keys in another
 // order is the same Condition.
 func (d definition) equal(o definition) bool {
-	return slices.Equal(d.triggers, o.triggers) && jsonvalue.Same(d.condition, o.condition) && jsonvalue.Same(d.actions, o.actions)
+	return jsonvalue.Same(d.triggers, o.triggers) && jsonvalue.Same(d.condition, o.condition) && jsonvalue.Same(d.actions, o.actions)
 }
 
 func definitionOf(v *ent.RuleVersion) definition {
-	return definition{triggers: Triggers(v), condition: v.Condition, actions: v.Actions}
+	return definition{triggers: TriggerMatchers(v), condition: v.Condition, actions: v.Actions}
 }
 
 // Create validates and stores an inactive Rule whose definition is its draft, version 1.
@@ -284,7 +285,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		def, stored = definitionOf(base), base.Actions
 	}
 	if in.TriggerEvents != nil {
-		triggers, err := cleanTriggers(*in.TriggerEvents)
+		triggers, err := m.cleanTriggers(ctx, s, *in.TriggerEvents)
 		if err != nil {
 			return definition{}, err
 		}
@@ -295,6 +296,11 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 			return definition{}, err
 		}
 		def.condition = *in.Condition
+	}
+	if in.TriggerEvents != nil || in.Condition != nil {
+		if err := checkTriggerProperties(def.condition, def.triggers); err != nil {
+			return definition{}, err
+		}
 	}
 	if in.Actions != nil {
 		actions, err := m.storedActions(*in.Actions, stored)
@@ -406,6 +412,12 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *e
 	if err := requireAutomations(ctx, l, ver.Actions); err != nil {
 		return err
 	}
+	if _, err := v.m.cleanTriggers(ctx, l.Scope(), TriggerMatchers(ver)); err != nil {
+		return err
+	}
+	if err := checkTriggerProperties(ver.Condition, TriggerMatchers(ver)); err != nil {
+		return err
+	}
 	return v.m.checkNotifies(ctx, l.Scope(), ver.Actions, true)
 }
 
@@ -464,31 +476,13 @@ func (m *Module) firingsQuery(ctx context.Context, s *ent.Scoped, f FiringsFilte
 	return q, nil
 }
 
-// Triggers returns a Rule version's Trigger event actions, in order, as Get and List load them.
+// Triggers returns the actions for callers that display or compare them as names.
 func Triggers(v *ent.RuleVersion) []string {
 	return lo.Map(v.Edges.Triggers, func(t *ent.RuleVersionTrigger, _ int) string { return t.Action })
 }
 
 // byAction orders a version's Trigger events so a read is stable.
 func byAction(q *ent.RuleVersionTriggerQuery) { q.Order(ent.Asc(ruleversiontrigger.FieldID)) }
-
-func cleanTriggers(in []string) ([]string, error) {
-	out := lo.Uniq(lo.FilterMap(in, func(a string, _ int) (string, bool) {
-		a = strings.TrimSpace(a)
-		return a, a != ""
-	}))
-	if err := validation.MinItems(fieldname.TriggerEvents, len(out), rulebounds.TriggerEventsMinItems); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func saveTriggers(ctx context.Context, s *ent.Scoped, versionID int64, actions []string) error {
-	creates := lo.Map(actions, func(a string, _ int) *ent.RuleVersionTriggerScopedCreate {
-		return s.RuleVersionTrigger().Create().SetVersionID(versionID).SetAction(a)
-	})
-	return s.RuleVersionTrigger().CreateBulk(creates...).Exec(ctx)
-}
 
 // validateCondition checks a Rule's Condition as a Segment's is checked: it parses, every leaf
 // names a Contact attribute, a Tag, an Event action or a custom field the Workspace has, and every
@@ -728,6 +722,8 @@ func (m *Module) OpenHTTP(a ruleaction.Action) (httpcall.Opened, error) {
 
 // Event is what Evaluate needs of a recorded Event.
 type Event struct {
+	// RowID identifies the stored occurrence when a property filter reads it.
+	RowID     int64
 	ContactID int64
 	// Action is the Event's action, matched against the Rules' Trigger events.
 	Action string
@@ -772,7 +768,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 			rule.ActivatedAtLTE(ev.RecordedAt),
 			rule.HasLiveVersionWith(ruleversion.HasTriggersWith(ruleversiontrigger.Action(ev.Action))),
 		).
-		WithLiveVersion().
+		WithLiveVersion(withTriggers).
 		Order(ent.Asc(rule.FieldID)).
 		All(ctx)
 	if err != nil {
@@ -794,6 +790,14 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 			continue
 		}
 		if !held[i].Held {
+			continue
+		}
+		matched, err := matchesTrigger(ctx, s, live, ev)
+		if err != nil {
+			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
+			continue
+		}
+		if !matched {
 			continue
 		}
 		id, err := m.fire(ctx, s, live, ev)
@@ -1123,7 +1127,7 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
 	active, err := l.Rule().Query().
 		Where(rule.ActivityStateEQ(rule.ActivityStateActive), rule.HasLiveVersion()).
-		WithLiveVersion().
+		WithLiveVersion(withTriggers).
 		Order(ent.Asc(rule.FieldID)).
 		All(ctx)
 	if err != nil {

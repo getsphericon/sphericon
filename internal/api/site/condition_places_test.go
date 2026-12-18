@@ -66,7 +66,7 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	ruled, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: []string{"checkout"},
+		Name: siteapi.NewOptName("Every leaf"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "checkout"),
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 		Condition: siteapi.NewOptRuleConditionInput(rule),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -195,7 +195,7 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 			}))
 
 			_, err := edited.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-				Name: siteapi.NewOptName("Misplaced"), TriggerEvents: []string{"checkout"},
+				Name: siteapi.NewOptName("Misplaced"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "checkout"),
 				Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 			}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

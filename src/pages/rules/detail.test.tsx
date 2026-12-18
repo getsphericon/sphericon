@@ -53,7 +53,7 @@ const RULE: SiteRuleResource = ruleRead({
   draft: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
@@ -67,13 +67,13 @@ const EDITED: SiteRuleResource = ruleRead({
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   draft: {
     number: 2,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'newer' })],
   },
 })

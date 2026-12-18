@@ -1025,6 +1025,14 @@ func init() {
 	eventDescSendLocked := eventFields[22].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
+	// eventDescLinkedOnRecording is the schema descriptor for linked_on_recording field.
+	eventDescLinkedOnRecording := eventFields[22].Descriptor()
+	// event.DefaultLinkedOnRecording holds the default value on creation for the linked_on_recording field.
+	event.DefaultLinkedOnRecording = eventDescLinkedOnRecording.Default.(bool)
+	// eventDescRuleCaused is the schema descriptor for rule_caused field.
+	eventDescRuleCaused := eventFields[23].Descriptor()
+	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
+	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
 	eventjournalentryMixinFields0 := eventjournalentryMixin[0].Fields()
 	_ = eventjournalentryMixinFields0

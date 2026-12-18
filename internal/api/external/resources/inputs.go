@@ -392,10 +392,12 @@ type Inputs interface {
 	// The call of an http Action: its URL, headers, body and signing secret.
 	HttpActionCall(source externalapi.HttpActionInput) httpspec.Call
 	// goverter:map Condition | ruleConditionIn
+	// goverter:map TriggerEvents | ruleTriggersIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// goverter:map TriggerEvents | ruleTriggersSetIn
 	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
@@ -841,7 +843,7 @@ func waitForEventAwaitsIn(c Inputs, in externalapi.WaitForEventAwaitsInput) (aut
 func awaitedEventIn(in externalapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m.Action, m.Filter)
+		matcher, err := eventMatcherIn(&m.Selection, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1013,12 +1015,20 @@ func automationEntryPtrIn(c Inputs, o externalapi.OptAutomationTriggerInput) *au
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(action string, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+func eventMatcherIn(inputSelection json.Marshaler, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
 	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
+	raw, err := inputSelection.MarshalJSON()
+	if err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	var selection eventmatcher.Selection
+	if err := json.Unmarshal(raw, &selection); err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	return eventmatcher.Matcher{Kind: selection.Kind, Action: selection.Action, Channels: selection.Channels, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
@@ -1028,7 +1038,7 @@ func automationExitsIn(exits []externalapi.AutomationExitMatcherInput) ([]eventm
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(e.Action, e.Filter)
+		m, err := eventMatcherIn(&e.Selection, e.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1054,7 +1064,7 @@ func automationGoalIn(o externalapi.OptNilEventMatcherInput) (*eventmatcher.Matc
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g.Action, g.Filter)
+	m, err := eventMatcherIn(&g.Selection, g.Filter)
 	if err != nil {
 		return nil, err
 	}

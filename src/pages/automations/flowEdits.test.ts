@@ -270,7 +270,10 @@ const PURCHASE: AutomationStep = {
   type: 'wait_for_event',
   name: 'purchase',
   timeoutSeconds: 3600,
-  awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+  awaits: {
+    kind: 'event',
+    matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+  },
   arrived: { id: stepId(41), steps: [{ id: stepId(43), type: 'apply_tag', tag: 'buyer' }] },
   timedOut: { id: stepId(42), steps: [] },
 }
@@ -319,7 +322,10 @@ test("a Wait for event's panel sets its draft, its paths' Steps left as they are
     {
       ...PURCHASE,
       timeoutSeconds: 7200,
-      awaits: { kind: 'event', matchers: [{ action: 'call.booked' }] },
+      awaits: {
+        kind: 'event',
+        matchers: [{ selection: { kind: 'customer', action: 'call.booked' } }],
+      },
     },
   ])
 })

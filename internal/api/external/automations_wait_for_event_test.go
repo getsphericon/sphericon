@@ -27,7 +27,7 @@ const (
 
 // orderOver100 is the Event matcher of an order.created whose total is over 100, as a client writes
 // it.
-const orderOver100 = `{"action":"order.created","filter":{"kind":"group","combinator":"and","entries":[` +
+const orderOver100 = `{"selection":{"kind":"customer","action":"order.created"},"filter":{"kind":"group","combinator":"and","entries":[` +
 	`{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`
 
 // vipOrProCondition is a Wait for event's Condition: the Contact has the Tag vip, or began the
@@ -40,7 +40,7 @@ const vipOrProCondition = `{"kind":"group","combinator":"or","entries":[{"kind":
 // order or a booked call, as a client writes it.
 func purchaseWait(id, name string) string {
 	return `{"id":"` + id + `","type":"wait_for_event","name":"` + name + `","timeoutSeconds":259200,` +
-		`"awaits":{"kind":"event","matchers":[{"action":"order.created"},{"action":"call.booked"}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`
+		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}},{"selection":{"kind":"customer","action":"call.booked"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`
 }
 
 // saveWaitForEvent creates an Automation whose root path holds the Wait for events written as
@@ -79,7 +79,7 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	written := `{"id":"` + waitForEventID + `","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
-		`"awaits":{"kind":"event","matchers":[` + orderOver100 + `,{"action":"call.booked"}],"condition":` + vipOrProCondition + `},` +
+		`"awaits":{"kind":"event","matchers":[` + orderOver100 + `,{"selection":{"kind":"customer","action":"call.booked"}}],"condition":` + vipOrProCondition + `},` +
 		`"arrived":{"id":"` + arrivedPathID + `","steps":[{"id":"` + thankedID + `","type":"apply_tag","tag":"thanked"}]},` +
 		`"timedOut":{"id":"` + timedOutPathID + `","steps":[]}}`
 	nested := `{"type":"split","paths":[{"weight":50,"steps":[` + purchaseWait(otherWaitID, "booking") + `]},{"weight":50,"steps":[]}]}`
@@ -161,7 +161,7 @@ func TestExternalAutomationKeepsAWaitForEventsNameAcrossEdits(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = editSteps(t, c, a, `{"id":"`+waitForEventID+`","type":"wait_for_event","name":"purchase","timeoutSeconds":60,`+
-		`"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 
 	require.NoError(t, err)
 }
@@ -269,9 +269,9 @@ func TestExternalPublishRefusesAWaitForAnOpenWithoutItsUnknownPath(t *testing.T)
 // it does not have.
 func TestExternalAutomationRefusesAWaitForEventNamingWhatTheWorkspaceLacks(t *testing.T) {
 	for name, tc := range map[string]struct{ awaits, named string }{
-		"a filter's tag": {`{"kind":"event","matchers":[{"action":"contact.tagged","filter":{"kind":"group","combinator":"and","entries":[` +
+		"a filter's tag": {`{"kind":"event","matchers":[{"selection":{"kind":"system","action":"contact.tagged"},"filter":{"kind":"group","combinator":"and","entries":[` +
 			`{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"no-such-tag"}}]}}]}`, "no-such-tag"},
-		"a condition's custom field": {`{"kind":"event","matchers":[{"action":"order.created"}],"condition":{"kind":"group","combinator":"and","entries":[` +
+		"a condition's custom field": {`{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}],"condition":{"kind":"group","combinator":"and","entries":[` +
 			`{"kind":"customField","key":"no_such_field","test":{"kind":"presence","operator":"set"}}]}}`, "no_such_field"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -293,7 +293,7 @@ func TestExternalAutomationKeepsAnAwaitedListTestAfterARefusedEdit(t *testing.T)
 	purchase := purchaseWait(waitForEventID, "purchase")
 	review := func(source string) string {
 		return `{"id":"` + otherWaitID + `","type":"wait_for_event","name":"review","timeoutSeconds":259200,` +
-			`"awaits":{"kind":"event","matchers":[{"action":"review.posted"}],"condition":{"kind":"group","combinator":"and","entries":[` +
+			`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}],"condition":{"kind":"group","combinator":"and","entries":[` +
 			`{"kind":"property","of":{"kind":"awaited","name":"` + source + `"},"key":"products","test":{"kind":"list","filter":{"kind":"group",` +
 			`"combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}]}},` +
 			`"arrived":{"id":"` + arrivedPathID + `","steps":[]},"timedOut":{"id":"` + timedOutPathID + `","steps":[]}}`

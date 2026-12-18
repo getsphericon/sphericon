@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .rule_action import RuleAction
     from .rule_condition import RuleCondition
+    from .rule_trigger_event import RuleTriggerEvent
 
 @dataclass
 class RuleVersion(AdditionalDataHolder, BackedModel, Parsable):
@@ -26,7 +27,7 @@ class RuleVersion(AdditionalDataHolder, BackedModel, Parsable):
     # 1 for the first version, plus one per version after it
     number: Optional[int] = None
     # The Event actions that make the Rule fire; any one of them does
-    trigger_events: Optional[list[str]] = None
+    trigger_events: Optional[list[RuleTriggerEvent]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RuleVersion:
@@ -46,15 +47,17 @@ class RuleVersion(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .rule_action import RuleAction
         from .rule_condition import RuleCondition
+        from .rule_trigger_event import RuleTriggerEvent
 
         from .rule_action import RuleAction
         from .rule_condition import RuleCondition
+        from .rule_trigger_event import RuleTriggerEvent
 
         fields: dict[str, Callable[[Any], None]] = {
             "actions": lambda n : setattr(self, 'actions', n.get_collection_of_object_values(RuleAction)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(RuleCondition)),
             "number": lambda n : setattr(self, 'number', n.get_int_value()),
-            "triggerEvents": lambda n : setattr(self, 'trigger_events', n.get_collection_of_primitive_values(str)),
+            "triggerEvents": lambda n : setattr(self, 'trigger_events', n.get_collection_of_object_values(RuleTriggerEvent)),
         }
         return fields
     
@@ -69,7 +72,7 @@ class RuleVersion(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("actions", self.actions)
         writer.write_object_value("condition", self.condition)
         writer.write_int_value("number", self.number)
-        writer.write_collection_of_primitive_values("triggerEvents", self.trigger_events)
+        writer.write_collection_of_object_values("triggerEvents", self.trigger_events)
         writer.write_additional_data_value(self.additional_data)
     
 

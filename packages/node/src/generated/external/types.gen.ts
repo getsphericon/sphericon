@@ -1372,52 +1372,95 @@ export type AutomationEnrolledWebhookEvent = {
 };
 
 /**
+ * System Event actions eligible for Automation exit on at least one Channel.
+ */
+export const AutomationExitAction = {
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  CONTACT_CREATED: 'contact.created',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  EMAIL_CLICKED: 'email.clicked',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_OPENED: 'email.opened',
+  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
+  MARKETING_CONFIRMED: 'marketing.confirmed',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
+  SMS_CLICKED: 'sms.clicked',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_DELIVERED: 'sms.delivered',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_RECEIVED: 'sms.received',
+  SMS_UNDELIVERED: 'sms.undelivered',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  TELEGRAM_BOUND: 'telegram.bound',
+  TELEGRAM_CLICKED: 'telegram.clicked',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNBOUND: 'telegram.unbound',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+} as const;
+
+/**
+ * System Event actions eligible for Automation exit on at least one Channel.
+ */
+export type AutomationExitAction = typeof AutomationExitAction[keyof typeof AutomationExitAction];
+
+/**
  * An Event matcher that exits an Automation Enrollment.
  */
 export type AutomationExitMatcher = {
-  /**
-   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed.
-   */
-  action: string;
-  /**
-   * The tests of the Event's own properties it must pass; absent, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`).
-   */
+  selection: AutomationExitSelection;
   filter?: EventFilter;
   /**
-   * For `email.unsubscribed`, require the source actually opted out of to be this Automation,
-   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
-   * which source the Contact left. Omitted or false matches by action and filter alone.
+   * For email.unsubscribed, require the source opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email.
    */
   coversAutomationEmail?: boolean;
 };
 
-/**
- * An Automation exit matcher as a request writes it.
- */
 export type AutomationExitMatcherInput = {
-  /**
-   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed.
-   */
-  action: string;
-  /**
-   * The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`).
-   */
+  selection: AutomationExitSelectionInput;
   filter?: EventFilterInput;
   /**
-   * For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+   * For email.unsubscribed, require the source opted out of to cover this Automation's
    * marketing email. Use true to match this Automation, its Topic, or all marketing email.
    */
   coversAutomationEmail?: boolean;
+};
+
+export type AutomationExitSelection = ({
+  kind: 'system';
+} & AutomationExitSystemSelection) | ({
+  kind: 'customer';
+} & CustomerEventSelection) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelection);
+
+export type AutomationExitSelectionInput = ({
+  kind: 'system';
+} & AutomationExitSystemSelectionInput) | ({
+  kind: 'customer';
+} & CustomerEventSelectionInput) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelectionInput);
+
+export type AutomationExitSystemSelection = {
+  kind: 'system';
+  action: AutomationExitAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+export type AutomationExitSystemSelectionInput = {
+  kind: 'system';
+  action: AutomationExitAction;
+  channels?: Array<ChannelStateChannel>;
 };
 
 /**
@@ -1468,6 +1511,47 @@ export type AutomationExitedWebhookEvent = {
 };
 
 /**
+ * System Event actions eligible for Automation goal on at least one Channel.
+ */
+export const AutomationGoalAction = {
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  CONTACT_CREATED: 'contact.created',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  EMAIL_CLICKED: 'email.clicked',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_OPENED: 'email.opened',
+  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
+  MARKETING_CONFIRMED: 'marketing.confirmed',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
+  SMS_CLICKED: 'sms.clicked',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_DELIVERED: 'sms.delivered',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_RECEIVED: 'sms.received',
+  SMS_UNDELIVERED: 'sms.undelivered',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  TELEGRAM_BOUND: 'telegram.bound',
+  TELEGRAM_CLICKED: 'telegram.clicked',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNBOUND: 'telegram.unbound',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+} as const;
+
+/**
+ * System Event actions eligible for Automation goal on at least one Channel.
+ */
+export type AutomationGoalAction = typeof AutomationGoalAction[keyof typeof AutomationGoalAction];
+
+/**
  * The public details of a System event. The containing history row supplies identity and time.
  */
 export type AutomationGoalReachedHistoryEvent = {
@@ -1512,6 +1596,34 @@ export type AutomationGoalReachedWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: EnrollmentWebhookData;
+};
+
+export type AutomationGoalSelection = ({
+  kind: 'system';
+} & AutomationGoalSystemSelection) | ({
+  kind: 'customer';
+} & CustomerEventSelection) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelection);
+
+export type AutomationGoalSelectionInput = ({
+  kind: 'system';
+} & AutomationGoalSystemSelectionInput) | ({
+  kind: 'customer';
+} & CustomerEventSelectionInput) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelectionInput);
+
+export type AutomationGoalSystemSelection = {
+  kind: 'system';
+  action: AutomationGoalAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+export type AutomationGoalSystemSelectionInput = {
+  kind: 'system';
+  action: AutomationGoalAction;
+  channels?: Array<ChannelStateChannel>;
 };
 
 /**
@@ -2509,6 +2621,75 @@ export type AutomationVersionStepFigures = {
 };
 
 /**
+ * System Event actions eligible for Automation wait on at least one Channel.
+ */
+export const AutomationWaitAction = {
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  CONTACT_CREATED: 'contact.created',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  EMAIL_CLICKED: 'email.clicked',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_OPENED: 'email.opened',
+  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
+  MARKETING_CONFIRMED: 'marketing.confirmed',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
+  SMS_CLICKED: 'sms.clicked',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_DELIVERED: 'sms.delivered',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_RECEIVED: 'sms.received',
+  SMS_UNDELIVERED: 'sms.undelivered',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  TELEGRAM_BOUND: 'telegram.bound',
+  TELEGRAM_CLICKED: 'telegram.clicked',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_UNBOUND: 'telegram.unbound',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+} as const;
+
+/**
+ * System Event actions eligible for Automation wait on at least one Channel.
+ */
+export type AutomationWaitAction = typeof AutomationWaitAction[keyof typeof AutomationWaitAction];
+
+export type AutomationWaitSelection = ({
+  kind: 'system';
+} & AutomationWaitSystemSelection) | ({
+  kind: 'customer';
+} & CustomerEventSelection) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelection);
+
+export type AutomationWaitSelectionInput = ({
+  kind: 'system';
+} & AutomationWaitSystemSelectionInput) | ({
+  kind: 'customer';
+} & CustomerEventSelectionInput) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelectionInput);
+
+export type AutomationWaitSystemSelection = {
+  kind: 'system';
+  action: AutomationWaitAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+export type AutomationWaitSystemSelectionInput = {
+  kind: 'system';
+  action: AutomationWaitAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+/**
  * The enrollments that went on at once from one Wait until on a date instead of waiting, by why:
  * read from what each kept when it reached the Step, counted on the moment it left it
  */
@@ -2552,7 +2733,7 @@ export type AwaitedEvent = {
    * The Event matchers it waits for: an Event of a matcher's action whose properties pass its
    * filter
    */
-  matchers: Array<EventMatcher>;
+  matchers: Array<WaitEventMatcher>;
   /**
    * The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled; absent, every matching Event arrives
@@ -2571,7 +2752,7 @@ export type AwaitedEventInput = {
    * with no filter refuses the save, naming the Step: that Event would end the enrollment, never
    * take `arrived`.
    */
-  matchers: Array<EventMatcherInput>;
+  matchers: Array<WaitEventMatcherInput>;
   /**
    * The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled, read on the Contact's live data; false and unknown leave the Enrollment waiting.
@@ -6147,7 +6328,7 @@ export type CreateRuleInput = {
   /**
    * The Event actions that make the Rule fire; at least one
    */
-  triggerEvents: Array<string>;
+  triggerEvents: Array<RuleTriggerEventInput>;
   condition?: RuleConditionInput;
   /**
    * The Actions to run, in order
@@ -9086,43 +9267,15 @@ export type EventLeafInput = {
 };
 
 /**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,
- * and an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same action
- * where `status` is `paid` reaches the goal. The Event that began the enrollment never ends it.
+ * An Event matcher that reaches the Enrollment's goal (ADR 0133).
  */
 export type EventMatcher = {
-  /**
-   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed.
-   */
-  action: string;
-  /**
-   * The tests of the Event's own properties it must pass; absent, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`).
-   */
+  selection: AutomationGoalSelection;
   filter?: EventFilter;
 };
 
-/**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a
- * request writes it
- */
 export type EventMatcherInput = {
-  /**
-   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed.
-   */
-  action: string;
-  /**
-   * The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`).
-   */
+  selection: AutomationGoalSelectionInput;
   filter?: EventFilterInput;
 };
 
@@ -12875,6 +13028,22 @@ export type RuleDryRunResource = {
   actions: Array<RuleDryRunAction>;
 };
 
+export type RuleEventSelection = ({
+  kind: 'system';
+} & RuleSystemEventSelection) | ({
+  kind: 'customer';
+} & CustomerEventSelection) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelection);
+
+export type RuleEventSelectionInput = ({
+  kind: 'system';
+} & RuleSystemEventSelectionInput) | ({
+  kind: 'customer';
+} & CustomerEventSelectionInput) | ({
+  kind: 'instanceActivity';
+} & InstanceActivityEventSelectionInput);
+
 /**
  * A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
  */
@@ -13035,6 +13204,83 @@ export type RuleResource = {
 };
 
 /**
+ * A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
+ */
+export type RuleSystemEventSelection = {
+  kind: 'system';
+  action: RuleTriggerAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+/**
+ * A System Event selection, as a request writes it.
+ */
+export type RuleSystemEventSelectionInput = {
+  kind: 'system';
+  action: RuleTriggerAction;
+  channels?: Array<ChannelStateChannel>;
+};
+
+/**
+ * An available System action that can fire a Rule on at least one Channel.
+ */
+export const RuleTriggerAction = {
+  AUTOMATION_COMPLETED: 'automation.completed',
+  AUTOMATION_ENROLLED: 'automation.enrolled',
+  AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
+  CONTACT_CREATED: 'contact.created',
+  CONTACT_FIELD_CHANGED: 'contact.field_changed',
+  CONTACT_TAGGED: 'contact.tagged',
+  CONTACT_UNTAGGED: 'contact.untagged',
+  EMAIL_CLICKED: 'email.clicked',
+  EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
+  EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
+  EMAIL_OPENED: 'email.opened',
+  EMAIL_RESUBSCRIBED: 'email.resubscribed',
+  EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
+  MARKETING_CONFIRMED: 'marketing.confirmed',
+  ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
+  SMS_CLICKED: 'sms.clicked',
+  SMS_CONFIRMED: 'sms.confirmed',
+  SMS_DELIVERED: 'sms.delivered',
+  SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
+  SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
+  SMS_RECEIVED: 'sms.received',
+  SMS_UNDELIVERED: 'sms.undelivered',
+  SMS_UNSUBSCRIBED: 'sms.unsubscribed',
+  TELEGRAM_BOUND: 'telegram.bound',
+  TELEGRAM_CLICKED: 'telegram.clicked',
+  TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
+  TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
+  TELEGRAM_RECEIVED: 'telegram.received',
+  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
+  TELEGRAM_UNBOUND: 'telegram.unbound',
+  TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed'
+} as const;
+
+/**
+ * An available System action that can fire a Rule on at least one Channel.
+ */
+export type RuleTriggerAction = typeof RuleTriggerAction[keyof typeof RuleTriggerAction];
+
+/**
+ * One Event that can fire a Rule. Its filter applies to the properties of that occurrence.
+ */
+export type RuleTriggerEvent = {
+  selection: RuleEventSelection;
+  filter?: EventFilter;
+};
+
+/**
+ * One Event that can fire a Rule, as a request writes it.
+ */
+export type RuleTriggerEventInput = {
+  selection: RuleEventSelectionInput;
+  filter?: EventFilterInput;
+};
+
+/**
  * One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions
  */
 export type RuleVersion = {
@@ -13045,7 +13291,7 @@ export type RuleVersion = {
   /**
    * The Event actions that make the Rule fire; any one of them does
    */
-  triggerEvents: Array<string>;
+  triggerEvents: Array<RuleTriggerEvent>;
   /**
    * The Contact must match this condition for the Rule to fire; an empty group matches every Contact
    */
@@ -17067,7 +17313,7 @@ export type UpdateRuleInput = {
   /**
    * The Event actions that make the Rule fire; at least one
    */
-  triggerEvents?: Array<string>;
+  triggerEvents?: Array<RuleTriggerEventInput>;
   condition?: RuleConditionInput;
   /**
    * The Actions to run, in order
@@ -17374,6 +17620,19 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 export const Versions = { '1_0_0': '1.0.0' } as const;
 
 export type Versions = typeof Versions[keyof typeof Versions];
+
+/**
+ * An Event matcher that a Wait for event awaits (ADR 0124).
+ */
+export type WaitEventMatcher = {
+  selection: AutomationWaitSelection;
+  filter?: EventFilter;
+};
+
+export type WaitEventMatcherInput = {
+  selection: AutomationWaitSelectionInput;
+  filter?: EventFilterInput;
+};
 
 /**
  * What a Wait for event waits for, by `kind`

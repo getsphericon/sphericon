@@ -19,7 +19,7 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 	wait := `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-		"awaits":{"kind":"event","matchers":[{"action":"order.completed","filter":` + eventFilterOfEveryTest + `}]},
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":` + eventFilterOfEveryTest + `}]},
 		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -49,7 +49,7 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitForEventStepAutomationStepSum}, types)
 	matchers := draft.Steps.Steps[0].OneOf.WaitForEventStep.Awaits.OneOf.AwaitedEvent.Matchers
 	awaited := testhelper.JSONOfEach(t, matchers)
-	assert.JSONEq(t, `[{"action":"order.cancelled","filter":`+eventFilterOfEveryTest+`}]`, exits)
-	assert.JSONEq(t, `{"action":"order.paid","filter":`+eventFilterOfEveryTest+`}`, goal)
-	assert.JSONEq(t, `[{"action":"order.completed","filter":`+eventFilterOfEveryTest+`}]`, awaited)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":`+eventFilterOfEveryTest+`}]`, exits)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.paid"},"filter":`+eventFilterOfEveryTest+`}`, goal)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+eventFilterOfEveryTest+`}]`, awaited)
 }

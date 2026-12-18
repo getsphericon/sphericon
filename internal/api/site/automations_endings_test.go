@@ -43,13 +43,13 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	require.NoError(t, err)
 
 	liveExits := testhelper.JSONOfEach(t, edited.Live.Value.ExitEvents)
-	assert.JSONEq(t, `[{"action":"account_closed"},{"action":"plan_downgraded"},{"action":"`+systemevent.EmailClicked+`"}]`, liveExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.EmailClicked+`"}}]`, liveExits)
 	liveGoal := testhelper.JSONOf(t, &edited.Live.Value.GoalEvent)
-	assert.JSONEq(t, `{"action":"payment_succeeded"}`, liveGoal)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"payment_succeeded"}}`, liveGoal)
 	draftExits := testhelper.JSONOfEach(t, edited.Draft.Value.ExitEvents)
-	assert.JSONEq(t, `[{"action":"payment_failed"},{"action":"order.closed","filter":`+statusIs("cancelled")+`}]`, draftExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"payment_failed"}},{"selection":{"kind":"customer","action":"order.closed"},"filter":`+statusIs("cancelled")+`}]`, draftExits)
 	draftGoal := testhelper.JSONOf(t, &edited.Draft.Value.GoalEvent)
-	assert.JSONEq(t, `{"action":"order.closed","filter":`+statusIs("paid")+`}`, draftGoal)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.closed"},"filter":`+statusIs("paid")+`}`, draftGoal)
 	assert.True(t, cleared.Draft.Value.GoalEvent.Null, "null removes the goal event")
 	keptExits := testhelper.JSONOfEach(t, cleared.Draft.Value.ExitEvents)
 	assert.JSONEq(t, draftExits, keptExits, "an omitted list is kept")
@@ -65,10 +65,10 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 		path string
 	}{
 		{"in an exit", func(body, filter map[string]any) {
-			body["exitEvents"] = []any{map[string]any{"action": "order.closed", "filter": filter}}
+			body["exitEvents"] = []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "filter": filter}}
 		}, "/exitEvents/0/filter/entries/1/entries/0"},
 		{"in the goal", func(body, filter map[string]any) {
-			body["goalEvent"] = map[string]any{"action": "order.closed", "filter": filter}
+			body["goalEvent"] = map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "filter": filter}
 		}, "/goalEvent/filter/entries/1/entries/0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -106,7 +106,7 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 	env := testhelper.Setup(t)
 	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
-		body["exitEvents"] = []any{map[string]any{"action": "order.closed", "kind": "event"}}
+		body["exitEvents"] = []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "kind": "event"}}
 	}))
 
 	_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.placed")},
@@ -120,15 +120,15 @@ func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	const exit = `[{"action":"email.unsubscribed","coversAutomationEmail":true}]`
+	const exit = `[{"selection":{"kind":"system","action":"email.unsubscribed"},"coversAutomationEmail":true}]`
 
+	scopedExit := testhelper.SiteExitMatcher(systemevent.EmailUnsubscribed)
+	scopedExit.CoversAutomationEmail = siteapi.NewOptBool(true)
 	// test writes: the API stores the scoped exit on the authored draft.
 	created, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Scoped exit", Trigger: testhelper.SiteTrigger("order.placed"),
-		ExitEvents: []siteapi.AutomationExitMatcherInput{
-			{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: siteapi.NewOptBool(true)},
-		},
-		Steps: testhelper.SitePathEdit(siteapi.EndStepInput{}),
+		ExitEvents: []siteapi.AutomationExitMatcherInput{scopedExit},
+		Steps:      testhelper.SitePathEdit(siteapi.EndStepInput{}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	require.False(t, created.Draft.Null)
@@ -141,5 +141,5 @@ func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, published.Live.Null)
 	liveExits := testhelper.JSONOfEach(t, published.Live.Value.ExitEvents)
-	assert.JSONEq(t, exit, liveExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"system","action":"email.unsubscribed","channels":["email"]},"coversAutomationEmail":true}]`, liveExits)
 }

@@ -87,7 +87,7 @@ func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWai
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	wait := testhelper.SiteWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
-		"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 	setField := func(name string) siteapi.SetFieldStepInput {
 		return siteapi.SetFieldStepInput{
 			Type: siteapi.SetFieldStepInputTypeSetField, Field: fixtures.CustomFieldAcmePlanKey,

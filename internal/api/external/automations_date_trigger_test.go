@@ -99,7 +99,7 @@ func TestExternalRuleSaveRefusesEnrollingIntoADateTriggeredAutomation(t *testing
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 
 	_, err := c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
-		Name: "Enroll on a birthday", TriggerEvents: []string{"checkout"},
+		Name: "Enroll on a birthday", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 		Actions: []externalapi.RuleActionInput{{OneOf: externalapi.NewEnrollActionInputRuleActionInputSum(externalapi.EnrollActionInput{
 			Type: externalapi.EnrollActionInputTypeEnroll, AutomationId: entityIDString(fixtures.AutomationBirthdayGreetingID),
 		})}},

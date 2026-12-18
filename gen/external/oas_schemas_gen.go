@@ -4595,26 +4595,258 @@ func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
 	s.DateTrigger = val
 }
 
+// System Event actions eligible for Automation exit on at least one Channel.
+// Ref: #/components/schemas/AutomationExitAction
+type AutomationExitAction string
+
+const (
+	AutomationExitActionAutomationCompleted               AutomationExitAction = "automation.completed"
+	AutomationExitActionAutomationEnrolled                AutomationExitAction = "automation.enrolled"
+	AutomationExitActionAutomationExited                  AutomationExitAction = "automation.exited"
+	AutomationExitActionAutomationGoalReached             AutomationExitAction = "automation.goal_reached"
+	AutomationExitActionContactCreated                    AutomationExitAction = "contact.created"
+	AutomationExitActionContactFieldChanged               AutomationExitAction = "contact.field_changed"
+	AutomationExitActionContactTagged                     AutomationExitAction = "contact.tagged"
+	AutomationExitActionContactUntagged                   AutomationExitAction = "contact.untagged"
+	AutomationExitActionEmailClicked                      AutomationExitAction = "email.clicked"
+	AutomationExitActionEmailEngagementTrackingDenied     AutomationExitAction = "email.engagement_tracking_denied"
+	AutomationExitActionEmailEngagementTrackingGranted    AutomationExitAction = "email.engagement_tracking_granted"
+	AutomationExitActionEmailOpened                       AutomationExitAction = "email.opened"
+	AutomationExitActionEmailUnsubscribed                 AutomationExitAction = "email.unsubscribed"
+	AutomationExitActionMarketingConfirmed                AutomationExitAction = "marketing.confirmed"
+	AutomationExitActionOnsiteFormSubmitted               AutomationExitAction = "onsite_form.submitted"
+	AutomationExitActionSMSClicked                        AutomationExitAction = "sms.clicked"
+	AutomationExitActionSMSConfirmed                      AutomationExitAction = "sms.confirmed"
+	AutomationExitActionSMSDelivered                      AutomationExitAction = "sms.delivered"
+	AutomationExitActionSMSEngagementTrackingDenied       AutomationExitAction = "sms.engagement_tracking_denied"
+	AutomationExitActionSMSEngagementTrackingGranted      AutomationExitAction = "sms.engagement_tracking_granted"
+	AutomationExitActionSMSReceived                       AutomationExitAction = "sms.received"
+	AutomationExitActionSMSUndelivered                    AutomationExitAction = "sms.undelivered"
+	AutomationExitActionSMSUnsubscribed                   AutomationExitAction = "sms.unsubscribed"
+	AutomationExitActionTelegramBound                     AutomationExitAction = "telegram.bound"
+	AutomationExitActionTelegramClicked                   AutomationExitAction = "telegram.clicked"
+	AutomationExitActionTelegramEngagementTrackingDenied  AutomationExitAction = "telegram.engagement_tracking_denied"
+	AutomationExitActionTelegramEngagementTrackingGranted AutomationExitAction = "telegram.engagement_tracking_granted"
+	AutomationExitActionTelegramReceived                  AutomationExitAction = "telegram.received"
+	AutomationExitActionTelegramUnbound                   AutomationExitAction = "telegram.unbound"
+	AutomationExitActionTelegramUnsubscribed              AutomationExitAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all AutomationExitAction values.
+func (AutomationExitAction) AllValues() []AutomationExitAction {
+	return []AutomationExitAction{
+		AutomationExitActionAutomationCompleted,
+		AutomationExitActionAutomationEnrolled,
+		AutomationExitActionAutomationExited,
+		AutomationExitActionAutomationGoalReached,
+		AutomationExitActionContactCreated,
+		AutomationExitActionContactFieldChanged,
+		AutomationExitActionContactTagged,
+		AutomationExitActionContactUntagged,
+		AutomationExitActionEmailClicked,
+		AutomationExitActionEmailEngagementTrackingDenied,
+		AutomationExitActionEmailEngagementTrackingGranted,
+		AutomationExitActionEmailOpened,
+		AutomationExitActionEmailUnsubscribed,
+		AutomationExitActionMarketingConfirmed,
+		AutomationExitActionOnsiteFormSubmitted,
+		AutomationExitActionSMSClicked,
+		AutomationExitActionSMSConfirmed,
+		AutomationExitActionSMSDelivered,
+		AutomationExitActionSMSEngagementTrackingDenied,
+		AutomationExitActionSMSEngagementTrackingGranted,
+		AutomationExitActionSMSReceived,
+		AutomationExitActionSMSUndelivered,
+		AutomationExitActionSMSUnsubscribed,
+		AutomationExitActionTelegramBound,
+		AutomationExitActionTelegramClicked,
+		AutomationExitActionTelegramEngagementTrackingDenied,
+		AutomationExitActionTelegramEngagementTrackingGranted,
+		AutomationExitActionTelegramReceived,
+		AutomationExitActionTelegramUnbound,
+		AutomationExitActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationExitAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationExitActionAutomationCompleted:
+		return []byte(s), nil
+	case AutomationExitActionAutomationEnrolled:
+		return []byte(s), nil
+	case AutomationExitActionAutomationExited:
+		return []byte(s), nil
+	case AutomationExitActionAutomationGoalReached:
+		return []byte(s), nil
+	case AutomationExitActionContactCreated:
+		return []byte(s), nil
+	case AutomationExitActionContactFieldChanged:
+		return []byte(s), nil
+	case AutomationExitActionContactTagged:
+		return []byte(s), nil
+	case AutomationExitActionContactUntagged:
+		return []byte(s), nil
+	case AutomationExitActionEmailClicked:
+		return []byte(s), nil
+	case AutomationExitActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationExitActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationExitActionEmailOpened:
+		return []byte(s), nil
+	case AutomationExitActionEmailUnsubscribed:
+		return []byte(s), nil
+	case AutomationExitActionMarketingConfirmed:
+		return []byte(s), nil
+	case AutomationExitActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case AutomationExitActionSMSClicked:
+		return []byte(s), nil
+	case AutomationExitActionSMSConfirmed:
+		return []byte(s), nil
+	case AutomationExitActionSMSDelivered:
+		return []byte(s), nil
+	case AutomationExitActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationExitActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationExitActionSMSReceived:
+		return []byte(s), nil
+	case AutomationExitActionSMSUndelivered:
+		return []byte(s), nil
+	case AutomationExitActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationExitActionTelegramBound:
+		return []byte(s), nil
+	case AutomationExitActionTelegramClicked:
+		return []byte(s), nil
+	case AutomationExitActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationExitActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationExitActionTelegramReceived:
+		return []byte(s), nil
+	case AutomationExitActionTelegramUnbound:
+		return []byte(s), nil
+	case AutomationExitActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationExitAction) UnmarshalText(data []byte) error {
+	switch AutomationExitAction(data) {
+	case AutomationExitActionAutomationCompleted:
+		*s = AutomationExitActionAutomationCompleted
+		return nil
+	case AutomationExitActionAutomationEnrolled:
+		*s = AutomationExitActionAutomationEnrolled
+		return nil
+	case AutomationExitActionAutomationExited:
+		*s = AutomationExitActionAutomationExited
+		return nil
+	case AutomationExitActionAutomationGoalReached:
+		*s = AutomationExitActionAutomationGoalReached
+		return nil
+	case AutomationExitActionContactCreated:
+		*s = AutomationExitActionContactCreated
+		return nil
+	case AutomationExitActionContactFieldChanged:
+		*s = AutomationExitActionContactFieldChanged
+		return nil
+	case AutomationExitActionContactTagged:
+		*s = AutomationExitActionContactTagged
+		return nil
+	case AutomationExitActionContactUntagged:
+		*s = AutomationExitActionContactUntagged
+		return nil
+	case AutomationExitActionEmailClicked:
+		*s = AutomationExitActionEmailClicked
+		return nil
+	case AutomationExitActionEmailEngagementTrackingDenied:
+		*s = AutomationExitActionEmailEngagementTrackingDenied
+		return nil
+	case AutomationExitActionEmailEngagementTrackingGranted:
+		*s = AutomationExitActionEmailEngagementTrackingGranted
+		return nil
+	case AutomationExitActionEmailOpened:
+		*s = AutomationExitActionEmailOpened
+		return nil
+	case AutomationExitActionEmailUnsubscribed:
+		*s = AutomationExitActionEmailUnsubscribed
+		return nil
+	case AutomationExitActionMarketingConfirmed:
+		*s = AutomationExitActionMarketingConfirmed
+		return nil
+	case AutomationExitActionOnsiteFormSubmitted:
+		*s = AutomationExitActionOnsiteFormSubmitted
+		return nil
+	case AutomationExitActionSMSClicked:
+		*s = AutomationExitActionSMSClicked
+		return nil
+	case AutomationExitActionSMSConfirmed:
+		*s = AutomationExitActionSMSConfirmed
+		return nil
+	case AutomationExitActionSMSDelivered:
+		*s = AutomationExitActionSMSDelivered
+		return nil
+	case AutomationExitActionSMSEngagementTrackingDenied:
+		*s = AutomationExitActionSMSEngagementTrackingDenied
+		return nil
+	case AutomationExitActionSMSEngagementTrackingGranted:
+		*s = AutomationExitActionSMSEngagementTrackingGranted
+		return nil
+	case AutomationExitActionSMSReceived:
+		*s = AutomationExitActionSMSReceived
+		return nil
+	case AutomationExitActionSMSUndelivered:
+		*s = AutomationExitActionSMSUndelivered
+		return nil
+	case AutomationExitActionSMSUnsubscribed:
+		*s = AutomationExitActionSMSUnsubscribed
+		return nil
+	case AutomationExitActionTelegramBound:
+		*s = AutomationExitActionTelegramBound
+		return nil
+	case AutomationExitActionTelegramClicked:
+		*s = AutomationExitActionTelegramClicked
+		return nil
+	case AutomationExitActionTelegramEngagementTrackingDenied:
+		*s = AutomationExitActionTelegramEngagementTrackingDenied
+		return nil
+	case AutomationExitActionTelegramEngagementTrackingGranted:
+		*s = AutomationExitActionTelegramEngagementTrackingGranted
+		return nil
+	case AutomationExitActionTelegramReceived:
+		*s = AutomationExitActionTelegramReceived
+		return nil
+	case AutomationExitActionTelegramUnbound:
+		*s = AutomationExitActionTelegramUnbound
+		return nil
+	case AutomationExitActionTelegramUnsubscribed:
+		*s = AutomationExitActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // An Event matcher that exits an Automation Enrollment.
 // Ref: #/components/schemas/AutomationExitMatcher
 type AutomationExitMatcher struct {
-	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
-	// events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
-	// The tests of the Event's own properties it must pass; absent, every Event of the action matches. The
-	// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or
-	// neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and engagement
-	// Events it may name the Broadcast or Automation that sent the message (`sentBy`).
-	Filter OptEventFilter `json:"filter"`
-	// For `email.unsubscribed`, require the source actually opted out of to be this Automation, its Topic,
-	// or all marketing email. The message that prompted the opt-out does not determine which source the
-	// Contact left. Omitted or false matches by action and filter alone.
+	Selection AutomationExitSelection `json:"selection"`
+	Filter    OptEventFilter          `json:"filter"`
+	// For email.unsubscribed, require the source opted out of to cover this Automation's marketing email.
+	// Use true to match this Automation, its Topic, or all marketing email.
 	CoversAutomationEmail OptBool `json:"coversAutomationEmail"`
 }
 
-// GetAction returns the value of Action.
-func (s *AutomationExitMatcher) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *AutomationExitMatcher) GetSelection() AutomationExitSelection {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -4627,9 +4859,9 @@ func (s *AutomationExitMatcher) GetCoversAutomationEmail() OptBool {
 	return s.CoversAutomationEmail
 }
 
-// SetAction sets the value of Action.
-func (s *AutomationExitMatcher) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *AutomationExitMatcher) SetSelection(val AutomationExitSelection) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -4642,25 +4874,18 @@ func (s *AutomationExitMatcher) SetCoversAutomationEmail(val OptBool) {
 	s.CoversAutomationEmail = val
 }
 
-// An Automation exit matcher as a request writes it.
 // Ref: #/components/schemas/AutomationExitMatcherInput
 type AutomationExitMatcherInput struct {
-	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
-	// events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
-	// The tests of the Event's own properties it must pass; omitted, every Event of the action matches.
-	// The `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by
-	// eq or neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and
-	// engagement Events it may name the Broadcast or Automation that sent the message (`sentBy`).
-	Filter OptEventFilterInput `json:"filter"`
-	// For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
-	// marketing email. Use true to match this Automation, its Topic, or all marketing email.
+	Selection AutomationExitSelectionInput `json:"selection"`
+	Filter    OptEventFilterInput          `json:"filter"`
+	// For email.unsubscribed, require the source opted out of to cover this Automation's marketing email.
+	// Use true to match this Automation, its Topic, or all marketing email.
 	CoversAutomationEmail OptBool `json:"coversAutomationEmail"`
 }
 
-// GetAction returns the value of Action.
-func (s *AutomationExitMatcherInput) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *AutomationExitMatcherInput) GetSelection() AutomationExitSelectionInput {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -4673,9 +4898,9 @@ func (s *AutomationExitMatcherInput) GetCoversAutomationEmail() OptBool {
 	return s.CoversAutomationEmail
 }
 
-// SetAction sets the value of Action.
-func (s *AutomationExitMatcherInput) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *AutomationExitMatcherInput) SetSelection(val AutomationExitSelectionInput) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -4686,6 +4911,977 @@ func (s *AutomationExitMatcherInput) SetFilter(val OptEventFilterInput) {
 // SetCoversAutomationEmail sets the value of CoversAutomationEmail.
 func (s *AutomationExitMatcherInput) SetCoversAutomationEmail(val OptBool) {
 	s.CoversAutomationEmail = val
+}
+
+// Ref: #/components/schemas/AutomationExitSelection
+type AutomationExitSelection struct {
+	OneOf AutomationExitSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationExitSelection) GetOneOf() AutomationExitSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationExitSelection) SetOneOf(val AutomationExitSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/AutomationExitSelectionInput
+type AutomationExitSelectionInput struct {
+	OneOf AutomationExitSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationExitSelectionInput) GetOneOf() AutomationExitSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationExitSelectionInput) SetOneOf(val AutomationExitSelectionInputSum) {
+	s.OneOf = val
+}
+
+// AutomationExitSelectionInputSum represents sum type.
+type AutomationExitSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                AutomationExitSelectionInputSumType
+	AutomationExitSystemSelectionInput  AutomationExitSystemSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// AutomationExitSelectionInputSumType is oneOf type of AutomationExitSelectionInputSum.
+type AutomationExitSelectionInputSumType string
+
+// Possible values for AutomationExitSelectionInputSumType.
+const (
+	AutomationExitSystemSelectionInputAutomationExitSelectionInputSum  AutomationExitSelectionInputSumType = "system"
+	CustomerEventSelectionInputAutomationExitSelectionInputSum         AutomationExitSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputAutomationExitSelectionInputSum AutomationExitSelectionInputSumType = "instanceActivity"
+)
+
+// IsAutomationExitSystemSelectionInput reports whether AutomationExitSelectionInputSum is AutomationExitSystemSelectionInput.
+func (s AutomationExitSelectionInputSum) IsAutomationExitSystemSelectionInput() bool {
+	return s.Type == AutomationExitSystemSelectionInputAutomationExitSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether AutomationExitSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationExitSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputAutomationExitSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether AutomationExitSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationExitSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputAutomationExitSelectionInputSum
+}
+
+// SetAutomationExitSystemSelectionInput sets AutomationExitSelectionInputSum to AutomationExitSystemSelectionInput.
+func (s *AutomationExitSelectionInputSum) SetAutomationExitSystemSelectionInput(v AutomationExitSystemSelectionInput) {
+	s.Type = AutomationExitSystemSelectionInputAutomationExitSelectionInputSum
+	s.AutomationExitSystemSelectionInput = v
+}
+
+// GetAutomationExitSystemSelectionInput returns AutomationExitSystemSelectionInput and true boolean if AutomationExitSelectionInputSum is AutomationExitSystemSelectionInput.
+func (s AutomationExitSelectionInputSum) GetAutomationExitSystemSelectionInput() (v AutomationExitSystemSelectionInput, ok bool) {
+	if !s.IsAutomationExitSystemSelectionInput() {
+		return v, false
+	}
+	return s.AutomationExitSystemSelectionInput, true
+}
+
+// NewAutomationExitSystemSelectionInputAutomationExitSelectionInputSum returns new AutomationExitSelectionInputSum from AutomationExitSystemSelectionInput.
+func NewAutomationExitSystemSelectionInputAutomationExitSelectionInputSum(v AutomationExitSystemSelectionInput) AutomationExitSelectionInputSum {
+	var s AutomationExitSelectionInputSum
+	s.SetAutomationExitSystemSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets AutomationExitSelectionInputSum to CustomerEventSelectionInput.
+func (s *AutomationExitSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputAutomationExitSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if AutomationExitSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationExitSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputAutomationExitSelectionInputSum returns new AutomationExitSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputAutomationExitSelectionInputSum(v CustomerEventSelectionInput) AutomationExitSelectionInputSum {
+	var s AutomationExitSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets AutomationExitSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *AutomationExitSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputAutomationExitSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if AutomationExitSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationExitSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputAutomationExitSelectionInputSum returns new AutomationExitSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputAutomationExitSelectionInputSum(v InstanceActivityEventSelectionInput) AutomationExitSelectionInputSum {
+	var s AutomationExitSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// AutomationExitSelectionSum represents sum type.
+type AutomationExitSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           AutomationExitSelectionSumType
+	AutomationExitSystemSelection  AutomationExitSystemSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// AutomationExitSelectionSumType is oneOf type of AutomationExitSelectionSum.
+type AutomationExitSelectionSumType string
+
+// Possible values for AutomationExitSelectionSumType.
+const (
+	AutomationExitSystemSelectionAutomationExitSelectionSum  AutomationExitSelectionSumType = "system"
+	CustomerEventSelectionAutomationExitSelectionSum         AutomationExitSelectionSumType = "customer"
+	InstanceActivityEventSelectionAutomationExitSelectionSum AutomationExitSelectionSumType = "instanceActivity"
+)
+
+// IsAutomationExitSystemSelection reports whether AutomationExitSelectionSum is AutomationExitSystemSelection.
+func (s AutomationExitSelectionSum) IsAutomationExitSystemSelection() bool {
+	return s.Type == AutomationExitSystemSelectionAutomationExitSelectionSum
+}
+
+// IsCustomerEventSelection reports whether AutomationExitSelectionSum is CustomerEventSelection.
+func (s AutomationExitSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionAutomationExitSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether AutomationExitSelectionSum is InstanceActivityEventSelection.
+func (s AutomationExitSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionAutomationExitSelectionSum
+}
+
+// SetAutomationExitSystemSelection sets AutomationExitSelectionSum to AutomationExitSystemSelection.
+func (s *AutomationExitSelectionSum) SetAutomationExitSystemSelection(v AutomationExitSystemSelection) {
+	s.Type = AutomationExitSystemSelectionAutomationExitSelectionSum
+	s.AutomationExitSystemSelection = v
+}
+
+// GetAutomationExitSystemSelection returns AutomationExitSystemSelection and true boolean if AutomationExitSelectionSum is AutomationExitSystemSelection.
+func (s AutomationExitSelectionSum) GetAutomationExitSystemSelection() (v AutomationExitSystemSelection, ok bool) {
+	if !s.IsAutomationExitSystemSelection() {
+		return v, false
+	}
+	return s.AutomationExitSystemSelection, true
+}
+
+// NewAutomationExitSystemSelectionAutomationExitSelectionSum returns new AutomationExitSelectionSum from AutomationExitSystemSelection.
+func NewAutomationExitSystemSelectionAutomationExitSelectionSum(v AutomationExitSystemSelection) AutomationExitSelectionSum {
+	var s AutomationExitSelectionSum
+	s.SetAutomationExitSystemSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets AutomationExitSelectionSum to CustomerEventSelection.
+func (s *AutomationExitSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionAutomationExitSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if AutomationExitSelectionSum is CustomerEventSelection.
+func (s AutomationExitSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionAutomationExitSelectionSum returns new AutomationExitSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionAutomationExitSelectionSum(v CustomerEventSelection) AutomationExitSelectionSum {
+	var s AutomationExitSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets AutomationExitSelectionSum to InstanceActivityEventSelection.
+func (s *AutomationExitSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionAutomationExitSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if AutomationExitSelectionSum is InstanceActivityEventSelection.
+func (s AutomationExitSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionAutomationExitSelectionSum returns new AutomationExitSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionAutomationExitSelectionSum(v InstanceActivityEventSelection) AutomationExitSelectionSum {
+	var s AutomationExitSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
+// Ref: #/components/schemas/AutomationExitSystemSelection
+type AutomationExitSystemSelection struct {
+	Kind     AutomationExitSystemSelectionKind `json:"kind"`
+	Action   AutomationExitAction              `json:"action"`
+	Channels []ChannelStateChannel             `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationExitSystemSelection) GetKind() AutomationExitSystemSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationExitSystemSelection) GetAction() AutomationExitAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationExitSystemSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationExitSystemSelection) SetKind(val AutomationExitSystemSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationExitSystemSelection) SetAction(val AutomationExitAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationExitSystemSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// Ref: #/components/schemas/AutomationExitSystemSelectionInput
+type AutomationExitSystemSelectionInput struct {
+	Kind     AutomationExitSystemSelectionInputKind `json:"kind"`
+	Action   AutomationExitAction                   `json:"action"`
+	Channels []ChannelStateChannel                  `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationExitSystemSelectionInput) GetKind() AutomationExitSystemSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationExitSystemSelectionInput) GetAction() AutomationExitAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationExitSystemSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationExitSystemSelectionInput) SetKind(val AutomationExitSystemSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationExitSystemSelectionInput) SetAction(val AutomationExitAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationExitSystemSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type AutomationExitSystemSelectionInputKind string
+
+const (
+	AutomationExitSystemSelectionInputKindSystem AutomationExitSystemSelectionInputKind = "system"
+)
+
+// AllValues returns all AutomationExitSystemSelectionInputKind values.
+func (AutomationExitSystemSelectionInputKind) AllValues() []AutomationExitSystemSelectionInputKind {
+	return []AutomationExitSystemSelectionInputKind{
+		AutomationExitSystemSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationExitSystemSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationExitSystemSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationExitSystemSelectionInputKind) UnmarshalText(data []byte) error {
+	switch AutomationExitSystemSelectionInputKind(data) {
+	case AutomationExitSystemSelectionInputKindSystem:
+		*s = AutomationExitSystemSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AutomationExitSystemSelectionKind string
+
+const (
+	AutomationExitSystemSelectionKindSystem AutomationExitSystemSelectionKind = "system"
+)
+
+// AllValues returns all AutomationExitSystemSelectionKind values.
+func (AutomationExitSystemSelectionKind) AllValues() []AutomationExitSystemSelectionKind {
+	return []AutomationExitSystemSelectionKind{
+		AutomationExitSystemSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationExitSystemSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationExitSystemSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationExitSystemSelectionKind) UnmarshalText(data []byte) error {
+	switch AutomationExitSystemSelectionKind(data) {
+	case AutomationExitSystemSelectionKindSystem:
+		*s = AutomationExitSystemSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// System Event actions eligible for Automation goal on at least one Channel.
+// Ref: #/components/schemas/AutomationGoalAction
+type AutomationGoalAction string
+
+const (
+	AutomationGoalActionAutomationCompleted               AutomationGoalAction = "automation.completed"
+	AutomationGoalActionAutomationEnrolled                AutomationGoalAction = "automation.enrolled"
+	AutomationGoalActionAutomationExited                  AutomationGoalAction = "automation.exited"
+	AutomationGoalActionAutomationGoalReached             AutomationGoalAction = "automation.goal_reached"
+	AutomationGoalActionContactCreated                    AutomationGoalAction = "contact.created"
+	AutomationGoalActionContactFieldChanged               AutomationGoalAction = "contact.field_changed"
+	AutomationGoalActionContactTagged                     AutomationGoalAction = "contact.tagged"
+	AutomationGoalActionContactUntagged                   AutomationGoalAction = "contact.untagged"
+	AutomationGoalActionEmailClicked                      AutomationGoalAction = "email.clicked"
+	AutomationGoalActionEmailEngagementTrackingDenied     AutomationGoalAction = "email.engagement_tracking_denied"
+	AutomationGoalActionEmailEngagementTrackingGranted    AutomationGoalAction = "email.engagement_tracking_granted"
+	AutomationGoalActionEmailOpened                       AutomationGoalAction = "email.opened"
+	AutomationGoalActionEmailUnsubscribed                 AutomationGoalAction = "email.unsubscribed"
+	AutomationGoalActionMarketingConfirmed                AutomationGoalAction = "marketing.confirmed"
+	AutomationGoalActionOnsiteFormSubmitted               AutomationGoalAction = "onsite_form.submitted"
+	AutomationGoalActionSMSClicked                        AutomationGoalAction = "sms.clicked"
+	AutomationGoalActionSMSConfirmed                      AutomationGoalAction = "sms.confirmed"
+	AutomationGoalActionSMSDelivered                      AutomationGoalAction = "sms.delivered"
+	AutomationGoalActionSMSEngagementTrackingDenied       AutomationGoalAction = "sms.engagement_tracking_denied"
+	AutomationGoalActionSMSEngagementTrackingGranted      AutomationGoalAction = "sms.engagement_tracking_granted"
+	AutomationGoalActionSMSReceived                       AutomationGoalAction = "sms.received"
+	AutomationGoalActionSMSUndelivered                    AutomationGoalAction = "sms.undelivered"
+	AutomationGoalActionSMSUnsubscribed                   AutomationGoalAction = "sms.unsubscribed"
+	AutomationGoalActionTelegramBound                     AutomationGoalAction = "telegram.bound"
+	AutomationGoalActionTelegramClicked                   AutomationGoalAction = "telegram.clicked"
+	AutomationGoalActionTelegramEngagementTrackingDenied  AutomationGoalAction = "telegram.engagement_tracking_denied"
+	AutomationGoalActionTelegramEngagementTrackingGranted AutomationGoalAction = "telegram.engagement_tracking_granted"
+	AutomationGoalActionTelegramReceived                  AutomationGoalAction = "telegram.received"
+	AutomationGoalActionTelegramUnbound                   AutomationGoalAction = "telegram.unbound"
+	AutomationGoalActionTelegramUnsubscribed              AutomationGoalAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all AutomationGoalAction values.
+func (AutomationGoalAction) AllValues() []AutomationGoalAction {
+	return []AutomationGoalAction{
+		AutomationGoalActionAutomationCompleted,
+		AutomationGoalActionAutomationEnrolled,
+		AutomationGoalActionAutomationExited,
+		AutomationGoalActionAutomationGoalReached,
+		AutomationGoalActionContactCreated,
+		AutomationGoalActionContactFieldChanged,
+		AutomationGoalActionContactTagged,
+		AutomationGoalActionContactUntagged,
+		AutomationGoalActionEmailClicked,
+		AutomationGoalActionEmailEngagementTrackingDenied,
+		AutomationGoalActionEmailEngagementTrackingGranted,
+		AutomationGoalActionEmailOpened,
+		AutomationGoalActionEmailUnsubscribed,
+		AutomationGoalActionMarketingConfirmed,
+		AutomationGoalActionOnsiteFormSubmitted,
+		AutomationGoalActionSMSClicked,
+		AutomationGoalActionSMSConfirmed,
+		AutomationGoalActionSMSDelivered,
+		AutomationGoalActionSMSEngagementTrackingDenied,
+		AutomationGoalActionSMSEngagementTrackingGranted,
+		AutomationGoalActionSMSReceived,
+		AutomationGoalActionSMSUndelivered,
+		AutomationGoalActionSMSUnsubscribed,
+		AutomationGoalActionTelegramBound,
+		AutomationGoalActionTelegramClicked,
+		AutomationGoalActionTelegramEngagementTrackingDenied,
+		AutomationGoalActionTelegramEngagementTrackingGranted,
+		AutomationGoalActionTelegramReceived,
+		AutomationGoalActionTelegramUnbound,
+		AutomationGoalActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationGoalAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationGoalActionAutomationCompleted:
+		return []byte(s), nil
+	case AutomationGoalActionAutomationEnrolled:
+		return []byte(s), nil
+	case AutomationGoalActionAutomationExited:
+		return []byte(s), nil
+	case AutomationGoalActionAutomationGoalReached:
+		return []byte(s), nil
+	case AutomationGoalActionContactCreated:
+		return []byte(s), nil
+	case AutomationGoalActionContactFieldChanged:
+		return []byte(s), nil
+	case AutomationGoalActionContactTagged:
+		return []byte(s), nil
+	case AutomationGoalActionContactUntagged:
+		return []byte(s), nil
+	case AutomationGoalActionEmailClicked:
+		return []byte(s), nil
+	case AutomationGoalActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationGoalActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationGoalActionEmailOpened:
+		return []byte(s), nil
+	case AutomationGoalActionEmailUnsubscribed:
+		return []byte(s), nil
+	case AutomationGoalActionMarketingConfirmed:
+		return []byte(s), nil
+	case AutomationGoalActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case AutomationGoalActionSMSClicked:
+		return []byte(s), nil
+	case AutomationGoalActionSMSConfirmed:
+		return []byte(s), nil
+	case AutomationGoalActionSMSDelivered:
+		return []byte(s), nil
+	case AutomationGoalActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationGoalActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationGoalActionSMSReceived:
+		return []byte(s), nil
+	case AutomationGoalActionSMSUndelivered:
+		return []byte(s), nil
+	case AutomationGoalActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramBound:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramClicked:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramReceived:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramUnbound:
+		return []byte(s), nil
+	case AutomationGoalActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
+	switch AutomationGoalAction(data) {
+	case AutomationGoalActionAutomationCompleted:
+		*s = AutomationGoalActionAutomationCompleted
+		return nil
+	case AutomationGoalActionAutomationEnrolled:
+		*s = AutomationGoalActionAutomationEnrolled
+		return nil
+	case AutomationGoalActionAutomationExited:
+		*s = AutomationGoalActionAutomationExited
+		return nil
+	case AutomationGoalActionAutomationGoalReached:
+		*s = AutomationGoalActionAutomationGoalReached
+		return nil
+	case AutomationGoalActionContactCreated:
+		*s = AutomationGoalActionContactCreated
+		return nil
+	case AutomationGoalActionContactFieldChanged:
+		*s = AutomationGoalActionContactFieldChanged
+		return nil
+	case AutomationGoalActionContactTagged:
+		*s = AutomationGoalActionContactTagged
+		return nil
+	case AutomationGoalActionContactUntagged:
+		*s = AutomationGoalActionContactUntagged
+		return nil
+	case AutomationGoalActionEmailClicked:
+		*s = AutomationGoalActionEmailClicked
+		return nil
+	case AutomationGoalActionEmailEngagementTrackingDenied:
+		*s = AutomationGoalActionEmailEngagementTrackingDenied
+		return nil
+	case AutomationGoalActionEmailEngagementTrackingGranted:
+		*s = AutomationGoalActionEmailEngagementTrackingGranted
+		return nil
+	case AutomationGoalActionEmailOpened:
+		*s = AutomationGoalActionEmailOpened
+		return nil
+	case AutomationGoalActionEmailUnsubscribed:
+		*s = AutomationGoalActionEmailUnsubscribed
+		return nil
+	case AutomationGoalActionMarketingConfirmed:
+		*s = AutomationGoalActionMarketingConfirmed
+		return nil
+	case AutomationGoalActionOnsiteFormSubmitted:
+		*s = AutomationGoalActionOnsiteFormSubmitted
+		return nil
+	case AutomationGoalActionSMSClicked:
+		*s = AutomationGoalActionSMSClicked
+		return nil
+	case AutomationGoalActionSMSConfirmed:
+		*s = AutomationGoalActionSMSConfirmed
+		return nil
+	case AutomationGoalActionSMSDelivered:
+		*s = AutomationGoalActionSMSDelivered
+		return nil
+	case AutomationGoalActionSMSEngagementTrackingDenied:
+		*s = AutomationGoalActionSMSEngagementTrackingDenied
+		return nil
+	case AutomationGoalActionSMSEngagementTrackingGranted:
+		*s = AutomationGoalActionSMSEngagementTrackingGranted
+		return nil
+	case AutomationGoalActionSMSReceived:
+		*s = AutomationGoalActionSMSReceived
+		return nil
+	case AutomationGoalActionSMSUndelivered:
+		*s = AutomationGoalActionSMSUndelivered
+		return nil
+	case AutomationGoalActionSMSUnsubscribed:
+		*s = AutomationGoalActionSMSUnsubscribed
+		return nil
+	case AutomationGoalActionTelegramBound:
+		*s = AutomationGoalActionTelegramBound
+		return nil
+	case AutomationGoalActionTelegramClicked:
+		*s = AutomationGoalActionTelegramClicked
+		return nil
+	case AutomationGoalActionTelegramEngagementTrackingDenied:
+		*s = AutomationGoalActionTelegramEngagementTrackingDenied
+		return nil
+	case AutomationGoalActionTelegramEngagementTrackingGranted:
+		*s = AutomationGoalActionTelegramEngagementTrackingGranted
+		return nil
+	case AutomationGoalActionTelegramReceived:
+		*s = AutomationGoalActionTelegramReceived
+		return nil
+	case AutomationGoalActionTelegramUnbound:
+		*s = AutomationGoalActionTelegramUnbound
+		return nil
+	case AutomationGoalActionTelegramUnsubscribed:
+		*s = AutomationGoalActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AutomationGoalSelection
+type AutomationGoalSelection struct {
+	OneOf AutomationGoalSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationGoalSelection) GetOneOf() AutomationGoalSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationGoalSelection) SetOneOf(val AutomationGoalSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/AutomationGoalSelectionInput
+type AutomationGoalSelectionInput struct {
+	OneOf AutomationGoalSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationGoalSelectionInput) GetOneOf() AutomationGoalSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationGoalSelectionInput) SetOneOf(val AutomationGoalSelectionInputSum) {
+	s.OneOf = val
+}
+
+// AutomationGoalSelectionInputSum represents sum type.
+type AutomationGoalSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                AutomationGoalSelectionInputSumType
+	AutomationGoalSystemSelectionInput  AutomationGoalSystemSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// AutomationGoalSelectionInputSumType is oneOf type of AutomationGoalSelectionInputSum.
+type AutomationGoalSelectionInputSumType string
+
+// Possible values for AutomationGoalSelectionInputSumType.
+const (
+	AutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum  AutomationGoalSelectionInputSumType = "system"
+	CustomerEventSelectionInputAutomationGoalSelectionInputSum         AutomationGoalSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputAutomationGoalSelectionInputSum AutomationGoalSelectionInputSumType = "instanceActivity"
+)
+
+// IsAutomationGoalSystemSelectionInput reports whether AutomationGoalSelectionInputSum is AutomationGoalSystemSelectionInput.
+func (s AutomationGoalSelectionInputSum) IsAutomationGoalSystemSelectionInput() bool {
+	return s.Type == AutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether AutomationGoalSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationGoalSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputAutomationGoalSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether AutomationGoalSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationGoalSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputAutomationGoalSelectionInputSum
+}
+
+// SetAutomationGoalSystemSelectionInput sets AutomationGoalSelectionInputSum to AutomationGoalSystemSelectionInput.
+func (s *AutomationGoalSelectionInputSum) SetAutomationGoalSystemSelectionInput(v AutomationGoalSystemSelectionInput) {
+	s.Type = AutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum
+	s.AutomationGoalSystemSelectionInput = v
+}
+
+// GetAutomationGoalSystemSelectionInput returns AutomationGoalSystemSelectionInput and true boolean if AutomationGoalSelectionInputSum is AutomationGoalSystemSelectionInput.
+func (s AutomationGoalSelectionInputSum) GetAutomationGoalSystemSelectionInput() (v AutomationGoalSystemSelectionInput, ok bool) {
+	if !s.IsAutomationGoalSystemSelectionInput() {
+		return v, false
+	}
+	return s.AutomationGoalSystemSelectionInput, true
+}
+
+// NewAutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum returns new AutomationGoalSelectionInputSum from AutomationGoalSystemSelectionInput.
+func NewAutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum(v AutomationGoalSystemSelectionInput) AutomationGoalSelectionInputSum {
+	var s AutomationGoalSelectionInputSum
+	s.SetAutomationGoalSystemSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets AutomationGoalSelectionInputSum to CustomerEventSelectionInput.
+func (s *AutomationGoalSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputAutomationGoalSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if AutomationGoalSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationGoalSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputAutomationGoalSelectionInputSum returns new AutomationGoalSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputAutomationGoalSelectionInputSum(v CustomerEventSelectionInput) AutomationGoalSelectionInputSum {
+	var s AutomationGoalSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets AutomationGoalSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *AutomationGoalSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputAutomationGoalSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if AutomationGoalSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationGoalSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputAutomationGoalSelectionInputSum returns new AutomationGoalSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputAutomationGoalSelectionInputSum(v InstanceActivityEventSelectionInput) AutomationGoalSelectionInputSum {
+	var s AutomationGoalSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// AutomationGoalSelectionSum represents sum type.
+type AutomationGoalSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           AutomationGoalSelectionSumType
+	AutomationGoalSystemSelection  AutomationGoalSystemSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// AutomationGoalSelectionSumType is oneOf type of AutomationGoalSelectionSum.
+type AutomationGoalSelectionSumType string
+
+// Possible values for AutomationGoalSelectionSumType.
+const (
+	AutomationGoalSystemSelectionAutomationGoalSelectionSum  AutomationGoalSelectionSumType = "system"
+	CustomerEventSelectionAutomationGoalSelectionSum         AutomationGoalSelectionSumType = "customer"
+	InstanceActivityEventSelectionAutomationGoalSelectionSum AutomationGoalSelectionSumType = "instanceActivity"
+)
+
+// IsAutomationGoalSystemSelection reports whether AutomationGoalSelectionSum is AutomationGoalSystemSelection.
+func (s AutomationGoalSelectionSum) IsAutomationGoalSystemSelection() bool {
+	return s.Type == AutomationGoalSystemSelectionAutomationGoalSelectionSum
+}
+
+// IsCustomerEventSelection reports whether AutomationGoalSelectionSum is CustomerEventSelection.
+func (s AutomationGoalSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionAutomationGoalSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether AutomationGoalSelectionSum is InstanceActivityEventSelection.
+func (s AutomationGoalSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionAutomationGoalSelectionSum
+}
+
+// SetAutomationGoalSystemSelection sets AutomationGoalSelectionSum to AutomationGoalSystemSelection.
+func (s *AutomationGoalSelectionSum) SetAutomationGoalSystemSelection(v AutomationGoalSystemSelection) {
+	s.Type = AutomationGoalSystemSelectionAutomationGoalSelectionSum
+	s.AutomationGoalSystemSelection = v
+}
+
+// GetAutomationGoalSystemSelection returns AutomationGoalSystemSelection and true boolean if AutomationGoalSelectionSum is AutomationGoalSystemSelection.
+func (s AutomationGoalSelectionSum) GetAutomationGoalSystemSelection() (v AutomationGoalSystemSelection, ok bool) {
+	if !s.IsAutomationGoalSystemSelection() {
+		return v, false
+	}
+	return s.AutomationGoalSystemSelection, true
+}
+
+// NewAutomationGoalSystemSelectionAutomationGoalSelectionSum returns new AutomationGoalSelectionSum from AutomationGoalSystemSelection.
+func NewAutomationGoalSystemSelectionAutomationGoalSelectionSum(v AutomationGoalSystemSelection) AutomationGoalSelectionSum {
+	var s AutomationGoalSelectionSum
+	s.SetAutomationGoalSystemSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets AutomationGoalSelectionSum to CustomerEventSelection.
+func (s *AutomationGoalSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionAutomationGoalSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if AutomationGoalSelectionSum is CustomerEventSelection.
+func (s AutomationGoalSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionAutomationGoalSelectionSum returns new AutomationGoalSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionAutomationGoalSelectionSum(v CustomerEventSelection) AutomationGoalSelectionSum {
+	var s AutomationGoalSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets AutomationGoalSelectionSum to InstanceActivityEventSelection.
+func (s *AutomationGoalSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionAutomationGoalSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if AutomationGoalSelectionSum is InstanceActivityEventSelection.
+func (s AutomationGoalSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionAutomationGoalSelectionSum returns new AutomationGoalSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionAutomationGoalSelectionSum(v InstanceActivityEventSelection) AutomationGoalSelectionSum {
+	var s AutomationGoalSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
+// Ref: #/components/schemas/AutomationGoalSystemSelection
+type AutomationGoalSystemSelection struct {
+	Kind     AutomationGoalSystemSelectionKind `json:"kind"`
+	Action   AutomationGoalAction              `json:"action"`
+	Channels []ChannelStateChannel             `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationGoalSystemSelection) GetKind() AutomationGoalSystemSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationGoalSystemSelection) GetAction() AutomationGoalAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationGoalSystemSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationGoalSystemSelection) SetKind(val AutomationGoalSystemSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationGoalSystemSelection) SetAction(val AutomationGoalAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationGoalSystemSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// Ref: #/components/schemas/AutomationGoalSystemSelectionInput
+type AutomationGoalSystemSelectionInput struct {
+	Kind     AutomationGoalSystemSelectionInputKind `json:"kind"`
+	Action   AutomationGoalAction                   `json:"action"`
+	Channels []ChannelStateChannel                  `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationGoalSystemSelectionInput) GetKind() AutomationGoalSystemSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationGoalSystemSelectionInput) GetAction() AutomationGoalAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationGoalSystemSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationGoalSystemSelectionInput) SetKind(val AutomationGoalSystemSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationGoalSystemSelectionInput) SetAction(val AutomationGoalAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationGoalSystemSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type AutomationGoalSystemSelectionInputKind string
+
+const (
+	AutomationGoalSystemSelectionInputKindSystem AutomationGoalSystemSelectionInputKind = "system"
+)
+
+// AllValues returns all AutomationGoalSystemSelectionInputKind values.
+func (AutomationGoalSystemSelectionInputKind) AllValues() []AutomationGoalSystemSelectionInputKind {
+	return []AutomationGoalSystemSelectionInputKind{
+		AutomationGoalSystemSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationGoalSystemSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationGoalSystemSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationGoalSystemSelectionInputKind) UnmarshalText(data []byte) error {
+	switch AutomationGoalSystemSelectionInputKind(data) {
+	case AutomationGoalSystemSelectionInputKindSystem:
+		*s = AutomationGoalSystemSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AutomationGoalSystemSelectionKind string
+
+const (
+	AutomationGoalSystemSelectionKindSystem AutomationGoalSystemSelectionKind = "system"
+)
+
+// AllValues returns all AutomationGoalSystemSelectionKind values.
+func (AutomationGoalSystemSelectionKind) AllValues() []AutomationGoalSystemSelectionKind {
+	return []AutomationGoalSystemSelectionKind{
+		AutomationGoalSystemSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationGoalSystemSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationGoalSystemSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationGoalSystemSelectionKind) UnmarshalText(data []byte) error {
+	switch AutomationGoalSystemSelectionKind(data) {
+	case AutomationGoalSystemSelectionKindSystem:
+		*s = AutomationGoalSystemSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Closed error kind of an HTTP step's body.
@@ -8461,6 +9657,611 @@ func (s *AutomationVersionStepFigures) SetRevenuePerRecipient(val RevenuePerReci
 	s.RevenuePerRecipient = val
 }
 
+// System Event actions eligible for Automation wait on at least one Channel.
+// Ref: #/components/schemas/AutomationWaitAction
+type AutomationWaitAction string
+
+const (
+	AutomationWaitActionAutomationCompleted               AutomationWaitAction = "automation.completed"
+	AutomationWaitActionAutomationEnrolled                AutomationWaitAction = "automation.enrolled"
+	AutomationWaitActionAutomationExited                  AutomationWaitAction = "automation.exited"
+	AutomationWaitActionAutomationGoalReached             AutomationWaitAction = "automation.goal_reached"
+	AutomationWaitActionContactCreated                    AutomationWaitAction = "contact.created"
+	AutomationWaitActionContactFieldChanged               AutomationWaitAction = "contact.field_changed"
+	AutomationWaitActionContactTagged                     AutomationWaitAction = "contact.tagged"
+	AutomationWaitActionContactUntagged                   AutomationWaitAction = "contact.untagged"
+	AutomationWaitActionEmailClicked                      AutomationWaitAction = "email.clicked"
+	AutomationWaitActionEmailEngagementTrackingDenied     AutomationWaitAction = "email.engagement_tracking_denied"
+	AutomationWaitActionEmailEngagementTrackingGranted    AutomationWaitAction = "email.engagement_tracking_granted"
+	AutomationWaitActionEmailOpened                       AutomationWaitAction = "email.opened"
+	AutomationWaitActionEmailUnsubscribed                 AutomationWaitAction = "email.unsubscribed"
+	AutomationWaitActionMarketingConfirmed                AutomationWaitAction = "marketing.confirmed"
+	AutomationWaitActionOnsiteFormSubmitted               AutomationWaitAction = "onsite_form.submitted"
+	AutomationWaitActionSMSClicked                        AutomationWaitAction = "sms.clicked"
+	AutomationWaitActionSMSConfirmed                      AutomationWaitAction = "sms.confirmed"
+	AutomationWaitActionSMSDelivered                      AutomationWaitAction = "sms.delivered"
+	AutomationWaitActionSMSEngagementTrackingDenied       AutomationWaitAction = "sms.engagement_tracking_denied"
+	AutomationWaitActionSMSEngagementTrackingGranted      AutomationWaitAction = "sms.engagement_tracking_granted"
+	AutomationWaitActionSMSReceived                       AutomationWaitAction = "sms.received"
+	AutomationWaitActionSMSUndelivered                    AutomationWaitAction = "sms.undelivered"
+	AutomationWaitActionSMSUnsubscribed                   AutomationWaitAction = "sms.unsubscribed"
+	AutomationWaitActionTelegramBound                     AutomationWaitAction = "telegram.bound"
+	AutomationWaitActionTelegramClicked                   AutomationWaitAction = "telegram.clicked"
+	AutomationWaitActionTelegramEngagementTrackingDenied  AutomationWaitAction = "telegram.engagement_tracking_denied"
+	AutomationWaitActionTelegramEngagementTrackingGranted AutomationWaitAction = "telegram.engagement_tracking_granted"
+	AutomationWaitActionTelegramReceived                  AutomationWaitAction = "telegram.received"
+	AutomationWaitActionTelegramUnbound                   AutomationWaitAction = "telegram.unbound"
+	AutomationWaitActionTelegramUnsubscribed              AutomationWaitAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all AutomationWaitAction values.
+func (AutomationWaitAction) AllValues() []AutomationWaitAction {
+	return []AutomationWaitAction{
+		AutomationWaitActionAutomationCompleted,
+		AutomationWaitActionAutomationEnrolled,
+		AutomationWaitActionAutomationExited,
+		AutomationWaitActionAutomationGoalReached,
+		AutomationWaitActionContactCreated,
+		AutomationWaitActionContactFieldChanged,
+		AutomationWaitActionContactTagged,
+		AutomationWaitActionContactUntagged,
+		AutomationWaitActionEmailClicked,
+		AutomationWaitActionEmailEngagementTrackingDenied,
+		AutomationWaitActionEmailEngagementTrackingGranted,
+		AutomationWaitActionEmailOpened,
+		AutomationWaitActionEmailUnsubscribed,
+		AutomationWaitActionMarketingConfirmed,
+		AutomationWaitActionOnsiteFormSubmitted,
+		AutomationWaitActionSMSClicked,
+		AutomationWaitActionSMSConfirmed,
+		AutomationWaitActionSMSDelivered,
+		AutomationWaitActionSMSEngagementTrackingDenied,
+		AutomationWaitActionSMSEngagementTrackingGranted,
+		AutomationWaitActionSMSReceived,
+		AutomationWaitActionSMSUndelivered,
+		AutomationWaitActionSMSUnsubscribed,
+		AutomationWaitActionTelegramBound,
+		AutomationWaitActionTelegramClicked,
+		AutomationWaitActionTelegramEngagementTrackingDenied,
+		AutomationWaitActionTelegramEngagementTrackingGranted,
+		AutomationWaitActionTelegramReceived,
+		AutomationWaitActionTelegramUnbound,
+		AutomationWaitActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWaitAction) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWaitActionAutomationCompleted:
+		return []byte(s), nil
+	case AutomationWaitActionAutomationEnrolled:
+		return []byte(s), nil
+	case AutomationWaitActionAutomationExited:
+		return []byte(s), nil
+	case AutomationWaitActionAutomationGoalReached:
+		return []byte(s), nil
+	case AutomationWaitActionContactCreated:
+		return []byte(s), nil
+	case AutomationWaitActionContactFieldChanged:
+		return []byte(s), nil
+	case AutomationWaitActionContactTagged:
+		return []byte(s), nil
+	case AutomationWaitActionContactUntagged:
+		return []byte(s), nil
+	case AutomationWaitActionEmailClicked:
+		return []byte(s), nil
+	case AutomationWaitActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationWaitActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationWaitActionEmailOpened:
+		return []byte(s), nil
+	case AutomationWaitActionEmailUnsubscribed:
+		return []byte(s), nil
+	case AutomationWaitActionMarketingConfirmed:
+		return []byte(s), nil
+	case AutomationWaitActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case AutomationWaitActionSMSClicked:
+		return []byte(s), nil
+	case AutomationWaitActionSMSConfirmed:
+		return []byte(s), nil
+	case AutomationWaitActionSMSDelivered:
+		return []byte(s), nil
+	case AutomationWaitActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationWaitActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationWaitActionSMSReceived:
+		return []byte(s), nil
+	case AutomationWaitActionSMSUndelivered:
+		return []byte(s), nil
+	case AutomationWaitActionSMSUnsubscribed:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramBound:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramClicked:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramReceived:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramUnbound:
+		return []byte(s), nil
+	case AutomationWaitActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
+	switch AutomationWaitAction(data) {
+	case AutomationWaitActionAutomationCompleted:
+		*s = AutomationWaitActionAutomationCompleted
+		return nil
+	case AutomationWaitActionAutomationEnrolled:
+		*s = AutomationWaitActionAutomationEnrolled
+		return nil
+	case AutomationWaitActionAutomationExited:
+		*s = AutomationWaitActionAutomationExited
+		return nil
+	case AutomationWaitActionAutomationGoalReached:
+		*s = AutomationWaitActionAutomationGoalReached
+		return nil
+	case AutomationWaitActionContactCreated:
+		*s = AutomationWaitActionContactCreated
+		return nil
+	case AutomationWaitActionContactFieldChanged:
+		*s = AutomationWaitActionContactFieldChanged
+		return nil
+	case AutomationWaitActionContactTagged:
+		*s = AutomationWaitActionContactTagged
+		return nil
+	case AutomationWaitActionContactUntagged:
+		*s = AutomationWaitActionContactUntagged
+		return nil
+	case AutomationWaitActionEmailClicked:
+		*s = AutomationWaitActionEmailClicked
+		return nil
+	case AutomationWaitActionEmailEngagementTrackingDenied:
+		*s = AutomationWaitActionEmailEngagementTrackingDenied
+		return nil
+	case AutomationWaitActionEmailEngagementTrackingGranted:
+		*s = AutomationWaitActionEmailEngagementTrackingGranted
+		return nil
+	case AutomationWaitActionEmailOpened:
+		*s = AutomationWaitActionEmailOpened
+		return nil
+	case AutomationWaitActionEmailUnsubscribed:
+		*s = AutomationWaitActionEmailUnsubscribed
+		return nil
+	case AutomationWaitActionMarketingConfirmed:
+		*s = AutomationWaitActionMarketingConfirmed
+		return nil
+	case AutomationWaitActionOnsiteFormSubmitted:
+		*s = AutomationWaitActionOnsiteFormSubmitted
+		return nil
+	case AutomationWaitActionSMSClicked:
+		*s = AutomationWaitActionSMSClicked
+		return nil
+	case AutomationWaitActionSMSConfirmed:
+		*s = AutomationWaitActionSMSConfirmed
+		return nil
+	case AutomationWaitActionSMSDelivered:
+		*s = AutomationWaitActionSMSDelivered
+		return nil
+	case AutomationWaitActionSMSEngagementTrackingDenied:
+		*s = AutomationWaitActionSMSEngagementTrackingDenied
+		return nil
+	case AutomationWaitActionSMSEngagementTrackingGranted:
+		*s = AutomationWaitActionSMSEngagementTrackingGranted
+		return nil
+	case AutomationWaitActionSMSReceived:
+		*s = AutomationWaitActionSMSReceived
+		return nil
+	case AutomationWaitActionSMSUndelivered:
+		*s = AutomationWaitActionSMSUndelivered
+		return nil
+	case AutomationWaitActionSMSUnsubscribed:
+		*s = AutomationWaitActionSMSUnsubscribed
+		return nil
+	case AutomationWaitActionTelegramBound:
+		*s = AutomationWaitActionTelegramBound
+		return nil
+	case AutomationWaitActionTelegramClicked:
+		*s = AutomationWaitActionTelegramClicked
+		return nil
+	case AutomationWaitActionTelegramEngagementTrackingDenied:
+		*s = AutomationWaitActionTelegramEngagementTrackingDenied
+		return nil
+	case AutomationWaitActionTelegramEngagementTrackingGranted:
+		*s = AutomationWaitActionTelegramEngagementTrackingGranted
+		return nil
+	case AutomationWaitActionTelegramReceived:
+		*s = AutomationWaitActionTelegramReceived
+		return nil
+	case AutomationWaitActionTelegramUnbound:
+		*s = AutomationWaitActionTelegramUnbound
+		return nil
+	case AutomationWaitActionTelegramUnsubscribed:
+		*s = AutomationWaitActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/AutomationWaitSelection
+type AutomationWaitSelection struct {
+	OneOf AutomationWaitSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationWaitSelection) GetOneOf() AutomationWaitSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationWaitSelection) SetOneOf(val AutomationWaitSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/AutomationWaitSelectionInput
+type AutomationWaitSelectionInput struct {
+	OneOf AutomationWaitSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationWaitSelectionInput) GetOneOf() AutomationWaitSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationWaitSelectionInput) SetOneOf(val AutomationWaitSelectionInputSum) {
+	s.OneOf = val
+}
+
+// AutomationWaitSelectionInputSum represents sum type.
+type AutomationWaitSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                AutomationWaitSelectionInputSumType
+	AutomationWaitSystemSelectionInput  AutomationWaitSystemSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// AutomationWaitSelectionInputSumType is oneOf type of AutomationWaitSelectionInputSum.
+type AutomationWaitSelectionInputSumType string
+
+// Possible values for AutomationWaitSelectionInputSumType.
+const (
+	AutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum  AutomationWaitSelectionInputSumType = "system"
+	CustomerEventSelectionInputAutomationWaitSelectionInputSum         AutomationWaitSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputAutomationWaitSelectionInputSum AutomationWaitSelectionInputSumType = "instanceActivity"
+)
+
+// IsAutomationWaitSystemSelectionInput reports whether AutomationWaitSelectionInputSum is AutomationWaitSystemSelectionInput.
+func (s AutomationWaitSelectionInputSum) IsAutomationWaitSystemSelectionInput() bool {
+	return s.Type == AutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether AutomationWaitSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationWaitSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputAutomationWaitSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether AutomationWaitSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationWaitSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputAutomationWaitSelectionInputSum
+}
+
+// SetAutomationWaitSystemSelectionInput sets AutomationWaitSelectionInputSum to AutomationWaitSystemSelectionInput.
+func (s *AutomationWaitSelectionInputSum) SetAutomationWaitSystemSelectionInput(v AutomationWaitSystemSelectionInput) {
+	s.Type = AutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum
+	s.AutomationWaitSystemSelectionInput = v
+}
+
+// GetAutomationWaitSystemSelectionInput returns AutomationWaitSystemSelectionInput and true boolean if AutomationWaitSelectionInputSum is AutomationWaitSystemSelectionInput.
+func (s AutomationWaitSelectionInputSum) GetAutomationWaitSystemSelectionInput() (v AutomationWaitSystemSelectionInput, ok bool) {
+	if !s.IsAutomationWaitSystemSelectionInput() {
+		return v, false
+	}
+	return s.AutomationWaitSystemSelectionInput, true
+}
+
+// NewAutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum returns new AutomationWaitSelectionInputSum from AutomationWaitSystemSelectionInput.
+func NewAutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum(v AutomationWaitSystemSelectionInput) AutomationWaitSelectionInputSum {
+	var s AutomationWaitSelectionInputSum
+	s.SetAutomationWaitSystemSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets AutomationWaitSelectionInputSum to CustomerEventSelectionInput.
+func (s *AutomationWaitSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputAutomationWaitSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if AutomationWaitSelectionInputSum is CustomerEventSelectionInput.
+func (s AutomationWaitSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputAutomationWaitSelectionInputSum returns new AutomationWaitSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputAutomationWaitSelectionInputSum(v CustomerEventSelectionInput) AutomationWaitSelectionInputSum {
+	var s AutomationWaitSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets AutomationWaitSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *AutomationWaitSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputAutomationWaitSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if AutomationWaitSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s AutomationWaitSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputAutomationWaitSelectionInputSum returns new AutomationWaitSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputAutomationWaitSelectionInputSum(v InstanceActivityEventSelectionInput) AutomationWaitSelectionInputSum {
+	var s AutomationWaitSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// AutomationWaitSelectionSum represents sum type.
+type AutomationWaitSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           AutomationWaitSelectionSumType
+	AutomationWaitSystemSelection  AutomationWaitSystemSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// AutomationWaitSelectionSumType is oneOf type of AutomationWaitSelectionSum.
+type AutomationWaitSelectionSumType string
+
+// Possible values for AutomationWaitSelectionSumType.
+const (
+	AutomationWaitSystemSelectionAutomationWaitSelectionSum  AutomationWaitSelectionSumType = "system"
+	CustomerEventSelectionAutomationWaitSelectionSum         AutomationWaitSelectionSumType = "customer"
+	InstanceActivityEventSelectionAutomationWaitSelectionSum AutomationWaitSelectionSumType = "instanceActivity"
+)
+
+// IsAutomationWaitSystemSelection reports whether AutomationWaitSelectionSum is AutomationWaitSystemSelection.
+func (s AutomationWaitSelectionSum) IsAutomationWaitSystemSelection() bool {
+	return s.Type == AutomationWaitSystemSelectionAutomationWaitSelectionSum
+}
+
+// IsCustomerEventSelection reports whether AutomationWaitSelectionSum is CustomerEventSelection.
+func (s AutomationWaitSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionAutomationWaitSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether AutomationWaitSelectionSum is InstanceActivityEventSelection.
+func (s AutomationWaitSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionAutomationWaitSelectionSum
+}
+
+// SetAutomationWaitSystemSelection sets AutomationWaitSelectionSum to AutomationWaitSystemSelection.
+func (s *AutomationWaitSelectionSum) SetAutomationWaitSystemSelection(v AutomationWaitSystemSelection) {
+	s.Type = AutomationWaitSystemSelectionAutomationWaitSelectionSum
+	s.AutomationWaitSystemSelection = v
+}
+
+// GetAutomationWaitSystemSelection returns AutomationWaitSystemSelection and true boolean if AutomationWaitSelectionSum is AutomationWaitSystemSelection.
+func (s AutomationWaitSelectionSum) GetAutomationWaitSystemSelection() (v AutomationWaitSystemSelection, ok bool) {
+	if !s.IsAutomationWaitSystemSelection() {
+		return v, false
+	}
+	return s.AutomationWaitSystemSelection, true
+}
+
+// NewAutomationWaitSystemSelectionAutomationWaitSelectionSum returns new AutomationWaitSelectionSum from AutomationWaitSystemSelection.
+func NewAutomationWaitSystemSelectionAutomationWaitSelectionSum(v AutomationWaitSystemSelection) AutomationWaitSelectionSum {
+	var s AutomationWaitSelectionSum
+	s.SetAutomationWaitSystemSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets AutomationWaitSelectionSum to CustomerEventSelection.
+func (s *AutomationWaitSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionAutomationWaitSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if AutomationWaitSelectionSum is CustomerEventSelection.
+func (s AutomationWaitSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionAutomationWaitSelectionSum returns new AutomationWaitSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionAutomationWaitSelectionSum(v CustomerEventSelection) AutomationWaitSelectionSum {
+	var s AutomationWaitSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets AutomationWaitSelectionSum to InstanceActivityEventSelection.
+func (s *AutomationWaitSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionAutomationWaitSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if AutomationWaitSelectionSum is InstanceActivityEventSelection.
+func (s AutomationWaitSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionAutomationWaitSelectionSum returns new AutomationWaitSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionAutomationWaitSelectionSum(v InstanceActivityEventSelection) AutomationWaitSelectionSum {
+	var s AutomationWaitSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
+// Ref: #/components/schemas/AutomationWaitSystemSelection
+type AutomationWaitSystemSelection struct {
+	Kind     AutomationWaitSystemSelectionKind `json:"kind"`
+	Action   AutomationWaitAction              `json:"action"`
+	Channels []ChannelStateChannel             `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationWaitSystemSelection) GetKind() AutomationWaitSystemSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationWaitSystemSelection) GetAction() AutomationWaitAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationWaitSystemSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationWaitSystemSelection) SetKind(val AutomationWaitSystemSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationWaitSystemSelection) SetAction(val AutomationWaitAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationWaitSystemSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// Ref: #/components/schemas/AutomationWaitSystemSelectionInput
+type AutomationWaitSystemSelectionInput struct {
+	Kind     AutomationWaitSystemSelectionInputKind `json:"kind"`
+	Action   AutomationWaitAction                   `json:"action"`
+	Channels []ChannelStateChannel                  `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AutomationWaitSystemSelectionInput) GetKind() AutomationWaitSystemSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationWaitSystemSelectionInput) GetAction() AutomationWaitAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *AutomationWaitSystemSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *AutomationWaitSystemSelectionInput) SetKind(val AutomationWaitSystemSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationWaitSystemSelectionInput) SetAction(val AutomationWaitAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AutomationWaitSystemSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type AutomationWaitSystemSelectionInputKind string
+
+const (
+	AutomationWaitSystemSelectionInputKindSystem AutomationWaitSystemSelectionInputKind = "system"
+)
+
+// AllValues returns all AutomationWaitSystemSelectionInputKind values.
+func (AutomationWaitSystemSelectionInputKind) AllValues() []AutomationWaitSystemSelectionInputKind {
+	return []AutomationWaitSystemSelectionInputKind{
+		AutomationWaitSystemSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWaitSystemSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWaitSystemSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWaitSystemSelectionInputKind) UnmarshalText(data []byte) error {
+	switch AutomationWaitSystemSelectionInputKind(data) {
+	case AutomationWaitSystemSelectionInputKindSystem:
+		*s = AutomationWaitSystemSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AutomationWaitSystemSelectionKind string
+
+const (
+	AutomationWaitSystemSelectionKindSystem AutomationWaitSystemSelectionKind = "system"
+)
+
+// AllValues returns all AutomationWaitSystemSelectionKind values.
+func (AutomationWaitSystemSelectionKind) AllValues() []AutomationWaitSystemSelectionKind {
+	return []AutomationWaitSystemSelectionKind{
+		AutomationWaitSystemSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWaitSystemSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWaitSystemSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWaitSystemSelectionKind) UnmarshalText(data []byte) error {
+	switch AutomationWaitSystemSelectionKind(data) {
+	case AutomationWaitSystemSelectionKindSystem:
+		*s = AutomationWaitSystemSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The enrollments that went on at once from one Wait until on a date instead of waiting, by why: read
 // from what each kept when it reached the Step, counted on the moment it left it.
 // Ref: #/components/schemas/AutomationWaitUntilFigures
@@ -8590,7 +10391,7 @@ func (s *AutomationsGetOKHeaders) SetResponse(val AutomationResource) {
 type AwaitedEvent struct {
 	Kind AwaitedEventKind `json:"kind"`
 	// The Event matchers it waits for: an Event of a matcher's action whose properties pass its filter.
-	Matchers []EventMatcher `json:"matchers"`
+	Matchers []WaitEventMatcher `json:"matchers"`
 	// The tests the Contact and the Event the Enrollment began with must pass when the Event is handled;
 	// absent, every matching Event arrives.
 	Condition OptWaitForEventCondition `json:"condition"`
@@ -8602,7 +10403,7 @@ func (s *AwaitedEvent) GetKind() AwaitedEventKind {
 }
 
 // GetMatchers returns the value of Matchers.
-func (s *AwaitedEvent) GetMatchers() []EventMatcher {
+func (s *AwaitedEvent) GetMatchers() []WaitEventMatcher {
 	return s.Matchers
 }
 
@@ -8617,7 +10418,7 @@ func (s *AwaitedEvent) SetKind(val AwaitedEventKind) {
 }
 
 // SetMatchers sets the value of Matchers.
-func (s *AwaitedEvent) SetMatchers(val []EventMatcher) {
+func (s *AwaitedEvent) SetMatchers(val []WaitEventMatcher) {
 	s.Matchers = val
 }
 
@@ -8634,7 +10435,7 @@ type AwaitedEventInput struct {
 	// properties pass its filter. A matcher on an action an exit or the goal of the version matches with
 	// no filter refuses the save, naming the Step: that Event would end the enrollment, never take
 	// `arrived`.
-	Matchers []EventMatcherInput `json:"matchers"`
+	Matchers []WaitEventMatcherInput `json:"matchers"`
 	// The tests the Contact and the Event the Enrollment began with must pass when the Event is handled,
 	// read on the Contact's live data; false and unknown leave the Enrollment waiting. Omitted, every
 	// matching Event arrives.
@@ -8647,7 +10448,7 @@ func (s *AwaitedEventInput) GetKind() AwaitedEventInputKind {
 }
 
 // GetMatchers returns the value of Matchers.
-func (s *AwaitedEventInput) GetMatchers() []EventMatcherInput {
+func (s *AwaitedEventInput) GetMatchers() []WaitEventMatcherInput {
 	return s.Matchers
 }
 
@@ -8662,7 +10463,7 @@ func (s *AwaitedEventInput) SetKind(val AwaitedEventInputKind) {
 }
 
 // SetMatchers sets the value of Matchers.
-func (s *AwaitedEventInput) SetMatchers(val []EventMatcherInput) {
+func (s *AwaitedEventInput) SetMatchers(val []WaitEventMatcherInput) {
 	s.Matchers = val
 }
 
@@ -20081,8 +21882,8 @@ func (s *CreatePreferenceLinkInput) SetEmail(val string) {
 type CreateRuleInput struct {
 	Name Name `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
-	TriggerEvents []string              `json:"triggerEvents"`
-	Condition     OptRuleConditionInput `json:"condition"`
+	TriggerEvents []RuleTriggerEventInput `json:"triggerEvents"`
+	Condition     OptRuleConditionInput   `json:"condition"`
 	// The Actions to run, in order.
 	Actions []RuleActionInput `json:"actions"`
 }
@@ -20093,7 +21894,7 @@ func (s *CreateRuleInput) GetName() Name {
 }
 
 // GetTriggerEvents returns the value of TriggerEvents.
-func (s *CreateRuleInput) GetTriggerEvents() []string {
+func (s *CreateRuleInput) GetTriggerEvents() []RuleTriggerEventInput {
 	return s.TriggerEvents
 }
 
@@ -20113,7 +21914,7 @@ func (s *CreateRuleInput) SetName(val Name) {
 }
 
 // SetTriggerEvents sets the value of TriggerEvents.
-func (s *CreateRuleInput) SetTriggerEvents(val []string) {
+func (s *CreateRuleInput) SetTriggerEvents(val []RuleTriggerEventInput) {
 	s.TriggerEvents = val
 }
 
@@ -27754,25 +29555,16 @@ func (s *EventLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action, and
-// an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled`
-// exits and the same action where `status` is `paid` reaches the goal. The Event that began the
-// enrollment never ends it.
+// An Event matcher that reaches the Enrollment's goal (ADR 0133).
 // Ref: #/components/schemas/EventMatcher
 type EventMatcher struct {
-	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
-	// events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
-	// The tests of the Event's own properties it must pass; absent, every Event of the action matches. The
-	// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or
-	// neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and engagement
-	// Events it may name the Broadcast or Automation that sent the message (`sentBy`).
-	Filter OptEventFilter `json:"filter"`
+	Selection AutomationGoalSelection `json:"selection"`
+	Filter    OptEventFilter          `json:"filter"`
 }
 
-// GetAction returns the value of Action.
-func (s *EventMatcher) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventMatcher) GetSelection() AutomationGoalSelection {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -27780,9 +29572,9 @@ func (s *EventMatcher) GetFilter() OptEventFilter {
 	return s.Filter
 }
 
-// SetAction sets the value of Action.
-func (s *EventMatcher) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventMatcher) SetSelection(val AutomationGoalSelection) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -27790,23 +29582,15 @@ func (s *EventMatcher) SetFilter(val OptEventFilter) {
 	s.Filter = val
 }
 
-// An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a request
-// writes it.
 // Ref: #/components/schemas/EventMatcherInput
 type EventMatcherInput struct {
-	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
-	// events only opened, clicked and unsubscribed.
-	Action string `json:"action"`
-	// The tests of the Event's own properties it must pass; omitted, every Event of the action matches.
-	// The `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by
-	// eq or neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and
-	// engagement Events it may name the Broadcast or Automation that sent the message (`sentBy`).
-	Filter OptEventFilterInput `json:"filter"`
+	Selection AutomationGoalSelectionInput `json:"selection"`
+	Filter    OptEventFilterInput          `json:"filter"`
 }
 
-// GetAction returns the value of Action.
-func (s *EventMatcherInput) GetAction() string {
-	return s.Action
+// GetSelection returns the value of Selection.
+func (s *EventMatcherInput) GetSelection() AutomationGoalSelectionInput {
+	return s.Selection
 }
 
 // GetFilter returns the value of Filter.
@@ -27814,9 +29598,9 @@ func (s *EventMatcherInput) GetFilter() OptEventFilterInput {
 	return s.Filter
 }
 
-// SetAction sets the value of Action.
-func (s *EventMatcherInput) SetAction(val string) {
-	s.Action = val
+// SetSelection sets the value of Selection.
+func (s *EventMatcherInput) SetSelection(val AutomationGoalSelectionInput) {
+	s.Selection = val
 }
 
 // SetFilter sets the value of Filter.
@@ -52638,6 +54422,230 @@ func (s *RuleDryRunResource) SetActions(val []RuleDryRunAction) {
 	s.Actions = val
 }
 
+// Ref: #/components/schemas/RuleEventSelection
+type RuleEventSelection struct {
+	OneOf RuleEventSelectionSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *RuleEventSelection) GetOneOf() RuleEventSelectionSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *RuleEventSelection) SetOneOf(val RuleEventSelectionSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/RuleEventSelectionInput
+type RuleEventSelectionInput struct {
+	OneOf RuleEventSelectionInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *RuleEventSelectionInput) GetOneOf() RuleEventSelectionInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *RuleEventSelectionInput) SetOneOf(val RuleEventSelectionInputSum) {
+	s.OneOf = val
+}
+
+// RuleEventSelectionInputSum represents sum type.
+type RuleEventSelectionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                RuleEventSelectionInputSumType
+	RuleSystemEventSelectionInput       RuleSystemEventSelectionInput
+	CustomerEventSelectionInput         CustomerEventSelectionInput
+	InstanceActivityEventSelectionInput InstanceActivityEventSelectionInput
+}
+
+// RuleEventSelectionInputSumType is oneOf type of RuleEventSelectionInputSum.
+type RuleEventSelectionInputSumType string
+
+// Possible values for RuleEventSelectionInputSumType.
+const (
+	RuleSystemEventSelectionInputRuleEventSelectionInputSum       RuleEventSelectionInputSumType = "system"
+	CustomerEventSelectionInputRuleEventSelectionInputSum         RuleEventSelectionInputSumType = "customer"
+	InstanceActivityEventSelectionInputRuleEventSelectionInputSum RuleEventSelectionInputSumType = "instanceActivity"
+)
+
+// IsRuleSystemEventSelectionInput reports whether RuleEventSelectionInputSum is RuleSystemEventSelectionInput.
+func (s RuleEventSelectionInputSum) IsRuleSystemEventSelectionInput() bool {
+	return s.Type == RuleSystemEventSelectionInputRuleEventSelectionInputSum
+}
+
+// IsCustomerEventSelectionInput reports whether RuleEventSelectionInputSum is CustomerEventSelectionInput.
+func (s RuleEventSelectionInputSum) IsCustomerEventSelectionInput() bool {
+	return s.Type == CustomerEventSelectionInputRuleEventSelectionInputSum
+}
+
+// IsInstanceActivityEventSelectionInput reports whether RuleEventSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s RuleEventSelectionInputSum) IsInstanceActivityEventSelectionInput() bool {
+	return s.Type == InstanceActivityEventSelectionInputRuleEventSelectionInputSum
+}
+
+// SetRuleSystemEventSelectionInput sets RuleEventSelectionInputSum to RuleSystemEventSelectionInput.
+func (s *RuleEventSelectionInputSum) SetRuleSystemEventSelectionInput(v RuleSystemEventSelectionInput) {
+	s.Type = RuleSystemEventSelectionInputRuleEventSelectionInputSum
+	s.RuleSystemEventSelectionInput = v
+}
+
+// GetRuleSystemEventSelectionInput returns RuleSystemEventSelectionInput and true boolean if RuleEventSelectionInputSum is RuleSystemEventSelectionInput.
+func (s RuleEventSelectionInputSum) GetRuleSystemEventSelectionInput() (v RuleSystemEventSelectionInput, ok bool) {
+	if !s.IsRuleSystemEventSelectionInput() {
+		return v, false
+	}
+	return s.RuleSystemEventSelectionInput, true
+}
+
+// NewRuleSystemEventSelectionInputRuleEventSelectionInputSum returns new RuleEventSelectionInputSum from RuleSystemEventSelectionInput.
+func NewRuleSystemEventSelectionInputRuleEventSelectionInputSum(v RuleSystemEventSelectionInput) RuleEventSelectionInputSum {
+	var s RuleEventSelectionInputSum
+	s.SetRuleSystemEventSelectionInput(v)
+	return s
+}
+
+// SetCustomerEventSelectionInput sets RuleEventSelectionInputSum to CustomerEventSelectionInput.
+func (s *RuleEventSelectionInputSum) SetCustomerEventSelectionInput(v CustomerEventSelectionInput) {
+	s.Type = CustomerEventSelectionInputRuleEventSelectionInputSum
+	s.CustomerEventSelectionInput = v
+}
+
+// GetCustomerEventSelectionInput returns CustomerEventSelectionInput and true boolean if RuleEventSelectionInputSum is CustomerEventSelectionInput.
+func (s RuleEventSelectionInputSum) GetCustomerEventSelectionInput() (v CustomerEventSelectionInput, ok bool) {
+	if !s.IsCustomerEventSelectionInput() {
+		return v, false
+	}
+	return s.CustomerEventSelectionInput, true
+}
+
+// NewCustomerEventSelectionInputRuleEventSelectionInputSum returns new RuleEventSelectionInputSum from CustomerEventSelectionInput.
+func NewCustomerEventSelectionInputRuleEventSelectionInputSum(v CustomerEventSelectionInput) RuleEventSelectionInputSum {
+	var s RuleEventSelectionInputSum
+	s.SetCustomerEventSelectionInput(v)
+	return s
+}
+
+// SetInstanceActivityEventSelectionInput sets RuleEventSelectionInputSum to InstanceActivityEventSelectionInput.
+func (s *RuleEventSelectionInputSum) SetInstanceActivityEventSelectionInput(v InstanceActivityEventSelectionInput) {
+	s.Type = InstanceActivityEventSelectionInputRuleEventSelectionInputSum
+	s.InstanceActivityEventSelectionInput = v
+}
+
+// GetInstanceActivityEventSelectionInput returns InstanceActivityEventSelectionInput and true boolean if RuleEventSelectionInputSum is InstanceActivityEventSelectionInput.
+func (s RuleEventSelectionInputSum) GetInstanceActivityEventSelectionInput() (v InstanceActivityEventSelectionInput, ok bool) {
+	if !s.IsInstanceActivityEventSelectionInput() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelectionInput, true
+}
+
+// NewInstanceActivityEventSelectionInputRuleEventSelectionInputSum returns new RuleEventSelectionInputSum from InstanceActivityEventSelectionInput.
+func NewInstanceActivityEventSelectionInputRuleEventSelectionInputSum(v InstanceActivityEventSelectionInput) RuleEventSelectionInputSum {
+	var s RuleEventSelectionInputSum
+	s.SetInstanceActivityEventSelectionInput(v)
+	return s
+}
+
+// RuleEventSelectionSum represents sum type.
+type RuleEventSelectionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           RuleEventSelectionSumType
+	RuleSystemEventSelection       RuleSystemEventSelection
+	CustomerEventSelection         CustomerEventSelection
+	InstanceActivityEventSelection InstanceActivityEventSelection
+}
+
+// RuleEventSelectionSumType is oneOf type of RuleEventSelectionSum.
+type RuleEventSelectionSumType string
+
+// Possible values for RuleEventSelectionSumType.
+const (
+	RuleSystemEventSelectionRuleEventSelectionSum       RuleEventSelectionSumType = "system"
+	CustomerEventSelectionRuleEventSelectionSum         RuleEventSelectionSumType = "customer"
+	InstanceActivityEventSelectionRuleEventSelectionSum RuleEventSelectionSumType = "instanceActivity"
+)
+
+// IsRuleSystemEventSelection reports whether RuleEventSelectionSum is RuleSystemEventSelection.
+func (s RuleEventSelectionSum) IsRuleSystemEventSelection() bool {
+	return s.Type == RuleSystemEventSelectionRuleEventSelectionSum
+}
+
+// IsCustomerEventSelection reports whether RuleEventSelectionSum is CustomerEventSelection.
+func (s RuleEventSelectionSum) IsCustomerEventSelection() bool {
+	return s.Type == CustomerEventSelectionRuleEventSelectionSum
+}
+
+// IsInstanceActivityEventSelection reports whether RuleEventSelectionSum is InstanceActivityEventSelection.
+func (s RuleEventSelectionSum) IsInstanceActivityEventSelection() bool {
+	return s.Type == InstanceActivityEventSelectionRuleEventSelectionSum
+}
+
+// SetRuleSystemEventSelection sets RuleEventSelectionSum to RuleSystemEventSelection.
+func (s *RuleEventSelectionSum) SetRuleSystemEventSelection(v RuleSystemEventSelection) {
+	s.Type = RuleSystemEventSelectionRuleEventSelectionSum
+	s.RuleSystemEventSelection = v
+}
+
+// GetRuleSystemEventSelection returns RuleSystemEventSelection and true boolean if RuleEventSelectionSum is RuleSystemEventSelection.
+func (s RuleEventSelectionSum) GetRuleSystemEventSelection() (v RuleSystemEventSelection, ok bool) {
+	if !s.IsRuleSystemEventSelection() {
+		return v, false
+	}
+	return s.RuleSystemEventSelection, true
+}
+
+// NewRuleSystemEventSelectionRuleEventSelectionSum returns new RuleEventSelectionSum from RuleSystemEventSelection.
+func NewRuleSystemEventSelectionRuleEventSelectionSum(v RuleSystemEventSelection) RuleEventSelectionSum {
+	var s RuleEventSelectionSum
+	s.SetRuleSystemEventSelection(v)
+	return s
+}
+
+// SetCustomerEventSelection sets RuleEventSelectionSum to CustomerEventSelection.
+func (s *RuleEventSelectionSum) SetCustomerEventSelection(v CustomerEventSelection) {
+	s.Type = CustomerEventSelectionRuleEventSelectionSum
+	s.CustomerEventSelection = v
+}
+
+// GetCustomerEventSelection returns CustomerEventSelection and true boolean if RuleEventSelectionSum is CustomerEventSelection.
+func (s RuleEventSelectionSum) GetCustomerEventSelection() (v CustomerEventSelection, ok bool) {
+	if !s.IsCustomerEventSelection() {
+		return v, false
+	}
+	return s.CustomerEventSelection, true
+}
+
+// NewCustomerEventSelectionRuleEventSelectionSum returns new RuleEventSelectionSum from CustomerEventSelection.
+func NewCustomerEventSelectionRuleEventSelectionSum(v CustomerEventSelection) RuleEventSelectionSum {
+	var s RuleEventSelectionSum
+	s.SetCustomerEventSelection(v)
+	return s
+}
+
+// SetInstanceActivityEventSelection sets RuleEventSelectionSum to InstanceActivityEventSelection.
+func (s *RuleEventSelectionSum) SetInstanceActivityEventSelection(v InstanceActivityEventSelection) {
+	s.Type = InstanceActivityEventSelectionRuleEventSelectionSum
+	s.InstanceActivityEventSelection = v
+}
+
+// GetInstanceActivityEventSelection returns InstanceActivityEventSelection and true boolean if RuleEventSelectionSum is InstanceActivityEventSelection.
+func (s RuleEventSelectionSum) GetInstanceActivityEventSelection() (v InstanceActivityEventSelection, ok bool) {
+	if !s.IsInstanceActivityEventSelection() {
+		return v, false
+	}
+	return s.InstanceActivityEventSelection, true
+}
+
+// NewInstanceActivityEventSelectionRuleEventSelectionSum returns new RuleEventSelectionSum from InstanceActivityEventSelection.
+func NewInstanceActivityEventSelectionRuleEventSelectionSum(v InstanceActivityEventSelection) RuleEventSelectionSum {
+	var s RuleEventSelectionSum
+	s.SetInstanceActivityEventSelection(v)
+	return s
+}
+
 // A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
 // total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/RuleFiringList
@@ -53252,13 +55260,464 @@ func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
 
+// A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
+// Ref: #/components/schemas/RuleSystemEventSelection
+type RuleSystemEventSelection struct {
+	Kind     RuleSystemEventSelectionKind `json:"kind"`
+	Action   RuleTriggerAction            `json:"action"`
+	Channels []ChannelStateChannel        `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *RuleSystemEventSelection) GetKind() RuleSystemEventSelectionKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *RuleSystemEventSelection) GetAction() RuleTriggerAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *RuleSystemEventSelection) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *RuleSystemEventSelection) SetKind(val RuleSystemEventSelectionKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *RuleSystemEventSelection) SetAction(val RuleTriggerAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *RuleSystemEventSelection) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+// A System Event selection, as a request writes it.
+// Ref: #/components/schemas/RuleSystemEventSelectionInput
+type RuleSystemEventSelectionInput struct {
+	Kind     RuleSystemEventSelectionInputKind `json:"kind"`
+	Action   RuleTriggerAction                 `json:"action"`
+	Channels []ChannelStateChannel             `json:"channels"`
+}
+
+// GetKind returns the value of Kind.
+func (s *RuleSystemEventSelectionInput) GetKind() RuleSystemEventSelectionInputKind {
+	return s.Kind
+}
+
+// GetAction returns the value of Action.
+func (s *RuleSystemEventSelectionInput) GetAction() RuleTriggerAction {
+	return s.Action
+}
+
+// GetChannels returns the value of Channels.
+func (s *RuleSystemEventSelectionInput) GetChannels() []ChannelStateChannel {
+	return s.Channels
+}
+
+// SetKind sets the value of Kind.
+func (s *RuleSystemEventSelectionInput) SetKind(val RuleSystemEventSelectionInputKind) {
+	s.Kind = val
+}
+
+// SetAction sets the value of Action.
+func (s *RuleSystemEventSelectionInput) SetAction(val RuleTriggerAction) {
+	s.Action = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *RuleSystemEventSelectionInput) SetChannels(val []ChannelStateChannel) {
+	s.Channels = val
+}
+
+type RuleSystemEventSelectionInputKind string
+
+const (
+	RuleSystemEventSelectionInputKindSystem RuleSystemEventSelectionInputKind = "system"
+)
+
+// AllValues returns all RuleSystemEventSelectionInputKind values.
+func (RuleSystemEventSelectionInputKind) AllValues() []RuleSystemEventSelectionInputKind {
+	return []RuleSystemEventSelectionInputKind{
+		RuleSystemEventSelectionInputKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RuleSystemEventSelectionInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case RuleSystemEventSelectionInputKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RuleSystemEventSelectionInputKind) UnmarshalText(data []byte) error {
+	switch RuleSystemEventSelectionInputKind(data) {
+	case RuleSystemEventSelectionInputKindSystem:
+		*s = RuleSystemEventSelectionInputKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type RuleSystemEventSelectionKind string
+
+const (
+	RuleSystemEventSelectionKindSystem RuleSystemEventSelectionKind = "system"
+)
+
+// AllValues returns all RuleSystemEventSelectionKind values.
+func (RuleSystemEventSelectionKind) AllValues() []RuleSystemEventSelectionKind {
+	return []RuleSystemEventSelectionKind{
+		RuleSystemEventSelectionKindSystem,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RuleSystemEventSelectionKind) MarshalText() ([]byte, error) {
+	switch s {
+	case RuleSystemEventSelectionKindSystem:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RuleSystemEventSelectionKind) UnmarshalText(data []byte) error {
+	switch RuleSystemEventSelectionKind(data) {
+	case RuleSystemEventSelectionKindSystem:
+		*s = RuleSystemEventSelectionKindSystem
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An available System action that can fire a Rule on at least one Channel.
+// Ref: #/components/schemas/RuleTriggerAction
+type RuleTriggerAction string
+
+const (
+	RuleTriggerActionAutomationCompleted               RuleTriggerAction = "automation.completed"
+	RuleTriggerActionAutomationEnrolled                RuleTriggerAction = "automation.enrolled"
+	RuleTriggerActionAutomationExited                  RuleTriggerAction = "automation.exited"
+	RuleTriggerActionAutomationGoalReached             RuleTriggerAction = "automation.goal_reached"
+	RuleTriggerActionContactCreated                    RuleTriggerAction = "contact.created"
+	RuleTriggerActionContactFieldChanged               RuleTriggerAction = "contact.field_changed"
+	RuleTriggerActionContactTagged                     RuleTriggerAction = "contact.tagged"
+	RuleTriggerActionContactUntagged                   RuleTriggerAction = "contact.untagged"
+	RuleTriggerActionEmailClicked                      RuleTriggerAction = "email.clicked"
+	RuleTriggerActionEmailEngagementTrackingDenied     RuleTriggerAction = "email.engagement_tracking_denied"
+	RuleTriggerActionEmailEngagementTrackingGranted    RuleTriggerAction = "email.engagement_tracking_granted"
+	RuleTriggerActionEmailOpened                       RuleTriggerAction = "email.opened"
+	RuleTriggerActionEmailResubscribed                 RuleTriggerAction = "email.resubscribed"
+	RuleTriggerActionEmailUnsubscribed                 RuleTriggerAction = "email.unsubscribed"
+	RuleTriggerActionMarketingConfirmed                RuleTriggerAction = "marketing.confirmed"
+	RuleTriggerActionOnsiteFormSubmitted               RuleTriggerAction = "onsite_form.submitted"
+	RuleTriggerActionSMSClicked                        RuleTriggerAction = "sms.clicked"
+	RuleTriggerActionSMSConfirmed                      RuleTriggerAction = "sms.confirmed"
+	RuleTriggerActionSMSDelivered                      RuleTriggerAction = "sms.delivered"
+	RuleTriggerActionSMSEngagementTrackingDenied       RuleTriggerAction = "sms.engagement_tracking_denied"
+	RuleTriggerActionSMSEngagementTrackingGranted      RuleTriggerAction = "sms.engagement_tracking_granted"
+	RuleTriggerActionSMSReceived                       RuleTriggerAction = "sms.received"
+	RuleTriggerActionSMSUndelivered                    RuleTriggerAction = "sms.undelivered"
+	RuleTriggerActionSMSUnsubscribed                   RuleTriggerAction = "sms.unsubscribed"
+	RuleTriggerActionTelegramBound                     RuleTriggerAction = "telegram.bound"
+	RuleTriggerActionTelegramClicked                   RuleTriggerAction = "telegram.clicked"
+	RuleTriggerActionTelegramEngagementTrackingDenied  RuleTriggerAction = "telegram.engagement_tracking_denied"
+	RuleTriggerActionTelegramEngagementTrackingGranted RuleTriggerAction = "telegram.engagement_tracking_granted"
+	RuleTriggerActionTelegramReceived                  RuleTriggerAction = "telegram.received"
+	RuleTriggerActionTelegramResubscribed              RuleTriggerAction = "telegram.resubscribed"
+	RuleTriggerActionTelegramUnbound                   RuleTriggerAction = "telegram.unbound"
+	RuleTriggerActionTelegramUnsubscribed              RuleTriggerAction = "telegram.unsubscribed"
+)
+
+// AllValues returns all RuleTriggerAction values.
+func (RuleTriggerAction) AllValues() []RuleTriggerAction {
+	return []RuleTriggerAction{
+		RuleTriggerActionAutomationCompleted,
+		RuleTriggerActionAutomationEnrolled,
+		RuleTriggerActionAutomationExited,
+		RuleTriggerActionAutomationGoalReached,
+		RuleTriggerActionContactCreated,
+		RuleTriggerActionContactFieldChanged,
+		RuleTriggerActionContactTagged,
+		RuleTriggerActionContactUntagged,
+		RuleTriggerActionEmailClicked,
+		RuleTriggerActionEmailEngagementTrackingDenied,
+		RuleTriggerActionEmailEngagementTrackingGranted,
+		RuleTriggerActionEmailOpened,
+		RuleTriggerActionEmailResubscribed,
+		RuleTriggerActionEmailUnsubscribed,
+		RuleTriggerActionMarketingConfirmed,
+		RuleTriggerActionOnsiteFormSubmitted,
+		RuleTriggerActionSMSClicked,
+		RuleTriggerActionSMSConfirmed,
+		RuleTriggerActionSMSDelivered,
+		RuleTriggerActionSMSEngagementTrackingDenied,
+		RuleTriggerActionSMSEngagementTrackingGranted,
+		RuleTriggerActionSMSReceived,
+		RuleTriggerActionSMSUndelivered,
+		RuleTriggerActionSMSUnsubscribed,
+		RuleTriggerActionTelegramBound,
+		RuleTriggerActionTelegramClicked,
+		RuleTriggerActionTelegramEngagementTrackingDenied,
+		RuleTriggerActionTelegramEngagementTrackingGranted,
+		RuleTriggerActionTelegramReceived,
+		RuleTriggerActionTelegramResubscribed,
+		RuleTriggerActionTelegramUnbound,
+		RuleTriggerActionTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RuleTriggerAction) MarshalText() ([]byte, error) {
+	switch s {
+	case RuleTriggerActionAutomationCompleted:
+		return []byte(s), nil
+	case RuleTriggerActionAutomationEnrolled:
+		return []byte(s), nil
+	case RuleTriggerActionAutomationExited:
+		return []byte(s), nil
+	case RuleTriggerActionAutomationGoalReached:
+		return []byte(s), nil
+	case RuleTriggerActionContactCreated:
+		return []byte(s), nil
+	case RuleTriggerActionContactFieldChanged:
+		return []byte(s), nil
+	case RuleTriggerActionContactTagged:
+		return []byte(s), nil
+	case RuleTriggerActionContactUntagged:
+		return []byte(s), nil
+	case RuleTriggerActionEmailClicked:
+		return []byte(s), nil
+	case RuleTriggerActionEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	case RuleTriggerActionEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	case RuleTriggerActionEmailOpened:
+		return []byte(s), nil
+	case RuleTriggerActionEmailResubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionEmailUnsubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionMarketingConfirmed:
+		return []byte(s), nil
+	case RuleTriggerActionOnsiteFormSubmitted:
+		return []byte(s), nil
+	case RuleTriggerActionSMSClicked:
+		return []byte(s), nil
+	case RuleTriggerActionSMSConfirmed:
+		return []byte(s), nil
+	case RuleTriggerActionSMSDelivered:
+		return []byte(s), nil
+	case RuleTriggerActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	case RuleTriggerActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	case RuleTriggerActionSMSReceived:
+		return []byte(s), nil
+	case RuleTriggerActionSMSUndelivered:
+		return []byte(s), nil
+	case RuleTriggerActionSMSUnsubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramBound:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramClicked:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramReceived:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramResubscribed:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramUnbound:
+		return []byte(s), nil
+	case RuleTriggerActionTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
+	switch RuleTriggerAction(data) {
+	case RuleTriggerActionAutomationCompleted:
+		*s = RuleTriggerActionAutomationCompleted
+		return nil
+	case RuleTriggerActionAutomationEnrolled:
+		*s = RuleTriggerActionAutomationEnrolled
+		return nil
+	case RuleTriggerActionAutomationExited:
+		*s = RuleTriggerActionAutomationExited
+		return nil
+	case RuleTriggerActionAutomationGoalReached:
+		*s = RuleTriggerActionAutomationGoalReached
+		return nil
+	case RuleTriggerActionContactCreated:
+		*s = RuleTriggerActionContactCreated
+		return nil
+	case RuleTriggerActionContactFieldChanged:
+		*s = RuleTriggerActionContactFieldChanged
+		return nil
+	case RuleTriggerActionContactTagged:
+		*s = RuleTriggerActionContactTagged
+		return nil
+	case RuleTriggerActionContactUntagged:
+		*s = RuleTriggerActionContactUntagged
+		return nil
+	case RuleTriggerActionEmailClicked:
+		*s = RuleTriggerActionEmailClicked
+		return nil
+	case RuleTriggerActionEmailEngagementTrackingDenied:
+		*s = RuleTriggerActionEmailEngagementTrackingDenied
+		return nil
+	case RuleTriggerActionEmailEngagementTrackingGranted:
+		*s = RuleTriggerActionEmailEngagementTrackingGranted
+		return nil
+	case RuleTriggerActionEmailOpened:
+		*s = RuleTriggerActionEmailOpened
+		return nil
+	case RuleTriggerActionEmailResubscribed:
+		*s = RuleTriggerActionEmailResubscribed
+		return nil
+	case RuleTriggerActionEmailUnsubscribed:
+		*s = RuleTriggerActionEmailUnsubscribed
+		return nil
+	case RuleTriggerActionMarketingConfirmed:
+		*s = RuleTriggerActionMarketingConfirmed
+		return nil
+	case RuleTriggerActionOnsiteFormSubmitted:
+		*s = RuleTriggerActionOnsiteFormSubmitted
+		return nil
+	case RuleTriggerActionSMSClicked:
+		*s = RuleTriggerActionSMSClicked
+		return nil
+	case RuleTriggerActionSMSConfirmed:
+		*s = RuleTriggerActionSMSConfirmed
+		return nil
+	case RuleTriggerActionSMSDelivered:
+		*s = RuleTriggerActionSMSDelivered
+		return nil
+	case RuleTriggerActionSMSEngagementTrackingDenied:
+		*s = RuleTriggerActionSMSEngagementTrackingDenied
+		return nil
+	case RuleTriggerActionSMSEngagementTrackingGranted:
+		*s = RuleTriggerActionSMSEngagementTrackingGranted
+		return nil
+	case RuleTriggerActionSMSReceived:
+		*s = RuleTriggerActionSMSReceived
+		return nil
+	case RuleTriggerActionSMSUndelivered:
+		*s = RuleTriggerActionSMSUndelivered
+		return nil
+	case RuleTriggerActionSMSUnsubscribed:
+		*s = RuleTriggerActionSMSUnsubscribed
+		return nil
+	case RuleTriggerActionTelegramBound:
+		*s = RuleTriggerActionTelegramBound
+		return nil
+	case RuleTriggerActionTelegramClicked:
+		*s = RuleTriggerActionTelegramClicked
+		return nil
+	case RuleTriggerActionTelegramEngagementTrackingDenied:
+		*s = RuleTriggerActionTelegramEngagementTrackingDenied
+		return nil
+	case RuleTriggerActionTelegramEngagementTrackingGranted:
+		*s = RuleTriggerActionTelegramEngagementTrackingGranted
+		return nil
+	case RuleTriggerActionTelegramReceived:
+		*s = RuleTriggerActionTelegramReceived
+		return nil
+	case RuleTriggerActionTelegramResubscribed:
+		*s = RuleTriggerActionTelegramResubscribed
+		return nil
+	case RuleTriggerActionTelegramUnbound:
+		*s = RuleTriggerActionTelegramUnbound
+		return nil
+	case RuleTriggerActionTelegramUnsubscribed:
+		*s = RuleTriggerActionTelegramUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One Event that can fire a Rule. Its filter applies to the properties of that occurrence.
+// Ref: #/components/schemas/RuleTriggerEvent
+type RuleTriggerEvent struct {
+	Selection RuleEventSelection `json:"selection"`
+	Filter    OptEventFilter     `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *RuleTriggerEvent) GetSelection() RuleEventSelection {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *RuleTriggerEvent) GetFilter() OptEventFilter {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *RuleTriggerEvent) SetSelection(val RuleEventSelection) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *RuleTriggerEvent) SetFilter(val OptEventFilter) {
+	s.Filter = val
+}
+
+// One Event that can fire a Rule, as a request writes it.
+// Ref: #/components/schemas/RuleTriggerEventInput
+type RuleTriggerEventInput struct {
+	Selection RuleEventSelectionInput `json:"selection"`
+	Filter    OptEventFilterInput     `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *RuleTriggerEventInput) GetSelection() RuleEventSelectionInput {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *RuleTriggerEventInput) GetFilter() OptEventFilterInput {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *RuleTriggerEventInput) SetSelection(val RuleEventSelectionInput) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *RuleTriggerEventInput) SetFilter(val OptEventFilterInput) {
+	s.Filter = val
+}
+
 // One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions.
 // Ref: #/components/schemas/RuleVersion
 type RuleVersion struct {
 	// 1 for the first version, plus one per version after it.
 	Number int32 `json:"number"`
 	// The Event actions that make the Rule fire; any one of them does.
-	TriggerEvents []string `json:"triggerEvents"`
+	TriggerEvents []RuleTriggerEvent `json:"triggerEvents"`
 	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact.
 	Condition RuleCondition `json:"condition"`
 	// The Rule's ordered Actions.
@@ -53271,7 +55730,7 @@ func (s *RuleVersion) GetNumber() int32 {
 }
 
 // GetTriggerEvents returns the value of TriggerEvents.
-func (s *RuleVersion) GetTriggerEvents() []string {
+func (s *RuleVersion) GetTriggerEvents() []RuleTriggerEvent {
 	return s.TriggerEvents
 }
 
@@ -53291,7 +55750,7 @@ func (s *RuleVersion) SetNumber(val int32) {
 }
 
 // SetTriggerEvents sets the value of TriggerEvents.
-func (s *RuleVersion) SetTriggerEvents(val []string) {
+func (s *RuleVersion) SetTriggerEvents(val []RuleTriggerEvent) {
 	s.TriggerEvents = val
 }
 
@@ -65303,8 +67762,8 @@ func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 type UpdateRuleInput struct {
 	Name OptName `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
-	TriggerEvents []string              `json:"triggerEvents"`
-	Condition     OptRuleConditionInput `json:"condition"`
+	TriggerEvents []RuleTriggerEventInput `json:"triggerEvents"`
+	Condition     OptRuleConditionInput   `json:"condition"`
 	// The Actions to run, in order.
 	Actions []RuleActionInput `json:"actions"`
 }
@@ -65315,7 +67774,7 @@ func (s *UpdateRuleInput) GetName() OptName {
 }
 
 // GetTriggerEvents returns the value of TriggerEvents.
-func (s *UpdateRuleInput) GetTriggerEvents() []string {
+func (s *UpdateRuleInput) GetTriggerEvents() []RuleTriggerEventInput {
 	return s.TriggerEvents
 }
 
@@ -65335,7 +67794,7 @@ func (s *UpdateRuleInput) SetName(val OptName) {
 }
 
 // SetTriggerEvents sets the value of TriggerEvents.
-func (s *UpdateRuleInput) SetTriggerEvents(val []string) {
+func (s *UpdateRuleInput) SetTriggerEvents(val []RuleTriggerEventInput) {
 	s.TriggerEvents = val
 }
 
@@ -66136,6 +68595,59 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An Event matcher that a Wait for event awaits (ADR 0124).
+// Ref: #/components/schemas/WaitEventMatcher
+type WaitEventMatcher struct {
+	Selection AutomationWaitSelection `json:"selection"`
+	Filter    OptEventFilter          `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *WaitEventMatcher) GetSelection() AutomationWaitSelection {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *WaitEventMatcher) GetFilter() OptEventFilter {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *WaitEventMatcher) SetSelection(val AutomationWaitSelection) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *WaitEventMatcher) SetFilter(val OptEventFilter) {
+	s.Filter = val
+}
+
+// Ref: #/components/schemas/WaitEventMatcherInput
+type WaitEventMatcherInput struct {
+	Selection AutomationWaitSelectionInput `json:"selection"`
+	Filter    OptEventFilterInput          `json:"filter"`
+}
+
+// GetSelection returns the value of Selection.
+func (s *WaitEventMatcherInput) GetSelection() AutomationWaitSelectionInput {
+	return s.Selection
+}
+
+// GetFilter returns the value of Filter.
+func (s *WaitEventMatcherInput) GetFilter() OptEventFilterInput {
+	return s.Filter
+}
+
+// SetSelection sets the value of Selection.
+func (s *WaitEventMatcherInput) SetSelection(val AutomationWaitSelectionInput) {
+	s.Selection = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *WaitEventMatcherInput) SetFilter(val OptEventFilterInput) {
+	s.Filter = val
 }
 
 // What a Wait for event waits for, by `kind`.

@@ -52,7 +52,10 @@ function purchase(arrived: AutomationStep[] = []): AutomationStep {
     type: 'wait_for_event',
     name: 'purchase',
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
     arrived: { id: stepId(21), steps: arrived },
     timedOut: { id: stepId(22), steps: [] },
   }
@@ -91,7 +94,11 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
         type: 'wait_for_event',
         name: 'opened',
         timeoutSeconds: 259_200,
-        awaits: { kind: 'event', matchers: [{ action: 'email.opened' }], condition: PRO },
+        awaits: {
+          kind: 'event',
+          matchers: [{ selection: { kind: 'system', action: 'email.opened' } }],
+          condition: PRO,
+        },
         arrived: { id: anyId, steps: [] },
         timedOut: { id: anyId, steps: [] },
       },
@@ -131,7 +138,10 @@ test('the name is locked once the Wait for event is first saved, with the reason
       expect.objectContaining({
         type: 'wait_for_event',
         name: 'purchase',
-        awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+        awaits: {
+          kind: 'event',
+          matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+        },
       }),
     ],
   ])
@@ -264,7 +274,10 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
         type: 'wait_for_event',
         name: 'opened',
         timeoutSeconds: 86_400,
-        awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+        awaits: {
+          kind: 'event',
+          matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+        },
         arrived: { id: stepId(21), steps: [] },
         timedOut: { id: stepId(22), steps: [] },
       },
@@ -291,7 +304,10 @@ test('a wait for an open stored without its unknown path switches to an Event', 
         type: 'wait_for_event',
         name: 'opened',
         timeoutSeconds: 86_400,
-        awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+        awaits: {
+          kind: 'event',
+          matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+        },
         arrived: { id: stepId(21), steps: [] },
         timedOut: { id: stepId(22), steps: [] },
       },

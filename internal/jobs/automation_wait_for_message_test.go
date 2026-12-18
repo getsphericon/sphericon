@@ -195,6 +195,27 @@ func TestAnEngagementDuringTheWaitTakesArrivedWhenRecorded(t *testing.T) {
 	}
 }
 
+func TestAnOpenOfAnotherMessageToTheContactLeavesTheWaitActive(t *testing.T) {
+	w := sentAndWaiting(t, conditiontree.MessageOpened)
+	w.runWait(t)
+	const otherAutomation = fixtures.AutomationJbWaitOpenTaggedID
+	otherEmail := definitionOf(t, w.env, otherAutomation).Steps[0]
+	otherRun := enrollmentOf(t, w.env, otherAutomation, fixtures.ContactJcTrackAliceID)
+	err := stepOnce(t, w.env, w.stepper, otherRun)
+	require.NoError(t, err)
+	wrongMessage := sentMessageOf(t, w.env, otherRun, otherEmail.ID)
+
+	recordOpen(t, w.env, wrongMessage, browserUA)
+	w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	waiting := w.standsOn(t)
+	assert.Equal(t, w.wait.step.ID, waiting)
+
+	recordOpen(t, w.env, w.messageID(t), browserUA)
+	w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	took := w.took(t)
+	assert.Equal(t, w.wait.arrived, took)
+}
+
 // A machine's open leaves the Enrollment waiting, and with no open by a person it takes timed out at
 // the deadline, not before.
 func TestAMachineOpenLeavesTheWaitForAnOpenWaiting(t *testing.T) {

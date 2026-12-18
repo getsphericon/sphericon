@@ -155,6 +155,15 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// Linkage at recording is immutable even when Identify later stitches the Event.
+		field.Bool("linked_on_recording").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
+		field.Bool("rule_caused").
+			Annotations(Attribute(reasonFact)).
+			Default(false).
+			Immutable(),
 	}
 }
 

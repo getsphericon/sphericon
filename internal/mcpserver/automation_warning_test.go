@@ -117,9 +117,9 @@ func TestPurchaseEndingWarningsFollowDraftEdits(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	id := int64(fixtures.AutomationWinBackID)
-	purchase := map[string]any{"action": "Order Completed"}
+	purchase := map[string]any{"selection": map[string]any{"kind": "customer", "action": "Order Completed"}}
 	orderID := func(test map[string]any) map[string]any {
-		return map[string]any{"action": "Order Completed", "filter": map[string]any{
+		return map[string]any{"selection": map[string]any{"kind": "customer", "action": "Order Completed"}, "filter": map[string]any{
 			"kind": "group", "combinator": "and", "entries": []any{map[string]any{
 				"kind": "property", "key": "order_id", "test": test,
 			}},
@@ -189,7 +189,7 @@ func TestSendBeforeWaitWarningsFollowPaths(t *testing.T) {
 	}
 	awaitEvent := map[string]any{
 		"type": "wait_for_event", "name": "continued_shopping", "timeoutSeconds": 300,
-		"awaits":   map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "Product Viewed"}}},
+		"awaits":   map[string]any{"kind": "event", "matchers": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "Product Viewed"}}}},
 		"arrived":  map[string]any{"steps": []any{wait}},
 		"timedOut": map[string]any{"steps": []any{send}},
 	}
@@ -214,7 +214,7 @@ func TestSendBeforeWaitWarningsFollowPaths(t *testing.T) {
 			edited := call(t, agent, "automations_update", map[string]any{
 				"id": testhelper.ID(id), "ifMatch": testhelper.ETag(env.AutomationRevision(t.Context(), t, id)),
 				"trigger":    map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": tc.action}},
-				"exitEvents": []any{map[string]any{"action": "Order Completed"}},
+				"exitEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "Order Completed"}}},
 				"steps":      map[string]any{"steps": tc.steps},
 			})
 			require.False(t, edited.IsError, edited.Text)

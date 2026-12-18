@@ -65,7 +65,7 @@ class AwaitedEventInput implements BackedModel, Parsable
         return  [
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([WaitForEventConditionInput::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AwaitedEventInput_kind::class)),
-            'matchers' => fn(ParseNode $n) => $o->setMatchers($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
+            'matchers' => fn(ParseNode $n) => $o->setMatchers($n->getCollectionOfObjectValues([WaitEventMatcherInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -83,13 +83,13 @@ class AwaitedEventInput implements BackedModel, Parsable
 
     /**
      * Gets the matchers property value. The Event matchers it waits for, at least one, none twice: an Event of a matcher's action whoseproperties pass its filter. A matcher on an action an exit or the goal of the version matcheswith no filter refuses the save, naming the Step: that Event would end the enrollment, nevertake `arrived`.
-     * @return array<EventMatcherInput>|null
+     * @return array<WaitEventMatcherInput>|null
     */
     public function getMatchers(): ?array {
         $val = $this->getBackingStore()->get('matchers');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, EventMatcherInput::class);
-            /** @var array<EventMatcherInput>|null $val */
+            TypeUtils::validateCollectionValues($val, WaitEventMatcherInput::class);
+            /** @var array<WaitEventMatcherInput>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'matchers'");
@@ -131,7 +131,7 @@ class AwaitedEventInput implements BackedModel, Parsable
 
     /**
      * Sets the matchers property value. The Event matchers it waits for, at least one, none twice: an Event of a matcher's action whoseproperties pass its filter. A matcher on an action an exit or the goal of the version matcheswith no filter refuses the save, naming the Step: that Event would end the enrollment, nevertake `arrived`.
-     * @param array<EventMatcherInput>|null $value Value to set for the matchers property.
+     * @param array<WaitEventMatcherInput>|null $value Value to set for the matchers property.
     */
     public function setMatchers(?array $value): void {
         $this->getBackingStore()->set('matchers', $value);

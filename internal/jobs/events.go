@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -95,7 +96,8 @@ func triggers(p events.Published) bool {
 // without mcp:send published (its envelope carries SendLocked), which starts nothing that sends
 // (ADR 0132).
 func firesRules(p events.Published) bool {
-	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p)
+	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p) &&
+		rules.PermitsOccurrence(p.Projection.Action, p.Projection.Properties)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the

@@ -66,7 +66,14 @@ func systemEventRows(doc Document) ([]string, error) {
 	if err := validateEventVariants(schemas, actions, variants, union.OneOf); err != nil {
 		return nil, err
 	}
-	var rows, countActions, startActions []string
+	var rows, countActions, ruleActions []string
+	selectionEnums := map[string]string{
+		"start": "AutomationStartAction",
+		"exit":  "AutomationExitAction",
+		"goal":  "AutomationGoalAction",
+		"wait":  "AutomationWaitAction",
+	}
+	selectionActions := make(map[string][]string, len(selectionEnums))
 	seen := make(map[string]bool, len(actions))
 	for _, action := range actions {
 		variant := schemas.resolve(variants[action])
@@ -74,7 +81,7 @@ func systemEventRows(doc Document) ([]string, error) {
 			return nil, fmt.Errorf("%s: missing or duplicate System event declaration", action)
 		}
 		seen[action] = true
-		row, canCount, err := schemas.renderEvent(action, &variant)
+		row, canCount, canRule, err := schemas.renderEvent(action, &variant)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", action, err)
 		}
@@ -82,19 +89,30 @@ func systemEventRows(doc Document) ([]string, error) {
 		if canCount {
 			countActions = append(countActions, action)
 		}
-		canStart := variant.Policy.Uses["start"]
-		for _, channel := range variant.Policy.ChannelUses {
-			canStart = canStart || channel.Uses["start"]
+		if canRule {
+			ruleActions = append(ruleActions, action)
 		}
-		if canStart {
-			startActions = append(startActions, action)
+		for use := range selectionEnums {
+			allowed := variant.Policy.Uses[use]
+			for _, channel := range variant.Policy.ChannelUses {
+				allowed = allowed || channel.Uses[use]
+			}
+			if allowed {
+				selectionActions[use] = append(selectionActions[use], action)
+			}
 		}
 	}
 	if !slices.Equal(slices.Sorted(slices.Values(countActions)), slices.Sorted(slices.Values(schemas["CountSystemEventAction"].Enum))) {
 		return nil, errors.New("CountSystemEventAction must enumerate exactly the actions permitting Count")
 	}
-	if !slices.Equal(slices.Sorted(slices.Values(schemas["AutomationStartAction"].Enum)), slices.Sorted(slices.Values(startActions))) {
-		return nil, errors.New("AutomationStartAction must enumerate exactly the actions permitting Start")
+	for _, use := range slices.Sorted(maps.Keys(selectionEnums)) {
+		name := selectionEnums[use]
+		if !slices.Equal(slices.Sorted(slices.Values(schemas[name].Enum)), slices.Sorted(slices.Values(selectionActions[use]))) {
+			return nil, fmt.Errorf("%s must enumerate exactly the actions permitting %s", name, use)
+		}
+	}
+	if !slices.Equal(slices.Sorted(slices.Values(ruleActions)), slices.Sorted(slices.Values(schemas["RuleTriggerAction"].Enum))) {
+		return nil, errors.New("RuleTriggerAction must enumerate exactly the actions permitting Rules")
 	}
 	return rows, nil
 }
@@ -105,7 +123,7 @@ func (s eventSchemas) resolve(ref string) eventSchema {
 	return s[strings.TrimPrefix(ref, "#/components/schemas/")]
 }
 
-func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row string, canCount bool, err error) {
+func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row string, canCount, canRule bool, err error) {
 	facets := variant.Properties["properties"]
 	var keys map[string]eventSchema
 	candidates := append(slices.Clone(facets.AnyOf), facets)
@@ -116,17 +134,17 @@ func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row stri
 	}
 	policy := variant.Policy
 	if err := validateEventPolicy(policy, keys); err != nil {
-		return "", false, err
+		return "", false, false, err
 	}
 	channel := variant.Properties["channel"]
 	channels := s.channels(&channel)
 	uses, err := channelPolicies(policy, channels)
 	if err != nil {
-		return "", false, err
+		return "", false, false, err
 	}
 	filterChannels, err := renderFilterChannels(policy, channels)
 	if err != nil {
-		return "", false, err
+		return "", false, false, err
 	}
 	kinds := s.renderFilterKinds(policy.FilterKeys, keys)
 	var renderedChannels []string
@@ -134,11 +152,13 @@ func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row stri
 		renderedChannels = append(renderedChannels, fmt.Sprintf("%q: %s", channel, renderEventUses(uses[channel])))
 	}
 	canCount = policy.Uses["count"]
+	canRule = policy.Uses["rule"]
 	for _, use := range uses {
 		canCount = canCount || use["count"]
+		canRule = canRule || use["rule"]
 	}
 	return fmt.Sprintf("%s: {Group: %q, Identity: %q, Erasure: %q, FilterKinds: map[string]string{%s}, FilterChannels: %s, AnonymousProperties: %#v, Uses: %s, ChannelUses: map[string]map[Use]bool{%s}}",
-		valueName(action), policy.Group, policy.Identity, policy.Erasure, strings.Join(kinds, ", "), filterChannels, policy.AnonymousProperties, renderEventUses(policy.Uses), strings.Join(renderedChannels, ", ")), canCount, nil
+		valueName(action), policy.Group, policy.Identity, policy.Erasure, strings.Join(kinds, ", "), filterChannels, policy.AnonymousProperties, renderEventUses(policy.Uses), strings.Join(renderedChannels, ", ")), canCount, canRule, nil
 }
 
 func (s eventSchemas) channels(channel *eventSchema) []string {

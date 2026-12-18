@@ -28,7 +28,7 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	author := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	id := entityIDString(fixtures.RuleVipOnlyID)
 
-	res, err := author.RulesUpdate(ctx, &externalapi.UpdateRuleInput{TriggerEvents: []string{"rule_vip", "anything"},
+	res, err := author.RulesUpdate(ctx, &externalapi.UpdateRuleInput{TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "rule_vip", "anything"),
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 		Actions:   []externalapi.RuleActionInput{applyTagAction("hijacked")},
 	}, externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
@@ -36,10 +36,12 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	live, _ := res.Response.Live.Get()
 	draft, drafted := res.Response.Draft.Get()
 	require.True(t, drafted)
-	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
+	liveActions := testhelper.RuleTriggerActions(t, live.TriggerEvents)
+	assert.Equal(t, []string{"rule_vip"}, liveActions)
 	tag1 := applyTagOf(t, &live.Actions[0])
 	assert.Equal(t, "rule-vip-seen", tag1)
-	assert.Equal(t, []string{"rule_vip", "anything"}, draft.TriggerEvents)
+	draftActions := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
+	assert.Equal(t, []string{"rule_vip", "anything"}, draftActions)
 	tag2 := applyTagOf(t, &draft.Actions[0])
 	assert.Equal(t, "hijacked", tag2)
 

@@ -258,7 +258,7 @@ test('a Wait for event round-trips with its matchers, Condition and paths', () =
       kind: 'event',
       matchers: [
         {
-          action: 'order.created',
+          selection: { kind: 'customer', action: 'order.created' },
           filter: {
             kind: 'group',
             combinator: 'and',
@@ -271,7 +271,7 @@ test('a Wait for event round-trips with its matchers, Condition and paths', () =
             ],
           },
         },
-        { action: 'call.booked' },
+        { selection: { kind: 'customer', action: 'call.booked' } },
       ],
       condition: {
         kind: 'group',
@@ -286,7 +286,10 @@ test('a Wait for event round-trips with its matchers, Condition and paths', () =
     ...wait,
     id: stepId(44),
     name: 'reply',
-    awaits: { kind: 'event', matchers: [{ action: 'call.booked' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'call.booked' } }],
+    },
     arrived: { id: stepId(45), steps: [] },
     timedOut: { id: stepId(46), steps: [] },
   }
@@ -690,8 +693,11 @@ test('a filter still being typed is flagged and left out of the saved Trigger', 
 test('the exit and goal events round-trip as matchers', () => {
   const stored: AutomationVersion = {
     ...version(STEPS, 'order.placed'),
-    exitEvents: [{ action: 'account_closed' }, { action: 'order.closed', filter: CANCELLED }],
-    goalEvent: { action: 'order.closed', filter: PAID },
+    exitEvents: [
+      { selection: { kind: 'customer', action: 'account_closed' } },
+      { selection: { kind: 'customer', action: 'order.closed' }, filter: CANCELLED },
+    ],
+    goalEvent: { selection: { kind: 'customer', action: 'order.closed' }, filter: PAID },
   }
 
   expect(flowOf(stored).trigger).toMatchObject({
@@ -717,7 +723,7 @@ test('an exit with a blank action is dropped, and a goal with one is none', () =
   })
 
   expect(definitionOf(flow)).toMatchObject({
-    exitEvents: [{ action: ' refunded ' }],
+    exitEvents: [{ selection: { kind: 'customer', action: ' refunded ' } }],
     goalEvent: null,
   })
 })
@@ -728,11 +734,11 @@ test("an exit's or the goal's filter still being typed is flagged and left out o
 
   expect(definitionOf(exitTyping)).toMatchObject({
     filterIncomplete: true,
-    exitEvents: [{ action: 'order.closed' }],
+    exitEvents: [{ selection: { kind: 'customer', action: 'order.closed' } }],
   })
   expect(definitionOf(goalTyping)).toMatchObject({
     filterIncomplete: true,
-    goalEvent: { action: 'order.closed' },
+    goalEvent: { selection: { kind: 'customer', action: 'order.closed' } },
   })
 })
 

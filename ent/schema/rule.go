@@ -136,6 +136,13 @@ func (RuleVersionTrigger) Fields() []ent.Field {
 		field.String("action").
 			NotEmpty().
 			Annotations(Authored{}),
+		field.Strings("channels").
+			Optional().
+			Annotations(Authored{}),
+		field.Strings("channel_snapshot").Optional(),
+		field.JSON("filter", &conditiontree.EventFilter{}).
+			Optional().
+			Annotations(Authored{}),
 	}
 }
 

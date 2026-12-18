@@ -124,14 +124,14 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 	}
 }
 
-// triggerSelection uses the open customer arm for a disallowed System action that a refusal test
+// selectionFor uses the open customer arm for a disallowed System action that a refusal test
 // deliberately sends. The typed client cannot write that action through the closed System arm.
-func triggerSelection(action string) eventmatcher.Selection {
+func selectionFor(action string, use systemevent.Use) eventmatcher.Selection {
 	matcher := eventmatcher.Matcher{Action: action}
 	if c, ok := systemevent.ForAction(action); ok {
-		available := c.Allows(systemevent.UseStart, nil)
+		available := c.Allows(use, nil)
 		for _, channel := range c.ApplicableChannels() {
-			available = available || c.Allows(systemevent.UseStart, []string{channel})
+			available = available || c.Allows(use, []string{channel})
 		}
 		if !available {
 			matcher.Kind = "customer"
@@ -142,7 +142,7 @@ func triggerSelection(action string) eventmatcher.Selection {
 
 // SiteTrigger is a site API Trigger on the Event action, with the filter given or none.
 func SiteTrigger(action string, filter ...siteapi.EventFilterInput) siteapi.AutomationTriggerInput {
-	selection, err := convert.Document[siteapi.AutomationStartSelectionInput](triggerSelection(action))
+	selection, err := convert.Document[siteapi.AutomationStartSelectionInput](selectionFor(action, systemevent.UseStart))
 	if err != nil {
 		panic(err)
 	}
@@ -155,7 +155,7 @@ func SiteTrigger(action string, filter ...siteapi.EventFilterInput) siteapi.Auto
 
 // ExternalTrigger is SiteTrigger for the /api surface.
 func ExternalTrigger(action string, filter ...externalapi.EventFilterInput) externalapi.AutomationTriggerInput {
-	selection, err := convert.Document[externalapi.AutomationStartSelectionInput](triggerSelection(action))
+	selection, err := convert.Document[externalapi.AutomationStartSelectionInput](selectionFor(action, systemevent.UseStart))
 	if err != nil {
 		panic(err)
 	}
@@ -169,7 +169,11 @@ func ExternalTrigger(action string, filter ...externalapi.EventFilterInput) exte
 // SiteMatcher is an exit or goal event for a site API write: the action, and the filter when one is
 // given (ADR 0133).
 func SiteMatcher(action string, filter ...siteapi.EventFilterInput) siteapi.EventMatcherInput {
-	m := siteapi.EventMatcherInput{Action: action}
+	selection, err := convert.Document[siteapi.AutomationGoalSelectionInput](selectionFor(action, systemevent.UseGoal))
+	if err != nil {
+		panic(err)
+	}
+	m := siteapi.EventMatcherInput{Selection: selection}
 	if len(filter) > 0 {
 		m.Filter = siteapi.NewOptEventFilterInput(filter[0])
 	}
@@ -178,7 +182,11 @@ func SiteMatcher(action string, filter ...siteapi.EventFilterInput) siteapi.Even
 
 // ExternalMatcher is SiteMatcher for the external API.
 func ExternalMatcher(action string, filter ...externalapi.EventFilterInput) externalapi.EventMatcherInput {
-	m := externalapi.EventMatcherInput{Action: action}
+	selection, err := convert.Document[externalapi.AutomationGoalSelectionInput](selectionFor(action, systemevent.UseGoal))
+	if err != nil {
+		panic(err)
+	}
+	m := externalapi.EventMatcherInput{Selection: selection}
 	if len(filter) > 0 {
 		m.Filter = externalapi.NewOptEventFilterInput(filter[0])
 	}
@@ -268,11 +276,19 @@ func SiteWaitForEvent(tb testing.TB, doc string) siteapi.WaitForEventStepInput {
 // SiteExitMatcher builds an exit event for an Automation write.
 func SiteExitMatcher(action string, filter ...siteapi.EventFilterInput) siteapi.AutomationExitMatcherInput {
 	m := SiteMatcher(action, filter...)
-	return siteapi.AutomationExitMatcherInput{Action: m.Action, Filter: m.Filter}
+	selection, err := convert.Document[siteapi.AutomationExitSelectionInput](selectionFor(action, systemevent.UseExit))
+	if err != nil {
+		panic(err)
+	}
+	return siteapi.AutomationExitMatcherInput{Selection: selection, Filter: m.Filter}
 }
 
 // ExternalExitMatcher builds an exit event for an Automation write.
 func ExternalExitMatcher(action string, filter ...externalapi.EventFilterInput) externalapi.AutomationExitMatcherInput {
 	m := ExternalMatcher(action, filter...)
-	return externalapi.AutomationExitMatcherInput{Action: m.Action, Filter: m.Filter}
+	selection, err := convert.Document[externalapi.AutomationExitSelectionInput](selectionFor(action, systemevent.UseExit))
+	if err != nil {
+		panic(err)
+	}
+	return externalapi.AutomationExitMatcherInput{Selection: selection, Filter: m.Filter}
 }

@@ -21,7 +21,7 @@ func TestASetFieldIsSavedOnlyWhenItsFieldAndItsValueFit(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	create := func(a ruleaction.Action) error {
 		// test writes: the Create under test: a Set field is checked against the catalogue and the field's type
-		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "Setter", TriggerEvents: []string{"x"}, Actions: []ruleaction.Action{a}})
+		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "Setter", TriggerEvents: testhelper.RuleMatchers("x"), Actions: []ruleaction.Action{a}})
 		return err
 	}
 	set := func(key string, v ruleaction.Value) ruleaction.Action {

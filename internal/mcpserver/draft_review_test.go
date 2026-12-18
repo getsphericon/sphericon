@@ -57,7 +57,7 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	read := call(t, s, "rules_get", map[string]any{"id": id})
 	require.False(t, read.IsError, read.Text)
 	edited := call(t, s, "rules_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "triggerEvents": []any{"rule_click", "rule_by_agent"},
+		"id": id, "ifMatch": testhelper.ETag(int64(decode(t, read.Text)["revision"].(float64))), "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_click"}}, map[string]any{"selection": map[string]any{"kind": "customer", "action": "rule_by_agent"}}},
 	})
 	require.False(t, edited.IsError, edited.Text)
 

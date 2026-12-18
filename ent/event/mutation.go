@@ -36,6 +36,8 @@ type Mutation struct {
 	url                       *string
 	backfill                  *bool
 	send_locked               *bool
+	linked_on_recording       *bool
+	rule_caused               *bool
 	clearedFields             map[string]struct{}
 	workspace                 *int64
 	clearedworkspace          bool
@@ -43,8 +45,6 @@ type Mutation struct {
 	clearedcontact            bool
 	event_source              *int64
 	clearedevent_source       bool
-	event_source_input        *int64
-	clearedevent_source_input bool
 	broadcast                 *int64
 	clearedbroadcast          bool
 	automation                *int64
@@ -251,38 +251,6 @@ func (m *Mutation) EventSourceIDCleared() bool {
 func (m *Mutation) ResetEventSourceID() {
 	m.event_source = nil
 	delete(m.clearedFields, FieldEventSourceID)
-}
-
-// SetEventSourceInputID sets the "event_source_input_id" field.
-func (m *Mutation) SetEventSourceInputID(i int64) {
-	m.event_source_input = &i
-}
-
-// EventSourceInputID returns the value of the "event_source_input_id" field in the mutation.
-func (m *Mutation) EventSourceInputID() (r int64, exists bool) {
-	v := m.event_source_input
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearEventSourceInputID clears the value of the "event_source_input_id" field.
-func (m *Mutation) ClearEventSourceInputID() {
-	m.event_source_input = nil
-	m.clearedFields[FieldEventSourceInputID] = struct{}{}
-}
-
-// EventSourceInputIDCleared returns if the "event_source_input_id" field was cleared in this mutation.
-func (m *Mutation) EventSourceInputIDCleared() bool {
-	_, ok := m.clearedFields[FieldEventSourceInputID]
-	return ok
-}
-
-// ResetEventSourceInputID resets all changes to the "event_source_input_id" field.
-func (m *Mutation) ResetEventSourceInputID() {
-	m.event_source_input = nil
-	delete(m.clearedFields, FieldEventSourceInputID)
 }
 
 // SetSubjectID sets the "subject_id" field.
@@ -738,6 +706,44 @@ func (m *Mutation) ResetSendLocked() {
 	m.send_locked = nil
 }
 
+// SetLinkedOnRecording sets the "linked_on_recording" field.
+func (m *Mutation) SetLinkedOnRecording(b bool) {
+	m.linked_on_recording = &b
+}
+
+// LinkedOnRecording returns the value of the "linked_on_recording" field in the mutation.
+func (m *Mutation) LinkedOnRecording() (r bool, exists bool) {
+	v := m.linked_on_recording
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLinkedOnRecording resets all changes to the "linked_on_recording" field.
+func (m *Mutation) ResetLinkedOnRecording() {
+	m.linked_on_recording = nil
+}
+
+// SetRuleCaused sets the "rule_caused" field.
+func (m *Mutation) SetRuleCaused(b bool) {
+	m.rule_caused = &b
+}
+
+// RuleCaused returns the value of the "rule_caused" field in the mutation.
+func (m *Mutation) RuleCaused() (r bool, exists bool) {
+	v := m.rule_caused
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRuleCaused resets all changes to the "rule_caused" field.
+func (m *Mutation) ResetRuleCaused() {
+	m.rule_caused = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -817,33 +823,6 @@ func (m *Mutation) EventSourceIDs() (ids []int64) {
 func (m *Mutation) ResetEventSource() {
 	m.event_source = nil
 	m.clearedevent_source = false
-}
-
-// ClearEventSourceInput clears the "event_source_input" edge to the EventSourceInput entity.
-func (m *Mutation) ClearEventSourceInput() {
-	m.clearedevent_source_input = true
-	m.clearedFields[FieldEventSourceInputID] = struct{}{}
-}
-
-// EventSourceInputCleared reports if the "event_source_input" edge to the EventSourceInput entity was cleared.
-func (m *Mutation) EventSourceInputCleared() bool {
-	return m.EventSourceInputIDCleared() || m.clearedevent_source_input
-}
-
-// EventSourceInputIDs returns the "event_source_input" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// EventSourceInputID instead. It exists only for internal usage by the builders.
-func (m *Mutation) EventSourceInputIDs() (ids []int64) {
-	if id := m.event_source_input; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetEventSourceInput resets all changes to the "event_source_input" edge.
-func (m *Mutation) ResetEventSourceInput() {
-	m.event_source_input = nil
-	m.clearedevent_source_input = false
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -961,7 +940,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 26)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -982,9 +961,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.event_source != nil {
 		fields = append(fields, FieldEventSourceID)
-	}
-	if m.event_source_input != nil {
-		fields = append(fields, FieldEventSourceInputID)
 	}
 	if m.subject_id != nil {
 		fields = append(fields, FieldSubjectID)
@@ -1037,6 +1013,12 @@ func (m *Mutation) Fields() []string {
 	if m.send_locked != nil {
 		fields = append(fields, FieldSendLocked)
 	}
+	if m.linked_on_recording != nil {
+		fields = append(fields, FieldLinkedOnRecording)
+	}
+	if m.rule_caused != nil {
+		fields = append(fields, FieldRuleCaused)
+	}
 	return fields
 }
 
@@ -1059,8 +1041,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.VisitorID()
 	case FieldEventSourceID:
 		return m.EventSourceID()
-	case FieldEventSourceInputID:
-		return m.EventSourceInputID()
 	case FieldSubjectID:
 		return m.SubjectID()
 	case FieldEmail:
@@ -1095,6 +1075,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Backfill()
 	case FieldSendLocked:
 		return m.SendLocked()
+	case FieldLinkedOnRecording:
+		return m.LinkedOnRecording()
+	case FieldRuleCaused:
+		return m.RuleCaused()
 	}
 	return nil, false
 }
@@ -1159,13 +1143,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEventSourceID(v)
-		return nil
-	case FieldEventSourceInputID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEventSourceInputID(v)
 		return nil
 	case FieldSubjectID:
 		v, ok := value.(string)
@@ -1286,6 +1263,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSendLocked(v)
 		return nil
+	case FieldLinkedOnRecording:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkedOnRecording(v)
+		return nil
+	case FieldRuleCaused:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRuleCaused(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Event field %s", name)
 }
@@ -1330,9 +1321,6 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldEventSourceID) {
 		fields = append(fields, FieldEventSourceID)
-	}
-	if m.FieldCleared(FieldEventSourceInputID) {
-		fields = append(fields, FieldEventSourceInputID)
 	}
 	if m.FieldCleared(FieldSubjectID) {
 		fields = append(fields, FieldSubjectID)
@@ -1389,9 +1377,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldEventSourceID:
 		m.ClearEventSourceID()
-		return nil
-	case FieldEventSourceInputID:
-		m.ClearEventSourceInputID()
 		return nil
 	case FieldSubjectID:
 		m.ClearSubjectID()
@@ -1452,9 +1437,6 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldEventSourceID:
 		m.ResetEventSourceID()
 		return nil
-	case FieldEventSourceInputID:
-		m.ResetEventSourceInputID()
-		return nil
 	case FieldSubjectID:
 		m.ResetSubjectID()
 		return nil
@@ -1506,13 +1488,19 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSendLocked:
 		m.ResetSendLocked()
 		return nil
+	case FieldLinkedOnRecording:
+		m.ResetLinkedOnRecording()
+		return nil
+	case FieldRuleCaused:
+		m.ResetRuleCaused()
+		return nil
 	}
 	return fmt.Errorf("unknown Event field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1521,9 +1509,6 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.event_source != nil {
 		edges = append(edges, EdgeEventSource)
-	}
-	if m.event_source_input != nil {
-		edges = append(edges, EdgeEventSourceInput)
 	}
 	if m.broadcast != nil {
 		edges = append(edges, EdgeBroadcast)
@@ -1553,10 +1538,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.event_source; id != nil {
 			return []ent.Value{*id}
 		}
-	case EdgeEventSourceInput:
-		if id := m.event_source_input; id != nil {
-			return []ent.Value{*id}
-		}
 	case EdgeBroadcast:
 		if id := m.broadcast; id != nil {
 			return []ent.Value{*id}
@@ -1575,7 +1556,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 6)
 	return edges
 }
 
@@ -1587,7 +1568,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1596,9 +1577,6 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedevent_source {
 		edges = append(edges, EdgeEventSource)
-	}
-	if m.clearedevent_source_input {
-		edges = append(edges, EdgeEventSourceInput)
 	}
 	if m.clearedbroadcast {
 		edges = append(edges, EdgeBroadcast)
@@ -1622,8 +1600,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedcontact
 	case EdgeEventSource:
 		return m.clearedevent_source
-	case EdgeEventSourceInput:
-		return m.clearedevent_source_input
 	case EdgeBroadcast:
 		return m.clearedbroadcast
 	case EdgeAutomation:
@@ -1646,9 +1622,6 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeEventSource:
 		m.ClearEventSource()
-		return nil
-	case EdgeEventSourceInput:
-		m.ClearEventSourceInput()
 		return nil
 	case EdgeBroadcast:
 		m.ClearBroadcast()
@@ -1675,9 +1648,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeEventSource:
 		m.ResetEventSource()
-		return nil
-	case EdgeEventSourceInput:
-		m.ResetEventSourceInput()
 		return nil
 	case EdgeBroadcast:
 		m.ResetBroadcast()

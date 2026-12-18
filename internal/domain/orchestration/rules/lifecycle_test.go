@@ -207,7 +207,7 @@ func TestCreateRefusesMoreActionsThanTheCap(t *testing.T) {
 
 	// test writes: the Create under test: it refuses more Actions than the cap
 	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now).Create(t.Context(), acme(env),
-		rules.CreateInput{Name: "big", TriggerEvents: []string{"x"}, Actions: manyActions(rules.MaxActions + 1)})
+		rules.CreateInput{Name: "big", TriggerEvents: testhelper.RuleMatchers("x"), Actions: manyActions(rules.MaxActions + 1)})
 
 	require.ErrorIs(t, err, rules.ErrInvalid)
 	assert.Contains(t, err.Error(), fmt.Sprintf("at most %d Actions", rules.MaxActions))
@@ -219,7 +219,7 @@ func TestCreateAcceptsTheCapExactlyAndUpdateEnforcesIt(t *testing.T) {
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
 
 	// test writes: the Create under test: it accepts exactly the cap of Actions
-	r, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "full", TriggerEvents: []string{"x"}, Actions: manyActions(rules.MaxActions)})
+	r, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "full", TriggerEvents: testhelper.RuleMatchers("x"), Actions: manyActions(rules.MaxActions)})
 	require.NoError(t, err)
 
 	over := manyActions(rules.MaxActions + 1)
@@ -240,7 +240,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	big := conditionOf(rules.MaxConditionNodes)
 
 	// test writes: the Create under test: it refuses a Condition larger than the cap
-	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "big", TriggerEvents: []string{"x"}, Condition: new(testhelper.RuleCondition(t, big))})
+	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "big", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, big))})
 	require.ErrorIs(t, err, rules.ErrInvalid)
 	assert.Contains(t, err.Error(), "Condition")
 
@@ -249,7 +249,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 
 	fits := conditionOf(rules.MaxConditionNodes - 1)
 	// test writes: the Create under test: it accepts a Condition within the cap
-	_, err = m.Create(ctx, acme(env), rules.CreateInput{Name: "fits", TriggerEvents: []string{"x"}, Condition: new(testhelper.RuleCondition(t, fits))})
+	_, err = m.Create(ctx, acme(env), rules.CreateInput{Name: "fits", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, fits))})
 	require.NoError(t, err)
 }
 
@@ -258,7 +258,7 @@ func TestARuleHasNoCapOnTheirNumber(t *testing.T) {
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
 	for i := range 30 {
 		// test writes: the Create under test: a Workspace has no cap on the number of its Rules
-		_, err := m.Create(t.Context(), acme(env), rules.CreateInput{Name: "r" + strconv.Itoa(i), TriggerEvents: []string{"x"}, Actions: tagAction("a")})
+		_, err := m.Create(t.Context(), acme(env), rules.CreateInput{Name: "r" + strconv.Itoa(i), TriggerEvents: testhelper.RuleMatchers("x"), Actions: tagAction("a")})
 		require.NoError(t, err)
 	}
 }
@@ -273,7 +273,7 @@ func TestRuleChangesAreAudited(t *testing.T) {
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
 
 	// test writes: the Create under test: it leaves an Audit entry that never carries the Actions' values
-	r, err := m.Create(ctx, s, rules.CreateInput{Name: "audited", TriggerEvents: []string{"x"}, Actions: tagAction("secretish")})
+	r, err := m.Create(ctx, s, rules.CreateInput{Name: "audited", TriggerEvents: testhelper.RuleMatchers("x"), Actions: tagAction("secretish")})
 	require.NoError(t, err)
 	acts := tagAction("secretish2")
 	_, err = m.Update(ctx, s, r.ID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, s, r.ID)), Actions: &acts})
@@ -307,7 +307,7 @@ func TestCreateRefusesARuleWithNoTriggerEvent(t *testing.T) {
 
 	for name, triggers := range map[string][]string{"none": nil, "blanks": {" ", ""}} {
 		// test writes: the Create under test: it refuses a Rule with no Trigger event and stores nothing
-		_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "No trigger " + name, TriggerEvents: triggers})
+		_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "No trigger " + name, TriggerEvents: testhelper.RuleMatchers(triggers...)})
 		require.ErrorIs(t, err, validation.ErrTooFew, name)
 
 		stored, err := acme(env).Rule().Query().Where(rule.Name("No trigger " + name)).Exist(ctx)

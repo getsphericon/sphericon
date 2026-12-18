@@ -781,82 +781,6 @@ func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automati
 	return nil
 }
 
-// engagementTriggers are the `email.` Events an Automation may start from: what a recipient does,
-// and what they decided about the tracking of their address (ADR 0120). The others (sent,
-// delivered, delayed, dropped, bounced, complained) are infrastructure, kept for the figures and
-// the log (ADR 0053).
-var engagementTriggers = []string{
-	systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailUnsubscribed,
-	systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied,
-}
-
-// telegramTriggers are the `telegram.` Events an Automation may start from or end on: what happens
-// to a Binding, what the person does and what they decided about the tracking of their chat (ADR
-// 0120). `telegram.sent` is infrastructure, like `email.sent`.
-var telegramTriggers = []string{
-	systemevent.TelegramBound, systemevent.TelegramUnbound, systemevent.TelegramReceived, systemevent.TelegramClicked,
-	systemevent.TelegramUnsubscribed, systemevent.TelegramEngagementTrackingGranted, systemevent.TelegramEngagementTrackingDenied,
-}
-
-// smsTriggers are the `sms.` Events an Automation may start from or end on: a text the person sent,
-// the consent they gave and withdrew, the tracking of their number they agreed to or refused (ADR
-// 0120), a link they clicked, and whether a text reached their phone (a delivery report, which on
-// SMS says the number works or not, unlike email's infrastructure notices). The acceptance
-// (`sms.sent`) is infrastructure, like `email.sent`.
-var smsTriggers = []string{
-	systemevent.SmsReceived, systemevent.SmsConfirmed, systemevent.SmsClicked, systemevent.SmsDelivered, systemevent.SmsUndelivered,
-	systemevent.SmsUnsubscribed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
-}
-
-// historyOnly are the System events that only join a Contact's history: contact.opt_outs_carried says
-// the Unsubscribes of a changed address were carried, which is no unsubscribe, so it starts and ends
-// no Automation (ADR 0265).
-var historyOnly = []string{systemevent.ContactOptOutsCarried}
-
-// customerActions is the customer actions a Channel's Events may start or end an Automation on, by
-// the prefix of the Channel's Events.
-var customerActions = map[string][]string{"email.": engagementTriggers, "telegram.": telegramTriggers, "sms.": smsTriggers}
-
-// matcherProblem says why an Event matcher (ADR 0133) can neither start nor end an Automation: its
-// action is empty or an infrastructure Event (eventProblem), or its filter does not read as an Event
-// filter (condition.CompileEventFilter): an entry the contract's type admits but the filter cannot
-// hold, a property key that is empty, a test a property does not take. A filter is bounded as a
-// Rule's Condition is. It names the field of the matcher at fault, `action` or `filter`; empty when
-// the matcher can.
-func matcherProblem(m eventmatcher.Matcher) (field, problem string) {
-	if problem := eventProblem(m.Action); problem != "" {
-		return fieldname.Action, problem
-	}
-	if m.Filter == nil {
-		return "", ""
-	}
-	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
-		return fieldname.Filter, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size)
-	}
-	if _, err := condition.CompileEventFilter(m.Action, *m.Filter); err != nil {
-		return fieldname.Filter, "the filter: " + err.Error()
-	}
-	return "", ""
-}
-
-// eventProblem says why the action can neither start nor end an Automation: it is empty, an
-// infrastructure Event (ADR 0053) or one that only joins a history (historyOnly). Empty when it can.
-func eventProblem(action string) string {
-	t := strings.ToLower(strings.TrimSpace(action))
-	if t == "" {
-		return "the event is empty"
-	}
-	if slices.Contains(historyOnly, t) {
-		return fmt.Sprintf("%q is recorded in the Contact's history and starts and ends nothing", action)
-	}
-	for prefix, allowed := range customerActions {
-		if strings.HasPrefix(t, prefix) && !slices.Contains(allowed, t) {
-			return fmt.Sprintf("%q is not a customer action; use %s", action, strings.Join(allowed, ", "))
-		}
-	}
-	return ""
-}
-
 // validateSelection checks the structural choice independently of its property filter.
 func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, problem string) {
 	if m.Action == "" {
@@ -904,27 +828,31 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 }
 
 func validateStartMatcher(m eventmatcher.Matcher) error {
-	if field, problem := validateSelection(m, systemevent.UseStart); problem != "" {
-		return ErrInvalidTrigger.Reason("trigger.selection."+field, problem, "")
+	return validateMatcher(m, systemevent.UseStart, fieldname.Trigger, ErrInvalidTrigger)
+}
+
+func validateMatcher(m eventmatcher.Matcher, use systemevent.Use, at string, refusal *validation.RefusalError) error {
+	if field, problem := validateSelection(m, use); problem != "" {
+		return refusal.Reason(validation.Nested(validation.Nested(at, fieldname.Selection), field), problem, "")
 	}
 	if m.Filter == nil {
 		return nil
 	}
-	at := validation.Nested(fieldname.Trigger, fieldname.Filter)
+	at = validation.Nested(at, fieldname.Filter)
 	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
-		return ErrInvalidTrigger.Reason(at, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size), "")
+		return refusal.Reason(at, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size), "")
 	}
-	_, err := condition.CompileSelectedEventFilter(m.Action, m.Channels, *m.Filter)
+	_, err := compileSelectedFilter(m, *m.Filter)
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return errors.Join(fields.Under(at), ErrInvalidTrigger)
+		return errors.Join(fields.Under(at), refusal)
 	}
 	if err != nil {
-		return ErrInvalidTrigger.Reason(at, "the filter: "+err.Error(), "")
+		return refusal.Reason(at, "the filter: "+err.Error(), "")
 	}
 	return nil
 }
 
-// validateEvents checks each Event matcher of the definition (matcherProblem): its Trigger, its
+// validateEvents checks each Event matcher of the definition: its Trigger, its
 // exit events and its goal event. They may share an action (ADR 0133): an Enrollment's triggering
 // Event never ends it, and an Event matching the goal and an exit reaches the goal.
 func validateEvents(def definition) error {
@@ -937,20 +865,17 @@ func validateEvents(def definition) error {
 	}
 	for i, e := range def.exits {
 		if e.CoversAutomationEmail && e.Action != systemevent.EmailUnsubscribed {
-			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.Action),
+			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.CoversAutomationEmail),
 				"only email.unsubscribed can be limited to opt-outs that cover this automation's email", "")
 		}
-		if field, problem := matcherProblem(e); problem != "" {
-			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), field), problem, "")
+		if err := validateMatcher(e, systemevent.UseExit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
+			return err
 		}
 	}
 	if def.goal == nil {
 		return nil
 	}
-	if field, problem := matcherProblem(*def.goal); problem != "" {
-		return ErrInvalidGoalEvent.Reason(validation.Nested(fieldname.GoalEvent, field), problem, "")
-	}
-	return nil
+	return validateMatcher(*def.goal, systemevent.UseGoal, fieldname.GoalEvent, ErrInvalidGoalEvent)
 }
 
 // refuseFilter is the refusal, worded by base, of the filter of the Event matcher at the request
@@ -1710,6 +1635,24 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := v.m.checkTrigger(ctx, ts, TriggerOf(version)); err != nil {
 		return err
 	}
+	for i, exit := range version.Exits {
+		if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+			return err
+		}
+	}
+	if version.Goal != nil {
+		if err := v.m.checkNamed(ctx, ts, *version.Goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
+			return err
+		}
+	}
+	for st, wait := range automationstep.WaitsForEvents(version.Steps) {
+		if err := validateWaitForEvent(st, *wait); err != nil {
+			return placeStep(err, version.Steps)
+		}
+	}
+	if err := v.m.checkWaits(ctx, ts, version.Steps); err != nil {
+		return placeStep(err, version.Steps)
+	}
 	if _, ok := TriggerOf(version).(DateTrigger); ok {
 		if err := v.m.refuseEnrollers(ctx, l, version.AutomationID); err != nil {
 			return err
@@ -1845,14 +1788,33 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
 func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
+	update := l.AutomationVersion().UpdateOneID(version.ID)
 	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
-		if c, ok := systemevent.ForAction(version.TriggerAction); ok {
-			if snapshot := c.ApplicableChannels(); len(snapshot) > 0 {
-				if err := l.AutomationVersion().UpdateOneID(version.ID).SetTriggerChannelSnapshot(snapshot).Exec(ctx); err != nil {
-					return err
-				}
+		update.SetTriggerChannelSnapshot(selectedChannels(eventMatcherOf(version)))
+	}
+	if len(version.Exits) > 0 {
+		update.SetExits(lo.Map(version.Exits, func(m eventmatcher.Matcher, _ int) eventmatcher.Matcher {
+			return freezeMatcher(m)
+		}))
+	}
+	if version.Goal != nil {
+		update.SetGoal(new(freezeMatcher(*version.Goal)))
+	}
+	update.SetSteps(automationstep.Rewrite(version.Steps, func(_ int, step *automationstep.Step) automationstep.Step {
+		st := *step
+		if wait, ok := st.Payload.(automationstep.WaitForEvent); ok {
+			if awaits, onEvent := wait.Awaits.(automationstep.AwaitedEvent); onEvent {
+				awaits.Matchers = lo.Map(awaits.Matchers, func(m eventmatcher.Matcher, _ int) eventmatcher.Matcher {
+					return freezeMatcher(m)
+				})
+				wait.Awaits = awaits
+				st.Payload = wait
 			}
 		}
+		return st
+	}))
+	if err := update.Exec(ctx); err != nil {
+		return err
 	}
 
 	s := l.Scope()

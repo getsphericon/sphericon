@@ -37,7 +37,7 @@ function productFilter(sku: string): EventFilter {
 
 async function renderMatchers(target: 'Exit event 1' | 'Goal event' | 'Wait for event') {
   const waiting = target === 'Wait for event'
-  const purchase = { action: 'order.created' }
+  const purchase = { selection: { kind: 'customer' as const, action: 'order.created' } }
   const wait: AutomationStep = {
     id: stepId(20),
     type: 'wait_for_event',
@@ -58,9 +58,16 @@ async function renderMatchers(target: 'Exit event 1' | 'Goal event' | 'Wait for 
       exitEvents:
         target === 'Exit event 1'
           ? []
-          : [{ action: 'order.cancelled', filter: productFilter('X') }],
+          : [
+              {
+                selection: { kind: 'customer', action: 'order.cancelled' },
+                filter: productFilter('X'),
+              },
+            ],
       goalEvent:
-        target === 'Goal event' ? null : { action: 'order.paid', filter: productFilter('Y') },
+        target === 'Goal event'
+          ? null
+          : { selection: { kind: 'customer', action: 'order.paid' }, filter: productFilter('Y') },
     },
   })
 }
@@ -118,11 +125,28 @@ async function saveAndReopenFilter(
     .poll(() => bodies)
     .toMatchObject([
       {
-        exitEvents: [{ action: 'order.cancelled', filter: productFilter('X') }],
-        goalEvent: { action: 'order.paid', filter: productFilter('Y') },
+        exitEvents: [
+          {
+            selection: { kind: 'customer', action: 'order.cancelled' },
+            filter: productFilter('X'),
+          },
+        ],
+        goalEvent: {
+          selection: { kind: 'customer', action: 'order.paid' },
+          filter: productFilter('Y'),
+        },
         steps: {
           steps: [
-            { awaits: { matchers: [{ action: 'order.created', filter: productFilter('Z') }] } },
+            {
+              awaits: {
+                matchers: [
+                  {
+                    selection: { kind: 'customer', action: 'order.created' },
+                    filter: productFilter('Z'),
+                  },
+                ],
+              },
+            },
           ],
         },
       },

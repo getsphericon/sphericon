@@ -19889,43 +19889,157 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "AutomationExitAction": {
+        "type": "string",
+        "enum": [
+          "automation.completed",
+          "automation.enrolled",
+          "automation.exited",
+          "automation.goal_reached",
+          "contact.created",
+          "contact.field_changed",
+          "contact.tagged",
+          "contact.untagged",
+          "email.clicked",
+          "email.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.opened",
+          "email.unsubscribed",
+          "marketing.confirmed",
+          "onsite_form.submitted",
+          "sms.clicked",
+          "sms.confirmed",
+          "sms.delivered",
+          "sms.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.received",
+          "sms.undelivered",
+          "sms.unsubscribed",
+          "telegram.bound",
+          "telegram.clicked",
+          "telegram.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.received",
+          "telegram.unbound",
+          "telegram.unsubscribed"
+        ],
+        "description": "System Event actions eligible for Automation exit on at least one Channel."
+      },
       "AutomationExitMatcher": {
         "type": "object",
-        "required": ["action"],
+        "required": ["selection"],
         "properties": {
-          "action": {
-            "type": "string",
-            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationExitSelection"
           },
           "filter": {
-            "$ref": "#/components/schemas/EventFilter",
-            "description": "The tests of the Event's own properties it must pass; absent, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "$ref": "#/components/schemas/EventFilter"
           },
           "coversAutomationEmail": {
             "type": "boolean",
-            "description": "For `email.unsubscribed`, require the source actually opted out of to be this Automation,\nits Topic, or all marketing email. The message that prompted the opt-out does not determine\nwhich source the Contact left. Omitted or false matches by action and filter alone."
+            "description": "For email.unsubscribed, require the source opted out of to cover this Automation's\nmarketing email. Use true to match this Automation, its Topic, or all marketing email."
           }
         },
         "description": "An Event matcher that exits an Automation Enrollment."
       },
       "AutomationExitMatcherInput": {
         "type": "object",
-        "required": ["action"],
+        "required": ["selection"],
         "properties": {
-          "action": {
-            "type": "string",
-            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationExitSelectionInput"
           },
           "filter": {
-            "$ref": "#/components/schemas/EventFilterInput",
-            "description": "The tests of the Event's own properties it must pass; omitted, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "$ref": "#/components/schemas/EventFilterInput"
           },
           "coversAutomationEmail": {
             "type": "boolean",
-            "description": "For `email.unsubscribed`, require the source actually opted out of to cover this Automation's\nmarketing email. Use true to match this Automation, its Topic, or all marketing email."
+            "description": "For email.unsubscribed, require the source opted out of to cover this Automation's\nmarketing email. Use true to match this Automation, its Topic, or all marketing email."
           }
         },
-        "description": "An Automation exit matcher as a request writes it.",
+        "additionalProperties": false
+      },
+      "AutomationExitSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationExitSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationExitSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "AutomationExitSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationExitSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationExitSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
+      "AutomationExitSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationExitAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        }
+      },
+      "AutomationExitSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationExitAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
         "additionalProperties": false
       },
       "AutomationExitedHistoryEvent": {
@@ -20023,6 +20137,42 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "AutomationGoalAction": {
+        "type": "string",
+        "enum": [
+          "automation.completed",
+          "automation.enrolled",
+          "automation.exited",
+          "automation.goal_reached",
+          "contact.created",
+          "contact.field_changed",
+          "contact.tagged",
+          "contact.untagged",
+          "email.clicked",
+          "email.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.opened",
+          "email.unsubscribed",
+          "marketing.confirmed",
+          "onsite_form.submitted",
+          "sms.clicked",
+          "sms.confirmed",
+          "sms.delivered",
+          "sms.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.received",
+          "sms.undelivered",
+          "sms.unsubscribed",
+          "telegram.bound",
+          "telegram.clicked",
+          "telegram.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.received",
+          "telegram.unbound",
+          "telegram.unsubscribed"
+        ],
+        "description": "System Event actions eligible for Automation goal on at least one Channel."
+      },
       "AutomationGoalReachedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -20117,6 +20267,89 @@
           }
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "AutomationGoalSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationGoalSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationGoalSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "AutomationGoalSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationGoalSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationGoalSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
+      "AutomationGoalSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationGoalAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        }
+      },
+      "AutomationGoalSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationGoalAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "additionalProperties": false
       },
       "AutomationHttpErrorKind": {
         "type": "string",
@@ -21684,6 +21917,125 @@
         },
         "description": "The messages one version's send Step sent"
       },
+      "AutomationWaitAction": {
+        "type": "string",
+        "enum": [
+          "automation.completed",
+          "automation.enrolled",
+          "automation.exited",
+          "automation.goal_reached",
+          "contact.created",
+          "contact.field_changed",
+          "contact.tagged",
+          "contact.untagged",
+          "email.clicked",
+          "email.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.opened",
+          "email.unsubscribed",
+          "marketing.confirmed",
+          "onsite_form.submitted",
+          "sms.clicked",
+          "sms.confirmed",
+          "sms.delivered",
+          "sms.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.received",
+          "sms.undelivered",
+          "sms.unsubscribed",
+          "telegram.bound",
+          "telegram.clicked",
+          "telegram.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.received",
+          "telegram.unbound",
+          "telegram.unsubscribed"
+        ],
+        "description": "System Event actions eligible for Automation wait on at least one Channel."
+      },
+      "AutomationWaitSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationWaitSystemSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationWaitSystemSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "AutomationWaitSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationWaitSystemSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/AutomationWaitSystemSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
+      "AutomationWaitSystemSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationWaitAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        }
+      },
+      "AutomationWaitSystemSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/AutomationWaitAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "AutomationWaitUntilFigures": {
         "type": "object",
         "required": ["stepId", "past", "noDate", "beyondBound"],
@@ -21726,7 +22078,7 @@
           "matchers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventMatcher"
+              "$ref": "#/components/schemas/WaitEventMatcher"
             },
             "description": "The Event matchers it waits for: an Event of a matcher's action whose properties pass its\nfilter"
           },
@@ -21748,7 +22100,7 @@
           "matchers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventMatcherInput"
+              "$ref": "#/components/schemas/WaitEventMatcherInput"
             },
             "minItems": 1,
             "description": "The Event matchers it waits for, at least one, none twice: an Event of a matcher's action whose\nproperties pass its filter. A matcher on an action an exit or the goal of the version matches\nwith no filter refuses the save, naming the Step: that Event would end the enrollment, never\ntake `arrived`."
@@ -28621,7 +28973,7 @@
           "triggerEvents": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/RuleTriggerEventInput"
             },
             "minItems": 1,
             "description": "The Event actions that make the Rule fire; at least one"
@@ -28641,7 +28993,14 @@
         "examples": [
           {
             "name": "Tag buyers",
-            "triggerEvents": ["order.completed"],
+            "triggerEvents": [
+              {
+                "selection": {
+                  "kind": "customer",
+                  "action": "order.completed"
+                }
+              }
+            ],
             "actions": [
               {
                 "type": "apply_tag",
@@ -33886,33 +34245,28 @@
       },
       "EventMatcher": {
         "type": "object",
-        "required": ["action"],
+        "required": ["selection"],
         "properties": {
-          "action": {
-            "type": "string",
-            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationGoalSelection"
           },
           "filter": {
-            "$ref": "#/components/schemas/EventFilter",
-            "description": "The tests of the Event's own properties it must pass; absent, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "$ref": "#/components/schemas/EventFilter"
           }
         },
-        "description": "An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,\nand an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same action\nwhere `status` is `paid` reaches the goal. The Event that began the enrollment never ends it."
+        "description": "An Event matcher that reaches the Enrollment's goal (ADR 0133)."
       },
       "EventMatcherInput": {
         "type": "object",
-        "required": ["action"],
+        "required": ["selection"],
         "properties": {
-          "action": {
-            "type": "string",
-            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          "selection": {
+            "$ref": "#/components/schemas/AutomationGoalSelectionInput"
           },
           "filter": {
-            "$ref": "#/components/schemas/EventFilterInput",
-            "description": "The tests of the Event's own properties it must pass; omitted, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+            "$ref": "#/components/schemas/EventFilterInput"
           }
         },
-        "description": "An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a\nrequest writes it",
         "additionalProperties": false
       },
       "EventPropertyTest": {
@@ -39270,6 +39624,50 @@
           }
         ]
       },
+      "RuleEventSelection": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleSystemEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelection"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/RuleSystemEventSelection",
+            "customer": "#/components/schemas/CustomerEventSelection",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelection"
+          }
+        }
+      },
+      "RuleEventSelectionInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleSystemEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerEventSelectionInput"
+          },
+          {
+            "$ref": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "system": "#/components/schemas/RuleSystemEventSelectionInput",
+            "customer": "#/components/schemas/CustomerEventSelectionInput",
+            "instanceActivity": "#/components/schemas/InstanceActivityEventSelectionInput"
+          }
+        }
+      },
       "RuleFiringList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -39400,7 +39798,14 @@
                 "activityState": "active",
                 "live": {
                   "number": 1,
-                  "triggerEvents": ["order.completed"],
+                  "triggerEvents": [
+                    {
+                      "selection": {
+                        "kind": "customer",
+                        "action": "order.completed"
+                      }
+                    }
+                  ],
                   "condition": {
                     "kind": "group",
                     "combinator": "and",
@@ -39594,7 +39999,14 @@
             "activityState": "active",
             "live": {
               "number": 1,
-              "triggerEvents": ["order.completed"],
+              "triggerEvents": [
+                {
+                  "selection": {
+                    "kind": "customer",
+                    "action": "order.completed"
+                  }
+                }
+              ],
               "condition": {
                 "kind": "group",
                 "combinator": "and",
@@ -39616,6 +40028,112 @@
           }
         ]
       },
+      "RuleSystemEventSelection": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/RuleTriggerAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels."
+      },
+      "RuleSystemEventSelectionInput": {
+        "type": "object",
+        "required": ["kind", "action"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["system"]
+          },
+          "action": {
+            "$ref": "#/components/schemas/RuleTriggerAction"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            }
+          }
+        },
+        "description": "A System Event selection, as a request writes it.",
+        "additionalProperties": false
+      },
+      "RuleTriggerAction": {
+        "type": "string",
+        "enum": [
+          "automation.completed",
+          "automation.enrolled",
+          "automation.exited",
+          "automation.goal_reached",
+          "contact.created",
+          "contact.field_changed",
+          "contact.tagged",
+          "contact.untagged",
+          "email.clicked",
+          "email.engagement_tracking_denied",
+          "email.engagement_tracking_granted",
+          "email.opened",
+          "email.resubscribed",
+          "email.unsubscribed",
+          "marketing.confirmed",
+          "onsite_form.submitted",
+          "sms.clicked",
+          "sms.confirmed",
+          "sms.delivered",
+          "sms.engagement_tracking_denied",
+          "sms.engagement_tracking_granted",
+          "sms.received",
+          "sms.undelivered",
+          "sms.unsubscribed",
+          "telegram.bound",
+          "telegram.clicked",
+          "telegram.engagement_tracking_denied",
+          "telegram.engagement_tracking_granted",
+          "telegram.received",
+          "telegram.resubscribed",
+          "telegram.unbound",
+          "telegram.unsubscribed"
+        ],
+        "description": "An available System action that can fire a Rule on at least one Channel."
+      },
+      "RuleTriggerEvent": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/RuleEventSelection"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          }
+        },
+        "description": "One Event that can fire a Rule. Its filter applies to the properties of that occurrence."
+      },
+      "RuleTriggerEventInput": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/RuleEventSelectionInput"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilterInput"
+          }
+        },
+        "description": "One Event that can fire a Rule, as a request writes it.",
+        "additionalProperties": false
+      },
       "RuleVersion": {
         "type": "object",
         "required": ["number", "triggerEvents", "condition", "actions"],
@@ -39628,7 +40146,7 @@
           "triggerEvents": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/RuleTriggerEvent"
             },
             "description": "The Event actions that make the Rule fire; any one of them does"
           },
@@ -46876,7 +47394,7 @@
           "triggerEvents": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/RuleTriggerEventInput"
             },
             "minItems": 1,
             "description": "The Event actions that make the Rule fire; at least one"
@@ -47384,6 +47902,32 @@
       "Versions": {
         "type": "string",
         "enum": ["1.0.0"]
+      },
+      "WaitEventMatcher": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/AutomationWaitSelection"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          }
+        },
+        "description": "An Event matcher that a Wait for event awaits (ADR 0124)."
+      },
+      "WaitEventMatcherInput": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/AutomationWaitSelectionInput"
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilterInput"
+          }
+        },
+        "additionalProperties": false
       },
       "WaitForEventAwaits": {
         "type": "object",

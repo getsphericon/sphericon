@@ -1430,12 +1430,90 @@ func (s AutomationEnrolledHistoryEventAction) Validate() error {
 	}
 }
 
+func (s AutomationExitAction) Validate() error {
+	switch s {
+	case "automation.completed":
+		return nil
+	case "automation.enrolled":
+		return nil
+	case "automation.exited":
+		return nil
+	case "automation.goal_reached":
+		return nil
+	case "contact.created":
+		return nil
+	case "contact.field_changed":
+		return nil
+	case "contact.tagged":
+		return nil
+	case "contact.untagged":
+		return nil
+	case "email.clicked":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.opened":
+		return nil
+	case "email.unsubscribed":
+		return nil
+	case "marketing.confirmed":
+		return nil
+	case "onsite_form.submitted":
+		return nil
+	case "sms.clicked":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.delivered":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.undelivered":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "telegram.bound":
+		return nil
+	case "telegram.clicked":
+		return nil
+	case "telegram.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.received":
+		return nil
+	case "telegram.unbound":
+		return nil
+	case "telegram.unsubscribed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *AutomationExitMatcher) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if value, ok := s.Filter.Get(); ok {
 			if err := func() error {
@@ -1467,6 +1545,17 @@ func (s *AutomationExitMatcherInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Filter.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -1488,6 +1577,232 @@ func (s *AutomationExitMatcherInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *AutomationExitSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationExitSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationExitSelectionInputSum) Validate() error {
+	switch s.Type {
+	case AutomationExitSystemSelectionInputAutomationExitSelectionInputSum:
+		if err := s.AutomationExitSystemSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionInputAutomationExitSelectionInputSum:
+		if err := s.CustomerEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionInputAutomationExitSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s AutomationExitSelectionSum) Validate() error {
+	switch s.Type {
+	case AutomationExitSystemSelectionAutomationExitSelectionSum:
+		if err := s.AutomationExitSystemSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionAutomationExitSelectionSum:
+		if err := s.CustomerEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionAutomationExitSelectionSum:
+		if err := s.InstanceActivityEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *AutomationExitSystemSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationExitSystemSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationExitSystemSelectionInputKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AutomationExitSystemSelectionKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *AutomationExitedHistoryEvent) Validate() error {
@@ -1522,6 +1837,73 @@ func (s AutomationExitedHistoryEventAction) Validate() error {
 	}
 }
 
+func (s AutomationGoalAction) Validate() error {
+	switch s {
+	case "automation.completed":
+		return nil
+	case "automation.enrolled":
+		return nil
+	case "automation.exited":
+		return nil
+	case "automation.goal_reached":
+		return nil
+	case "contact.created":
+		return nil
+	case "contact.field_changed":
+		return nil
+	case "contact.tagged":
+		return nil
+	case "contact.untagged":
+		return nil
+	case "email.clicked":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.opened":
+		return nil
+	case "email.unsubscribed":
+		return nil
+	case "marketing.confirmed":
+		return nil
+	case "onsite_form.submitted":
+		return nil
+	case "sms.clicked":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.delivered":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.undelivered":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "telegram.bound":
+		return nil
+	case "telegram.clicked":
+		return nil
+	case "telegram.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.received":
+		return nil
+	case "telegram.unbound":
+		return nil
+	case "telegram.unsubscribed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *AutomationGoalReachedHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -1548,6 +1930,232 @@ func (s *AutomationGoalReachedHistoryEvent) Validate() error {
 func (s AutomationGoalReachedHistoryEventAction) Validate() error {
 	switch s {
 	case "automation.goal_reached":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AutomationGoalSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationGoalSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationGoalSelectionInputSum) Validate() error {
+	switch s.Type {
+	case AutomationGoalSystemSelectionInputAutomationGoalSelectionInputSum:
+		if err := s.AutomationGoalSystemSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionInputAutomationGoalSelectionInputSum:
+		if err := s.CustomerEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionInputAutomationGoalSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s AutomationGoalSelectionSum) Validate() error {
+	switch s.Type {
+	case AutomationGoalSystemSelectionAutomationGoalSelectionSum:
+		if err := s.AutomationGoalSystemSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionAutomationGoalSelectionSum:
+		if err := s.CustomerEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionAutomationGoalSelectionSum:
+		if err := s.InstanceActivityEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *AutomationGoalSystemSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationGoalSystemSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationGoalSystemSelectionInputKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AutomationGoalSystemSelectionKind) Validate() error {
+	switch s {
+	case "system":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -3095,6 +3703,299 @@ func (s *AutomationVersionStepFigures) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s AutomationWaitAction) Validate() error {
+	switch s {
+	case "automation.completed":
+		return nil
+	case "automation.enrolled":
+		return nil
+	case "automation.exited":
+		return nil
+	case "automation.goal_reached":
+		return nil
+	case "contact.created":
+		return nil
+	case "contact.field_changed":
+		return nil
+	case "contact.tagged":
+		return nil
+	case "contact.untagged":
+		return nil
+	case "email.clicked":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.opened":
+		return nil
+	case "email.unsubscribed":
+		return nil
+	case "marketing.confirmed":
+		return nil
+	case "onsite_form.submitted":
+		return nil
+	case "sms.clicked":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.delivered":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.undelivered":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "telegram.bound":
+		return nil
+	case "telegram.clicked":
+		return nil
+	case "telegram.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.received":
+		return nil
+	case "telegram.unbound":
+		return nil
+	case "telegram.unsubscribed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AutomationWaitSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationWaitSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationWaitSelectionInputSum) Validate() error {
+	switch s.Type {
+	case AutomationWaitSystemSelectionInputAutomationWaitSelectionInputSum:
+		if err := s.AutomationWaitSystemSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionInputAutomationWaitSelectionInputSum:
+		if err := s.CustomerEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionInputAutomationWaitSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s AutomationWaitSelectionSum) Validate() error {
+	switch s.Type {
+	case AutomationWaitSystemSelectionAutomationWaitSelectionSum:
+		if err := s.AutomationWaitSystemSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionAutomationWaitSelectionSum:
+		if err := s.CustomerEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionAutomationWaitSelectionSum:
+		if err := s.InstanceActivityEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *AutomationWaitSystemSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationWaitSystemSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationWaitSystemSelectionInputKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s AutomationWaitSystemSelectionKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s AutomationWarningSetting) Validate() error {
@@ -14641,6 +15542,17 @@ func (s *EventMatcher) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Filter.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -14670,6 +15582,17 @@ func (s *EventMatcherInput) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if value, ok := s.Filter.Get(); ok {
 			if err := func() error {
@@ -21422,6 +22345,96 @@ func (s *RuleDryRunResource) Validate() error {
 	return nil
 }
 
+func (s *RuleEventSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *RuleEventSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s RuleEventSelectionInputSum) Validate() error {
+	switch s.Type {
+	case RuleSystemEventSelectionInputRuleEventSelectionInputSum:
+		if err := s.RuleSystemEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionInputRuleEventSelectionInputSum:
+		if err := s.CustomerEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionInputRuleEventSelectionInputSum:
+		if err := s.InstanceActivityEventSelectionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s RuleEventSelectionSum) Validate() error {
+	switch s.Type {
+	case RuleSystemEventSelectionRuleEventSelectionSum:
+		if err := s.RuleSystemEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case CustomerEventSelectionRuleEventSelectionSum:
+		if err := s.CustomerEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case InstanceActivityEventSelectionRuleEventSelectionSum:
+		if err := s.InstanceActivityEventSelection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
 func (s *RuleFiringResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -21671,6 +22684,295 @@ func (s RulePropertySourceSum) Validate() error {
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
+}
+
+func (s *RuleSystemEventSelection) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *RuleSystemEventSelectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Channels {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channels",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s RuleSystemEventSelectionInputKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s RuleSystemEventSelectionKind) Validate() error {
+	switch s {
+	case "system":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s RuleTriggerAction) Validate() error {
+	switch s {
+	case "automation.completed":
+		return nil
+	case "automation.enrolled":
+		return nil
+	case "automation.exited":
+		return nil
+	case "automation.goal_reached":
+		return nil
+	case "contact.created":
+		return nil
+	case "contact.field_changed":
+		return nil
+	case "contact.tagged":
+		return nil
+	case "contact.untagged":
+		return nil
+	case "email.clicked":
+		return nil
+	case "email.engagement_tracking_denied":
+		return nil
+	case "email.engagement_tracking_granted":
+		return nil
+	case "email.opened":
+		return nil
+	case "email.resubscribed":
+		return nil
+	case "email.unsubscribed":
+		return nil
+	case "marketing.confirmed":
+		return nil
+	case "onsite_form.submitted":
+		return nil
+	case "sms.clicked":
+		return nil
+	case "sms.confirmed":
+		return nil
+	case "sms.delivered":
+		return nil
+	case "sms.engagement_tracking_denied":
+		return nil
+	case "sms.engagement_tracking_granted":
+		return nil
+	case "sms.received":
+		return nil
+	case "sms.undelivered":
+		return nil
+	case "sms.unsubscribed":
+		return nil
+	case "telegram.bound":
+		return nil
+	case "telegram.clicked":
+		return nil
+	case "telegram.engagement_tracking_denied":
+		return nil
+	case "telegram.engagement_tracking_granted":
+		return nil
+	case "telegram.received":
+		return nil
+	case "telegram.resubscribed":
+		return nil
+	case "telegram.unbound":
+		return nil
+	case "telegram.unsubscribed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *RuleTriggerEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Filter.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "filter",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *RuleTriggerEventInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Filter.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "filter",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *SegmentCondition) Validate() error {
@@ -28069,6 +29371,23 @@ func (s *SiteCreateRuleInput) Validate() error {
 			MaxLengthSet: false,
 		}).ValidateLength(len(s.TriggerEvents)); err != nil {
 			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.TriggerEvents {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -34819,6 +36138,23 @@ func (s *SiteRuleResource) Validate() error {
 		if s.TriggerEvents == nil {
 			return errors.New("nil is invalid value")
 		}
+		var failures []validate.FieldError
+		for i, elem := range s.TriggerEvents {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
@@ -34951,6 +36287,23 @@ func (s *SiteRuleVersion) Validate() error {
 	if err := func() error {
 		if s.TriggerEvents == nil {
 			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.TriggerEvents {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {
@@ -39749,6 +41102,23 @@ func (s *SiteUpdateRuleInput) Validate() error {
 		}).ValidateLength(len(s.TriggerEvents)); err != nil {
 			return errors.Wrap(err, "array")
 		}
+		var failures []validate.FieldError
+		for i, elem := range s.TriggerEvents {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
@@ -44398,6 +45768,88 @@ func (s UserName) Validate() error {
 		MaxNumericSet: false,
 	}).Validate(string(alias)); err != nil {
 		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
+func (s *WaitEventMatcher) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Filter.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "filter",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *WaitEventMatcherInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Selection.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "selection",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Filter.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "filter",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 	return nil
 }

@@ -611,10 +611,11 @@ type Inputs interface {
 	// goverter:map . OptOutMember | ruleOptOutEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
+	// goverter:map TriggerEvents | ruleTriggersIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
 	// An update replaces the name and the draft's definition (ADR 0203).
-	// goverter:map TriggerEvents | ruleTriggersSetIn
 	// goverter:map Condition | ruleConditionSetIn
+	// goverter:map TriggerEvents | ruleTriggersSetIn
 	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
@@ -1051,7 +1052,7 @@ func waitForEventAwaitsIn(c Inputs, in siteapi.WaitForEventAwaitsInput) (automat
 func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m.Action, m.Filter)
+		matcher, err := eventMatcherIn(&m.Selection, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1161,9 +1162,6 @@ func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleact
 	return &out
 }
 
-// ruleTriggersSetIn is the Trigger events an update replaces.
-func ruleTriggersSetIn(triggers []string) *[]string { return new(triggers) }
-
 // ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
 // none, which the rules module refuses for an enroll Action and ignores for another kind.
 func ruleAutomationIn(o siteapi.OptNilEntityId) int64 { return convert.OptKey[siteapi.EntityId](o) }
@@ -1266,12 +1264,20 @@ func automationEntryPtrIn(c Inputs, o siteapi.OptAutomationTriggerInput) *automa
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(action string, input siteapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+func eventMatcherIn(inputSelection json.Marshaler, input siteapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
 	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
+	raw, err := inputSelection.MarshalJSON()
+	if err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	var selection eventmatcher.Selection
+	if err := json.Unmarshal(raw, &selection); err != nil {
+		return eventmatcher.Matcher{}, err
+	}
+	return eventmatcher.Matcher{Kind: selection.Kind, Action: selection.Action, Channels: selection.Channels, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
@@ -1281,7 +1287,7 @@ func automationExitsIn(exits []siteapi.AutomationExitMatcherInput) ([]eventmatch
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(e.Action, e.Filter)
+		m, err := eventMatcherIn(&e.Selection, e.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1307,7 +1313,7 @@ func automationGoalIn(o siteapi.OptNilEventMatcherInput) (*eventmatcher.Matcher,
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g.Action, g.Filter)
+	m, err := eventMatcherIn(&g.Selection, g.Filter)
 	if err != nil {
 		return nil, err
 	}

@@ -19,7 +19,7 @@ function LiveVersionLine({ version }: { version: SiteRuleVersion }) {
       <Text size="sm">
         {t(($) => $.rules.firesOn)}{' '}
         <StatusLineValue>
-          {version.triggerEvents.map((event) => labelOf(event)).join(', ')}
+          {version.triggerEvents.map(({ selection }) => labelOf(selection.action)).join(', ')}
         </StatusLineValue>
       </Text>
       <Text size="sm">

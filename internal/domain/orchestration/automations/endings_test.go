@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -107,6 +108,31 @@ func TestTheGoalEventEndsTheEnrollmentAsGoalReached(t *testing.T) {
 	assert.Equal(t, automationrun.ProgressStateGoalReached, status)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "no later step runs")
+}
+
+func TestConcurrentGoalDeliveryEndsTheEnrollmentOnceUnderSendLock(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	runID, contactID := recoveryRun(t, env)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	evaluator := testhelper.Module[*automations.StepExecution](env)
+	occurrence := testhelper.PublishedAutomationOccurrence(ctx, t, env, fixtures.AcmeID, automations.OnEventInput{
+		ContactID: contactID,
+		Event:     automations.Event{Action: recoveryGoal, OccurredAt: time.Now(), SendLocked: true},
+	})
+
+	var evaluations errgroup.Group
+	for range 2 {
+		evaluations.Go(func() error { return evaluator.OnEvent(ctx, scope, occurrence) })
+	}
+	require.NoError(t, evaluations.Wait())
+	require.NoError(t, evaluator.OnEvent(ctx, scope, occurrence))
+
+	state := statusOf(t, env, runID)
+	endings := env.QueuedEnvelopes(t, systemevent.AutomationGoalReached)
+	lockedEnds := lo.Map(endings, func(e events.Envelope, _ int) bool { return e.SendLocked })
+	assert.Equal(t, []bool{true}, lockedEnds)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, state)
 }
 
 func TestAnExitEventEndsTheEnrollmentAsExited(t *testing.T) {

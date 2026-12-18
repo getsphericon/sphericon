@@ -386,7 +386,10 @@ test('a Set field and a Notify offer the Event a Wait for event before them rece
     type: 'wait_for_event',
     name: 'purchase',
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
     arrived: { id: stepId(51), steps: [] },
     timedOut: { id: stepId(52), steps: [] },
   }
@@ -423,7 +426,10 @@ test("a Set field reading a Wait for event's Event that a path skips shows the w
     type: 'wait_for_event',
     name: 'purchase',
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
     arrived: { id: stepId(51), steps: [] },
     timedOut: { id: stepId(52), steps: [] },
   }

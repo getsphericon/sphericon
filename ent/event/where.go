@@ -178,6 +178,16 @@ func SendLocked(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldSendLocked, v))
 }
 
+// LinkedOnRecording applies equality check predicate on the "linked_on_recording" field. It's identical to LinkedOnRecordingEQ.
+func LinkedOnRecording(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldLinkedOnRecording, v))
+}
+
+// RuleCaused applies equality check predicate on the "rule_caused" field. It's identical to RuleCausedEQ.
+func RuleCaused(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldRuleCaused, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldCreatedAt, v))
@@ -1190,6 +1200,26 @@ func SendLockedEQ(v bool) predicate.Event {
 // SendLockedNEQ applies the NEQ predicate on the "send_locked" field.
 func SendLockedNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldSendLocked, v))
+}
+
+// LinkedOnRecordingEQ applies the EQ predicate on the "linked_on_recording" field.
+func LinkedOnRecordingEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldLinkedOnRecording, v))
+}
+
+// LinkedOnRecordingNEQ applies the NEQ predicate on the "linked_on_recording" field.
+func LinkedOnRecordingNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldLinkedOnRecording, v))
+}
+
+// RuleCausedEQ applies the EQ predicate on the "rule_caused" field.
+func RuleCausedEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldEQ(FieldRuleCaused, v))
+}
+
+// RuleCausedNEQ applies the NEQ predicate on the "rule_caused" field.
+func RuleCausedNEQ(v bool) predicate.Event {
+	return predicate.Event(sql.FieldNEQ(FieldRuleCaused, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

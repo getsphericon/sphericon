@@ -64,6 +64,10 @@ const (
 	FieldBackfill = "backfill"
 	// FieldSendLocked holds the string denoting the send_locked field in the database.
 	FieldSendLocked = "send_locked"
+	// FieldLinkedOnRecording holds the string denoting the linked_on_recording field in the database.
+	FieldLinkedOnRecording = "linked_on_recording"
+	// FieldRuleCaused holds the string denoting the rule_caused field in the database.
+	FieldRuleCaused = "rule_caused"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -159,6 +163,8 @@ var Columns = []string{
 	FieldURL,
 	FieldBackfill,
 	FieldSendLocked,
+	FieldLinkedOnRecording,
+	FieldRuleCaused,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -192,6 +198,10 @@ var (
 	DefaultBackfill bool
 	// DefaultSendLocked holds the default value on creation for the "send_locked" field.
 	DefaultSendLocked bool
+	// DefaultLinkedOnRecording holds the default value on creation for the "linked_on_recording" field.
+	DefaultLinkedOnRecording bool
+	// DefaultRuleCaused holds the default value on creation for the "rule_caused" field.
+	DefaultRuleCaused bool
 )
 
 // OrderOption defines the ordering options for the Event queries.
@@ -320,6 +330,16 @@ func ByBackfill(opts ...sql.OrderTermOption) OrderOption {
 // BySendLocked orders the results by the send_locked field.
 func BySendLocked(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSendLocked, opts...).ToFunc()
+}
+
+// ByLinkedOnRecording orders the results by the linked_on_recording field.
+func ByLinkedOnRecording(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLinkedOnRecording, opts...).ToFunc()
+}
+
+// ByRuleCaused orders the results by the rule_caused field.
+func ByRuleCaused(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRuleCaused, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

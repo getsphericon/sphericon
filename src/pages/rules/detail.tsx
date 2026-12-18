@@ -67,7 +67,7 @@ function RuleDetail() {
   const sortedEvents = useSortedEventActions()
   const events = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const eventNames = new Set([
-    ...(rule.live?.triggerEvents ?? []),
+    ...(rule.live?.triggerEvents.map(({ selection }) => selection.action) ?? []),
     ...(events.data?.actions ?? []),
     ...(search.action ? [search.action] : []),
   ])

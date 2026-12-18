@@ -9,6 +9,7 @@ import {
   handleSiteRulesGet,
   handleSiteRulesUpdate,
 } from '../../generated/site/msw.gen.ts'
+import { RuleTriggerAction } from '../../generated/site/types.gen.ts'
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -40,7 +41,7 @@ const STORED: SiteRuleResource = ruleRead({
   draft: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
@@ -170,7 +171,7 @@ test('the add header button disappears at the limit of five headers', async () =
       draft: {
         number: 1,
         condition: EMPTY_CONDITION,
-        triggerEvents: ['signed_up'],
+        triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
         actions: [
           ruleAction({
             type: 'http',
@@ -204,7 +205,7 @@ test("a refusal of an action's fields shows under them", async () => {
     draft: {
       number: 1,
       condition: EMPTY_CONDITION,
-      triggerEvents: ['signed_up'],
+      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
       actions: [
         ruleAction({ type: 'apply_tag', tag: 'new' }),
         ruleAction({ type: 'http', id: HTTP_ID, headers: [{ name: 'X-One', value: '' }] }),
@@ -260,7 +261,10 @@ test('the trigger events are offered in groups: the System events by channel and
     listbox
       .getByRole('option')
       .elements()
-      .map((option) => option.textContent),
+      .map((option) => option.textContent)
+      .filter((text) =>
+        /contact\.tagged$|email\.(clicked|opened)$|^(added_to_cart|purchased)$/.test(text),
+      ),
   ).toEqual([
     'Was taggedcontact.tagged',
     'Clicked a link in an emailemail.clicked',
@@ -288,5 +292,46 @@ test('typing in the trigger events searches every group by the words and by the 
       .getByRole('option')
       .elements()
       .map((option) => option.textContent),
-  ).toEqual(['Opened an emailemail.opened', 'opened_app'])
+  ).toEqual([
+    'Agreed to email open and click trackingemail.engagement_tracking_granted',
+    'Opened an emailemail.opened',
+    'Refused email open and click trackingemail.engagement_tracking_denied',
+    'opened_app',
+  ])
+})
+
+test('offers permitted System triggers before the Workspace records any events', async () => {
+  serve(STORED)
+  const bodies: unknown[] = []
+  worker.use(handleSiteEventsActions({ body: eventActions([]) }))
+  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  const picker = screen.getByRole('combobox', { name: 'Trigger events' })
+  await picker.click()
+  const options = screen.getByRole('listbox').getByRole('option')
+  expect(
+    new Set(
+      options.elements().map((option) => option.lastElementChild?.lastElementChild?.textContent),
+    ),
+  ).toEqual(new Set(Object.values(RuleTriggerAction)))
+  await expect
+    .element(screen.getByRole('option', { name: /returned to a sending source/i }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('option', { name: /received an email/i }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('option', { name: /email\.resubscribed/i }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      expect.objectContaining({
+        triggerEvents: [
+          { selection: { kind: 'customer', action: 'signed_up' } },
+          { selection: { kind: 'system', action: 'email.resubscribed' } },
+        ],
+      }),
+    ])
 })

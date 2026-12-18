@@ -209,12 +209,14 @@ function MatchersField() {
   const refusals = useRefusals()
   return (
     <MatcherListControl
+      use="wait"
       label={t(($) => $.automations.waitForEvent.matchersLabel)}
       itemLabel={(number) => t(($) => $.automations.waitForEvent.matcherNumbered, { number })}
       description={t(($) => $.automations.waitForEvent.matchersHint)}
       addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-      error={refusals.find(({ path }) => !/^\[\d+\]\.(action|filter)/.test(path))?.message}
-      actionErrorOf={(at) => refusalsUnder(refusals, `[${at}].action`)[0]?.message}
+      error={refusals.find(({ path }) => !/^\[\d+\]\.(selection|filter)/.test(path))?.message}
+      actionErrorOf={(at) => refusalsUnder(refusals, `[${at}].selection.action`)[0]?.message}
+      channelsErrorOf={(at) => refusalsUnder(refusals, `[${at}].selection.channels`)[0]?.message}
       filterErrorsOf={(_, at) => refusalsUnder(refusals, `[${at}].filter`)}
       value={field.state.value}
       onChange={field.handleChange}

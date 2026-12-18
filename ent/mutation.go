@@ -14086,6 +14086,40 @@ func (m *EventMutation) OldSendLocked(ctx context.Context) (v bool, err error) {
 	return oldValue.SendLocked, nil
 }
 
+// OldLinkedOnRecording returns the old "linked_on_recording" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldLinkedOnRecording(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLinkedOnRecording is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLinkedOnRecording requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkedOnRecording: %w", err)
+	}
+	return oldValue.LinkedOnRecording, nil
+}
+
+// OldRuleCaused returns the old "rule_caused" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldRuleCaused(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRuleCaused is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRuleCaused requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRuleCaused: %w", err)
+	}
+	return oldValue.RuleCaused, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -14141,6 +14175,10 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldBackfill(ctx)
 	case event.FieldSendLocked:
 		return m.OldSendLocked(ctx)
+	case event.FieldLinkedOnRecording:
+		return m.OldLinkedOnRecording(ctx)
+	case event.FieldRuleCaused:
+		return m.OldRuleCaused(ctx)
 	}
 	return nil, fmt.Errorf("unknown Event field %s", name)
 }
@@ -28632,6 +28670,57 @@ func (m *RuleVersionTriggerMutation) OldAction(ctx context.Context) (v string, e
 	return oldValue.Action, nil
 }
 
+// OldChannels returns the old "channels" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldChannels(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChannels is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChannels requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannels: %w", err)
+	}
+	return oldValue.Channels, nil
+}
+
+// OldChannelSnapshot returns the old "channel_snapshot" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldChannelSnapshot(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChannelSnapshot is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChannelSnapshot requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannelSnapshot: %w", err)
+	}
+	return oldValue.ChannelSnapshot, nil
+}
+
+// OldFilter returns the old "filter" field's value of the RuleVersionTrigger entity.
+// If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionTriggerMutation) OldFilter(ctx context.Context) (v *conditiontree.EventFilter, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFilter is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFilter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilter: %w", err)
+	}
+	return oldValue.Filter, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -28647,6 +28736,12 @@ func (m *RuleVersionTriggerMutation) OldField(ctx context.Context, name string) 
 		return m.OldVersionID(ctx)
 	case ruleversiontrigger.FieldAction:
 		return m.OldAction(ctx)
+	case ruleversiontrigger.FieldChannels:
+		return m.OldChannels(ctx)
+	case ruleversiontrigger.FieldChannelSnapshot:
+		return m.OldChannelSnapshot(ctx)
+	case ruleversiontrigger.FieldFilter:
+		return m.OldFilter(ctx)
 	}
 	return nil, fmt.Errorf("unknown RuleVersionTrigger field %s", name)
 }

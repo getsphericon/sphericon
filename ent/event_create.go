@@ -357,6 +357,34 @@ func (_c *EventCreate) SetNillableSendLocked(v *bool) *EventCreate {
 	return _c
 }
 
+// SetLinkedOnRecording sets the "linked_on_recording" field.
+func (_c *EventCreate) SetLinkedOnRecording(v bool) *EventCreate {
+	_c.mutation.SetLinkedOnRecording(v)
+	return _c
+}
+
+// SetNillableLinkedOnRecording sets the "linked_on_recording" field if the given value is not nil.
+func (_c *EventCreate) SetNillableLinkedOnRecording(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetLinkedOnRecording(*v)
+	}
+	return _c
+}
+
+// SetRuleCaused sets the "rule_caused" field.
+func (_c *EventCreate) SetRuleCaused(v bool) *EventCreate {
+	_c.mutation.SetRuleCaused(v)
+	return _c
+}
+
+// SetNillableRuleCaused sets the "rule_caused" field if the given value is not nil.
+func (_c *EventCreate) SetNillableRuleCaused(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetRuleCaused(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EventCreate) SetID(v int64) *EventCreate {
 	_c.mutation.SetID(v)
@@ -465,6 +493,14 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultSendLocked
 		_c.mutation.SetSendLocked(v)
 	}
+	if _, ok := _c.mutation.LinkedOnRecording(); !ok {
+		v := event.DefaultLinkedOnRecording
+		_c.mutation.SetLinkedOnRecording(v)
+	}
+	if _, ok := _c.mutation.RuleCaused(); !ok {
+		v := event.DefaultRuleCaused
+		_c.mutation.SetRuleCaused(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -503,6 +539,12 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.SendLocked(); !ok {
 		return &ValidationError{Name: "send_locked", err: errors.New(`ent: missing required field "Event.send_locked"`)}
+	}
+	if _, ok := _c.mutation.LinkedOnRecording(); !ok {
+		return &ValidationError{Name: "linked_on_recording", err: errors.New(`ent: missing required field "Event.linked_on_recording"`)}
+	}
+	if _, ok := _c.mutation.RuleCaused(); !ok {
+		return &ValidationError{Name: "rule_caused", err: errors.New(`ent: missing required field "Event.rule_caused"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Event.workspace"`)}
@@ -611,6 +653,14 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SendLocked(); ok {
 		_spec.SetField(event.FieldSendLocked, field.TypeBool, value)
 		_node.SendLocked = value
+	}
+	if value, ok := _c.mutation.LinkedOnRecording(); ok {
+		_spec.SetField(event.FieldLinkedOnRecording, field.TypeBool, value)
+		_node.LinkedOnRecording = value
+	}
+	if value, ok := _c.mutation.RuleCaused(); ok {
+		_spec.SetField(event.FieldRuleCaused, field.TypeBool, value)
+		_node.RuleCaused = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1078,6 +1128,12 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.SendLocked(); exists {
 			s.SetIgnore(event.FieldSendLocked)
+		}
+		if _, exists := u.create.mutation.LinkedOnRecording(); exists {
+			s.SetIgnore(event.FieldLinkedOnRecording)
+		}
+		if _, exists := u.create.mutation.RuleCaused(); exists {
+			s.SetIgnore(event.FieldRuleCaused)
 		}
 	}))
 	return u
@@ -1611,6 +1667,12 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.SendLocked(); exists {
 				s.SetIgnore(event.FieldSendLocked)
+			}
+			if _, exists := b.mutation.LinkedOnRecording(); exists {
+				s.SetIgnore(event.FieldLinkedOnRecording)
+			}
+			if _, exists := b.mutation.RuleCaused(); exists {
+				s.SetIgnore(event.FieldRuleCaused)
 			}
 		}
 	}))

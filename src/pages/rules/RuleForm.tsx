@@ -6,26 +6,18 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
-import { EventActionOption } from '../../components/EventActionName.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import {
-  siteAutomationsListOptions,
-  siteEventsActionsOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteAutomationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionType } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
-import {
-  codeGroups,
-  useEventActionFilter,
-  useEventActionGroups,
-} from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { ruleActionKinds, takesAutomation } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { RecordOptOutActionFields } from './RecordOptOutActionFields.tsx'
+import { RuleTriggerField } from './RuleTriggerField.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 import { SetFieldActionFields } from './SetFieldActionFields.tsx'
 
@@ -44,12 +36,9 @@ export const RuleFields = withForm({
   validators: { onDynamic: zSiteUpdateRuleInput, onSubmitAsync: submitRefusals },
   render: function Render({ form }) {
     const { t } = useTranslation()
-    const actionFilter = useEventActionFilter()
-    const eventGroups = useEventActionGroups()
     const { workspaceId } = workspaceRoute.useParams()
     const types = useSelector(form.store, (state) => state.values.actions.map(({ type }) => type))
 
-    const knownEvents = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
     // The automations an enroll action can pick from; read only once an action needs them.
     const automationsQuery = useQuery({
       ...siteAutomationsListOptions({
@@ -114,17 +103,7 @@ export const RuleFields = withForm({
           {(field) => <field.TextField label={t(($) => $.rules.nameLabel)} withAsterisk />}
         </form.AppField>
         <form.AppField name="triggerEvents">
-          {(field) => (
-            <field.TagsField
-              label={t(($) => $.rules.triggerEventsLabel)}
-              description={t(($) => $.rules.triggerEventsHint)}
-              placeholder={t(($) => $.rules.triggerEventsPlaceholder)}
-              withAsterisk
-              data={codeGroups(eventGroups(knownEvents.data?.actions ?? []))}
-              renderOption={({ option }) => <EventActionOption action={option.value} />}
-              filter={actionFilter}
-            />
-          )}
+          {() => <RuleTriggerField workspaceId={workspaceId} />}
         </form.AppField>
         <Input.Wrapper
           withBlockChildren

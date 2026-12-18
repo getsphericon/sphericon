@@ -65,7 +65,7 @@ func TestExternalConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 	ruled, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
-		Name: "Every leaf", TriggerEvents: []string{"checkout"},
+		Name: "Every leaf", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 		Actions:   []externalapi.RuleActionInput{applyTagAction("x")},
 		Condition: externalapi.NewOptRuleConditionInput(rule),
 	}, externalapi.RulesCreateParams{})
@@ -209,7 +209,7 @@ func TestExternalRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *test
 			}))
 
 			_, err := edited.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
-				Name: "Misplaced", TriggerEvents: []string{"checkout"},
+				Name: "Misplaced", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 				Actions:   []externalapi.RuleActionInput{applyTagAction("x")},
 				Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 			}, externalapi.RulesCreateParams{})

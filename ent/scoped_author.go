@@ -273,7 +273,9 @@ func authoredRuleVersionTrigger(before, after *RuleVersionTrigger) bool {
 	case before == nil:
 		return true
 	}
-	return !reflect.DeepEqual(before.Action, after.Action)
+	return !reflect.DeepEqual(before.Action, after.Action) ||
+		!reflect.DeepEqual(before.Channels, after.Channels) ||
+		!reflect.DeepEqual(before.Filter, after.Filter)
 }
 
 // authorObjectRuleVersionTrigger is the id of the Rule whose authors a write of the RuleVersionTrigger row

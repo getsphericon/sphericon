@@ -49,7 +49,10 @@ const WELCOME: SiteRuleResource = ruleRead({
   draft: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up', 'trial_started'],
+    triggerEvents: [
+      { selection: { kind: 'customer', action: 'signed_up' } },
+      { selection: { kind: 'customer', action: 'trial_started' } },
+    ],
     actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
@@ -74,13 +77,16 @@ const CHANGED: SiteRuleResource = ruleRead({
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['telegram.bound'],
+    triggerEvents: [{ selection: { kind: 'system', action: 'telegram.bound' } }],
     actions: [ruleAction({ type: 'enroll' })],
   },
   draft: {
     number: 2,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['telegram.bound', 'signed_up'],
+    triggerEvents: [
+      { selection: { kind: 'system', action: 'telegram.bound' } },
+      { selection: { kind: 'customer', action: 'signed_up' } },
+    ],
     actions: [ruleAction({ type: 'enroll' })],
   },
   lastFiredAt: '2026-01-02T03:04:05Z',

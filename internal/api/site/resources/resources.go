@@ -806,6 +806,7 @@ type Converter interface {
 	AutomationVersionToResource(source *ent.AutomationVersion) (siteapi.AutomationVersion, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]siteapi.AutomationExitMatcher, error)
+	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (siteapi.AutomationExitMatcher, error)
@@ -2393,13 +2394,17 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (siteapi.WaitForEv
 // awaitedEvent maps a Wait for event's Event matchers and its Condition into the typed DTO, each
 // checked as a stored Condition is (convert.Document).
 func awaitedEvent(a automationstep.AwaitedEvent) (siteapi.AwaitedEvent, error) {
-	ev := siteapi.AwaitedEvent{Kind: siteapi.AwaitedEventKindEvent, Matchers: make([]siteapi.EventMatcher, len(a.Matchers))}
+	ev := siteapi.AwaitedEvent{Kind: siteapi.AwaitedEventKindEvent, Matchers: make([]siteapi.WaitEventMatcher, len(a.Matchers))}
 	for i, m := range a.Matchers {
-		matcher, err := eventMatcher(m)
+		selection, err := convert.Document[siteapi.AutomationWaitSelection](m.Selection())
 		if err != nil {
 			return siteapi.AwaitedEvent{}, err
 		}
-		ev.Matchers[i] = matcher
+		filter, err := eventFilter(m.Filter)
+		if err != nil {
+			return siteapi.AwaitedEvent{}, err
+		}
+		ev.Matchers[i] = siteapi.WaitEventMatcher{Selection: selection, Filter: filter}
 	}
 	if a.Condition != nil {
 		cond, err := convert.Document[siteapi.WaitForEventCondition](*a.Condition)
@@ -2491,12 +2496,17 @@ func optTrue(value bool) siteapi.OptBool {
 	return siteapi.OptBool{}
 }
 
+func automationExitSelection(m eventmatcher.Matcher) (siteapi.AutomationExitSelection, error) {
+	return convert.Document[siteapi.AutomationExitSelection](m.Selection())
+}
+
 func eventMatcher(m eventmatcher.Matcher) (siteapi.EventMatcher, error) {
 	f, err := eventFilter(m.Filter)
 	if err != nil {
 		return siteapi.EventMatcher{}, err
 	}
-	return siteapi.EventMatcher{Action: m.Action, Filter: f}, nil
+	selection, err := convert.Document[siteapi.AutomationGoalSelection](m.Selection())
+	return siteapi.EventMatcher{Selection: selection, Filter: f}, err
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.
@@ -2783,9 +2793,6 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfi
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
-// ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
-func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
-
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilSiteRuleVersion, error) {
 	if v == nil {
@@ -2808,7 +2815,9 @@ func ruleEdited(r *ent.Rule) *ent.RuleVersion {
 }
 
 // ruleEditedTriggerEvents are the Trigger events of the version an edit of the Rule starts from.
-func ruleEditedTriggerEvents(r *ent.Rule) []string { return rules.Triggers(ruleEdited(r)) }
+func ruleEditedTriggerEvents(r *ent.Rule) ([]siteapi.RuleTriggerEvent, error) {
+	return ruleTriggerEvents(ruleEdited(r))
+}
 
 // ruleEditedCondition is the Condition of the version an edit of the Rule starts from.
 func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {

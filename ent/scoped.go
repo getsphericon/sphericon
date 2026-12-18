@@ -42807,6 +42807,42 @@ func (x *EventScopedCreate) SetNillableSendLocked(v *bool) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetNillableSendLocked = RoleStep
 
+// SetLinkedOnRecording sets the "linked_on_recording" field.
+func (x *EventScopedCreate) SetLinkedOnRecording(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetLinkedOnRecording(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetLinkedOnRecording = RoleStep
+
+// SetNillableLinkedOnRecording sets the "linked_on_recording" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableLinkedOnRecording(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetLinkedOnRecording(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableLinkedOnRecording = RoleStep
+
+// SetRuleCaused sets the "rule_caused" field.
+func (x *EventScopedCreate) SetRuleCaused(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetRuleCaused(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetRuleCaused = RoleStep
+
+// SetNillableRuleCaused sets the "rule_caused" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableRuleCaused(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetRuleCaused(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableRuleCaused = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedCreate) SetContact(v *Contact) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetContact(v) })
@@ -81478,6 +81514,30 @@ func (x *RuleVersionTriggerScopedCreate) SetAction(v string) *RuleVersionTrigger
 
 const RoleOf_RuleVersionTriggerScopedCreate_SetAction = RoleStep
 
+// SetChannels sets the "channels" field.
+func (x *RuleVersionTriggerScopedCreate) SetChannels(v []string) *RuleVersionTriggerScopedCreate {
+	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannels(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedCreate_SetChannels = RoleStep
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedCreate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedCreate {
+	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedCreate_SetChannelSnapshot = RoleStep
+
+// SetFilter sets the "filter" field.
+func (x *RuleVersionTriggerScopedCreate) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerScopedCreate {
+	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetFilter(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedCreate_SetFilter = RoleStep
+
 // SetVersion sets the "version" edge to the RuleVersion entity.
 func (x *RuleVersionTriggerScopedCreate) SetVersion(v *RuleVersion) *RuleVersionTriggerScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetVersion(v) })
@@ -81648,6 +81708,70 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetNillableAction(v *string) *RuleVe
 
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetNillableAction = RoleStep
 
+// SetChannels sets the "channels" field.
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannels(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannels = RoleStep
+
+// AppendChannels appends value to the "channels" field.
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannels(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_AppendChannels = RoleStep
+
+// ClearChannels clears the value of the "channels" field.
+func (x *RuleVersionTriggerScopedUpdateOne) ClearChannels() *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.ClearChannels() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_ClearChannels = RoleStep
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannelSnapshot = RoleStep
+
+// AppendChannelSnapshot appends value to the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_AppendChannelSnapshot = RoleStep
+
+// ClearChannelSnapshot clears the value of the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdateOne) ClearChannelSnapshot() *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.ClearChannelSnapshot() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_ClearChannelSnapshot = RoleStep
+
+// SetFilter sets the "filter" field.
+func (x *RuleVersionTriggerScopedUpdateOne) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetFilter(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_SetFilter = RoleStep
+
+// ClearFilter clears the value of the "filter" field.
+func (x *RuleVersionTriggerScopedUpdateOne) ClearFilter() *RuleVersionTriggerScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.ClearFilter() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdateOne_ClearFilter = RoleStep
+
 // SetVersion sets the "version" edge to the RuleVersion entity.
 func (x *RuleVersionTriggerScopedUpdateOne) SetVersion(v *RuleVersion) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetVersion(v) })
@@ -81789,6 +81913,70 @@ func (x *RuleVersionTriggerScopedUpdate) SetNillableAction(v *string) *RuleVersi
 }
 
 const RoleOf_RuleVersionTriggerScopedUpdate_SetNillableAction = RoleStep
+
+// SetChannels sets the "channels" field.
+func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []string) *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannels(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_SetChannels = RoleStep
+
+// AppendChannels appends value to the "channels" field.
+func (x *RuleVersionTriggerScopedUpdate) AppendChannels(v []string) *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannels(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_AppendChannels = RoleStep
+
+// ClearChannels clears the value of the "channels" field.
+func (x *RuleVersionTriggerScopedUpdate) ClearChannels() *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.ClearChannels() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_ClearChannels = RoleStep
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_SetChannelSnapshot = RoleStep
+
+// AppendChannelSnapshot appends value to the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdate) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannelSnapshot(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_AppendChannelSnapshot = RoleStep
+
+// ClearChannelSnapshot clears the value of the "channel_snapshot" field.
+func (x *RuleVersionTriggerScopedUpdate) ClearChannelSnapshot() *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.ClearChannelSnapshot() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_ClearChannelSnapshot = RoleStep
+
+// SetFilter sets the "filter" field.
+func (x *RuleVersionTriggerScopedUpdate) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetFilter(v) })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_SetFilter = RoleStep
+
+// ClearFilter clears the value of the "filter" field.
+func (x *RuleVersionTriggerScopedUpdate) ClearFilter() *RuleVersionTriggerScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.ClearFilter() })
+	return x
+}
+
+const RoleOf_RuleVersionTriggerScopedUpdate_ClearFilter = RoleStep
 
 // SetVersion sets the "version" edge to the RuleVersion entity.
 func (x *RuleVersionTriggerScopedUpdate) SetVersion(v *RuleVersion) *RuleVersionTriggerScopedUpdate {

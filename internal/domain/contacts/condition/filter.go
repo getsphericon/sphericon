@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -619,4 +620,28 @@ func (p Path) Holds(column string) func(*sql.Selector) {
 	return func(sel *sql.Selector) {
 		sel.Where(p.On(func(b *sql.Builder) { b.Ident(sel.C(column)) }))
 	}
+}
+
+// CheckRuleTriggerProperties validates the Condition's tests of the triggering Event
+// against one selected System action and its Channels, including tests under negation.
+func CheckRuleTriggerProperties(g conditiontree.Rule, action string, channels []string) error {
+	policy, known := systemevent.ForAction(action)
+	if !known {
+		return nil
+	}
+	refusal := &validation.FieldsError{Summary: "a Trigger property test is unavailable"}
+	walkPropertySources(g.Group, "", func(leaf propertyLeaf, at string) {
+		kind := policy.FilterKind(leaf.key, channels)
+		if kind == "" {
+			refusal.Add(validation.Nested(at, fieldname.Key), i18n.ID{},
+				fmt.Sprintf("property %q is unavailable for %s on the selected Channels", leaf.key, action))
+		} else if !testFitsProperty(leaf.test, kind) {
+			refusal.Add(validation.Nested(at, fieldname.Test), i18n.ID{},
+				fmt.Sprintf("property %q does not accept this test", leaf.key))
+		}
+	})
+	if len(refusal.Fields) == 0 {
+		return nil
+	}
+	return refusal
 }

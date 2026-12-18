@@ -265,6 +265,36 @@ func ActionContainsFold(v string) predicate.RuleVersionTrigger {
 	return predicate.RuleVersionTrigger(sql.FieldContainsFold(FieldAction, v))
 }
 
+// ChannelsIsNil applies the IsNil predicate on the "channels" field.
+func ChannelsIsNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldIsNull(FieldChannels))
+}
+
+// ChannelsNotNil applies the NotNil predicate on the "channels" field.
+func ChannelsNotNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldNotNull(FieldChannels))
+}
+
+// ChannelSnapshotIsNil applies the IsNil predicate on the "channel_snapshot" field.
+func ChannelSnapshotIsNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldIsNull(FieldChannelSnapshot))
+}
+
+// ChannelSnapshotNotNil applies the NotNil predicate on the "channel_snapshot" field.
+func ChannelSnapshotNotNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldNotNull(FieldChannelSnapshot))
+}
+
+// FilterIsNil applies the IsNil predicate on the "filter" field.
+func FilterIsNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldIsNull(FieldFilter))
+}
+
+// FilterNotNil applies the NotNil predicate on the "filter" field.
+func FilterNotNil() predicate.RuleVersionTrigger {
+	return predicate.RuleVersionTrigger(sql.FieldNotNull(FieldFilter))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.RuleVersionTrigger {
 	return predicate.RuleVersionTrigger(func(s *sql.Selector) {

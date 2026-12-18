@@ -57,6 +57,8 @@ func eventCreate(unscoped *ent.Unscoped, env Envelope, p Projection) *ent.EventC
 		SetEmailInComplaintRate(p.EmailInComplaintRate).
 		SetBackfill(IsHistory(env)).
 		SetSendLocked(env.SendLocked).
+		SetLinkedOnRecording(p.ContactID != 0).
+		SetRuleCaused(env.CausedBy != "").
 		SetMachine(p.Machine).
 		SetCaptured(p.Captured).
 		SetNillableBroadcastID(lo.EmptyableToPtr(p.BroadcastID)).

@@ -33,7 +33,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Set fields"), TriggerEvents: []string{"plan_chosen"},
+		Name: siteapi.NewOptName("Set fields"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "plan_chosen"),
 		Actions: []siteapi.SiteRuleActionInput{
 			setFieldInput("courses_completed", siteapi.SetFieldValueKindLiteral, `3`, ""),
 			setFieldInput("plan", siteapi.SetFieldValueKindProperty, "", "plan"),
@@ -70,7 +70,7 @@ func TestSiteRuleRefusesASetFieldThatDoesNotFit(t *testing.T) {
 		"a property without a key":     setFieldInput("plan", siteapi.SetFieldValueKindProperty, "", ""),
 	} {
 		_, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName("Set fields"), TriggerEvents: []string{"plan_chosen"}, Actions: []siteapi.SiteRuleActionInput{action},
+			Name: siteapi.NewOptName("Set fields"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "plan_chosen"), Actions: []siteapi.SiteRuleActionInput{action},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
 	}

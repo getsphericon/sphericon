@@ -360,7 +360,9 @@ test('the stored filters of the Trigger and of an exit event show in their build
     ...automation,
     draft: automation.draft && {
       ...automation.draft,
-      exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+      exitEvents: [
+        { selection: { kind: 'customer', action: 'order.closed' }, filter: statusIs('cancelled') },
+      ],
     },
   }
   const { screen, bodies } = await renderEditor(withExit)
@@ -384,7 +386,12 @@ test('the stored filters of the Trigger and of an exit event show in their build
           selection: { kind: 'customer', action: 'order.completed' },
           filter: statusIs('paid'),
         },
-        exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+        exitEvents: [
+          {
+            selection: { kind: 'customer', action: 'order.closed' },
+            filter: statusIs('cancelled'),
+          },
+        ],
       },
     ])
 })
@@ -436,7 +443,7 @@ test('saving sends a goal event added on the canvas, an Event matcher with its f
       {
         exitEvents: [],
         goalEvent: {
-          action: 'order.closed',
+          selection: { kind: 'customer', action: 'order.closed' },
           filter: {
             kind: 'group',
             combinator: 'and',
@@ -832,7 +839,11 @@ test('saving sends the exit events added on the canvas, less the one removed', a
     .click()
   await save(screen)
 
-  await expect.poll(() => bodies).toMatchObject([{ exitEvents: [{ action: 'order.refunded' }] }])
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      { exitEvents: [{ selection: { kind: 'customer', action: 'order.refunded' } }] },
+    ])
 })
 
 test('saving a scoped email opt-out exit keeps its scope', async () => {
@@ -849,7 +860,14 @@ test('saving a scoped email opt-out exit keeps its scope', async () => {
   await expect
     .poll(() => bodies)
     .toMatchObject([
-      { exitEvents: [{ action: 'email.unsubscribed', coversAutomationEmail: true }] },
+      {
+        exitEvents: [
+          {
+            selection: { kind: 'system', action: 'email.unsubscribed' },
+            coversAutomationEmail: true,
+          },
+        ],
+      },
     ])
 })
 
@@ -1079,7 +1097,7 @@ test('a send-before-wait warning identifies the send Step in the builder and Pub
     draft: {
       number: 1,
       trigger: eventTrigger('Cart Updated'),
-      exitEvents: [{ action: 'Order Completed' }],
+      exitEvents: [{ selection: { kind: 'customer', action: 'Order Completed' } }],
       goalEvent: null,
       steps: {
         id: stepId(1),
@@ -1225,8 +1243,14 @@ test('the Trigger warns on an open and saves the matcher', async () => {
 })
 
 test.each([
-  { editor: 'exit', sent: { exitEvents: [{ action: 'email.opened' }] } },
-  { editor: 'goal', sent: { goalEvent: { action: 'email.opened' } } },
+  {
+    editor: 'exit',
+    sent: { exitEvents: [{ selection: { kind: 'system', action: 'email.opened' } }] },
+  },
+  {
+    editor: 'goal',
+    sent: { goalEvent: { selection: { kind: 'system', action: 'email.opened' } } },
+  },
 ])('the $editor warns on an open and saves the matcher', async ({ editor, sent }) => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()

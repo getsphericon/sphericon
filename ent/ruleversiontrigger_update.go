@@ -10,10 +10,12 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // RuleVersionTriggerUpdate is the builder for updating RuleVersionTrigger entities.
@@ -61,6 +63,54 @@ func (_u *RuleVersionTriggerUpdate) SetNillableAction(v *string) *RuleVersionTri
 	if v != nil {
 		_u.SetAction(*v)
 	}
+	return _u
+}
+
+// SetChannels sets the "channels" field.
+func (_u *RuleVersionTriggerUpdate) SetChannels(v []string) *RuleVersionTriggerUpdate {
+	_u.mutation.SetChannels(v)
+	return _u
+}
+
+// AppendChannels appends value to the "channels" field.
+func (_u *RuleVersionTriggerUpdate) AppendChannels(v []string) *RuleVersionTriggerUpdate {
+	_u.mutation.AppendChannels(v)
+	return _u
+}
+
+// ClearChannels clears the value of the "channels" field.
+func (_u *RuleVersionTriggerUpdate) ClearChannels() *RuleVersionTriggerUpdate {
+	_u.mutation.ClearChannels()
+	return _u
+}
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdate) SetChannelSnapshot(v []string) *RuleVersionTriggerUpdate {
+	_u.mutation.SetChannelSnapshot(v)
+	return _u
+}
+
+// AppendChannelSnapshot appends value to the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdate) AppendChannelSnapshot(v []string) *RuleVersionTriggerUpdate {
+	_u.mutation.AppendChannelSnapshot(v)
+	return _u
+}
+
+// ClearChannelSnapshot clears the value of the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdate) ClearChannelSnapshot() *RuleVersionTriggerUpdate {
+	_u.mutation.ClearChannelSnapshot()
+	return _u
+}
+
+// SetFilter sets the "filter" field.
+func (_u *RuleVersionTriggerUpdate) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerUpdate {
+	_u.mutation.SetFilter(v)
+	return _u
+}
+
+// ClearFilter clears the value of the "filter" field.
+func (_u *RuleVersionTriggerUpdate) ClearFilter() *RuleVersionTriggerUpdate {
+	_u.mutation.ClearFilter()
 	return _u
 }
 
@@ -156,6 +206,34 @@ func (_u *RuleVersionTriggerUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(ruleversiontrigger.FieldAction, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Channels(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedChannels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, ruleversiontrigger.FieldChannels, value)
+		})
+	}
+	if _u.mutation.ChannelsCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldChannels, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ChannelSnapshot(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannelSnapshot, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedChannelSnapshot(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, ruleversiontrigger.FieldChannelSnapshot, value)
+		})
+	}
+	if _u.mutation.ChannelSnapshotCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldChannelSnapshot, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Filter(); ok {
+		_spec.SetField(ruleversiontrigger.FieldFilter, field.TypeJSON, value)
+	}
+	if _u.mutation.FilterCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldFilter, field.TypeJSON)
+	}
 	if _u.mutation.VersionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -238,6 +316,54 @@ func (_u *RuleVersionTriggerUpdateOne) SetNillableAction(v *string) *RuleVersion
 	if v != nil {
 		_u.SetAction(*v)
 	}
+	return _u
+}
+
+// SetChannels sets the "channels" field.
+func (_u *RuleVersionTriggerUpdateOne) SetChannels(v []string) *RuleVersionTriggerUpdateOne {
+	_u.mutation.SetChannels(v)
+	return _u
+}
+
+// AppendChannels appends value to the "channels" field.
+func (_u *RuleVersionTriggerUpdateOne) AppendChannels(v []string) *RuleVersionTriggerUpdateOne {
+	_u.mutation.AppendChannels(v)
+	return _u
+}
+
+// ClearChannels clears the value of the "channels" field.
+func (_u *RuleVersionTriggerUpdateOne) ClearChannels() *RuleVersionTriggerUpdateOne {
+	_u.mutation.ClearChannels()
+	return _u
+}
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdateOne) SetChannelSnapshot(v []string) *RuleVersionTriggerUpdateOne {
+	_u.mutation.SetChannelSnapshot(v)
+	return _u
+}
+
+// AppendChannelSnapshot appends value to the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdateOne) AppendChannelSnapshot(v []string) *RuleVersionTriggerUpdateOne {
+	_u.mutation.AppendChannelSnapshot(v)
+	return _u
+}
+
+// ClearChannelSnapshot clears the value of the "channel_snapshot" field.
+func (_u *RuleVersionTriggerUpdateOne) ClearChannelSnapshot() *RuleVersionTriggerUpdateOne {
+	_u.mutation.ClearChannelSnapshot()
+	return _u
+}
+
+// SetFilter sets the "filter" field.
+func (_u *RuleVersionTriggerUpdateOne) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerUpdateOne {
+	_u.mutation.SetFilter(v)
+	return _u
+}
+
+// ClearFilter clears the value of the "filter" field.
+func (_u *RuleVersionTriggerUpdateOne) ClearFilter() *RuleVersionTriggerUpdateOne {
+	_u.mutation.ClearFilter()
 	return _u
 }
 
@@ -362,6 +488,34 @@ func (_u *RuleVersionTriggerUpdateOne) sqlSave(ctx context.Context) (_node *Rule
 	}
 	if value, ok := _u.mutation.Action(); ok {
 		_spec.SetField(ruleversiontrigger.FieldAction, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Channels(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannels, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedChannels(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, ruleversiontrigger.FieldChannels, value)
+		})
+	}
+	if _u.mutation.ChannelsCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldChannels, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ChannelSnapshot(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannelSnapshot, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedChannelSnapshot(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, ruleversiontrigger.FieldChannelSnapshot, value)
+		})
+	}
+	if _u.mutation.ChannelSnapshotCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldChannelSnapshot, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Filter(); ok {
+		_spec.SetField(ruleversiontrigger.FieldFilter, field.TypeJSON, value)
+	}
+	if _u.mutation.FilterCleared() {
+		_spec.ClearField(ruleversiontrigger.FieldFilter, field.TypeJSON)
 	}
 	if _u.mutation.VersionCleared() {
 		edge := &sqlgraph.EdgeSpec{

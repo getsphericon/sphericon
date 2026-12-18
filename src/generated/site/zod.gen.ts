@@ -386,6 +386,78 @@ export const zAutomationEnrollmentCounts = z.object({
 });
 
 /**
+ * System Event actions eligible for Automation exit on at least one Channel.
+ */
+export const zAutomationExitAction = z.enum([
+  'automation.completed',
+  'automation.enrolled',
+  'automation.exited',
+  'automation.goal_reached',
+  'contact.created',
+  'contact.field_changed',
+  'contact.tagged',
+  'contact.untagged',
+  'email.clicked',
+  'email.engagement_tracking_denied',
+  'email.engagement_tracking_granted',
+  'email.opened',
+  'email.unsubscribed',
+  'marketing.confirmed',
+  'onsite_form.submitted',
+  'sms.clicked',
+  'sms.confirmed',
+  'sms.delivered',
+  'sms.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.received',
+  'sms.undelivered',
+  'sms.unsubscribed',
+  'telegram.bound',
+  'telegram.clicked',
+  'telegram.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.received',
+  'telegram.unbound',
+  'telegram.unsubscribed'
+]);
+
+/**
+ * System Event actions eligible for Automation goal on at least one Channel.
+ */
+export const zAutomationGoalAction = z.enum([
+  'automation.completed',
+  'automation.enrolled',
+  'automation.exited',
+  'automation.goal_reached',
+  'contact.created',
+  'contact.field_changed',
+  'contact.tagged',
+  'contact.untagged',
+  'email.clicked',
+  'email.engagement_tracking_denied',
+  'email.engagement_tracking_granted',
+  'email.opened',
+  'email.unsubscribed',
+  'marketing.confirmed',
+  'onsite_form.submitted',
+  'sms.clicked',
+  'sms.confirmed',
+  'sms.delivered',
+  'sms.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.received',
+  'sms.undelivered',
+  'sms.unsubscribed',
+  'telegram.bound',
+  'telegram.clicked',
+  'telegram.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.received',
+  'telegram.unbound',
+  'telegram.unsubscribed'
+]);
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -551,6 +623,42 @@ export const zAutomationTelegramFigures = z.object({
 });
 
 /**
+ * System Event actions eligible for Automation wait on at least one Channel.
+ */
+export const zAutomationWaitAction = z.enum([
+  'automation.completed',
+  'automation.enrolled',
+  'automation.exited',
+  'automation.goal_reached',
+  'contact.created',
+  'contact.field_changed',
+  'contact.tagged',
+  'contact.untagged',
+  'email.clicked',
+  'email.engagement_tracking_denied',
+  'email.engagement_tracking_granted',
+  'email.opened',
+  'email.unsubscribed',
+  'marketing.confirmed',
+  'onsite_form.submitted',
+  'sms.clicked',
+  'sms.confirmed',
+  'sms.delivered',
+  'sms.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.received',
+  'sms.undelivered',
+  'sms.unsubscribed',
+  'telegram.bound',
+  'telegram.clicked',
+  'telegram.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.received',
+  'telegram.unbound',
+  'telegram.unsubscribed'
+]);
+
+/**
  * The editor setting associated with a structural warning
  */
 export const zAutomationWarningSetting = z.enum(['exitEvents', 'entryPolicy']);
@@ -669,6 +777,30 @@ export const zChannelStateChannel = z.enum([
   'telegram'
 ]);
 
+export const zAutomationExitSystemSelection = z.object({
+  kind: z.enum(['system']),
+  action: zAutomationExitAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zAutomationExitSystemSelectionInput = z.strictObject({
+  kind: z.enum(['system']),
+  action: zAutomationExitAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zAutomationGoalSystemSelection = z.object({
+  kind: z.enum(['system']),
+  action: zAutomationGoalAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zAutomationGoalSystemSelectionInput = z.strictObject({
+  kind: z.enum(['system']),
+  action: zAutomationGoalAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
 /**
  * A System event selected to start an Automation. All applicable Channels are selected by default.
  */
@@ -684,6 +816,18 @@ export const zAutomationStartSystemSelection = z.object({
 export const zAutomationStartSystemSelectionInput = z.strictObject({
   kind: z.enum(['system']),
   action: zAutomationStartAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zAutomationWaitSystemSelection = z.object({
+  kind: z.enum(['system']),
+  action: zAutomationWaitAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zAutomationWaitSystemSelectionInput = z.strictObject({
+  kind: z.enum(['system']),
+  action: zAutomationWaitAction,
   channels: z.array(zChannelStateChannel).exactOptional()
 });
 
@@ -2354,11 +2498,29 @@ export const zInstanceActivityEventSelection = z.object({
   action: zInstanceActivityAction
 });
 
+export const zAutomationExitSelection = z.discriminatedUnion('kind', [
+  zAutomationExitSystemSelection.extend({ kind: z.literal('system') }),
+  zCustomerEventSelection.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelection.extend({ kind: z.literal('instanceActivity') })
+]);
+
+export const zAutomationGoalSelection = z.discriminatedUnion('kind', [
+  zAutomationGoalSystemSelection.extend({ kind: z.literal('system') }),
+  zCustomerEventSelection.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelection.extend({ kind: z.literal('instanceActivity') })
+]);
+
 /**
  * The System or customer Event that starts an Automation.
  */
 export const zAutomationStartSelection = z.discriminatedUnion('kind', [
   zAutomationStartSystemSelection.extend({ kind: z.literal('system') }),
+  zCustomerEventSelection.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelection.extend({ kind: z.literal('instanceActivity') })
+]);
+
+export const zAutomationWaitSelection = z.discriminatedUnion('kind', [
+  zAutomationWaitSystemSelection.extend({ kind: z.literal('system') }),
   zCustomerEventSelection.extend({ kind: z.literal('customer') }),
   zInstanceActivityEventSelection.extend({ kind: z.literal('instanceActivity') })
 ]);
@@ -2380,11 +2542,29 @@ export const zInstanceActivityEventSelectionInput = z.strictObject({
   action: zInstanceActivityAction
 });
 
+export const zAutomationExitSelectionInput = z.discriminatedUnion('kind', [
+  zAutomationExitSystemSelectionInput.extend({ kind: z.literal('system') }),
+  zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
+]);
+
+export const zAutomationGoalSelectionInput = z.discriminatedUnion('kind', [
+  zAutomationGoalSystemSelectionInput.extend({ kind: z.literal('system') }),
+  zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
+]);
+
 /**
  * The selected System or customer Event, as a request writes it.
  */
 export const zAutomationStartSelectionInput = z.discriminatedUnion('kind', [
   zAutomationStartSystemSelectionInput.extend({ kind: z.literal('system') }),
+  zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
+]);
+
+export const zAutomationWaitSelectionInput = z.discriminatedUnion('kind', [
+  zAutomationWaitSystemSelectionInput.extend({ kind: z.literal('system') }),
   zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
   zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
 ]);
@@ -3755,6 +3935,74 @@ export const zRuleDryRunResource = z.object({
   outcome: zRuleDryRunOutcome,
   actions: z.array(zRuleDryRunAction)
 });
+
+/**
+ * An available System action that can fire a Rule on at least one Channel.
+ */
+export const zRuleTriggerAction = z.enum([
+  'automation.completed',
+  'automation.enrolled',
+  'automation.exited',
+  'automation.goal_reached',
+  'contact.created',
+  'contact.field_changed',
+  'contact.tagged',
+  'contact.untagged',
+  'email.clicked',
+  'email.engagement_tracking_denied',
+  'email.engagement_tracking_granted',
+  'email.opened',
+  'email.resubscribed',
+  'email.unsubscribed',
+  'marketing.confirmed',
+  'onsite_form.submitted',
+  'sms.clicked',
+  'sms.confirmed',
+  'sms.delivered',
+  'sms.engagement_tracking_denied',
+  'sms.engagement_tracking_granted',
+  'sms.received',
+  'sms.undelivered',
+  'sms.unsubscribed',
+  'telegram.bound',
+  'telegram.clicked',
+  'telegram.engagement_tracking_denied',
+  'telegram.engagement_tracking_granted',
+  'telegram.received',
+  'telegram.resubscribed',
+  'telegram.unbound',
+  'telegram.unsubscribed'
+]);
+
+/**
+ * A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
+ */
+export const zRuleSystemEventSelection = z.object({
+  kind: z.enum(['system']),
+  action: zRuleTriggerAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zRuleEventSelection = z.discriminatedUnion('kind', [
+  zRuleSystemEventSelection.extend({ kind: z.literal('system') }),
+  zCustomerEventSelection.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelection.extend({ kind: z.literal('instanceActivity') })
+]);
+
+/**
+ * A System Event selection, as a request writes it.
+ */
+export const zRuleSystemEventSelectionInput = z.strictObject({
+  kind: z.enum(['system']),
+  action: zRuleTriggerAction,
+  channels: z.array(zChannelStateChannel).exactOptional()
+});
+
+export const zRuleEventSelectionInput = z.discriminatedUnion('kind', [
+  zRuleSystemEventSelectionInput.extend({ kind: z.literal('system') }),
+  zCustomerEventSelectionInput.extend({ kind: z.literal('customer') }),
+  zInstanceActivityEventSelectionInput.extend({ kind: z.literal('instanceActivity') })
+]);
 
 /**
  * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -11803,16 +12051,13 @@ export const zEnrollmentResource = z.object({
  * An Event matcher that exits an Automation Enrollment.
  */
 export const zAutomationExitMatcher = z.object({
-  action: z.string(),
+  selection: zAutomationExitSelection,
   filter: z.lazy((): any => zEventFilter).exactOptional(),
   coversAutomationEmail: z.boolean().exactOptional()
 });
 
-/**
- * An Automation exit matcher as a request writes it.
- */
 export const zAutomationExitMatcherInput = z.strictObject({
-  action: z.string(),
+  selection: zAutomationExitSelectionInput,
   filter: z.lazy((): any => zEventFilterInput).exactOptional(),
   coversAutomationEmail: z.boolean().exactOptional()
 });
@@ -11983,7 +12228,7 @@ export const zAutomationVersion = z.object({
  */
 export const zAwaitedEvent = z.object({
   kind: z.enum(['event']),
-  matchers: z.array(z.lazy((): any => zEventMatcher)),
+  matchers: z.array(z.lazy((): any => zWaitEventMatcher)),
   condition: z.lazy((): any => zWaitForEventCondition).exactOptional()
 });
 
@@ -11992,7 +12237,7 @@ export const zAwaitedEvent = z.object({
  */
 export const zAwaitedEventInput = z.strictObject({
   kind: z.enum(['event']),
-  matchers: z.array(z.lazy((): any => zEventMatcherInput)).min(1),
+  matchers: z.array(z.lazy((): any => zWaitEventMatcherInput)).min(1),
   condition: z.lazy((): any => zWaitForEventConditionInput).exactOptional()
 });
 
@@ -12193,7 +12438,7 @@ export const zCreateAutomationInput = z.strictObject({
  */
 export const zCreateRuleInput = z.object({
   name: zName,
-  triggerEvents: z.array(z.string()).min(1),
+  triggerEvents: z.array(z.lazy((): any => zRuleTriggerEventInput)).min(1),
   condition: z.lazy((): any => zRuleConditionInput).exactOptional(),
   actions: z.array(zRuleActionInput).exactOptional()
 });
@@ -12325,21 +12570,15 @@ export const zEventLeafInput = z.strictObject({
 });
 
 /**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,
- * and an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same action
- * where `status` is `paid` reaches the goal. The Event that began the enrollment never ends it.
+ * An Event matcher that reaches the Enrollment's goal (ADR 0133).
  */
 export const zEventMatcher = z.object({
-  action: z.string(),
+  selection: zAutomationGoalSelection,
   filter: zEventFilter.exactOptional()
 });
 
-/**
- * An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a
- * request writes it
- */
 export const zEventMatcherInput = z.strictObject({
-  action: z.string(),
+  selection: zAutomationGoalSelectionInput,
   filter: zEventFilterInput.exactOptional()
 });
 
@@ -12830,11 +13069,27 @@ export const zRulePropertyLeafInput = z.strictObject({
 });
 
 /**
+ * One Event that can fire a Rule. Its filter applies to the properties of that occurrence.
+ */
+export const zRuleTriggerEvent = z.object({
+  selection: zRuleEventSelection,
+  filter: zEventFilter.exactOptional()
+});
+
+/**
+ * One Event that can fire a Rule, as a request writes it.
+ */
+export const zRuleTriggerEventInput = z.strictObject({
+  selection: zRuleEventSelectionInput,
+  filter: zEventFilterInput.exactOptional()
+});
+
+/**
  * One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions
  */
 export const zRuleVersion = z.object({
   number: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  triggerEvents: z.array(z.string()),
+  triggerEvents: z.array(zRuleTriggerEvent),
   condition: zRuleCondition,
   actions: z.array(zRuleAction)
 });
@@ -12927,7 +13182,7 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
  */
 export const zSiteCreateRuleInput = z.strictObject({
   name: zName.optional().default(''),
-  triggerEvents: z.array(z.string()).min(1).optional().default([]),
+  triggerEvents: z.array(zRuleTriggerEventInput).min(1).optional().default([]),
   condition: zRuleConditionInput.exactOptional(),
   actions: z.array(zSiteRuleActionInput).optional().default([])
 });
@@ -12948,7 +13203,7 @@ export const zSitePreviewSegmentInput = z.strictObject({
  */
 export const zSiteRuleFields = z.object({
   name: zName.default(''),
-  triggerEvents: z.array(z.string()).min(1).default([]),
+  triggerEvents: z.array(zRuleTriggerEventInput).min(1).default([]),
   condition: zRuleConditionInput,
   actions: z.array(zSiteRuleActionInput).default([])
 });
@@ -12958,7 +13213,7 @@ export const zSiteRuleFields = z.object({
  */
 export const zSiteRuleFieldsAsIs = z.object({
   name: zName,
-  triggerEvents: z.array(z.string()),
+  triggerEvents: z.array(zRuleTriggerEvent),
   condition: zRuleCondition,
   actions: z.array(zSiteRuleAction)
 });
@@ -12969,7 +13224,7 @@ export const zSiteRuleFieldsAsIs = z.object({
 export const zSiteRuleResource = z.object({
   id: zEntityId,
   name: zName,
-  triggerEvents: z.array(z.string()),
+  triggerEvents: z.array(zRuleTriggerEvent),
   condition: zRuleCondition,
   actions: z.array(zSiteRuleAction),
   activityState: zRuleActivityState,
@@ -12988,7 +13243,7 @@ export const zSiteRuleResource = z.object({
  */
 export const zSiteRuleVersion = z.object({
   number: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  triggerEvents: z.array(z.string()),
+  triggerEvents: z.array(zRuleTriggerEvent),
   condition: zRuleCondition,
   actions: z.array(zSiteRuleAction)
 });
@@ -13037,7 +13292,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
  */
 export const zSiteUpdateRuleInput = z.strictObject({
   name: zName,
-  triggerEvents: z.array(z.string()).min(1),
+  triggerEvents: z.array(zRuleTriggerEventInput).min(1),
   condition: zRuleConditionInput,
   actions: z.array(zSiteRuleActionEdit),
   id: z.unknown().exactOptional(),
@@ -13236,7 +13491,7 @@ export const zUpdateAutomationInput = z.object({
  */
 export const zUpdateRuleInput = z.object({
   name: zName.exactOptional(),
-  triggerEvents: z.array(z.string()).min(1).exactOptional(),
+  triggerEvents: z.array(zRuleTriggerEventInput).min(1).exactOptional(),
   condition: zRuleConditionInput.exactOptional(),
   actions: z.array(zRuleActionInput).exactOptional()
 });
@@ -13247,6 +13502,19 @@ export const zUpdateRuleInput = z.object({
 export const zUpdateSegmentInput = z.object({
   name: zName.exactOptional(),
   condition: zSegmentConditionInput.exactOptional()
+});
+
+/**
+ * An Event matcher that a Wait for event awaits (ADR 0124).
+ */
+export const zWaitEventMatcher = z.object({
+  selection: zAutomationWaitSelection,
+  filter: zEventFilter.exactOptional()
+});
+
+export const zWaitEventMatcherInput = z.strictObject({
+  selection: zAutomationWaitSelectionInput,
+  filter: zEventFilterInput.exactOptional()
 });
 
 /**

@@ -47,7 +47,7 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule under test is made and published through the module that owns it
 	r, err := m.Create(ctx, s, rules.CreateInput{
-		Name: "Demo request", TriggerEvents: []string{"notify_demo"},
+		Name: "Demo request", TriggerEvents: testhelper.RuleMatchers("notify_demo"),
 		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: members, Text: text}},
 	})
 	require.NoError(t, err)
@@ -271,7 +271,7 @@ func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule is saved as a draft; the Publish under test is the refusal
-	r, err := m.Create(ctx, s, rules.CreateInput{Name: "No mail", TriggerEvents: []string{"x"},
+	r, err := m.Create(ctx, s, rules.CreateInput{Name: "No mail", TriggerEvents: testhelper.RuleMatchers("x"),
 		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: notifyMembers[:1], Text: "hi"}}})
 	require.NoError(t, err)
 
@@ -287,7 +287,7 @@ func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
 	m := testhelper.Module[*rules.Module](env)
 	save := func(a ruleaction.Action) error {
 		// test writes: the Create under test
-		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "N", TriggerEvents: []string{"x"}, Actions: []ruleaction.Action{a}})
+		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "N", TriggerEvents: testhelper.RuleMatchers("x"), Actions: []ruleaction.Action{a}})
 		return err
 	}
 	notifyOf := func(ids []int64, text string) ruleaction.Action {

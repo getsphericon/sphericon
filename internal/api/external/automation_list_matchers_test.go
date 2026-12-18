@@ -16,7 +16,7 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	ctx := t.Context()
 	filter := testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter)
 	wait := `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-		"awaits":{"kind":"event","matchers":[{"action":"order.completed","filter":` + paidOrderFilter + `}]},
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":` + paidOrderFilter + `}]},
 		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
@@ -37,7 +37,7 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitForEventStepAutomationStepSum}, types)
 	matchers := draft.Steps.Steps[0].OneOf.WaitForEventStep.Awaits.OneOf.AwaitedEvent.Matchers
 	awaited := testhelper.JSONOfEach(t, matchers)
-	assert.JSONEq(t, `[{"action":"order.cancelled","filter":`+paidOrderFilter+`}]`, exits)
-	assert.JSONEq(t, `{"action":"order.paid","filter":`+paidOrderFilter+`}`, goal)
-	assert.JSONEq(t, `[{"action":"order.completed","filter":`+paidOrderFilter+`}]`, awaited)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":`+paidOrderFilter+`}]`, exits)
+	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.paid"},"filter":`+paidOrderFilter+`}`, goal)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+paidOrderFilter+`}]`, awaited)
 }

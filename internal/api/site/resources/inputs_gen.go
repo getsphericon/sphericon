@@ -1558,12 +1558,11 @@ func (c *InputsImpl) RuleCreate(source *site.SiteCreateRuleInput) (rules.CreateI
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
 		rulesCreateInput.Name = optNameIn((*source).Name)
-		if (*source).TriggerEvents != nil {
-			rulesCreateInput.TriggerEvents = make([]string, len((*source).TriggerEvents))
-			for i := 0; i < len((*source).TriggerEvents); i++ {
-				rulesCreateInput.TriggerEvents[i] = (*source).TriggerEvents[i]
-			}
+		eventmatcherMatcherList, err := ruleTriggersIn((*source).TriggerEvents)
+		if err != nil {
+			return rulesCreateInput, err
 		}
+		rulesCreateInput.TriggerEvents = eventmatcherMatcherList
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
 		if err != nil {
 			return rulesCreateInput, err
@@ -1615,7 +1614,11 @@ func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateI
 		rulesUpdateInput.Revision = noRevision((*source).Revision)
 		pString := nameIn((*source).Name)
 		rulesUpdateInput.Name = &pString
-		rulesUpdateInput.TriggerEvents = ruleTriggersSetIn((*source).TriggerEvents)
+		pEventmatcherMatcherList, err := ruleTriggersSetIn((*source).TriggerEvents)
+		if err != nil {
+			return rulesUpdateInput, err
+		}
+		rulesUpdateInput.TriggerEvents = pEventmatcherMatcherList
 		pConditiontreeRule, err := ruleConditionSetIn((*source).Condition)
 		if err != nil {
 			return rulesUpdateInput, err

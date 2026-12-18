@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // RuleVersionTrigger is the model entity for the RuleVersionTrigger schema.
@@ -29,6 +31,12 @@ type RuleVersionTrigger struct {
 	VersionID int64 `json:"version_id,omitempty"`
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
+	// Channels holds the value of the "channels" field.
+	Channels []string `json:"channels,omitempty"`
+	// ChannelSnapshot holds the value of the "channel_snapshot" field.
+	ChannelSnapshot []string `json:"channel_snapshot,omitempty"`
+	// Filter holds the value of the "filter" field.
+	Filter *conditiontree.EventFilter `json:"filter,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the RuleVersionTriggerQuery when eager-loading is set.
 	Edges        RuleVersionTriggerEdges `json:"edges"`
@@ -73,6 +81,8 @@ func (*RuleVersionTrigger) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case ruleversiontrigger.FieldChannels, ruleversiontrigger.FieldChannelSnapshot, ruleversiontrigger.FieldFilter:
+			values[i] = new([]byte)
 		case ruleversiontrigger.FieldID, ruleversiontrigger.FieldWorkspaceID, ruleversiontrigger.FieldVersionID:
 			values[i] = new(sql.NullInt64)
 		case ruleversiontrigger.FieldAction:
@@ -129,6 +139,30 @@ func (_m *RuleVersionTrigger) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field action", values[i])
 			} else if value.Valid {
 				_m.Action = value.String
+			}
+		case ruleversiontrigger.FieldChannels:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field channels", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Channels); err != nil {
+					return fmt.Errorf("unmarshal field channels: %w", err)
+				}
+			}
+		case ruleversiontrigger.FieldChannelSnapshot:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field channel_snapshot", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ChannelSnapshot); err != nil {
+					return fmt.Errorf("unmarshal field channel_snapshot: %w", err)
+				}
+			}
+		case ruleversiontrigger.FieldFilter:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field filter", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Filter); err != nil {
+					return fmt.Errorf("unmarshal field filter: %w", err)
+				}
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -190,6 +224,15 @@ func (_m *RuleVersionTrigger) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("action=")
 	builder.WriteString(_m.Action)
+	builder.WriteString(", ")
+	builder.WriteString("channels=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Channels))
+	builder.WriteString(", ")
+	builder.WriteString("channel_snapshot=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ChannelSnapshot))
+	builder.WriteString(", ")
+	builder.WriteString("filter=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Filter))
 	builder.WriteByte(')')
 	return builder.String()
 }

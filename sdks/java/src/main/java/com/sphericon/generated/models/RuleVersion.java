@@ -84,7 +84,7 @@ public class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable 
         deserializerMap.put("actions", (n) -> { this.setActions(n.getCollectionOfObjectValues(RuleAction::createFromDiscriminatorValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(RuleCondition::createFromDiscriminatorValue)); });
         deserializerMap.put("number", (n) -> { this.setNumber(n.getIntegerValue()); });
-        deserializerMap.put("triggerEvents", (n) -> { this.setTriggerEvents(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("triggerEvents", (n) -> { this.setTriggerEvents(n.getCollectionOfObjectValues(RuleTriggerEvent::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -97,10 +97,10 @@ public class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable 
     }
     /**
      * Gets the triggerEvents property value. The Event actions that make the Rule fire; any one of them does
-     * @return a {@link java.util.List<String>}
+     * @return a {@link java.util.List<RuleTriggerEvent>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getTriggerEvents() {
+    public java.util.List<RuleTriggerEvent> getTriggerEvents() {
         return this.backingStore.get("triggerEvents");
     }
     /**
@@ -112,7 +112,7 @@ public class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable 
         writer.writeCollectionOfObjectValues("actions", this.getActions());
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeIntegerValue("number", this.getNumber());
-        writer.writeCollectionOfPrimitiveValues("triggerEvents", this.getTriggerEvents());
+        writer.writeCollectionOfObjectValues("triggerEvents", this.getTriggerEvents());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -155,7 +155,7 @@ public class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable 
      * Sets the triggerEvents property value. The Event actions that make the Rule fire; any one of them does
      * @param value Value to set for the triggerEvents property.
      */
-    public void setTriggerEvents(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setTriggerEvents(@jakarta.annotation.Nullable final java.util.List<RuleTriggerEvent> value) {
         this.backingStore.set("triggerEvents", value);
     }
 }

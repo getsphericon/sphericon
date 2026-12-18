@@ -591,7 +591,11 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 }
 func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (external.AutomationExitMatcher, error) {
 	var externalapiAutomationExitMatcher external.AutomationExitMatcher
-	externalapiAutomationExitMatcher.Action = source.Action
+	externalapiAutomationExitSelection, err := automationExitSelection(source)
+	if err != nil {
+		return externalapiAutomationExitMatcher, err
+	}
+	externalapiAutomationExitMatcher.Selection = externalapiAutomationExitSelection
 	externalapiOptEventFilter, err := eventFilter(source.Filter)
 	if err != nil {
 		return externalapiAutomationExitMatcher, err
@@ -3659,7 +3663,11 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (external
 	var externalapiRuleVersion external.RuleVersion
 	if source != nil {
 		externalapiRuleVersion.Number = count((*source).Version)
-		externalapiRuleVersion.TriggerEvents = rules.Triggers(source)
+		externalapiRuleTriggerEventList, err := ruleTriggerEvents(source)
+		if err != nil {
+			return externalapiRuleVersion, err
+		}
+		externalapiRuleVersion.TriggerEvents = externalapiRuleTriggerEventList
 		externalapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
 			return externalapiRuleVersion, err

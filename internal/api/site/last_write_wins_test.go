@@ -178,7 +178,7 @@ func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t 
 	_, err := c.SiteRulesUpdate(ctx, &first, params)
 	require.NoError(t, err)
 
-	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", []string{"rule_click", "rule_tap"}
+	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_click", "rule_tap")
 	_, edited := c.SiteRulesUpdate(ctx, &second, params)
 	drafted := env.Unscoped.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
 	_, reverted := c.SiteRulesRevert(ctx, siteapi.SiteRulesRevertParams(params))

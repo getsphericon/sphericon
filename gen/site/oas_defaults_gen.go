@@ -82,7 +82,7 @@ func (s *SiteCreateRuleInput) setDefaults() {
 		s.Name.SetTo(Name(val))
 	}
 	{
-		var defaultVal0 []string
+		var defaultVal0 []RuleTriggerEventInput
 		s.TriggerEvents = defaultVal0
 	}
 	{

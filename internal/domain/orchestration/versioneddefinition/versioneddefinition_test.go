@@ -183,7 +183,7 @@ func ruleKind(env *testhelper.TestEnv) kind {
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id int64, mark string) (view, error) {
 			// test writes: the Rule trigger edit is an operation under test of the shared versioned-definition cases: every case asserts the view it leaves or the refusal
-			return ruleView(m.Update(ctx, s, id, rules.UpdateInput{Revision: new(ruleRevision(ctx, s, id)), TriggerEvents: &[]string{mark}}))
+			return ruleView(m.Update(ctx, s, id, rules.UpdateInput{Revision: new(ruleRevision(ctx, s, id)), TriggerEvents: new(testhelper.RuleMatchers(mark))}))
 		},
 		get: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
 			return ruleView(m.Get(ctx, s, id))

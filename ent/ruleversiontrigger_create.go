@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // RuleVersionTriggerCreate is the builder for creating a RuleVersionTrigger entity.
@@ -65,6 +66,24 @@ func (_c *RuleVersionTriggerCreate) SetVersionID(v int64) *RuleVersionTriggerCre
 // SetAction sets the "action" field.
 func (_c *RuleVersionTriggerCreate) SetAction(v string) *RuleVersionTriggerCreate {
 	_c.mutation.SetAction(v)
+	return _c
+}
+
+// SetChannels sets the "channels" field.
+func (_c *RuleVersionTriggerCreate) SetChannels(v []string) *RuleVersionTriggerCreate {
+	_c.mutation.SetChannels(v)
+	return _c
+}
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (_c *RuleVersionTriggerCreate) SetChannelSnapshot(v []string) *RuleVersionTriggerCreate {
+	_c.mutation.SetChannelSnapshot(v)
+	return _c
+}
+
+// SetFilter sets the "filter" field.
+func (_c *RuleVersionTriggerCreate) SetFilter(v *conditiontree.EventFilter) *RuleVersionTriggerCreate {
+	_c.mutation.SetFilter(v)
 	return _c
 }
 
@@ -200,6 +219,18 @@ func (_c *RuleVersionTriggerCreate) createSpec() (*RuleVersionTrigger, *sqlgraph
 	if value, ok := _c.mutation.Action(); ok {
 		_spec.SetField(ruleversiontrigger.FieldAction, field.TypeString, value)
 		_node.Action = value
+	}
+	if value, ok := _c.mutation.Channels(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannels, field.TypeJSON, value)
+		_node.Channels = value
+	}
+	if value, ok := _c.mutation.ChannelSnapshot(); ok {
+		_spec.SetField(ruleversiontrigger.FieldChannelSnapshot, field.TypeJSON, value)
+		_node.ChannelSnapshot = value
+	}
+	if value, ok := _c.mutation.Filter(); ok {
+		_spec.SetField(ruleversiontrigger.FieldFilter, field.TypeJSON, value)
+		_node.Filter = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

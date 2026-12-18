@@ -80,7 +80,7 @@ class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([WaitForEventCondition::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AwaitedEvent_kind::class)),
-            'matchers' => fn(ParseNode $n) => $o->setMatchers($n->getCollectionOfObjectValues([EventMatcher::class, 'createFromDiscriminatorValue'])),
+            'matchers' => fn(ParseNode $n) => $o->setMatchers($n->getCollectionOfObjectValues([WaitEventMatcher::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -98,13 +98,13 @@ class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the matchers property value. The Event matchers it waits for: an Event of a matcher's action whose properties pass itsfilter
-     * @return array<EventMatcher>|null
+     * @return array<WaitEventMatcher>|null
     */
     public function getMatchers(): ?array {
         $val = $this->getBackingStore()->get('matchers');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, EventMatcher::class);
-            /** @var array<EventMatcher>|null $val */
+            TypeUtils::validateCollectionValues($val, WaitEventMatcher::class);
+            /** @var array<WaitEventMatcher>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'matchers'");
@@ -155,7 +155,7 @@ class AwaitedEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the matchers property value. The Event matchers it waits for: an Event of a matcher's action whose properties pass itsfilter
-     * @param array<EventMatcher>|null $value Value to set for the matchers property.
+     * @param array<WaitEventMatcher>|null $value Value to set for the matchers property.
     */
     public function setMatchers(?array $value): void {
         $this->getBackingStore()->set('matchers', $value);

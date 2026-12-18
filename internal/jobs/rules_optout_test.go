@@ -116,7 +116,7 @@ func TestARulesRecordOptOutIsRefusedWhenSavedForASourceTheChannelDoesNotTakeOrAn
 	m := testhelper.Module[*rules.Module](env)
 	create := func(a ruleaction.Action) error {
 		// test writes: the save under test of a Rule with a Record opt-out
-		_, err := m.Create(ctx, s, rules.CreateInput{Name: "Opt out", TriggerEvents: []string{"plan_chosen"}, Actions: []ruleaction.Action{a}})
+		_, err := m.Create(ctx, s, rules.CreateInput{Name: "Opt out", TriggerEvents: testhelper.RuleMatchers("plan_chosen"), Actions: []ruleaction.Action{a}})
 		return err
 	}
 

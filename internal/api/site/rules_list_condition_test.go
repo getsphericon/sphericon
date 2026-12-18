@@ -31,7 +31,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	const condition = `{"kind":"group","combinator":"and","entries":[` + ruleCategory + `]}`
 
 	created, err := site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Outdoor categories"), TriggerEvents: []string{"list_checkout"},
+		Name: siteapi.NewOptName("Outdoor categories"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_checkout"),
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "outdoors")},
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, condition)),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})

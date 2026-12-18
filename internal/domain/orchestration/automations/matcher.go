@@ -18,10 +18,7 @@ import (
 )
 
 func compileSelectedFilter(m eventmatcher.Matcher, filter conditiontree.EventFilter) (condition.Path, error) {
-	if m.Kind != "" {
-		return condition.CompileSelectedEventFilter(m.Action, m.Channels, filter)
-	}
-	return condition.CompileEventFilter(m.Action, filter)
+	return condition.CompileSelectedEventFilter(m.Action, m.Channels, filter)
 }
 
 func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action, sourceID string, contactID int64) (bool, error) {
@@ -31,11 +28,29 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 	if _, problem := validateSelection(m, systemevent.UseStart); problem != "" {
 		return false, nil
 	}
-	extra := []predicate.Event{event.ContactID(contactID), events.Live(), events.HumanOnly(), event.SendLocked(false)}
-	if systemevent.IsInstanceActivity(action) {
-		extra = append(extra, event.SourceIDHasPrefix(instanceActivitySourcePrefix(s.WorkspaceID())))
-	}
+	extra := []predicate.Event{event.ContactID(contactID), liveOccurrence(), event.SendLocked(false)}
 	return matchesEvent(ctx, s, m, action, event.SourceID(sourceID), extra...)
+}
+
+// liveOccurrence narrows reactions to human, live Events linked when first recorded.
+func liveOccurrence() predicate.Event {
+	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true))
+}
+
+// selectedChannels resolves the default Channel set of a selection.
+func selectedChannels(m eventmatcher.Matcher) []string {
+	if len(m.Channels) > 0 {
+		return m.Channels
+	}
+	capability, _ := systemevent.ForAction(m.Action)
+	return capability.ApplicableChannels()
+}
+
+// freezeMatcher records the applicable Channels on a published version.
+func freezeMatcher(m eventmatcher.Matcher) eventmatcher.Matcher {
+	m.Kind = m.Selection().Kind
+	m.Channels = selectedChannels(m)
+	return m
 }
 
 func instanceActivitySourcePrefix(workspaceID int64) string {
@@ -47,8 +62,11 @@ func instanceActivitySourcePrefix(workspaceID int64) string {
 // matching is the predicate that a stored Event matches m (ADR 0133): it is of m's action and its
 // properties pass m's filter, compiled to one SQL/JSON path that Postgres runs on them (ADR 0180).
 // A filter that does not compile is an error: the save refuses one (validateTrigger).
-func matching(m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
+func matching(workspaceID int64, m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
 	preds := []predicate.Event{event.Action(m.Action)}
+	if systemevent.IsInstanceActivity(m.Action) {
+		preds = append(preds, event.SourceIDHasPrefix(instanceActivitySourcePrefix(workspaceID)))
+	}
 	if capability, ok := systemevent.ForAction(m.Action); ok && len(capability.ApplicableChannels()) > 1 && len(m.Channels) > 0 {
 		preds = append(preds, func(s *sql.Selector) {
 			values := make([]any, len(m.Channels))
@@ -68,20 +86,12 @@ func matching(m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event
 	return event.And(append(preds, extra...)...), nil
 }
 
-// matchesEvent is whether a stored Event of the action, the one row names, matches m: the
-// entry-time filter check of a Trigger, the check of an exit or goal the Event a trigger job hands on
-// may end an Enrollment by (row by its source id), and the check of the row an ending query found
-// (row by its id). An Event of another action matches none. A matcher with no filter or extra
-// predicate matches every Event of its action without reading the row, which may be gone (an
-// Erasure). A matcher with either requires the stored row to exist and pass its predicates.
+// matchesEvent confirms that the named row exists and passes the selection and occurrence predicates.
 func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action string, row predicate.Event, extra ...predicate.Event) (bool, error) {
 	if m.Action != action {
 		return false, nil
 	}
-	if m.Filter == nil && len(m.Channels) == 0 && len(extra) == 0 {
-		return true, nil
-	}
-	p, err := matching(m, extra...)
+	p, err := matching(s.WorkspaceID(), m, extra...)
 	if err != nil {
 		return false, err
 	}

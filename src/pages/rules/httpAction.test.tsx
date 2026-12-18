@@ -37,7 +37,7 @@ const STORED: SiteRuleResource = ruleRead({
   draft: {
     number: 1,
     condition: EMPTY_CONDITION,
-    triggerEvents: ['signed_up'],
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
     actions: [
       ruleAction({
         type: 'http',

@@ -26,7 +26,6 @@ import type {
   BranchPropertySource,
   AttributeLeafInput,
   AwaitedMessageInput,
-  EventMatcherInput,
   BirthdayLeafInput,
   BranchCondition,
   BranchPropertyLeafInput,
@@ -1077,7 +1076,7 @@ export function ruleTestsOpen(rule: Pick<RuleType, 'field' | 'operator'>): boole
 
 // A Condition, Event matcher or awaited message whose result depends on an open (ADR 0189).
 export function testsOpen(
-  test: NodeDraft | EventMatcherInput | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
+  test: NodeDraft | { action: string } | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
 ): boolean {
   if ('action' in test) {
     return test.action === SystemEventAction.EMAIL_OPENED

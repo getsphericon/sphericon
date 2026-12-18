@@ -116,7 +116,7 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
     refusal({
       'trigger.cooldownHours': ['too long'],
       'trigger.selection.action': ['the event is empty'],
-      'exitEvents[1].action': ['infrastructure'],
+      'exitEvents[1].selection.action': ['infrastructure'],
       'goalEvent.filter': ['the filter: no key'],
     }),
     sent,
@@ -131,7 +131,7 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
       {
         cooldownHours: ['too long'],
         'selection.action': ['the event is empty'],
-        'exitEvents[1].action': ['infrastructure'],
+        'exitEvents[1].selection.action': ['infrastructure'],
         'goalEvent.filter': ['the filter: no key'],
       },
     ],
@@ -162,7 +162,7 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
     refusal({
       'steps.steps[0].value.key': ['blank'],
       'steps.steps[0].field': ['unknown'],
-      'steps.steps[1].awaits.matchers[0].action': ['blank'],
+      'steps.steps[1].awaits.matchers[0].selection.action': ['blank'],
       'steps.steps[1].timeoutSeconds': ['too short'],
     }),
     sent,
@@ -171,7 +171,7 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
   const placedFields = nodes && [...nodes].map(([node, { fields }]) => [node, fields])
   expect(placedFields).toEqual([
     [stepId(2), { key: ['blank'], field: ['unknown'] }],
-    [stepId(3), { 'matchers[0].action': ['blank'], timeoutSeconds: ['too short'] }],
+    [stepId(3), { 'matchers[0].selection.action': ['blank'], timeoutSeconds: ['too short'] }],
   ])
 })
 

@@ -30,7 +30,7 @@ func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int
 	// test writes: the Create under test: an HTTP Action is stored sealed
 	r, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
 		Name:          "Call the hook",
-		TriggerEvents: []string{"rule_http"},
+		TriggerEvents: testhelper.RuleMatchers("rule_http"),
 		Actions: []ruleaction.Action{{
 			Type: ruleaction.HTTP,
 			URL:  hookURL, Body: `{"email":"{{ email }}"}`,
@@ -113,7 +113,7 @@ func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the Create under test: it refuses an invalid HTTP Action
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
-				Name: "Bad", TriggerEvents: []string{"rule_http"}, Actions: []ruleaction.Action{a},
+				Name: "Bad", TriggerEvents: testhelper.RuleMatchers("rule_http"), Actions: []ruleaction.Action{a},
 			})
 			assert.ErrorIs(t, err, rules.ErrInvalid)
 		})

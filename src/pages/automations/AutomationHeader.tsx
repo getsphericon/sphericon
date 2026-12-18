@@ -30,7 +30,7 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
         <Text size="sm">
           {t(($) => $.automations.report.goal)}{' '}
           <StatusLineValue>
-            <EventActionName action={version.goalEvent.action} />
+            <EventActionName action={version.goalEvent.selection.action} />
           </StatusLineValue>
         </Text>
       )}

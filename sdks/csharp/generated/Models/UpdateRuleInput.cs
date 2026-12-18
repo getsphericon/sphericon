@@ -67,16 +67,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The Event actions that make the Rule fire; at least one</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<string>? TriggerEvents
+        public List<global::Sphericon.Generated.Models.RuleTriggerEventInput>? TriggerEvents
         {
-            get { return BackingStore?.Get<List<string>?>("triggerEvents"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.RuleTriggerEventInput>?>("triggerEvents"); }
             set { BackingStore?.Set("triggerEvents", value); }
         }
 #nullable restore
 #else
-        public List<string> TriggerEvents
+        public List<global::Sphericon.Generated.Models.RuleTriggerEventInput> TriggerEvents
         {
-            get { return BackingStore?.Get<List<string>>("triggerEvents"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.RuleTriggerEventInput>>("triggerEvents"); }
             set { BackingStore?.Set("triggerEvents", value); }
         }
 #endif
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
                 { "actions", n => { Actions = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleActionInput>(global::Sphericon.Generated.Models.RuleActionInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.RuleConditionInput>(global::Sphericon.Generated.Models.RuleConditionInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "triggerEvents", n => { TriggerEvents = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "triggerEvents", n => { TriggerEvents = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleTriggerEventInput>(global::Sphericon.Generated.Models.RuleTriggerEventInput.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -121,7 +121,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleActionInput>("actions", Actions);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleConditionInput>("condition", Condition);
             writer.WriteStringValue("name", Name);
-            writer.WriteCollectionOfPrimitiveValues<string>("triggerEvents", TriggerEvents);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.RuleTriggerEventInput>("triggerEvents", TriggerEvents);
         }
     }
 }

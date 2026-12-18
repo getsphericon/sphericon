@@ -69,7 +69,7 @@ public class CreateRuleInput implements BackedModel, Parsable {
         deserializerMap.put("actions", (n) -> { this.setActions(n.getCollectionOfObjectValues(RuleActionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(RuleConditionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
-        deserializerMap.put("triggerEvents", (n) -> { this.setTriggerEvents(n.getCollectionOfPrimitiveValues(String.class)); });
+        deserializerMap.put("triggerEvents", (n) -> { this.setTriggerEvents(n.getCollectionOfObjectValues(RuleTriggerEventInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -82,10 +82,10 @@ public class CreateRuleInput implements BackedModel, Parsable {
     }
     /**
      * Gets the triggerEvents property value. The Event actions that make the Rule fire; at least one
-     * @return a {@link java.util.List<String>}
+     * @return a {@link java.util.List<RuleTriggerEventInput>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<String> getTriggerEvents() {
+    public java.util.List<RuleTriggerEventInput> getTriggerEvents() {
         return this.backingStore.get("triggerEvents");
     }
     /**
@@ -97,7 +97,7 @@ public class CreateRuleInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("actions", this.getActions());
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeStringValue("name", this.getName());
-        writer.writeCollectionOfPrimitiveValues("triggerEvents", this.getTriggerEvents());
+        writer.writeCollectionOfObjectValues("triggerEvents", this.getTriggerEvents());
     }
     /**
      * Sets the actions property value. The Actions to run, in order
@@ -132,7 +132,7 @@ public class CreateRuleInput implements BackedModel, Parsable {
      * Sets the triggerEvents property value. The Event actions that make the Rule fire; at least one
      * @param value Value to set for the triggerEvents property.
      */
-    public void setTriggerEvents(@jakarta.annotation.Nullable final java.util.List<String> value) {
+    public void setTriggerEvents(@jakarta.annotation.Nullable final java.util.List<RuleTriggerEventInput> value) {
         this.backingStore.set("triggerEvents", value);
     }
 }

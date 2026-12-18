@@ -485,7 +485,12 @@ export function createRuleInputExample() {
   return {
     name: 'Tag buyers',
     triggerEvents: [
-      'order.completed'
+      {
+        selection: {
+          kind: 'customer',
+          action: 'order.completed'
+        }
+      }
     ],
     actions: [
       {

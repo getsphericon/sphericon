@@ -6120,6 +6120,7 @@
 # anonymous click, and two clicks of rule_url that differ by the property a Rule tests.
 - id: 9100 # fixture: EventRuleClickLiam
   contact_id: 100
+  linked_on_recording: true
   action: rule_click
   properties: '{"url":"https://x.test/pricing"}'
   workspace_id: 1
@@ -6127,6 +6128,7 @@
   created_at: '{{daysAgo 1}}'
 - id: 9101 # fixture: EventRuleVipLiam
   contact_id: 100
+  linked_on_recording: true
   action: rule_vip
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
@@ -6138,6 +6140,7 @@
   created_at: '{{daysAgo 1}}'
 - id: 9106 # fixture: EventRuleClickMachine
   contact_id: 100
+  linked_on_recording: true
   action: rule_click
   properties: '{"machine":true}'
   machine: true
@@ -6146,6 +6149,7 @@
   created_at: '{{daysAgo 1}}'
 - id: 9107 # fixture: EventRuleClickBackfill
   contact_id: 100
+  linked_on_recording: true
   action: rule_click
   backfill: true
   workspace_id: 1
@@ -6153,6 +6157,7 @@
   created_at: '{{daysAgo 1}}'
 - id: 9103 # fixture: EventRuleUrlPricing
   contact_id: 100
+  linked_on_recording: true
   action: rule_url
   properties: '{"url":"https://x.test/pricing"}'
   workspace_id: 1
@@ -6160,6 +6165,7 @@
   created_at: '{{daysAgo 1}}'
 - id: 9104 # fixture: EventRuleUrlDocs
   contact_id: 100
+  linked_on_recording: true
   action: rule_url
   properties: '{"url":"https://x.test/docs"}'
   workspace_id: 1
@@ -6168,6 +6174,7 @@
 # Liam's first rule_revisit: RuleSecondRevisit fires on his next one.
 - id: 9108
   contact_id: 100
+  linked_on_recording: true
   action: rule_revisit
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
@@ -6176,6 +6183,7 @@
 # (events.BoundedProperties).
 - id: 9105 # fixture: EventRuleUrlOversized
   contact_id: 100
+  linked_on_recording: true
   action: rule_url
   properties: '{"url":"https://x.test/pricing","pad":"{{repeat "x" 33000}}"}'
   source_id: 'fixture:rule-url-oversized'

@@ -859,7 +859,11 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 }
 func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (site.AutomationExitMatcher, error) {
 	var siteapiAutomationExitMatcher site.AutomationExitMatcher
-	siteapiAutomationExitMatcher.Action = source.Action
+	siteapiAutomationExitSelection, err := automationExitSelection(source)
+	if err != nil {
+		return siteapiAutomationExitMatcher, err
+	}
+	siteapiAutomationExitMatcher.Selection = siteapiAutomationExitSelection
 	siteapiOptEventFilter, err := eventFilter(source.Filter)
 	if err != nil {
 		return siteapiAutomationExitMatcher, err
@@ -5796,7 +5800,11 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	if source != nil {
 		siteapiSiteRuleResource.ID = EntityID((*source).ID)
 		siteapiSiteRuleResource.Name = site.Name((*source).Name)
-		siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source)
+		siteapiRuleTriggerEventList, err := ruleEditedTriggerEvents(source)
+		if err != nil {
+			return siteapiSiteRuleResource, err
+		}
+		siteapiSiteRuleResource.TriggerEvents = siteapiRuleTriggerEventList
 		siteapiRuleCondition, err := ruleEditedCondition(source)
 		if err != nil {
 			return siteapiSiteRuleResource, err
@@ -5827,7 +5835,11 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.Sit
 	var siteapiSiteRuleVersion site.SiteRuleVersion
 	if source != nil {
 		siteapiSiteRuleVersion.Number = count((*source).Version)
-		siteapiSiteRuleVersion.TriggerEvents = ruleTriggerEvents(source)
+		siteapiRuleTriggerEventList, err := ruleTriggerEvents(source)
+		if err != nil {
+			return siteapiSiteRuleVersion, err
+		}
+		siteapiSiteRuleVersion.TriggerEvents = siteapiRuleTriggerEventList
 		siteapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
 			return siteapiSiteRuleVersion, err

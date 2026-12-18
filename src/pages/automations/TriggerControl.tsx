@@ -5,7 +5,7 @@ import { EventActionOption } from '../../components/EventActionName.tsx'
 import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
-import { automationStartChannels } from './eventSelection.ts'
+import { automationEventChannels } from './eventSelection.ts'
 import { useTriggerEventGroups } from './triggerEvents.ts'
 
 // The Trigger's action is any Event action a Workspace records, so the field takes free text and
@@ -29,7 +29,7 @@ export function TriggerControl({
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
   const events = useTriggerEventGroups('start')
-  const choices = automationStartChannels(value)
+  const choices = automationEventChannels(value, 'start')
   const channelNames = useAnalyticsChannelNames()
 
   return (

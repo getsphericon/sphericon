@@ -737,7 +737,7 @@ model AwaitedEvent {
 
   /** The Event matchers it waits for: an Event of a matcher's action whose properties pass its
    * filter */
-  matchers: EventMatcher[];
+  matchers: WaitEventMatcher[];
 
   /** The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled; absent, every matching Event arrives */
@@ -753,7 +753,7 @@ model AwaitedEventInput {
    * with no filter refuses the save, naming the Step: that Event would end the enrollment, never
    * take `arrived`. */
   @minItems(1)
-  matchers: EventMatcherInput[];
+  matchers: WaitEventMatcherInput[];
 
   /** The tests the Contact and the Event the Enrollment began with must pass when the Event is
    * handled, read on the Contact's live data; false and unknown leave the Enrollment waiting.
@@ -1179,52 +1179,211 @@ union AutomationTriggerInput {
   date: DateTriggerInput,
 }
 
-/** An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133): an action,
- * and an optional filter on that Event's own properties, so `order.closed` where `status` is `cancelled` exits and the same action
- * where `status` is `paid` reaches the goal. The Event that began the enrollment never ends it. */
-model EventMatcher {
-  /** The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed. */
-  action: string;
+/** System Event actions eligible for Automation exit on at least one Channel. */
+enum AutomationExitAction {
+  `automation.completed`,
+  `automation.enrolled`,
+  `automation.exited`,
+  `automation.goal_reached`,
+  `contact.created`,
+  `contact.field_changed`,
+  `contact.tagged`,
+  `contact.untagged`,
+  `email.clicked`,
+  `email.engagement_tracking_denied`,
+  `email.engagement_tracking_granted`,
+  `email.opened`,
+  `email.unsubscribed`,
+  `marketing.confirmed`,
+  `onsite_form.submitted`,
+  `sms.clicked`,
+  `sms.confirmed`,
+  `sms.delivered`,
+  `sms.engagement_tracking_denied`,
+  `sms.engagement_tracking_granted`,
+  `sms.received`,
+  `sms.undelivered`,
+  `sms.unsubscribed`,
+  `telegram.bound`,
+  `telegram.clicked`,
+  `telegram.engagement_tracking_denied`,
+  `telegram.engagement_tracking_granted`,
+  `telegram.received`,
+  `telegram.unbound`,
+  `telegram.unsubscribed`,
+}
 
-  /** The tests of the Event's own properties it must pass; absent, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`). */
+model AutomationExitSystemSelection {
+  kind: "system";
+  action: AutomationExitAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationExitSystemSelectionInput is AutomationExitSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationExitSelection {
+  system: AutomationExitSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationExitSelectionInput {
+  system: AutomationExitSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** System Event actions eligible for Automation goal on at least one Channel. */
+enum AutomationGoalAction {
+  `automation.completed`,
+  `automation.enrolled`,
+  `automation.exited`,
+  `automation.goal_reached`,
+  `contact.created`,
+  `contact.field_changed`,
+  `contact.tagged`,
+  `contact.untagged`,
+  `email.clicked`,
+  `email.engagement_tracking_denied`,
+  `email.engagement_tracking_granted`,
+  `email.opened`,
+  `email.unsubscribed`,
+  `marketing.confirmed`,
+  `onsite_form.submitted`,
+  `sms.clicked`,
+  `sms.confirmed`,
+  `sms.delivered`,
+  `sms.engagement_tracking_denied`,
+  `sms.engagement_tracking_granted`,
+  `sms.received`,
+  `sms.undelivered`,
+  `sms.unsubscribed`,
+  `telegram.bound`,
+  `telegram.clicked`,
+  `telegram.engagement_tracking_denied`,
+  `telegram.engagement_tracking_granted`,
+  `telegram.received`,
+  `telegram.unbound`,
+  `telegram.unsubscribed`,
+}
+
+model AutomationGoalSystemSelection {
+  kind: "system";
+  action: AutomationGoalAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationGoalSystemSelectionInput is AutomationGoalSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationGoalSelection {
+  system: AutomationGoalSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationGoalSelectionInput {
+  system: AutomationGoalSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** System Event actions eligible for Automation wait on at least one Channel. */
+enum AutomationWaitAction {
+  `automation.completed`,
+  `automation.enrolled`,
+  `automation.exited`,
+  `automation.goal_reached`,
+  `contact.created`,
+  `contact.field_changed`,
+  `contact.tagged`,
+  `contact.untagged`,
+  `email.clicked`,
+  `email.engagement_tracking_denied`,
+  `email.engagement_tracking_granted`,
+  `email.opened`,
+  `email.unsubscribed`,
+  `marketing.confirmed`,
+  `onsite_form.submitted`,
+  `sms.clicked`,
+  `sms.confirmed`,
+  `sms.delivered`,
+  `sms.engagement_tracking_denied`,
+  `sms.engagement_tracking_granted`,
+  `sms.received`,
+  `sms.undelivered`,
+  `sms.unsubscribed`,
+  `telegram.bound`,
+  `telegram.clicked`,
+  `telegram.engagement_tracking_denied`,
+  `telegram.engagement_tracking_granted`,
+  `telegram.received`,
+  `telegram.unbound`,
+  `telegram.unsubscribed`,
+}
+
+model AutomationWaitSystemSelection {
+  kind: "system";
+  action: AutomationWaitAction;
+  channels?: ChannelStateChannel[];
+}
+
+model AutomationWaitSystemSelectionInput is AutomationWaitSystemSelection;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationWaitSelection {
+  system: AutomationWaitSystemSelection,
+  customer: CustomerEventSelection,
+  instanceActivity: InstanceActivityEventSelection,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union AutomationWaitSelectionInput {
+  system: AutomationWaitSystemSelectionInput,
+  customer: CustomerEventSelectionInput,
+  instanceActivity: InstanceActivityEventSelectionInput,
+}
+
+/** An Event matcher that reaches the Enrollment's goal (ADR 0133). */
+model EventMatcher {
+  selection: AutomationGoalSelection;
   filter?: EventFilter;
 }
 
-/** An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a
- * request writes it */
 model EventMatcherInput {
-  /** The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
-   * email events only opened, clicked and unsubscribed. */
-  action: string;
+  selection: AutomationGoalSelectionInput;
+  filter?: EventFilterInput;
+}
 
-  /** The tests of the Event's own properties it must pass; omitted, every Event of the action
-   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
-   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
-   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
-   * sent the message (`sentBy`). */
+/** An Event matcher that a Wait for event awaits (ADR 0124). */
+model WaitEventMatcher {
+  selection: AutomationWaitSelection;
+  filter?: EventFilter;
+}
+
+model WaitEventMatcherInput {
+  selection: AutomationWaitSelectionInput;
   filter?: EventFilterInput;
 }
 
 /** An Event matcher that exits an Automation Enrollment. */
 model AutomationExitMatcher {
-  ...EventMatcher;
+  selection: AutomationExitSelection;
+  filter?: EventFilter;
 
-  /** For `email.unsubscribed`, require the source actually opted out of to be this Automation,
-   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
-   * which source the Contact left. Omitted or false matches by action and filter alone. */
+  /** For email.unsubscribed, require the source opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
   coversAutomationEmail?: boolean;
 }
 
-/** An Automation exit matcher as a request writes it. */
 model AutomationExitMatcherInput {
-  ...EventMatcherInput;
+  selection: AutomationExitSelectionInput;
+  filter?: EventFilterInput;
 
-  /** For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+  /** For email.unsubscribed, require the source opted out of to cover this Automation's
    * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
   coversAutomationEmail?: boolean;
 }

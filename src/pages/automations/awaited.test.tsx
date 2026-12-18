@@ -28,7 +28,10 @@ function purchase(arrived: AutomationStep[] = []): WaitForEventStep {
     type: 'wait_for_event',
     name: 'purchase',
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
     arrived: { id: stepId(21), steps: arrived },
     timedOut: { id: stepId(22), steps: [] },
   }
@@ -177,7 +180,10 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
     ...purchase(),
     id: stepId(60),
     name: 'review',
-    awaits: { kind: 'event', matchers: [{ action: 'review.posted' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'review.posted' } }],
+    },
     arrived: { id: stepId(61), steps: [] },
     timedOut: { id: stepId(62), steps: [] },
   } satisfies AutomationStep

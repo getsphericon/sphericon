@@ -8,37 +8,20 @@ using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>
-    /// An Automation exit matcher as a request writes it.
-    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+    #pragma warning disable CS1591
     public partial class AutomationExitMatcherInput : IBackedModel, IParsable
+    #pragma warning restore CS1591
     {
-        /// <summary>The Event action (e.g. &quot;plan_downgraded&quot;, &quot;contact.tagged&quot;). Any customer action; of theemail events only opened, clicked and unsubscribed.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Action
-        {
-            get { return BackingStore?.Get<string?>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#nullable restore
-#else
-        public string Action
-        {
-            get { return BackingStore?.Get<string>("action"); }
-            set { BackingStore?.Set("action", value); }
-        }
-#endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>For `email.unsubscribed`, require the source actually opted out of to cover this Automation&apos;smarketing email. Use true to match this Automation, its Topic, or all marketing email.</summary>
+        /// <summary>For email.unsubscribed, require the source opted out of to cover this Automation&apos;smarketing email. Use true to match this Automation, its Topic, or all marketing email.</summary>
         public bool? CoversAutomationEmail
         {
             get { return BackingStore?.Get<bool?>("coversAutomationEmail"); }
             set { BackingStore?.Set("coversAutomationEmail", value); }
         }
-        /// <summary>The tests of the Event&apos;s own properties it must pass; omitted, every Event of the actionmatches. The `tag` of contact.tagged and contact.untagged and the `key` ofcontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. Ona message&apos;s sent, delivery and engagement Events it may name the Broadcast or Automation thatsent the message (`sentBy`).</summary>
+        /// <summary>An Event matcher&apos;s filter (ADR 0133): the tests of the Event&apos;s own properties it holds. Aproperty the Event lacks, or holds with another type, fails its test, so a `not` over it holds.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EventFilterInput? Filter
@@ -52,6 +35,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventFilterInput>("filter"); }
             set { BackingStore?.Set("filter", value); }
+        }
+#endif
+        /// <summary>The selection property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AutomationExitSelectionInput? Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationExitSelectionInput?>("selection"); }
+            set { BackingStore?.Set("selection", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AutomationExitSelectionInput Selection
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationExitSelectionInput>("selection"); }
+            set { BackingStore?.Set("selection", value); }
         }
 #endif
         /// <summary>
@@ -79,9 +78,9 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "action", n => { Action = n.GetStringValue(); } },
                 { "coversAutomationEmail", n => { CoversAutomationEmail = n.GetBoolValue(); } },
                 { "filter", n => { Filter = n.GetObjectValue<global::Sphericon.Generated.Models.EventFilterInput>(global::Sphericon.Generated.Models.EventFilterInput.CreateFromDiscriminatorValue); } },
+                { "selection", n => { Selection = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationExitSelectionInput>(global::Sphericon.Generated.Models.AutomationExitSelectionInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -91,9 +90,9 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("action", Action);
             writer.WriteBoolValue("coversAutomationEmail", CoversAutomationEmail);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventFilterInput>("filter", Filter);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationExitSelectionInput>("selection", Selection);
         }
     }
 }

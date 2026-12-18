@@ -38,7 +38,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 
 	// test writes: the Create under test: it stores the definition as the draft of an inactive Rule
 	r, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now).Create(t.Context(), acme(env), rules.CreateInput{
-		Name: "new", TriggerEvents: []string{"signed_up"}, Actions: tagAction("fresh"),
+		Name: "new", TriggerEvents: testhelper.RuleMatchers("signed_up"), Actions: tagAction("fresh"),
 	})
 
 	require.NoError(t, err)
@@ -62,7 +62,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	cond := `{"kind":"group","combinator":"and","entries":[]}`
 	actions := tagAction("rule-vip-edited")
 
-	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
+	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), TriggerEvents: new(testhelper.RuleMatchers(triggers...)), Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
 
 	require.NoError(t, err)
 	live, draft := versioneddefinition.LiveAndDraft(r)
@@ -123,7 +123,7 @@ func TestAnUnchangedDefinitionMakesNoDraft(t *testing.T) {
 	cond := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
 	actions := tagAction("rule-vip-seen")
 
-	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), Name: &name, TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
+	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), Name: &name, TriggerEvents: new(testhelper.RuleMatchers(triggers...)), Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
 
 	require.NoError(t, err)
 	_, draft := versioneddefinition.LiveAndDraft(r)
@@ -139,7 +139,7 @@ func TestSavingTheEmptyConditionAgainMakesNoDraft(t *testing.T) {
 	empty := `{"kind":"group","combinator":"and","entries":[]}`
 	triggers := []string{"rule_multi_a", "rule_multi_b"}
 
-	r, err := m.Update(ctx, acme(env), fixtures.RuleMultiTriggerID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleMultiTriggerID)), TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, empty))})
+	r, err := m.Update(ctx, acme(env), fixtures.RuleMultiTriggerID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleMultiTriggerID)), TriggerEvents: new(testhelper.RuleMatchers(triggers...)), Condition: new(testhelper.RuleCondition(t, empty))})
 
 	require.NoError(t, err)
 	_, draft := versioneddefinition.LiveAndDraft(r)

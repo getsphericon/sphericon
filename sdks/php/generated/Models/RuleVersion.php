@@ -95,14 +95,7 @@ class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable
             'actions' => fn(ParseNode $n) => $o->setActions($n->getCollectionOfObjectValues([RuleAction::class, 'createFromDiscriminatorValue'])),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([RuleCondition::class, 'createFromDiscriminatorValue'])),
             'number' => fn(ParseNode $n) => $o->setNumber($n->getIntegerValue()),
-            'triggerEvents' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setTriggerEvents($val);
-            },
+            'triggerEvents' => fn(ParseNode $n) => $o->setTriggerEvents($n->getCollectionOfObjectValues([RuleTriggerEvent::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -120,13 +113,13 @@ class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the triggerEvents property value. The Event actions that make the Rule fire; any one of them does
-     * @return array<string>|null
+     * @return array<RuleTriggerEvent>|null
     */
     public function getTriggerEvents(): ?array {
         $val = $this->getBackingStore()->get('triggerEvents');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
+            TypeUtils::validateCollectionValues($val, RuleTriggerEvent::class);
+            /** @var array<RuleTriggerEvent>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'triggerEvents'");
@@ -140,7 +133,7 @@ class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('actions', $this->getActions());
         $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeIntegerValue('number', $this->getNumber());
-        $writer->writeCollectionOfPrimitiveValues('triggerEvents', $this->getTriggerEvents());
+        $writer->writeCollectionOfObjectValues('triggerEvents', $this->getTriggerEvents());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -186,7 +179,7 @@ class RuleVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the triggerEvents property value. The Event actions that make the Rule fire; any one of them does
-     * @param array<string>|null $value Value to set for the triggerEvents property.
+     * @param array<RuleTriggerEvent>|null $value Value to set for the triggerEvents property.
     */
     public function setTriggerEvents(?array $value): void {
         $this->getBackingStore()->set('triggerEvents', $value);

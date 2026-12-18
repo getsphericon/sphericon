@@ -175,7 +175,7 @@ func TestMCPWritesAWaitUntilOnADateAndRefusesAFieldThatIsNoDatetime(t *testing.T
 func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	awaits := map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "order.created"}}}
+	awaits := map[string]any{"kind": "event", "matchers": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.created"}}}}
 	thanks := map[string]any{"type": "apply_tag", "tag": "buyer"}
 	created := call(t, s, "automations_create", map[string]any{"name": "Agent's purchase wait", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "signup"}},
 		"steps": map[string]any{"steps": []any{map[string]any{
@@ -284,7 +284,7 @@ func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	wait := map[string]any{
 		"type": "wait_for_event", "name": "purchase", "timeoutSeconds": 3600,
-		"awaits":  map[string]any{"kind": "event", "matchers": []any{map[string]any{"action": "order.created"}}},
+		"awaits":  map[string]any{"kind": "event", "matchers": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.created"}}}},
 		"arrived": map[string]any{"steps": []any{}}, "timedOut": map[string]any{"steps": []any{}},
 	}
 	setField := func(name string) map[string]any {
@@ -327,9 +327,9 @@ func TestMCPWritesAndReadsBackAnAwaitedListTest(t *testing.T) {
 	]}`
 	var steps map[string]any
 	require.NoError(t, json.Unmarshal([]byte(`{"steps":[
-		{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},
+		{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},
 			"arrived":{"steps":[]},"timedOut":{"steps":[]}},
-		{"type":"wait_for_event","name":"review","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"review.posted"}],"condition":`+condition+`},
+		{"type":"wait_for_event","name":"review","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}],"condition":`+condition+`},
 			"arrived":{"steps":[]},"timedOut":{"steps":[]}}
 	]}`), &steps))
 	created := call(t, s, "automations_create", map[string]any{

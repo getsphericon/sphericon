@@ -10,21 +10,27 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // Mutation represents an operation that mutates the RuleVersionTrigger nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	action           *string
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	version          *int64
-	clearedversion   bool
-	predicates       []predicate.RuleVersionTrigger
+	op                     ent.Op
+	typ                    string
+	created_at             *time.Time
+	updated_at             *time.Time
+	action                 *string
+	channels               *[]string
+	appendchannels         []string
+	channel_snapshot       *[]string
+	appendchannel_snapshot []string
+	filter                 **conditiontree.EventFilter
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	version                *int64
+	clearedversion         bool
+	predicates             []predicate.RuleVersionTrigger
 }
 
 // NewMutation creates a new Mutation for the RuleVersionTrigger entity.
@@ -136,6 +142,134 @@ func (m *Mutation) ResetAction() {
 	m.action = nil
 }
 
+// SetChannels sets the "channels" field.
+func (m *Mutation) SetChannels(s []string) {
+	m.channels = &s
+	m.appendchannels = nil
+}
+
+// Channels returns the value of the "channels" field in the mutation.
+func (m *Mutation) Channels() (r []string, exists bool) {
+	v := m.channels
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendChannels adds s to the "channels" field.
+func (m *Mutation) AppendChannels(s []string) {
+	m.appendchannels = append(m.appendchannels, s...)
+}
+
+// AppendedChannels returns the list of values that were appended to the "channels" field in this mutation.
+func (m *Mutation) AppendedChannels() ([]string, bool) {
+	if len(m.appendchannels) == 0 {
+		return nil, false
+	}
+	return m.appendchannels, true
+}
+
+// ClearChannels clears the value of the "channels" field.
+func (m *Mutation) ClearChannels() {
+	m.channels = nil
+	m.appendchannels = nil
+	m.clearedFields[FieldChannels] = struct{}{}
+}
+
+// ChannelsCleared returns if the "channels" field was cleared in this mutation.
+func (m *Mutation) ChannelsCleared() bool {
+	_, ok := m.clearedFields[FieldChannels]
+	return ok
+}
+
+// ResetChannels resets all changes to the "channels" field.
+func (m *Mutation) ResetChannels() {
+	m.channels = nil
+	m.appendchannels = nil
+	delete(m.clearedFields, FieldChannels)
+}
+
+// SetChannelSnapshot sets the "channel_snapshot" field.
+func (m *Mutation) SetChannelSnapshot(s []string) {
+	m.channel_snapshot = &s
+	m.appendchannel_snapshot = nil
+}
+
+// ChannelSnapshot returns the value of the "channel_snapshot" field in the mutation.
+func (m *Mutation) ChannelSnapshot() (r []string, exists bool) {
+	v := m.channel_snapshot
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendChannelSnapshot adds s to the "channel_snapshot" field.
+func (m *Mutation) AppendChannelSnapshot(s []string) {
+	m.appendchannel_snapshot = append(m.appendchannel_snapshot, s...)
+}
+
+// AppendedChannelSnapshot returns the list of values that were appended to the "channel_snapshot" field in this mutation.
+func (m *Mutation) AppendedChannelSnapshot() ([]string, bool) {
+	if len(m.appendchannel_snapshot) == 0 {
+		return nil, false
+	}
+	return m.appendchannel_snapshot, true
+}
+
+// ClearChannelSnapshot clears the value of the "channel_snapshot" field.
+func (m *Mutation) ClearChannelSnapshot() {
+	m.channel_snapshot = nil
+	m.appendchannel_snapshot = nil
+	m.clearedFields[FieldChannelSnapshot] = struct{}{}
+}
+
+// ChannelSnapshotCleared returns if the "channel_snapshot" field was cleared in this mutation.
+func (m *Mutation) ChannelSnapshotCleared() bool {
+	_, ok := m.clearedFields[FieldChannelSnapshot]
+	return ok
+}
+
+// ResetChannelSnapshot resets all changes to the "channel_snapshot" field.
+func (m *Mutation) ResetChannelSnapshot() {
+	m.channel_snapshot = nil
+	m.appendchannel_snapshot = nil
+	delete(m.clearedFields, FieldChannelSnapshot)
+}
+
+// SetFilter sets the "filter" field.
+func (m *Mutation) SetFilter(cf *conditiontree.EventFilter) {
+	m.filter = &cf
+}
+
+// Filter returns the value of the "filter" field in the mutation.
+func (m *Mutation) Filter() (r *conditiontree.EventFilter, exists bool) {
+	v := m.filter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFilter clears the value of the "filter" field.
+func (m *Mutation) ClearFilter() {
+	m.filter = nil
+	m.clearedFields[FieldFilter] = struct{}{}
+}
+
+// FilterCleared returns if the "filter" field was cleared in this mutation.
+func (m *Mutation) FilterCleared() bool {
+	_, ok := m.clearedFields[FieldFilter]
+	return ok
+}
+
+// ResetFilter resets all changes to the "filter" field.
+func (m *Mutation) ResetFilter() {
+	m.filter = nil
+	delete(m.clearedFields, FieldFilter)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -224,7 +358,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -239,6 +373,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.action != nil {
 		fields = append(fields, FieldAction)
+	}
+	if m.channels != nil {
+		fields = append(fields, FieldChannels)
+	}
+	if m.channel_snapshot != nil {
+		fields = append(fields, FieldChannelSnapshot)
+	}
+	if m.filter != nil {
+		fields = append(fields, FieldFilter)
 	}
 	return fields
 }
@@ -258,6 +401,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.VersionID()
 	case FieldAction:
 		return m.Action()
+	case FieldChannels:
+		return m.Channels()
+	case FieldChannelSnapshot:
+		return m.ChannelSnapshot()
+	case FieldFilter:
+		return m.Filter()
 	}
 	return nil, false
 }
@@ -309,6 +458,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAction(v)
 		return nil
+	case FieldChannels:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChannels(v)
+		return nil
+	case FieldChannelSnapshot:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChannelSnapshot(v)
+		return nil
+	case FieldFilter:
+		v, ok := value.(*conditiontree.EventFilter)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilter(v)
+		return nil
 	}
 	return fmt.Errorf("unknown RuleVersionTrigger field %s", name)
 }
@@ -341,7 +511,17 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldChannels) {
+		fields = append(fields, FieldChannels)
+	}
+	if m.FieldCleared(FieldChannelSnapshot) {
+		fields = append(fields, FieldChannelSnapshot)
+	}
+	if m.FieldCleared(FieldFilter) {
+		fields = append(fields, FieldFilter)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -354,6 +534,17 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldChannels:
+		m.ClearChannels()
+		return nil
+	case FieldChannelSnapshot:
+		m.ClearChannelSnapshot()
+		return nil
+	case FieldFilter:
+		m.ClearFilter()
+		return nil
+	}
 	return fmt.Errorf("unknown RuleVersionTrigger nullable field %s", name)
 }
 
@@ -375,6 +566,15 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldAction:
 		m.ResetAction()
+		return nil
+	case FieldChannels:
+		m.ResetChannels()
+		return nil
+	case FieldChannelSnapshot:
+		m.ResetChannelSnapshot()
+		return nil
+	case FieldFilter:
+		m.ResetFilter()
 		return nil
 	}
 	return fmt.Errorf("unknown RuleVersionTrigger field %s", name)

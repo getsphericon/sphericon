@@ -38,7 +38,10 @@ function waitFor(
     type: 'wait_for_event',
     name,
     timeoutSeconds: 86_400,
-    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    awaits: {
+      kind: 'event',
+      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+    },
     arrived: { id: stepId(id + 1), steps: arrived },
     timedOut: { id: stepId(id + 2), steps: timedOut },
   }

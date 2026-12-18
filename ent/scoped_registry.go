@@ -3062,6 +3062,8 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetBackfill(src.Backfill)
 				b.SetSendLocked(src.SendLocked)
+				b.SetLinkedOnRecording(src.LinkedOnRecording)
+				b.SetRuleCaused(src.RuleCaused)
 				switch via {
 				case ReplantBulk:
 					created, err := s.Event().CreateBulk(b).Save(ctx)
@@ -5750,6 +5752,15 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.RuleVersionTrigger().Create()
 				b.SetVersionID(remap("version", "RuleVersion", src.VersionID))
 				b.SetAction(src.Action)
+				if !reflect.ValueOf(src.Channels).IsZero() {
+					b.SetChannels(src.Channels)
+				}
+				if !reflect.ValueOf(src.ChannelSnapshot).IsZero() {
+					b.SetChannelSnapshot(src.ChannelSnapshot)
+				}
+				if !reflect.ValueOf(src.Filter).IsZero() {
+					b.SetFilter(src.Filter)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.RuleVersionTrigger().CreateBulk(b).Save(ctx)

@@ -327,13 +327,17 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (externalapi.WaitF
 // awaitedEvent maps a Wait for event's Event matchers and its Condition into the typed DTO, each
 // checked as a stored Condition is (convert.Document).
 func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, error) {
-	ev := externalapi.AwaitedEvent{Kind: externalapi.AwaitedEventKindEvent, Matchers: make([]externalapi.EventMatcher, len(a.Matchers))}
+	ev := externalapi.AwaitedEvent{Kind: externalapi.AwaitedEventKindEvent, Matchers: make([]externalapi.WaitEventMatcher, len(a.Matchers))}
 	for i, m := range a.Matchers {
-		matcher, err := eventMatcher(m)
+		selection, err := convert.Document[externalapi.AutomationWaitSelection](m.Selection())
 		if err != nil {
 			return externalapi.AwaitedEvent{}, err
 		}
-		ev.Matchers[i] = matcher
+		filter, err := eventFilter(m.Filter)
+		if err != nil {
+			return externalapi.AwaitedEvent{}, err
+		}
+		ev.Matchers[i] = externalapi.WaitEventMatcher{Selection: selection, Filter: filter}
 	}
 	if a.Condition != nil {
 		cond, err := convert.Document[externalapi.WaitForEventCondition](*a.Condition)
@@ -976,6 +980,7 @@ type Converter interface {
 	AutomationVersionToResource(source *ent.AutomationVersion) (externalapi.AutomationVersion, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]externalapi.AutomationExitMatcher, error)
+	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
 	// goverter:map CoversAutomationEmail | optTrue
 	AutomationExitToResource(source eventmatcher.Matcher) (externalapi.AutomationExitMatcher, error)
@@ -1164,7 +1169,7 @@ type Converter interface {
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
-	// goverter:map . TriggerEvents | github.com/getsphericon/sphericon/internal/domain/orchestration/rules:Triggers
+	// goverter:map . TriggerEvents | ruleTriggerEvents
 	RuleVersionToResource(source *ent.RuleVersion) (externalapi.RuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
@@ -1942,12 +1947,17 @@ func optTrue(value bool) externalapi.OptBool {
 	return externalapi.OptBool{}
 }
 
+func automationExitSelection(m eventmatcher.Matcher) (externalapi.AutomationExitSelection, error) {
+	return convert.Document[externalapi.AutomationExitSelection](m.Selection())
+}
+
 func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
 	f, err := eventFilter(m.Filter)
 	if err != nil {
 		return externalapi.EventMatcher{}, err
 	}
-	return externalapi.EventMatcher{Action: m.Action, Filter: f}, nil
+	selection, err := convert.Document[externalapi.AutomationGoalSelection](m.Selection())
+	return externalapi.EventMatcher{Selection: selection, Filter: f}, err
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.

@@ -71,7 +71,7 @@ module Sphericon
             "actions" => ->(n) { @backing_store.set("actions", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::RuleActionInput.create_from_discriminator_value(pn) })) },
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::RuleConditionInput.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "triggerEvents" => ->(n) { @backing_store.set("triggerEvents", n.get_collection_of_primitive_values(String)) }
+            "triggerEvents" => ->(n) { @backing_store.set("triggerEvents", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::RuleTriggerEventInput.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -84,7 +84,7 @@ module Sphericon
           writer.write_collection_of_object_values("actions", @backing_store.get("actions"))
           writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_collection_of_primitive_values("triggerEvents", @backing_store.get("triggerEvents"))
+          writer.write_collection_of_object_values("triggerEvents", @backing_store.get("triggerEvents"))
         end
       end
     end
