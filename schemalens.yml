@@ -17,3 +17,15 @@ exclusions:
   - rule: fk-without-index
     object: public.events.foreign_key:events_automation_versions_automation_version
     reason: supported by the partial index event_workspace_id_automation_version_id_automation_step_id (WHERE automation_version_id IS NOT NULL); the delete action's automation_version_id = $2 implies the predicate, and most Events reference no Automation version
+  - rule: fk-without-index
+    object: public.events.foreign_key:events_event_source_inputs_event_source_input
+    reason: The lookup uses the leading workspace_id and event_source_input_id columns of event_workspace_id_event_source_input_id. Equality on event_source_input_id implies its IS NOT NULL predicate.
+  - rule: fk-without-index
+    object: public.tracking_attempts.foreign_key:tracking_attempts_event_source_inputs_event_source_input
+    reason: The lookup uses the leading workspace_id and event_source_input_id columns of trackingattempt_workspace_id_e_bfc22a3e5ca7ca0da759d398c985ac8f. Equality on event_source_input_id implies its IS NOT NULL predicate.
+  - rule: fk-without-index
+    object: public.automation_skipped_entries.foreign_key:automation_skipped_entries_automation_versions_trigger_version
+    reason: The lookup uses the leading workspace_id and trigger_version_id columns of automation_skipped_entries_trigger_version_owner_idx. Equality on trigger_version_id implies its IS NOT NULL predicate.
+  - rule: fk-without-index
+    object: public.automation_skipped_entries.foreign_key:automation_skipped_entries_trigger_version_id_owner
+    reason: The lookup matches all three columns of automation_skipped_entries_trigger_version_owner_idx by equality regardless of their order. Equality on trigger_version_id implies its IS NOT NULL predicate.
