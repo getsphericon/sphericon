@@ -1,0 +1,92 @@
+---
+status: accepted
+build: [3146]
+---
+
+# A Provider's setup is standard JSON Schema, drawn by RJSF and checked by a validator
+
+> Builds on [[0066-the-app-covers-every-capability-a-user-has]] (a dynamic schema is drawn by a
+> ready-made library), [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]],
+> [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]],
+> [[0228-a-form-shows-its-errors-after-its-first-submit]],
+> [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
+> [[0299-sending-setup-has-a-page-of-its-own]].
+
+A Provider's manifest describes the fields a Member fills in (an account's credentials, a sender's
+settings) in JSON Schema, and sphericon read it through two hand-written subsets, one on the server
+and one in the console. A manifest outside a subset gave an empty form with no reason, a refused value
+came back as one general error, and `getsphericon/integrations#8` names a closed list with `oneOf` of
+`{const, title}` and declares `$schema` 2020-12, which both subsets reject. ADR 0066 had decided the
+other way: a ready-made library draws a dynamic schema.
+
+## Decisions
+
+- **The server checks values with `santhosh-tekuri/jsonschema/v6`**, the validator `integrations`
+  tests its schemas with. The provider catalog compiles each account and use schema as 2020-12,
+  never loading a reference outside the document. The hand-written subset parser and value check go.
+- **The app's own rules are checked on the compiled schema**, narrower than JSON Schema where storage
+  and the executors need it: the root is an object with properties that takes none it does not
+  declare, and every property is a string, since settings travel as strings. A schema that does not
+  compile or breaks these rules gives the Provider the setup status `unsupportedProvider` with no
+  form; nothing is dropped silently.
+- **The vendor keywords the server acts on stay annotations** read from the same schema:
+  `x-identity`, `x-callback`, `x-callback-only`, `x-callback-headers`, `x-options` (`source`,
+  `dependsOn`, `exclusive`), and the Provider-specific sender rules.
+- **A refusal names its fields.** A Connection's `authorization` is checked with the compiled schema;
+  each refused field is reported at its own path (`/authorization/region`, ADR 0206), and a problem
+  with no field is a refusal of the whole. Errors are worded from the kind of the failure and never
+  carry the value. A sender option lookup uses the same schema with the looked-up field left out of
+  what is required.
+- **`x-i18n` is removed**: no manifest fills it, and field text is the manifest's `title` and
+  `description` as given.
+- **The console draws the fields with react-jsonschema-form (RJSF) and its Mantine theme**, at
+  `7.0.0-beta.5` for `@rjsf/core`, `@rjsf/utils`, `@rjsf/mantine` and `@rjsf/validator-ajv8`, pinned
+  exactly. 6.x is not an option: its Select and Password widgets drop a field's `description`, where a
+  setup field says where to find the value (fixed in 7 by rjsf-team/react-jsonschema-form#5320, never
+  backported). The validator is the 2020-12 entry point of `@rjsf/validator-ajv8` (it bundles
+  `ajv-formats`); the root entry fails every validation on a 2020-12 schema. A pnpm `overrides` entry
+  beside the BlockNote ones widens the theme's Mantine peer ranges (`>=9.6.3` excludes the Mantine 10
+  prerelease the console uses), with its drop condition: Mantine 10 stable, or
+  rjsf-team/react-jsonschema-form#6243 released. Each `@rjsf/*` bump reads that beta's changelog
+  first, since v7 is a beta that breaks between betas.
+- **The RJSF form is embedded in the step's TanStack form** as the value of one field (`authorization`
+  for a Connection, the sender's settings for an SMS sender), as the Preset params form was: a `div`
+  instead of a nested `form`, `formData` and `onChange` bound to the field, the field's submit
+  validator calling RJSF's `validateForm`, RJSF's error list off, server refusals passed in as
+  `extraErrors`. The rest of the step stays a TanStack form (ADR 0205). Validation timing follows ADR
+  0228: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set by the
+  shared form setup. How a refusal of the whole object is drawn is confirmed when the form is built:
+  the Mantine theme's object template may already show it.
+- **The uiSchema is generated from the schema, never written per Provider**: `writeOnly` gives the
+  password widget (RJSF does not read `writeOnly`), `examples` gives our known-values widget,
+  `x-options` gives our options widget, and RJSF's submit button is hidden.
+- **Two widgets of our own, each for what RJSF cannot meet.** Known values: a Mantine `Autocomplete`
+  over `examples`, named by `x-labels`, taking any other value; RJSF's theme draws `examples` as a
+  browser `datalist` without names. Options: the searchable, paged list loaded from the saved
+  account's sender options, keyed by the fields in `dependsOn` read through `formContext`; RJSF has no
+  pattern for options loaded from a server.
+- **An SMS sender's settings are one object** of string settings as the Provider's SMS use schema
+  describes it (`from` and the fields it depends on), replacing `from` plus `dependencies` in
+  `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206).
+- **An editing form keeps stored secrets**: they start blank and not required, and a blank field is
+  not sent. A render that throws is caught by an error boundary and shown as the setup failing. The
+  console no longer decides whether a schema is supported: it draws the form for a Provider whose
+  setup status is a setup flow and shows the existing message for `unsupportedProvider`.
+
+## Consequences
+
+- A new keyword in a manifest, in standard JSON Schema, needs no change in sphericon; a Provider's
+  `oneOf` list reaches the Member as a select with readable names.
+- The Provider's text is English, the manifest's; translating it is out of scope.
+- Fields of a type other than string, nested objects and arrays stay unsupported: storage and the
+  executors take strings.
+- The console's own parser keeps drawing the fields until the console moves to RJSF; it ignores
+  `oneOf`, so a closed list is a text field in between.
+
+## Considered options
+
+- **Keep the two subsets and extend them with `oneOf`.** Every keyword a manifest adds is then a change
+  in two places, which is what hid the problem.
+- **RJSF 6.x.** Stable, but it drops the description of a choice and a secret.
+- **Draw a closed list with `enum` and `x-labels`.** Not standard: a generic renderer cannot name the
+  values.
