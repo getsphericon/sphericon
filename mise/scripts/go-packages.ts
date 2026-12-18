@@ -1,5 +1,5 @@
 // The Go packages a branch changed against origin/main and the packages that import them, which
-// check:vet vets and `mise run land` lints.
+// check:vet vets and `mise run check:diff` lints.
 import { execFileSync } from 'node:child_process'
 import { statSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -23,13 +23,18 @@ function isDirectory(path: string): boolean {
   }
 }
 
-export function changedGoFiles(): string[] {
+// The files changed against origin/main: committed, staged, unstaged or untracked.
+export function changedFiles(): string[] {
   const base = output('git', ['merge-base', 'origin/main', 'HEAD']).trim()
   // NUL-separated: a quote, a space or a non-ASCII byte in a path comes through as it is.
   return [
     ...output('git', ['diff', '-z', '--no-renames', '--name-only', base]).split('\0'),
     ...output('git', ['ls-files', '-z', '--others', '--exclude-standard']).split('\0'),
-  ].filter((file) => file.endsWith('.go'))
+  ].filter((file) => file !== '')
+}
+
+export function changedGoFiles(): string[] {
+  return changedFiles().filter((file) => file.endsWith('.go'))
 }
 
 export function changedPackages(): string[] {
@@ -62,8 +67,8 @@ export function importers(packages: Set<string>): string[] {
 // The end-to-end suite (./e2e, behind the e2e build tag) does not build without the tag, so
 // changedPackages and importers never see it. It is vetted when a file of it changed or when it
 // imports a changed package.
-export function e2eNeedsVet(changedFiles: string[], changed: Set<string>): boolean {
-  if (changedFiles.some((file) => file.startsWith('e2e/'))) {
+export function e2eNeedsVet(goFiles: string[], changed: Set<string>): boolean {
+  if (goFiles.some((file) => file.startsWith('e2e/'))) {
     return true
   }
   const [line] = goList(

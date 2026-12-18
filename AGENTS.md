@@ -96,7 +96,10 @@ CI run.
   Full suites run only in CI. A compile error shows with `mise run check:vet`: go vet of
   the packages changed against `origin/main` and of those that import them;
   `mise run test` waits for the heavy queue and the test database.
-- Checks: the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
+- Checks: `mise run check:diff` runs the ones that cover the change against `origin/main`
+  (committed or not): `check:adr`, `check:i18n`, `check:upgrade`, `check:vet`, `check:be` on the
+  changed Go packages and their importers, `check:copies`; `check:fe` and the tests are left to CI.
+  Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
   `check:generated`, `check:arch`, `check:i18n`, `check:schema` when their inputs changed (the task
   list is in `mise/tasks.toml`).
@@ -194,13 +197,12 @@ The rest of this file is for maintainers and the agents they run: how work lands
   contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
-  `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:
-  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), the cheap checks that cover the
-  diff (`check:vet` and `check:be` on the changed Go packages when Go files changed, `check:copies`
-  when its inputs changed), push of the worktree's branch and `gh pr create` (an open pull request
-  of the branch is updated instead). It does not run `check:fe`, the full `check` or any `test`: run
-  the ones that cover the change first ("Run only what the change touches"), CI runs the rest. On a
-  pull request
+  `origin/main`, the instant checks of the title and the body it writes (`check:pr-title`,
+  `check:pr-body`), push of the worktree's branch and `gh pr create` (an open pull request of the
+  branch is updated instead). It runs no check of the code and no test: CI runs them, and a red one
+  comes back through `pr:wait`. `mise run check:diff` before it runs the checks that cover the
+  change locally, when a quick signal is worth the machine's time ("Run only what the change
+  touches"). On a pull request
   the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
   `--no-verify` only moves a failure to CI, where the same checks are required.
 - **Land every change from its worktree, then clean up.** When the user says to land or finish
