@@ -14,6 +14,7 @@ import {
   siteIntegrationsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  ConnectedTelegramConfig,
   ConnectionResource,
   CreateConnectionInput,
   SiteProviderCatalogEntry,
@@ -75,6 +76,7 @@ export function ConnectProviderForm({
   provider,
   tile,
   accountNames,
+  activeBots,
   hasActive,
   onBack,
   onSaved,
@@ -84,6 +86,7 @@ export function ConnectProviderForm({
   provider: SiteProviderCatalogEntry
   tile: ConnectTile
   accountNames: readonly string[]
+  activeBots: readonly ConnectedTelegramConfig[]
   hasActive: boolean
   onBack: (() => void) | undefined
   // Called with the saved account and where the person goes on: to the account, or, when the sender
@@ -141,6 +144,21 @@ export function ConnectProviderForm({
                 code: 'custom',
                 path: ['authorization', name],
                 message: t(($) => $.settings.connections.invalidSetting),
+              })
+            }
+          }
+          // Tokens for the same bot share the numeric prefix, even after rotation. Catch a
+          // known duplicate before writing an unused account. The server still owns the claim.
+          if (bot) {
+            const id = value.authorization.token?.trim().split(':')[0]
+            const existing = activeBots.find(({ botId }) => String(botId) === id)
+            if (existing) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['authorization', 'token'],
+                message: t(($) => $.settings.sendingProviders.connect.alreadyConnected, {
+                  username: existing.username,
+                }),
               })
             }
           }

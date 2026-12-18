@@ -1,13 +1,14 @@
-import { Badge, Button, Group, Text } from '@mantine/core'
+import { Badge, Button, DataList, Group, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { InboundModal } from '../../../components/sending-setup/InboundModal.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { ProviderLimitModal } from '../ProviderLimitModal.tsx'
+import { ProviderLimitForm } from '../ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
-import { useMakeDefault } from '../useMakeDefault.ts'
+import { useSenderActions } from '../useSenderActions.ts'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
+import { Setting } from './Setting.tsx'
 
 // The bot owns a single webhook. Its sender is managed here without a second account picker.
 export function BotSettings({
@@ -20,42 +21,30 @@ export function BotSettings({
   canManage: boolean
 }) {
   const { t } = useTranslation()
-  const [editing, limits] = useDisclosure()
   const [viewing, webhook] = useDisclosure()
-  const promote = useMakeDefault()
+  const { makeDefault, isPending } = useSenderActions(workspaceId)
   return (
     <>
       <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.sendingSettings)}>
         <Group>
           {sender.isDefault && <Badge>{t(($) => $.settings.integrations.default)}</Badge>}
           {!sender.isDefault && canManage && (
-            <Button
-              variant="default"
-              loading={promote.isPending}
-              onClick={() =>
-                promote.mutate({
-                  path: { workspaceId, id: sender.id },
-                  body: { isDefault: true },
-                })
-              }
-            >
+            <Button variant="default" loading={isPending} onClick={() => makeDefault(sender.id)}>
               {t(($) => $.settings.integrations.makeDefault)}
             </Button>
           )}
         </Group>
-        <Group justify="space-between">
-          <ProviderLimitStatus status={sender.providerLimit} />
-          {canManage && (
-            <Button variant="default" onClick={limits.open}>
-              {t(($) => $.settings.integrations.providerLimit.edit)}
-            </Button>
-          )}
-        </Group>
-        <ProviderLimitModal
-          workspaceId={workspaceId}
-          integration={editing && canManage ? sender : null}
-          onClose={limits.close}
-        />
+        <DataList>
+          <Setting
+            label={t(($) => $.settings.integrations.providerLimit.title)}
+            value={<ProviderLimitStatus status={sender.providerLimit} />}
+            editLabel={canManage ? t(($) => $.settings.integrations.providerLimit.edit) : undefined}
+            errorTitle={t(($) => $.settings.integrations.loadError)}
+            renderForm={(close) => (
+              <ProviderLimitForm workspaceId={workspaceId} id={sender.id} onClose={close} />
+            )}
+          />
+        </DataList>
       </SendingAccountSection>
       <SendingAccountSection title={t(($) => $.kinds.webhook)}>
         <Group justify="space-between">

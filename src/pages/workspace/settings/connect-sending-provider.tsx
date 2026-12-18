@@ -188,45 +188,40 @@ function ProviderSetup({
   }
 
   const bots = bot
-    ? senders.flatMap(({ id, config }) => {
-        if (!('botId' in config)) {
-          return []
-        }
-        const username = `@${config.username}`
-        return 'connectionId' in config
-          ? [
-              <AnchorLink
-                key={id}
-                to={accountRoute.to}
-                params={{ workspaceId, connectionId: config.connectionId }}
-              >
-                {username}
-              </AnchorLink>,
-            ]
-          : [
-              <AnchorLink
-                key={id}
-                to={providersRoute.to}
-                params={{ workspaceId }}
-                search={{ sender: id }}
-              >
-                {username}
-              </AnchorLink>,
-            ]
-      })
+    ? senders.flatMap(({ id, config, enabled }) =>
+        'botId' in config ? [{ id, config, enabled }] : [],
+      )
     : []
   return (
     <Stack>
       {bots.length > 0 && (
         <Group gap="xs">
           <Text size="sm">{t(($) => $.settings.sendingProviders.connect.bots)}</Text>
-          {bots}
+          {bots.map(({ id, config }) =>
+            'connectionId' in config ? (
+              <AnchorLink
+                key={id}
+                to={accountRoute.to}
+                params={{ workspaceId, connectionId: config.connectionId }}
+              >{`@${config.username}`}</AnchorLink>
+            ) : (
+              <AnchorLink
+                key={id}
+                to={providersRoute.to}
+                params={{ workspaceId }}
+                search={{ sender: id }}
+              >{`@${config.username}`}</AnchorLink>
+            ),
+          )}
         </Group>
       )}
       <ConnectProviderForm
         workspaceId={workspaceId}
         provider={provider}
         tile={tile}
+        activeBots={bots.flatMap(({ config, enabled }) =>
+          enabled && 'connectionId' in config ? [config] : [],
+        )}
         accountNames={connections.map(({ name }) => name)}
         hasActive={hasDefaultSender(senders, tile)}
         onBack={!bot && accounts.length > 0 ? () => setNewAccount(false) : undefined}

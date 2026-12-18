@@ -33,7 +33,7 @@ export function useAccountAccess(
       refetchOnWindowFocus: false,
     }),
   )
-  const report: ConnectionCheck | undefined = check.data
+  const report: ConnectionCheck | undefined = canCheck && !check.isError ? check.data : undefined
   const answered =
     report !== undefined && report.access !== 'unknown' && report.issue !== 'temporarilyUnavailable'
   let state: 'working' | 'refused' | 'unconfirmed' | 'unchecked' = 'unchecked'

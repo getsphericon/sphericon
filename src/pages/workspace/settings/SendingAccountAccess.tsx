@@ -1,11 +1,12 @@
-import { Alert, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Alert, Button, DataList, Group, Loader, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
+import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
-import { EditConnectionForm } from './ConnectionForms.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
+import { Setting } from './Setting.tsx'
 import type { AccountAccess } from './useAccountAccess.ts'
 
 // The details of the account's access: the report of the connection check and a button to run it
@@ -15,6 +16,7 @@ export function SendingAccountAccess({
   access,
   canManage,
   connection,
+  provider,
   workspace,
   refused,
 }: SendingAccountSectionProps & {
@@ -23,37 +25,61 @@ export function SendingAccountAccess({
 }) {
   const { t } = useTranslation()
   const { state, report, checking } = access
-  const [editing, edit] = useDisclosure()
+  const errorTitle = t(($) => $.settings.connections.loadError)
+  const schema =
+    provider && usesConnectionSettings(provider.setup) ? provider.accountSchema : undefined
   const changeToken = connection.providerId === 'telegram' && connection.canChangeAuthorization
   const editLabel = changeToken
     ? t(($) => $.settings.sendingProviders.account.changeToken)
-    : t(($) => $.settings.connections.edit)
+    : t(($) => $.settings.connections.replaceCredentials)
   const unchecked = refused
     ? t(($) => $.settings.sendingProviders.account.accessRefusedStored)
     : t(($) => $.settings.sendingProviders.account.accessConfigured)
   return (
-    <SendingAccountSection
-      title={t(($) => $.settings.sendingProviders.account.accessHeading)}
-      actions={
-        canManage && (
-          <Button variant="default" onClick={edit.open}>
-            {editLabel}
-          </Button>
-        )
-      }
-    >
-      {editing && canManage && (
-        <Modal opened onClose={edit.close} title={editLabel}>
-          <EditConnectionForm
-            workspaceId={workspace.id}
-            record={connection}
-            onDone={() => {
-              edit.close()
-              access.recheck()
-            }}
+    <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.accessHeading)}>
+      <DataList>
+        <Setting
+          label={t(($) => $.settings.connections.name)}
+          value={connection.name}
+          editLabel={canManage ? t(($) => $.settings.sendingProviders.account.editName) : undefined}
+          errorTitle={errorTitle}
+          renderForm={(close) => (
+            <ConnectionForm
+              workspaceId={workspace.id}
+              accountSchema={undefined}
+              record={connection}
+              onDone={close}
+              onCancel={close}
+            />
+          )}
+        />
+        {schema && connection.canChangeAuthorization && (
+          <Setting
+            label={
+              changeToken
+                ? t(($) => $.settings.sendingProviders.account.botToken)
+                : t(($) => $.settings.sendingProviders.account.credentials)
+            }
+            title={editLabel}
+            value={t(($) => $.settings.sendingProviders.account.masked)}
+            editLabel={canManage ? editLabel : undefined}
+            errorTitle={errorTitle}
+            renderForm={(close) => (
+              <ConnectionForm
+                credentialsOnly
+                workspaceId={workspace.id}
+                accountSchema={schema}
+                record={connection}
+                onCancel={close}
+                onDone={() => {
+                  close()
+                  access.recheck()
+                }}
+              />
+            )}
           />
-        </Modal>
-      )}
+        )}
+      </DataList>
       <Stack gap="xs" aria-live="polite">
         {checking && (
           <Group gap="xs">

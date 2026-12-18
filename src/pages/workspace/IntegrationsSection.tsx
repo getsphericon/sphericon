@@ -26,7 +26,6 @@ import {
 } from '../../components/sending-setup/senderSetup.ts'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteIntegrationsDeleteMutation,
   siteIntegrationsListOptions,
   siteIntegrationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -38,7 +37,6 @@ import type {
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
-import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
@@ -50,7 +48,7 @@ import { CredentialsModal } from './CredentialsModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
-import { useMakeDefault } from './useMakeDefault.ts'
+import { useSenderActions } from './useSenderActions.ts'
 
 const HAS_CREDENTIALS: Record<SiteIntegrationConfig['kind'], boolean> = {
   smtp: true,
@@ -394,8 +392,8 @@ function ContinueSenderSetupButton({
   sender: SiteIntegrationResource
 }) {
   const { t } = useTranslation()
-  const { data } = useQuery(senderSetupOptions(workspaceId))
-  const readiness = data?.senders.find(({ id }) => id === sender.id)
+  const { data } = useSuspenseQuery(senderSetupOptions(workspaceId))
+  const readiness = data.senders.find(({ id }) => id === sender.id)
   if (!readiness || readiness.status === 'unavailable') {
     return null
   }
@@ -455,16 +453,7 @@ export function IntegrationsSection({
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
   const inbound = (integrationsQuery.data ?? []).find((r) => r.id === inboundId) ?? null
 
-  // A deleted provider is never restored: the person types its name to confirm.
-  const deleteIntegration = useDeleteResource({
-    mutation: siteIntegrationsDeleteMutation(),
-    workspaceId,
-    successMessage: t(($) => $.settings.integrations.deleted),
-    errorTitle: t(($) => $.settings.integrations.deleteError),
-    consequence: t(($) => $.settings.integrations.deleteConsequence),
-  })
-
-  const defaultMutation = useMakeDefault()
+  const { makeDefault, deleteIntegration } = useSenderActions(workspaceId)
 
   const senderMutation = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),
@@ -482,12 +471,7 @@ export function IntegrationsSection({
           sendingAccounts={sendingAccounts}
           senderId={senderId}
           canManage={canManageIntegrations}
-          onMakeDefault={(record) =>
-            defaultMutation.mutate({
-              path: { workspaceId, id: record.id },
-              body: { isDefault: true },
-            })
-          }
+          onMakeDefault={(record) => makeDefault(record.id)}
           onToggleSender={(record) =>
             senderMutation.mutate({
               path: { workspaceId, id: record.id },
