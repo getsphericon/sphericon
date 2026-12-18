@@ -96,16 +96,13 @@ func TestLengthLimitAgreesWithTheSharedTable(t *testing.T) {
 	raw, err := os.ReadFile("testdata/parts.json")
 	require.NoError(t, err)
 	var table struct {
-		Limit struct {
-			GSM7 int `json:"gsm7"`
-			UCS2 int `json:"ucs2"`
-		} `json:"limit"`
-		LimitCases []partsCase `json:"limitCases"`
+		Limit      map[sms.Encoding]int `json:"limit"`
+		LimitCases []partsCase          `json:"limitCases"`
 	}
 	require.NoError(t, json.Unmarshal(raw, &table))
 	require.NotEmpty(t, table.LimitCases)
 
-	limit := sms.Limit{GSM7: table.Limit.GSM7, UCS2: table.Limit.UCS2}
+	limit := sms.Limit{GSM7: table.Limit[sms.GSM7], UCS2: table.Limit[sms.UCS2]}
 	for _, c := range table.LimitCases {
 		t.Run(c.Name, func(t *testing.T) {
 			err := sms.CheckLength(caseText(t, c), limit, 0)

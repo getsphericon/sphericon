@@ -46,7 +46,8 @@ export const SmsContentEditor = withFieldGroup({
     const linkLength = workspace?.shortLinkLength ?? 0
     const input = useRef<HTMLTextAreaElement>(null)
     const size = measureSms(text, linkTracking ? linkLength : 0)
-    const tooLong = workspace ? tooLongForSms(size, workspace.smsMaxLength) : false
+    const limits = workspace?.smsMaxLength
+    const tooLong = limits && tooLongForSms(size, { 'GSM-7': limits.gsm7, 'UCS-2': limits.ucs2 })
 
     return (
       // As narrow as a message is drawn (MESSAGE_WIDTH), however wide the page around it.

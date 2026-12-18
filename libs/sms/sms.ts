@@ -1,15 +1,10 @@
 import { rewriteLinks } from '@sphericon/message-links'
 
-interface SmsLengthLimit {
-  gsm7: number
-  ucs2: number
-}
-
 type SmsEncoding = 'GSM-7' | 'UCS-2'
 
 // A text as an SMS counts it: its encoding, its characters in that encoding (a GSM-7 extension
 // character is two, a UCS-2 character beyond the BMP two UTF-16 code units) and its parts.
-export interface SmsSize {
+interface SmsSize {
   encoding: SmsEncoding
   characters: number
   parts: number
@@ -43,8 +38,8 @@ function parts(text: string, units: number, encoding: SmsEncoding): number {
   return count
 }
 
-export function tooLongForSms(size: SmsSize, limit: SmsLengthLimit): boolean {
-  return size.characters > (size.encoding === 'UCS-2' ? limit.ucs2 : limit.gsm7)
+export function tooLongForSms(size: SmsSize, limits: Record<SmsEncoding, number>): boolean {
+  return size.characters > limits[size.encoding]
 }
 
 // A positive link length stands for the number of GSM-7 units per short link.
