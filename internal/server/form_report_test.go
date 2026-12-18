@@ -15,28 +15,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing.T) {
 	clock := testhelper.NewClock(time.Date(2026, time.December, 18, 4, 59, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
-	// test writes: the Report day must turn at the Workspace's midnight, not UTC midnight.
-	_, err := owner.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-	// test writes: a verified sender is required to enable confirmed opt-in.
-	_, err = owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: siteapi.EmailAddress("hello@" + fixtures.SendingDomainVerifiedDomain),
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: workspace})
-	require.NoError(t, err)
-	// test writes: the first response is a new Contact whose email still needs confirmation.
-	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: workspace})
-	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
 	content := testFormDocument(
 		`{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
 		 {"type":"Email","props":{"id":"email","label":"Email"}},
@@ -56,33 +44,35 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: popup.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
 	require.NoError(t, err)
-	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEmpty(t, version)
 	observe := func(key, visitor, observation, action, step, device string) int {
 		t.Helper()
 		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":%q,"clientEventId":%q,"kind":%q,"step":%q,"device":%q,"context":{"page":"https://example.com/signup"}}`, form, version, visitor, observation, action, step, device)
 		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": key}).Code
 	}
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-a", "popup-view-a", "shown", "capture", "mobile"))
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-a", "popup-close-a", "closed", "capture", "mobile"))
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusBadRequest, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-view-a", "shown", string(onsiteformdef.StepSuccess), "mobile"))
+	require.Equal(t, http.StatusBadRequest, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "", "clicked", string(onsiteformdef.StepCapture), "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-view-a", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-close-a", "closed", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
 	require.Equal(t, http.StatusNotFound, observe(fixtures.GlobexCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
 
 	email := "new-popup-contact@example.com"
 	post := func(filling, address string, badProof bool) int {
 		t.Helper()
-		return submitDisplayedForm(t, env, form, version, fixtures.AcmeCollectKey, filling, "", address, badProof).Code
+		return submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, filling, "", address, badProof).Code
 	}
 	submitNew := func() {
 		t.Helper()
-		response := submitDisplayedForm(t, env, form, version, fixtures.AcmeCollectKey, "popup-new-filling", "popup-viewer-b", email, false)
+		response := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "popup-new-filling", "popup-viewer-b", email, false)
 		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
 	}
 	submitNew()
 	submitNew()
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
 	require.Equal(t, http.StatusNotFound, observe(fixtures.GlobexCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
 	firstReport, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: form})
 	require.NoError(t, err)
@@ -99,21 +89,21 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
 	require.NoError(t, err)
-	replacement := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	replacement := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEqual(t, version, replacement)
 
 	clock.Advance(2 * time.Minute)
 	require.Equal(t, http.StatusNoContent, post("popup-new-filling", email, false))
-	require.Equal(t, http.StatusNoContent, post("popup-known-filling", fixtures.ContactAliceEmail, false))
+	require.Equal(t, http.StatusNoContent, post("popup-known-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	original := version
 	version = replacement
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-capture-click", "clicked", "capture", "desktop"))
-	require.Equal(t, http.StatusNoContent, post("popup-replacement-filling", fixtures.ContactAliceEmail, false))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-capture-click", "clicked", "capture", "desktop"))
+	require.Equal(t, http.StatusNoContent, post("popup-replacement-filling", fixtures.ContactSqConfirmerAliceEmail, false))
 	require.Equal(t, http.StatusBadRequest, post("popup-refused-filling", "refused@example.com", true))
 
 	for _, action := range []string{systemevent.OnsiteFormSubmitted, systemevent.OnsiteFormShown, systemevent.OnsiteFormClosed, systemevent.OnsiteFormClicked} {
 		// test writes: a custom Event claiming the reserved action must be rejected.
-		err = env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+		err = env.CollectWithKey(t, fixtures.SqConfirmerCollectKey).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 			Events: []collectapi.CollectEventInput{{VisitorId: "popup-custom-visitor", Action: action}},
 		})
 		testhelper.CollectRefusal(t, err, http.StatusBadRequest)
@@ -140,7 +130,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	assert.Equal(t, "desktop", clicked[1].Properties["device"])
 
 	events := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
-	require.Equal(t, []string{email, fixtures.ContactAliceEmail, fixtures.ContactAliceEmail},
+	require.Equal(t, []string{email, fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail},
 		lo.Map(events, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
 	assert.Equal(t, events[0].ContactID, clicked[0].ContactID)
 	assert.Equal(t, original, events[0].Properties["versionId"])
@@ -186,8 +176,17 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	require.NoError(t, owner.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: workspace, Email: email}))
 	assert.Equal(t, before, read())
 
-	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-c", "popup-view-c", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-c", "popup-view-c", "shown", "capture", "mobile"))
 	weighted := read()
 	assert.Equal(t, siteapi.NewNilFloat64FromPtr(new(1.0)), weighted.Totals.SubmitRate)
 	assert.Equal(t, siteapi.NewNilFloat64FromPtr(new(2.0)), weighted.Daily[29].SubmitRate)
+	clock.Advance(time.Hour)
+	version = original
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-late-close", "closed", string(onsiteformdef.StepCapture), "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-late-click", "clicked", string(onsiteformdef.StepSuccess), "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-b", "popup-late-click", "clicked", string(onsiteformdef.StepSuccess), "mobile"))
+	lateReport := read()
+	assert.EqualValues(t, 2, lateReport.Totals.Closes)
+	assert.EqualValues(t, 3, lateReport.Totals.Clicks)
+
 }

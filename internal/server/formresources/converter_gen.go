@@ -118,6 +118,22 @@ func (c *ConverterImpl) PublishedForms(source []onsiteforms.PublicForm) []forms.
 	}
 	return formsapiPublishedFormList
 }
+func (c *ConverterImpl) ResponseContext(source forms.FormResponseContext) onsiteforms.ResponseContext {
+	var onsiteformsResponseContext onsiteforms.ResponseContext
+	onsiteformsResponseContext.Page = optionalString(source.Page)
+	onsiteformsResponseContext.EntryReferrer = optionalString(source.EntryReferrer)
+	onsiteformsResponseContext.EntryCampaign = c.formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source.EntryCampaign.Value)
+	return onsiteformsResponseContext
+}
+func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {
+	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign
+	onsiteformdefEntryCampaign.Source = optionalString(source.Source)
+	onsiteformdefEntryCampaign.Medium = optionalString(source.Medium)
+	onsiteformdefEntryCampaign.Campaign = optionalString(source.Campaign)
+	onsiteformdefEntryCampaign.Term = optionalString(source.Term)
+	onsiteformdefEntryCampaign.Content = optionalString(source.Content)
+	return onsiteformdefEntryCampaign
+}
 func (c *ConverterImpl) onsiteformsPublicFormToFormsapiPublishedForm(source onsiteforms.PublicForm) forms.PublishedForm {
 	var formsapiPublishedForm forms.PublishedForm
 	formsapiPublishedForm.ID = forms.EntityId(source.ID)

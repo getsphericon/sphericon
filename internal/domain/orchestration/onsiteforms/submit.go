@@ -225,15 +225,9 @@ func (m *Submissions) recordEmailConsent(ctx context.Context, s *ent.Scoped, tar
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.
 func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, now time.Time) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
-	form, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).Only(ctx)
+	form, row, err := publishedVersion(ctx, s, id, version)
 	if err != nil {
-		return nil, nil, db.NotFoundAs(err, ErrNotFound)
-	}
-	row, err := s.OnsiteFormVersion().Query().Where(
-		onsiteformversion.ID(version), onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil(),
-	).Only(ctx)
-	if err != nil {
-		return nil, nil, db.NotFoundAs(err, ErrNotFound)
+		return nil, nil, err
 	}
 	if form.ArchivedAt != nil {
 		return nil, nil, ErrSubmissionClosed
@@ -245,4 +239,18 @@ func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, no
 		return form, row, nil
 	}
 	return nil, nil, ErrSubmissionClosed
+}
+
+func publishedVersion(ctx context.Context, s *ent.Scoped, id, version int64) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
+	form, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).Only(ctx)
+	if err != nil {
+		return nil, nil, db.NotFoundAs(err, ErrNotFound)
+	}
+	row, err := s.OnsiteFormVersion().Query().Where(
+		onsiteformversion.ID(version), onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil(),
+	).Only(ctx)
+	if err != nil {
+		return nil, nil, db.NotFoundAs(err, ErrNotFound)
+	}
+	return form, row, nil
 }

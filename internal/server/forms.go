@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/server/formresources"
-	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 const (
@@ -144,7 +143,7 @@ func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSu
 		Email: string(req.Email.Or("")), VisitorID: req.VisitorId.Or(""),
 		ReviewedEmail: string(req.ReviewedEmail.Or("")),
 		Device:        device,
-		Context:       formResponseContext(req.Context.Value),
+		Context:       h.resources.ResponseContext(req.Context.Value),
 	}
 	if value, ok := req.FirstName.Get(); ok {
 		submission.FirstName = &value
@@ -160,17 +159,6 @@ func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSu
 		return nil, err
 	}
 	return &formsapi.FormSubmitCreateNoContent{}, nil
-}
-
-func formResponseContext(value formsapi.FormResponseContext) onsiteforms.ResponseContext {
-	campaign := value.EntryCampaign.Value
-	return onsiteforms.ResponseContext{
-		Page: value.Page.Or(""), EntryReferrer: value.EntryReferrer.Or(""),
-		EntryCampaign: onsiteformdef.EntryCampaign{
-			Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""),
-			Campaign: campaign.Campaign.Or(""), Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
-		},
-	}
 }
 
 func (h formHandlers) collectAuth(ctx context.Context, key string) (context.Context, error) {

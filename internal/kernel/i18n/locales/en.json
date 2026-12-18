@@ -265,6 +265,8 @@
   "errors.onsite_form.content_invalid": "{{.Reason}}",
   "errors.onsite_form.archived": "the on-site form is archived",
   "errors.onsite_form.nothing_to_publish": "the on-site form has no version to publish",
+  "errors.onsite_form.observation_kind_invalid": "Choose a supported form interaction.",
+  "errors.onsite_form.observation_step_invalid": "This form interaction is not available on that step.",
   "errors.onsite_form.nothing_to_revert": "the on-site form needs a draft and a live version to revert",
   "errors.onsite_form.revision_changed": "the on-site form changed since it was read",
   "errors.onsite_form.preview_invalid": "the form preview link is invalid",

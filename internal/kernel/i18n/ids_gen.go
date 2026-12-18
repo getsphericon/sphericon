@@ -390,6 +390,8 @@ var (
 	ErrorsOnsiteFormNotFound                              = ID{key: "errors.onsite_form.not_found"}
 	ErrorsOnsiteFormNothingToPublish                      = ID{key: "errors.onsite_form.nothing_to_publish"}
 	ErrorsOnsiteFormNothingToRevert                       = ID{key: "errors.onsite_form.nothing_to_revert"}
+	ErrorsOnsiteFormObservationKindInvalid                = ID{key: "errors.onsite_form.observation_kind_invalid"}
+	ErrorsOnsiteFormObservationStepInvalid                = ID{key: "errors.onsite_form.observation_step_invalid"}
 	ErrorsOnsiteFormPreviewGone                           = ID{key: "errors.onsite_form.preview_gone"}
 	ErrorsOnsiteFormPreviewInvalid                        = ID{key: "errors.onsite_form.preview_invalid"}
 	ErrorsOnsiteFormPreviewNoDraft                        = ID{key: "errors.onsite_form.preview_no_draft"}

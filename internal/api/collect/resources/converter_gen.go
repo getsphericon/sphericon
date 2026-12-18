@@ -7,6 +7,8 @@ import (
 	"fmt"
 	onsiteformdailyfigures "github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	collect "github.com/getsphericon/sphericon/gen/collect"
+	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 type ConverterImpl struct{}
@@ -24,4 +26,46 @@ func (c *ConverterImpl) ObservationDevice(source collect.OnsiteFormObservationDe
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdailyfiguresDevice
+}
+func (c *ConverterImpl) ObservationKind(source collect.OnsiteFormObservationKind) onsiteformdef.ObservationKind {
+	var onsiteformdefObservationKind onsiteformdef.ObservationKind
+	switch source {
+	case collect.OnsiteFormObservationKindClicked:
+		onsiteformdefObservationKind = onsiteformdef.ObservationClicked
+	case collect.OnsiteFormObservationKindClosed:
+		onsiteformdefObservationKind = onsiteformdef.ObservationClosed
+	case collect.OnsiteFormObservationKindShown:
+		onsiteformdefObservationKind = onsiteformdef.ObservationShown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefObservationKind
+}
+func (c *ConverterImpl) ObservationStep(source collect.OnsiteFormObservationStep) onsiteformdef.Step {
+	var onsiteformdefStep onsiteformdef.Step
+	switch source {
+	case collect.OnsiteFormObservationStepCapture:
+		onsiteformdefStep = onsiteformdef.StepCapture
+	case collect.OnsiteFormObservationStepSuccess:
+		onsiteformdefStep = onsiteformdef.StepSuccess
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefStep
+}
+func (c *ConverterImpl) ResponseContext(source collect.FormResponseContext) onsiteforms.ResponseContext {
+	var onsiteformsResponseContext onsiteforms.ResponseContext
+	onsiteformsResponseContext.Page = optionalString(source.Page)
+	onsiteformsResponseContext.EntryReferrer = optionalString(source.EntryReferrer)
+	onsiteformsResponseContext.EntryCampaign = c.collectapiFormEntryCampaignToOnsiteformdefEntryCampaign(source.EntryCampaign.Value)
+	return onsiteformsResponseContext
+}
+func (c *ConverterImpl) collectapiFormEntryCampaignToOnsiteformdefEntryCampaign(source collect.FormEntryCampaign) onsiteformdef.EntryCampaign {
+	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign
+	onsiteformdefEntryCampaign.Source = optionalString(source.Source)
+	onsiteformdefEntryCampaign.Medium = optionalString(source.Medium)
+	onsiteformdefEntryCampaign.Campaign = optionalString(source.Campaign)
+	onsiteformdefEntryCampaign.Term = optionalString(source.Term)
+	onsiteformdefEntryCampaign.Content = optionalString(source.Content)
+	return onsiteformdefEntryCampaign
 }

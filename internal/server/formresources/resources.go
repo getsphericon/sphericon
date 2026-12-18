@@ -22,6 +22,7 @@ import (
 // goverter:extend formDocument
 // goverter:extend formTimestamp
 // goverter:extend formOptString
+// goverter:extend optionalString
 // goverter:extend formOptInt
 // goverter:extend formOptBool
 // goverter:extend formOptURLRule
@@ -47,6 +48,8 @@ type Converter interface {
 	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
 	Challenge(source altcha.Challenge) formsapi.FormChallenge
 	Proof(source formsapi.FormProof) altcha.Payload
+	// goverter:map EntryCampaign.Value EntryCampaign
+	ResponseContext(source formsapi.FormResponseContext) onsiteforms.ResponseContext
 }
 
 func formTimestamp(source time.Time) formsapi.Timestamp { return formsapi.Timestamp(source) }
@@ -106,3 +109,5 @@ func formOptTimestamp(source *time.Time) formsapi.OptTimestamp {
 func formDocument(content onsiteformdef.Content) jx.Raw {
 	return jx.Raw(onsiteformdef.ContentJSON(content))
 }
+
+func optionalString(source formsapi.OptString) string { return source.Or("") }

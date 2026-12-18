@@ -12,7 +12,10 @@ const form = {
   version: '82',
   audience: 'anonymous',
   format: 'popup',
-  rules: { urlInclude: { operator: 'contains', value: '#offers' } },
+  rules: {
+    urlInclude: { operator: 'contains', value: '#offers' },
+    entryCampaign: { source: 'newsletter' },
+  },
 }
 
 test('reconsiders URL rules on pushState without refreshing fresh configuration', async () => {

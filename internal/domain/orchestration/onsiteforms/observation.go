@@ -2,14 +2,18 @@ package onsiteforms
 
 import (
 	"context"
-	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -17,29 +21,53 @@ type Observation struct {
 	ID, Version   int64
 	ClientEventID string
 	VisitorID     string
-	Action        string
-	Step          string
+	Kind          onsiteformdef.ObservationKind
+	Step          onsiteformdef.Step
 	Device        onsiteformdailyfigures.Device
 	Context       ResponseContext
 }
 
+func (in Observation) actionAndFigures() (string, Figures, error) {
+	if err := validation.Length(fieldname.ClientEventID, in.ClientEventID, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength); err != nil {
+		return "", Figures{}, err
+	}
+	if in.Step != onsiteformdef.StepCapture && (in.Step != onsiteformdef.StepSuccess || in.Kind != onsiteformdef.ObservationClicked) {
+		return "", Figures{}, validation.RefuseField(fieldname.Step, "onsiteforms: invalid observation step", i18n.ErrorsOnsiteFormObservationStepInvalid)
+	}
+	switch in.Kind {
+	case onsiteformdef.ObservationShown:
+		return systemevent.OnsiteFormShown, Figures{Views: 1}, nil
+	case onsiteformdef.ObservationClosed:
+		return systemevent.OnsiteFormClosed, Figures{Closes: 1}, nil
+	case onsiteformdef.ObservationClicked:
+		return systemevent.OnsiteFormClicked, Figures{Clicks: 1}, nil
+	default:
+		return "", Figures{}, validation.RefuseField(fieldname.Kind, "onsiteforms: invalid observation kind", i18n.ErrorsOnsiteFormObservationKindInvalid)
+	}
+}
+
 // Observe records the Tracker's interaction and its report increment in the same transaction.
 func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation) error {
+	action, figures, err := in.actionAndFigures()
+	if err != nil {
+		return err
+	}
 	visitorID, err := visitors.VisitorID(in.VisitorID)
 	if err != nil {
 		return err
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		now := m.now()
-		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
-		if errors.Is(err, ErrSubmissionClosed) {
-			return ErrNotFound
-		}
+		// Observations describe the content already on screen. Only submission has a completion deadline.
+		form, version, err := publishedVersion(ctx, l.Scope(), in.ID, in.Version)
 		if err != nil {
 			return err
 		}
+		if form.ArchivedAt != nil {
+			return ErrNotFound
+		}
 		ev := &orchestrationevents.OnsiteFormObserved{
-			Action:      in.Action,
+			Action:      action,
 			WorkspaceID: s.WorkspaceID(),
 			DedupID:     events.DedupKey("onsite_form_observation", s.WorkspaceID(), in.ClientEventID),
 			OccurredAt:  now,
@@ -47,7 +75,7 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 			Properties: map[string]any{
 				"formId": convert.ID[string](form.ID), "formName": form.Name,
 				"versionId": convert.ID[string](version.ID), "version": version.Version,
-				"step": in.Step, "device": string(in.Device),
+				"step": string(in.Step), "device": string(in.Device),
 			},
 		}
 		if err := in.Context.addTo(ev.Properties); err != nil {
@@ -62,15 +90,6 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 				return false, err
 			}
 			ev.ContactID = who.ContactID
-			var figures Figures
-			switch in.Action {
-			case systemevent.OnsiteFormShown:
-				figures.Views = 1
-			case systemevent.OnsiteFormClosed:
-				figures.Closes = 1
-			case systemevent.OnsiteFormClicked:
-				figures.Clicks = 1
-			}
 			err = recordFiguresIn(ctx, l.Scope(), form.ID, version.ID, in.Device, now, figures)
 			return err == nil, err
 		})

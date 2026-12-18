@@ -22,7 +22,13 @@ test('loads the published popup with tracking denied and keeps its answers when 
       {
         requireTrackerConsent: true,
         forms: [
-          { id: '51', version: publishedVersion, audience: 'everyone', format: 'popup', rules: {} },
+          {
+            id: '51',
+            version: publishedVersion,
+            audience: 'everyone',
+            format: 'popup',
+            rules: { visitor: 'returning', minPages: 3, event: 'offer_seen' },
+          },
         ],
       },
       { headers: { Age: '59' } },

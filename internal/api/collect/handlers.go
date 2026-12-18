@@ -17,8 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
-	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 type Handlers struct {
@@ -101,31 +99,11 @@ func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDet
 }
 
 func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req *collectapi.OnsiteFormObservationInput) error {
-	value := req.Context.Value
-	campaign := value.EntryCampaign.Value
+	converter := &resources.ConverterImpl{}
 	return h.forms.Observe(ctx, auth.CollectScoped(ctx), onsiteforms.Observation{
 		ID: convert.Key(req.FormId), Version: convert.Key(req.VersionId),
 		VisitorID: req.VisitorId, ClientEventID: string(req.ClientEventId),
-		Action: onsiteFormAction(req.Kind), Step: string(req.Step), Device: (&resources.ConverterImpl{}).ObservationDevice(req.Device),
-		Context: onsiteforms.ResponseContext{
-			Page: value.Page.Or(""), EntryReferrer: value.EntryReferrer.Or(""),
-			EntryCampaign: onsiteformdef.EntryCampaign{
-				Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""),
-				Campaign: campaign.Campaign.Or(""), Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
-			},
-		},
+		Kind: converter.ObservationKind(req.Kind), Step: converter.ObservationStep(req.Step),
+		Device: converter.ObservationDevice(req.Device), Context: converter.ResponseContext(req.Context.Value),
 	})
-}
-
-func onsiteFormAction(kind collectapi.OnsiteFormObservationKind) string {
-	switch kind {
-	case collectapi.OnsiteFormObservationKindShown:
-		return systemevent.OnsiteFormShown
-	case collectapi.OnsiteFormObservationKindClosed:
-		return systemevent.OnsiteFormClosed
-	case collectapi.OnsiteFormObservationKindClicked:
-		return systemevent.OnsiteFormClicked
-	default:
-		panic("unhandled On-site form observation kind")
-	}
 }

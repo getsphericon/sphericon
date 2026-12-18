@@ -181,7 +181,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       !audience.allows(form) ||
       history.suppressed(form, page.visit?.[0] ?? 0) ||
       !matchesPageRules(rules, desktop.matches) ||
-      !matchesVisit(rules, context.granted() ? page.visit : undefined)
+      (context.granted() && !matchesVisit(rules, page.visit))
     ) {
       return false
     }
@@ -196,8 +196,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     return (
       (!rules.scrollPercent || scrolled >= rules.scrollPercent) &&
       (!rules.exitIntent || (desktop.matches && exited)) &&
-      (!rules.minPages || (granted && (page.visit?.[2] ?? 0) >= rules.minPages)) &&
-      (!rules.event || (granted && page.events.has(rules.event)))
+      (!granted ||
+        ((!rules.minPages || (page.visit?.[2] ?? 0) >= rules.minPages) &&
+          (!rules.event || page.events.has(rules.event))))
     )
   }
 
