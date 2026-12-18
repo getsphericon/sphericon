@@ -47,6 +47,15 @@ test('previews the supplied image and complete buttons', async () => {
   await expect.element(bubble.getByText('Open', { exact: true })).toBeVisible()
 })
 
+test.each([
+  'Read https://first.example. Then <a href="https://later.example">this</a>',
+  '<code>https://code.example</code> <pre>https://pre.example</pre> (https://first.example).',
+  '<a href="mailto:info@example.com">https://label.example</a> <b>https://first.example</b>',
+])('the preview follows the first usable link in reading order in %s', async (text) => {
+  const screen = await renderWithProviders(<TelegramPreview content={{ ...BASE, text }} />)
+  await expect.element(screen.getByText('first.example', { exact: true })).toBeVisible()
+})
+
 test("the first link's preview shows under a text message while it is on, and never under a caption", async () => {
   const text = 'Read <a href="https://blog.example.com/post">this</a>, then https://other.example'
 
