@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3122]
 ---
 
 # Retrying sender setup keeps the saved account
