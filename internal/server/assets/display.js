@@ -2628,12 +2628,12 @@ function ri(e, t, n) {
 	}, D);
 	function T(e) {
 		let { rules: t } = e;
-		return !w.allows(e) || r.suppressed(e, s.visit?.[0] ?? 0) || !Xr(t, x.matches) || !Zr(t, n.granted() ? s.visit : void 0) ? !1 : e.format === "embedded" || E(e);
+		return !w.allows(e) || r.suppressed(e, s.visit?.[0] ?? 0) || !Xr(t, x.matches) || n.granted() && !Zr(t, s.visit) ? !1 : e.format === "embedded" || E(e);
 	}
 	function E({ rules: e, version: t, id: r }) {
 		if (e.manual || e.clickSelector) return b.has(r) || y.has(t);
 		let i = n.granted();
-		return (!e.scrollPercent || v >= e.scrollPercent) && (!e.exitIntent || x.matches && _) && (!e.minPages || i && (s.visit?.[2] ?? 0) >= e.minPages) && (!e.event || i && s.events.has(e.event));
+		return (!e.scrollPercent || v >= e.scrollPercent) && (!e.exitIntent || x.matches && _) && (!i || (!e.minPages || (s.visit?.[2] ?? 0) >= e.minPages) && (!e.event || s.events.has(e.event)));
 	}
 	function D() {
 		if (window.clearTimeout(h), Date.now() >= c || document.hidden) return;
