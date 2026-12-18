@@ -176,10 +176,10 @@ async function selectBlock(label: string) {
 
 async function addBlock(type: string, label: string, slot: ReturnType<typeof browser.getByTestId>) {
   const item = browser.getByTestId(`drawer-item:${type}`).first()
-  await item.hover()
+  // Once the pointer is down Puck replaces the drawer item with a drag preview.
+  // Move directly to the canvas so the driver never targets the hidden source again.
   await userEvent.pointer([
-    { keys: '[MouseLeft>]', target: item, coords: { x: 4, y: 12 } },
-    { target: item, coords: { x: 16, y: 12 } },
+    { keys: '[MouseLeft>]', target: item },
     { target: slot, coords: { x: 32, y: 8 } },
     { target: slot, coords: { x: 34, y: 8 } },
     { keys: '[/MouseLeft]' },
