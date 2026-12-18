@@ -1,6 +1,6 @@
 import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
-import { assign, createActor, fromPromise, setup } from 'xstate'
+import { assign, createActor, createMachine, fromPromise } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
@@ -223,34 +223,10 @@ interface Submission {
 
 const deliveryTypes: { context?: DeliveryContext; events?: DeliveryEvent } = {}
 
-const deliveryMachine = setup({
+// Use the machine's built-in provider so the standalone tracker ships only the
+// XState features used by delivery.
+const deliveryMachine = createMachine({
   types: deliveryTypes,
-  actors: {
-    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
-      // Ky owns all retry attempts for this one captured submission.
-      const { response } = await collectEventsCreate({
-        client: input.client,
-        signal,
-        body: { events: input.events },
-      })
-      // Acceptance and a final HTTP refusal both settle the batch.
-      return response !== undefined
-    }),
-  },
-  actions: {
-    settleBatch: assign(({ context }) => ({
-      pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
-      batch: [],
-    })),
-    releaseBatch: assign({ batch: () => [] }),
-    persistQueue: ({ context }) => {
-      if (context.runtime) {
-        saveQueue(context.runtime.queueKey, context.pendingEvents)
-      }
-    },
-    scheduleFlush: flushSoon,
-  },
-}).createMachine({
   id: 'analyticsDelivery',
   initial: 'uninitialized',
   context: { runtime: null, pendingEvents: [], batch: [] },
@@ -317,6 +293,32 @@ const deliveryMachine = setup({
         },
       },
     },
+  },
+}).provide({
+  actors: {
+    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
+      // Ky owns all retry attempts for this one captured submission.
+      const { response } = await collectEventsCreate({
+        client: input.client,
+        signal,
+        body: { events: input.events },
+      })
+      // Acceptance and a final HTTP refusal both settle the batch.
+      return response !== undefined
+    }),
+  },
+  actions: {
+    settleBatch: assign(({ context }) => ({
+      pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
+      batch: [],
+    })),
+    releaseBatch: assign({ batch: () => [] }),
+    persistQueue: ({ context }) => {
+      if (context.runtime) {
+        saveQueue(context.runtime.queueKey, context.pendingEvents)
+      }
+    },
+    scheduleFlush: flushSoon,
   },
 })
 
