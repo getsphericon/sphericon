@@ -84,3 +84,32 @@ func TestTheClickToLoadRuleHoldsEveryUntrustedImageOfTheConsole(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, findings)
 }
+
+// A TypeSpec enum that lists every member of another enum, in any order, with the same explicit
+// values, is a copy the spread (`...Other`) replaces. The finding is on the later declaration.
+func TestCheckTypeSpecFlagsAnEnumThatRepeatsAnother(t *testing.T) {
+	findings, err := contractcopy.CheckTypeSpec("testdata/tsp/bad")
+	require.NoError(t, err)
+	locations := lo.Map(findings, func(f string, _ int) string { return strings.SplitN(f, ": ", 2)[0] })
+	require.Equal(t, []string{"typespec/a.tsp:12", "typespec/a.tsp:21"}, locations)
+	require.Contains(t, findings[0], "a.tsp:12")
+	require.Contains(t, findings[0], "enum CopyWithExtra repeats every member of Reason")
+	require.Contains(t, findings[0], "...Reason")
+	require.Contains(t, findings[1], "a.tsp:21")
+	require.Contains(t, findings[1], "enum Twin repeats every member of Reason")
+	require.Regexp(t, `rule 6: .*; fix: spread it \(\.\.\.Reason\)$`, findings[0])
+}
+
+// A spread, a partial overlap, other explicit values, a copy of fewer than four members and a commented enum pass.
+func TestCheckTypeSpecPassesSpreadsAndPartialOverlaps(t *testing.T) {
+	findings, err := contractcopy.CheckTypeSpec("testdata/tsp/clean")
+	require.NoError(t, err)
+	require.Empty(t, findings)
+}
+
+// The repository's own TypeSpec holds no such copy.
+func TestTheTypeSpecOfTheRepositoryRepeatsNoEnum(t *testing.T) {
+	findings, err := contractcopy.CheckTypeSpec("../..")
+	require.NoError(t, err)
+	require.Empty(t, findings)
+}
