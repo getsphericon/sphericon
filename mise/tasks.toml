@@ -216,7 +216,7 @@ run = "go run ./cmd/sphericon genkey"
 # --- worktrees ----------------------------------------------------------------------
 
 ["land"]
-description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title, body, upgrade, ADR and i18n checks, check:vet, check:be and check:copies as the diff calls for, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
+description = "Open the pull request for the work of this worktree: rebase onto origin/main, check the title and the body (check:pr-title, check:pr-body), push the branch, gh pr create. It runs no check of the code: CI does, and check:diff runs the change's checks locally. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {
@@ -900,7 +900,7 @@ depends = [
 ["check:fe"]
 description = "tsc, oxlint, oxfmt --check, i18next-cli lint, no custom CSS"
 depends = ["check:css"]
-# i18next-cli lint (also run by check:i18n, which land runs) is the strict judge of hardcoded text:
+# i18next-cli lint (also run by check:i18n, which check:diff runs) is the strict judge of hardcoded text:
 # oxlint's jsx-no-literals accepts `{'Visible'}`, and its noStrings option, which would reject it,
 # also flags the `{' '}` and `{' · '}` separators and template literals that i18next-cli accepts.
 run = [
@@ -989,6 +989,10 @@ run = [
   "pnpm exec i18next-cli types --ci",
   "pnpm exec i18next-cli lint",
 ]
+
+["check:diff"]
+description = "The checks that cover the change against origin/main, committed or not: check:adr, check:i18n, check:upgrade, then check:vet and check:be on the changed Go packages and their importers (the changed ones alone past 40), check:copies when its inputs changed; check:fe and the tests are left to CI. The local signal before land, when it is worth the machine's time"
+run = "node mise/scripts/check-diff.ts"
 
 ["check:vet"]
 description = "go vet, the quick compile check, outside the heavy queue: of the packages and flags after `--`, or by default of the Go packages changed against origin/main (committed, staged, unstaged or untracked) and the packages that import them"
