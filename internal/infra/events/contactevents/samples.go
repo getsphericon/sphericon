@@ -128,8 +128,8 @@ func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	return e.On(channel, destination)
 }
 
-func sampleDestination(selected string) (channel channels.Channel, destination string) {
-	channel = cmp.Or(channels.Channel(selected), channels.Email)
+func sampleDestination(selected channels.Channel) (channel channels.Channel, destination string) {
+	channel = cmp.Or(selected, channels.Email)
 	switch channel {
 	case channels.SMS:
 		destination = events.SamplePhone

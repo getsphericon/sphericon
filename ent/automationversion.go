@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -42,9 +43,9 @@ type AutomationVersion struct {
 	// TriggerAction holds the value of the "trigger_action" field.
 	TriggerAction string `json:"trigger_action,omitempty"`
 	// TriggerChannels holds the value of the "trigger_channels" field.
-	TriggerChannels []string `json:"trigger_channels,omitempty"`
+	TriggerChannels []channels.Channel `json:"trigger_channels,omitempty"`
 	// TriggerChannelSnapshot holds the value of the "trigger_channel_snapshot" field.
-	TriggerChannelSnapshot []string `json:"trigger_channel_snapshot,omitempty"`
+	TriggerChannelSnapshot []channels.Channel `json:"trigger_channel_snapshot,omitempty"`
 	// TriggerFilter holds the value of the "trigger_filter" field.
 	TriggerFilter *conditiontree.EventFilter `json:"trigger_filter,omitempty"`
 	// TriggerDate holds the value of the "trigger_date" field.

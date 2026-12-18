@@ -86,7 +86,7 @@ func (e *MessageOutcome) WebhookShape() any {
 
 func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageOutcome{
-		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(channels.Channel(s.Channel), channels.Email),
+		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(s.Channel, channels.Email),
 		ContactID: events.SampleContactID, OutboundMessageID: sampleMessageID,
 		AutomationID: sampleAutomation, AutomationStep: s.Step, EnrollmentID: 43,
 		Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,

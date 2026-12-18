@@ -1993,10 +1993,10 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 	}
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
 	details := struct {
-		Action     string         `json:"action"`
-		Channel    *string        `json:"channel"`
-		Properties map[string]any `json:"properties"`
-		Redacted   bool           `json:"redacted,omitempty"`
+		Action     string            `json:"action"`
+		Channel    *channels.Channel `json:"channel"`
+		Properties map[string]any    `json:"properties"`
+		Redacted   bool              `json:"redacted,omitempty"`
 	}{
 		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
 		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),

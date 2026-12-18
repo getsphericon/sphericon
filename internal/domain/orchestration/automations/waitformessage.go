@@ -55,7 +55,7 @@ func engagementActions(e conditiontree.Engagement, channel channels.Channel) []s
 	}
 	var allowed []string
 	for _, action := range actions {
-		if capability, known := systemevent.ForAction(action); known && capability.Allows(systemevent.UseWait, []string{string(channel)}) {
+		if capability, known := systemevent.ForAction(action); known && capability.Allows(systemevent.UseWait, []channels.Channel{channel}) {
 			allowed = append(allowed, action)
 		}
 	}

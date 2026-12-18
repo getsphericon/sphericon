@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -100,13 +101,13 @@ func (_u *AutomationVersionUpdate) SetNillableTriggerAction(v *string) *Automati
 }
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (_u *AutomationVersionUpdate) SetTriggerChannels(v []string) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetTriggerChannels(v []channels.Channel) *AutomationVersionUpdate {
 	_u.mutation.SetTriggerChannels(v)
 	return _u
 }
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (_u *AutomationVersionUpdate) AppendTriggerChannels(v []string) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) AppendTriggerChannels(v []channels.Channel) *AutomationVersionUpdate {
 	_u.mutation.AppendTriggerChannels(v)
 	return _u
 }
@@ -118,13 +119,13 @@ func (_u *AutomationVersionUpdate) ClearTriggerChannels() *AutomationVersionUpda
 }
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (_u *AutomationVersionUpdate) SetTriggerChannelSnapshot(v []string) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionUpdate {
 	_u.mutation.SetTriggerChannelSnapshot(v)
 	return _u
 }
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (_u *AutomationVersionUpdate) AppendTriggerChannelSnapshot(v []string) *AutomationVersionUpdate {
+func (_u *AutomationVersionUpdate) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionUpdate {
 	_u.mutation.AppendTriggerChannelSnapshot(v)
 	return _u
 }
@@ -617,13 +618,13 @@ func (_u *AutomationVersionUpdateOne) SetNillableTriggerAction(v *string) *Autom
 }
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (_u *AutomationVersionUpdateOne) SetTriggerChannels(v []string) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetTriggerChannels(v []channels.Channel) *AutomationVersionUpdateOne {
 	_u.mutation.SetTriggerChannels(v)
 	return _u
 }
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (_u *AutomationVersionUpdateOne) AppendTriggerChannels(v []string) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) AppendTriggerChannels(v []channels.Channel) *AutomationVersionUpdateOne {
 	_u.mutation.AppendTriggerChannels(v)
 	return _u
 }
@@ -635,13 +636,13 @@ func (_u *AutomationVersionUpdateOne) ClearTriggerChannels() *AutomationVersionU
 }
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (_u *AutomationVersionUpdateOne) SetTriggerChannelSnapshot(v []string) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionUpdateOne {
 	_u.mutation.SetTriggerChannelSnapshot(v)
 	return _u
 }
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (_u *AutomationVersionUpdateOne) AppendTriggerChannelSnapshot(v []string) *AutomationVersionUpdateOne {
+func (_u *AutomationVersionUpdateOne) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionUpdateOne {
 	_u.mutation.AppendTriggerChannelSnapshot(v)
 	return _u
 }

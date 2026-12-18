@@ -21,6 +21,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -152,7 +154,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, eventTyp
 		return TestResult{}, err
 	}
 	deliveryID := "evt_test_" + strings.ToLower(rand.Text())
-	var channel string
+	var channel channels.Channel
 	if len(selection.Channels) == 1 {
 		channel = selection.Channels[0]
 	}

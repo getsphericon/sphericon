@@ -48,7 +48,7 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 	for _, name := range registry.Names() {
 		action := webhookFixtureAction(name)
 		// Grant and refusal event types derive their action from the Channel in the event data.
-		data, err := json.Marshal(map[string]string{"action": action, "channel": systemevent.ChannelOf(action, nil)})
+		data, err := json.Marshal(map[string]string{"action": action, "channel": string(systemevent.ChannelOf(action, nil))})
 		require.NoError(t, err)
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: data}
 		ev, err := registry.Decode(env)

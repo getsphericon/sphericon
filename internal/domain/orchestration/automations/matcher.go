@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
@@ -39,7 +41,7 @@ func liveOccurrence() predicate.Event {
 }
 
 // selectedChannels resolves the default Channel set of a selection.
-func selectedChannels(m eventmatcher.Matcher) []string {
+func selectedChannels(m eventmatcher.Matcher) []channels.Channel {
 	if len(m.Channels) > 0 {
 		return m.Channels
 	}
@@ -72,7 +74,7 @@ func matching(workspaceID int64, m eventmatcher.Matcher, extra ...predicate.Even
 		preds = append(preds, func(s *sql.Selector) {
 			values := make([]any, len(m.Channels))
 			for i, channel := range m.Channels {
-				values[i] = channel
+				values[i] = string(channel)
 			}
 			s.Where(sqljson.ValueIn(event.FieldProperties, values, sqljson.Path("channel")))
 		})

@@ -7,6 +7,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -201,7 +203,7 @@ func checkAwaitedEndings(def definition) error {
 		for i, matcher := range w.Matchers() {
 			covered := slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
 				return m.Action == matcher.Action && m.Filter == nil && !m.CoversAutomationEmail &&
-					!slices.ContainsFunc(selectedChannels(matcher), func(channel string) bool {
+					!slices.ContainsFunc(selectedChannels(matcher), func(channel channels.Channel) bool {
 						return !slices.Contains(selectedChannels(m), channel)
 					})
 			})

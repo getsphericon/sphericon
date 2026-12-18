@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -19,7 +21,7 @@ func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, at tim
 }
 
 // SampleWebhookFor delivers a test sample with its selected Channel, if one was chosen.
-func (r *Registry) SampleWebhookFor(workspaceID int64, id, eventType, channel string, at time.Time) (WebhookDelivery, error) {
+func (r *Registry) SampleWebhookFor(workspaceID int64, id, eventType string, channel channels.Channel, at time.Time) (WebhookDelivery, error) {
 	ev := r.SampleEvent(workspaceID, eventType, channel, at)
 	data, err := json.Marshal(ev)
 	if err != nil {
@@ -45,7 +47,7 @@ const (
 type Sample struct {
 	WorkspaceID int64
 	Name        string
-	Channel     string
+	Channel     channels.Channel
 	At          time.Time
 	Step        *automationstep.Sent
 }
@@ -58,7 +60,7 @@ type WebhookSampled interface {
 }
 
 // SampleEvent is an event of the type name with every field set, the way the type sets it.
-func (r *Registry) SampleEvent(ws int64, name, channel string, at time.Time) DomainEvent {
+func (r *Registry) SampleEvent(ws int64, name string, channel channels.Channel, at time.Time) DomainEvent {
 	newEvent, known := r.ctors[name]
 	if !known {
 		return &CollectedEvent{

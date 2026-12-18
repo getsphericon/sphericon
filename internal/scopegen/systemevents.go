@@ -11,7 +11,8 @@ import (
 
 var SystemEventCatalogue = Table{
 	Spec: siteSpec, Out: "internal/vocabulary/systemevent/catalogue_gen.go", Package: "systemevent",
-	Var: "catalogue", Type: "map[string]Capability", Rows: systemEventRows,
+	Imports: []string{`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`},
+	Var:     "catalogue", Type: "map[string]Capability", Rows: systemEventRows,
 }
 
 type eventSchema struct {
@@ -157,7 +158,7 @@ func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row stri
 		canCount = canCount || use["count"]
 		canRule = canRule || use["rule"]
 	}
-	return fmt.Sprintf("%s: {Group: %q, Identity: %q, Erasure: %q, FilterKinds: map[string]string{%s}, FilterChannels: %s, AnonymousProperties: %#v, Uses: %s, ChannelUses: map[string]map[Use]bool{%s}}",
+	return fmt.Sprintf("%s: {Group: %q, Identity: %q, Erasure: %q, FilterKinds: map[string]string{%s}, FilterChannels: %s, AnonymousProperties: %#v, Uses: %s, ChannelUses: map[channels.Channel]map[Use]bool{%s}}",
 		valueName(action), policy.Group, policy.Identity, policy.Erasure, strings.Join(kinds, ", "), filterChannels, policy.AnonymousProperties, renderEventUses(policy.Uses), strings.Join(renderedChannels, ", ")), canCount, canRule, nil
 }
 
@@ -239,9 +240,9 @@ func renderFilterChannels(policy *eventPolicy, applicable []string) (string, err
 			}
 		}
 		seen[row.Key] = true
-		fields = append(fields, fmt.Sprintf("%q: %#v", row.Key, row.Channels))
+		fields = append(fields, fmt.Sprintf("%q: []channels.Channel{%s}", row.Key, quoteAll(row.Channels)))
 	}
-	return "map[string][]string{" + strings.Join(fields, ", ") + "}", nil
+	return "map[string][]channels.Channel{" + strings.Join(fields, ", ") + "}", nil
 }
 
 func validateEventVariants(schemas map[string]eventSchema, actions []string, mapping map[string]string, variants []eventSchema) error {
@@ -305,4 +306,12 @@ func renderEventUses(uses map[string]bool) string {
 		fields = append(fields, fmt.Sprintf("%q: %t", use, uses[use]))
 	}
 	return "map[Use]bool{" + strings.Join(fields, ", ") + "}"
+}
+
+func quoteAll(values []string) string {
+	quoted := make([]string, len(values))
+	for i, v := range values {
+		quoted[i] = fmt.Sprintf("%q", v)
+	}
+	return strings.Join(quoted, ", ")
 }

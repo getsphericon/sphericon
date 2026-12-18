@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -67,13 +68,13 @@ func (_u *RuleVersionTriggerUpdate) SetNillableAction(v *string) *RuleVersionTri
 }
 
 // SetChannels sets the "channels" field.
-func (_u *RuleVersionTriggerUpdate) SetChannels(v []string) *RuleVersionTriggerUpdate {
+func (_u *RuleVersionTriggerUpdate) SetChannels(v []channels.Channel) *RuleVersionTriggerUpdate {
 	_u.mutation.SetChannels(v)
 	return _u
 }
 
 // AppendChannels appends value to the "channels" field.
-func (_u *RuleVersionTriggerUpdate) AppendChannels(v []string) *RuleVersionTriggerUpdate {
+func (_u *RuleVersionTriggerUpdate) AppendChannels(v []channels.Channel) *RuleVersionTriggerUpdate {
 	_u.mutation.AppendChannels(v)
 	return _u
 }
@@ -85,13 +86,13 @@ func (_u *RuleVersionTriggerUpdate) ClearChannels() *RuleVersionTriggerUpdate {
 }
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (_u *RuleVersionTriggerUpdate) SetChannelSnapshot(v []string) *RuleVersionTriggerUpdate {
+func (_u *RuleVersionTriggerUpdate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerUpdate {
 	_u.mutation.SetChannelSnapshot(v)
 	return _u
 }
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (_u *RuleVersionTriggerUpdate) AppendChannelSnapshot(v []string) *RuleVersionTriggerUpdate {
+func (_u *RuleVersionTriggerUpdate) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerUpdate {
 	_u.mutation.AppendChannelSnapshot(v)
 	return _u
 }
@@ -320,13 +321,13 @@ func (_u *RuleVersionTriggerUpdateOne) SetNillableAction(v *string) *RuleVersion
 }
 
 // SetChannels sets the "channels" field.
-func (_u *RuleVersionTriggerUpdateOne) SetChannels(v []string) *RuleVersionTriggerUpdateOne {
+func (_u *RuleVersionTriggerUpdateOne) SetChannels(v []channels.Channel) *RuleVersionTriggerUpdateOne {
 	_u.mutation.SetChannels(v)
 	return _u
 }
 
 // AppendChannels appends value to the "channels" field.
-func (_u *RuleVersionTriggerUpdateOne) AppendChannels(v []string) *RuleVersionTriggerUpdateOne {
+func (_u *RuleVersionTriggerUpdateOne) AppendChannels(v []channels.Channel) *RuleVersionTriggerUpdateOne {
 	_u.mutation.AppendChannels(v)
 	return _u
 }
@@ -338,13 +339,13 @@ func (_u *RuleVersionTriggerUpdateOne) ClearChannels() *RuleVersionTriggerUpdate
 }
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (_u *RuleVersionTriggerUpdateOne) SetChannelSnapshot(v []string) *RuleVersionTriggerUpdateOne {
+func (_u *RuleVersionTriggerUpdateOne) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerUpdateOne {
 	_u.mutation.SetChannelSnapshot(v)
 	return _u
 }
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (_u *RuleVersionTriggerUpdateOne) AppendChannelSnapshot(v []string) *RuleVersionTriggerUpdateOne {
+func (_u *RuleVersionTriggerUpdateOne) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerUpdateOne {
 	_u.mutation.AppendChannelSnapshot(v)
 	return _u
 }
