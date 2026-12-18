@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 
 	"github.com/samber/lo"
 	"golang.org/x/text/language"
@@ -689,7 +690,7 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 			return Result{}, err
 		}
 		res, writeErr := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
-			return m.fail(ctx, ts, msg, err.Error())
+			return m.fail(ctx, ts, msg, err.Error(), outcomeInvalidContent)
 		})
 		if res.Outcome == Held || res.Outcome == Withdrawn {
 			m.release(ctx, s, msg)
@@ -748,23 +749,20 @@ type delivery struct {
 // settle records what the handoff came to and answers the send's Result.
 func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
 	first, skip, unanswered := d.first, d.skip, d.unanswered
+	if first != nil {
+		return m.recordSent(ctx, s, req, msg, g, first.to.dest, first.receipt, renderedSubject(rendered))
+	}
 	if d.err != nil {
 		return m.settleRefusal(ctx, s, req, msg, d)
 	}
-	if first == nil && unanswered {
-		// No target took it and an answer never came: it may have gone out.
+	if unanswered {
 		return m.unconfirm(ctx, s, msg, m.now())
 	}
-	if first == nil {
-		// No target took the message. What the provider said of them is recorded (an opt-out, a
-		// Binding gone, a suppressed number), and the message is Skipped with what Send-eligibility
-		// would now say.
-		if skip == "" {
-			skip = skipreason.NoDestination
-		}
-		return m.skip(ctx, s, msg, skip)
+	// Nothing reached a target. Use the reason Send-eligibility would now give.
+	if skip == "" {
+		skip = skipreason.NoDestination
 	}
-	return m.recordSent(ctx, s, req, msg, g, first.to.dest, first.receipt, renderedSubject(rendered))
+	return m.skip(ctx, s, msg, skip)
 }
 
 func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, d delivery) (Result, error) {
@@ -780,7 +778,7 @@ func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, 
 	}
 	if ce, ok := errors.AsType[contentError](err); ok {
 		// The provider refused the message itself, as it will on every attempt.
-		return m.fail(ctx, s, msg, ce.Error())
+		return m.fail(ctx, s, msg, ce.Error(), outcomeProviderRefused)
 	}
 	if d.first != nil || d.unanswered {
 		// A target may have taken the message, so the claim stays handed over.
@@ -1106,10 +1104,13 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
-	return move(ctx, s, msg, []predicate.OutboundMessage{
-		outboundmessage.Attempt(msg.Attempt),
-		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
-	}, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
+	return m.moveToOutcome(ctx, s, msg, outboundmessage.DeliveryStateFailed, systemevent.MessageFailed, outcomeRetriesExhausted, func(ts *ent.Scoped, state outboundmessage.DeliveryState) error {
+		return move(ctx, ts, msg, []predicate.OutboundMessage{
+			outboundmessage.Attempt(msg.Attempt),
+			outboundmessage.HandedOverAtIsNil(),
+			outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
+		}, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
+	})
 }
 
 // SourceStop says when a message's source stopped taking new messages (a cancelled Broadcast, ADR
@@ -1169,6 +1170,9 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 			withdrawn, err := withdrawIfStopped(ctx, ts, f.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed))
 			if err != nil || withdrawn {
 				return lo.FromPtr(withdrawnResult(withdrawn)), err
+			}
+			if err := m.publishOutcome(ctx, ts, id, systemevent.MessageFailed, outcomeRecipientFailed, ""); err != nil {
+				return Result{}, err
 			}
 			return Result{Outcome: Failed, Failure: cause.Error(), MessageID: id}, nil
 		})
@@ -1435,19 +1439,16 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 		}); err != nil {
 			return err
 		}
-		if err := g.route.Sender.publishSent(ctx, pub, sentFact{
-			observedAt:    now,
-			workspaceID:   s.WorkspaceID(),
-			req:           req,
-			messageID:     msg.ID,
-			contactID:     lo.FromPtr(current.ContactID),
-			dest:          dest,
-			as:            g.as,
-			receipt:       receipt,
-			captured:      g.captured(),
-			integrationID: integrationID,
-		}); err != nil {
+		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
+		}
+		if req.Channel() == channels.Email {
+			if err := publishConfirmedDelivery(ctx, pub, sentFact{
+				observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
+				contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
+			}); err != nil {
+				return err
+			}
 		}
 		if !g.captured() {
 			switch req.Kind() {

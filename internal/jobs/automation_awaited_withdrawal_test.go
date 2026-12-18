@@ -104,7 +104,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	clickAs(t, env, bobsWelcome)
 	orderAs(t, env, clock, fixtures.ContactJcTrackAliceID)
 	keptClick, path := keptBy(t, env, alice, clicks.wait)
-	require.Equal(t, systemevent.EmailClicked, keptClick, "the click is kept")
+	require.Equal(t, systemevent.MessageClicked, keptClick, "the click is kept")
 	require.Equal(t, clicks.arrived, path)
 
 	// test writes: the refusal of tracking after the click is kept, and its reach-back, are the change under test.
@@ -115,7 +115,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	aliceOrder, _ := keptBy(t, env, alicesOrder, purchases.wait)
 	assert.Empty(t, aliceClick, "the copy of Alice's click is deleted")
 	assert.Equal(t, clicks.arrived, alicePath, "the path taken stays")
-	assert.Equal(t, systemevent.EmailClicked, bobClick, "Bob's click is another Destination's")
+	assert.Equal(t, systemevent.MessageClicked, bobClick, "Bob's click is another Destination's")
 	assert.Equal(t, "order.created", aliceOrder, "an order is no open or click")
 
 	// test writes: Alice's refusal of tracking is the operation under test: the test asserts it deletes only the kept copy of her click and leaves her path, Bob's click and her order alone
@@ -125,7 +125,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	againAlice, againPath := keptBy(t, env, alice, clicks.wait)
 	againBob, _ := keptBy(t, env, bob, clicks.wait)
 	againOrder, _ := keptBy(t, env, alicesOrder, purchases.wait)
-	assert.Equal(t, []any{"", clicks.arrived, systemevent.EmailClicked, "order.created"}, []any{againAlice, againPath, againBob, againOrder}, "a second run changes nothing more")
+	assert.Equal(t, []any{"", clicks.arrived, systemevent.MessageClicked, "order.created"}, []any{againAlice, againPath, againBob, againOrder}, "a second run changes nothing more")
 
 	clock.Advance(2 * time.Hour)
 	env.RunQueuedSteps(t, stepper)
@@ -137,7 +137,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	alicesThanks := byAddress[fixtures.ContactJcTrackAliceEmail].Text
 	bobsThanks := byAddress[fixtures.ContactJcTrackBobEmail].Text
 	assert.Contains(t, alicesThanks, "Clicked []", "a later Step reads the name as absent")
-	assert.Contains(t, bobsThanks, "Clicked [email.clicked]")
+	assert.Contains(t, bobsThanks, "Clicked [message.clicked]")
 }
 
 // Alice clicked her welcome email and a Wait for event kept the click; she then moved to another
@@ -150,7 +150,7 @@ func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *tes
 	alice := int64(fixtures.AutomationRunJlWithdrawalAliceID)
 	clicks := awaitedIn(t, env, fixtures.AutomationJlAwaitClickID, 1)
 	keptClick, keptPath := keptBy(t, env, alice, clicks.wait)
-	require.Equal(t, systemevent.EmailClicked, keptClick, "the click is kept")
+	require.Equal(t, systemevent.MessageClicked, keptClick, "the click is kept")
 	require.Equal(t, clicks.arrived, keptPath)
 
 	// test writes: Bob's Erasure before the reach-back of the refusal of his address's tracking is the operation under test: the Erasure does the reach-back's work itself.

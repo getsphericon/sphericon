@@ -1148,7 +1148,7 @@ export type AutomationChannelFigures = ({
 export type AutomationCompletedHistoryEvent = {
   action: 'automation.completed';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentCompletedEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -1186,7 +1186,7 @@ export type AutomationCompletedWebhookEvent = {
   /**
    * What happened, shaped by `type`
    */
-  data: EnrollmentWebhookData;
+  data: EnrollmentCompletedWebhookData;
 };
 
 /**
@@ -1383,14 +1383,14 @@ export const AutomationExitAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -1399,7 +1399,6 @@ export const AutomationExitAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -1469,7 +1468,7 @@ export type AutomationExitSystemSelectionInput = {
 export type AutomationExitedHistoryEvent = {
   action: 'automation.exited';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentExitEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -1507,7 +1506,54 @@ export type AutomationExitedWebhookEvent = {
   /**
    * What happened, shaped by `type`
    */
-  data: EnrollmentWebhookData;
+  data: EnrollmentExitWebhookData;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type AutomationFailedHistoryEvent = {
+  action: 'automation.failed';
+  channel: null;
+  properties: EnrollmentFailedEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type AutomationFailedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'automation.failed';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: EnrollmentFailedWebhookData;
 };
 
 /**
@@ -1522,14 +1568,14 @@ export const AutomationGoalAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -1538,7 +1584,6 @@ export const AutomationGoalAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -1557,7 +1602,7 @@ export type AutomationGoalAction = typeof AutomationGoalAction[keyof typeof Auto
 export type AutomationGoalReachedHistoryEvent = {
   action: 'automation.goal_reached';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentGoalEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -1595,7 +1640,7 @@ export type AutomationGoalReachedWebhookEvent = {
   /**
    * What happened, shaped by `type`
    */
-  data: EnrollmentWebhookData;
+  data: EnrollmentGoalWebhookData;
 };
 
 export type AutomationGoalSelection = ({
@@ -2005,6 +2050,10 @@ export type AutomationResource = {
    */
   live: AutomationVersion | null;
   /**
+   * Observation progress and the most recent gap for a live Segment Trigger.
+   */
+  segmentObservation?: SegmentObservation;
+  /**
    * Unpublished changes, the one version above live; null when there are none
    */
   draft: AutomationVersion | null;
@@ -2282,14 +2331,14 @@ export const AutomationStartAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -2298,7 +2347,6 @@ export const AutomationStartAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -2636,14 +2684,14 @@ export const AutomationWaitAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -2652,7 +2700,6 @@ export const AutomationWaitAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -3883,18 +3930,6 @@ export type CarriedSourceWebhookData = {
    * The Topic of a `topic` source; null on every other kind
    */
   topicId: EntityId | null;
-};
-
-export type ChannelClickEventProperties = {
-  broadcastId?: number;
-  automationId?: number;
-  outboundMessageId?: number;
-  automationVersion?: number;
-  automationStepId?: string;
-  url: string;
-  destination: string;
-  integrationId?: number;
-  machine?: boolean;
 };
 
 /**
@@ -6018,14 +6053,20 @@ export type CountCustomerEventSelectionInput = {
  * A System action whose occurrences can be counted by a Condition.
  */
 export const CountSystemEventAction = {
+  ONSITE_FORM_SHOWN: 'onsite_form.shown',
+  ONSITE_FORM_CLOSED: 'onsite_form.closed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  EMAIL_SENT: 'email.sent',
+  MESSAGE_CLICKED: 'message.clicked',
+  MESSAGE_SENT: 'message.sent',
+  MESSAGE_SKIPPED: 'message.skipped',
+  MESSAGE_FAILED: 'message.failed',
+  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
   EMAIL_DELIVERED: 'email.delivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
-  EMAIL_CLICKED: 'email.clicked',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
@@ -6037,19 +6078,16 @@ export const CountSystemEventAction = {
   AUTOMATION_COMPLETED: 'automation.completed',
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_FAILED: 'automation.failed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_SENT: 'telegram.sent',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_CLICKED: 'sms.clicked',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
@@ -7575,53 +7613,6 @@ export type EmailBroadcastResource = {
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
-export type EmailClickedHistoryEvent = {
-  action: 'email.clicked';
-  channel: 'email';
-  properties: EmailEngagementEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type EmailClickedWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'email.clicked';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: EmailEngagementWebhookData;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
 export type EmailComplainedHistoryEvent = {
   action: 'email.complained';
   channel: 'email';
@@ -8074,7 +8065,7 @@ export type EmailEngagementTrackingGrantedWebhookEvent = {
 };
 
 /**
- * The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends
+ * The data of `email.opened`, which `email.unsubscribed` extends
  */
 export type EmailEngagementWebhookData = {
   /**
@@ -8295,53 +8286,6 @@ export type EmailSchemaResult = {
    * A valid document to start from
    */
   example: Array<EmailBlock>;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type EmailSentHistoryEvent = {
-  action: 'email.sent';
-  channel: 'email';
-  properties: EmailEngagementEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type EmailSentWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'email.sent';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: EmailEngagementWebhookData;
 };
 
 /**
@@ -8882,12 +8826,170 @@ export type EnrollStepInput = {
   automationId: EntityId;
 };
 
+export type EnrollmentCompletedEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+};
+
+export type EnrollmentCompletedWebhookData = {
+  contactId: EntityId;
+  email: string | null;
+  automationId: EntityId;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+};
+
+export type EnrollmentDecisionProperties = {
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+};
+
 export type EnrollmentEventProperties = {
   automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+};
+
+export type EnrollmentExitEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
+};
+
+export type EnrollmentExitProperties = {
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
 };
 
 /**
- * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+ * What exited an Enrollment before it completed.
+ */
+export const EnrollmentExitReason = {
+  CONFIGURED: 'configured',
+  DEACTIVATED: 'deactivated',
+  DIRECT: 'direct',
+  TELEGRAM_LINK: 'telegram_link',
+  REPLY: 'reply',
+  MERGED: 'merged'
+} as const;
+
+/**
+ * What exited an Enrollment before it completed.
+ */
+export type EnrollmentExitReason = typeof EnrollmentExitReason[keyof typeof EnrollmentExitReason];
+
+export type EnrollmentExitWebhookData = {
+  contactId: EntityId;
+  email: string | null;
+  automationId: EntityId;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
+};
+
+export type EnrollmentFailedEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  failureKind: EnrollmentFailureKind;
+};
+
+export type EnrollmentFailedProperties = {
+  failureKind: EnrollmentFailureKind;
+};
+
+export type EnrollmentFailedWebhookData = {
+  contactId: EntityId;
+  email: string | null;
+  automationId: EntityId;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  failureKind: EnrollmentFailureKind;
+};
+
+/**
+ * The failure category and any diagnostics from its HTTP Step.
  */
 export type EnrollmentFailure = {
   /**
@@ -8908,9 +9010,10 @@ export type EnrollmentFailure = {
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
  * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
  * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure).
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export const EnrollmentFailureKind = {
+  EXECUTION: 'execution',
   INVALID_BODY: 'invalid_body',
   TIMEOUT: 'timeout',
   BLOCKED_ADDRESS: 'blocked_address',
@@ -8922,9 +9025,62 @@ export const EnrollmentFailureKind = {
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
  * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
  * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure).
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export type EnrollmentFailureKind = typeof EnrollmentFailureKind[keyof typeof EnrollmentFailureKind];
+
+export type EnrollmentGoalEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+};
+
+export type EnrollmentGoalWebhookData = {
+  contactId: EntityId;
+  email: string | null;
+  automationId: EntityId;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+};
+
+export type EnrollmentIdentityProperties = {
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+};
 
 /**
  * A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -8984,6 +9140,14 @@ export type EnrollmentResource = {
    */
   progressState: EnrollmentProgressState;
   /**
+   * Why an exited Enrollment stopped.
+   */
+  exitReason?: EnrollmentExitReason;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  /**
    * Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included
    */
@@ -8999,6 +9163,10 @@ export type EnrollmentResource = {
    * rule's enroll action began
    */
   occurrence?: EnrollmentOccurrence;
+  /**
+   * The reviewed Segment revision and observation that started this Enrollment.
+   */
+  segmentEntry?: SegmentEnrollmentEntry;
   /**
    * Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps
    */
@@ -9016,7 +9184,7 @@ export type EnrollmentResource = {
    */
   deferralCause?: DeferralCause;
   /**
-   * Present on a failed Enrollment whose failure an HTTP step recorded
+   * Present when the Enrollment failed.
    */
   failure?: EnrollmentFailure;
   /**
@@ -9045,14 +9213,30 @@ export type EnrollmentResource = {
   updatedAt: Timestamp;
 };
 
+export type EnrollmentTerminalProperties = {
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+};
+
 /**
  * An Enrollment's recorded path and final state.
  */
 export type EnrollmentTimeline = {
   progressState: EnrollmentProgressState;
+  /**
+   * Why an exited Enrollment stopped.
+   */
+  exitReason?: EnrollmentExitReason;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
   keyValue?: string;
   timeline: Array<EnrollmentTimelineStep>;
   endedAt?: Timestamp;
+  failure?: EnrollmentFailure;
 };
 
 /**
@@ -9090,12 +9274,20 @@ export type EnrollmentTimelineStep = {
 };
 
 /**
- * The data of `automation.enrolled`, `automation.completed`, `automation.goal_reached` and `automation.exited`
+ * The Enrollment identity carried by its beginning and every terminal outcome.
  */
 export type EnrollmentWebhookData = {
   contactId: EntityId;
   email: string | null;
   automationId: EntityId;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
 };
 
 /**
@@ -10438,34 +10630,6 @@ export const LineKey = {
 export type LineKey = typeof LineKey[keyof typeof LineKey];
 
 /**
- * The data of `sms.clicked` and `telegram.clicked`
- */
-export type LinkClickWebhookData = {
-  /**
-   * When the click was observed
-   */
-  observedAt: Timestamp | null;
-  contactId: EntityId;
-  /**
-   * Where the message went: the number in E.164, the Telegram user id
-   */
-  destination: string;
-  integrationId: EntityId | null;
-  /**
-   * The link's target
-   */
-  url: string;
-  broadcastId: EntityId | null;
-  automationId: EntityId | null;
-  automationStep: WebhookAutomationStep | null;
-  outboundMessageId: EntityId;
-  /**
-   * Whether software, not the person, clicked
-   */
-  machine: boolean;
-};
-
-/**
  * How often one link of a broadcast's or an automation's emails was clicked
  */
 export type LinkClicks = {
@@ -10794,6 +10958,106 @@ export type MaxPerDay = number;
  */
 export type MaxPerSecond = number;
 
+export type MessageClickEventProperties = {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  channel: ChannelStateChannel;
+  url?: string;
+  destination?: string;
+  integrationId?: number;
+  enrollmentId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  machine: boolean;
+};
+
+/**
+ * A tracked link visit correlated with its Outbound message.
+ */
+export type MessageClickWebhookData = {
+  channel: ChannelStateChannel;
+  email: string | null;
+  enrollmentId: EntityId | null;
+  surface: string | null;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  providerMessageId: string | null;
+  /**
+   * When the click was observed
+   */
+  observedAt: Timestamp | null;
+  contactId: EntityId | null;
+  /**
+   * Where the message went: an email address, a phone number in E.164, or a Telegram user ID
+   */
+  destination: string;
+  integrationId: EntityId | null;
+  /**
+   * The link's target
+   */
+  url: string;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  automationStep: WebhookAutomationStep | null;
+  outboundMessageId: EntityId;
+  /**
+   * Whether software, not the person, clicked
+   */
+  machine: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageClickedHistoryEvent = {
+  action: 'message.clicked';
+  channel: ChannelStateChannel;
+  properties: MessageClickEventProperties;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type MessageClickedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'message.clicked';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: MessageClickWebhookData;
+};
+
 /**
  * Where a Message is in its delivery. Open: a client accepts a value it does not know.
  */
@@ -10823,6 +11087,108 @@ export const MessageEngagement = { OPENED: 'opened', CLICKED: 'clicked' } as con
  * message only) or clicked
  */
 export type MessageEngagement = typeof MessageEngagement[keyof typeof MessageEngagement];
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageFailedHistoryEvent = {
+  action: 'message.failed';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type MessageFailedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'message.failed';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: MessageOutcomeWebhookData;
+};
+
+export type MessageOutcomeEventProperties = {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  channel?: ChannelStateChannel;
+  destination?: string;
+  integrationId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  reason?: MessageOutcomeReason;
+};
+
+export const MessageOutcomeReason = {
+  SUPPRESSED: 'suppressed',
+  UNSUBSCRIBED_EVERYTHING: 'unsubscribed_everything',
+  UNSUBSCRIBED_SOURCE: 'unsubscribed_source',
+  CONTROL_GROUP: 'control_group',
+  UNCONFIRMED: 'unconfirmed',
+  NO_DESTINATION: 'no_destination',
+  CONTACT_ERASED: 'contact_erased',
+  NO_LOCAL_TIME: 'no_local_time',
+  FREQUENCY_CAP: 'frequency_cap',
+  INVALID_CONTENT: 'invalid_content',
+  PROVIDER_REFUSED: 'provider_refused',
+  RETRIES_EXHAUSTED: 'retries_exhausted',
+  RECIPIENT_FAILED: 'recipient_failed',
+  PROVIDER_ANSWER_UNKNOWN: 'provider_answer_unknown',
+  LEASE_EXPIRED: 'lease_expired'
+} as const;
+
+export type MessageOutcomeReason = typeof MessageOutcomeReason[keyof typeof MessageOutcomeReason];
+
+/**
+ * The final outcome of one logical Outbound message.
+ */
+export type MessageOutcomeWebhookData = {
+  channel: ChannelStateChannel;
+  contactId: EntityId | null;
+  email: string | null;
+  destination: string | null;
+  integrationId: EntityId | null;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  outboundMessageId: EntityId;
+  surface: string;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  providerMessageId: string | null;
+  reason: MessageOutcomeReason | null;
+  captured: boolean;
+};
 
 export type MessageReferenceEventProperties = {
   broadcastId?: number;
@@ -10913,8 +11279,18 @@ export const MessageSender = { BROADCAST: 'broadcast', AUTOMATION: 'automation' 
 export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
 
 /**
- * The data of `telegram.sent` and `sms.sent`
+ * The public details of a System event. The containing history row supplies identity and time.
  */
+export type MessageSentHistoryEvent = {
+  action: 'message.sent';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
 export type MessageSentWebhookData = {
   contactId: EntityId;
   email: string | null;
@@ -10934,6 +11310,87 @@ export type MessageSentWebhookData = {
    */
   surface: string | null;
   sendingSource: SendingSourceKind | null;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type MessageSentWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'message.sent';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: MessageOutcomeWebhookData;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageSkippedHistoryEvent = {
+  action: 'message.skipped';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type MessageSkippedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'message.skipped';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: MessageOutcomeWebhookData;
 };
 
 /**
@@ -11006,6 +11463,53 @@ export type MessageStyleInput = {
    * Corner radius of a button in pixels, 0 to 32
    */
   buttonRadius: number;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageUnconfirmedHistoryEvent = {
+  action: 'message.unconfirmed';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
+ */
+export type MessageUnconfirmedWebhookEvent = {
+  /**
+   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
+   */
+  id: string;
+  /**
+   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
+   */
+  type: 'message.unconfirmed';
+  /**
+   * When the event happened
+   */
+  occurredAt: Timestamp;
+  /**
+   * The Workspace the event belongs to
+   */
+  workspaceId: EntityId;
+  /**
+   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
+   */
+  subject: string | null;
+  /**
+   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
+   */
+  contactId: EntityId | null;
+  /**
+   * What happened, shaped by `type`
+   */
+  data: MessageOutcomeWebhookData;
 };
 
 /**
@@ -11239,16 +11743,11 @@ export type OnceEnrollmentOccurrence = {
   recurrence: 'once';
 };
 
-export type OnsiteFormEventProperties = {
-  formId: EntityId;
-  versionId: EntityId;
-};
-
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
-export type OnsiteFormSubmittedHistoryEvent = {
-  action: 'onsite_form.submitted';
+export type OnsiteFormClickedHistoryEvent = {
+  action: 'onsite_form.clicked';
   channel: null;
   properties: OnsiteFormEventProperties | null;
   /**
@@ -11292,6 +11791,19 @@ export type OnsiteFormClickedWebhookEvent = {
 };
 
 /**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormClosedHistoryEvent = {
+  action: 'onsite_form.closed';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
  * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
  */
 export type OnsiteFormClosedWebhookEvent = {
@@ -11323,6 +11835,28 @@ export type OnsiteFormClosedWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: CustomerEventWebhookData;
+};
+
+export type OnsiteFormEventProperties = {
+  formName?: string;
+  version?: number;
+  step?: string;
+  device?: string;
+  formId: EntityId;
+  versionId: EntityId;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormShownHistoryEvent = {
+  action: 'onsite_form.shown';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
 };
 
 /**
@@ -11357,6 +11891,19 @@ export type OnsiteFormShownWebhookEvent = {
    * What happened, shaped by `type`
    */
   data: CustomerEventWebhookData;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormSubmittedHistoryEvent = {
+  action: 'onsite_form.submitted';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
 };
 
 /**
@@ -13304,15 +13851,15 @@ export const RuleTriggerAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -13321,7 +13868,6 @@ export const RuleTriggerAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -13470,6 +14016,14 @@ export type SegmentConditionNodeInput = ({
 } & OrderLeafInput);
 
 /**
+ * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+ */
+export type SegmentEnrollmentEntry = {
+  revision: Revision;
+  observedAt: Timestamp;
+};
+
+/**
  * A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
  */
 export type SegmentList = {
@@ -13478,6 +14032,24 @@ export type SegmentList = {
    * Pass as `cursor` for the next page; null on the last page
    */
   nextCursor: string | null;
+};
+
+/**
+ * Observation of the current Segment Trigger. Present while that Trigger is active.
+ */
+export type SegmentObservation = {
+  /**
+   * When this active observation started.
+   */
+  startedAt: Timestamp;
+  /**
+   * Last completed observation. Unset while the initial baseline is being established.
+   */
+  observedAt?: Timestamp;
+  /**
+   * The most recent reset after an observation gap longer than 24 hours.
+   */
+  gapAt?: Timestamp;
 };
 
 /**
@@ -14583,7 +15155,7 @@ export type SmsBroadcastContentInput = {
    */
   text?: string;
   /**
-   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
    */
   linkTracking?: boolean;
 };
@@ -14648,53 +15220,6 @@ export type SmsBroadcastResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type SmsClickedHistoryEvent = {
-  action: 'sms.clicked';
-  channel: 'sms';
-  properties: ChannelClickEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type SmsClickedWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'sms.clicked';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: LinkClickWebhookData;
 };
 
 export type SmsConfirmationEventProperties = {
@@ -15053,53 +15578,6 @@ export type SmsReceivedWebhookEvent = {
 export type SmsSender = string;
 
 /**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type SmsSentHistoryEvent = {
-  action: 'sms.sent';
-  channel: 'sms';
-  properties: ChannelSentEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type SmsSentWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'sms.sent';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: MessageSentWebhookData;
-};
-
-/**
  * A Step that sends an SMS through the Integration it names
  */
 export type SmsStep = {
@@ -15113,7 +15591,7 @@ export type SmsStep = {
    */
   text: string;
   /**
-   * Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+   * Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
    */
   linkTracking: boolean;
   /**
@@ -15709,12 +16187,15 @@ export const SystemEventAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  EMAIL_SENT: 'email.sent',
+  MESSAGE_CLICKED: 'message.clicked',
+  MESSAGE_SENT: 'message.sent',
+  MESSAGE_SKIPPED: 'message.skipped',
+  MESSAGE_FAILED: 'message.failed',
+  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
   EMAIL_DELIVERED: 'email.delivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
-  EMAIL_CLICKED: 'email.clicked',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
@@ -15726,19 +16207,16 @@ export const SystemEventAction = {
   AUTOMATION_COMPLETED: 'automation.completed',
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_FAILED: 'automation.failed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_SENT: 'telegram.sent',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_CLICKED: 'sms.clicked',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
@@ -15770,14 +16248,28 @@ export type SystemEventSelection = {
  * System events projected by an available producer.
  */
 export type SystemHistoryEvent = ({
+  action: 'onsite_form.shown';
+} & OnsiteFormShownHistoryEvent) | ({
+  action: 'onsite_form.closed';
+} & OnsiteFormClosedHistoryEvent) | ({
+  action: 'onsite_form.clicked';
+} & OnsiteFormClickedHistoryEvent) | ({
   action: 'onsite_form.submitted';
 } & OnsiteFormSubmittedHistoryEvent) | ({
   action: 'contact.created';
 } & ContactCreatedHistoryEvent) | ({
   action: 'contact.erased';
 } & ContactErasedHistoryEvent) | ({
-  action: 'email.sent';
-} & EmailSentHistoryEvent) | ({
+  action: 'message.clicked';
+} & MessageClickedHistoryEvent) | ({
+  action: 'message.sent';
+} & MessageSentHistoryEvent) | ({
+  action: 'message.skipped';
+} & MessageSkippedHistoryEvent) | ({
+  action: 'message.failed';
+} & MessageFailedHistoryEvent) | ({
+  action: 'message.unconfirmed';
+} & MessageUnconfirmedHistoryEvent) | ({
   action: 'email.delivered';
 } & EmailDeliveredHistoryEvent) | ({
   action: 'email.delayed';
@@ -15786,8 +16278,6 @@ export type SystemHistoryEvent = ({
 } & EmailDroppedHistoryEvent) | ({
   action: 'email.opened';
 } & EmailOpenedHistoryEvent) | ({
-  action: 'email.clicked';
-} & EmailClickedHistoryEvent) | ({
   action: 'email.unsubscribed';
 } & EmailUnsubscribedHistoryEvent) | ({
   action: 'email.bounced';
@@ -15810,32 +16300,26 @@ export type SystemHistoryEvent = ({
 } & AutomationGoalReachedHistoryEvent) | ({
   action: 'automation.exited';
 } & AutomationExitedHistoryEvent) | ({
+  action: 'automation.failed';
+} & AutomationFailedHistoryEvent) | ({
   action: 'telegram.bound';
 } & TelegramBoundHistoryEvent) | ({
   action: 'telegram.unbound';
 } & TelegramUnboundHistoryEvent) | ({
   action: 'telegram.received';
 } & TelegramReceivedHistoryEvent) | ({
-  action: 'telegram.sent';
-} & TelegramSentHistoryEvent) | ({
-  action: 'telegram.clicked';
-} & TelegramClickedHistoryEvent) | ({
   action: 'telegram.unsubscribed';
 } & TelegramUnsubscribedHistoryEvent) | ({
   action: 'telegram.resubscribed';
 } & TelegramResubscribedHistoryEvent) | ({
   action: 'sms.received';
 } & SmsReceivedHistoryEvent) | ({
-  action: 'sms.sent';
-} & SmsSentHistoryEvent) | ({
   action: 'sms.delivered';
 } & SmsDeliveredHistoryEvent) | ({
   action: 'sms.undelivered';
 } & SmsUndeliveredHistoryEvent) | ({
   action: 'sms.confirmed';
 } & SmsConfirmedHistoryEvent) | ({
-  action: 'sms.clicked';
-} & SmsClickedHistoryEvent) | ({
   action: 'sms.unsubscribed';
 } & SmsUnsubscribedHistoryEvent) | ({
   action: 'email.engagement_tracking_granted';
@@ -16134,53 +16618,6 @@ export type TelegramButtonInput = {
 };
 
 /**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type TelegramClickedHistoryEvent = {
-  action: 'telegram.clicked';
-  channel: 'telegram';
-  properties: ChannelClickEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type TelegramClickedWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'telegram.clicked';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: LinkClickWebhookData;
-};
-
-/**
  * A Telegram bot without its token: who it is, as Telegram said when it was connected
  */
 export type TelegramConfig = {
@@ -16461,53 +16898,6 @@ export type TelegramReturnEventProperties = {
   destination: string;
   topicId?: number;
   automationId?: number;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type TelegramSentHistoryEvent = {
-  action: 'telegram.sent';
-  channel: 'telegram';
-  properties: ChannelSentEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
- */
-export type TelegramSentWebhookEvent = {
-  /**
-   * The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too.
-   */
-  id: string;
-  /**
-   * The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action
-   */
-  type: 'telegram.sent';
-  /**
-   * When the event happened
-   */
-  occurredAt: Timestamp;
-  /**
-   * The Workspace the event belongs to
-   */
-  workspaceId: EntityId;
-  /**
-   * The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)
-   */
-  subject: string | null;
-  /**
-   * The Contact the event is about; null for an anonymous Event and for an event about no Contact
-   */
-  contactId: EntityId | null;
-  /**
-   * What happened, shaped by `type`
-   */
-  data: MessageSentWebhookData;
 };
 
 /**
@@ -18244,14 +18634,20 @@ export type WebhookEvent = ({
 } & ContactCreatedWebhookEvent) | ({
   type: 'contact.erased';
 } & ContactErasedWebhookEvent) | ({
-  type: 'email.sent';
-} & EmailSentWebhookEvent) | ({
   type: 'email.opened';
 } & EmailOpenedWebhookEvent) | ({
-  type: 'email.clicked';
-} & EmailClickedWebhookEvent) | ({
   type: 'email.unsubscribed';
 } & EmailUnsubscribedWebhookEvent) | ({
+  type: 'message.clicked';
+} & MessageClickedWebhookEvent) | ({
+  type: 'message.sent';
+} & MessageSentWebhookEvent) | ({
+  type: 'message.skipped';
+} & MessageSkippedWebhookEvent) | ({
+  type: 'message.failed';
+} & MessageFailedWebhookEvent) | ({
+  type: 'message.unconfirmed';
+} & MessageUnconfirmedWebhookEvent) | ({
   type: 'email.delivered';
 } & EmailDeliveredWebhookEvent) | ({
   type: 'email.delayed';
@@ -18278,32 +18674,26 @@ export type WebhookEvent = ({
 } & AutomationGoalReachedWebhookEvent) | ({
   type: 'automation.exited';
 } & AutomationExitedWebhookEvent) | ({
+  type: 'automation.failed';
+} & AutomationFailedWebhookEvent) | ({
   type: 'telegram.bound';
 } & TelegramBoundWebhookEvent) | ({
   type: 'telegram.unbound';
 } & TelegramUnboundWebhookEvent) | ({
   type: 'telegram.received';
 } & TelegramReceivedWebhookEvent) | ({
-  type: 'telegram.sent';
-} & TelegramSentWebhookEvent) | ({
-  type: 'telegram.clicked';
-} & TelegramClickedWebhookEvent) | ({
   type: 'telegram.unsubscribed';
 } & TelegramUnsubscribedWebhookEvent) | ({
   type: 'telegram.resubscribed';
 } & TelegramResubscribedWebhookEvent) | ({
   type: 'sms.received';
 } & SmsReceivedWebhookEvent) | ({
-  type: 'sms.sent';
-} & SmsSentWebhookEvent) | ({
   type: 'sms.delivered';
 } & SmsDeliveredWebhookEvent) | ({
   type: 'sms.undelivered';
 } & SmsUndeliveredWebhookEvent) | ({
   type: 'sms.confirmed';
 } & SmsConfirmedWebhookEvent) | ({
-  type: 'sms.clicked';
-} & SmsClickedWebhookEvent) | ({
   type: 'sms.unsubscribed';
 } & SmsUnsubscribedWebhookEvent) | ({
   type: 'email.engagement_tracking_granted';

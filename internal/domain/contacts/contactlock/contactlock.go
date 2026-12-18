@@ -51,6 +51,12 @@ func (m *Module) LockForErasure(ctx context.Context, s *ent.Scoped, contactID in
 	return lock(ctx, s, contactID, entsql.LockUpdate)
 }
 
+// LockForObservation waits for the Events referencing the Contact before evaluating
+// a Segment. The foreign key makes a racing Event writer and the observation run in order.
+func (m *Module) LockForObservation(ctx context.Context, s *ent.Scoped, contactID int64) (Locked, error) {
+	return lock(ctx, s, contactID, entsql.LockUpdate)
+}
+
 func lock(ctx context.Context, s *ent.Scoped, contactID int64, strength entsql.LockStrength) (Locked, error) {
 	q := s.Contact().Query().Where(contact.ID(contactID))
 	q.Modify(func(sel *entsql.Selector) { sel.For(strength) })

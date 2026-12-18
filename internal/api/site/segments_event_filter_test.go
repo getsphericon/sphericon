@@ -22,7 +22,7 @@ import (
 
 // clickedIn is an event test of a click of the Broadcast id whose link holds pricing, at least once.
 func clickedIn(id int64, extra string) string {
-	return `{"kind":"event","selection":{"kind":"system","action":"email.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+	return `{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 		`{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}` + extra + `]}}`
 }
 
@@ -129,7 +129,7 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 
 	_, otherWorkspaces := createDunderSegment(t, c, "Acme's", clickedIn(fixtures.BroadcastArchivedID, ""))
 	_, noAutomation := createDunderSegment(t, c, "No such automation",
-		`{"kind":"event","selection":{"kind":"system","action":"email.sent","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+strconv.FormatInt(999999, 10)+`"}]}}`)
+		`{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"automation","id":"`+strconv.FormatInt(999999, 10)+`"}]}}`)
 	_, notAMessage := createDunderSegment(t, c, "Ordered from the newsletter",
 		`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"`+strconv.FormatInt(fixtures.BroadcastDunderNewsletterID, 10)+`"}]}}`)
 
@@ -230,8 +230,8 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 
 	knownRule := rule(clickedIn(fixtures.BroadcastDunderNewsletterID, pricingLink))
 	unknownRule := rule(clickedIn(fixtures.BroadcastArchivedID, ""))
-	knownTrigger := automation("email.clicked", fixtures.BroadcastDunderNewsletterID)
-	unknownTrigger := automation("email.clicked", fixtures.BroadcastArchivedID)
+	knownTrigger := automation("message.clicked", fixtures.BroadcastDunderNewsletterID)
+	unknownTrigger := automation("message.clicked", fixtures.BroadcastArchivedID)
 	orderTrigger := automation("order.completed", fixtures.BroadcastDunderNewsletterID)
 
 	require.NoError(t, knownRule)

@@ -103,9 +103,9 @@ func TestEveryClickIsAnEventWithItsURLAndTheReportListsTheLinks(t *testing.T) {
 		assert.Equal(t, dest, resp.Header().Get("Location"))
 	}
 
-	clicked := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
-	clickedURLs := lo.Map(clicked, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
-	require.Equal(t, []string{linkA, linkA, linkB}, clickedURLs, "one email.clicked Event per click")
+	clicked := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicked, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
+	require.Equal(t, []string{linkA, linkA, linkB}, clickedURLs, "one message.clicked Event per click")
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Equal(t, 1, stats.Clicked, "unique clicks count the recipient once")

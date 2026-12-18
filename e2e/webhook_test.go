@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// A tracked click reaches the Workspace's Webhook endpoint: the tracker publishes email.clicked,
+// A tracked click reaches the Workspace's Webhook endpoint: the tracker publishes message.clicked,
 // whose webhooks job queues the delivery the receiver gets, with the public body, signed with the
 // secret the Webhooks settings show; the click itself leads to the link's destination.
 func TestATrackedClickReachesAWebhook(t *testing.T) {
@@ -22,7 +22,7 @@ func TestATrackedClickReachesAWebhook(t *testing.T) {
 	w := env.NewWorkspace(t).Ready()
 	to := w.NewRecipient()
 	w.ImportContacts(to)
-	hook := w.SubscribeWebhook("email.clicked")
+	hook := w.SubscribeWebhook("message.clicked")
 	w.SendBroadcast(Broadcast{
 		Subject: "Clicked " + uniq(),
 		Doc:     ParagraphWithLink("See the ", "offer", "https://example.com/offer"),
@@ -37,14 +37,18 @@ func TestATrackedClickReachesAWebhook(t *testing.T) {
 		Type    string `json:"type"`
 		Subject string `json:"subject"`
 		Data    struct {
-			URL string `json:"url"`
+			URL     string `json:"url"`
+			Channel string `json:"channel"`
+			Machine bool   `json:"machine"`
 		} `json:"data"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(call.Body), &body))
 	assert.NotEmpty(t, body.ID)
-	assert.Equal(t, "email.clicked", body.Type)
+	assert.Equal(t, "message.clicked", body.Type)
 	assert.Equal(t, to, body.Subject)
 	assert.Equal(t, "https://example.com/offer", body.Data.URL)
+	assert.Equal(t, "email", body.Data.Channel)
+	assert.False(t, body.Data.Machine)
 }
 
 func TestComplaintSampleInANewWorkspace(t *testing.T) {

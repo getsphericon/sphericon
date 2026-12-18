@@ -2236,7 +2236,7 @@ export const siteAutomationReportsGetQueryKey = (options: Options<SiteAutomation
  * The opens and clicks of an automation's messages, with a count per clicked link, and its
  * results over a period. The engagement figures are the automation's whole history: opens come
  * from the `email.opened` Events and clicks from the click Events of every Channel
- * (`email.clicked`, `telegram.clicked`, `sms.clicked`).
+ * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export const siteAutomationReportsGetOptions = (options: Options<SiteAutomationReportsGetData>) => queryOptions<SiteAutomationReportsGetResponse, SiteAutomationReportsGetError, SiteAutomationReportsGetResponse, ReturnType<typeof siteAutomationReportsGetQueryKey>>({
@@ -2877,8 +2877,7 @@ export const siteBroadcastLinksListQueryKey = (options: Options<SiteBroadcastLin
 
 /**
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
- * come from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
- * `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+ * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
  */
 export const siteBroadcastLinksListOptions = (options: Options<SiteBroadcastLinksListData>) => queryOptions<SiteBroadcastLinksListResponse, SiteBroadcastLinksListError, SiteBroadcastLinksListResponse, ReturnType<typeof siteBroadcastLinksListQueryKey>>({

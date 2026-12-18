@@ -59,23 +59,21 @@ const (
 // what became of its delivery, and how its recipient engaged with it (an open, a click, an
 // unsubscribe from it), on every Channel. Each carries what sent the message, so an Event filter
 // may name it (a sent-by test). Web push joins them when it is built.
-var MessageActions = slices.Concat(EmailDeliveryActions, []string{
-	EmailOpened, EmailClicked, EmailUnsubscribed,
-	SmsSent, SmsDelivered, SmsUndelivered, SmsClicked, SmsUnsubscribed,
-	TelegramSent, TelegramClicked, TelegramUnsubscribed,
+var MessageActions = slices.Concat(EmailDeliveryActions, MessageOutcomeActions, []string{
+	EmailOpened, MessageClicked, EmailUnsubscribed,
+	SmsDelivered, SmsUndelivered, SmsUnsubscribed,
+	TelegramUnsubscribed,
 })
 
-// EmailDeliveryActions are the System events of an email's send and of what became of its
+// MessageOutcomeActions are the mutually exclusive final results of a logical Outbound message.
+var MessageOutcomeActions = []string{MessageSent, MessageSkipped, MessageFailed, MessageUnconfirmed}
+
+// EmailDeliveryActions are the System events of what became of an email's
 // delivery (a Delivery notice on email, ADR 0053): the Events whose recipient addresses name the
 // domains a Mailbox provider is looked up for (ADR 0185).
 var EmailDeliveryActions = []string{
-	EmailSent, EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
+	EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
 }
-
-// ClickActions are the Events of a click on a link of a message, one per Channel that tracks them
-// (ADR 0083): what a link report counts and what Attribution credits. A click of an Automation's
-// message names the version and the Step that sent it (ADR 0191).
-var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
 
 // UnsubscribedActions is the Event of an opt-out on each Channel: `<channel>.unsubscribed`.
 var UnsubscribedActions = map[channels.Channel]string{

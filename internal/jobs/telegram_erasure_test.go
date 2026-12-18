@@ -92,8 +92,11 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 		assert.Nilf(t, e.ContactID, "%s keeps no Contact", e.Action)
 		assert.Nilf(t, e.Email, "%s keeps no email", e.Action)
 		assert.Nilf(t, e.URL, "%s keeps no url", e.Action)
-		assert.Emptyf(t, e.Properties, "%s keeps no Destination or url", e.Action)
+		assert.NotContains(t, e.Properties, "destination", "%s keeps no Destination", e.Action)
+		assert.NotContains(t, e.Properties, "url", "%s keeps no url", e.Action)
 	}
+	sentEvent := env.Unscoped.Event.GetX(ctx, sent)
+	assert.Equal(t, "telegram", sentEvent.Properties["channel"])
 	kept, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination("801001"), unsubscribe.ChannelEQ(channels.Telegram)).Only(ctx)
 	require.NoError(t, err, "the opt-out stays")
 	assert.Nil(t, kept.ContactID, "detached from the Contact")

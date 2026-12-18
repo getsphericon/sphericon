@@ -22,12 +22,50 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The Event action that decided the exit or goal, when one did.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? DecidingAction
+        {
+            get { return BackingStore?.Get<string?>("decidingAction"); }
+            set { BackingStore?.Set("decidingAction", value); }
+        }
+#nullable restore
+#else
+        public string DecidingAction
+        {
+            get { return BackingStore?.Get<string>("decidingAction"); }
+            set { BackingStore?.Set("decidingAction", value); }
+        }
+#endif
         /// <summary>The endedAt property</summary>
         public DateTimeOffset? EndedAt
         {
             get { return BackingStore?.Get<DateTimeOffset?>("endedAt"); }
             set { BackingStore?.Set("endedAt", value); }
         }
+        /// <summary>Why an exited Enrollment stopped.</summary>
+        public global::Sphericon.Generated.Models.EnrollmentExitReason? ExitReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentExitReason?>("exitReason"); }
+            set { BackingStore?.Set("exitReason", value); }
+        }
+        /// <summary>The failure category and any diagnostics from its HTTP Step.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EnrollmentFailure? Failure
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentFailure?>("failure"); }
+            set { BackingStore?.Set("failure", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EnrollmentFailure Failure
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollmentFailure>("failure"); }
+            set { BackingStore?.Set("failure", value); }
+        }
+#endif
         /// <summary>The keyValue property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -92,7 +130,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "decidingAction", n => { DecidingAction = n.GetStringValue(); } },
                 { "endedAt", n => { EndedAt = n.GetDateTimeOffsetValue(); } },
+                { "exitReason", n => { ExitReason = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentExitReason>(); } },
+                { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>(global::Sphericon.Generated.Models.EnrollmentFailure.CreateFromDiscriminatorValue); } },
                 { "keyValue", n => { KeyValue = n.GetStringValue(); } },
                 { "progressState", n => { ProgressState = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>(); } },
                 { "timeline", n => { Timeline = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>(global::Sphericon.Generated.Models.EnrollmentTimelineStep.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -105,7 +146,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteStringValue("decidingAction", DecidingAction);
             writer.WriteDateTimeOffsetValue("endedAt", EndedAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentExitReason>("exitReason", ExitReason);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>("failure", Failure);
             writer.WriteStringValue("keyValue", KeyValue);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>("progressState", ProgressState);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>("timeline", Timeline);

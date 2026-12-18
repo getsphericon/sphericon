@@ -27,6 +27,14 @@ const UNSUBSCRIBE_ACTIONS: ReadonlySet<string> = new Set([
   SystemEventAction.TELEGRAM_UNSUBSCRIBED,
 ])
 
+const ENROLLMENT_ACTIONS: ReadonlySet<string> = new Set([
+  SystemEventAction.AUTOMATION_ENROLLED,
+  SystemEventAction.AUTOMATION_COMPLETED,
+  SystemEventAction.AUTOMATION_GOAL_REACHED,
+  SystemEventAction.AUTOMATION_EXITED,
+  SystemEventAction.AUTOMATION_FAILED,
+])
+
 // EventSummary is an Event's row in a feed (a Contact's events, the Activity feed): a System event
 // about a Contact names what it is about, the Tag, the Custom field or the Automation, as the
 // server resolved it, a link while that still exists; an unsubscribe names what the person left;
@@ -37,6 +45,9 @@ export function EventSummary({ workspaceId, event }: Row) {
   if (UNSUBSCRIBE_ACTIONS.has(event.action)) {
     return <Unsubscribed {...row} />
   }
+  if (ENROLLMENT_ACTIONS.has(event.action)) {
+    return <EnrollmentChange {...row} />
+  }
   switch (event.action) {
     case SystemEventAction.CONTACT_TAGGED:
       return <TagChange {...row} verb={t(($) => $.eventRows.tagged)} />
@@ -44,14 +55,6 @@ export function EventSummary({ workspaceId, event }: Row) {
       return <TagChange {...row} verb={t(($) => $.eventRows.untagged)} />
     case SystemEventAction.CONTACT_FIELD_CHANGED:
       return <FieldChange event={event} />
-    case SystemEventAction.AUTOMATION_ENROLLED:
-      return <EnrollmentChange {...row} verb={t(($) => $.eventRows.entered)} />
-    case SystemEventAction.AUTOMATION_COMPLETED:
-      return <EnrollmentChange {...row} verb={t(($) => $.eventRows.completed)} />
-    case SystemEventAction.AUTOMATION_GOAL_REACHED:
-      return <EnrollmentChange {...row} verb={t(($) => $.eventRows.reachedGoalOf)} />
-    case SystemEventAction.AUTOMATION_EXITED:
-      return <EnrollmentChange {...row} verb={t(($) => $.eventRows.left)} />
     case SystemEventAction.ONSITE_FORM_SUBMITTED:
       return <OnsiteFormSubmit {...row} />
     case SystemEventAction.EMAIL_RESUBSCRIBED:
@@ -67,8 +70,8 @@ function MessageEventSummary(row: Row) {
   const { t } = useTranslation()
   const { event } = row
   switch (event.action) {
-    case SystemEventAction.EMAIL_SENT:
-      return <EmailEvent {...row} prefix={t(($) => $.eventRows.wasSent)} />
+    case SystemEventAction.MESSAGE_SENT:
+      return <MessageSent {...row} />
     case SystemEventAction.EMAIL_DELIVERED:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.received)} />
     case SystemEventAction.EMAIL_DELAYED:
@@ -87,13 +90,26 @@ function MessageEventSummary(row: Row) {
       )
     case SystemEventAction.EMAIL_BOUNCED:
       return <BouncedEmail {...row} />
-    case SystemEventAction.EMAIL_CLICKED:
+    case SystemEventAction.MESSAGE_CLICKED:
       return <ClickedLink {...row} />
     case SystemEventAction.SMS_UNDELIVERED:
       return <SmsUndelivered event={event} />
     default:
       return <EventLabel event={event} />
   }
+}
+
+function MessageSent(row: Row) {
+  const { t } = useTranslation()
+  switch (row.event.channel) {
+    case 'email':
+      return <EmailEvent {...row} prefix={t(($) => $.eventRows.wasSent)} />
+    case 'sms':
+    case 'telegram':
+    case undefined:
+      break
+  }
+  return <EventLabel event={row.event} />
 }
 
 function EventLabel({ event }: { event: SiteEventResource }) {
@@ -211,18 +227,38 @@ function AutomationName({
   )
 }
 
-function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) {
-  const { automation } = event
-  if (automation !== null && automation.id !== null) {
-    return (
-      <Text span inherit>
-        <ActionName action={event.action} label={verb} />{' '}
-        <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
-      </Text>
-    )
+function EnrollmentChange({ workspaceId, event }: Row) {
+  const { t } = useTranslation()
+  const { automation, system } = event
+  const verbs: Record<string, string> = {
+    [SystemEventAction.AUTOMATION_ENROLLED]: t(($) => $.eventRows.entered),
+    [SystemEventAction.AUTOMATION_COMPLETED]: t(($) => $.eventRows.completed),
+    [SystemEventAction.AUTOMATION_GOAL_REACHED]: t(($) => $.eventRows.reachedGoalOf),
+    [SystemEventAction.AUTOMATION_EXITED]: t(($) => $.eventRows.left),
+    [SystemEventAction.AUTOMATION_FAILED]: t(($) => $.eventRows.enrollmentFailed),
   }
-  // An Automation purged since is named by the action's words alone.
-  return <EventActionName action={event.action} />
+  const exitReason =
+    system?.action === SystemEventAction.AUTOMATION_EXITED ? system.properties?.reason : undefined
+  const failureKind =
+    system?.action === SystemEventAction.AUTOMATION_FAILED
+      ? system.properties?.failureKind
+      : undefined
+  const reason = exitReason
+    ? t(($) => $.automations.exitReason[exitReason])
+    : failureKind && t(($) => $.automations.failureKind[failureKind])
+  return (
+    <Text span inherit>
+      {automation !== null && automation.id !== null ? (
+        <>
+          <ActionName action={event.action} label={verbs[event.action]} />{' '}
+          <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
+        </>
+      ) : (
+        <EventActionName action={event.action} />
+      )}
+      {reason ? ` · ${reason}` : null}
+    </Text>
+  )
 }
 
 // sentBy is the link to the Broadcast or the Automation that sent the email an Event is about,
@@ -362,12 +398,12 @@ function unsubscribeMessage(row: Row) {
 }
 
 // ClickedLink is the row of a click: the link without its scheme, a long one shortened with the
-// whole one on hover, then the email it was in.
+// whole one on hover, then the message it was in.
 function ClickedLink({ workspaceId, event }: Row) {
   const { t } = useTranslation()
-  const subject = subjectOf(event)
+  const subject = subjectOf(event) ?? event.broadcast?.name ?? event.automation?.name
   const url = text(event.properties, 'url')
-  if (subject === undefined || url === undefined) {
+  if (url === undefined) {
     return <EventActionName action={event.action} />
   }
   return (
@@ -377,9 +413,14 @@ function ClickedLink({ workspaceId, event }: Row) {
         <Text span inherit>
           {shortUrl(url)}
         </Text>
-      </Tooltip>{' '}
-      {t(($) => $.eventRows.in)}{' '}
-      <SentMessage workspaceId={workspaceId} event={event} name={subject} />
+      </Tooltip>
+      {subject !== undefined && (
+        <>
+          {' '}
+          {t(($) => $.eventRows.in)}{' '}
+          <SentMessage workspaceId={workspaceId} event={event} name={subject} />
+        </>
+      )}
     </Text>
   )
 }

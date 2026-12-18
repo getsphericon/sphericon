@@ -123,6 +123,18 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @return string|null
+    */
+    public function getDecidingAction(): ?string {
+        $val = $this->getBackingStore()->get('decidingAction');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'decidingAction'");
+    }
+
+    /**
      * Gets the deferralCause property value. Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is
      * @return DeferralCause|null
     */
@@ -159,7 +171,19 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
+     * Gets the exitReason property value. Why an exited Enrollment stopped.
+     * @return EnrollmentExitReason|null
+    */
+    public function getExitReason(): ?EnrollmentExitReason {
+        $val = $this->getBackingStore()->get('exitReason');
+        if (is_null($val) || $val instanceof EnrollmentExitReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'exitReason'");
+    }
+
+    /**
+     * Gets the failure property value. Present when the Enrollment failed.
      * @return EnrollmentFailure|null
     */
     public function getFailure(): ?EnrollmentFailure {
@@ -182,9 +206,11 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'contactId' => fn(ParseNode $n) => $o->setContactId($n->getStringValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'currentStepId' => fn(ParseNode $n) => $o->setCurrentStepId($n->getStringValue()),
+            'decidingAction' => fn(ParseNode $n) => $o->setDecidingAction($n->getStringValue()),
             'deferralCause' => fn(ParseNode $n) => $o->setDeferralCause($n->getEnumValue(DeferralCause::class)),
             'deferredSince' => fn(ParseNode $n) => $o->setDeferredSince($n->getDateTimeValue()),
             'endedAt' => fn(ParseNode $n) => $o->setEndedAt($n->getDateTimeValue()),
+            'exitReason' => fn(ParseNode $n) => $o->setExitReason($n->getEnumValue(EnrollmentExitReason::class)),
             'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([EnrollmentFailure::class, 'createFromDiscriminatorValue'])),
             'http' => fn(ParseNode $n) => $o->setHttp($n->getCollectionOfObjectValues([KeptResponse::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
@@ -193,6 +219,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'ordinal' => fn(ParseNode $n) => $o->setOrdinal($n->getIntegerValue()),
             'progressState' => fn(ParseNode $n) => $o->setProgressState($n->getEnumValue(EnrollmentProgressState::class)),
             'resumeAt' => fn(ParseNode $n) => $o->setResumeAt($n->getDateTimeValue()),
+            'segmentEntry' => fn(ParseNode $n) => $o->setSegmentEntry($n->getObjectValue([SegmentEnrollmentEntry::class, 'createFromDiscriminatorValue'])),
             'timeline' => fn(ParseNode $n) => $o->setTimeline($n->getCollectionOfObjectValues([EnrollmentTimelineStep::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -285,6 +312,18 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * @return SegmentEnrollmentEntry|null
+    */
+    public function getSegmentEntry(): ?SegmentEnrollmentEntry {
+        $val = $this->getBackingStore()->get('segmentEntry');
+        if (is_null($val) || $val instanceof SegmentEnrollmentEntry) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentEntry'");
+    }
+
+    /**
      * Gets the timeline property value. The Steps the Enrollment reached, in order.
      * @return array<EnrollmentTimelineStep>|null
     */
@@ -320,9 +359,11 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('contactId', $this->getContactId());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('currentStepId', $this->getCurrentStepId());
+        $writer->writeStringValue('decidingAction', $this->getDecidingAction());
         $writer->writeEnumValue('deferralCause', $this->getDeferralCause());
         $writer->writeDateTimeValue('deferredSince', $this->getDeferredSince());
         $writer->writeDateTimeValue('endedAt', $this->getEndedAt());
+        $writer->writeEnumValue('exitReason', $this->getExitReason());
         $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeCollectionOfObjectValues('http', $this->getHttp());
         $writer->writeStringValue('id', $this->getId());
@@ -331,6 +372,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('ordinal', $this->getOrdinal());
         $writer->writeEnumValue('progressState', $this->getProgressState());
         $writer->writeDateTimeValue('resumeAt', $this->getResumeAt());
+        $writer->writeObjectValue('segmentEntry', $this->getSegmentEntry());
         $writer->writeCollectionOfObjectValues('timeline', $this->getTimeline());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -393,6 +435,14 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the decidingAction property value. The Event action that decided the exit or goal, when one did.
+     * @param string|null $value Value to set for the decidingAction property.
+    */
+    public function setDecidingAction(?string $value): void {
+        $this->getBackingStore()->set('decidingAction', $value);
+    }
+
+    /**
      * Sets the deferralCause property value. Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is
      * @param DeferralCause|null $value Value to set for the deferralCause property.
     */
@@ -417,7 +467,15 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
+     * Sets the exitReason property value. Why an exited Enrollment stopped.
+     * @param EnrollmentExitReason|null $value Value to set for the exitReason property.
+    */
+    public function setExitReason(?EnrollmentExitReason $value): void {
+        $this->getBackingStore()->set('exitReason', $value);
+    }
+
+    /**
+     * Sets the failure property value. Present when the Enrollment failed.
      * @param EnrollmentFailure|null $value Value to set for the failure property.
     */
     public function setFailure(?EnrollmentFailure $value): void {
@@ -478,6 +536,14 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setResumeAt(?DateTime $value): void {
         $this->getBackingStore()->set('resumeAt', $value);
+    }
+
+    /**
+     * Sets the segmentEntry property value. The reviewed Segment revision and observation that started this Enrollment.
+     * @param SegmentEnrollmentEntry|null $value Value to set for the segmentEntry property.
+    */
+    public function setSegmentEntry(?SegmentEnrollmentEntry $value): void {
+        $this->getBackingStore()->set('segmentEntry', $value);
     }
 
     /**

@@ -1490,7 +1490,7 @@
   path_id: '769af971-bb03-4160-a401-3d339657d449'
   due_at: '{{hoursAgo 1}}'
   awaited_event_id: 922010
-  awaited_action: email.clicked
+  awaited_action: message.clicked
   awaited_properties: '{"outboundMessageId":922010,"url":"https://example.com/offer"}'
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 1}}'

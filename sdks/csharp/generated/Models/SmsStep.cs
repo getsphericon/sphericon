@@ -44,7 +44,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
-        /// <summary>Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)</summary>
+        /// <summary>Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)</summary>
         public bool? LinkTracking
         {
             get { return BackingStore?.Get<bool?>("linkTracking"); }

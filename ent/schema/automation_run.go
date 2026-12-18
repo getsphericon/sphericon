@@ -3,8 +3,6 @@ package schema
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -16,6 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // AutomationRun is one contact's progress through an Automation, an Enrollment. A Contact may have
@@ -41,6 +41,7 @@ func (AutomationRun) Mixin() []ent.Mixin {
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
+		field.JSON("segment_entry", &segmenttrigger.Entry{}).Optional().Immutable(),
 		// The Automation, a copy of the version's Automation: the unique indexes below that allow
 		// one Enrollment per Automation need it as a column. Written once at Enroll, and a version
 		// never changes its Automation, so the copy cannot drift.
@@ -57,6 +58,12 @@ func (AutomationRun) Fields() []ent.Field {
 		field.Enum("progress_state").
 			Annotations(Machine()).
 			Values("active", "completed", "failed", "exited", "goal_reached"),
+		// The reason and action of the winning terminal transition, for the Enrollment path.
+		field.Enum("exit_reason").
+			Values("configured", "deactivated", "direct", "telegram_link", "reply", "merged").
+			Optional().
+			Nillable(),
+		field.String("deciding_action").Optional().Nillable(),
 		// When the Enrollment began (#751): the occurred_at of the Event that triggered it, or of
 		// the Event a Rule fired on when a Rule's Action enrolled. An exit or goal Event ends it
 		// only when it occurred at this moment or later, so loaded or late history does not.
@@ -186,7 +193,7 @@ func (AutomationRun) Fields() []ent.Field {
 		field.Enum("failure_kind").
 			// invalid_body is the step's own; the rest are the webhook delivery's, which the run
 			// stores as it gets them.
-			Values(append([]string{"invalid_body"}, webhookerror.Kind("").Values()...)...).
+			Values(append([]string{"execution", "invalid_body"}, webhookerror.Kind("").Values()...)...).
 			Optional().
 			Nillable(),
 		field.Int("failure_status").

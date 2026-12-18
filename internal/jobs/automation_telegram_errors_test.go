@@ -65,7 +65,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.JtTelegramID), "telegram", new(testhelper.Key(bot.Integration.ID)))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.ProviderRefused, route.Hold, "the Send route reports the Hold")
-	sentWhileHeld := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sentWhileHeld := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Empty(t, sentWhileHeld)
 
 	// While held, the step does not even ask Telegram.
@@ -83,7 +83,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	env.RunQueuedSteps(t, mod)
 
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
-	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Equal(t, []string{"555011"}, queuedField(sent, "destination"))
 }
 
@@ -121,7 +121,7 @@ func TestAHeldTelegramIntegrationSavedWithTheSameTokenSendsAgain(t *testing.T) {
 			env.RunQueuedSteps(t, mod)
 			done := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
-			sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+			sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Equal(t, []string{"555011"}, queuedField(sent, "destination"))
 		})
 	}
@@ -146,7 +146,7 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	require.True(t, stepped)
 	waiting := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, automationrun.ProgressStateActive, waiting.ProgressState)
-	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Empty(t, sent)
 }
 
@@ -232,7 +232,7 @@ func TestATelegramTooManyRequestsDefersTheStepAndItSendsLater(t *testing.T) {
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	chats := chatsSentTo(env)
 	assert.Equal(t, []string{"555011", "555011"}, chats)
-	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Equal(t, []string{"555011"}, queuedField(sent, "destination"))
 }
 
@@ -294,7 +294,7 @@ func TestATelegramForbiddenChatDoesNotKeepTheContactsOtherChatFromTheMessage(t *
 	require.NoError(t, err)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
-	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"))
 	bindings := contactsBindings(t, env, fixtures.ContactJtTelegramTwoChatsID)
 	assert.ElementsMatch(t, []string{"555151", "555152"}, bindings, "no Binding goes")
@@ -341,7 +341,7 @@ func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
 			assert.Equal(t, []string{"555152"}, left)
 			unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramTwoChatsID)}, queuedField(unbound, "contactId"))
-			sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+			sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"), "the other chat got it")
 
 			env.Telegram.FailChat(telegramtest.SendMessage, 555152, gone)

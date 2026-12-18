@@ -9,7 +9,7 @@ const DRAFT: AutomationVersion = {
   number: 2,
   trigger: {
     kind: 'event' as const,
-    selection: { kind: 'system', action: 'email.clicked' },
+    selection: { kind: 'system', action: 'message.clicked' },
     entryPolicy: 'once' as const,
     cooldownHours: 1,
     enrollmentKey: '',

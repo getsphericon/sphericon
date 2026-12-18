@@ -149,17 +149,17 @@ func recordStepIDs(records []*ent.AutomationStepRecord) []automationstep.ID {
 	return lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })
 }
 
-// emailSend is who a queued email.sent went to and the Automation that sent it.
+// emailSend is who a queued message.sent went to and the Automation that sent it.
 type emailSend struct {
 	To           string
 	AutomationID int64
 }
 
-// emailSends are the queued email.sent Events, in the order they were published.
+// emailSends are the queued message.sent Events, in the order they were published.
 func emailSends(t *testing.T, env *testhelper.TestEnv) []emailSend {
 	t.Helper()
-	sent := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailSent)
-	return lo.Map(sent, func(e *sendingevents.EmailEngagement, _ int) emailSend {
+	sent := testhelper.Queued[*sendingevents.MessageOutcome](t, env, systemevent.MessageSent)
+	return lo.Map(sent, func(e *sendingevents.MessageOutcome, _ int) emailSend {
 		return emailSend{To: e.Email, AutomationID: e.AutomationID}
 	})
 }
@@ -201,7 +201,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 
-	// Each automation send publishes email.sent, so an
+	// Each automation send publishes message.sent, so an
 	// automation send is segmentable through the same Event log as broadcast sends.
 	// Two email steps mean two send facts for this contact.
 	sends := emailSends(t, env)

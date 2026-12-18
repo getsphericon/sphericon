@@ -5,6 +5,7 @@ namespace Sphericon\Generated\Models;
 use Microsoft\Kiota\Abstractions\Enum;
 
 class EnrollmentFailureKind extends Enum {
+    public const EXECUTION = "execution";
     public const INVALID_BODY = "invalid_body";
     public const TIMEOUT = "timeout";
     public const BLOCKED_ADDRESS = "blocked_address";

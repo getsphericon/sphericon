@@ -126,7 +126,7 @@ func listQuery(s *ent.Scoped, f ListFilter) *ent.AutomationQuery {
 	if len(f.States) > 0 {
 		q = q.Where(automation.Or(lo.Map(f.States, func(s State, _ int) predicate.Automation { return s.where() })...))
 	}
-	return q.WithLiveAndDraftVersions()
+	return q.WithLiveAndDraftVersions().WithOccurrenceCursor()
 }
 
 // emailStep is the SQL/JSON path of an email step in a version's Steps: any object of the document,

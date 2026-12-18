@@ -95,7 +95,8 @@ func TestSiteSegmentTriggerPreservesReviewedSourceUntilRefresh(t *testing.T) {
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: refreshed.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: created.ID})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "Segment entry observation is unavailable")
+	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry observation`},
+		testhelper.FieldDetails(refused.Errors)["/trigger/condition/entries/0"])
 	enrollments, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	assert.Empty(t, enrollments.Items)
@@ -109,7 +110,7 @@ func TestSiteSegmentTriggerRejectsNestedEventThatOnlyPermitsCount(t *testing.T) 
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"email.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}`
+	const condition = `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"message.sent","channels":["email"]},"operator":"atLeast","times":1}]}]}`
 	source, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Delivery audience",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, condition),

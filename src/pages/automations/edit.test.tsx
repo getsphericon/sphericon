@@ -72,7 +72,7 @@ const NOW = '2026-01-01T00:00:00Z'
 
 // The Automation as stored with these steps in its draft, triggered by an email click.
 function stored(steps: AutomationStep[]): SiteAutomationResource {
-  return draftAutomation(steps, { trigger: eventTrigger('email.clicked') })
+  return draftAutomation(steps, { trigger: eventTrigger('message.clicked') })
 }
 
 const STORED = stored([
@@ -142,7 +142,7 @@ test('saving from the builder sends the name as typed, the trigger and the canva
         name: '  Renamed  ',
         trigger: {
           kind: 'event',
-          selection: { kind: 'system', action: 'email.clicked' },
+          selection: { kind: 'system', action: 'message.clicked' },
           entryPolicy: 'once',
           cooldownHours: 1,
           enrollmentKey: '',
@@ -231,14 +231,14 @@ test('the Trigger card suggests the property keys of recent events of its action
   await screen.getByRole('option', { name: 'order_id' }).click()
   await save(screen)
 
-  expect(asked).toContain('email.clicked')
+  expect(asked).toContain('message.clicked')
   await expect
     .poll(() => bodies)
     .toMatchObject([
       {
         trigger: {
           kind: 'event',
-          selection: { kind: 'system', action: 'email.clicked' },
+          selection: { kind: 'system', action: 'message.clicked' },
           enrollmentKey: 'order_id',
         },
       },
@@ -785,7 +785,7 @@ test('the builder edits the draft and shows it pending above the live version', 
       number: 2,
       trigger: {
         kind: 'event',
-        selection: { kind: 'system', action: 'email.clicked' },
+        selection: { kind: 'system', action: 'message.clicked' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',
@@ -800,7 +800,7 @@ test('the builder edits the draft and shows it pending above the live version', 
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('email.clicked')
+    .toHaveValue('message.clicked')
 })
 
 // An archived Automation is read-only until it is unarchived (ADR 0100): its edit URL opens its page,
@@ -1223,7 +1223,7 @@ test('a review refused for an unverified From links to Domains and opens nothing
 // clicks are a stronger signal, and saves.
 async function fillOpenAndSave(screen: Screen, field: Locator) {
   const warning = screen.getByText(/clicks are a stronger signal/i)
-  await field.fill('email.clicked')
+  await field.fill('message.clicked')
   await expect.element(warning).not.toBeInTheDocument()
   await field.fill('email.opened')
   await expect.element(warning).toBeVisible()
@@ -1262,7 +1262,7 @@ test.each([
 test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEventsActions({ body: eventActions(['email.sent', 'order.completed']) }),
+    handleSiteEventsActions({ body: eventActions(['message.sent', 'order.completed']) }),
   )
   await nodeButton(screen, 'Trigger').click()
   const trigger = screen.getByRole('combobox', { name: 'Trigger event' })
@@ -1277,5 +1277,5 @@ test("the Trigger event suggests the Workspace's own actions after the built-in 
     .map((option) => option.textContent)
   expect(options.at(0)).toBe('Became a contactcontact.created')
   expect(options.at(-1)).toBe('order.completed')
-  expect(options).not.toContain('Was sent an emailemail.sent')
+  expect(options).not.toContain('Message acceptedmessage.sent')
 })

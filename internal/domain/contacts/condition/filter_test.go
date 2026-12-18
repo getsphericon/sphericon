@@ -20,7 +20,7 @@ import (
 
 // filteredAction is the action of the Events the filters below are about: a message's System event,
 // so a sent-by test is one of its tests too.
-const filteredAction = systemevent.EmailClicked
+const filteredAction = systemevent.MessageClicked
 
 // filterHolds compiles f and runs its path in Postgres on doc, a JSON object.
 func filterHolds(t *testing.T, env *testhelper.TestEnv, f conditiontree.EventFilter, doc string) bool {

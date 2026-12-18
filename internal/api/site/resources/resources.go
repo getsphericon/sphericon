@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -255,6 +256,7 @@ import (
 // goverter:extend nilMailboxProvider
 // goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
+// goverter:extend optEnrollmentExitReason
 // goverter:extend timestampOf
 // goverter:extend tagNames
 // goverter:extend auditDiff
@@ -753,6 +755,7 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
+	// goverter:map . SegmentObservation | segmentObservation
 	// An Automation read as a row has no lint warnings of its email steps to show.
 	// goverter:map Warnings | noStepWarnings
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
@@ -766,6 +769,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
@@ -775,6 +779,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
@@ -790,6 +795,7 @@ type Converter interface {
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | noEnded
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
@@ -1232,6 +1238,7 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
+	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
@@ -1619,6 +1626,8 @@ type Converter interface {
 	CustomFieldTypeToResource(source customfield.Type) siteapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) siteapi.EnrollmentFailureKind
+	// goverter:enum:transform value
+	EnrollmentExitReasonToResource(source automationrun.ExitReason) siteapi.EnrollmentExitReason
 	// goverter:enum:transform value
 	EnrollmentProgressStateToResource(source automationrun.ProgressState) siteapi.EnrollmentProgressState
 	// goverter:enum:transform value
@@ -2572,6 +2581,10 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) siteapi.NilRa
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) siteapi.NilSkippedReason {
 	return convert.NilVia[siteapi.NilSkippedReason](v, c.SkippedReasonToResource)
+}
+
+func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) siteapi.OptEnrollmentExitReason {
+	return convert.OptVia[siteapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -3644,4 +3657,33 @@ func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata
 
 func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) siteapi.OptSiteEventSourcePreviousKey {
 	return convert.OptVia[siteapi.OptSiteEventSourcePreviousKey](key, c.EventSourcePreviousKeyToResource)
+}
+
+func segmentObservation(a *ent.Automation) siteapi.OptSegmentObservation {
+	c := a.Edges.OccurrenceCursor
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+		return siteapi.OptSegmentObservation{}
+	}
+	return siteapi.NewOptSegmentObservation(siteapi.SegmentObservation{
+		StartedAt:  timestamp(c.SpanStartedAt),
+		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
+		GapAt:      segmentObservationTime(c.SegmentGapAt),
+	})
+}
+
+func segmentObservationTime(t *time.Time) siteapi.OptTimestamp {
+	if t == nil {
+		return siteapi.OptTimestamp{}
+	}
+	return siteapi.NewOptTimestamp(timestamp(*t))
+}
+
+func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrollmentEntry {
+	if entry == nil {
+		return siteapi.OptSegmentEnrollmentEntry{}
+	}
+	return siteapi.NewOptSegmentEnrollmentEntry(siteapi.SegmentEnrollmentEntry{
+		Revision:   revision(entry.Revision),
+		ObservedAt: timestamp(entry.ObservedAt),
+	})
 }

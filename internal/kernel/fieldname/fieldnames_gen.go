@@ -335,6 +335,7 @@ const (
 	SecretsRetiring                               = "secretsRetiring"
 	SecretsSet                                    = "secretsSet"
 	SegmentID                                     = "segmentId"
+	SegmentObservation                            = "segmentObservation"
 	Selection                                     = "selection"
 	SendCap                                       = "sendCap"
 	SendState                                     = "sendState"

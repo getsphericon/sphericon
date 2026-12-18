@@ -34,7 +34,7 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 	o := Observation{ObservedAt: env.OccurredAt}
 	switch e := ev.(type) {
 	case *sendingevents.EmailEngagement:
-		if e.Machine || (e.Action != systemevent.EmailOpened && e.Action != systemevent.EmailClicked) {
+		if e.Machine || e.Action != systemevent.EmailOpened {
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
@@ -43,16 +43,11 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 			return o, false
 		}
 		o.MessageID, o.Action, o.BounceKind = e.OutboundMessageID, e.Action, e.BounceKind
-	case *sendingevents.SmsClicked:
+	case *sendingevents.MessageClick:
 		if e.Machine {
 			return o, false
 		}
-		o.MessageID, o.Action = e.OutboundMessageID, systemevent.SmsClicked
-	case *sendingevents.TelegramClicked:
-		if e.Machine {
-			return o, false
-		}
-		o.MessageID, o.Action = e.OutboundMessageID, systemevent.TelegramClicked
+		o.MessageID, o.Action = e.OutboundMessageID, systemevent.MessageClicked
 	case *contactevents.MessageUnsubscribed:
 		o.MessageID, o.Action = e.OutboundMessageID, contactevents.NameMessageUnsubscribed
 		// The publisher's own moment of the opt-out (a Telegram stop carries the button press's);
@@ -73,7 +68,7 @@ func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observa
 	case systemevent.EmailOpened:
 		_, err := m.StampOpened(ctx, s, o.MessageID, o.ObservedAt)
 		return err
-	case systemevent.EmailClicked, systemevent.SmsClicked, systemevent.TelegramClicked:
+	case systemevent.MessageClicked:
 		_, err := m.StampClicked(ctx, s, o.MessageID, o.ObservedAt)
 		return err
 	case contactevents.NameMessageUnsubscribed:

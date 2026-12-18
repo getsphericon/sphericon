@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -26,13 +27,17 @@ func TestMessageProjectionsKeepEarliestObservationsDespiteHandlingOrderAndWorker
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	publish := func(observed time.Time) {
 		t.Helper()
-		for _, action := range []string{systemevent.EmailOpened, systemevent.EmailClicked} {
-			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
-				Action: action, WorkspaceID: fixtures.AcmeID,
-				ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
-				OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
-			}))
-		}
+
+		require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailEngagement{
+			Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID,
+			ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
+			OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
+		}))
+		require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.MessageClick{
+			Channel: channels.Email, WorkspaceID: fixtures.AcmeID,
+			ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
+			OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
+		}))
 		for _, action := range []string{systemevent.EmailDelivered, systemevent.EmailBounced, systemevent.EmailComplained} {
 			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailDelivery{
 				Action: action, WorkspaceID: fixtures.AcmeID,

@@ -88,7 +88,8 @@ func triggers(p events.Published) bool {
 	if events.IsHistory(p.Envelope) {
 		return false
 	}
-	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine
+	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine &&
+		!events.NonreactiveOutcome(p.Projection.Action, p.Projection.Properties)
 }
 
 // firesRules wants what triggers wants, except an event a Rule's Action published (its envelope

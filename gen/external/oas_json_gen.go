@@ -7125,8 +7125,8 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionContactTagged
 	case AutomationExitActionContactUntagged:
 		*s = AutomationExitActionContactUntagged
-	case AutomationExitActionEmailClicked:
-		*s = AutomationExitActionEmailClicked
+	case AutomationExitActionMessageClicked:
+		*s = AutomationExitActionMessageClicked
 	case AutomationExitActionEmailEngagementTrackingDenied:
 		*s = AutomationExitActionEmailEngagementTrackingDenied
 	case AutomationExitActionEmailEngagementTrackingGranted:
@@ -7137,10 +7137,10 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionEmailUnsubscribed
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
+	case AutomationExitActionOnsiteFormClicked:
+		*s = AutomationExitActionOnsiteFormClicked
 	case AutomationExitActionOnsiteFormSubmitted:
 		*s = AutomationExitActionOnsiteFormSubmitted
-	case AutomationExitActionSMSClicked:
-		*s = AutomationExitActionSMSClicked
 	case AutomationExitActionSMSConfirmed:
 		*s = AutomationExitActionSMSConfirmed
 	case AutomationExitActionSMSDelivered:
@@ -7157,8 +7157,6 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionSMSUnsubscribed
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-	case AutomationExitActionTelegramClicked:
-		*s = AutomationExitActionTelegramClicked
 	case AutomationExitActionTelegramEngagementTrackingDenied:
 		*s = AutomationExitActionTelegramEngagementTrackingDenied
 	case AutomationExitActionTelegramEngagementTrackingGranted:
@@ -8185,8 +8183,8 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionContactTagged
 	case AutomationGoalActionContactUntagged:
 		*s = AutomationGoalActionContactUntagged
-	case AutomationGoalActionEmailClicked:
-		*s = AutomationGoalActionEmailClicked
+	case AutomationGoalActionMessageClicked:
+		*s = AutomationGoalActionMessageClicked
 	case AutomationGoalActionEmailEngagementTrackingDenied:
 		*s = AutomationGoalActionEmailEngagementTrackingDenied
 	case AutomationGoalActionEmailEngagementTrackingGranted:
@@ -8197,10 +8195,10 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionEmailUnsubscribed
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
+	case AutomationGoalActionOnsiteFormClicked:
+		*s = AutomationGoalActionOnsiteFormClicked
 	case AutomationGoalActionOnsiteFormSubmitted:
 		*s = AutomationGoalActionOnsiteFormSubmitted
-	case AutomationGoalActionSMSClicked:
-		*s = AutomationGoalActionSMSClicked
 	case AutomationGoalActionSMSConfirmed:
 		*s = AutomationGoalActionSMSConfirmed
 	case AutomationGoalActionSMSDelivered:
@@ -8217,8 +8215,6 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionSMSUnsubscribed
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-	case AutomationGoalActionTelegramClicked:
-		*s = AutomationGoalActionTelegramClicked
 	case AutomationGoalActionTelegramEngagementTrackingDenied:
 		*s = AutomationGoalActionTelegramEngagementTrackingDenied
 	case AutomationGoalActionTelegramEngagementTrackingGranted:
@@ -11034,6 +11030,12 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 		s.Live.Encode(e)
 	}
 	{
+		if s.SegmentObservation.Set {
+			e.FieldStart("segmentObservation")
+			s.SegmentObservation.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("draft")
 		s.Draft.Encode(e)
 	}
@@ -11061,19 +11063,20 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAutomationResource = [12]string{
+var jsonFieldsNameOfAutomationResource = [13]string{
 	0:  "id",
 	1:  "name",
 	2:  "topicId",
 	3:  "publicName",
 	4:  "activityState",
 	5:  "live",
-	6:  "draft",
-	7:  "archivedAt",
-	8:  "revision",
-	9:  "createdAt",
-	10: "updatedAt",
-	11: "ended",
+	6:  "segmentObservation",
+	7:  "draft",
+	8:  "archivedAt",
+	9:  "revision",
+	10: "createdAt",
+	11: "updatedAt",
+	12: "ended",
 }
 
 // Decode decodes AutomationResource from json.
@@ -11147,8 +11150,18 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"live\"")
 			}
+		case "segmentObservation":
+			if err := func() error {
+				s.SegmentObservation.Reset()
+				if err := s.SegmentObservation.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentObservation\"")
+			}
 		case "draft":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Draft.Decode(d); err != nil {
 					return err
@@ -11158,7 +11171,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"draft\"")
 			}
 		case "archivedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -11168,7 +11181,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -11178,7 +11191,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -11188,7 +11201,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -11217,8 +11230,8 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b11111111,
-		0b00000111,
+		0b10111111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -12670,8 +12683,8 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionContactTagged
 	case AutomationStartActionContactUntagged:
 		*s = AutomationStartActionContactUntagged
-	case AutomationStartActionEmailClicked:
-		*s = AutomationStartActionEmailClicked
+	case AutomationStartActionMessageClicked:
+		*s = AutomationStartActionMessageClicked
 	case AutomationStartActionEmailEngagementTrackingDenied:
 		*s = AutomationStartActionEmailEngagementTrackingDenied
 	case AutomationStartActionEmailEngagementTrackingGranted:
@@ -12682,10 +12695,10 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionEmailUnsubscribed
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
+	case AutomationStartActionOnsiteFormClicked:
+		*s = AutomationStartActionOnsiteFormClicked
 	case AutomationStartActionOnsiteFormSubmitted:
 		*s = AutomationStartActionOnsiteFormSubmitted
-	case AutomationStartActionSMSClicked:
-		*s = AutomationStartActionSMSClicked
 	case AutomationStartActionSMSConfirmed:
 		*s = AutomationStartActionSMSConfirmed
 	case AutomationStartActionSMSDelivered:
@@ -12702,8 +12715,6 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionSMSUnsubscribed
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-	case AutomationStartActionTelegramClicked:
-		*s = AutomationStartActionTelegramClicked
 	case AutomationStartActionTelegramEngagementTrackingDenied:
 		*s = AutomationStartActionTelegramEngagementTrackingDenied
 	case AutomationStartActionTelegramEngagementTrackingGranted:
@@ -16199,8 +16210,8 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionContactTagged
 	case AutomationWaitActionContactUntagged:
 		*s = AutomationWaitActionContactUntagged
-	case AutomationWaitActionEmailClicked:
-		*s = AutomationWaitActionEmailClicked
+	case AutomationWaitActionMessageClicked:
+		*s = AutomationWaitActionMessageClicked
 	case AutomationWaitActionEmailEngagementTrackingDenied:
 		*s = AutomationWaitActionEmailEngagementTrackingDenied
 	case AutomationWaitActionEmailEngagementTrackingGranted:
@@ -16211,10 +16222,10 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionEmailUnsubscribed
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
+	case AutomationWaitActionOnsiteFormClicked:
+		*s = AutomationWaitActionOnsiteFormClicked
 	case AutomationWaitActionOnsiteFormSubmitted:
 		*s = AutomationWaitActionOnsiteFormSubmitted
-	case AutomationWaitActionSMSClicked:
-		*s = AutomationWaitActionSMSClicked
 	case AutomationWaitActionSMSConfirmed:
 		*s = AutomationWaitActionSMSConfirmed
 	case AutomationWaitActionSMSDelivered:
@@ -16231,8 +16242,6 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionSMSUnsubscribed
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-	case AutomationWaitActionTelegramClicked:
-		*s = AutomationWaitActionTelegramClicked
 	case AutomationWaitActionTelegramEngagementTrackingDenied:
 		*s = AutomationWaitActionTelegramEngagementTrackingDenied
 	case AutomationWaitActionTelegramEngagementTrackingGranted:
@@ -35412,12 +35421,26 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch CountSystemEventAction(v) {
+	case CountSystemEventActionOnsiteFormShown:
+		*s = CountSystemEventActionOnsiteFormShown
+	case CountSystemEventActionOnsiteFormClosed:
+		*s = CountSystemEventActionOnsiteFormClosed
+	case CountSystemEventActionOnsiteFormClicked:
+		*s = CountSystemEventActionOnsiteFormClicked
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
-	case CountSystemEventActionEmailSent:
-		*s = CountSystemEventActionEmailSent
+	case CountSystemEventActionMessageClicked:
+		*s = CountSystemEventActionMessageClicked
+	case CountSystemEventActionMessageSent:
+		*s = CountSystemEventActionMessageSent
+	case CountSystemEventActionMessageSkipped:
+		*s = CountSystemEventActionMessageSkipped
+	case CountSystemEventActionMessageFailed:
+		*s = CountSystemEventActionMessageFailed
+	case CountSystemEventActionMessageUnconfirmed:
+		*s = CountSystemEventActionMessageUnconfirmed
 	case CountSystemEventActionEmailDelivered:
 		*s = CountSystemEventActionEmailDelivered
 	case CountSystemEventActionEmailDelayed:
@@ -35426,8 +35449,6 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionEmailDropped
 	case CountSystemEventActionEmailOpened:
 		*s = CountSystemEventActionEmailOpened
-	case CountSystemEventActionEmailClicked:
-		*s = CountSystemEventActionEmailClicked
 	case CountSystemEventActionEmailUnsubscribed:
 		*s = CountSystemEventActionEmailUnsubscribed
 	case CountSystemEventActionEmailBounced:
@@ -35450,32 +35471,26 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionAutomationGoalReached
 	case CountSystemEventActionAutomationExited:
 		*s = CountSystemEventActionAutomationExited
+	case CountSystemEventActionAutomationFailed:
+		*s = CountSystemEventActionAutomationFailed
 	case CountSystemEventActionTelegramBound:
 		*s = CountSystemEventActionTelegramBound
 	case CountSystemEventActionTelegramUnbound:
 		*s = CountSystemEventActionTelegramUnbound
 	case CountSystemEventActionTelegramReceived:
 		*s = CountSystemEventActionTelegramReceived
-	case CountSystemEventActionTelegramSent:
-		*s = CountSystemEventActionTelegramSent
-	case CountSystemEventActionTelegramClicked:
-		*s = CountSystemEventActionTelegramClicked
 	case CountSystemEventActionTelegramUnsubscribed:
 		*s = CountSystemEventActionTelegramUnsubscribed
 	case CountSystemEventActionTelegramResubscribed:
 		*s = CountSystemEventActionTelegramResubscribed
 	case CountSystemEventActionSMSReceived:
 		*s = CountSystemEventActionSMSReceived
-	case CountSystemEventActionSMSSent:
-		*s = CountSystemEventActionSMSSent
 	case CountSystemEventActionSMSDelivered:
 		*s = CountSystemEventActionSMSDelivered
 	case CountSystemEventActionSMSUndelivered:
 		*s = CountSystemEventActionSMSUndelivered
 	case CountSystemEventActionSMSConfirmed:
 		*s = CountSystemEventActionSMSConfirmed
-	case CountSystemEventActionSMSClicked:
-		*s = CountSystemEventActionSMSClicked
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
 	case CountSystemEventActionEmailEngagementTrackingGranted:
@@ -50680,6 +50695,54 @@ func (s *EnrollStepType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes EnrollmentExitReason as json.
+func (s EnrollmentExitReason) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EnrollmentExitReason from json.
+func (s *EnrollmentExitReason) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EnrollmentExitReason to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EnrollmentExitReason(v) {
+	case EnrollmentExitReasonConfigured:
+		*s = EnrollmentExitReasonConfigured
+	case EnrollmentExitReasonDeactivated:
+		*s = EnrollmentExitReasonDeactivated
+	case EnrollmentExitReasonDirect:
+		*s = EnrollmentExitReasonDirect
+	case EnrollmentExitReasonTelegramLink:
+		*s = EnrollmentExitReasonTelegramLink
+	case EnrollmentExitReasonReply:
+		*s = EnrollmentExitReasonReply
+	case EnrollmentExitReasonMerged:
+		*s = EnrollmentExitReasonMerged
+	default:
+		*s = EnrollmentExitReason(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EnrollmentExitReason) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EnrollmentExitReason) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *EnrollmentFailure) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -50824,6 +50887,8 @@ func (s *EnrollmentFailureKind) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch EnrollmentFailureKind(v) {
+	case EnrollmentFailureKindExecution:
+		*s = EnrollmentFailureKindExecution
 	case EnrollmentFailureKindInvalidBody:
 		*s = EnrollmentFailureKindInvalidBody
 	case EnrollmentFailureKindTimeout:
@@ -51192,6 +51257,18 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 		s.ProgressState.Encode(e)
 	}
 	{
+		if s.ExitReason.Set {
+			e.FieldStart("exitReason")
+			s.ExitReason.Encode(e)
+		}
+	}
+	{
+		if s.DecidingAction.Set {
+			e.FieldStart("decidingAction")
+			s.DecidingAction.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("ordinal")
 		e.Int32(s.Ordinal)
 	}
@@ -51205,6 +51282,12 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 		if s.Occurrence.Set {
 			e.FieldStart("occurrence")
 			s.Occurrence.Encode(e)
+		}
+	}
+	{
+		if s.SegmentEntry.Set {
+			e.FieldStart("segmentEntry")
+			s.SegmentEntry.Encode(e)
 		}
 	}
 	{
@@ -51277,25 +51360,28 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEnrollmentResource = [18]string{
+var jsonFieldsNameOfEnrollmentResource = [21]string{
 	0:  "id",
 	1:  "automationId",
 	2:  "contactId",
 	3:  "progressState",
-	4:  "ordinal",
-	5:  "keyValue",
-	6:  "occurrence",
-	7:  "currentStepId",
-	8:  "resumeAt",
-	9:  "deferredSince",
-	10: "deferralCause",
-	11: "failure",
-	12: "awaited",
-	13: "http",
-	14: "timeline",
-	15: "endedAt",
-	16: "createdAt",
-	17: "updatedAt",
+	4:  "exitReason",
+	5:  "decidingAction",
+	6:  "ordinal",
+	7:  "keyValue",
+	8:  "occurrence",
+	9:  "segmentEntry",
+	10: "currentStepId",
+	11: "resumeAt",
+	12: "deferredSince",
+	13: "deferralCause",
+	14: "failure",
+	15: "awaited",
+	16: "http",
+	17: "timeline",
+	18: "endedAt",
+	19: "createdAt",
+	20: "updatedAt",
 }
 
 // Decode decodes EnrollmentResource from json.
@@ -51347,8 +51433,28 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progressState\"")
 			}
+		case "exitReason":
+			if err := func() error {
+				s.ExitReason.Reset()
+				if err := s.ExitReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exitReason\"")
+			}
+		case "decidingAction":
+			if err := func() error {
+				s.DecidingAction.Reset()
+				if err := s.DecidingAction.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"decidingAction\"")
+			}
 		case "ordinal":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int32()
 				s.Ordinal = int32(v)
@@ -51378,6 +51484,16 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"occurrence\"")
+			}
+		case "segmentEntry":
+			if err := func() error {
+				s.SegmentEntry.Reset()
+				if err := s.SegmentEntry.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"segmentEntry\"")
 			}
 		case "currentStepId":
 			if err := func() error {
@@ -51430,7 +51546,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
 		case "awaited":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.Awaited = make([]KeptEvent, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -51448,7 +51564,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"awaited\"")
 			}
 		case "http":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.HTTP = make([]KeptResponse, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -51466,7 +51582,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"http\"")
 			}
 		case "timeline":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				s.Timeline = make([]EnrollmentTimelineStep, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -51494,7 +51610,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"endedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -51504,7 +51620,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 4
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -51523,9 +51639,9 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
-		0b00011111,
-		0b01110000,
-		0b00000011,
+		0b01001111,
+		0b10000000,
+		0b00011011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -51585,6 +51701,18 @@ func (s *EnrollmentTimeline) encodeFields(e *jx.Encoder) {
 		s.ProgressState.Encode(e)
 	}
 	{
+		if s.ExitReason.Set {
+			e.FieldStart("exitReason")
+			s.ExitReason.Encode(e)
+		}
+	}
+	{
+		if s.DecidingAction.Set {
+			e.FieldStart("decidingAction")
+			s.DecidingAction.Encode(e)
+		}
+	}
+	{
 		if s.KeyValue.Set {
 			e.FieldStart("keyValue")
 			s.KeyValue.Encode(e)
@@ -51604,13 +51732,22 @@ func (s *EnrollmentTimeline) encodeFields(e *jx.Encoder) {
 			s.EndedAt.Encode(e)
 		}
 	}
+	{
+		if s.Failure.Set {
+			e.FieldStart("failure")
+			s.Failure.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfEnrollmentTimeline = [4]string{
+var jsonFieldsNameOfEnrollmentTimeline = [7]string{
 	0: "progressState",
-	1: "keyValue",
-	2: "timeline",
-	3: "endedAt",
+	1: "exitReason",
+	2: "decidingAction",
+	3: "keyValue",
+	4: "timeline",
+	5: "endedAt",
+	6: "failure",
 }
 
 // Decode decodes EnrollmentTimeline from json.
@@ -51632,6 +51769,26 @@ func (s *EnrollmentTimeline) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progressState\"")
 			}
+		case "exitReason":
+			if err := func() error {
+				s.ExitReason.Reset()
+				if err := s.ExitReason.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"exitReason\"")
+			}
+		case "decidingAction":
+			if err := func() error {
+				s.DecidingAction.Reset()
+				if err := s.DecidingAction.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"decidingAction\"")
+			}
 		case "keyValue":
 			if err := func() error {
 				s.KeyValue.Reset()
@@ -51643,7 +51800,7 @@ func (s *EnrollmentTimeline) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"keyValue\"")
 			}
 		case "timeline":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Timeline = make([]EnrollmentTimelineStep, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -51670,6 +51827,16 @@ func (s *EnrollmentTimeline) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"endedAt\"")
 			}
+		case "failure":
+			if err := func() error {
+				s.Failure.Reset()
+				if err := s.Failure.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"failure\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -51680,7 +51847,7 @@ func (s *EnrollmentTimeline) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000101,
+		0b00010001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -71455,6 +71622,46 @@ func (s *OptEngagementTrackingObservationInput) UnmarshalJSON(data []byte) error
 	return s.Decode(d)
 }
 
+// Encode encodes EnrollmentExitReason as json.
+func (o OptEnrollmentExitReason) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes EnrollmentExitReason from json.
+func (o *OptEnrollmentExitReason) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptEnrollmentExitReason to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptEnrollmentExitReason) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptEnrollmentExitReason) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptEnrollmentExitReason{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes EnrollmentFailure as json.
 func (o OptEnrollmentFailure) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -73843,6 +74050,86 @@ func (s OptSegmentConditionInput) MarshalJSON() ([]byte, error) {
 func (s *OptSegmentConditionInput) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSegmentConditionInput{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SegmentEnrollmentEntry as json.
+func (o OptSegmentEnrollmentEntry) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SegmentEnrollmentEntry from json.
+func (o *OptSegmentEnrollmentEntry) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSegmentEnrollmentEntry to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSegmentEnrollmentEntry) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSegmentEnrollmentEntry) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSegmentEnrollmentEntry{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SegmentObservation as json.
+func (o OptSegmentObservation) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SegmentObservation from json.
+func (o *OptSegmentObservation) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSegmentObservation to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSegmentObservation) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSegmentObservation) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSegmentObservation{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -89866,8 +90153,8 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionContactTagged
 	case RuleTriggerActionContactUntagged:
 		*s = RuleTriggerActionContactUntagged
-	case RuleTriggerActionEmailClicked:
-		*s = RuleTriggerActionEmailClicked
+	case RuleTriggerActionMessageClicked:
+		*s = RuleTriggerActionMessageClicked
 	case RuleTriggerActionEmailEngagementTrackingDenied:
 		*s = RuleTriggerActionEmailEngagementTrackingDenied
 	case RuleTriggerActionEmailEngagementTrackingGranted:
@@ -89880,10 +90167,10 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionEmailUnsubscribed
 	case RuleTriggerActionEmailConfirmed:
 		*s = RuleTriggerActionEmailConfirmed
+	case RuleTriggerActionOnsiteFormClicked:
+		*s = RuleTriggerActionOnsiteFormClicked
 	case RuleTriggerActionOnsiteFormSubmitted:
 		*s = RuleTriggerActionOnsiteFormSubmitted
-	case RuleTriggerActionSMSClicked:
-		*s = RuleTriggerActionSMSClicked
 	case RuleTriggerActionSMSConfirmed:
 		*s = RuleTriggerActionSMSConfirmed
 	case RuleTriggerActionSMSDelivered:
@@ -89900,8 +90187,6 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionSMSUnsubscribed
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-	case RuleTriggerActionTelegramClicked:
-		*s = RuleTriggerActionTelegramClicked
 	case RuleTriggerActionTelegramEngagementTrackingDenied:
 		*s = RuleTriggerActionTelegramEngagementTrackingDenied
 	case RuleTriggerActionTelegramEngagementTrackingGranted:
@@ -91464,6 +91749,115 @@ func (s *SegmentConditionNodeSum) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SegmentEnrollmentEntry) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SegmentEnrollmentEntry) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("revision")
+		s.Revision.Encode(e)
+	}
+	{
+		e.FieldStart("observedAt")
+		s.ObservedAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSegmentEnrollmentEntry = [2]string{
+	0: "revision",
+	1: "observedAt",
+}
+
+// Decode decodes SegmentEnrollmentEntry from json.
+func (s *SegmentEnrollmentEntry) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SegmentEnrollmentEntry to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "revision":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Revision.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		case "observedAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ObservedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"observedAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SegmentEnrollmentEntry")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSegmentEnrollmentEntry) {
+					name = jsonFieldsNameOfSegmentEnrollmentEntry[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SegmentEnrollmentEntry) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SegmentEnrollmentEntry) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SegmentList) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -91580,6 +91974,134 @@ func (s *SegmentList) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SegmentList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SegmentObservation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SegmentObservation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("startedAt")
+		s.StartedAt.Encode(e)
+	}
+	{
+		if s.ObservedAt.Set {
+			e.FieldStart("observedAt")
+			s.ObservedAt.Encode(e)
+		}
+	}
+	{
+		if s.GapAt.Set {
+			e.FieldStart("gapAt")
+			s.GapAt.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfSegmentObservation = [3]string{
+	0: "startedAt",
+	1: "observedAt",
+	2: "gapAt",
+}
+
+// Decode decodes SegmentObservation from json.
+func (s *SegmentObservation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SegmentObservation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "startedAt":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StartedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startedAt\"")
+			}
+		case "observedAt":
+			if err := func() error {
+				s.ObservedAt.Reset()
+				if err := s.ObservedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"observedAt\"")
+			}
+		case "gapAt":
+			if err := func() error {
+				s.GapAt.Reset()
+				if err := s.GapAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"gapAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SegmentObservation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSegmentObservation) {
+					name = jsonFieldsNameOfSegmentObservation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SegmentObservation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SegmentObservation) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -105243,12 +105765,26 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch SystemEventAction(v) {
+	case SystemEventActionOnsiteFormShown:
+		*s = SystemEventActionOnsiteFormShown
+	case SystemEventActionOnsiteFormClosed:
+		*s = SystemEventActionOnsiteFormClosed
+	case SystemEventActionOnsiteFormClicked:
+		*s = SystemEventActionOnsiteFormClicked
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated
-	case SystemEventActionEmailSent:
-		*s = SystemEventActionEmailSent
+	case SystemEventActionMessageClicked:
+		*s = SystemEventActionMessageClicked
+	case SystemEventActionMessageSent:
+		*s = SystemEventActionMessageSent
+	case SystemEventActionMessageSkipped:
+		*s = SystemEventActionMessageSkipped
+	case SystemEventActionMessageFailed:
+		*s = SystemEventActionMessageFailed
+	case SystemEventActionMessageUnconfirmed:
+		*s = SystemEventActionMessageUnconfirmed
 	case SystemEventActionEmailDelivered:
 		*s = SystemEventActionEmailDelivered
 	case SystemEventActionEmailDelayed:
@@ -105257,8 +105793,6 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionEmailDropped
 	case SystemEventActionEmailOpened:
 		*s = SystemEventActionEmailOpened
-	case SystemEventActionEmailClicked:
-		*s = SystemEventActionEmailClicked
 	case SystemEventActionEmailUnsubscribed:
 		*s = SystemEventActionEmailUnsubscribed
 	case SystemEventActionEmailBounced:
@@ -105281,32 +105815,26 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionAutomationGoalReached
 	case SystemEventActionAutomationExited:
 		*s = SystemEventActionAutomationExited
+	case SystemEventActionAutomationFailed:
+		*s = SystemEventActionAutomationFailed
 	case SystemEventActionTelegramBound:
 		*s = SystemEventActionTelegramBound
 	case SystemEventActionTelegramUnbound:
 		*s = SystemEventActionTelegramUnbound
 	case SystemEventActionTelegramReceived:
 		*s = SystemEventActionTelegramReceived
-	case SystemEventActionTelegramSent:
-		*s = SystemEventActionTelegramSent
-	case SystemEventActionTelegramClicked:
-		*s = SystemEventActionTelegramClicked
 	case SystemEventActionTelegramUnsubscribed:
 		*s = SystemEventActionTelegramUnsubscribed
 	case SystemEventActionTelegramResubscribed:
 		*s = SystemEventActionTelegramResubscribed
 	case SystemEventActionSMSReceived:
 		*s = SystemEventActionSMSReceived
-	case SystemEventActionSMSSent:
-		*s = SystemEventActionSMSSent
 	case SystemEventActionSMSDelivered:
 		*s = SystemEventActionSMSDelivered
 	case SystemEventActionSMSUndelivered:
 		*s = SystemEventActionSMSUndelivered
 	case SystemEventActionSMSConfirmed:
 		*s = SystemEventActionSMSConfirmed
-	case SystemEventActionSMSClicked:
-		*s = SystemEventActionSMSClicked
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed
 	case SystemEventActionEmailEngagementTrackingGranted:

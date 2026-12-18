@@ -63,7 +63,7 @@ test('distinguishes all events from the selected events of a disabled endpoint',
         url: 'https://example.com/b',
         eventTypes: [
           { kind: 'system', action: 'email.opened' },
-          { kind: 'system', action: 'email.clicked' },
+          { kind: 'system', action: 'message.clicked' },
         ],
         enabled: false,
       }),
@@ -77,7 +77,7 @@ test('distinguishes all events from the selected events of a disabled endpoint',
   await expect.element(screen.getByText('Disabled', { exact: true })).toBeInTheDocument()
   await screen.getByRole('button', { name: '2 events' }).hover()
   await expect.element(screen.getByText('Opened an email')).toBeVisible()
-  await expect.element(screen.getByText('Clicked a link in an email')).toBeVisible()
+  await expect.element(screen.getByText('Clicked a link in a message')).toBeVisible()
 })
 
 test('pages and searches the endpoints through the route', async () => {

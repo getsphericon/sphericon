@@ -19,6 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -1126,7 +1127,7 @@ type UpdateInput struct {
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
 // still addressable (viewed, unarchived, its Enrollments listed).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
-	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions().Only(ctx)
+	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions().WithOccurrenceCursor().Only(ctx)
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -1229,7 +1230,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return &owner, nil
 		}
 	}
-	return m.life.Edit(ctx, s, id, input)
+	a, err := m.life.Edit(ctx, s, id, input)
+	if err != nil {
+		return nil, err
+	}
+	return a, loadSegmentObservation(ctx, s, a)
 }
 
 // edit is a change of an Automation's definition; nil fields keep the base's. The steps carry their
@@ -1668,7 +1673,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 		return err
 	}
 	if version.TriggerSegment != nil {
-		return ErrInvalidTrigger.On(fieldname.Trigger).With("Segment entry observation is unavailable")
+		if _, err := condition.ObserveSegmentEntry(version.TriggerSegment.Condition); err != nil {
+			return segmentConditionError(err)
+		}
 	}
 	for i, exit := range version.Exits {
 		if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
@@ -1822,7 +1829,7 @@ func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, au
 
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
-func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
+func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, previous *ent.AutomationVersion, wasActive bool) error {
 	update := l.AutomationVersion().UpdateOneID(version.ID)
 	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
 		update.SetTriggerChannelSnapshot(selectedChannels(eventMatcherOf(version)))
@@ -1854,6 +1861,9 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 
 	s := l.Scope()
 	now := v.m.now()
+	if err := prepareSegmentObservation(ctx, s, version, previous, wasActive, now); err != nil {
+		return err
+	}
 	if _, date := TriggerOf(version).(DateTrigger); date {
 		if err := resetCursor(ctx, s, version.AutomationID, now); err != nil {
 			return err
@@ -1925,6 +1935,13 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 	if users := slices.Concat(liveuse.Rules(enrolling), liveuse.Automations(enrollers)); len(users) > 0 {
 		return &liveuse.Error{What: liveuse.SubjectAutomation, Users: users}
 	}
+	// Order removal of the cursor after any Enrollment already admitting a crossing under
+	// the Automation's share lock. The archival move takes this same row lock.
+	owner := l.Automation().Query().Where(automation.ID(a.ID)).
+		ForUpdate(func(opts *sql.LockOptions) { opts.Strength = sql.LockNoKeyUpdate })
+	if _, err := owner.OnlyID(ctx); err != nil {
+		return err
+	}
 	active, err := l.AutomationRun().Query().
 		Where(automationrun.AutomationID(a.ID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
 		Count(ctx)
@@ -1934,7 +1951,7 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 	if active > 0 {
 		return &liveuse.Error{What: liveuse.SubjectAutomation, Users: []liveuse.User{liveuse.Enrollments(a.ID, a.Name, active)}}
 	}
-	return nil
+	return clearSegmentObservation(ctx, l.Scope(), a.ID)
 }
 
 // checkIntegration refuses an Integration that is missing or archived, the rule a Broadcast
@@ -2032,14 +2049,22 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 // 0065): the surfaces gate it by the publish scope. An archived Automation is unarchived before it
 // is published: ErrArchived.
 func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
-	return m.life.Publish(ctx, s, id, revision)
+	a, err := m.life.Publish(ctx, s, id, revision)
+	if err != nil {
+		return nil, err
+	}
+	return a, loadSegmentObservation(ctx, s, a)
 }
 
 // Revert drops the draft: the live version is again the Automation's latest. It is refused
 // unless there is a draft above a live version, since a never-published Automation's draft is
 // its whole definition. Revert is authoring. An archived Automation is read-only: ErrArchived.
 func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Automation, error) {
-	return m.life.Revert(ctx, s, id, revision)
+	a, err := m.life.Revert(ctx, s, id, revision)
+	if err != nil {
+		return nil, err
+	}
+	return a, loadSegmentObservation(ctx, s, a)
 }
 
 // Deactivated is what Deactivate did: the inactive Automation and how many Enrollments it ended.
@@ -2059,6 +2084,9 @@ type Deactivated struct {
 func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (Deactivated, error) {
 	var ended int
 	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher) (err error) {
+		if err := clearSegmentObservation(ctx, ts, id); err != nil {
+			return err
+		}
 		ended, err = endActive(ctx, ts, m.bus, id, m.now())
 		return err
 	})

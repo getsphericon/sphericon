@@ -16,6 +16,7 @@ export default defineConfig({
       'auditActions.*',
       'automations.enrollmentStatus.*',
       'automations.failureKind.*',
+      'automations.exitReason.*',
       'automations.skippedReason.*',
       'broadcasts.createTitles.*',
       'capturedMessages.surfaces.*',

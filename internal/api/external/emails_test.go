@@ -193,7 +193,7 @@ func TestExternalEmailsSendScope(t *testing.T) {
 }
 
 // A successful send writes a durable record (the trace), resolves the destination
-// to a contact when one exists, and publishes email.sent so the
+// to a contact when one exists, and publishes message.sent so the
 // send is segmentable like broadcast/automation sends.
 func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -219,8 +219,8 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	require.NotNil(t, rec.ContactID)
 	assert.Equal(t, contact.ID, *rec.ContactID, "destination resolved to the contact")
 
-	// email.sent is published once.
-	env.QueuedOne(t, systemevent.EmailSent, map[string]any{"email": fixtures.ContactAliceEmail})
+	// message.sent is published once.
+	env.QueuedOne(t, systemevent.MessageSent, map[string]any{"email": fixtures.ContactAliceEmail})
 }
 
 // A repeated Idempotency-Key replays the original outcome without a second send.
@@ -255,7 +255,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 }
 
 // A suppressed send still records a row and honors the idempotency key, but emits
-// no email and no email.sent event.
+// no email and no message.sent event.
 func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
@@ -274,8 +274,8 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, rec.DeliveryState)
 
-	sent := env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
-	assert.Empty(t, sent, "no send happened, so no email.sent")
+	sent := env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
+	assert.Empty(t, sent, "no send happened, so no message.sent")
 }
 
 // A send answers the Message it queued, and the Message reads again by its id with the status its

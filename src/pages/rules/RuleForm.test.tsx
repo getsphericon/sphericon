@@ -245,7 +245,7 @@ test('the trigger events are offered in groups: the System events by channel and
         'email.opened',
         'contact.tagged',
         'added_to_cart',
-        'email.clicked',
+        'message.clicked',
       ]),
     }),
   )
@@ -263,12 +263,12 @@ test('the trigger events are offered in groups: the System events by channel and
       .elements()
       .map((option) => option.textContent)
       .filter((text) =>
-        /contact\.tagged$|email\.(clicked|opened)$|^(added_to_cart|purchased)$/.test(text),
+        /contact\.tagged$|email\.opened$|message\.clicked$|^(added_to_cart|purchased)$/.test(text),
       ),
   ).toEqual([
     'Was taggedcontact.tagged',
-    'Clicked a link in an emailemail.clicked',
     'Opened an emailemail.opened',
+    'Clicked a link in a messagemessage.clicked',
     'added_to_cart',
     'purchased',
   ])
@@ -278,7 +278,7 @@ test('typing in the trigger events searches every group by the words and by the 
   serve(STORED)
   worker.use(
     handleSiteEventsActions({
-      body: eventActions(['email.opened', 'email.clicked', 'added_to_cart', 'opened_app']),
+      body: eventActions(['email.opened', 'message.clicked', 'added_to_cart', 'opened_app']),
     }),
   )
 

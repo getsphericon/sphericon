@@ -3,6 +3,7 @@ package automations
 import (
 	"context"
 	"errors"
+	"strconv"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -72,7 +74,7 @@ func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.Auto
 }
 
 // machineOf is the table over the Enrollments which selects, which read says stand in one state: one
-// Enrollment (machine) or a set the caller holds locked and knows to be active (endRuns), whose move
+// Enrollment (machine) or a set the caller holds locked and knows to be active (deactivateRuns), whose move
 // is one conditional update. The one place the state column is written, whatever the number of
 // Enrollments, so a set ends as one does.
 func machineOf(s *ent.Scoped, which predicate.AutomationRun, read func(context.Context) (automationrun.ProgressState, error), endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) *stateless.StateMachine {
@@ -117,10 +119,11 @@ func permitted(m *stateless.StateMachine) *stateless.StateMachine {
 }
 
 // endingEvents is the System event each end of an Enrollment records (#897). A `failed` Enrollment
-// records none: it is an operational failure, not something the Contact did.
+// also records its terminal outcome.
 var endingEvents = map[trigger]string{
 	triggerComplete:  systemevent.AutomationCompleted,
 	triggerExit:      systemevent.AutomationExited,
+	triggerFail:      systemevent.AutomationFailed,
 	triggerReachGoal: systemevent.AutomationGoalReached,
 }
 
@@ -130,38 +133,34 @@ var endingEvents = map[trigger]string{
 // the transaction of the move, so it is published iff this writer made the move.
 func move(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) error {
 	end, err := moved(ctx, s, runID, t, endedAt, extra)
-	if err != nil || end == nil {
+	if err != nil {
 		return err
 	}
 	return pub.Publish(events.PassingThrough(ctx, end.Passing...), end.Event)
 }
 
 // moved fires t on one Enrollment as move does, and returns the System event that records the
-// end, nil for a move that records none: the caller publishes it in the transaction of the move, in
+// end. The caller publishes it in the transaction of the move, in
 // the Enrollment's chain (ADR 0127) besides what its context's chain passed through (the Event that
 // ended the Enrollment, say).
 // An end other than a completion leaves the Step the Enrollment stood on (leaveOnEnd), and every end
 // clears the Events its Wait for event Steps and the responses its HTTP steps kept (clearKept).
-func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) (*events.Publication, error) {
+func moved(ctx context.Context, s *ent.Scoped, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) (events.Publication, error) {
 	if err := machine(s, runID, endedAt, extra).FireCtx(ctx, t); err != nil {
-		return nil, err
+		return events.Publication{}, err
 	}
 	if err := afterEnd(ctx, s, []int64{runID}, t, endedAt); err != nil {
-		return nil, err
+		return events.Publication{}, err
 	}
-	action, recorded := endingEvents[t]
-	if !recorded {
-		return nil, nil
-	}
-	run, err := s.AutomationRun().Query().Where(automationrun.ID(runID)).WithContact().Only(ctx)
+	run, err := s.AutomationRun().Query().Where(automationrun.ID(runID)).WithContact().WithVersion(enrollmentVersion).Only(ctx)
 	if err != nil {
-		return nil, err
+		return events.Publication{}, err
 	}
-	return new(endEvent(s, action, run)), nil
+	return endEvent(s, endingEvents[t], run), nil
 }
 
 // afterEnd is what the end t of the Enrollments runIDs, just moved out of `active` at endedAt,
-// leaves behind, the same for one Enrollment and for many (endRuns). Whatever the end, the copies of
+// leaves behind, the same for one Enrollment and for many (deactivateRuns). Whatever the end, the copies of
 // the Events its Wait for event Steps arrived on and the responses its HTTP steps kept go with it
 // (ADR 0136, ADR 0161). A completion leaves its last Step with how it did it (completeOn); any
 // other end leaves the Step the Enrollment stood on in the same move, with no outcome (ADR 0124).
@@ -181,17 +180,18 @@ func endEvent(s *ent.Scoped, action string, run *ent.AutomationRun) events.Publi
 	return events.Publication{Event: enrollmentChange(s, action, run), Passing: run.Chain}
 }
 
-// endRuns moves the active Enrollments runIDs, whose rows the caller holds locked, to the end t at
+// deactivateRuns moves the active Enrollments runIDs, whose rows the caller holds locked, to the end t at
 // endedAt in a few statements, as moved does for one: one update writes them (machineOf), afterEnd
 // clears what they kept, and their System events are published together (Bus.PublishManyIn) in
 // the transaction s is bound to. An Enrollment of runIDs that is gone (erased with its Contact) is
 // skipped. It returns the Enrollments it ended.
-func endRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64, t trigger, endedAt time.Time) (int, error) {
+func deactivateRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64, endedAt time.Time) (int, error) {
+	t := triggerExit
 	to := ends[t]
 	active := func(context.Context) (automationrun.ProgressState, error) {
 		return automationrun.ProgressStateActive, nil
 	}
-	err := machineOf(s, automationrun.IDIn(runIDs...), active, endedAt, nil).FireCtx(ctx, t)
+	err := machineOf(s, automationrun.IDIn(runIDs...), active, endedAt, endingDetails(automationrun.ExitReasonDeactivated, "")).FireCtx(ctx, t)
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return 0, nil // every one of them is gone: erased with its Contact
 	}
@@ -203,6 +203,7 @@ func endRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64
 		Where(automationrun.IDIn(runIDs...), automationrun.ProgressStateEQ(to)).
 		Order(ent.Asc(automationrun.FieldID)).
 		WithContact().
+		WithVersion(enrollmentVersion).
 		All(ctx)
 	if err != nil || len(runs) == 0 {
 		return 0, err
@@ -211,10 +212,7 @@ func endRuns(ctx context.Context, s *ent.Scoped, bus *events.Bus, runIDs []int64
 	if err := afterEnd(ctx, s, moved, t, endedAt); err != nil {
 		return 0, err
 	}
-	action, recorded := endingEvents[t]
-	if !recorded {
-		return len(runs), nil
-	}
+	action := endingEvents[t]
 	publications := lo.Map(runs, func(run *ent.AutomationRun, _ int) events.Publication {
 		return endEvent(s, action, run)
 	})
@@ -233,9 +231,40 @@ func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *orc
 	if c := run.Edges.Contact; c != nil {
 		email = lo.FromPtr(c.Email).String()
 	}
-	return &orchestrationevents.EnrollmentChange{
+	change := &orchestrationevents.EnrollmentChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: run.ContactID, Email: email, AutomationID: run.AutomationID,
+		EnrollmentID: strconv.FormatInt(run.ID, 10), AutomationVersion: run.Edges.Version.Version,
 	}
+	if action != systemevent.AutomationEnrolled {
+		change.StepID = run.CurrentStepID
+		change.Reason = string(lo.FromPtr(run.ExitReason))
+		change.DecidingAction = lo.FromPtr(run.DecidingAction)
+		change.FailureKind = string(lo.FromPtr(run.FailureKind))
+	}
+	return change
+}
+
+func enrollmentVersion(q *ent.AutomationVersionQuery) {
+	q.Select(automationversion.FieldVersion)
+}
+
+func endingDetails(reason automationrun.ExitReason, decidingAction string) func(*ent.AutomationRunScopedUpdate) {
+	return func(u *ent.AutomationRunScopedUpdate) {
+		if reason != "" {
+			u.SetExitReason(reason)
+		}
+		if decidingAction != "" {
+			u.SetDecidingAction(decidingAction)
+		}
+	}
+}
+
+func eventEndingDetails(t trigger, action string) func(*ent.AutomationRunScopedUpdate) {
+	var reason automationrun.ExitReason
+	if t == triggerExit {
+		reason = automationrun.ExitReasonConfigured
+	}
+	return endingDetails(reason, action)
 }
 
 // isActive reports, through the lifecycle table, whether the Enrollment as just loaded can still
@@ -321,13 +350,13 @@ func completeRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID
 	})
 }
 
-// failRun ends the Enrollment `failed` at now, the caller's clock, keeping the reason. It records no
-// System event. lifecycle.ErrInvalidTransition when it is no longer active.
-func failRun(ctx context.Context, s *ent.Scoped, runID int64, now time.Time, f failure) error {
-	return move(ctx, s, nil, runID, triggerFail, now, func(u *ent.AutomationRunScopedUpdate) {
-		if f.Kind != "" {
-			u.SetFailureKind(f.Kind)
-		}
+// failRun ends the Enrollment and records the safe failure category in the same transaction.
+func failRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, now time.Time, f failure) error {
+	if f.Kind == "" {
+		f.Kind = automationrun.FailureKindExecution
+	}
+	return move(ctx, s, pub, runID, triggerFail, now, func(u *ent.AutomationRunScopedUpdate) {
+		u.SetFailureKind(f.Kind)
 		if f.Status != 0 {
 			u.SetFailureStatus(f.Status)
 		}

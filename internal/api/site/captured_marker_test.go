@@ -39,7 +39,7 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 		return testhelper.Key(item.ID), item.Captured
 	})
 	assert.Equal(t, []int64{testhelper.Key(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
-	sent := env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": kept.ID})
+	sent := env.QueuedOne(t, systemevent.MessageSent, map[string]any{"outboundMessageId": kept.ID})
 	assert.Equal(t, true, sent.Data["captured"], "Activity says so too")
 	delivered := env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": kept.ID})
 	assert.Equal(t, true, delivered.Data["captured"])

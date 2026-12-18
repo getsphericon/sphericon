@@ -38,7 +38,6 @@ import { AutomationSettings } from './AutomationSettings.tsx'
 import { canvasFigures } from './canvasFigures.ts'
 import { allSteps, forkPaths, holdsKept, storedNames } from './definition.ts'
 import type { Flow } from './definition.ts'
-import { publishUnavailableFor } from './draftActions.ts'
 import { FailedEnrollments } from './FailedEnrollments.tsx'
 import { FlowCanvas } from './FlowCanvas.tsx'
 import {
@@ -472,7 +471,6 @@ export function AutomationBuilder({
                     automation.draft !== null ||
                     (automation.live !== null && automation.activityState !== 'active')
                   }
-                  publishUnavailable={publishUnavailableFor(t, automation)}
                   publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}
                   disabled={unsaved || held}

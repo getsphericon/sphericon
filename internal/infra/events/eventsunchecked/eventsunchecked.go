@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -48,7 +49,7 @@ type Subject struct {
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
 // contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
 // (Events not yet stitched, each matched with its Event source), for the Contact's phone by the sms.confirmed, SMS Engagement
-// tracking and sms.clicked Events of the number that name no Contact: consent the number gave before
+// tracking and SMS click Events of the number that name no Contact: consent the number gave before
 // any Contact had it (by the API or a START), a click of a text sent to the number alone, and
 // for its addresses by the Engagement tracking Events of an address that name no Contact, for the
 // same reason. Run it inside the Erasure's transaction.
@@ -87,14 +88,17 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	if phone != "" {
 		matches = append(matches, event.And(
 			event.ContactIDIsNil(),
-			event.ActionIn(systemevent.SmsConfirmed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied,
-				systemevent.SmsClicked),
+			event.Or(event.ActionIn(systemevent.SmsConfirmed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied),
+				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)),
+				event.ActionIn(systemevent.MessageOutcomeActions...)),
 			event.Phone(phone)))
 	}
 	if len(addresses) > 0 {
 		matches = append(matches, event.And(
 			event.ContactIDIsNil(),
-			event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
+			event.Or(event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
+				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.Email)),
+				event.ActionIn(systemevent.MessageOutcomeActions...)),
 			event.EmailIn(addresses...)))
 	}
 	for _, v := range visitors {

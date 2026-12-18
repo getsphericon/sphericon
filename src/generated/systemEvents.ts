@@ -2,6 +2,78 @@
 import type { SystemEventAction } from './site/types.gen.ts'
 
 export const systemEventCatalogue = {
+  "onsite_form.shown": {
+    "group": "website",
+    "identity": "optional",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "formId",
+      "versionId"
+    ],
+    "uses": {
+      "history": true,
+      "count": true,
+      "rule": false,
+      "start": false,
+      "exit": false,
+      "goal": false,
+      "wait": false,
+      "webhook": true
+    },
+    "filterKinds": {
+      "formId": "string",
+      "versionId": "string"
+    }
+  },
+  "onsite_form.closed": {
+    "group": "website",
+    "identity": "optional",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "formId",
+      "versionId"
+    ],
+    "uses": {
+      "history": true,
+      "count": true,
+      "rule": false,
+      "start": false,
+      "exit": false,
+      "goal": false,
+      "wait": false,
+      "webhook": true
+    },
+    "filterKinds": {
+      "formId": "string",
+      "versionId": "string"
+    }
+  },
+  "onsite_form.clicked": {
+    "group": "website",
+    "identity": "optional",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "formId",
+      "versionId"
+    ],
+    "uses": {
+      "history": true,
+      "count": true,
+      "rule": true,
+      "start": true,
+      "exit": true,
+      "goal": true,
+      "wait": true,
+      "webhook": true
+    },
+    "filterKinds": {
+      "formId": "string",
+      "versionId": "string"
+    }
+  },
   "onsite_form.submitted": {
     "group": "website",
     "identity": "optional",
@@ -66,17 +138,89 @@ export const systemEventCatalogue = {
     },
     "filterKinds": {}
   },
-  "email.sent": {
-    "group": "email",
+  "message.clicked": {
+    "group": "message",
     "identity": "optional",
     "erasure": "anonymize",
     "anonymousProperties": [
-      "sendingDomain"
+      "channel",
+      "machine",
+      "sendingDomain",
+      "surface"
     ],
     "filterKeys": [
       "url",
-      "via",
-      "automationStepId"
+      "automationStepId",
+      "surface",
+      "integrationId"
+    ],
+    "channelUses": [
+      {
+        "channel": "email",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "telegram",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "url": "string",
+      "automationStepId": "string",
+      "surface": "string",
+      "integrationId": "integer"
+    },
+    "filterChannels": {
+      "integrationId": [
+        "sms",
+        "telegram"
+      ]
+    }
+  },
+  "message.sent": {
+    "group": "message",
+    "identity": "optional",
+    "erasure": "anonymize",
+    "anonymousProperties": [
+      "channel",
+      "surface",
+      "reason",
+      "sendingDomain",
+      "captured"
+    ],
+    "filterKeys": [
+      "surface"
     ],
     "channelUses": [
       {
@@ -91,12 +235,213 @@ export const systemEventCatalogue = {
           "wait": false,
           "webhook": true
         }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "telegram",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
       }
     ],
     "filterKinds": {
-      "url": "string",
-      "via": "string",
-      "automationStepId": "string"
+      "surface": "string"
+    }
+  },
+  "message.skipped": {
+    "group": "message",
+    "identity": "optional",
+    "erasure": "anonymize",
+    "anonymousProperties": [
+      "channel",
+      "surface",
+      "reason",
+      "sendingDomain",
+      "captured"
+    ],
+    "filterKeys": [
+      "surface"
+    ],
+    "channelUses": [
+      {
+        "channel": "email",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "telegram",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "surface": "string"
+    }
+  },
+  "message.failed": {
+    "group": "message",
+    "identity": "optional",
+    "erasure": "anonymize",
+    "anonymousProperties": [
+      "channel",
+      "surface",
+      "reason",
+      "sendingDomain",
+      "captured"
+    ],
+    "filterKeys": [
+      "surface"
+    ],
+    "channelUses": [
+      {
+        "channel": "email",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "telegram",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "surface": "string"
+    }
+  },
+  "message.unconfirmed": {
+    "group": "message",
+    "identity": "optional",
+    "erasure": "anonymize",
+    "anonymousProperties": [
+      "channel",
+      "surface",
+      "reason",
+      "sendingDomain",
+      "captured"
+    ],
+    "filterKeys": [
+      "surface"
+    ],
+    "channelUses": [
+      {
+        "channel": "email",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      },
+      {
+        "channel": "telegram",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": false,
+          "start": false,
+          "exit": false,
+          "goal": false,
+          "wait": false,
+          "webhook": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "surface": "string"
     }
   },
   "email.delivered": {
@@ -178,39 +523,6 @@ export const systemEventCatalogue = {
     "filterKinds": {}
   },
   "email.opened": {
-    "group": "email",
-    "identity": "optional",
-    "erasure": "anonymize",
-    "anonymousProperties": [
-      "sendingDomain"
-    ],
-    "filterKeys": [
-      "url",
-      "via",
-      "automationStepId"
-    ],
-    "channelUses": [
-      {
-        "channel": "email",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": true,
-          "start": true,
-          "exit": true,
-          "goal": true,
-          "wait": true,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {
-      "url": "string",
-      "via": "string",
-      "automationStepId": "string"
-    }
-  },
-  "email.clicked": {
     "group": "email",
     "identity": "optional",
     "erasure": "anonymize",
@@ -517,6 +829,28 @@ export const systemEventCatalogue = {
       "automationId": "integer"
     }
   },
+  "automation.failed": {
+    "group": "automation",
+    "identity": "linked",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "automationId"
+    ],
+    "uses": {
+      "history": true,
+      "count": true,
+      "rule": false,
+      "start": false,
+      "exit": false,
+      "goal": false,
+      "wait": false,
+      "webhook": true
+    },
+    "filterKinds": {
+      "automationId": "integer"
+    }
+  },
   "telegram.bound": {
     "group": "telegram",
     "identity": "linked",
@@ -598,60 +932,6 @@ export const systemEventCatalogue = {
     "filterKinds": {
       "integrationId": "integer",
       "text": "string"
-    }
-  },
-  "telegram.sent": {
-    "group": "telegram",
-    "identity": "linked",
-    "erasure": "anonymize",
-    "anonymousProperties": [],
-    "filterKeys": [],
-    "channelUses": [
-      {
-        "channel": "telegram",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {}
-  },
-  "telegram.clicked": {
-    "group": "telegram",
-    "identity": "linked",
-    "erasure": "anonymize",
-    "anonymousProperties": [],
-    "filterKeys": [
-      "url",
-      "integrationId",
-      "automationStepId"
-    ],
-    "channelUses": [
-      {
-        "channel": "telegram",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": true,
-          "start": true,
-          "exit": true,
-          "goal": true,
-          "wait": true,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {
-      "url": "string",
-      "integrationId": "integer",
-      "automationStepId": "string"
     }
   },
   "telegram.unsubscribed": {
@@ -749,29 +1029,6 @@ export const systemEventCatalogue = {
       "text": "string"
     }
   },
-  "sms.sent": {
-    "group": "sms",
-    "identity": "linked",
-    "erasure": "anonymize",
-    "anonymousProperties": [],
-    "filterKeys": [],
-    "channelUses": [
-      {
-        "channel": "sms",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": false,
-          "start": false,
-          "exit": false,
-          "goal": false,
-          "wait": false,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {}
-  },
   "sms.delivered": {
     "group": "sms",
     "identity": "linked",
@@ -857,37 +1114,6 @@ export const systemEventCatalogue = {
     "filterKinds": {
       "provenance": "string",
       "liftedRefusal": "boolean"
-    }
-  },
-  "sms.clicked": {
-    "group": "sms",
-    "identity": "linked",
-    "erasure": "anonymize",
-    "anonymousProperties": [],
-    "filterKeys": [
-      "url",
-      "integrationId",
-      "automationStepId"
-    ],
-    "channelUses": [
-      {
-        "channel": "sms",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": true,
-          "start": true,
-          "exit": true,
-          "goal": true,
-          "wait": true,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {
-      "url": "string",
-      "integrationId": "integer",
-      "automationStepId": "string"
     }
   },
   "sms.unsubscribed": {

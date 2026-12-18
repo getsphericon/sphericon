@@ -77,6 +77,8 @@ type Event struct {
 	Backfill bool `json:"backfill,omitempty"`
 	// SendLocked holds the value of the "send_locked" field.
 	SendLocked bool `json:"send_locked,omitempty"`
+	// AutomationChain holds the value of the "automation_chain" field.
+	AutomationChain []int64 `json:"automation_chain,omitempty"`
 	// LinkedOnRecording holds the value of the "linked_on_recording" field.
 	LinkedOnRecording bool `json:"linked_on_recording,omitempty"`
 	// RuleCaused holds the value of the "rule_caused" field.
@@ -192,7 +194,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case event.FieldAutomationStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case event.FieldProperties:
+		case event.FieldProperties, event.FieldAutomationChain:
 			values[i] = new([]byte)
 		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked, event.FieldLinkedOnRecording, event.FieldRuleCaused:
 			values[i] = new(sql.NullBool)
@@ -388,6 +390,14 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SendLocked = value.Bool
 			}
+		case event.FieldAutomationChain:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_chain", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AutomationChain); err != nil {
+					return fmt.Errorf("unmarshal field automation_chain: %w", err)
+				}
+			}
 		case event.FieldLinkedOnRecording:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field linked_on_recording", values[i])
@@ -571,6 +581,9 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("send_locked=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SendLocked))
+	builder.WriteString(", ")
+	builder.WriteString("automation_chain=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AutomationChain))
 	builder.WriteString(", ")
 	builder.WriteString("linked_on_recording=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LinkedOnRecording))

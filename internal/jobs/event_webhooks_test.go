@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/samber/lo"
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -285,6 +287,80 @@ func TestWebhookWorkerDeliversOnlyTheSelectedChannel(t *testing.T) {
 	assert.Equal(t, systemevent.ContactOptOutsCarried, payload.Type)
 	assert.Equal(t, "sms", payload.Data.Channel)
 	assert.Empty(t, payloads)
+}
+
+// Every final send outcome reaches only endpoints that select its Channel, using the
+// same signed payload subscribers receive for a real occurrence.
+func TestFinalSendOutcomesUseTheSelectedChannelInSignedDelivery(t *testing.T) {
+	type call struct {
+		body   []byte
+		header http.Header
+	}
+	received := make(chan call, 24)
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		body, err := io.ReadAll(req.Body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		received <- call{body, req.Header.Clone()}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(receiver.Close)
+	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	actions := []struct{ action, reason string }{
+		{"message.sent", ""}, {"message.skipped", "suppressed"},
+		{"message.failed", "invalid_content"}, {"message.unconfirmed", "lease_expired"},
+	}
+	var selections []siteapi.WebhookEventSelectionInput
+	for _, outcome := range actions {
+		selection := siteapi.SystemWebhookSelectionInput{
+			Kind:     siteapi.SystemWebhookSelectionInputKindSystem,
+			Action:   siteapi.SystemEventAction(outcome.action),
+			Channels: []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS},
+		}
+		selections = append(selections, siteapi.WebhookEventSelectionInput{
+			OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(selection),
+		})
+	}
+	// test writes: the endpoint selects final outcomes for SMS only.
+	endpoint, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
+		URL: "https://example.com/outcomes", EventTypes: selections,
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	signer, err := standardwebhooks.NewWebhook(endpoint.Secret)
+	require.NoError(t, err)
+
+	for i, outcome := range actions {
+		for j, channel := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+			// test writes: drive each action and Channel through the real bus and signed delivery.
+			publishEvent(t, env, &sendingevents.MessageOutcome{
+				Action: outcome.action, Reason: outcome.reason, Channel: channel, WorkspaceID: fixtures.AcmeID,
+				OutboundMessageID: int64(100 + i*3 + j), Surface: "broadcast",
+			})
+		}
+	}
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+
+	var delivered []string
+	for len(received) > 0 {
+		call := <-received
+		require.NoError(t, signer.Verify(call.body, call.header))
+		var payload struct {
+			Type string `json:"type"`
+			Data struct {
+				Channel string `json:"channel"`
+				Surface string `json:"surface"`
+			} `json:"data"`
+		}
+		require.NoError(t, json.Unmarshal(call.body, &payload))
+		assert.Equal(t, "sms", payload.Data.Channel)
+		assert.Equal(t, "broadcast", payload.Data.Surface)
+		delivered = append(delivered, payload.Type)
+	}
+	assert.ElementsMatch(t, []string{"message.sent", "message.skipped", "message.failed", "message.unconfirmed"}, delivered)
 }
 
 func webhookFixtureAction(name string) string {

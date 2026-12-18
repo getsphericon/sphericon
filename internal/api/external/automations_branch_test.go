@@ -167,8 +167,8 @@ func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, known := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"email.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
-	_, unknown := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"email.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
+	_, known := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
+	_, unknown := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
 	_, notAMessage := saveBranch(t, c, branchOnSender(`{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID))
 
 	require.NoError(t, known)

@@ -88,6 +88,11 @@ func VersionID(v int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldEQ(FieldVersionID, v))
 }
 
+// DecidingAction applies equality check predicate on the "deciding_action" field. It's identical to DecidingActionEQ.
+func DecidingAction(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldDecidingAction, v))
+}
+
 // BeganAt applies equality check predicate on the "began_at" field. It's identical to BeganAtEQ.
 func BeganAt(v time.Time) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldEQ(FieldBeganAt, v))
@@ -264,6 +269,16 @@ func WorkspaceIDNotIn(vs ...int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
+// SegmentEntryIsNil applies the IsNil predicate on the "segment_entry" field.
+func SegmentEntryIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldSegmentEntry))
+}
+
+// SegmentEntryNotNil applies the NotNil predicate on the "segment_entry" field.
+func SegmentEntryNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldSegmentEntry))
+}
+
 // AutomationIDEQ applies the EQ predicate on the "automation_id" field.
 func AutomationIDEQ(v int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldEQ(FieldAutomationID, v))
@@ -342,6 +357,111 @@ func ProgressStateIn(vs ...ProgressState) predicate.AutomationRun {
 // ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
 func ProgressStateNotIn(vs ...ProgressState) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotIn(FieldProgressState, vs...))
+}
+
+// ExitReasonEQ applies the EQ predicate on the "exit_reason" field.
+func ExitReasonEQ(v ExitReason) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldExitReason, v))
+}
+
+// ExitReasonNEQ applies the NEQ predicate on the "exit_reason" field.
+func ExitReasonNEQ(v ExitReason) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNEQ(FieldExitReason, v))
+}
+
+// ExitReasonIn applies the In predicate on the "exit_reason" field.
+func ExitReasonIn(vs ...ExitReason) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIn(FieldExitReason, vs...))
+}
+
+// ExitReasonNotIn applies the NotIn predicate on the "exit_reason" field.
+func ExitReasonNotIn(vs ...ExitReason) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotIn(FieldExitReason, vs...))
+}
+
+// ExitReasonIsNil applies the IsNil predicate on the "exit_reason" field.
+func ExitReasonIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldExitReason))
+}
+
+// ExitReasonNotNil applies the NotNil predicate on the "exit_reason" field.
+func ExitReasonNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldExitReason))
+}
+
+// DecidingActionEQ applies the EQ predicate on the "deciding_action" field.
+func DecidingActionEQ(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldDecidingAction, v))
+}
+
+// DecidingActionNEQ applies the NEQ predicate on the "deciding_action" field.
+func DecidingActionNEQ(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNEQ(FieldDecidingAction, v))
+}
+
+// DecidingActionIn applies the In predicate on the "deciding_action" field.
+func DecidingActionIn(vs ...string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIn(FieldDecidingAction, vs...))
+}
+
+// DecidingActionNotIn applies the NotIn predicate on the "deciding_action" field.
+func DecidingActionNotIn(vs ...string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotIn(FieldDecidingAction, vs...))
+}
+
+// DecidingActionGT applies the GT predicate on the "deciding_action" field.
+func DecidingActionGT(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGT(FieldDecidingAction, v))
+}
+
+// DecidingActionGTE applies the GTE predicate on the "deciding_action" field.
+func DecidingActionGTE(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldGTE(FieldDecidingAction, v))
+}
+
+// DecidingActionLT applies the LT predicate on the "deciding_action" field.
+func DecidingActionLT(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLT(FieldDecidingAction, v))
+}
+
+// DecidingActionLTE applies the LTE predicate on the "deciding_action" field.
+func DecidingActionLTE(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldLTE(FieldDecidingAction, v))
+}
+
+// DecidingActionContains applies the Contains predicate on the "deciding_action" field.
+func DecidingActionContains(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldContains(FieldDecidingAction, v))
+}
+
+// DecidingActionHasPrefix applies the HasPrefix predicate on the "deciding_action" field.
+func DecidingActionHasPrefix(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldHasPrefix(FieldDecidingAction, v))
+}
+
+// DecidingActionHasSuffix applies the HasSuffix predicate on the "deciding_action" field.
+func DecidingActionHasSuffix(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldHasSuffix(FieldDecidingAction, v))
+}
+
+// DecidingActionIsNil applies the IsNil predicate on the "deciding_action" field.
+func DecidingActionIsNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIsNull(FieldDecidingAction))
+}
+
+// DecidingActionNotNil applies the NotNil predicate on the "deciding_action" field.
+func DecidingActionNotNil() predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotNull(FieldDecidingAction))
+}
+
+// DecidingActionEqualFold applies the EqualFold predicate on the "deciding_action" field.
+func DecidingActionEqualFold(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEqualFold(FieldDecidingAction, v))
+}
+
+// DecidingActionContainsFold applies the ContainsFold predicate on the "deciding_action" field.
+func DecidingActionContainsFold(v string) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldContainsFold(FieldDecidingAction, v))
 }
 
 // BeganAtEQ applies the EQ predicate on the "began_at" field.

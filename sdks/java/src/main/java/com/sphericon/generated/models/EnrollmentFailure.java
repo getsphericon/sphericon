@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+ * The failure category and any diagnostics from its HTTP Step.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class EnrollmentFailure implements AdditionalDataHolder, BackedModel, Parsable {

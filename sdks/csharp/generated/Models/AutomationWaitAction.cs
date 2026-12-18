@@ -39,9 +39,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ContactUntagged,
         #pragma warning restore CS1591
-        [EnumMember(Value = "email.clicked")]
+        [EnumMember(Value = "message.clicked")]
         #pragma warning disable CS1591
-        EmailClicked,
+        MessageClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "email.engagement_tracking_denied")]
         #pragma warning disable CS1591
@@ -63,13 +63,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         EmailConfirmed,
         #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.clicked")]
+        #pragma warning disable CS1591
+        Onsite_formClicked,
+        #pragma warning restore CS1591
         [EnumMember(Value = "onsite_form.submitted")]
         #pragma warning disable CS1591
         Onsite_formSubmitted,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms.clicked")]
-        #pragma warning disable CS1591
-        SmsClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "sms.confirmed")]
         #pragma warning disable CS1591
@@ -102,10 +102,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "telegram.bound")]
         #pragma warning disable CS1591
         TelegramBound,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.clicked")]
-        #pragma warning disable CS1591
-        TelegramClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "telegram.engagement_tracking_denied")]
         #pragma warning disable CS1591

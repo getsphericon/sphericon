@@ -397,7 +397,7 @@ test('a loaded Tag shows its name and is edited as the Tag it tests', async () =
 // all time: it counts only the Events kept (ADR 0153).
 const clickedLastMonth: SegmentCondition = and({
   kind: 'event',
-  selection: { kind: 'system', action: 'email.clicked', channels: ['email'] },
+  selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
   operator: 'atLeast',
   times: 2,
   filter: and(
@@ -415,7 +415,7 @@ const clickedLastMonth: SegmentCondition = and({
 function serveClicks() {
   worker.use(
     handleSiteEventsActions({
-      body: eventActions(['email.clicked'], { messageActions: ['email.clicked'] }),
+      body: eventActions(['message.clicked'], { messageActions: ['message.clicked'] }),
     }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: ['url'] } }),

@@ -15,8 +15,19 @@ enum CountSystemEventAction {
   /** A Contact was created */
   contactCreated: "contact.created",
 
-  /** An email was handed to the provider */
-  emailSent: "email.sent",
+  /** A provider accepted the Outbound message. */
+  messageClicked: "message.clicked",
+
+  messageSent: "message.sent",
+
+  /** The Outbound message was finally skipped. */
+  messageSkipped: "message.skipped",
+
+  /** The Outbound message permanently failed. */
+  messageFailed: "message.failed",
+
+  /** The provider may have accepted the Outbound message. */
+  messageUnconfirmed: "message.unconfirmed",
 
   /** An email reached the recipient's server */
   emailDelivered: "email.delivered",
@@ -31,8 +42,6 @@ enum CountSystemEventAction {
   emailOpened: "email.opened",
 
   /** The Contact clicked a link of an email */
-  emailClicked: "email.clicked",
-
   /** The Contact unsubscribed from email */
   emailUnsubscribed: "email.unsubscribed",
 
@@ -66,6 +75,9 @@ enum CountSystemEventAction {
   /** The Contact left an Automation on an exit event */
   automationExited: "automation.exited",
 
+  /** An Enrollment ended because its execution failed. */
+  automationFailed: "automation.failed",
+
   /** A Telegram chat was bound to the Contact */
   telegramBound: "telegram.bound",
 
@@ -75,12 +87,7 @@ enum CountSystemEventAction {
   /** The Contact sent the Telegram bot a message */
   telegramReceived: "telegram.received",
 
-  /** Telegram accepted a message for the Contact */
-  telegramSent: "telegram.sent",
-
   /** The Contact clicked a link of a Telegram message */
-  telegramClicked: "telegram.clicked",
-
   /** The Contact stopped the Workspace's Telegram marketing */
   telegramUnsubscribed: "telegram.unsubscribed",
 
@@ -89,9 +96,6 @@ enum CountSystemEventAction {
 
   /** The Contact sent a text to an SMS Integration's sender */
   smsReceived: "sms.received",
-
-  /** The SMS provider accepted a text for the Contact */
-  smsSent: "sms.sent",
 
   /** A text reached the Contact's phone */
   smsDelivered: "sms.delivered",
@@ -103,8 +107,6 @@ enum CountSystemEventAction {
   smsConfirmed: "sms.confirmed",
 
   /** The Contact clicked a link of a text */
-  smsClicked: "sms.clicked",
-
   /** The Contact's number opted out of the Workspace's SMS marketing */
   smsUnsubscribed: "sms.unsubscribed",
 

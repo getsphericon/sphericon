@@ -397,7 +397,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 		if err != nil || !locked {
 			return err
 		}
-		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, nil)
+		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return true, nil

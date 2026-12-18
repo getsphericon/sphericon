@@ -8,14 +8,20 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SystemEventAction implements ValuedEnum {
+    Onsite_formShown("onsite_form.shown"),
+    Onsite_formClosed("onsite_form.closed"),
+    Onsite_formClicked("onsite_form.clicked"),
     Onsite_formSubmitted("onsite_form.submitted"),
     ContactCreated("contact.created"),
-    EmailSent("email.sent"),
+    MessageClicked("message.clicked"),
+    MessageSent("message.sent"),
+    MessageSkipped("message.skipped"),
+    MessageFailed("message.failed"),
+    MessageUnconfirmed("message.unconfirmed"),
     EmailDelivered("email.delivered"),
     EmailDelayed("email.delayed"),
     EmailDropped("email.dropped"),
     EmailOpened("email.opened"),
-    EmailClicked("email.clicked"),
     EmailUnsubscribed("email.unsubscribed"),
     EmailBounced("email.bounced"),
     EmailComplained("email.complained"),
@@ -27,19 +33,16 @@ public enum SystemEventAction implements ValuedEnum {
     AutomationCompleted("automation.completed"),
     AutomationGoal_reached("automation.goal_reached"),
     AutomationExited("automation.exited"),
+    AutomationFailed("automation.failed"),
     TelegramBound("telegram.bound"),
     TelegramUnbound("telegram.unbound"),
     TelegramReceived("telegram.received"),
-    TelegramSent("telegram.sent"),
-    TelegramClicked("telegram.clicked"),
     TelegramUnsubscribed("telegram.unsubscribed"),
     TelegramResubscribed("telegram.resubscribed"),
     SmsReceived("sms.received"),
-    SmsSent("sms.sent"),
     SmsDelivered("sms.delivered"),
     SmsUndelivered("sms.undelivered"),
     SmsConfirmed("sms.confirmed"),
-    SmsClicked("sms.clicked"),
     SmsUnsubscribed("sms.unsubscribed"),
     EmailEngagement_tracking_granted("email.engagement_tracking_granted"),
     EmailEngagement_tracking_denied("email.engagement_tracking_denied"),
@@ -61,14 +64,20 @@ public enum SystemEventAction implements ValuedEnum {
     public static SystemEventAction forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
+            case "onsite_form.shown": return Onsite_formShown;
+            case "onsite_form.closed": return Onsite_formClosed;
+            case "onsite_form.clicked": return Onsite_formClicked;
             case "onsite_form.submitted": return Onsite_formSubmitted;
             case "contact.created": return ContactCreated;
-            case "email.sent": return EmailSent;
+            case "message.clicked": return MessageClicked;
+            case "message.sent": return MessageSent;
+            case "message.skipped": return MessageSkipped;
+            case "message.failed": return MessageFailed;
+            case "message.unconfirmed": return MessageUnconfirmed;
             case "email.delivered": return EmailDelivered;
             case "email.delayed": return EmailDelayed;
             case "email.dropped": return EmailDropped;
             case "email.opened": return EmailOpened;
-            case "email.clicked": return EmailClicked;
             case "email.unsubscribed": return EmailUnsubscribed;
             case "email.bounced": return EmailBounced;
             case "email.complained": return EmailComplained;
@@ -80,19 +89,16 @@ public enum SystemEventAction implements ValuedEnum {
             case "automation.completed": return AutomationCompleted;
             case "automation.goal_reached": return AutomationGoal_reached;
             case "automation.exited": return AutomationExited;
+            case "automation.failed": return AutomationFailed;
             case "telegram.bound": return TelegramBound;
             case "telegram.unbound": return TelegramUnbound;
             case "telegram.received": return TelegramReceived;
-            case "telegram.sent": return TelegramSent;
-            case "telegram.clicked": return TelegramClicked;
             case "telegram.unsubscribed": return TelegramUnsubscribed;
             case "telegram.resubscribed": return TelegramResubscribed;
             case "sms.received": return SmsReceived;
-            case "sms.sent": return SmsSent;
             case "sms.delivered": return SmsDelivered;
             case "sms.undelivered": return SmsUndelivered;
             case "sms.confirmed": return SmsConfirmed;
-            case "sms.clicked": return SmsClicked;
             case "sms.unsubscribed": return SmsUnsubscribed;
             case "email.engagement_tracking_granted": return EmailEngagement_tracking_granted;
             case "email.engagement_tracking_denied": return EmailEngagement_tracking_denied;

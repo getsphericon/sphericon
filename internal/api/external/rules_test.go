@@ -78,7 +78,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	res, err := author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Tag who clicks",
-		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.EmailClicked),
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Actions:       []externalapi.RuleActionInput{applyTagAction("clicker")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
@@ -93,7 +93,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Typo",
-		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.EmailClicked),
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
 	}, externalapi.RulesCreateParams{})
@@ -101,10 +101,10 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Clicked twice this week",
-		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.EmailClicked),
+		TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, systemevent.MessageClicked),
 		Actions:       []externalapi.RuleActionInput{applyTagAction("keen")},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
-			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.clicked","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`)),
+			`{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`)),
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 

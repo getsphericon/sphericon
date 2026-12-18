@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationRun is the model entity for the AutomationRun schema.
@@ -32,6 +33,8 @@ type AutomationRun struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
+	// SegmentEntry holds the value of the "segment_entry" field.
+	SegmentEntry *segmenttrigger.Entry `json:"segment_entry,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID int64 `json:"automation_id,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
@@ -40,6 +43,10 @@ type AutomationRun struct {
 	VersionID int64 `json:"version_id,omitempty"`
 	// ProgressState holds the value of the "progress_state" field.
 	ProgressState automationrun.ProgressState `json:"progress_state,omitempty"`
+	// ExitReason holds the value of the "exit_reason" field.
+	ExitReason *automationrun.ExitReason `json:"exit_reason,omitempty"`
+	// DecidingAction holds the value of the "deciding_action" field.
+	DecidingAction *string `json:"deciding_action,omitempty"`
 	// BeganAt holds the value of the "began_at" field.
 	BeganAt time.Time `json:"began_at,omitempty"`
 	// EventAction holds the value of the "event_action" field.
@@ -185,11 +192,11 @@ func (*AutomationRun) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationrun.FieldEnrollingStepID, automationrun.FieldCurrentStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case automationrun.FieldEventProperties, automationrun.FieldChain:
+		case automationrun.FieldSegmentEntry, automationrun.FieldEventProperties, automationrun.FieldChain:
 			values[i] = new([]byte)
 		case automationrun.FieldID, automationrun.FieldWorkspaceID, automationrun.FieldAutomationID, automationrun.FieldContactID, automationrun.FieldVersionID, automationrun.FieldFiringID, automationrun.FieldOccurrence, automationrun.FieldEnrollingRunID, automationrun.FieldOrdinal, automationrun.FieldFailureStatus:
 			values[i] = new(sql.NullInt64)
-		case automationrun.FieldProgressState, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
+		case automationrun.FieldProgressState, automationrun.FieldExitReason, automationrun.FieldDecidingAction, automationrun.FieldEventAction, automationrun.FieldTriggerSourceID, automationrun.FieldKeyValue, automationrun.FieldDeferralCause, automationrun.FieldFailureKind, automationrun.FieldFailureExcerpt:
 			values[i] = new(sql.NullString)
 		case automationrun.FieldCreatedAt, automationrun.FieldUpdatedAt, automationrun.FieldBeganAt, automationrun.FieldEndedAt, automationrun.FieldResumeAt, automationrun.FieldDeferredSince:
 			values[i] = new(sql.NullTime)
@@ -232,6 +239,14 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
 			}
+		case automationrun.FieldSegmentEntry:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field segment_entry", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SegmentEntry); err != nil {
+					return fmt.Errorf("unmarshal field segment_entry: %w", err)
+				}
+			}
 		case automationrun.FieldAutomationID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field automation_id", values[i])
@@ -255,6 +270,20 @@ func (_m *AutomationRun) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field progress_state", values[i])
 			} else if value.Valid {
 				_m.ProgressState = automationrun.ProgressState(value.String)
+			}
+		case automationrun.FieldExitReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field exit_reason", values[i])
+			} else if value.Valid {
+				_m.ExitReason = new(automationrun.ExitReason)
+				*_m.ExitReason = automationrun.ExitReason(value.String)
+			}
+		case automationrun.FieldDecidingAction:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field deciding_action", values[i])
+			} else if value.Valid {
+				_m.DecidingAction = new(string)
+				*_m.DecidingAction = value.String
 			}
 		case automationrun.FieldBeganAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -469,6 +498,9 @@ func (_m *AutomationRun) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
+	builder.WriteString("segment_entry=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SegmentEntry))
+	builder.WriteString(", ")
 	builder.WriteString("automation_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AutomationID))
 	builder.WriteString(", ")
@@ -480,6 +512,16 @@ func (_m *AutomationRun) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("progress_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProgressState))
+	builder.WriteString(", ")
+	if v := _m.ExitReason; v != nil {
+		builder.WriteString("exit_reason=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.DecidingAction; v != nil {
+		builder.WriteString("deciding_action=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("began_at=")
 	builder.WriteString(_m.BeganAt.Format(time.ANSIC))

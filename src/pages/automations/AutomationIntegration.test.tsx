@@ -70,7 +70,7 @@ const INTEGRATIONS = [
 // what it saved, so the server answers with the Automation as loaded.
 async function editing(steps: AutomationStep[]) {
   return renderEditor(
-    draftAutomation(steps, { trigger: eventTrigger('email.clicked') }),
+    draftAutomation(steps, { trigger: eventTrigger('message.clicked') }),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
   )
 }

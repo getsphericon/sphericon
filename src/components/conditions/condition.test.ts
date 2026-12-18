@@ -588,7 +588,7 @@ const filteredEvent: SegmentConditionInput = {
   entries: [
     {
       kind: 'event',
-      selection: { kind: 'system', action: 'email.clicked', channels: ['email'] },
+      selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
       operator: 'atLeast',
       times: 1,
       filter: clickFilter,
@@ -621,7 +621,7 @@ test('a sent-by test with nothing picked yet is no test', () => {
 
 test.each([
   [{ kind: 'system', action: 'email.opened', channels: ['email'] }, true],
-  [{ kind: 'system', action: 'email.clicked', channels: ['email'] }, false],
+  [{ kind: 'system', action: 'message.clicked', channels: ['email'] }, false],
   [{ kind: 'customer', action: 'order.placed' }, false],
 ] satisfies [EventLeaf['selection'], boolean][])(
   'a matcher and a nested Condition test an open for %o: %s',
@@ -663,7 +663,7 @@ test.each([
   [
     {
       kind: 'event',
-      selection: { kind: 'system', action: 'email.clicked', channels: ['email'] },
+      selection: { kind: 'system', action: 'message.clicked', channels: ['email'] },
       operator: 'atLeast',
       times: 1,
     },

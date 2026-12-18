@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // The facts of an Automation's or a Broadcast's life that orchestration publishes as ordinary
@@ -73,23 +74,43 @@ func (*BroadcastSendingStarted) EventName() string  { return NameBroadcastSendin
 func (*BroadcastSendingStarted) EventVersion() int  { return 1 }
 func (e *BroadcastSendingStarted) Workspace() int64 { return e.WorkspaceID }
 
-// EnrollmentChange is a Contact's Enrollment in an Automation beginning (automation.enrolled) or
-// ending completed, at its goal or exited. The Automation is the Event's automation_id, and its
-// `automationId` property too, which a Rule's trigger leaf and the feeds read.
+// EnrollmentChange records the beginning or terminal outcome of one Enrollment.
 type EnrollmentChange struct {
-	Action       string `json:"action"` // automation.enrolled|completed|goal_reached|exited
-	WorkspaceID  int64  `json:"workspaceId"`
-	ContactID    int64  `json:"contactId"`
-	Email        string `json:"email,omitempty"`
-	AutomationID int64  `json:"automationId"`
+	Action            string             `json:"action"`
+	WorkspaceID       int64              `json:"workspaceId"`
+	ContactID         int64              `json:"contactId"`
+	Email             string             `json:"email,omitempty"`
+	AutomationID      int64              `json:"automationId"`
+	EnrollmentID      string             `json:"enrollmentId"`
+	AutomationVersion int                `json:"automationVersion"`
+	StepID            *automationstep.ID `json:"stepId,omitempty"`
+	Reason            string             `json:"reason,omitempty"`
+	DecidingAction    string             `json:"decidingAction,omitempty"`
+	FailureKind       string             `json:"failureKind,omitempty"`
 }
 
 func (e *EnrollmentChange) EventName() string { return e.Action }
 func (*EnrollmentChange) EventVersion() int   { return 1 }
 func (e *EnrollmentChange) Workspace() int64  { return e.WorkspaceID }
 func (e *EnrollmentChange) Project() events.Projection {
+	properties := map[string]any{
+		"automationId": e.AutomationID, "enrollmentId": e.EnrollmentID,
+		"automationVersion": e.AutomationVersion,
+	}
+	if e.StepID != nil {
+		properties["stepId"] = e.StepID.String()
+	}
+	if e.Reason != "" {
+		properties["reason"] = e.Reason
+	}
+	if e.DecidingAction != "" {
+		properties["decidingAction"] = e.DecidingAction
+	}
+	if e.FailureKind != "" {
+		properties["failureKind"] = e.FailureKind
+	}
 	return events.Projection{
 		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, Properties: map[string]any{"automationId": e.AutomationID},
+		AutomationID: e.AutomationID, Properties: properties,
 	}
 }

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -69,9 +70,9 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 	var erasedID, bystanderID int64 = fixtures.ContactErasableID, fixtures.ContactBystanderID
 	require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
 		for _, ev := range []events.DomainEvent{
-			&sendingevents.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: erasedID, Email: fixtures.ContactErasableEmail},
+			&sendingevents.MessageOutcome{Action: systemevent.MessageSent, Channel: channels.Email, OutboundMessageID: 123, WorkspaceID: fixtures.InitechID, ContactID: erasedID, Email: fixtures.ContactErasableEmail},
 			&contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, Email: "Erin@Initech.test"}, // by address only
-			&sendingevents.EmailEngagement{Action: systemevent.EmailSent, WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Email: fixtures.ContactBystanderEmail},
+			&sendingevents.MessageOutcome{Action: systemevent.MessageSent, Channel: channels.Email, OutboundMessageID: 456, WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Email: fixtures.ContactBystanderEmail},
 		} {
 			if err := pub.Publish(ctx, ev); err != nil {
 				return err
@@ -79,9 +80,9 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 		}
 		return nil
 	}))
-	published := env.QueuedMessages(t, systemevent.EmailSent, systemevent.ContactCreated)
+	published := env.QueuedMessages(t, systemevent.MessageSent, systemevent.ContactCreated)
 	publishedNames := lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
-	require.Equal(t, []string{systemevent.EmailSent, systemevent.ContactCreated, systemevent.EmailSent}, publishedNames)
+	require.Equal(t, []string{systemevent.MessageSent, systemevent.ContactCreated, systemevent.MessageSent}, publishedNames)
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: erasedID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-1"})
 	env.EnqueueJob(t, jobs.EvaluateTriggerArgs{WorkspaceID: fixtures.InitechID, ContactID: bystanderID, Action: "x", OccurredAt: time.Now(), SourceID: "evt-2"})
 	env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: fixtures.AutomationRunErasableID})
@@ -90,12 +91,12 @@ func TestAnErasureCancelsTheQueuedJobsThatNameTheContact(t *testing.T) {
 
 	eraseErasable(t, env)
 
-	left := env.QueuedMessages(t, systemevent.EmailSent, systemevent.ContactCreated)
+	left := env.QueuedMessages(t, systemevent.MessageSent, systemevent.ContactCreated)
 	leftContacts := lo.Map(left, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
 	require.Equal(t, []string{strconv.FormatInt(bystanderID, 10)}, leftContacts, "only the bystander's envelope is left")
 	evaluate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
 	evaluated := argIDs(evaluate, "contact_id")
-	assert.Equal(t, []int64{bystanderID, bystanderID}, evaluated, "the bystander's: the one his email.sent queued and the one put here")
+	assert.Equal(t, []int64{bystanderID, bystanderID}, evaluated, "the bystander's: the one his message.sent queued and the one put here")
 	steps := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, steps)
 	recipients := env.JobsOf(t, jobs.SendRecipientArgs{}.Kind())
@@ -107,7 +108,7 @@ func TestAnErasureCancelsTheQueuedWebhookDeliveriesThatNameTheContact(t *testing
 	env := testhelper.Setup(t)
 	delivery := func(workspace, endpoint int64, id, body string) {
 		env.EnqueueJob(t, jobs.DeliverWebhookArgs{
-			WorkspaceID: workspace, EndpointID: endpoint, EventName: systemevent.EmailSent, DeliveryID: id, Body: []byte(body),
+			WorkspaceID: workspace, EndpointID: endpoint, EventName: systemevent.MessageSent, DeliveryID: id, Body: []byte(body),
 		})
 	}
 	// Queued deliveries of the erased Contact's events, by contact id and by address (in either

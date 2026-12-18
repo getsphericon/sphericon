@@ -339,11 +339,11 @@ func init() {
 	// automationrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	automationrun.UpdateDefaultUpdatedAt = automationrunDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// automationrunDescBeganAt is the schema descriptor for began_at field.
-	automationrunDescBeganAt := automationrunFields[5].Descriptor()
+	automationrunDescBeganAt := automationrunFields[8].Descriptor()
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[13].Descriptor()
+	automationrunDescChain := automationrunFields[16].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()
@@ -1026,11 +1026,11 @@ func init() {
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	// eventDescLinkedOnRecording is the schema descriptor for linked_on_recording field.
-	eventDescLinkedOnRecording := eventFields[23].Descriptor()
+	eventDescLinkedOnRecording := eventFields[24].Descriptor()
 	// event.DefaultLinkedOnRecording holds the default value on creation for the linked_on_recording field.
 	event.DefaultLinkedOnRecording = eventDescLinkedOnRecording.Default.(bool)
 	// eventDescRuleCaused is the schema descriptor for rule_caused field.
-	eventDescRuleCaused := eventFields[24].Descriptor()
+	eventDescRuleCaused := eventFields[25].Descriptor()
 	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
 	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()

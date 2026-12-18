@@ -51,7 +51,7 @@ func engagementActions(e conditiontree.Engagement, channel channels.Channel) []s
 	case conditiontree.MessageOpened:
 		actions = []string{systemevent.EmailOpened}
 	case conditiontree.MessageClicked:
-		actions = systemevent.ClickActions
+		actions = []string{systemevent.MessageClicked}
 	}
 	var allowed []string
 	for _, action := range actions {

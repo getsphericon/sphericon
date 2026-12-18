@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type {
   SegmentCondition,
+  SegmentObservation,
   SiteSegmentResource,
   SiteUpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
@@ -132,3 +133,53 @@ test('selects a saved segment and displays its reviewed copy after saving', asyn
     .toMatchObject([{ trigger: { kind: 'segment', segmentId: EDITED.id, entryPolicy: 'once' } }])
   await expect.element(nodeButton(screen, 'Trigger', EDITED.name)).toBeVisible()
 })
+
+const observationCases: {
+  name: string
+  observation: SegmentObservation
+  announcement: string
+}[] = [
+  {
+    name: 'initialization',
+    observation: { startedAt: TIMESTAMPS.createdAt },
+    announcement: 'Establishing the Segment baseline',
+  },
+  {
+    name: 'a missed interval',
+    observation: {
+      startedAt: TIMESTAMPS.createdAt,
+      observedAt: TIMESTAMPS.updatedAt,
+      gapAt: TIMESTAMPS.updatedAt,
+    },
+    announcement: 'Segment observation reset after a gap',
+  },
+]
+
+test.each(observationCases)(
+  'shows $name for the live segment trigger',
+  async ({ observation, announcement }) => {
+    const draft = draftAutomation([], {
+      trigger: {
+        kind: 'segment',
+        segmentId: EDITED.id,
+        segmentName: 'Reviewed audience',
+        segmentRevision: 1,
+        condition: REVIEWED,
+        entryPolicy: 'once',
+        cooldownHours: 1,
+      },
+    })
+    const { screen } = await renderEditor(
+      {
+        ...draft,
+        activityState: 'active',
+        live: draft.draft,
+        draft: null,
+        segmentObservation: observation,
+      },
+      handleSiteSegmentsGet({ body: EDITED }),
+      handleSiteSegmentsList({ body: page([EDITED]) }),
+    )
+    await expect.element(screen.getByText(announcement, { exact: false })).toBeVisible()
+  },
+)

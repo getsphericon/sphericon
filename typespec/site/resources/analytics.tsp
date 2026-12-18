@@ -312,7 +312,7 @@ model SiteAnalyticsClicksByLink {
 
 /** One action of the Events report */
 model SiteAnalyticsEventAction {
-  /** The Event action: a System event of any Channel, such as `email.clicked`, `sms.clicked` or
+  /** The Event action: a System event of any Channel, such as `message.clicked` or
    * `telegram.received`, or one tracked by the customer */
   action: string;
 

@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 )
 
-// LinkClicksOf counts a Broadcast's click Events (`email.clicked`, `telegram.clicked`, `sms.clicked`) by link, most clicked first. Every
+// LinkClicksOf counts a Broadcast's click Events (message.clicked) by link, most clicked first. Every
 // click is an Event (ADR 0053), so these are repeat counts over the Broadcast's whole history.
 // Machine clicks are left out. The unique click figure (Stats.Clicked) counts each clicked message
 // once, from the click stamped on it.

@@ -18,7 +18,7 @@ import (
 // fall back to the envelope ULID.
 type EmailEngagement struct {
 	ObservedAt  time.Time `json:"observedAt,omitzero"`
-	Action      string    `json:"action"` // email.sent|email.opened|email.clicked|email.unsubscribed
+	Action      string    `json:"action"` // email.opened|email.unsubscribed
 	WorkspaceID int64     `json:"workspaceId"`
 	ContactID   int64     `json:"contactId"`
 	Email       string    `json:"email"`

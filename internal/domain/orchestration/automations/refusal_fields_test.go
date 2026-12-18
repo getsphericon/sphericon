@@ -138,7 +138,7 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 			"steps.steps[1].paths[0].condition.entries[0].of.name",
 		},
 		"an awaited event that is infrastructure": {
-			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.EmailSent})),
+			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.MessageSent})),
 			"steps.steps[0].awaits.matchers[1].selection.action",
 		},
 		"an awaited event that repeats another": {
@@ -180,7 +180,7 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 		field string
 	}{
 		"a blank trigger event":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: " "}}}, "trigger.selection.action"},
-		"an infrastructure trigger":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.EmailSent}}}, "trigger.selection.action"},
+		"an infrastructure trigger":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.MessageSent}}}, "trigger.selection.action"},
 		"a trigger filter of a tag":            {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "trigger.filter"},
 		"an exit that is blank":                {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, {Action: " "}}}, "exitEvents[1].selection.action"},
 		"an exit that is blank after a repeat": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, paid, {Action: " "}}}, "exitEvents[2].selection.action"},

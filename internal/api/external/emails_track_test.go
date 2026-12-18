@@ -89,8 +89,8 @@ func TestTrackedTransactionalSendRecordsOpenAndClickAndStaysTransactional(t *tes
 	opened := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailOpened)
 	openers := lo.Map(opened, func(e *sendingevents.EmailEngagement, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactLiamID}, openers)
-	clicked := testhelper.Queued[*sendingevents.EmailEngagement](t, env, systemevent.EmailClicked)
-	clickedURLs := lo.Map(clicked, func(e *sendingevents.EmailEngagement, _ int) string { return e.URL })
+	clicked := testhelper.Queued[*sendingevents.MessageClick](t, env, systemevent.MessageClicked)
+	clickedURLs := lo.Map(clicked, func(e *sendingevents.MessageClick, _ int) string { return e.URL })
 	require.Equal(t, []string{orderLink}, clickedURLs)
 }
 

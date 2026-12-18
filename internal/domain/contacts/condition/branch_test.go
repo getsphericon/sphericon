@@ -47,7 +47,7 @@ func TestATestThatReadsNoValueIsFalseInABranch(t *testing.T) {
 	conds := []conditiontree.Branch{
 		branchOf(attribute("email", text("neq", "x@example.com"))),
 		branchOf(negated(attribute("email", text("neq", "x@example.com")))),
-		branchOf(attribute("email", text("neq", "x@example.com")), eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0)),
+		branchOf(attribute("email", text("neq", "x@example.com")), eventLeaf(systemevent.MessageClicked, "atMost", 0, 0)),
 	}
 
 	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.DuffID), condition.OutcomesInput{ContactID: tara, Conditions: conds})
@@ -81,7 +81,7 @@ func TestABranchRefusesAListTestOfAnHTTPResponse(t *testing.T) {
 // clickedIn is an event test of the clicks of a link holding /pricing in the Broadcast id: its
 // filter names what sent the message and tests the Event's own property (ADR 0153).
 func clickedIn(id int64) leaf {
-	l := eventLeaf(systemevent.EmailClicked, "atLeast", 1, 0)
+	l := eventLeaf(systemevent.MessageClicked, "atLeast", 1, 0)
 	l["filter"] = opsGroup(sentBy("broadcast", id), prop("url", text("contains", "/pricing")))
 	return l
 }

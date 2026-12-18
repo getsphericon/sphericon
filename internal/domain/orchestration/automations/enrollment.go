@@ -285,7 +285,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 			return entered{}, err
 		}
 	}
-	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived))
+	begun, inserted, err := begin(ctx, s, held, a, o, judged.ordinal, dueAt(arrived), endedBy == nil)
 	if err != nil || !inserted {
 		return entered{}, err
 	}
@@ -299,7 +299,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 		if endedBy.SendLocked {
 			ctx = events.SendLocked(ctx)
 		}
-		if err := move(ctx, s, pub, runID, ending, endedBy.OccurredAt, nil); err != nil {
+		if err := move(ctx, s, pub, runID, ending, endedBy.OccurredAt, eventEndingDetails(ending, endedBy.Action)); err != nil {
 			return entered{}, err
 		}
 		return entered{runID: runID}, nil
@@ -372,10 +372,10 @@ func shareLive(ctx context.Context, s *ent.Scoped, automationID int64) (liveShar
 // Enrollment it made already is the answer, and nothing is written (inserted false). The run it
 // returns is what it wrote, with the Contact edge held: the Enrollment's id, Automation, Contact,
 // chain, first Step and due moment, not read back, so a field the database fills is not on it.
-func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveShared, o origin, ordinal int, due *time.Time) (begun *ent.AutomationRun, inserted bool, err error) {
+func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveShared, o origin, ordinal int, due *time.Time, enterFirstStep bool) (begun *ent.AutomationRun, inserted bool, err error) {
 	begun = &ent.AutomationRun{
 		AutomationID: a.row.ID, ContactID: held.Contact().ID, Chain: events.AutomationSet(o.Chain, a.row.ID), ResumeAt: due,
-		Edges: ent.AutomationRunEdges{Contact: held.Contact()},
+		Edges: ent.AutomationRunEdges{Contact: held.Contact(), Version: a.row.LiveVersion()},
 	}
 	create := s.AutomationRun().Create().
 		SetAutomationID(begun.AutomationID).
@@ -387,7 +387,7 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).
 		SetNillableResumeAt(due)
-	if first, ok := automationstep.First(a.row.LiveVersion().Steps); ok {
+	if first, ok := automationstep.First(a.row.LiveVersion().Steps); ok && enterFirstStep {
 		begun.CurrentStepID = &first.ID
 		create.SetCurrentStepID(first.ID)
 	}
@@ -466,6 +466,15 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 // Enrollment was ended; the finished ones are left alone, and so is one another writer moved first.
 // An Enrollment that begins after it is not exited (ADR 0081, ADR 0127).
 func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+	return m.exit(ctx, s, automationID, contactID, automationrun.ExitReasonDirect, "")
+}
+
+// ExitOnTelegramLink stops the Enrollments covered by an Automation-scoped Telegram unsubscribe.
+func (m *Module) ExitOnTelegramLink(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+	return m.exit(ctx, s, automationID, contactID, automationrun.ExitReasonTelegramLink, systemevent.TelegramUnsubscribed)
+}
+
+func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactID int64, reason automationrun.ExitReason, action string) (bool, error) {
 	runIDs, err := s.AutomationRun().Query().
 		Where(
 			automationrun.AutomationID(automationID),
@@ -477,14 +486,14 @@ func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 	if err != nil {
 		return false, err
 	}
-	return m.exitRuns(ctx, s, runIDs)
+	return m.exitRuns(ctx, s, runIDs, reason, action)
 }
 
 // exitRuns ends the Enrollments of the ids, each as Exit does, and reports whether one was ended.
-func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64) (bool, error) {
+func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64, reason automationrun.ExitReason, action string) (bool, error) {
 	exited := false
 	for _, runID := range runIDs {
-		err := exitRun(ctx, m.bus, s, runID, m.now())
+		err := exitRun(ctx, m.bus, s, runID, m.now(), reason, action)
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			continue // another writer moved it out of active first
 		}
@@ -501,7 +510,7 @@ func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64) (b
 // Automation has.
 const endBatch = 1000
 
-// endActive ends every active Enrollment of the Automation at now, as an exit does (endRuns: move
+// endActive ends every active Enrollment of the Automation at now, as an exit does (deactivateRuns: move
 // to exited, its System event published in the transaction s is bound to), and counts those it
 // ended: one another writer moved out of `active` first is left to that writer, and one erased with
 // its Contact meanwhile is skipped. It works in batches (endBatch) of statements over sets, not of
@@ -523,7 +532,7 @@ func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID
 		if err != nil || len(runIDs) == 0 {
 			return ended, err
 		}
-		n, err := endRuns(ctx, s, bus, runIDs, triggerExit, now)
+		n, err := deactivateRuns(ctx, s, bus, runIDs, now)
 		if err != nil {
 			return 0, err
 		}
@@ -534,9 +543,9 @@ func endActive(ctx context.Context, s *ent.Scoped, bus *events.Bus, automationID
 // exitRun ends one Enrollment by run id at now, the caller's clock, and publishes its end with bus
 // in the transaction s is bound to (Bus.PublishIn). lifecycle.ErrInvalidTransition when it is no
 // longer active.
-func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, now time.Time) error {
-	end, err := moved(ctx, s, runID, triggerExit, now, nil)
-	if err != nil || end == nil {
+func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, now time.Time, reason automationrun.ExitReason, action string) error {
+	end, err := moved(ctx, s, runID, triggerExit, now, endingDetails(reason, action))
+	if err != nil {
 		return err
 	}
 	return bus.PublishIn(events.PassingThrough(ctx, end.Passing...), s, end.Event)
@@ -608,7 +617,7 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 			continue
 		}
 		// It ends when the Event that ends it occurred, on the clock its beginning was read on.
-		err = move(ctx, s, pub, run.ID, t, ev.OccurredAt, nil)
+		err = move(ctx, s, pub, run.ID, t, ev.OccurredAt, eventEndingDetails(t, ev.Action))
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			continue // another writer moved it out of active first
 		}

@@ -75,9 +75,6 @@ export function SegmentTriggerControl({
             </Text>
           )),
         )}
-      <Text size="sm" c="dimmed">
-        {t(($) => $.automations.segment.publishUnavailable)}
-      </Text>
     </Stack>
   )
 }

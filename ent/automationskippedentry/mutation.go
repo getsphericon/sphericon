@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // Mutation represents an operation that mutates the AutomationSkippedEntry nodes in the graph.
@@ -20,6 +21,7 @@ type Mutation struct {
 	typ                    string
 	created_at             *time.Time
 	updated_at             *time.Time
+	segment_entry          **segmenttrigger.Entry
 	source_id              *string
 	enrolling_run_id       *int64
 	addenrolling_run_id    *int64
@@ -111,6 +113,38 @@ func (m *Mutation) WorkspaceID() (r int64, exists bool) {
 // ResetWorkspaceID resets all changes to the "workspace_id" field.
 func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
+}
+
+// SetSegmentEntry sets the "segment_entry" field.
+func (m *Mutation) SetSegmentEntry(s *segmenttrigger.Entry) {
+	m.segment_entry = &s
+}
+
+// SegmentEntry returns the value of the "segment_entry" field in the mutation.
+func (m *Mutation) SegmentEntry() (r *segmenttrigger.Entry, exists bool) {
+	v := m.segment_entry
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSegmentEntry clears the value of the "segment_entry" field.
+func (m *Mutation) ClearSegmentEntry() {
+	m.segment_entry = nil
+	m.clearedFields[FieldSegmentEntry] = struct{}{}
+}
+
+// SegmentEntryCleared returns if the "segment_entry" field was cleared in this mutation.
+func (m *Mutation) SegmentEntryCleared() bool {
+	_, ok := m.clearedFields[FieldSegmentEntry]
+	return ok
+}
+
+// ResetSegmentEntry resets all changes to the "segment_entry" field.
+func (m *Mutation) ResetSegmentEntry() {
+	m.segment_entry = nil
+	delete(m.clearedFields, FieldSegmentEntry)
 }
 
 // SetAutomationID sets the "automation_id" field.
@@ -592,7 +626,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -601,6 +635,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
+	}
+	if m.segment_entry != nil {
+		fields = append(fields, FieldSegmentEntry)
 	}
 	if m.automation != nil {
 		fields = append(fields, FieldAutomationID)
@@ -646,6 +683,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
+	case FieldSegmentEntry:
+		return m.SegmentEntry()
 	case FieldAutomationID:
 		return m.AutomationID()
 	case FieldContactID:
@@ -702,6 +741,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkspaceID(v)
+		return nil
+	case FieldSegmentEntry:
+		v, ok := value.(*segmenttrigger.Entry)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentEntry(v)
 		return nil
 	case FieldAutomationID:
 		v, ok := value.(int64)
@@ -830,6 +876,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldSegmentEntry) {
+		fields = append(fields, FieldSegmentEntry)
+	}
 	if m.FieldCleared(FieldSourceID) {
 		fields = append(fields, FieldSourceID)
 	}
@@ -862,6 +911,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldSegmentEntry:
+		m.ClearSegmentEntry()
+		return nil
 	case FieldSourceID:
 		m.ClearSourceID()
 		return nil
@@ -896,6 +948,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
+		return nil
+	case FieldSegmentEntry:
+		m.ResetSegmentEntry()
 		return nil
 	case FieldAutomationID:
 		m.ResetAutomationID()

@@ -72,7 +72,7 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
-	env.QueuedOne(t, systemevent.SmsSent, map[string]any{
+	env.QueuedOne(t, systemevent.MessageSent, map[string]any{
 		"contactId": fixtures.ContactTexterConfirmedID, "automationId": automationID, "destination": fixtures.ContactTexterConfirmedPhone,
 		"integrationId": account.Integration.ID, "outboundMessageId": msg.ID,
 	})
@@ -123,7 +123,7 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 			assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
 			assert.Equal(t, channels.SMS, skipped.Channel)
 			assert.Equal(t, tc.reason, lo.FromPtr(skipped.SkippedReason))
-			smsSent := env.QueuedMatching(t, systemevent.SmsSent, nil)
+			smsSent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Empty(t, smsSent)
 		})
 	}

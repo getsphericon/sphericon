@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
@@ -29,6 +30,7 @@ function Enrollment() {
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
   const { data: enrollment } = useSuspenseQuery(siteEnrollmentsGetOptions({ path }))
+  const { exitReason, failure, decidingAction } = enrollment
   return (
     <Stack>
       <PageHeader title={t(($) => $.automations.enrollmentTimeline)}>
@@ -41,9 +43,20 @@ function Enrollment() {
         <Text>{t(($) => $.automations.enrollmentStatus[enrollment.progressState])}</Text>
         {enrollment.endedAt ? <Text>{formatDateTime(enrollment.endedAt)}</Text> : null}
       </Group>
+      {exitReason ? <Text size="sm">{t(($) => $.automations.exitReason[exitReason])}</Text> : null}
+      {failure ? <Text size="sm">{t(($) => $.automations.failureKind[failure.kind])}</Text> : null}
+      {decidingAction ? <EventActionName action={decidingAction} /> : null}
       {enrollment.keyValue !== undefined ? (
         <Text size="sm">{t(($) => $.automations.timelineKey, { value: enrollment.keyValue })}</Text>
       ) : null}
+      {enrollment.segmentEntry && (
+        <Text size="sm">
+          {t(($) => $.automations.segment.entry, {
+            revision: enrollment.segmentEntry.revision,
+            at: formatDateTime(enrollment.segmentEntry.observedAt),
+          })}
+        </Text>
+      )}
       <PathSteps
         steps={enrollment.timeline}
         details={(step) => (

@@ -163,7 +163,7 @@ export function AutomationsListPage() {
         >
           {t(($) => $.actions.edit)}
         </MenuItemLink>
-        {publishable && (record.draft ?? record.live)?.trigger.kind !== 'segment' ? (
+        {publishable ? (
           <Menu.Item
             leftSection={<IconUpload size={16} />}
             onClick={() =>

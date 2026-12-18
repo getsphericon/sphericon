@@ -26,7 +26,7 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 	hook, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.EmailClicked, orchestrationevents.NameAttentionResolved}, externalWebhookActions(hook.Response.EventTypes))
+	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.MessageClicked, orchestrationevents.NameAttentionResolved}, externalWebhookActions(hook.Response.EventTypes))
 
 	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

@@ -307,7 +307,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	preview := func(not bool) *externalapi.PreviewSegmentResult {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","not":` + lo.Ternary(not, "true", "false") +
-			`,"entries":[{"kind":"event","selection":{"kind":"system","action":"email.clicked","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
+			`,"entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
 		res, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 			Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)),
 		})

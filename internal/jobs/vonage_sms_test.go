@@ -374,7 +374,7 @@ func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor
 		assert.Zero(t, figures.Results.Current.Failed)
 		return
 	}
-	env.QueuedOne(t, systemevent.SmsSent, map[string]any{
+	env.QueuedOne(t, systemevent.MessageSent, map[string]any{
 		"automationId": testhelper.Key(id), "integrationId": testhelper.Key(route),
 	})
 }

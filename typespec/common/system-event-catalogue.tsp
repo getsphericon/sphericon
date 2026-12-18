@@ -57,7 +57,14 @@ const historyOnlyUses: SystemEventUses = #{
 extern dec systemEvent(
   target: Reflection.Model,
   policy: valueof {
-    group: "automation" | "contact" | "email" | "sms" | "telegram" | "website",
+    group:
+      | "automation"
+      | "contact"
+      | "email"
+      | "message"
+      | "sms"
+      | "telegram"
+      | "website",
     identity: "linked" | "optional" | "anonymous",
     erasure: "delete" | "anonymize" | "accountability",
     anonymousProperties: string[],
@@ -151,8 +158,57 @@ model EmailConfirmationEventProperties {
   via?: string;
 }
 
+model EnrollmentIdentityProperties {
+  /** Matches the Enrollment across its beginning and terminal outcome. */
+  enrollmentId: EntityId;
+
+  /** The Automation version on which the Enrollment began. */
+  automationVersion: int32;
+}
+
 model EnrollmentEventProperties {
   automationId: int64;
+  ...EnrollmentIdentityProperties;
+}
+
+model EnrollmentTerminalProperties {
+  /** The last Step reached, when applicable. */
+  stepId?: StepId;
+}
+
+model EnrollmentDecisionProperties {
+  /** The Event action that decided the exit or goal, when one did. */
+  @untrusted
+  decidingAction?: string;
+}
+
+model EnrollmentExitProperties {
+  ...EnrollmentDecisionProperties;
+  reason: EnrollmentExitReason;
+}
+
+model EnrollmentFailedProperties {
+  failureKind: EnrollmentFailureKind;
+}
+
+model EnrollmentCompletedEventProperties {
+  ...EnrollmentEventProperties;
+  ...EnrollmentTerminalProperties;
+}
+
+model EnrollmentGoalEventProperties {
+  ...EnrollmentCompletedEventProperties;
+  ...EnrollmentDecisionProperties;
+}
+
+model EnrollmentExitEventProperties {
+  ...EnrollmentCompletedEventProperties;
+  ...EnrollmentExitProperties;
+}
+
+model EnrollmentFailedEventProperties {
+  ...EnrollmentCompletedEventProperties;
+  ...EnrollmentFailedProperties;
 }
 
 model BindingEventProperties {
@@ -222,14 +278,44 @@ model SmsDeliveryEventProperties {
   errorCode?: string;
 }
 
-model ChannelClickEventProperties {
+model MessageClickEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
-  url: string;
-  destination: string;
+  channel: ChannelStateChannel;
+  url?: string;
+  destination?: string;
   integrationId?: int64;
-  machine?: boolean;
+  enrollmentId?: int64;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  machine: boolean;
 }
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["channel", "machine", "sendingDomain", "surface"],
+  filterKeys: #["url", "automationStepId", "surface", "integrationId"],
+  filterChannels: #[
+    #{
+      key: "integrationId",
+      channels: #[ChannelStateChannel.sms, ChannelStateChannel.telegram],
+    }
+  ],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: reactionUses },
+    #{ channel: ChannelStateChannel.sms, uses: reactionUses },
+    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
+  ],
+})
+model MessageClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageClicked,
+  ChannelStateChannel,
+  MessageClickEventProperties
+>;
 
 model SmsOptOutEventProperties {
   broadcastId?: int64;
@@ -286,9 +372,174 @@ model CarriedOptOutsEventProperties {
 }
 
 model OnsiteFormEventProperties {
+  formName?: string;
+  version?: int32;
+  step?: string;
+  device?: string;
   formId: EntityId;
   versionId: EntityId;
 }
+
+enum MessageOutcomeReason {
+  ...SkippedReason,
+  invalid_content,
+  provider_refused,
+  retries_exhausted,
+  recipient_failed,
+  provider_answer_unknown,
+  lease_expired,
+}
+
+model MessageOutcomeEventProperties {
+  ...MessageReferenceEventProperties;
+  channel?: ChannelStateChannel;
+  destination?: string;
+  integrationId?: int64;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  reason?: MessageOutcomeReason;
+}
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[
+    "channel",
+    "surface",
+    "reason",
+    "sendingDomain",
+    "captured"
+  ],
+  filterKeys: #["surface"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: countUses },
+    #{ channel: ChannelStateChannel.sms, uses: countUses },
+    #{ channel: ChannelStateChannel.telegram, uses: countUses }
+  ],
+})
+model MessageSentHistoryEvent is SystemEventOf<
+  SystemEventAction.messageSent,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[
+    "channel",
+    "surface",
+    "reason",
+    "sendingDomain",
+    "captured"
+  ],
+  filterKeys: #["surface"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: countUses },
+    #{ channel: ChannelStateChannel.sms, uses: countUses },
+    #{ channel: ChannelStateChannel.telegram, uses: countUses }
+  ],
+})
+model MessageSkippedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageSkipped,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[
+    "channel",
+    "surface",
+    "reason",
+    "sendingDomain",
+    "captured"
+  ],
+  filterKeys: #["surface"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: countUses },
+    #{ channel: ChannelStateChannel.sms, uses: countUses },
+    #{ channel: ChannelStateChannel.telegram, uses: countUses }
+  ],
+})
+model MessageFailedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageFailed,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #[
+    "channel",
+    "surface",
+    "reason",
+    "sendingDomain",
+    "captured"
+  ],
+  filterKeys: #["surface"],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: countUses },
+    #{ channel: ChannelStateChannel.sms, uses: countUses },
+    #{ channel: ChannelStateChannel.telegram, uses: countUses }
+  ],
+})
+model MessageUnconfirmedHistoryEvent is SystemEventOf<
+  SystemEventAction.messageUnconfirmed,
+  ChannelStateChannel,
+  MessageOutcomeEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "website",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["formId", "versionId"],
+  uses: countUses,
+})
+model OnsiteFormShownHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormShown,
+  null,
+  OnsiteFormEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "website",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["formId", "versionId"],
+  uses: countUses,
+})
+model OnsiteFormClosedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormClosed,
+  null,
+  OnsiteFormEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "website",
+  identity: "optional",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["formId", "versionId"],
+  uses: reactionUses,
+})
+model OnsiteFormClickedHistoryEvent is SystemEventOf<
+  SystemEventAction.onsiteFormClicked,
+  null,
+  OnsiteFormEventProperties | null
+>;
 
 @systemEvent(#{
   group: "website",
@@ -330,20 +581,6 @@ model ContactErasedHistoryEvent is SystemEventOf<
   SystemEventAction.contactErased,
   null,
   ContactErasedEventProperties | null
->;
-
-@systemEvent(#{
-  group: "email",
-  identity: "optional",
-  erasure: "anonymize",
-  anonymousProperties: #["sendingDomain"],
-  filterKeys: #["url", "via", "automationStepId"],
-  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
-})
-model EmailSentHistoryEvent is SystemEventOf<
-  SystemEventAction.emailSent,
-  "email",
-  EmailEngagementEventProperties | null
 >;
 
 @systemEvent(#{
@@ -398,20 +635,6 @@ model EmailDroppedHistoryEvent is SystemEventOf<
 })
 model EmailOpenedHistoryEvent is SystemEventOf<
   SystemEventAction.emailOpened,
-  "email",
-  EmailEngagementEventProperties | null
->;
-
-@systemEvent(#{
-  group: "email",
-  identity: "optional",
-  erasure: "anonymize",
-  anonymousProperties: #["sendingDomain"],
-  filterKeys: #["url", "via", "automationStepId"],
-  channelUses: #[#{ channel: ChannelStateChannel.email, uses: reactionUses }],
-})
-model EmailClickedHistoryEvent is SystemEventOf<
-  SystemEventAction.emailClicked,
   "email",
   EmailEngagementEventProperties | null
 >;
@@ -545,7 +768,7 @@ model AutomationEnrolledHistoryEvent is SystemEventOf<
 model AutomationCompletedHistoryEvent is SystemEventOf<
   SystemEventAction.automationCompleted,
   null,
-  EnrollmentEventProperties | null
+  EnrollmentCompletedEventProperties | null
 >;
 
 @systemEvent(#{
@@ -559,7 +782,7 @@ model AutomationCompletedHistoryEvent is SystemEventOf<
 model AutomationGoalReachedHistoryEvent is SystemEventOf<
   SystemEventAction.automationGoalReached,
   null,
-  EnrollmentEventProperties | null
+  EnrollmentGoalEventProperties | null
 >;
 
 @systemEvent(#{
@@ -573,7 +796,21 @@ model AutomationGoalReachedHistoryEvent is SystemEventOf<
 model AutomationExitedHistoryEvent is SystemEventOf<
   SystemEventAction.automationExited,
   null,
-  EnrollmentEventProperties | null
+  EnrollmentExitEventProperties | null
+>;
+
+@systemEvent(#{
+  group: "automation",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["automationId"],
+  uses: countUses,
+})
+model AutomationFailedHistoryEvent is SystemEventOf<
+  SystemEventAction.automationFailed,
+  null,
+  EnrollmentFailedEventProperties | null
 >;
 
 @systemEvent(#{
@@ -629,36 +866,6 @@ model TelegramReceivedHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "anonymize",
   anonymousProperties: #[],
-  filterKeys: #[],
-  channelUses: #[#{ channel: ChannelStateChannel.telegram, uses: countUses }],
-})
-model TelegramSentHistoryEvent is SystemEventOf<
-  SystemEventAction.telegramSent,
-  "telegram",
-  ChannelSentEventProperties | null
->;
-
-@systemEvent(#{
-  group: "telegram",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
-  filterKeys: #["url", "integrationId", "automationStepId"],
-  channelUses: #[
-    #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
-  ],
-})
-model TelegramClickedHistoryEvent is SystemEventOf<
-  SystemEventAction.telegramClicked,
-  "telegram",
-  ChannelClickEventProperties | null
->;
-
-@systemEvent(#{
-  group: "telegram",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
   filterKeys: #["via", "scope", "integrationId"],
   channelUses: #[
     #{ channel: ChannelStateChannel.telegram, uses: reactionUses }
@@ -703,20 +910,6 @@ model SmsReceivedHistoryEvent is SystemEventOf<
   identity: "linked",
   erasure: "anonymize",
   anonymousProperties: #[],
-  filterKeys: #[],
-  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: countUses }],
-})
-model SmsSentHistoryEvent is SystemEventOf<
-  SystemEventAction.smsSent,
-  "sms",
-  ChannelSentEventProperties | null
->;
-
-@systemEvent(#{
-  group: "sms",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
   filterKeys: #["integrationId", "errorCode"],
   channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
 })
@@ -752,20 +945,6 @@ model SmsConfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.smsConfirmed,
   "sms",
   SmsConfirmationEventProperties | null
->;
-
-@systemEvent(#{
-  group: "sms",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
-  filterKeys: #["url", "integrationId", "automationStepId"],
-  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
-})
-model SmsClickedHistoryEvent is SystemEventOf<
-  SystemEventAction.smsClicked,
-  "sms",
-  ChannelClickEventProperties | null
 >;
 
 @systemEvent(#{
@@ -922,15 +1101,21 @@ model ContactOptOutsCarriedHistoryEvent is SystemEventOf<
 /** System events projected by an available producer. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "action" })
 union SystemHistoryEvent {
+  `onsite_form.shown`: OnsiteFormShownHistoryEvent,
+  `onsite_form.closed`: OnsiteFormClosedHistoryEvent,
+  `onsite_form.clicked`: OnsiteFormClickedHistoryEvent,
   `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
   `contact.created`: ContactCreatedHistoryEvent,
   `contact.erased`: ContactErasedHistoryEvent,
-  `email.sent`: EmailSentHistoryEvent,
+  `message.clicked`: MessageClickedHistoryEvent,
+  `message.sent`: MessageSentHistoryEvent,
+  `message.skipped`: MessageSkippedHistoryEvent,
+  `message.failed`: MessageFailedHistoryEvent,
+  `message.unconfirmed`: MessageUnconfirmedHistoryEvent,
   `email.delivered`: EmailDeliveredHistoryEvent,
   `email.delayed`: EmailDelayedHistoryEvent,
   `email.dropped`: EmailDroppedHistoryEvent,
   `email.opened`: EmailOpenedHistoryEvent,
-  `email.clicked`: EmailClickedHistoryEvent,
   `email.unsubscribed`: EmailUnsubscribedHistoryEvent,
   `email.bounced`: EmailBouncedHistoryEvent,
   `email.complained`: EmailComplainedHistoryEvent,
@@ -942,19 +1127,16 @@ union SystemHistoryEvent {
   `automation.completed`: AutomationCompletedHistoryEvent,
   `automation.goal_reached`: AutomationGoalReachedHistoryEvent,
   `automation.exited`: AutomationExitedHistoryEvent,
+  `automation.failed`: AutomationFailedHistoryEvent,
   `telegram.bound`: TelegramBoundHistoryEvent,
   `telegram.unbound`: TelegramUnboundHistoryEvent,
   `telegram.received`: TelegramReceivedHistoryEvent,
-  `telegram.sent`: TelegramSentHistoryEvent,
-  `telegram.clicked`: TelegramClickedHistoryEvent,
   `telegram.unsubscribed`: TelegramUnsubscribedHistoryEvent,
   `telegram.resubscribed`: TelegramResubscribedHistoryEvent,
   `sms.received`: SmsReceivedHistoryEvent,
-  `sms.sent`: SmsSentHistoryEvent,
   `sms.delivered`: SmsDeliveredHistoryEvent,
   `sms.undelivered`: SmsUndeliveredHistoryEvent,
   `sms.confirmed`: SmsConfirmedHistoryEvent,
-  `sms.clicked`: SmsClickedHistoryEvent,
   `sms.unsubscribed`: SmsUnsubscribedHistoryEvent,
   `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedHistoryEvent,
   `email.engagement_tracking_denied`: EmailEngagementTrackingDeniedHistoryEvent,

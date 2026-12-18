@@ -178,18 +178,18 @@ func byKeyIn(t *testing.T, env *testhelper.TestEnv, ws int64, key string) *ent.O
 		OnlyX(t.Context())
 }
 
-// sentEvents are the queued email.sent events of the Outbound message messageID, in the order they
+// sentEvents are the queued message.sent events of the Outbound message messageID, in the order they
 // were published.
 func sentEvents(t *testing.T, env *testhelper.TestEnv, messageID int64) []testhelper.QueuedMessage {
 	t.Helper()
-	return env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"outboundMessageId": messageID})
+	return env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"outboundMessageId": messageID})
 }
 
-// sentEvent is the one queued email.sent event of the Outbound message messageID: the test fails
+// sentEvent is the one queued message.sent event of the Outbound message messageID: the test fails
 // when there is none or more than one.
 func sentEvent(t *testing.T, env *testhelper.TestEnv, messageID int64) testhelper.QueuedMessage {
 	t.Helper()
-	return env.QueuedOne(t, systemevent.EmailSent, map[string]any{"outboundMessageId": messageID})
+	return env.QueuedOne(t, systemevent.MessageSent, map[string]any{"outboundMessageId": messageID})
 }
 
 func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
@@ -218,7 +218,7 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	require.NotNil(t, row.ProviderMessageID)
 	assert.NotEmpty(t, *row.ProviderMessageID)
 	assert.Nil(t, row.SendingSource)
-	sentEvent(t, env, res.MessageID) // one email.sent event, in the same transaction
+	sentEvent(t, env, res.MessageID) // one message.sent event, in the same transaction
 }
 
 func TestSameKeyReplaysAndSendsOnce(t *testing.T) {
@@ -601,7 +601,7 @@ func (s *reentrantSender) Send(ctx context.Context, msg messaging.EmailMessage) 
 
 // A slow attempt that outlives its lease must not record over the attempt that took
 // the claim over: every write is fenced on the claim the attempt holds, so there is
-// exactly one record and no email.sent Event of its own: the claim carried the hand-over mark, so
+// exactly one record and no message.sent Event of its own: the claim carried the hand-over mark, so
 // the takeover recorded Unconfirmed and made no provider call (ADR 0245).
 func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -628,7 +628,8 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	row := byKey(t, env, "tx:fence")
 	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, row.DeliveryState)
 	events := sentEvents(t, env, row.ID)
-	assert.Empty(t, events, "the slow attempt recorded no email.sent Event")
+	assert.Empty(t, events, "the slow attempt recorded no acceptance")
+	env.QueuedOne(t, systemevent.MessageUnconfirmed, map[string]any{"outboundMessageId": row.ID, "channel": "email", "reason": "lease_expired"})
 }
 
 // The claim row is written through the scoped client, so a Contact of another
@@ -665,7 +666,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	assert.Empty(t, row.Destination)
 	assert.Nil(t, row.Subject)
 	queued := sentEvent(t, env, row.ID)
-	envelopes := env.QueuedMessages(t, systemevent.EmailSent)
+	envelopes := env.QueuedMessages(t, systemevent.MessageSent)
 	envelopeIDs := lo.Map(envelopes, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.ID })
 	require.Equal(t, []string{queued.Envelope.ID}, envelopeIDs)
 	sent := env.Unscoped.Event.Query().Where(event.SourceID(queued.Envelope.SourceID())).OnlyX(ctx)

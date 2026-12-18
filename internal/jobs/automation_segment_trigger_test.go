@@ -1,0 +1,135 @@
+package jobs_test
+
+import (
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// test writes: drive a reviewed Trigger through the real scheduler, and apply the Tags whose
+// origin and observation order determine whether each Contact enters.
+func TestSegmentObservationEnrollsOnlyOnLiveCrossing(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	const tagName = "segment observation ready"
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
+	source, err := actor.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
+		Name: "Ready for follow-up",
+		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"segment observation ready","operator":"has"}]}`),
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
+	draft, err := actor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Segment follow-up",
+		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
+			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
+	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+	require.NoError(t, err)
+
+	require.True(t, published.SegmentObservation.Set)
+	assert.False(t, published.SegmentObservation.Value.ObservedAt.Set)
+	tick := func() {
+		t.Helper()
+		clock.Advance(time.Minute)
+		env.EnqueueJob(t, jobs.DateTickArgs{})
+		env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
+	}
+	enrollments := func() []siteapi.EnrollmentResource {
+		t.Helper()
+		page, err := actor.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceId: ws, AutomationId: draft.ID})
+		require.NoError(t, err)
+		return page.Items
+	}
+	tick()
+	require.Empty(t, enrollments())
+
+	tagIn(events.WithCause(ctx, events.Backfill()), t, env, fixtures.AcmeID, fixtures.ContactLiamID, tagName)
+	tick()
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactLiamID, "Unrelated follow-up tag")
+	tick()
+	require.Empty(t, enrollments())
+
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactBobID, tagName)
+	tick()
+	tick()
+	runs := enrollments()
+	bob := testhelper.EID[siteapi.EntityId](fixtures.ContactBobID)
+	runContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	require.Equal(t, []siteapi.EntityId{bob}, runContacts)
+	require.True(t, runs[0].SegmentEntry.Set)
+	assert.Equal(t, source.Revision, runs[0].SegmentEntry.Value.Revision)
+	assert.Equal(t, clock.Now().Add(-time.Minute).Unix(), time.Time(runs[0].SegmentEntry.Value.ObservedAt).Unix())
+
+	people := testhelper.Module[*contacts.Module](env)
+	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID, tagName))
+	tick()
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactBobID, tagName)
+	tick()
+	tick()
+	skips, err := actor.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{
+		WorkspaceId: ws, AutomationId: draft.ID,
+	})
+	require.NoError(t, err)
+	reasons := lo.Map(skips.Items, func(skip siteapi.SkippedEntryResource, _ int) siteapi.SkippedEntryReason {
+		assert.Equal(t, bob, skip.ContactID)
+		assert.False(t, skip.EventSourceId.Set)
+		return skip.Reason
+	})
+	assert.Equal(t, []siteapi.SkippedEntryReason{siteapi.SkippedEntryReasonOnce}, reasons)
+
+	clock.Advance(25 * time.Hour)
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactCarolID, tagName)
+	tick()
+	afterGap := enrollments()
+	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	assert.Equal(t, []siteapi.EntityId{bob}, afterGapContacts)
+	live, err := actor.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: draft.ID})
+	require.NoError(t, err)
+	require.True(t, live.SegmentObservation.Set)
+	assert.True(t, live.SegmentObservation.Value.GapAt.Set)
+
+	newcomer, err := actor.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{
+		Email: siteapi.NewOptString("segment-newcomer@example.com"),
+		Tags:  []string{tagName},
+	}, siteapi.SiteContactsCreateParams{WorkspaceId: ws})
+	require.NoError(t, err)
+	tick()
+	afterCreation := enrollments()
+	afterCreationContacts := lo.Map(afterCreation, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID}, afterCreationContacts)
+
+	require.NoError(t, people.RemoveTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, tagName))
+	tick()
+	off, err := actor.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: ws, ID: draft.ID})
+	require.NoError(t, err)
+	tagIn(ctx, t, env, fixtures.AcmeID, fixtures.ContactAliceID, tagName)
+	rearmed, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: off.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: draft.ID})
+	require.NoError(t, err)
+	require.True(t, rearmed.SegmentObservation.Set)
+	assert.False(t, rearmed.SegmentObservation.Value.ObservedAt.Set)
+	tick()
+	afterRearm := enrollments()
+	afterRearmContacts := lo.Map(afterRearm, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactID })
+	assert.ElementsMatch(t, []siteapi.EntityId{bob, newcomer.ID}, afterRearmContacts)
+
+	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
+	assert.Empty(t, membershipEvents)
+}

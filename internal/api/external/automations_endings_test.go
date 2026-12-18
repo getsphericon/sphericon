@@ -51,7 +51,7 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 
 	live, draft := res.Response.Live.Value, res.Response.Draft.Value
 	liveExits := testhelper.JSONOfEach(t, live.ExitEvents)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.EmailClicked+`"}}]`, liveExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.MessageClicked+`"}}]`, liveExits)
 	liveGoal := testhelper.JSONOf(t, &live.GoalEvent)
 	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"payment_succeeded"}}`, liveGoal)
 	draftExits := testhelper.JSONOfEach(t, draft.ExitEvents)

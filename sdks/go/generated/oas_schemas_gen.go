@@ -4948,14 +4948,14 @@ const (
 	AutomationExitActionContactFieldChanged               AutomationExitAction = "contact.field_changed"
 	AutomationExitActionContactTagged                     AutomationExitAction = "contact.tagged"
 	AutomationExitActionContactUntagged                   AutomationExitAction = "contact.untagged"
-	AutomationExitActionEmailClicked                      AutomationExitAction = "email.clicked"
+	AutomationExitActionMessageClicked                    AutomationExitAction = "message.clicked"
 	AutomationExitActionEmailEngagementTrackingDenied     AutomationExitAction = "email.engagement_tracking_denied"
 	AutomationExitActionEmailEngagementTrackingGranted    AutomationExitAction = "email.engagement_tracking_granted"
 	AutomationExitActionEmailOpened                       AutomationExitAction = "email.opened"
 	AutomationExitActionEmailUnsubscribed                 AutomationExitAction = "email.unsubscribed"
 	AutomationExitActionEmailConfirmed                    AutomationExitAction = "email.confirmed"
+	AutomationExitActionOnsiteFormClicked                 AutomationExitAction = "onsite_form.clicked"
 	AutomationExitActionOnsiteFormSubmitted               AutomationExitAction = "onsite_form.submitted"
-	AutomationExitActionSMSClicked                        AutomationExitAction = "sms.clicked"
 	AutomationExitActionSMSConfirmed                      AutomationExitAction = "sms.confirmed"
 	AutomationExitActionSMSDelivered                      AutomationExitAction = "sms.delivered"
 	AutomationExitActionSMSEngagementTrackingDenied       AutomationExitAction = "sms.engagement_tracking_denied"
@@ -4964,7 +4964,6 @@ const (
 	AutomationExitActionSMSUndelivered                    AutomationExitAction = "sms.undelivered"
 	AutomationExitActionSMSUnsubscribed                   AutomationExitAction = "sms.unsubscribed"
 	AutomationExitActionTelegramBound                     AutomationExitAction = "telegram.bound"
-	AutomationExitActionTelegramClicked                   AutomationExitAction = "telegram.clicked"
 	AutomationExitActionTelegramEngagementTrackingDenied  AutomationExitAction = "telegram.engagement_tracking_denied"
 	AutomationExitActionTelegramEngagementTrackingGranted AutomationExitAction = "telegram.engagement_tracking_granted"
 	AutomationExitActionTelegramReceived                  AutomationExitAction = "telegram.received"
@@ -4983,14 +4982,14 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionContactFieldChanged,
 		AutomationExitActionContactTagged,
 		AutomationExitActionContactUntagged,
-		AutomationExitActionEmailClicked,
+		AutomationExitActionMessageClicked,
 		AutomationExitActionEmailEngagementTrackingDenied,
 		AutomationExitActionEmailEngagementTrackingGranted,
 		AutomationExitActionEmailOpened,
 		AutomationExitActionEmailUnsubscribed,
 		AutomationExitActionEmailConfirmed,
+		AutomationExitActionOnsiteFormClicked,
 		AutomationExitActionOnsiteFormSubmitted,
-		AutomationExitActionSMSClicked,
 		AutomationExitActionSMSConfirmed,
 		AutomationExitActionSMSDelivered,
 		AutomationExitActionSMSEngagementTrackingDenied,
@@ -4999,7 +4998,6 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionSMSUndelivered,
 		AutomationExitActionSMSUnsubscribed,
 		AutomationExitActionTelegramBound,
-		AutomationExitActionTelegramClicked,
 		AutomationExitActionTelegramEngagementTrackingDenied,
 		AutomationExitActionTelegramEngagementTrackingGranted,
 		AutomationExitActionTelegramReceived,
@@ -5027,7 +5025,7 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationExitActionContactUntagged:
 		return []byte(s), nil
-	case AutomationExitActionEmailClicked:
+	case AutomationExitActionMessageClicked:
 		return []byte(s), nil
 	case AutomationExitActionEmailEngagementTrackingDenied:
 		return []byte(s), nil
@@ -5039,9 +5037,9 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationExitActionEmailConfirmed:
 		return []byte(s), nil
-	case AutomationExitActionOnsiteFormSubmitted:
+	case AutomationExitActionOnsiteFormClicked:
 		return []byte(s), nil
-	case AutomationExitActionSMSClicked:
+	case AutomationExitActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case AutomationExitActionSMSConfirmed:
 		return []byte(s), nil
@@ -5058,8 +5056,6 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionSMSUnsubscribed:
 		return []byte(s), nil
 	case AutomationExitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationExitActionTelegramClicked:
 		return []byte(s), nil
 	case AutomationExitActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
@@ -5103,8 +5099,8 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 	case AutomationExitActionContactUntagged:
 		*s = AutomationExitActionContactUntagged
 		return nil
-	case AutomationExitActionEmailClicked:
-		*s = AutomationExitActionEmailClicked
+	case AutomationExitActionMessageClicked:
+		*s = AutomationExitActionMessageClicked
 		return nil
 	case AutomationExitActionEmailEngagementTrackingDenied:
 		*s = AutomationExitActionEmailEngagementTrackingDenied
@@ -5121,11 +5117,11 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
 		return nil
+	case AutomationExitActionOnsiteFormClicked:
+		*s = AutomationExitActionOnsiteFormClicked
+		return nil
 	case AutomationExitActionOnsiteFormSubmitted:
 		*s = AutomationExitActionOnsiteFormSubmitted
-		return nil
-	case AutomationExitActionSMSClicked:
-		*s = AutomationExitActionSMSClicked
 		return nil
 	case AutomationExitActionSMSConfirmed:
 		*s = AutomationExitActionSMSConfirmed
@@ -5150,9 +5146,6 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionTelegramBound:
 		*s = AutomationExitActionTelegramBound
-		return nil
-	case AutomationExitActionTelegramClicked:
-		*s = AutomationExitActionTelegramClicked
 		return nil
 	case AutomationExitActionTelegramEngagementTrackingDenied:
 		*s = AutomationExitActionTelegramEngagementTrackingDenied
@@ -5632,14 +5625,14 @@ const (
 	AutomationGoalActionContactFieldChanged               AutomationGoalAction = "contact.field_changed"
 	AutomationGoalActionContactTagged                     AutomationGoalAction = "contact.tagged"
 	AutomationGoalActionContactUntagged                   AutomationGoalAction = "contact.untagged"
-	AutomationGoalActionEmailClicked                      AutomationGoalAction = "email.clicked"
+	AutomationGoalActionMessageClicked                    AutomationGoalAction = "message.clicked"
 	AutomationGoalActionEmailEngagementTrackingDenied     AutomationGoalAction = "email.engagement_tracking_denied"
 	AutomationGoalActionEmailEngagementTrackingGranted    AutomationGoalAction = "email.engagement_tracking_granted"
 	AutomationGoalActionEmailOpened                       AutomationGoalAction = "email.opened"
 	AutomationGoalActionEmailUnsubscribed                 AutomationGoalAction = "email.unsubscribed"
 	AutomationGoalActionEmailConfirmed                    AutomationGoalAction = "email.confirmed"
+	AutomationGoalActionOnsiteFormClicked                 AutomationGoalAction = "onsite_form.clicked"
 	AutomationGoalActionOnsiteFormSubmitted               AutomationGoalAction = "onsite_form.submitted"
-	AutomationGoalActionSMSClicked                        AutomationGoalAction = "sms.clicked"
 	AutomationGoalActionSMSConfirmed                      AutomationGoalAction = "sms.confirmed"
 	AutomationGoalActionSMSDelivered                      AutomationGoalAction = "sms.delivered"
 	AutomationGoalActionSMSEngagementTrackingDenied       AutomationGoalAction = "sms.engagement_tracking_denied"
@@ -5648,7 +5641,6 @@ const (
 	AutomationGoalActionSMSUndelivered                    AutomationGoalAction = "sms.undelivered"
 	AutomationGoalActionSMSUnsubscribed                   AutomationGoalAction = "sms.unsubscribed"
 	AutomationGoalActionTelegramBound                     AutomationGoalAction = "telegram.bound"
-	AutomationGoalActionTelegramClicked                   AutomationGoalAction = "telegram.clicked"
 	AutomationGoalActionTelegramEngagementTrackingDenied  AutomationGoalAction = "telegram.engagement_tracking_denied"
 	AutomationGoalActionTelegramEngagementTrackingGranted AutomationGoalAction = "telegram.engagement_tracking_granted"
 	AutomationGoalActionTelegramReceived                  AutomationGoalAction = "telegram.received"
@@ -5667,14 +5659,14 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionContactFieldChanged,
 		AutomationGoalActionContactTagged,
 		AutomationGoalActionContactUntagged,
-		AutomationGoalActionEmailClicked,
+		AutomationGoalActionMessageClicked,
 		AutomationGoalActionEmailEngagementTrackingDenied,
 		AutomationGoalActionEmailEngagementTrackingGranted,
 		AutomationGoalActionEmailOpened,
 		AutomationGoalActionEmailUnsubscribed,
 		AutomationGoalActionEmailConfirmed,
+		AutomationGoalActionOnsiteFormClicked,
 		AutomationGoalActionOnsiteFormSubmitted,
-		AutomationGoalActionSMSClicked,
 		AutomationGoalActionSMSConfirmed,
 		AutomationGoalActionSMSDelivered,
 		AutomationGoalActionSMSEngagementTrackingDenied,
@@ -5683,7 +5675,6 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionSMSUndelivered,
 		AutomationGoalActionSMSUnsubscribed,
 		AutomationGoalActionTelegramBound,
-		AutomationGoalActionTelegramClicked,
 		AutomationGoalActionTelegramEngagementTrackingDenied,
 		AutomationGoalActionTelegramEngagementTrackingGranted,
 		AutomationGoalActionTelegramReceived,
@@ -5711,7 +5702,7 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationGoalActionContactUntagged:
 		return []byte(s), nil
-	case AutomationGoalActionEmailClicked:
+	case AutomationGoalActionMessageClicked:
 		return []byte(s), nil
 	case AutomationGoalActionEmailEngagementTrackingDenied:
 		return []byte(s), nil
@@ -5723,9 +5714,9 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationGoalActionEmailConfirmed:
 		return []byte(s), nil
-	case AutomationGoalActionOnsiteFormSubmitted:
+	case AutomationGoalActionOnsiteFormClicked:
 		return []byte(s), nil
-	case AutomationGoalActionSMSClicked:
+	case AutomationGoalActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case AutomationGoalActionSMSConfirmed:
 		return []byte(s), nil
@@ -5742,8 +5733,6 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionSMSUnsubscribed:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramBound:
-		return []byte(s), nil
-	case AutomationGoalActionTelegramClicked:
 		return []byte(s), nil
 	case AutomationGoalActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
@@ -5787,8 +5776,8 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 	case AutomationGoalActionContactUntagged:
 		*s = AutomationGoalActionContactUntagged
 		return nil
-	case AutomationGoalActionEmailClicked:
-		*s = AutomationGoalActionEmailClicked
+	case AutomationGoalActionMessageClicked:
+		*s = AutomationGoalActionMessageClicked
 		return nil
 	case AutomationGoalActionEmailEngagementTrackingDenied:
 		*s = AutomationGoalActionEmailEngagementTrackingDenied
@@ -5805,11 +5794,11 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
 		return nil
+	case AutomationGoalActionOnsiteFormClicked:
+		*s = AutomationGoalActionOnsiteFormClicked
+		return nil
 	case AutomationGoalActionOnsiteFormSubmitted:
 		*s = AutomationGoalActionOnsiteFormSubmitted
-		return nil
-	case AutomationGoalActionSMSClicked:
-		*s = AutomationGoalActionSMSClicked
 		return nil
 	case AutomationGoalActionSMSConfirmed:
 		*s = AutomationGoalActionSMSConfirmed
@@ -5834,9 +5823,6 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionTelegramBound:
 		*s = AutomationGoalActionTelegramBound
-		return nil
-	case AutomationGoalActionTelegramClicked:
-		*s = AutomationGoalActionTelegramClicked
 		return nil
 	case AutomationGoalActionTelegramEngagementTrackingDenied:
 		*s = AutomationGoalActionTelegramEngagementTrackingDenied
@@ -7187,6 +7173,8 @@ type AutomationResource struct {
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
 	Live NilAutomationVersion `json:"live"`
+	// Observation progress and the most recent gap for a live Segment Trigger.
+	SegmentObservation OptSegmentObservation `json:"segmentObservation"`
 	// Unpublished changes, the one version above live; null when there are none.
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
@@ -7231,6 +7219,11 @@ func (s *AutomationResource) GetActivityState() AutomationActivityState {
 // GetLive returns the value of Live.
 func (s *AutomationResource) GetLive() NilAutomationVersion {
 	return s.Live
+}
+
+// GetSegmentObservation returns the value of SegmentObservation.
+func (s *AutomationResource) GetSegmentObservation() OptSegmentObservation {
+	return s.SegmentObservation
 }
 
 // GetDraft returns the value of Draft.
@@ -7291,6 +7284,11 @@ func (s *AutomationResource) SetActivityState(val AutomationActivityState) {
 // SetLive sets the value of Live.
 func (s *AutomationResource) SetLive(val NilAutomationVersion) {
 	s.Live = val
+}
+
+// SetSegmentObservation sets the value of SegmentObservation.
+func (s *AutomationResource) SetSegmentObservation(val OptSegmentObservation) {
+	s.SegmentObservation = val
 }
 
 // SetDraft sets the value of Draft.
@@ -7978,14 +7976,14 @@ const (
 	AutomationStartActionContactFieldChanged               AutomationStartAction = "contact.field_changed"
 	AutomationStartActionContactTagged                     AutomationStartAction = "contact.tagged"
 	AutomationStartActionContactUntagged                   AutomationStartAction = "contact.untagged"
-	AutomationStartActionEmailClicked                      AutomationStartAction = "email.clicked"
+	AutomationStartActionMessageClicked                    AutomationStartAction = "message.clicked"
 	AutomationStartActionEmailEngagementTrackingDenied     AutomationStartAction = "email.engagement_tracking_denied"
 	AutomationStartActionEmailEngagementTrackingGranted    AutomationStartAction = "email.engagement_tracking_granted"
 	AutomationStartActionEmailOpened                       AutomationStartAction = "email.opened"
 	AutomationStartActionEmailUnsubscribed                 AutomationStartAction = "email.unsubscribed"
 	AutomationStartActionEmailConfirmed                    AutomationStartAction = "email.confirmed"
+	AutomationStartActionOnsiteFormClicked                 AutomationStartAction = "onsite_form.clicked"
 	AutomationStartActionOnsiteFormSubmitted               AutomationStartAction = "onsite_form.submitted"
-	AutomationStartActionSMSClicked                        AutomationStartAction = "sms.clicked"
 	AutomationStartActionSMSConfirmed                      AutomationStartAction = "sms.confirmed"
 	AutomationStartActionSMSDelivered                      AutomationStartAction = "sms.delivered"
 	AutomationStartActionSMSEngagementTrackingDenied       AutomationStartAction = "sms.engagement_tracking_denied"
@@ -7994,7 +7992,6 @@ const (
 	AutomationStartActionSMSUndelivered                    AutomationStartAction = "sms.undelivered"
 	AutomationStartActionSMSUnsubscribed                   AutomationStartAction = "sms.unsubscribed"
 	AutomationStartActionTelegramBound                     AutomationStartAction = "telegram.bound"
-	AutomationStartActionTelegramClicked                   AutomationStartAction = "telegram.clicked"
 	AutomationStartActionTelegramEngagementTrackingDenied  AutomationStartAction = "telegram.engagement_tracking_denied"
 	AutomationStartActionTelegramEngagementTrackingGranted AutomationStartAction = "telegram.engagement_tracking_granted"
 	AutomationStartActionTelegramReceived                  AutomationStartAction = "telegram.received"
@@ -8013,14 +8010,14 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionContactFieldChanged,
 		AutomationStartActionContactTagged,
 		AutomationStartActionContactUntagged,
-		AutomationStartActionEmailClicked,
+		AutomationStartActionMessageClicked,
 		AutomationStartActionEmailEngagementTrackingDenied,
 		AutomationStartActionEmailEngagementTrackingGranted,
 		AutomationStartActionEmailOpened,
 		AutomationStartActionEmailUnsubscribed,
 		AutomationStartActionEmailConfirmed,
+		AutomationStartActionOnsiteFormClicked,
 		AutomationStartActionOnsiteFormSubmitted,
-		AutomationStartActionSMSClicked,
 		AutomationStartActionSMSConfirmed,
 		AutomationStartActionSMSDelivered,
 		AutomationStartActionSMSEngagementTrackingDenied,
@@ -8029,7 +8026,6 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionSMSUndelivered,
 		AutomationStartActionSMSUnsubscribed,
 		AutomationStartActionTelegramBound,
-		AutomationStartActionTelegramClicked,
 		AutomationStartActionTelegramEngagementTrackingDenied,
 		AutomationStartActionTelegramEngagementTrackingGranted,
 		AutomationStartActionTelegramReceived,
@@ -8057,7 +8053,7 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStartActionContactUntagged:
 		return []byte(s), nil
-	case AutomationStartActionEmailClicked:
+	case AutomationStartActionMessageClicked:
 		return []byte(s), nil
 	case AutomationStartActionEmailEngagementTrackingDenied:
 		return []byte(s), nil
@@ -8069,9 +8065,9 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStartActionEmailConfirmed:
 		return []byte(s), nil
-	case AutomationStartActionOnsiteFormSubmitted:
+	case AutomationStartActionOnsiteFormClicked:
 		return []byte(s), nil
-	case AutomationStartActionSMSClicked:
+	case AutomationStartActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case AutomationStartActionSMSConfirmed:
 		return []byte(s), nil
@@ -8088,8 +8084,6 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionSMSUnsubscribed:
 		return []byte(s), nil
 	case AutomationStartActionTelegramBound:
-		return []byte(s), nil
-	case AutomationStartActionTelegramClicked:
 		return []byte(s), nil
 	case AutomationStartActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
@@ -8133,8 +8127,8 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 	case AutomationStartActionContactUntagged:
 		*s = AutomationStartActionContactUntagged
 		return nil
-	case AutomationStartActionEmailClicked:
-		*s = AutomationStartActionEmailClicked
+	case AutomationStartActionMessageClicked:
+		*s = AutomationStartActionMessageClicked
 		return nil
 	case AutomationStartActionEmailEngagementTrackingDenied:
 		*s = AutomationStartActionEmailEngagementTrackingDenied
@@ -8151,11 +8145,11 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
 		return nil
+	case AutomationStartActionOnsiteFormClicked:
+		*s = AutomationStartActionOnsiteFormClicked
+		return nil
 	case AutomationStartActionOnsiteFormSubmitted:
 		*s = AutomationStartActionOnsiteFormSubmitted
-		return nil
-	case AutomationStartActionSMSClicked:
-		*s = AutomationStartActionSMSClicked
 		return nil
 	case AutomationStartActionSMSConfirmed:
 		*s = AutomationStartActionSMSConfirmed
@@ -8180,9 +8174,6 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionTelegramBound:
 		*s = AutomationStartActionTelegramBound
-		return nil
-	case AutomationStartActionTelegramClicked:
-		*s = AutomationStartActionTelegramClicked
 		return nil
 	case AutomationStartActionTelegramEngagementTrackingDenied:
 		*s = AutomationStartActionTelegramEngagementTrackingDenied
@@ -10228,14 +10219,14 @@ const (
 	AutomationWaitActionContactFieldChanged               AutomationWaitAction = "contact.field_changed"
 	AutomationWaitActionContactTagged                     AutomationWaitAction = "contact.tagged"
 	AutomationWaitActionContactUntagged                   AutomationWaitAction = "contact.untagged"
-	AutomationWaitActionEmailClicked                      AutomationWaitAction = "email.clicked"
+	AutomationWaitActionMessageClicked                    AutomationWaitAction = "message.clicked"
 	AutomationWaitActionEmailEngagementTrackingDenied     AutomationWaitAction = "email.engagement_tracking_denied"
 	AutomationWaitActionEmailEngagementTrackingGranted    AutomationWaitAction = "email.engagement_tracking_granted"
 	AutomationWaitActionEmailOpened                       AutomationWaitAction = "email.opened"
 	AutomationWaitActionEmailUnsubscribed                 AutomationWaitAction = "email.unsubscribed"
 	AutomationWaitActionEmailConfirmed                    AutomationWaitAction = "email.confirmed"
+	AutomationWaitActionOnsiteFormClicked                 AutomationWaitAction = "onsite_form.clicked"
 	AutomationWaitActionOnsiteFormSubmitted               AutomationWaitAction = "onsite_form.submitted"
-	AutomationWaitActionSMSClicked                        AutomationWaitAction = "sms.clicked"
 	AutomationWaitActionSMSConfirmed                      AutomationWaitAction = "sms.confirmed"
 	AutomationWaitActionSMSDelivered                      AutomationWaitAction = "sms.delivered"
 	AutomationWaitActionSMSEngagementTrackingDenied       AutomationWaitAction = "sms.engagement_tracking_denied"
@@ -10244,7 +10235,6 @@ const (
 	AutomationWaitActionSMSUndelivered                    AutomationWaitAction = "sms.undelivered"
 	AutomationWaitActionSMSUnsubscribed                   AutomationWaitAction = "sms.unsubscribed"
 	AutomationWaitActionTelegramBound                     AutomationWaitAction = "telegram.bound"
-	AutomationWaitActionTelegramClicked                   AutomationWaitAction = "telegram.clicked"
 	AutomationWaitActionTelegramEngagementTrackingDenied  AutomationWaitAction = "telegram.engagement_tracking_denied"
 	AutomationWaitActionTelegramEngagementTrackingGranted AutomationWaitAction = "telegram.engagement_tracking_granted"
 	AutomationWaitActionTelegramReceived                  AutomationWaitAction = "telegram.received"
@@ -10263,14 +10253,14 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionContactFieldChanged,
 		AutomationWaitActionContactTagged,
 		AutomationWaitActionContactUntagged,
-		AutomationWaitActionEmailClicked,
+		AutomationWaitActionMessageClicked,
 		AutomationWaitActionEmailEngagementTrackingDenied,
 		AutomationWaitActionEmailEngagementTrackingGranted,
 		AutomationWaitActionEmailOpened,
 		AutomationWaitActionEmailUnsubscribed,
 		AutomationWaitActionEmailConfirmed,
+		AutomationWaitActionOnsiteFormClicked,
 		AutomationWaitActionOnsiteFormSubmitted,
-		AutomationWaitActionSMSClicked,
 		AutomationWaitActionSMSConfirmed,
 		AutomationWaitActionSMSDelivered,
 		AutomationWaitActionSMSEngagementTrackingDenied,
@@ -10279,7 +10269,6 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionSMSUndelivered,
 		AutomationWaitActionSMSUnsubscribed,
 		AutomationWaitActionTelegramBound,
-		AutomationWaitActionTelegramClicked,
 		AutomationWaitActionTelegramEngagementTrackingDenied,
 		AutomationWaitActionTelegramEngagementTrackingGranted,
 		AutomationWaitActionTelegramReceived,
@@ -10307,7 +10296,7 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationWaitActionContactUntagged:
 		return []byte(s), nil
-	case AutomationWaitActionEmailClicked:
+	case AutomationWaitActionMessageClicked:
 		return []byte(s), nil
 	case AutomationWaitActionEmailEngagementTrackingDenied:
 		return []byte(s), nil
@@ -10319,9 +10308,9 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationWaitActionEmailConfirmed:
 		return []byte(s), nil
-	case AutomationWaitActionOnsiteFormSubmitted:
+	case AutomationWaitActionOnsiteFormClicked:
 		return []byte(s), nil
-	case AutomationWaitActionSMSClicked:
+	case AutomationWaitActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case AutomationWaitActionSMSConfirmed:
 		return []byte(s), nil
@@ -10338,8 +10327,6 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionSMSUnsubscribed:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramBound:
-		return []byte(s), nil
-	case AutomationWaitActionTelegramClicked:
 		return []byte(s), nil
 	case AutomationWaitActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
@@ -10383,8 +10370,8 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 	case AutomationWaitActionContactUntagged:
 		*s = AutomationWaitActionContactUntagged
 		return nil
-	case AutomationWaitActionEmailClicked:
-		*s = AutomationWaitActionEmailClicked
+	case AutomationWaitActionMessageClicked:
+		*s = AutomationWaitActionMessageClicked
 		return nil
 	case AutomationWaitActionEmailEngagementTrackingDenied:
 		*s = AutomationWaitActionEmailEngagementTrackingDenied
@@ -10401,11 +10388,11 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
 		return nil
+	case AutomationWaitActionOnsiteFormClicked:
+		*s = AutomationWaitActionOnsiteFormClicked
+		return nil
 	case AutomationWaitActionOnsiteFormSubmitted:
 		*s = AutomationWaitActionOnsiteFormSubmitted
-		return nil
-	case AutomationWaitActionSMSClicked:
-		*s = AutomationWaitActionSMSClicked
 		return nil
 	case AutomationWaitActionSMSConfirmed:
 		*s = AutomationWaitActionSMSConfirmed
@@ -10430,9 +10417,6 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionTelegramBound:
 		*s = AutomationWaitActionTelegramBound
-		return nil
-	case AutomationWaitActionTelegramClicked:
-		*s = AutomationWaitActionTelegramClicked
 		return nil
 	case AutomationWaitActionTelegramEngagementTrackingDenied:
 		*s = AutomationWaitActionTelegramEngagementTrackingDenied
@@ -22611,14 +22595,20 @@ func (s *CountCustomerEventSelectionInputKind) UnmarshalText(data []byte) error 
 type CountSystemEventAction string
 
 const (
+	CountSystemEventActionOnsiteFormShown                   CountSystemEventAction = "onsite_form.shown"
+	CountSystemEventActionOnsiteFormClosed                  CountSystemEventAction = "onsite_form.closed"
+	CountSystemEventActionOnsiteFormClicked                 CountSystemEventAction = "onsite_form.clicked"
 	CountSystemEventActionOnsiteFormSubmitted               CountSystemEventAction = "onsite_form.submitted"
 	CountSystemEventActionContactCreated                    CountSystemEventAction = "contact.created"
-	CountSystemEventActionEmailSent                         CountSystemEventAction = "email.sent"
+	CountSystemEventActionMessageClicked                    CountSystemEventAction = "message.clicked"
+	CountSystemEventActionMessageSent                       CountSystemEventAction = "message.sent"
+	CountSystemEventActionMessageSkipped                    CountSystemEventAction = "message.skipped"
+	CountSystemEventActionMessageFailed                     CountSystemEventAction = "message.failed"
+	CountSystemEventActionMessageUnconfirmed                CountSystemEventAction = "message.unconfirmed"
 	CountSystemEventActionEmailDelivered                    CountSystemEventAction = "email.delivered"
 	CountSystemEventActionEmailDelayed                      CountSystemEventAction = "email.delayed"
 	CountSystemEventActionEmailDropped                      CountSystemEventAction = "email.dropped"
 	CountSystemEventActionEmailOpened                       CountSystemEventAction = "email.opened"
-	CountSystemEventActionEmailClicked                      CountSystemEventAction = "email.clicked"
 	CountSystemEventActionEmailUnsubscribed                 CountSystemEventAction = "email.unsubscribed"
 	CountSystemEventActionEmailBounced                      CountSystemEventAction = "email.bounced"
 	CountSystemEventActionEmailComplained                   CountSystemEventAction = "email.complained"
@@ -22630,19 +22620,16 @@ const (
 	CountSystemEventActionAutomationCompleted               CountSystemEventAction = "automation.completed"
 	CountSystemEventActionAutomationGoalReached             CountSystemEventAction = "automation.goal_reached"
 	CountSystemEventActionAutomationExited                  CountSystemEventAction = "automation.exited"
+	CountSystemEventActionAutomationFailed                  CountSystemEventAction = "automation.failed"
 	CountSystemEventActionTelegramBound                     CountSystemEventAction = "telegram.bound"
 	CountSystemEventActionTelegramUnbound                   CountSystemEventAction = "telegram.unbound"
 	CountSystemEventActionTelegramReceived                  CountSystemEventAction = "telegram.received"
-	CountSystemEventActionTelegramSent                      CountSystemEventAction = "telegram.sent"
-	CountSystemEventActionTelegramClicked                   CountSystemEventAction = "telegram.clicked"
 	CountSystemEventActionTelegramUnsubscribed              CountSystemEventAction = "telegram.unsubscribed"
 	CountSystemEventActionTelegramResubscribed              CountSystemEventAction = "telegram.resubscribed"
 	CountSystemEventActionSMSReceived                       CountSystemEventAction = "sms.received"
-	CountSystemEventActionSMSSent                           CountSystemEventAction = "sms.sent"
 	CountSystemEventActionSMSDelivered                      CountSystemEventAction = "sms.delivered"
 	CountSystemEventActionSMSUndelivered                    CountSystemEventAction = "sms.undelivered"
 	CountSystemEventActionSMSConfirmed                      CountSystemEventAction = "sms.confirmed"
-	CountSystemEventActionSMSClicked                        CountSystemEventAction = "sms.clicked"
 	CountSystemEventActionSMSUnsubscribed                   CountSystemEventAction = "sms.unsubscribed"
 	CountSystemEventActionEmailEngagementTrackingGranted    CountSystemEventAction = "email.engagement_tracking_granted"
 	CountSystemEventActionEmailEngagementTrackingDenied     CountSystemEventAction = "email.engagement_tracking_denied"
@@ -22656,14 +22643,20 @@ const (
 // AllValues returns all CountSystemEventAction values.
 func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 	return []CountSystemEventAction{
+		CountSystemEventActionOnsiteFormShown,
+		CountSystemEventActionOnsiteFormClosed,
+		CountSystemEventActionOnsiteFormClicked,
 		CountSystemEventActionOnsiteFormSubmitted,
 		CountSystemEventActionContactCreated,
-		CountSystemEventActionEmailSent,
+		CountSystemEventActionMessageClicked,
+		CountSystemEventActionMessageSent,
+		CountSystemEventActionMessageSkipped,
+		CountSystemEventActionMessageFailed,
+		CountSystemEventActionMessageUnconfirmed,
 		CountSystemEventActionEmailDelivered,
 		CountSystemEventActionEmailDelayed,
 		CountSystemEventActionEmailDropped,
 		CountSystemEventActionEmailOpened,
-		CountSystemEventActionEmailClicked,
 		CountSystemEventActionEmailUnsubscribed,
 		CountSystemEventActionEmailBounced,
 		CountSystemEventActionEmailComplained,
@@ -22675,19 +22668,16 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionAutomationCompleted,
 		CountSystemEventActionAutomationGoalReached,
 		CountSystemEventActionAutomationExited,
+		CountSystemEventActionAutomationFailed,
 		CountSystemEventActionTelegramBound,
 		CountSystemEventActionTelegramUnbound,
 		CountSystemEventActionTelegramReceived,
-		CountSystemEventActionTelegramSent,
-		CountSystemEventActionTelegramClicked,
 		CountSystemEventActionTelegramUnsubscribed,
 		CountSystemEventActionTelegramResubscribed,
 		CountSystemEventActionSMSReceived,
-		CountSystemEventActionSMSSent,
 		CountSystemEventActionSMSDelivered,
 		CountSystemEventActionSMSUndelivered,
 		CountSystemEventActionSMSConfirmed,
-		CountSystemEventActionSMSClicked,
 		CountSystemEventActionSMSUnsubscribed,
 		CountSystemEventActionEmailEngagementTrackingGranted,
 		CountSystemEventActionEmailEngagementTrackingDenied,
@@ -22702,11 +22692,25 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	switch s {
+	case CountSystemEventActionOnsiteFormShown:
+		return []byte(s), nil
+	case CountSystemEventActionOnsiteFormClosed:
+		return []byte(s), nil
+	case CountSystemEventActionOnsiteFormClicked:
+		return []byte(s), nil
 	case CountSystemEventActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case CountSystemEventActionContactCreated:
 		return []byte(s), nil
-	case CountSystemEventActionEmailSent:
+	case CountSystemEventActionMessageClicked:
+		return []byte(s), nil
+	case CountSystemEventActionMessageSent:
+		return []byte(s), nil
+	case CountSystemEventActionMessageSkipped:
+		return []byte(s), nil
+	case CountSystemEventActionMessageFailed:
+		return []byte(s), nil
+	case CountSystemEventActionMessageUnconfirmed:
 		return []byte(s), nil
 	case CountSystemEventActionEmailDelivered:
 		return []byte(s), nil
@@ -22715,8 +22719,6 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionEmailDropped:
 		return []byte(s), nil
 	case CountSystemEventActionEmailOpened:
-		return []byte(s), nil
-	case CountSystemEventActionEmailClicked:
 		return []byte(s), nil
 	case CountSystemEventActionEmailUnsubscribed:
 		return []byte(s), nil
@@ -22740,15 +22742,13 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case CountSystemEventActionAutomationExited:
 		return []byte(s), nil
+	case CountSystemEventActionAutomationFailed:
+		return []byte(s), nil
 	case CountSystemEventActionTelegramBound:
 		return []byte(s), nil
 	case CountSystemEventActionTelegramUnbound:
 		return []byte(s), nil
 	case CountSystemEventActionTelegramReceived:
-		return []byte(s), nil
-	case CountSystemEventActionTelegramSent:
-		return []byte(s), nil
-	case CountSystemEventActionTelegramClicked:
 		return []byte(s), nil
 	case CountSystemEventActionTelegramUnsubscribed:
 		return []byte(s), nil
@@ -22756,15 +22756,11 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case CountSystemEventActionSMSReceived:
 		return []byte(s), nil
-	case CountSystemEventActionSMSSent:
-		return []byte(s), nil
 	case CountSystemEventActionSMSDelivered:
 		return []byte(s), nil
 	case CountSystemEventActionSMSUndelivered:
 		return []byte(s), nil
 	case CountSystemEventActionSMSConfirmed:
-		return []byte(s), nil
-	case CountSystemEventActionSMSClicked:
 		return []byte(s), nil
 	case CountSystemEventActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -22790,14 +22786,35 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 	switch CountSystemEventAction(data) {
+	case CountSystemEventActionOnsiteFormShown:
+		*s = CountSystemEventActionOnsiteFormShown
+		return nil
+	case CountSystemEventActionOnsiteFormClosed:
+		*s = CountSystemEventActionOnsiteFormClosed
+		return nil
+	case CountSystemEventActionOnsiteFormClicked:
+		*s = CountSystemEventActionOnsiteFormClicked
+		return nil
 	case CountSystemEventActionOnsiteFormSubmitted:
 		*s = CountSystemEventActionOnsiteFormSubmitted
 		return nil
 	case CountSystemEventActionContactCreated:
 		*s = CountSystemEventActionContactCreated
 		return nil
-	case CountSystemEventActionEmailSent:
-		*s = CountSystemEventActionEmailSent
+	case CountSystemEventActionMessageClicked:
+		*s = CountSystemEventActionMessageClicked
+		return nil
+	case CountSystemEventActionMessageSent:
+		*s = CountSystemEventActionMessageSent
+		return nil
+	case CountSystemEventActionMessageSkipped:
+		*s = CountSystemEventActionMessageSkipped
+		return nil
+	case CountSystemEventActionMessageFailed:
+		*s = CountSystemEventActionMessageFailed
+		return nil
+	case CountSystemEventActionMessageUnconfirmed:
+		*s = CountSystemEventActionMessageUnconfirmed
 		return nil
 	case CountSystemEventActionEmailDelivered:
 		*s = CountSystemEventActionEmailDelivered
@@ -22810,9 +22827,6 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionEmailOpened:
 		*s = CountSystemEventActionEmailOpened
-		return nil
-	case CountSystemEventActionEmailClicked:
-		*s = CountSystemEventActionEmailClicked
 		return nil
 	case CountSystemEventActionEmailUnsubscribed:
 		*s = CountSystemEventActionEmailUnsubscribed
@@ -22847,6 +22861,9 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 	case CountSystemEventActionAutomationExited:
 		*s = CountSystemEventActionAutomationExited
 		return nil
+	case CountSystemEventActionAutomationFailed:
+		*s = CountSystemEventActionAutomationFailed
+		return nil
 	case CountSystemEventActionTelegramBound:
 		*s = CountSystemEventActionTelegramBound
 		return nil
@@ -22855,12 +22872,6 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionTelegramReceived:
 		*s = CountSystemEventActionTelegramReceived
-		return nil
-	case CountSystemEventActionTelegramSent:
-		*s = CountSystemEventActionTelegramSent
-		return nil
-	case CountSystemEventActionTelegramClicked:
-		*s = CountSystemEventActionTelegramClicked
 		return nil
 	case CountSystemEventActionTelegramUnsubscribed:
 		*s = CountSystemEventActionTelegramUnsubscribed
@@ -22871,9 +22882,6 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 	case CountSystemEventActionSMSReceived:
 		*s = CountSystemEventActionSMSReceived
 		return nil
-	case CountSystemEventActionSMSSent:
-		*s = CountSystemEventActionSMSSent
-		return nil
 	case CountSystemEventActionSMSDelivered:
 		*s = CountSystemEventActionSMSDelivered
 		return nil
@@ -22882,9 +22890,6 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionSMSConfirmed:
 		*s = CountSystemEventActionSMSConfirmed
-		return nil
-	case CountSystemEventActionSMSClicked:
-		*s = CountSystemEventActionSMSClicked
 		return nil
 	case CountSystemEventActionSMSUnsubscribed:
 		*s = CountSystemEventActionSMSUnsubscribed
@@ -30726,7 +30731,78 @@ func (s *EnrollStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+// What exited an Enrollment before it completed.
+// Ref: #/components/schemas/EnrollmentExitReason
+type EnrollmentExitReason string
+
+const (
+	EnrollmentExitReasonConfigured   EnrollmentExitReason = "configured"
+	EnrollmentExitReasonDeactivated  EnrollmentExitReason = "deactivated"
+	EnrollmentExitReasonDirect       EnrollmentExitReason = "direct"
+	EnrollmentExitReasonTelegramLink EnrollmentExitReason = "telegram_link"
+	EnrollmentExitReasonReply        EnrollmentExitReason = "reply"
+	EnrollmentExitReasonMerged       EnrollmentExitReason = "merged"
+)
+
+// AllValues returns all EnrollmentExitReason values.
+func (EnrollmentExitReason) AllValues() []EnrollmentExitReason {
+	return []EnrollmentExitReason{
+		EnrollmentExitReasonConfigured,
+		EnrollmentExitReasonDeactivated,
+		EnrollmentExitReasonDirect,
+		EnrollmentExitReasonTelegramLink,
+		EnrollmentExitReasonReply,
+		EnrollmentExitReasonMerged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollmentExitReason) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollmentExitReasonConfigured:
+		return []byte(s), nil
+	case EnrollmentExitReasonDeactivated:
+		return []byte(s), nil
+	case EnrollmentExitReasonDirect:
+		return []byte(s), nil
+	case EnrollmentExitReasonTelegramLink:
+		return []byte(s), nil
+	case EnrollmentExitReasonReply:
+		return []byte(s), nil
+	case EnrollmentExitReasonMerged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollmentExitReason) UnmarshalText(data []byte) error {
+	switch EnrollmentExitReason(data) {
+	case EnrollmentExitReasonConfigured:
+		*s = EnrollmentExitReasonConfigured
+		return nil
+	case EnrollmentExitReasonDeactivated:
+		*s = EnrollmentExitReasonDeactivated
+		return nil
+	case EnrollmentExitReasonDirect:
+		*s = EnrollmentExitReasonDirect
+		return nil
+	case EnrollmentExitReasonTelegramLink:
+		*s = EnrollmentExitReasonTelegramLink
+		return nil
+	case EnrollmentExitReasonReply:
+		*s = EnrollmentExitReasonReply
+		return nil
+	case EnrollmentExitReasonMerged:
+		*s = EnrollmentExitReasonMerged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The failure category and any diagnostics from its HTTP Step.
 // Ref: #/components/schemas/EnrollmentFailure
 type EnrollmentFailure struct {
 	// The closed error kind.
@@ -30771,11 +30847,12 @@ func (s *EnrollmentFailure) SetExcerpt(val OptString) {
 // Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render to valid
 // JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address this instance does
 // not permit), `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
-// failure).
+// failure) and `execution` (another Step execution failure).
 // Ref: #/components/schemas/EnrollmentFailureKind
 type EnrollmentFailureKind string
 
 const (
+	EnrollmentFailureKindExecution      EnrollmentFailureKind = "execution"
 	EnrollmentFailureKindInvalidBody    EnrollmentFailureKind = "invalid_body"
 	EnrollmentFailureKindTimeout        EnrollmentFailureKind = "timeout"
 	EnrollmentFailureKindBlockedAddress EnrollmentFailureKind = "blocked_address"
@@ -30786,6 +30863,7 @@ const (
 // AllValues returns all EnrollmentFailureKind values.
 func (EnrollmentFailureKind) AllValues() []EnrollmentFailureKind {
 	return []EnrollmentFailureKind{
+		EnrollmentFailureKindExecution,
 		EnrollmentFailureKindInvalidBody,
 		EnrollmentFailureKindTimeout,
 		EnrollmentFailureKindBlockedAddress,
@@ -30797,6 +30875,8 @@ func (EnrollmentFailureKind) AllValues() []EnrollmentFailureKind {
 // MarshalText implements encoding.TextMarshaler.
 func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 	switch s {
+	case EnrollmentFailureKindExecution:
+		return []byte(s), nil
 	case EnrollmentFailureKindInvalidBody:
 		return []byte(s), nil
 	case EnrollmentFailureKindTimeout:
@@ -30815,6 +30895,9 @@ func (s EnrollmentFailureKind) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	switch EnrollmentFailureKind(data) {
+	case EnrollmentFailureKindExecution:
+		*s = EnrollmentFailureKindExecution
+		return nil
 	case EnrollmentFailureKindInvalidBody:
 		*s = EnrollmentFailureKindInvalidBody
 		return nil
@@ -31084,6 +31167,10 @@ type EnrollmentResource struct {
 	ContactId EntityId `json:"contactId"`
 	// Where the Enrollment is.
 	ProgressState EnrollmentProgressState `json:"progressState"`
+	// Why an exited Enrollment stopped.
+	ExitReason OptEnrollmentExitReason `json:"exitReason"`
+	// The Event action that decided the exit or goal, when one did.
+	DecidingAction OptString `json:"decidingAction"`
 	// Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each after
 	// it, an enrollment that ended as it was made included.
 	Ordinal int32 `json:"ordinal"`
@@ -31094,6 +31181,8 @@ type EnrollmentResource struct {
 	// anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a rule's enroll
 	// action began.
 	Occurrence OptEnrollmentOccurrence `json:"occurrence"`
+	// The reviewed Segment revision and observation that started this Enrollment.
+	SegmentEntry OptSegmentEnrollmentEntry `json:"segmentEntry"`
 	// Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step
 	// it ended on once it ended; absent only for a version of no Steps.
 	CurrentStepId OptStepId `json:"currentStepId"`
@@ -31106,7 +31195,7 @@ type EnrollmentResource struct {
 	// Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent
 	// whenever `deferredSince` is.
 	DeferralCause OptDeferralCause `json:"deferralCause"`
-	// Present on a failed Enrollment whose failure an HTTP step recorded.
+	// Present when the Enrollment failed.
 	Failure OptEnrollmentFailure `json:"failure"`
 	// The Events its Wait for event Steps arrived on, by name (ADR 0136): kept while the Enrollment runs,
 	// and cleared when it ends, so empty once it ended.
@@ -31144,6 +31233,16 @@ func (s *EnrollmentResource) GetProgressState() EnrollmentProgressState {
 	return s.ProgressState
 }
 
+// GetExitReason returns the value of ExitReason.
+func (s *EnrollmentResource) GetExitReason() OptEnrollmentExitReason {
+	return s.ExitReason
+}
+
+// GetDecidingAction returns the value of DecidingAction.
+func (s *EnrollmentResource) GetDecidingAction() OptString {
+	return s.DecidingAction
+}
+
 // GetOrdinal returns the value of Ordinal.
 func (s *EnrollmentResource) GetOrdinal() int32 {
 	return s.Ordinal
@@ -31157,6 +31256,11 @@ func (s *EnrollmentResource) GetKeyValue() OptString {
 // GetOccurrence returns the value of Occurrence.
 func (s *EnrollmentResource) GetOccurrence() OptEnrollmentOccurrence {
 	return s.Occurrence
+}
+
+// GetSegmentEntry returns the value of SegmentEntry.
+func (s *EnrollmentResource) GetSegmentEntry() OptSegmentEnrollmentEntry {
+	return s.SegmentEntry
 }
 
 // GetCurrentStepId returns the value of CurrentStepId.
@@ -31234,6 +31338,16 @@ func (s *EnrollmentResource) SetProgressState(val EnrollmentProgressState) {
 	s.ProgressState = val
 }
 
+// SetExitReason sets the value of ExitReason.
+func (s *EnrollmentResource) SetExitReason(val OptEnrollmentExitReason) {
+	s.ExitReason = val
+}
+
+// SetDecidingAction sets the value of DecidingAction.
+func (s *EnrollmentResource) SetDecidingAction(val OptString) {
+	s.DecidingAction = val
+}
+
 // SetOrdinal sets the value of Ordinal.
 func (s *EnrollmentResource) SetOrdinal(val int32) {
 	s.Ordinal = val
@@ -31247,6 +31361,11 @@ func (s *EnrollmentResource) SetKeyValue(val OptString) {
 // SetOccurrence sets the value of Occurrence.
 func (s *EnrollmentResource) SetOccurrence(val OptEnrollmentOccurrence) {
 	s.Occurrence = val
+}
+
+// SetSegmentEntry sets the value of SegmentEntry.
+func (s *EnrollmentResource) SetSegmentEntry(val OptSegmentEnrollmentEntry) {
+	s.SegmentEntry = val
 }
 
 // SetCurrentStepId sets the value of CurrentStepId.
@@ -31366,15 +31485,30 @@ func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
 // An Enrollment's recorded path and final state.
 // Ref: #/components/schemas/EnrollmentTimeline
 type EnrollmentTimeline struct {
-	ProgressState EnrollmentProgressState  `json:"progressState"`
-	KeyValue      OptString                `json:"keyValue"`
-	Timeline      []EnrollmentTimelineStep `json:"timeline"`
-	EndedAt       OptTimestamp             `json:"endedAt"`
+	ProgressState EnrollmentProgressState `json:"progressState"`
+	// Why an exited Enrollment stopped.
+	ExitReason OptEnrollmentExitReason `json:"exitReason"`
+	// The Event action that decided the exit or goal, when one did.
+	DecidingAction OptString                `json:"decidingAction"`
+	KeyValue       OptString                `json:"keyValue"`
+	Timeline       []EnrollmentTimelineStep `json:"timeline"`
+	EndedAt        OptTimestamp             `json:"endedAt"`
+	Failure        OptEnrollmentFailure     `json:"failure"`
 }
 
 // GetProgressState returns the value of ProgressState.
 func (s *EnrollmentTimeline) GetProgressState() EnrollmentProgressState {
 	return s.ProgressState
+}
+
+// GetExitReason returns the value of ExitReason.
+func (s *EnrollmentTimeline) GetExitReason() OptEnrollmentExitReason {
+	return s.ExitReason
+}
+
+// GetDecidingAction returns the value of DecidingAction.
+func (s *EnrollmentTimeline) GetDecidingAction() OptString {
+	return s.DecidingAction
 }
 
 // GetKeyValue returns the value of KeyValue.
@@ -31392,9 +31526,24 @@ func (s *EnrollmentTimeline) GetEndedAt() OptTimestamp {
 	return s.EndedAt
 }
 
+// GetFailure returns the value of Failure.
+func (s *EnrollmentTimeline) GetFailure() OptEnrollmentFailure {
+	return s.Failure
+}
+
 // SetProgressState sets the value of ProgressState.
 func (s *EnrollmentTimeline) SetProgressState(val EnrollmentProgressState) {
 	s.ProgressState = val
+}
+
+// SetExitReason sets the value of ExitReason.
+func (s *EnrollmentTimeline) SetExitReason(val OptEnrollmentExitReason) {
+	s.ExitReason = val
+}
+
+// SetDecidingAction sets the value of DecidingAction.
+func (s *EnrollmentTimeline) SetDecidingAction(val OptString) {
+	s.DecidingAction = val
 }
 
 // SetKeyValue sets the value of KeyValue.
@@ -31410,6 +31559,11 @@ func (s *EnrollmentTimeline) SetTimeline(val []EnrollmentTimelineStep) {
 // SetEndedAt sets the value of EndedAt.
 func (s *EnrollmentTimeline) SetEndedAt(val OptTimestamp) {
 	s.EndedAt = val
+}
+
+// SetFailure sets the value of Failure.
+func (s *EnrollmentTimeline) SetFailure(val OptEnrollmentFailure) {
+	s.Failure = val
 }
 
 // EnrollmentTimelineHeaders wraps EnrollmentTimeline with response headers.
@@ -45790,6 +45944,71 @@ func (o OptEngagementTrackingObservationInput) Ptr() *EngagementTrackingObservat
 	return &v
 }
 
+// NewOptEnrollmentExitReason returns new OptEnrollmentExitReason with value set to v.
+func NewOptEnrollmentExitReason(v EnrollmentExitReason) OptEnrollmentExitReason {
+	return OptEnrollmentExitReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEnrollmentExitReason is optional EnrollmentExitReason.
+type OptEnrollmentExitReason struct {
+	Value EnrollmentExitReason
+	Set   bool
+}
+
+// IsSet returns true if OptEnrollmentExitReason was set.
+func (o OptEnrollmentExitReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEnrollmentExitReason) Reset() {
+	var v EnrollmentExitReason
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEnrollmentExitReason) SetTo(v EnrollmentExitReason) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEnrollmentExitReason) Get() (v EnrollmentExitReason, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEnrollmentExitReason) Or(d EnrollmentExitReason) EnrollmentExitReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEnrollmentExitReasonFromPtr returns new OptEnrollmentExitReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentExitReasonFromPtr(v *EnrollmentExitReason) OptEnrollmentExitReason {
+	if v == nil {
+		return OptEnrollmentExitReason{}
+	}
+	return NewOptEnrollmentExitReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentExitReason) Ptr() *EnrollmentExitReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEnrollmentFailure returns new OptEnrollmentFailure with value set to v.
 func NewOptEnrollmentFailure(v EnrollmentFailure) OptEnrollmentFailure {
 	return OptEnrollmentFailure{
@@ -49696,6 +49915,136 @@ func NewOptSegmentConditionInputFromPtr(v *SegmentConditionInput) OptSegmentCond
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSegmentEnrollmentEntry returns new OptSegmentEnrollmentEntry with value set to v.
+func NewOptSegmentEnrollmentEntry(v SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
+	return OptSegmentEnrollmentEntry{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSegmentEnrollmentEntry is optional SegmentEnrollmentEntry.
+type OptSegmentEnrollmentEntry struct {
+	Value SegmentEnrollmentEntry
+	Set   bool
+}
+
+// IsSet returns true if OptSegmentEnrollmentEntry was set.
+func (o OptSegmentEnrollmentEntry) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSegmentEnrollmentEntry) Reset() {
+	var v SegmentEnrollmentEntry
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSegmentEnrollmentEntry) SetTo(v SegmentEnrollmentEntry) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSegmentEnrollmentEntry) Get() (v SegmentEnrollmentEntry, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSegmentEnrollmentEntry) Or(d SegmentEnrollmentEntry) SegmentEnrollmentEntry {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSegmentEnrollmentEntryFromPtr returns new OptSegmentEnrollmentEntry with value set to *v.
+//
+// A nil v is not set.
+func NewOptSegmentEnrollmentEntryFromPtr(v *SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
+	if v == nil {
+		return OptSegmentEnrollmentEntry{}
+	}
+	return NewOptSegmentEnrollmentEntry(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSegmentEnrollmentEntry) Ptr() *SegmentEnrollmentEntry {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSegmentObservation returns new OptSegmentObservation with value set to v.
+func NewOptSegmentObservation(v SegmentObservation) OptSegmentObservation {
+	return OptSegmentObservation{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSegmentObservation is optional SegmentObservation.
+type OptSegmentObservation struct {
+	Value SegmentObservation
+	Set   bool
+}
+
+// IsSet returns true if OptSegmentObservation was set.
+func (o OptSegmentObservation) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSegmentObservation) Reset() {
+	var v SegmentObservation
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSegmentObservation) SetTo(v SegmentObservation) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSegmentObservation) Get() (v SegmentObservation, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSegmentObservation) Or(d SegmentObservation) SegmentObservation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSegmentObservationFromPtr returns new OptSegmentObservation with value set to *v.
+//
+// A nil v is not set.
+func NewOptSegmentObservationFromPtr(v *SegmentObservation) OptSegmentObservation {
+	if v == nil {
+		return OptSegmentObservation{}
+	}
+	return NewOptSegmentObservation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSegmentObservation) Ptr() *SegmentObservation {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59942,15 +60291,15 @@ const (
 	RuleTriggerActionContactFieldChanged               RuleTriggerAction = "contact.field_changed"
 	RuleTriggerActionContactTagged                     RuleTriggerAction = "contact.tagged"
 	RuleTriggerActionContactUntagged                   RuleTriggerAction = "contact.untagged"
-	RuleTriggerActionEmailClicked                      RuleTriggerAction = "email.clicked"
+	RuleTriggerActionMessageClicked                    RuleTriggerAction = "message.clicked"
 	RuleTriggerActionEmailEngagementTrackingDenied     RuleTriggerAction = "email.engagement_tracking_denied"
 	RuleTriggerActionEmailEngagementTrackingGranted    RuleTriggerAction = "email.engagement_tracking_granted"
 	RuleTriggerActionEmailOpened                       RuleTriggerAction = "email.opened"
 	RuleTriggerActionEmailResubscribed                 RuleTriggerAction = "email.resubscribed"
 	RuleTriggerActionEmailUnsubscribed                 RuleTriggerAction = "email.unsubscribed"
 	RuleTriggerActionEmailConfirmed                    RuleTriggerAction = "email.confirmed"
+	RuleTriggerActionOnsiteFormClicked                 RuleTriggerAction = "onsite_form.clicked"
 	RuleTriggerActionOnsiteFormSubmitted               RuleTriggerAction = "onsite_form.submitted"
-	RuleTriggerActionSMSClicked                        RuleTriggerAction = "sms.clicked"
 	RuleTriggerActionSMSConfirmed                      RuleTriggerAction = "sms.confirmed"
 	RuleTriggerActionSMSDelivered                      RuleTriggerAction = "sms.delivered"
 	RuleTriggerActionSMSEngagementTrackingDenied       RuleTriggerAction = "sms.engagement_tracking_denied"
@@ -59959,7 +60308,6 @@ const (
 	RuleTriggerActionSMSUndelivered                    RuleTriggerAction = "sms.undelivered"
 	RuleTriggerActionSMSUnsubscribed                   RuleTriggerAction = "sms.unsubscribed"
 	RuleTriggerActionTelegramBound                     RuleTriggerAction = "telegram.bound"
-	RuleTriggerActionTelegramClicked                   RuleTriggerAction = "telegram.clicked"
 	RuleTriggerActionTelegramEngagementTrackingDenied  RuleTriggerAction = "telegram.engagement_tracking_denied"
 	RuleTriggerActionTelegramEngagementTrackingGranted RuleTriggerAction = "telegram.engagement_tracking_granted"
 	RuleTriggerActionTelegramReceived                  RuleTriggerAction = "telegram.received"
@@ -59979,15 +60327,15 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionContactFieldChanged,
 		RuleTriggerActionContactTagged,
 		RuleTriggerActionContactUntagged,
-		RuleTriggerActionEmailClicked,
+		RuleTriggerActionMessageClicked,
 		RuleTriggerActionEmailEngagementTrackingDenied,
 		RuleTriggerActionEmailEngagementTrackingGranted,
 		RuleTriggerActionEmailOpened,
 		RuleTriggerActionEmailResubscribed,
 		RuleTriggerActionEmailUnsubscribed,
 		RuleTriggerActionEmailConfirmed,
+		RuleTriggerActionOnsiteFormClicked,
 		RuleTriggerActionOnsiteFormSubmitted,
-		RuleTriggerActionSMSClicked,
 		RuleTriggerActionSMSConfirmed,
 		RuleTriggerActionSMSDelivered,
 		RuleTriggerActionSMSEngagementTrackingDenied,
@@ -59996,7 +60344,6 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionSMSUndelivered,
 		RuleTriggerActionSMSUnsubscribed,
 		RuleTriggerActionTelegramBound,
-		RuleTriggerActionTelegramClicked,
 		RuleTriggerActionTelegramEngagementTrackingDenied,
 		RuleTriggerActionTelegramEngagementTrackingGranted,
 		RuleTriggerActionTelegramReceived,
@@ -60025,7 +60372,7 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleTriggerActionContactUntagged:
 		return []byte(s), nil
-	case RuleTriggerActionEmailClicked:
+	case RuleTriggerActionMessageClicked:
 		return []byte(s), nil
 	case RuleTriggerActionEmailEngagementTrackingDenied:
 		return []byte(s), nil
@@ -60039,9 +60386,9 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleTriggerActionEmailConfirmed:
 		return []byte(s), nil
-	case RuleTriggerActionOnsiteFormSubmitted:
+	case RuleTriggerActionOnsiteFormClicked:
 		return []byte(s), nil
-	case RuleTriggerActionSMSClicked:
+	case RuleTriggerActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case RuleTriggerActionSMSConfirmed:
 		return []byte(s), nil
@@ -60058,8 +60405,6 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionSMSUnsubscribed:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramBound:
-		return []byte(s), nil
-	case RuleTriggerActionTelegramClicked:
 		return []byte(s), nil
 	case RuleTriggerActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
@@ -60105,8 +60450,8 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 	case RuleTriggerActionContactUntagged:
 		*s = RuleTriggerActionContactUntagged
 		return nil
-	case RuleTriggerActionEmailClicked:
-		*s = RuleTriggerActionEmailClicked
+	case RuleTriggerActionMessageClicked:
+		*s = RuleTriggerActionMessageClicked
 		return nil
 	case RuleTriggerActionEmailEngagementTrackingDenied:
 		*s = RuleTriggerActionEmailEngagementTrackingDenied
@@ -60126,11 +60471,11 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 	case RuleTriggerActionEmailConfirmed:
 		*s = RuleTriggerActionEmailConfirmed
 		return nil
+	case RuleTriggerActionOnsiteFormClicked:
+		*s = RuleTriggerActionOnsiteFormClicked
+		return nil
 	case RuleTriggerActionOnsiteFormSubmitted:
 		*s = RuleTriggerActionOnsiteFormSubmitted
-		return nil
-	case RuleTriggerActionSMSClicked:
-		*s = RuleTriggerActionSMSClicked
 		return nil
 	case RuleTriggerActionSMSConfirmed:
 		*s = RuleTriggerActionSMSConfirmed
@@ -60155,9 +60500,6 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionTelegramBound:
 		*s = RuleTriggerActionTelegramBound
-		return nil
-	case RuleTriggerActionTelegramClicked:
-		*s = RuleTriggerActionTelegramClicked
 		return nil
 	case RuleTriggerActionTelegramEngagementTrackingDenied:
 		*s = RuleTriggerActionTelegramEngagementTrackingDenied
@@ -61160,6 +61502,33 @@ func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
 	return s
 }
 
+// The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+// Ref: #/components/schemas/SegmentEnrollmentEntry
+type SegmentEnrollmentEntry struct {
+	Revision   Revision  `json:"revision"`
+	ObservedAt Timestamp `json:"observedAt"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SegmentEnrollmentEntry) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *SegmentEnrollmentEntry) GetObservedAt() Timestamp {
+	return s.ObservedAt
+}
+
+// SetRevision sets the value of Revision.
+func (s *SegmentEnrollmentEntry) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
+	s.ObservedAt = val
+}
+
 // A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts
 // no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/SegmentList
@@ -61246,6 +61615,47 @@ func (s *SegmentListHeaders) SetSphericonVersion(val OptApiVersion) {
 // SetResponse sets the value of Response.
 func (s *SegmentListHeaders) SetResponse(val SegmentList) {
 	s.Response = val
+}
+
+// Observation of the current Segment Trigger. Present while that Trigger is active.
+// Ref: #/components/schemas/SegmentObservation
+type SegmentObservation struct {
+	// When this active observation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Last completed observation. Unset while the initial baseline is being established.
+	ObservedAt OptTimestamp `json:"observedAt"`
+	// The most recent reset after an observation gap longer than 24 hours.
+	GapAt OptTimestamp `json:"gapAt"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *SegmentObservation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *SegmentObservation) GetObservedAt() OptTimestamp {
+	return s.ObservedAt
+}
+
+// GetGapAt returns the value of GapAt.
+func (s *SegmentObservation) GetGapAt() OptTimestamp {
+	return s.GapAt
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *SegmentObservation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetGapAt sets the value of GapAt.
+func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
+	s.GapAt = val
 }
 
 // Segment resource.
@@ -65930,7 +66340,7 @@ type SmsBroadcastContentInput struct {
 	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
 	Text OptString `json:"text"`
 	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
-	// clicks record `sms.clicked` (ADR 0083). On when omitted.
+	// clicks record `message.clicked` (ADR 0083). On when omitted.
 	LinkTracking OptBool `json:"linkTracking"`
 }
 
@@ -66276,8 +66686,8 @@ type SmsStep struct {
 	// `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the
 	// Contact's phone with nothing appended.
 	Text string `json:"text"`
-	// Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR
-	// 0083).
+	// Whether the links of the text go out as short tracked links, whose clicks record `message.clicked`
+	// (ADR 0083).
 	LinkTracking bool `json:"linkTracking"`
 	// The Integration the Step sends through, of the SMS Channel; null is the Channel's default.
 	IntegrationId NilEntityId `json:"integrationId"`
@@ -69073,14 +69483,20 @@ func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
 type SystemEventAction string
 
 const (
+	SystemEventActionOnsiteFormShown                   SystemEventAction = "onsite_form.shown"
+	SystemEventActionOnsiteFormClosed                  SystemEventAction = "onsite_form.closed"
+	SystemEventActionOnsiteFormClicked                 SystemEventAction = "onsite_form.clicked"
 	SystemEventActionOnsiteFormSubmitted               SystemEventAction = "onsite_form.submitted"
 	SystemEventActionContactCreated                    SystemEventAction = "contact.created"
-	SystemEventActionEmailSent                         SystemEventAction = "email.sent"
+	SystemEventActionMessageClicked                    SystemEventAction = "message.clicked"
+	SystemEventActionMessageSent                       SystemEventAction = "message.sent"
+	SystemEventActionMessageSkipped                    SystemEventAction = "message.skipped"
+	SystemEventActionMessageFailed                     SystemEventAction = "message.failed"
+	SystemEventActionMessageUnconfirmed                SystemEventAction = "message.unconfirmed"
 	SystemEventActionEmailDelivered                    SystemEventAction = "email.delivered"
 	SystemEventActionEmailDelayed                      SystemEventAction = "email.delayed"
 	SystemEventActionEmailDropped                      SystemEventAction = "email.dropped"
 	SystemEventActionEmailOpened                       SystemEventAction = "email.opened"
-	SystemEventActionEmailClicked                      SystemEventAction = "email.clicked"
 	SystemEventActionEmailUnsubscribed                 SystemEventAction = "email.unsubscribed"
 	SystemEventActionEmailBounced                      SystemEventAction = "email.bounced"
 	SystemEventActionEmailComplained                   SystemEventAction = "email.complained"
@@ -69092,19 +69508,16 @@ const (
 	SystemEventActionAutomationCompleted               SystemEventAction = "automation.completed"
 	SystemEventActionAutomationGoalReached             SystemEventAction = "automation.goal_reached"
 	SystemEventActionAutomationExited                  SystemEventAction = "automation.exited"
+	SystemEventActionAutomationFailed                  SystemEventAction = "automation.failed"
 	SystemEventActionTelegramBound                     SystemEventAction = "telegram.bound"
 	SystemEventActionTelegramUnbound                   SystemEventAction = "telegram.unbound"
 	SystemEventActionTelegramReceived                  SystemEventAction = "telegram.received"
-	SystemEventActionTelegramSent                      SystemEventAction = "telegram.sent"
-	SystemEventActionTelegramClicked                   SystemEventAction = "telegram.clicked"
 	SystemEventActionTelegramUnsubscribed              SystemEventAction = "telegram.unsubscribed"
 	SystemEventActionTelegramResubscribed              SystemEventAction = "telegram.resubscribed"
 	SystemEventActionSMSReceived                       SystemEventAction = "sms.received"
-	SystemEventActionSMSSent                           SystemEventAction = "sms.sent"
 	SystemEventActionSMSDelivered                      SystemEventAction = "sms.delivered"
 	SystemEventActionSMSUndelivered                    SystemEventAction = "sms.undelivered"
 	SystemEventActionSMSConfirmed                      SystemEventAction = "sms.confirmed"
-	SystemEventActionSMSClicked                        SystemEventAction = "sms.clicked"
 	SystemEventActionSMSUnsubscribed                   SystemEventAction = "sms.unsubscribed"
 	SystemEventActionEmailEngagementTrackingGranted    SystemEventAction = "email.engagement_tracking_granted"
 	SystemEventActionEmailEngagementTrackingDenied     SystemEventAction = "email.engagement_tracking_denied"
@@ -69121,14 +69534,20 @@ const (
 // AllValues returns all SystemEventAction values.
 func (SystemEventAction) AllValues() []SystemEventAction {
 	return []SystemEventAction{
+		SystemEventActionOnsiteFormShown,
+		SystemEventActionOnsiteFormClosed,
+		SystemEventActionOnsiteFormClicked,
 		SystemEventActionOnsiteFormSubmitted,
 		SystemEventActionContactCreated,
-		SystemEventActionEmailSent,
+		SystemEventActionMessageClicked,
+		SystemEventActionMessageSent,
+		SystemEventActionMessageSkipped,
+		SystemEventActionMessageFailed,
+		SystemEventActionMessageUnconfirmed,
 		SystemEventActionEmailDelivered,
 		SystemEventActionEmailDelayed,
 		SystemEventActionEmailDropped,
 		SystemEventActionEmailOpened,
-		SystemEventActionEmailClicked,
 		SystemEventActionEmailUnsubscribed,
 		SystemEventActionEmailBounced,
 		SystemEventActionEmailComplained,
@@ -69140,19 +69559,16 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionAutomationCompleted,
 		SystemEventActionAutomationGoalReached,
 		SystemEventActionAutomationExited,
+		SystemEventActionAutomationFailed,
 		SystemEventActionTelegramBound,
 		SystemEventActionTelegramUnbound,
 		SystemEventActionTelegramReceived,
-		SystemEventActionTelegramSent,
-		SystemEventActionTelegramClicked,
 		SystemEventActionTelegramUnsubscribed,
 		SystemEventActionTelegramResubscribed,
 		SystemEventActionSMSReceived,
-		SystemEventActionSMSSent,
 		SystemEventActionSMSDelivered,
 		SystemEventActionSMSUndelivered,
 		SystemEventActionSMSConfirmed,
-		SystemEventActionSMSClicked,
 		SystemEventActionSMSUnsubscribed,
 		SystemEventActionEmailEngagementTrackingGranted,
 		SystemEventActionEmailEngagementTrackingDenied,
@@ -69170,11 +69586,25 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s SystemEventAction) MarshalText() ([]byte, error) {
 	switch s {
+	case SystemEventActionOnsiteFormShown:
+		return []byte(s), nil
+	case SystemEventActionOnsiteFormClosed:
+		return []byte(s), nil
+	case SystemEventActionOnsiteFormClicked:
+		return []byte(s), nil
 	case SystemEventActionOnsiteFormSubmitted:
 		return []byte(s), nil
 	case SystemEventActionContactCreated:
 		return []byte(s), nil
-	case SystemEventActionEmailSent:
+	case SystemEventActionMessageClicked:
+		return []byte(s), nil
+	case SystemEventActionMessageSent:
+		return []byte(s), nil
+	case SystemEventActionMessageSkipped:
+		return []byte(s), nil
+	case SystemEventActionMessageFailed:
+		return []byte(s), nil
+	case SystemEventActionMessageUnconfirmed:
 		return []byte(s), nil
 	case SystemEventActionEmailDelivered:
 		return []byte(s), nil
@@ -69183,8 +69613,6 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionEmailDropped:
 		return []byte(s), nil
 	case SystemEventActionEmailOpened:
-		return []byte(s), nil
-	case SystemEventActionEmailClicked:
 		return []byte(s), nil
 	case SystemEventActionEmailUnsubscribed:
 		return []byte(s), nil
@@ -69208,15 +69636,13 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SystemEventActionAutomationExited:
 		return []byte(s), nil
+	case SystemEventActionAutomationFailed:
+		return []byte(s), nil
 	case SystemEventActionTelegramBound:
 		return []byte(s), nil
 	case SystemEventActionTelegramUnbound:
 		return []byte(s), nil
 	case SystemEventActionTelegramReceived:
-		return []byte(s), nil
-	case SystemEventActionTelegramSent:
-		return []byte(s), nil
-	case SystemEventActionTelegramClicked:
 		return []byte(s), nil
 	case SystemEventActionTelegramUnsubscribed:
 		return []byte(s), nil
@@ -69224,15 +69650,11 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SystemEventActionSMSReceived:
 		return []byte(s), nil
-	case SystemEventActionSMSSent:
-		return []byte(s), nil
 	case SystemEventActionSMSDelivered:
 		return []byte(s), nil
 	case SystemEventActionSMSUndelivered:
 		return []byte(s), nil
 	case SystemEventActionSMSConfirmed:
-		return []byte(s), nil
-	case SystemEventActionSMSClicked:
 		return []byte(s), nil
 	case SystemEventActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -69264,14 +69686,35 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	switch SystemEventAction(data) {
+	case SystemEventActionOnsiteFormShown:
+		*s = SystemEventActionOnsiteFormShown
+		return nil
+	case SystemEventActionOnsiteFormClosed:
+		*s = SystemEventActionOnsiteFormClosed
+		return nil
+	case SystemEventActionOnsiteFormClicked:
+		*s = SystemEventActionOnsiteFormClicked
+		return nil
 	case SystemEventActionOnsiteFormSubmitted:
 		*s = SystemEventActionOnsiteFormSubmitted
 		return nil
 	case SystemEventActionContactCreated:
 		*s = SystemEventActionContactCreated
 		return nil
-	case SystemEventActionEmailSent:
-		*s = SystemEventActionEmailSent
+	case SystemEventActionMessageClicked:
+		*s = SystemEventActionMessageClicked
+		return nil
+	case SystemEventActionMessageSent:
+		*s = SystemEventActionMessageSent
+		return nil
+	case SystemEventActionMessageSkipped:
+		*s = SystemEventActionMessageSkipped
+		return nil
+	case SystemEventActionMessageFailed:
+		*s = SystemEventActionMessageFailed
+		return nil
+	case SystemEventActionMessageUnconfirmed:
+		*s = SystemEventActionMessageUnconfirmed
 		return nil
 	case SystemEventActionEmailDelivered:
 		*s = SystemEventActionEmailDelivered
@@ -69284,9 +69727,6 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionEmailOpened:
 		*s = SystemEventActionEmailOpened
-		return nil
-	case SystemEventActionEmailClicked:
-		*s = SystemEventActionEmailClicked
 		return nil
 	case SystemEventActionEmailUnsubscribed:
 		*s = SystemEventActionEmailUnsubscribed
@@ -69321,6 +69761,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	case SystemEventActionAutomationExited:
 		*s = SystemEventActionAutomationExited
 		return nil
+	case SystemEventActionAutomationFailed:
+		*s = SystemEventActionAutomationFailed
+		return nil
 	case SystemEventActionTelegramBound:
 		*s = SystemEventActionTelegramBound
 		return nil
@@ -69329,12 +69772,6 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionTelegramReceived:
 		*s = SystemEventActionTelegramReceived
-		return nil
-	case SystemEventActionTelegramSent:
-		*s = SystemEventActionTelegramSent
-		return nil
-	case SystemEventActionTelegramClicked:
-		*s = SystemEventActionTelegramClicked
 		return nil
 	case SystemEventActionTelegramUnsubscribed:
 		*s = SystemEventActionTelegramUnsubscribed
@@ -69345,9 +69782,6 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	case SystemEventActionSMSReceived:
 		*s = SystemEventActionSMSReceived
 		return nil
-	case SystemEventActionSMSSent:
-		*s = SystemEventActionSMSSent
-		return nil
 	case SystemEventActionSMSDelivered:
 		*s = SystemEventActionSMSDelivered
 		return nil
@@ -69356,9 +69790,6 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionSMSConfirmed:
 		*s = SystemEventActionSMSConfirmed
-		return nil
-	case SystemEventActionSMSClicked:
-		*s = SystemEventActionSMSClicked
 		return nil
 	case SystemEventActionSMSUnsubscribed:
 		*s = SystemEventActionSMSUnsubscribed

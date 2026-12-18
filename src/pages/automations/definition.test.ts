@@ -72,11 +72,11 @@ function triggered(trigger: Partial<TriggerDraft>): Flow {
 }
 
 test('a stored version round-trips through the flow, each Step and the path keeping its id', () => {
-  expect(definitionOf(flowOf(version(STEPS, 'email.clicked')))).toEqual({
+  expect(definitionOf(flowOf(version(STEPS, 'message.clicked')))).toEqual({
     trigger: {
       sends: {
         kind: 'event',
-        selection: { kind: 'system', action: 'email.clicked' },
+        selection: { kind: 'system', action: 'message.clicked' },
         entryPolicy: 'once',
         cooldownHours: 1,
         enrollmentKey: '',

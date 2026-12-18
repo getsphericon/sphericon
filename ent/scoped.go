@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -236,6 +237,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"outbound_messages", "automation_run_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"outbound_messages", "automation_run_id"}]["AutomationRun"] = edgeRef{edge: "outbound_messages", entity: "OutboundMessage"}
+	if serves[column{"automation_segment_observations", "cursor_id"}] == nil {
+		serves[column{"automation_segment_observations", "cursor_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automation_segment_observations", "cursor_id"}]["AutomationSegmentObservation"] = edgeRef{edge: "cursor", entity: "AutomationOccurrenceCursor"}
+	if serves[column{"automation_segment_observations", "contact_id"}] == nil {
+		serves[column{"automation_segment_observations", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automation_segment_observations", "contact_id"}]["AutomationSegmentObservation"] = edgeRef{edge: "contact", entity: "Contact"}
 	if serves[column{"automation_skipped_entries", "automation_id"}] == nil {
 		serves[column{"automation_skipped_entries", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -7243,6 +7252,42 @@ func (x *AutomationOccurrenceCursorScopedCreate) SetNillableUpdatedAt(v *time.Ti
 
 const RoleOf_AutomationOccurrenceCursorScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetSegmentObservedAt sets the "segment_observed_at" field.
+func (x *AutomationOccurrenceCursorScopedCreate) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorScopedCreate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetSegmentObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetSegmentObservedAt = RoleStep
+
+// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedCreate) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorScopedCreate {
+	if v != nil {
+		x.SetSegmentObservedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetNillableSegmentObservedAt = RoleStep
+
+// SetSegmentGapAt sets the "segment_gap_at" field.
+func (x *AutomationOccurrenceCursorScopedCreate) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorScopedCreate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetSegmentGapAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetSegmentGapAt = RoleStep
+
+// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedCreate) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorScopedCreate {
+	if v != nil {
+		x.SetSegmentGapAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedCreate_SetNillableSegmentGapAt = RoleStep
+
 // SetAutomationID sets the "automation_id" field.
 func (x *AutomationOccurrenceCursorScopedCreate) SetAutomationID(v int64) *AutomationOccurrenceCursorScopedCreate {
 	x.set = append(x.set, func(b *AutomationOccurrenceCursorCreate) { b.SetAutomationID(v) })
@@ -7431,6 +7476,54 @@ func (u *AutomationOccurrenceCursorScopedUpsert) UpdateUpdatedAt() *AutomationOc
 }
 
 const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetSegmentObservedAt sets the "segment_observed_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
+	u.u.Set(automationoccurrencecursor.FieldSegmentObservedAt, v)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetSegmentObservedAt = RoleStep
+
+// UpdateSegmentObservedAt sets the "segment_observed_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorScopedUpsert) UpdateSegmentObservedAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetExcluded(automationoccurrencecursor.FieldSegmentObservedAt)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateSegmentObservedAt = RoleStep
+
+// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) ClearSegmentObservedAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetNull(automationoccurrencecursor.FieldSegmentObservedAt)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_ClearSegmentObservedAt = RoleStep
+
+// SetSegmentGapAt sets the "segment_gap_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
+	u.u.Set(automationoccurrencecursor.FieldSegmentGapAt, v)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_SetSegmentGapAt = RoleStep
+
+// UpdateSegmentGapAt sets the "segment_gap_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorScopedUpsert) UpdateSegmentGapAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetExcluded(automationoccurrencecursor.FieldSegmentGapAt)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_UpdateSegmentGapAt = RoleStep
+
+// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
+func (u *AutomationOccurrenceCursorScopedUpsert) ClearSegmentGapAt() *AutomationOccurrenceCursorScopedUpsert {
+	u.u.SetNull(automationoccurrencecursor.FieldSegmentGapAt)
+	return u
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpsert_ClearSegmentGapAt = RoleStep
 
 // SetSpanStartedAt sets the "span_started_at" field.
 func (u *AutomationOccurrenceCursorScopedUpsert) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpsert {
@@ -7707,6 +7800,58 @@ func (x *AutomationOccurrenceCursorScopedUpdateOne) SetUpdatedAt(v time.Time) *A
 
 const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetSegmentObservedAt sets the "segment_observed_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetSegmentObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetSegmentObservedAt = RoleStep
+
+// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentObservedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSegmentObservedAt = RoleStep
+
+// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) ClearSegmentObservedAt() *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.ClearSegmentObservedAt() })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_ClearSegmentObservedAt = RoleStep
+
+// SetSegmentGapAt sets the "segment_gap_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetSegmentGapAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetSegmentGapAt = RoleStep
+
+// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
+	if v != nil {
+		x.SetSegmentGapAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_SetNillableSegmentGapAt = RoleStep
+
+// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdateOne) ClearSegmentGapAt() *AutomationOccurrenceCursorScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.ClearSegmentGapAt() })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdateOne_ClearSegmentGapAt = RoleStep
+
 // SetSpanStartedAt sets the "span_started_at" field.
 func (x *AutomationOccurrenceCursorScopedUpdateOne) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdateOne) { b.SetSpanStartedAt(v) })
@@ -7892,6 +8037,58 @@ func (x *AutomationOccurrenceCursorScopedUpdate) SetUpdatedAt(v time.Time) *Auto
 }
 
 const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetSegmentObservedAt sets the "segment_observed_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetSegmentObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetSegmentObservedAt = RoleStep
+
+// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	if v != nil {
+		x.SetSegmentObservedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableSegmentObservedAt = RoleStep
+
+// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) ClearSegmentObservedAt() *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.ClearSegmentObservedAt() })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_ClearSegmentObservedAt = RoleStep
+
+// SetSegmentGapAt sets the "segment_gap_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.SetSegmentGapAt(v) })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetSegmentGapAt = RoleStep
+
+// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
+func (x *AutomationOccurrenceCursorScopedUpdate) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorScopedUpdate {
+	if v != nil {
+		x.SetSegmentGapAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_SetNillableSegmentGapAt = RoleStep
+
+// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
+func (x *AutomationOccurrenceCursorScopedUpdate) ClearSegmentGapAt() *AutomationOccurrenceCursorScopedUpdate {
+	x.set = append(x.set, func(b *AutomationOccurrenceCursorUpdate) { b.ClearSegmentGapAt() })
+	return x
+}
+
+const RoleOf_AutomationOccurrenceCursorScopedUpdate_ClearSegmentGapAt = RoleStep
 
 // SetSpanStartedAt sets the "span_started_at" field.
 func (x *AutomationOccurrenceCursorScopedUpdate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorScopedUpdate {
@@ -8255,6 +8452,14 @@ func (x *AutomationRunScopedCreate) SetNillableUpdatedAt(v *time.Time) *Automati
 
 const RoleOf_AutomationRunScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetSegmentEntry sets the "segment_entry" field.
+func (x *AutomationRunScopedCreate) SetSegmentEntry(v *segmenttrigger.Entry) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetSegmentEntry(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetSegmentEntry = RoleStep
+
 // SetAutomationID sets the "automation_id" field.
 func (x *AutomationRunScopedCreate) SetAutomationID(v int64) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetAutomationID(v) })
@@ -8286,6 +8491,42 @@ func (x *AutomationRunScopedCreate) SetProgressState(v automationrun.ProgressSta
 }
 
 const RoleOf_AutomationRunScopedCreate_SetProgressState = RoleStep
+
+// SetExitReason sets the "exit_reason" field.
+func (x *AutomationRunScopedCreate) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetExitReason(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetExitReason = RoleStep
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetExitReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableExitReason = RoleStep
+
+// SetDecidingAction sets the "deciding_action" field.
+func (x *AutomationRunScopedCreate) SetDecidingAction(v string) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetDecidingAction(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetDecidingAction = RoleStep
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableDecidingAction(v *string) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetDecidingAction(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableDecidingAction = RoleStep
 
 // SetBeganAt sets the "began_at" field.
 func (x *AutomationRunScopedCreate) SetBeganAt(v time.Time) *AutomationRunScopedCreate {
@@ -8812,6 +9053,54 @@ const RoleOf_AutomationRunScopedUpsert_UpdateProgressState = RoleStep
 
 const SetsState_AutomationRunScopedUpsert_UpdateProgressState = "ProgressState"
 
+// SetExitReason sets the "exit_reason" field.
+func (u *AutomationRunScopedUpsert) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldExitReason, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetExitReason = RoleStep
+
+// UpdateExitReason sets the "exit_reason" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateExitReason() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldExitReason)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateExitReason = RoleStep
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (u *AutomationRunScopedUpsert) ClearExitReason() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldExitReason)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearExitReason = RoleStep
+
+// SetDecidingAction sets the "deciding_action" field.
+func (u *AutomationRunScopedUpsert) SetDecidingAction(v string) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldDecidingAction, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetDecidingAction = RoleStep
+
+// UpdateDecidingAction sets the "deciding_action" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateDecidingAction() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldDecidingAction)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateDecidingAction = RoleStep
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (u *AutomationRunScopedUpsert) ClearDecidingAction() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldDecidingAction)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearDecidingAction = RoleStep
+
 // SetEndedAt sets the "ended_at" field.
 func (u *AutomationRunScopedUpsert) SetEndedAt(v time.Time) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldEndedAt, v)
@@ -9234,6 +9523,58 @@ func (x *AutomationRunScopedUpdateOne) SetNillableProgressState(v *automationrun
 const RoleOf_AutomationRunScopedUpdateOne_SetNillableProgressState = RoleStep
 
 const SetsState_AutomationRunScopedUpdateOne_SetNillableProgressState = "ProgressState"
+
+// SetExitReason sets the "exit_reason" field.
+func (x *AutomationRunScopedUpdateOne) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetExitReason(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetExitReason = RoleStep
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetExitReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableExitReason = RoleStep
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (x *AutomationRunScopedUpdateOne) ClearExitReason() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearExitReason() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearExitReason = RoleStep
+
+// SetDecidingAction sets the "deciding_action" field.
+func (x *AutomationRunScopedUpdateOne) SetDecidingAction(v string) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetDecidingAction(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetDecidingAction = RoleStep
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableDecidingAction(v *string) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetDecidingAction(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableDecidingAction = RoleStep
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (x *AutomationRunScopedUpdateOne) ClearDecidingAction() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearDecidingAction() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearDecidingAction = RoleStep
 
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdateOne) SetEndedAt(v time.Time) *AutomationRunScopedUpdateOne {
@@ -9677,6 +10018,58 @@ const RoleOf_AutomationRunScopedUpdate_SetNillableProgressState = RoleStep
 
 const SetsState_AutomationRunScopedUpdate_SetNillableProgressState = "ProgressState"
 
+// SetExitReason sets the "exit_reason" field.
+func (x *AutomationRunScopedUpdate) SetExitReason(v automationrun.ExitReason) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetExitReason(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetExitReason = RoleStep
+
+// SetNillableExitReason sets the "exit_reason" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableExitReason(v *automationrun.ExitReason) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetExitReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableExitReason = RoleStep
+
+// ClearExitReason clears the value of the "exit_reason" field.
+func (x *AutomationRunScopedUpdate) ClearExitReason() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearExitReason() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearExitReason = RoleStep
+
+// SetDecidingAction sets the "deciding_action" field.
+func (x *AutomationRunScopedUpdate) SetDecidingAction(v string) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetDecidingAction(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetDecidingAction = RoleStep
+
+// SetNillableDecidingAction sets the "deciding_action" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableDecidingAction(v *string) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetDecidingAction(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableDecidingAction = RoleStep
+
+// ClearDecidingAction clears the value of the "deciding_action" field.
+func (x *AutomationRunScopedUpdate) ClearDecidingAction() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearDecidingAction() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearDecidingAction = RoleStep
+
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdate) SetEndedAt(v time.Time) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetEndedAt(v) })
@@ -10031,6 +10424,588 @@ const (
 	RoleOf_AutomationRunScopedUpdate_Exec   = RoleStep
 )
 
+// AutomationSegmentObservationScoped reaches AutomationSegmentObservation entities of one Workspace.
+type AutomationSegmentObservationScoped struct{ s *Scoped }
+
+// AutomationSegmentObservation returns the AutomationSegmentObservation entities of the Workspace.
+func (s *Scoped) AutomationSegmentObservation() *AutomationSegmentObservationScoped {
+	return &AutomationSegmentObservationScoped{s: s}
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScoped             = TypeWrapper
+	EntityOf_AutomationSegmentObservationScoped           = "AutomationSegmentObservation"
+	RoleOf_Scoped_AutomationSegmentObservation            = RoleNone
+	RoleOf_AutomationSegmentObservationScoped_Query       = RoleRead
+	RoleOf_AutomationSegmentObservationScoped_Get         = RoleRead
+	RoleOf_AutomationSegmentObservationScoped_DeleteOneID = RoleStart
+	RoleOf_AutomationSegmentObservationScoped_UpdateOneID = RoleStart
+	RoleOf_AutomationSegmentObservationScoped_Delete      = RoleStart
+	RoleOf_AutomationSegmentObservationScoped_Create      = RoleStart
+	RoleOf_AutomationSegmentObservationScoped_CreateBulk  = RoleStart
+	RoleOf_AutomationSegmentObservationScoped_Update      = RoleStart
+)
+
+// inAutomationSegmentObservation confines predicates of AutomationSegmentObservation rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAutomationSegmentObservation(ps ...predicate.AutomationSegmentObservation) []predicate.AutomationSegmentObservation {
+	return append([]predicate.AutomationSegmentObservation{automationsegmentobservation.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AutomationSegmentObservation query already confined to the Workspace.
+func (t *AutomationSegmentObservationScoped) Query() *AutomationSegmentObservationQuery {
+	return t.s.c.AutomationSegmentObservation.Query().Where(t.s.inAutomationSegmentObservation()...)
+}
+
+// Get returns the AutomationSegmentObservation with the id; a row of another Workspace is not found.
+func (t *AutomationSegmentObservationScoped) Get(ctx context.Context, id int64) (*AutomationSegmentObservation, error) {
+	return t.Query().Where(automationsegmentobservation.ID(id)).Only(ctx)
+}
+
+// writeAutomationSegmentObservation runs a write of AutomationSegmentObservation rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAutomationSegmentObservation(ctx context.Context, verb string, where []predicate.AutomationSegmentObservation, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationSegmentObservation], error)) error {
+	return refusedReference(s.unrefusedWriteAutomationSegmentObservation(ctx, verb, where, unchanged, run), "AutomationSegmentObservation")
+}
+
+// refusedParentsAutomationSegmentObservation is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AutomationSegmentObservation rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAutomationSegmentObservation(ctx context.Context, err error, ms ...*AutomationSegmentObservationMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteAutomationSegmentObservation is writeAutomationSegmentObservation before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAutomationSegmentObservation(ctx context.Context, verb string, where []predicate.AutomationSegmentObservation, unchanged unchangedRows, run func(s *Scoped) (wrote[AutomationSegmentObservation], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// AutomationSegmentObservationScopedDeleteOne deletes one AutomationSegmentObservation: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AutomationSegmentObservationScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationSegmentObservation
+}
+
+// DeleteOneID deletes the AutomationSegmentObservation with the id; a row of another Workspace is not found.
+func (t *AutomationSegmentObservationScoped) DeleteOneID(id int64) *AutomationSegmentObservationScopedDeleteOne {
+	return &AutomationSegmentObservationScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationSegmentObservationScopedDeleteOne) Where(ps ...predicate.AutomationSegmentObservation) *AutomationSegmentObservationScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AutomationSegmentObservationScopedDeleteOne     = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedDeleteOne_Where = RoleStep
+	RoleOf_AutomationSegmentObservationScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AutomationSegmentObservationScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAutomationSegmentObservation(x.where...)
+	return x.s.writeAutomationSegmentObservation(ctx, "delete", append([]predicate.AutomationSegmentObservation{automationsegmentobservation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		return wrote[AutomationSegmentObservation]{gone: true}, s.c.AutomationSegmentObservation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AutomationSegmentObservationScopedDelete deletes the AutomationSegmentObservation rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AutomationSegmentObservationScopedDelete struct {
+	s     *Scoped
+	where []predicate.AutomationSegmentObservation
+}
+
+// Delete deletes the AutomationSegmentObservation entities of the Workspace that match the predicates.
+func (t *AutomationSegmentObservationScoped) Delete() *AutomationSegmentObservationScopedDelete {
+	return &AutomationSegmentObservationScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationSegmentObservationScopedDelete) Where(ps ...predicate.AutomationSegmentObservation) *AutomationSegmentObservationScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScopedDelete       = TypeScopedDelete
+	EntityOf_AutomationSegmentObservationScopedDelete     = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedDelete_Where = RoleStep
+	RoleOf_AutomationSegmentObservationScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AutomationSegmentObservationScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAutomationSegmentObservation(x.where...)
+	var n int
+	err := x.s.writeAutomationSegmentObservation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		var err error
+		n, err = s.c.AutomationSegmentObservation.Delete().Where(where...).Exec(ctx)
+		return wrote[AutomationSegmentObservation]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AutomationSegmentObservationScopedCreate creates a AutomationSegmentObservation of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AutomationSegmentObservationScopedCreate struct {
+	s   *Scoped
+	set []func(*AutomationSegmentObservationCreate)
+}
+
+// Create starts a AutomationSegmentObservation in the Workspace.
+func (t *AutomationSegmentObservationScoped) Create() *AutomationSegmentObservationScopedCreate {
+	return &AutomationSegmentObservationScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AutomationSegmentObservationScopedCreate) raw(s *Scoped) *AutomationSegmentObservationCreate {
+	b := s.c.AutomationSegmentObservation.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AutomationSegmentObservationScopedCreate) build(s *Scoped) *AutomationSegmentObservationCreate {
+	return x.raw(s)
+}
+
+// SetCursorID sets the "cursor_id" field.
+func (x *AutomationSegmentObservationScopedCreate) SetCursorID(v int64) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetCursorID(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetCursorID = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *AutomationSegmentObservationScopedCreate) SetContactID(v int64) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetContactID = RoleStep
+
+// SetVerdict sets the "verdict" field.
+func (x *AutomationSegmentObservationScopedCreate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetVerdict(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetVerdict = RoleStep
+
+// SetObservedAt sets the "observed_at" field.
+func (x *AutomationSegmentObservationScopedCreate) SetObservedAt(v time.Time) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetObservedAt = RoleStep
+
+// SetEventWatermark sets the "event_watermark" field.
+func (x *AutomationSegmentObservationScopedCreate) SetEventWatermark(v int64) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetEventWatermark(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetEventWatermark = RoleStep
+
+// SetCursor sets the "cursor" edge to the AutomationOccurrenceCursor entity.
+func (x *AutomationSegmentObservationScopedCreate) SetCursor(v *AutomationOccurrenceCursor) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetCursor(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetCursor = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *AutomationSegmentObservationScopedCreate) SetContact(v *Contact) *AutomationSegmentObservationScopedCreate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedCreate_SetContact = RoleStep
+
+const (
+	TypeOf_AutomationSegmentObservationScopedCreate      = TypeScopedCreate
+	EntityOf_AutomationSegmentObservationScopedCreate    = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedCreate_Save = RoleStep
+	RoleOf_AutomationSegmentObservationScopedCreate_Exec = RoleStep
+)
+
+// Save creates the AutomationSegmentObservation.
+func (x *AutomationSegmentObservationScopedCreate) Save(ctx context.Context) (*AutomationSegmentObservation, error) {
+	var created *AutomationSegmentObservation
+	err := x.s.writeAutomationSegmentObservation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAutomationSegmentObservation(ctx, err, b.Mutation())
+			return wrote[AutomationSegmentObservation]{}, err
+		}
+		return wrote[AutomationSegmentObservation]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationSegmentObservationScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AutomationSegmentObservationScopedCreateBulk creates several AutomationSegmentObservation entities of one Workspace at once.
+type AutomationSegmentObservationScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AutomationSegmentObservationScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AutomationSegmentObservationScoped) CreateBulk(xs ...*AutomationSegmentObservationScopedCreate) *AutomationSegmentObservationScopedCreateBulk {
+	return &AutomationSegmentObservationScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AutomationSegmentObservationScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AutomationSegmentObservation: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AutomationSegmentObservationScopedCreateBulk) build(s *Scoped) *AutomationSegmentObservationCreateBulk {
+	builders := make([]*AutomationSegmentObservationCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AutomationSegmentObservation.CreateBulk(builders...)
+}
+
+// Save creates the AutomationSegmentObservation entities.
+func (b *AutomationSegmentObservationScopedCreateBulk) Save(ctx context.Context) ([]*AutomationSegmentObservation, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AutomationSegmentObservation
+	err := b.s.writeAutomationSegmentObservation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAutomationSegmentObservation(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AutomationSegmentObservation]{}, err
+		}
+		return wrote[AutomationSegmentObservation]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AutomationSegmentObservationScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScopedCreateBulk      = TypeScopedCreate
+	EntityOf_AutomationSegmentObservationScopedCreateBulk    = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedCreateBulk_Save = RoleStep
+	RoleOf_AutomationSegmentObservationScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// AutomationSegmentObservationScopedUpdateOne updates one AutomationSegmentObservation. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AutomationSegmentObservationScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AutomationSegmentObservation
+	set   []func(*AutomationSegmentObservationUpdateOne)
+}
+
+// UpdateOneID updates the AutomationSegmentObservation with the id; a row of another Workspace is not found.
+func (t *AutomationSegmentObservationScoped) UpdateOneID(id int64) *AutomationSegmentObservationScopedUpdateOne {
+	return &AutomationSegmentObservationScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AutomationSegmentObservationScopedUpdateOne) Where(ps ...predicate.AutomationSegmentObservation) *AutomationSegmentObservationScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetVerdict sets the "verdict" field.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetVerdict(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetVerdict = RoleStep
+
+// SetNillableVerdict sets the "verdict" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdateOne {
+	if v != nil {
+		x.SetVerdict(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetNillableVerdict = RoleStep
+
+// SetObservedAt sets the "observed_at" field.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetObservedAt(v time.Time) *AutomationSegmentObservationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetObservedAt = RoleStep
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetNillableObservedAt(v *time.Time) *AutomationSegmentObservationScopedUpdateOne {
+	if v != nil {
+		x.SetObservedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetNillableObservedAt = RoleStep
+
+// SetEventWatermark sets the "event_watermark" field.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetEventWatermark(v int64) *AutomationSegmentObservationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.SetEventWatermark(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetEventWatermark = RoleStep
+
+// SetNillableEventWatermark sets the "event_watermark" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdateOne) SetNillableEventWatermark(v *int64) *AutomationSegmentObservationScopedUpdateOne {
+	if v != nil {
+		x.SetEventWatermark(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_SetNillableEventWatermark = RoleStep
+
+// AddEventWatermark adds value to the "event_watermark" field.
+func (x *AutomationSegmentObservationScopedUpdateOne) AddEventWatermark(v int64) *AutomationSegmentObservationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdateOne) { b.AddEventWatermark(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdateOne_AddEventWatermark = RoleStep
+
+// Save updates the AutomationSegmentObservation.
+func (x *AutomationSegmentObservationScopedUpdateOne) Save(ctx context.Context) (*AutomationSegmentObservation, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AutomationSegmentObservationScopedUpdateOne) build(s *Scoped) *AutomationSegmentObservationUpdateOne {
+	b := s.c.AutomationSegmentObservation.UpdateOneID(x.id).Where(s.inAutomationSegmentObservation(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AutomationSegmentObservationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AutomationSegmentObservation, error) {
+	where := x.s.inAutomationSegmentObservation(x.where...)
+	var updated *AutomationSegmentObservation
+	err := x.s.writeAutomationSegmentObservation(ctx, verb, append([]predicate.AutomationSegmentObservation{automationsegmentobservation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAutomationSegmentObservation(ctx, err, b.Mutation())
+		return wrote[AutomationSegmentObservation]{rows: []*AutomationSegmentObservation{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AutomationSegmentObservationScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AutomationSegmentObservationScopedUpdateOne     = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedUpdateOne_Where = RoleStep
+	RoleOf_AutomationSegmentObservationScopedUpdateOne_Save  = RoleStep
+	RoleOf_AutomationSegmentObservationScopedUpdateOne_Exec  = RoleStep
+)
+
+// AutomationSegmentObservationScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AutomationSegmentObservationScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AutomationSegmentObservation
+	set   []func(*AutomationSegmentObservationUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AutomationSegmentObservation entities of the Workspace that match the predicates.
+func (t *AutomationSegmentObservationScoped) Update() *AutomationSegmentObservationScopedUpdate {
+	return &AutomationSegmentObservationScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AutomationSegmentObservationScopedUpdate) Where(ps ...predicate.AutomationSegmentObservation) *AutomationSegmentObservationScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AutomationSegmentObservationScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AutomationSegmentObservationScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(automationsegmentobservation.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetVerdict sets the "verdict" field.
+func (x *AutomationSegmentObservationScopedUpdate) SetVerdict(v automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.SetVerdict(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetVerdict = RoleStep
+
+// SetNillableVerdict sets the "verdict" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdate) SetNillableVerdict(v *automationsegmentobservation.Verdict) *AutomationSegmentObservationScopedUpdate {
+	if v != nil {
+		x.SetVerdict(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetNillableVerdict = RoleStep
+
+// SetObservedAt sets the "observed_at" field.
+func (x *AutomationSegmentObservationScopedUpdate) SetObservedAt(v time.Time) *AutomationSegmentObservationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.SetObservedAt(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetObservedAt = RoleStep
+
+// SetNillableObservedAt sets the "observed_at" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdate) SetNillableObservedAt(v *time.Time) *AutomationSegmentObservationScopedUpdate {
+	if v != nil {
+		x.SetObservedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetNillableObservedAt = RoleStep
+
+// SetEventWatermark sets the "event_watermark" field.
+func (x *AutomationSegmentObservationScopedUpdate) SetEventWatermark(v int64) *AutomationSegmentObservationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.SetEventWatermark(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetEventWatermark = RoleStep
+
+// SetNillableEventWatermark sets the "event_watermark" field if the given value is not nil.
+func (x *AutomationSegmentObservationScopedUpdate) SetNillableEventWatermark(v *int64) *AutomationSegmentObservationScopedUpdate {
+	if v != nil {
+		x.SetEventWatermark(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_SetNillableEventWatermark = RoleStep
+
+// AddEventWatermark adds value to the "event_watermark" field.
+func (x *AutomationSegmentObservationScopedUpdate) AddEventWatermark(v int64) *AutomationSegmentObservationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSegmentObservationUpdate) { b.AddEventWatermark(v) })
+	return x
+}
+
+const RoleOf_AutomationSegmentObservationScopedUpdate_AddEventWatermark = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AutomationSegmentObservationScopedUpdate) build(s *Scoped) *AutomationSegmentObservationUpdate {
+	b := s.c.AutomationSegmentObservation.Update().Where(s.inAutomationSegmentObservation(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AutomationSegmentObservationScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAutomationSegmentObservation(x.where...)
+	var n int
+	err := x.s.writeAutomationSegmentObservation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AutomationSegmentObservation], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAutomationSegmentObservation(ctx, err, b.Mutation())
+		return wrote[AutomationSegmentObservation]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AutomationSegmentObservationScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AutomationSegmentObservationScopedUpdate        = TypeScopedUpdate
+	EntityOf_AutomationSegmentObservationScopedUpdate      = "AutomationSegmentObservation"
+	RoleOf_AutomationSegmentObservationScopedUpdate_Where  = RoleStep
+	RoleOf_AutomationSegmentObservationScopedUpdate_Modify = RoleStep
+	RoleOf_AutomationSegmentObservationScopedUpdate_Save   = RoleStep
+	RoleOf_AutomationSegmentObservationScopedUpdate_Exec   = RoleStep
+)
+
 // AutomationSkippedEntryScoped reaches AutomationSkippedEntry entities of one Workspace.
 type AutomationSkippedEntryScoped struct{ s *Scoped }
 
@@ -10230,6 +11205,14 @@ func (x *AutomationSkippedEntryScopedCreate) SetNillableUpdatedAt(v *time.Time) 
 }
 
 const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSegmentEntry sets the "segment_entry" field.
+func (x *AutomationSkippedEntryScopedCreate) SetSegmentEntry(v *segmenttrigger.Entry) *AutomationSkippedEntryScopedCreate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetSegmentEntry(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetSegmentEntry = RoleStep
 
 // SetAutomationID sets the "automation_id" field.
 func (x *AutomationSkippedEntryScopedCreate) SetAutomationID(v int64) *AutomationSkippedEntryScopedCreate {
@@ -42847,6 +43830,14 @@ func (x *EventScopedCreate) SetNillableSendLocked(v *bool) *EventScopedCreate {
 }
 
 const RoleOf_EventScopedCreate_SetNillableSendLocked = RoleStep
+
+// SetAutomationChain sets the "automation_chain" field.
+func (x *EventScopedCreate) SetAutomationChain(v []int64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAutomationChain(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAutomationChain = RoleStep
 
 // SetLinkedOnRecording sets the "linked_on_recording" field.
 func (x *EventScopedCreate) SetLinkedOnRecording(v bool) *EventScopedCreate {

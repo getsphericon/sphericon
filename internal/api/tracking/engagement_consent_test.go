@@ -135,7 +135,7 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	assert.Equal(t, readerLink, followed.Header().Get("Location"))
 	opens := env.QueuedEvents(t, systemevent.EmailOpened)
 	assert.Empty(t, opens, "no open is recorded")
-	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
+	clicks := env.QueuedEvents(t, systemevent.MessageClicked)
 	assert.Empty(t, clicks, "no click is recorded")
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
@@ -218,6 +218,6 @@ func TestAMessageWhoseTrackingWasWithdrawnRecordsNothing(t *testing.T) {
 	assert.Equal(t, http.StatusFound, followed.Code)
 	opens := env.QueuedEvents(t, systemevent.EmailOpened)
 	assert.Empty(t, opens)
-	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
+	clicks := env.QueuedEvents(t, systemevent.MessageClicked)
 	assert.Empty(t, clicks)
 }

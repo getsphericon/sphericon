@@ -142,6 +142,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
+        /// <summary>Observation progress and the most recent gap for a live Segment Trigger.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SegmentObservation? SegmentObservation
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentObservation?>("segmentObservation"); }
+            set { BackingStore?.Set("segmentObservation", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SegmentObservation SegmentObservation
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentObservation>("segmentObservation"); }
+            set { BackingStore?.Set("segmentObservation", value); }
+        }
+#endif
         /// <summary>The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -200,6 +216,7 @@ namespace Sphericon.Generated.Models
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "publicName", n => { PublicName = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
+                { "segmentObservation", n => { SegmentObservation = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentObservation>(global::Sphericon.Generated.Models.SegmentObservation.CreateFromDiscriminatorValue); } },
                 { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -221,6 +238,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("publicName", PublicName);
             writer.WriteIntValue("revision", Revision);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentObservation>("segmentObservation", SegmentObservation);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

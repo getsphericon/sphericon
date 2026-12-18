@@ -12,12 +12,15 @@ const (
 	OnsiteFormClicked                 = "onsite_form.clicked"
 	OnsiteFormSubmitted               = "onsite_form.submitted"
 	ContactCreated                    = "contact.created"
-	EmailSent                         = "email.sent"
+	MessageClicked                    = "message.clicked"
+	MessageSent                       = "message.sent"
+	MessageSkipped                    = "message.skipped"
+	MessageFailed                     = "message.failed"
+	MessageUnconfirmed                = "message.unconfirmed"
 	EmailDelivered                    = "email.delivered"
 	EmailDelayed                      = "email.delayed"
 	EmailDropped                      = "email.dropped"
 	EmailOpened                       = "email.opened"
-	EmailClicked                      = "email.clicked"
 	EmailUnsubscribed                 = "email.unsubscribed"
 	EmailBounced                      = "email.bounced"
 	EmailComplained                   = "email.complained"
@@ -29,19 +32,16 @@ const (
 	AutomationCompleted               = "automation.completed"
 	AutomationGoalReached             = "automation.goal_reached"
 	AutomationExited                  = "automation.exited"
+	AutomationFailed                  = "automation.failed"
 	TelegramBound                     = "telegram.bound"
 	TelegramUnbound                   = "telegram.unbound"
 	TelegramReceived                  = "telegram.received"
-	TelegramSent                      = "telegram.sent"
-	TelegramClicked                   = "telegram.clicked"
 	TelegramUnsubscribed              = "telegram.unsubscribed"
 	TelegramResubscribed              = "telegram.resubscribed"
 	SmsReceived                       = "sms.received"
-	SmsSent                           = "sms.sent"
 	SmsDelivered                      = "sms.delivered"
 	SmsUndelivered                    = "sms.undelivered"
 	SmsConfirmed                      = "sms.confirmed"
-	SmsClicked                        = "sms.clicked"
 	SmsUnsubscribed                   = "sms.unsubscribed"
 	EmailEngagementTrackingGranted    = "email.engagement_tracking_granted"
 	EmailEngagementTrackingDenied     = "email.engagement_tracking_denied"
@@ -62,12 +62,15 @@ var Actions = []string{
 	OnsiteFormClicked,
 	OnsiteFormSubmitted,
 	ContactCreated,
-	EmailSent,
+	MessageClicked,
+	MessageSent,
+	MessageSkipped,
+	MessageFailed,
+	MessageUnconfirmed,
 	EmailDelivered,
 	EmailDelayed,
 	EmailDropped,
 	EmailOpened,
-	EmailClicked,
 	EmailUnsubscribed,
 	EmailBounced,
 	EmailComplained,
@@ -79,19 +82,16 @@ var Actions = []string{
 	AutomationCompleted,
 	AutomationGoalReached,
 	AutomationExited,
+	AutomationFailed,
 	TelegramBound,
 	TelegramUnbound,
 	TelegramReceived,
-	TelegramSent,
-	TelegramClicked,
 	TelegramUnsubscribed,
 	TelegramResubscribed,
 	SmsReceived,
-	SmsSent,
 	SmsDelivered,
 	SmsUndelivered,
 	SmsConfirmed,
-	SmsClicked,
 	SmsUnsubscribed,
 	EmailEngagementTrackingGranted,
 	EmailEngagementTrackingDenied,

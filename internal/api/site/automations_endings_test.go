@@ -43,7 +43,7 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	require.NoError(t, err)
 
 	liveExits := testhelper.JSONOfEach(t, edited.Live.Value.ExitEvents)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.EmailClicked+`"}}]`, liveExits)
+	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.MessageClicked+`"}}]`, liveExits)
 	liveGoal := testhelper.JSONOf(t, &edited.Live.Value.GoalEvent)
 	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"payment_succeeded"}}`, liveGoal)
 	draftExits := testhelper.JSONOfEach(t, edited.Draft.Value.ExitEvents)

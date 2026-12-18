@@ -146,11 +146,17 @@ func New(now func() time.Time) *Module { return &Module{now: now} }
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+	return m.CompileSegmentAt(ctx, s, g, m.now(), nil)
+}
+
+// CompileSegmentAt evaluates the Segment at an observation time. A reviewed time zone takes
+// precedence over the current Workspace setting for rolling Event counts.
+func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditiontree.Segment, at time.Time, zone *time.Location) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, invalid(err)
 	}
-	p, err := (&compiler{s: s, now: m.now()}).group(ctx, tree)
+	p, err := (&compiler{s: s, now: at, eventWindowZone: zone}).group(ctx, tree)
 	return p, invalid(err)
 }
 
@@ -215,8 +221,9 @@ func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s   *ent.Scoped
-	now time.Time
+	s               *ent.Scoped
+	now             time.Time
+	eventWindowZone *time.Location
 	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
 	cat *catalog
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
@@ -323,7 +330,16 @@ func (c *compiler) birthday(l birthdayLeaf) (predicate.Contact, error) {
 // since is the start of a window of the last days up to now. A window reaching back past the first
 // year starts there: no moment is older, and a cutoff before it would overflow a stored timestamp.
 func (c *compiler) since(days int) time.Time {
-	since := c.now.AddDate(0, 0, -days)
+	return windowStart(c.now, days)
+}
+
+// EventWindowStart is the inclusive lower bound of a rolling Event count in its time zone.
+func EventWindowStart(at time.Time, days int, zone *time.Location) time.Time {
+	return windowStart(at.In(zone), days)
+}
+
+func windowStart(at time.Time, days int) time.Time {
+	since := at.AddDate(0, 0, -days)
 	if since.Year() < 1 {
 		since = time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC)
 	}
@@ -524,9 +540,15 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 		preds = append(preds, events.HumanOnly())
 	}
 	if l.withinDays != nil {
-		// A window reaching back past the first year starts there (since), which counts all time:
-		// no Event is older.
-		preds = append(preds, event.OccurredAtGTE(c.since(*l.withinDays)))
+		zone := c.eventWindowZone
+		if zone == nil {
+			var err error
+			zone, err = c.location(ctx)
+			if err != nil {
+				return nil, err
+			}
+		}
+		preds = append(preds, event.OccurredAtGTE(EventWindowStart(c.now, *l.withinDays, zone)))
 	}
 	if l.path != nil {
 		// Only the Events whose properties pass the filter are counted (ADR 0153): its path runs

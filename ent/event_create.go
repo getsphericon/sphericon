@@ -357,6 +357,12 @@ func (_c *EventCreate) SetNillableSendLocked(v *bool) *EventCreate {
 	return _c
 }
 
+// SetAutomationChain sets the "automation_chain" field.
+func (_c *EventCreate) SetAutomationChain(v []int64) *EventCreate {
+	_c.mutation.SetAutomationChain(v)
+	return _c
+}
+
 // SetLinkedOnRecording sets the "linked_on_recording" field.
 func (_c *EventCreate) SetLinkedOnRecording(v bool) *EventCreate {
 	_c.mutation.SetLinkedOnRecording(v)
@@ -653,6 +659,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SendLocked(); ok {
 		_spec.SetField(event.FieldSendLocked, field.TypeBool, value)
 		_node.SendLocked = value
+	}
+	if value, ok := _c.mutation.AutomationChain(); ok {
+		_spec.SetField(event.FieldAutomationChain, field.TypeJSON, value)
+		_node.AutomationChain = value
 	}
 	if value, ok := _c.mutation.LinkedOnRecording(); ok {
 		_spec.SetField(event.FieldLinkedOnRecording, field.TypeBool, value)
@@ -1128,6 +1138,9 @@ func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 		}
 		if _, exists := u.create.mutation.SendLocked(); exists {
 			s.SetIgnore(event.FieldSendLocked)
+		}
+		if _, exists := u.create.mutation.AutomationChain(); exists {
+			s.SetIgnore(event.FieldAutomationChain)
 		}
 		if _, exists := u.create.mutation.LinkedOnRecording(); exists {
 			s.SetIgnore(event.FieldLinkedOnRecording)
@@ -1667,6 +1680,9 @@ func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 			}
 			if _, exists := b.mutation.SendLocked(); exists {
 				s.SetIgnore(event.FieldSendLocked)
+			}
+			if _, exists := b.mutation.AutomationChain(); exists {
+				s.SetIgnore(event.FieldAutomationChain)
 			}
 			if _, exists := b.mutation.LinkedOnRecording(); exists {
 				s.SetIgnore(event.FieldLinkedOnRecording)

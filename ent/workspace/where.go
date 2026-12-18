@@ -3698,6 +3698,29 @@ func HasAutomationOccurrenceCursorsWith(preds ...predicate.AutomationOccurrenceC
 	})
 }
 
+// HasAutomationSegmentObservations applies the HasEdge predicate on the "automation_segment_observations" edge.
+func HasAutomationSegmentObservations() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AutomationSegmentObservationsTable, AutomationSegmentObservationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationSegmentObservationsWith applies the HasEdge predicate on the "automation_segment_observations" edge with a given conditions (other predicates).
+func HasAutomationSegmentObservationsWith(preds ...predicate.AutomationSegmentObservation) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAutomationSegmentObservationsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEmailTemplates applies the HasEdge predicate on the "email_templates" edge.
 func HasEmailTemplates() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

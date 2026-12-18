@@ -242,8 +242,8 @@ func TestAClickStoredAfterTheOrderCreditsNothingThoughDatedBeforeIt(t *testing.T
 	record(t, env, ev)
 
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &sendingevents.EmailEngagement{
-			Action: systemevent.EmailClicked, WorkspaceID: fixtures.EmporiumID, BroadcastID: fixtures.BroadcastEmporiumID,
+		return pub.Publish(t.Context(), &sendingevents.MessageClick{
+			Channel: channels.Email, WorkspaceID: fixtures.EmporiumID, BroadcastID: fixtures.BroadcastEmporiumID,
 			ContactID: fixtures.ContactClickerNoneID, Email: fixtures.ContactClickerNoneEmail, URL: "https://shop.test/",
 			OutboundMessageID: fixtures.OutboundEmporiumClickerNoneID,
 		})

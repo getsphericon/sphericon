@@ -369,26 +369,8 @@ func (emailAdapter) classify(err error) error {
 	}
 }
 
-// publishSent publishes email.sent and, for a provider that confirmed delivery on acceptance (a
-// Test inbox), email.delivered: the Event a Delivery notice yields.
-func (a emailAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	if err := pub.Publish(ctx, &sendingevents.EmailEngagement{
-		Action:            systemevent.EmailSent,
-		WorkspaceID:       f.workspaceID,
-		ContactID:         f.contactID,
-		Email:             f.dest,
-		BroadcastID:       f.req.broadcastID(),
-		DedupID:           fmt.Sprintf("email.sent:%d", f.messageID),
-		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source().Kind(),
-		SendingDomain:     f.as.sendingDomain,
-		AutomationID:      f.req.automationID(),
-		OutboundMessageID: f.messageID,
-		ProviderMessageID: f.receipt.MessageID,
-		Captured:          f.captured,
-	}); err != nil {
-		return err
-	}
+// publishConfirmedDelivery records the observation when the provider confirmed delivery on acceptance.
+func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentFact) error {
 	if !f.receipt.DeliveryConfirmed {
 		return nil
 	}

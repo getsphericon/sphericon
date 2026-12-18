@@ -39,7 +39,7 @@ const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
 // every save.
 async function editing(steps: AutomationStep[], report: AutomationReport = NO_AUTOMATION_REPORT) {
   return renderEditor(
-    draftAutomation(steps, { trigger: eventTrigger('email.clicked') }),
+    draftAutomation(steps, { trigger: eventTrigger('message.clicked') }),
     handleSiteAutomationReportsGet({ body: report }),
   )
 }

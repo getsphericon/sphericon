@@ -19,6 +19,7 @@ var deletedOnErasure = []string{
 	systemevent.ContactTagged, systemevent.ContactUntagged, systemevent.ContactFieldChanged, systemevent.ContactOptOutsCarried,
 	systemevent.AutomationEnrolled, systemevent.AutomationCompleted, systemevent.AutomationGoalReached,
 	systemevent.AutomationExited,
+	systemevent.AutomationFailed,
 	systemevent.EmailResubscribed, systemevent.TelegramResubscribed,
 	systemevent.EmailEngagementTrackingGranted, systemevent.SmsEngagementTrackingGranted, systemevent.TelegramEngagementTrackingGranted,
 }

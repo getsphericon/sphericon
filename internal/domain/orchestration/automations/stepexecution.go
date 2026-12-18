@@ -875,8 +875,8 @@ func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, runID int64, ca
 // leaving of the Step it stood on commit together (moved).
 func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, runID int64, f failure) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return failRun(ctx, ts, runID, now, f)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		return failRun(ctx, ts, pub, runID, now, f)
 	})
 }
 

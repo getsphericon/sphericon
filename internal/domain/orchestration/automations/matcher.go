@@ -34,7 +34,7 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 
 // liveOccurrence narrows reactions to human, live Events linked when first recorded.
 func liveOccurrence() predicate.Event {
-	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true))
+	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), events.ReactiveOutcome())
 }
 
 // selectedChannels resolves the default Channel set of a selection.

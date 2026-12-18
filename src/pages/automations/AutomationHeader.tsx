@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { AutomationVersion, SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 
 // The live version on the status line, in words: its number, what enrolls a contact and its goal,
@@ -51,6 +52,8 @@ export function AutomationHeader({
 }) {
   const { t } = useTranslation()
   const kind = useResourceKind('automation')
+  const { formatDateTime } = useFormat()
+  const observation = automation.segmentObservation
   return (
     <>
       <PageHeader title={automation.name} kind={kind}>
@@ -64,6 +67,14 @@ export function AutomationHeader({
           <LiveVersionLine version={automation.live} />
         ) : (
           <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
+        )}
+        {observation && !observation.observedAt && (
+          <Text size="sm">{t(($) => $.automations.segment.initializing)}</Text>
+        )}
+        {observation?.gapAt && (
+          <Text size="sm">
+            {t(($) => $.automations.segment.gap, { at: formatDateTime(observation.gapAt) })}
+          </Text>
         )}
       </StatusLine>
     </>

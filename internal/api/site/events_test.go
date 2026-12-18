@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"sort"
+	"strconv"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
@@ -28,17 +30,18 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	const link = "https://example.com/catalogue-history"
-	click := &sendingevents.EmailEngagement{
-		Action: systemevent.EmailClicked, WorkspaceID: fixtures.AcmeID,
+	click := &sendingevents.MessageClick{
+		Channel: channels.Email, WorkspaceID: fixtures.AcmeID,
 		DedupID: "catalogue-history", ContactID: fixtures.ContactAliceID,
-		Email: fixtures.ContactAliceEmail, URL: link, SendingDomain: "example.com", ProviderMessageID: "catalogue-provider",
+		Email: fixtures.ContactAliceEmail, Destination: fixtures.ContactAliceEmail, URL: link,
+		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, SendingDomain: "example.com", ProviderMessageID: "catalogue-provider",
 	}
 
 	read := func(contactID siteapi.OptEntityId) []siteapi.SiteEventResource {
 		t.Helper()
 		page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-			Action:      siteapi.NewOptString(systemevent.EmailClicked),
+			Action:      siteapi.NewOptString(systemevent.MessageClicked),
 			ContactId:   contactID,
 		})
 		require.NoError(t, err)
@@ -72,20 +75,20 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	require.True(t, ok)
 	data, err := typed.MarshalJSON()
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"action":"email.clicked","channel":"email","properties":{"url":"https://example.com/catalogue-history","sendingDomain":"example.com","providerMessageId":"catalogue-provider"}}`, string(data))
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","properties":{"channel":"email","url":"https://example.com/catalogue-history","sendingDomain":"example.com","providerMessageId":"catalogue-provider","destination":"alice@example.com","machine":false,"outboundMessageId":`+strconv.FormatInt(fixtures.OutboundMessageTrackingSampleID, 10)+`}}`, string(data))
 
-	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.TelegramClicked{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageClick{Channel: channels.Telegram,
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 		Destination: "214365879", URL: link,
 	}))
 	telegram, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Action:      siteapi.NewOptString(systemevent.TelegramClicked),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 		ContactId:   siteapi.NewOptEntityId(contactID),
 	})
 	require.NoError(t, err)
 	before, found := lo.Find(telegram.Items, func(item siteapi.SiteEventResource) bool {
-		return string(item.Properties.Value["url"]) == `"`+link+`"`
+		return item.Channel.Value == siteapi.ChannelStateChannelTelegram && string(item.Properties.Value["url"]) == `"`+link+`"`
 	})
 	require.True(t, found)
 	require.True(t, before.System.IsSet())
@@ -96,7 +99,7 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	require.NoError(t, err)
 	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Action:      siteapi.NewOptString(systemevent.EmailClicked),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 	})
 	require.NoError(t, err)
 	erased, found := lo.Find(page.Items, func(item siteapi.SiteEventResource) bool { return item.ID == workspace[0].ID })
@@ -106,10 +109,10 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	require.True(t, ok)
 	data, err = typed.MarshalJSON()
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"action":"email.clicked","channel":"email","redacted":true,"properties":{"sendingDomain":"example.com"}}`, string(data))
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","redacted":true,"properties":{"channel":"email","machine":false,"sendingDomain":"example.com"}}`, string(data))
 	telegram, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Action:      siteapi.NewOptString(systemevent.TelegramClicked),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 	})
 	require.NoError(t, err)
 	erased, found = lo.Find(telegram.Items, func(item siteapi.SiteEventResource) bool { return item.ID == before.ID })
@@ -118,7 +121,7 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 	require.True(t, ok)
 	data, err = typed.MarshalJSON()
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"action":"telegram.clicked","channel":"telegram","redacted":true,"properties":null}`, string(data))
+	assert.JSONEq(t, `{"action":"message.clicked","channel":"telegram","redacted":true,"properties":{"channel":"telegram","machine":false}}`, string(data))
 	t.Run("channel-less and uncorrelated facts", testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations)
 }
 

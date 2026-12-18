@@ -179,57 +179,57 @@
 # codebasics.dev: 2 sent, 2 delivered, no failures. news.acme.com: no traffic (undefined rates).
 - id: 200
   email: rates200@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 201
   email: rates201@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 202
   email: rates202@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 203
   email: rates203@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 204
   email: rates204@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 205
   email: rates205@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 206
   email: rates206@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 207
   email: rates207@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
@@ -257,8 +257,8 @@
   created_at: '{{daysAgo 1}}'
 - id: 211
   email: rates211@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
@@ -272,15 +272,15 @@
   created_at: '{{daysAgo 40}}'
 - id: 213
   email: rates213@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 - id: 214
   email: rates214@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
@@ -367,7 +367,8 @@
   created_at: '{{daysAgo 500}}'
 - id: 301 # fixture: EventOldSent
   email: old301@example.com
-  action: email.sent
+  action: message.sent
+  properties: '{"channel":"email"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
@@ -469,8 +470,8 @@
 # A click as old, which Clicks by link counts for a period that covers it.
 - id: 316 # fixture: EventOldClick
   email: old316@example.com
-  action: email.clicked
-  properties: '{"broadcastId":201,"url":"https://codebasics.dev/archive"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":201,"url":"https://codebasics.dev/archive"}'
   broadcast_id: 201
   url: 'https://codebasics.dev/archive'
   workspace_id: 1
@@ -524,8 +525,8 @@
   contact_id: 300
   subject_id: erin@initech.test
   email: erin@initech.test
-  action: email.sent
-  properties: '{"sendingDomain":"mail.initech.test","surface":"broadcast","outboundMessageId":300,"providerMessageId":"<erin-300@initech.test>"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.initech.test","surface":"broadcast","outboundMessageId":300,"providerMessageId":"<erin-300@initech.test>"}'
   workspace_id: 3
   occurred_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
@@ -543,8 +544,8 @@
   contact_id: 300
   subject_id: erin@initech.test
   email: erin@initech.test
-  action: email.clicked
-  properties: '{"broadcastId":300,"url":"https://initech.test/offer?e=erin"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":300,"url":"https://initech.test/offer?e=erin"}'
   broadcast_id: 300
   url: 'https://initech.test/offer?e=erin'
   workspace_id: 3
@@ -637,8 +638,8 @@
 - id: 971 # fixture: EventBystanderSent
   contact_id: 301
   email: ben@initech.test
-  action: email.sent
-  properties: '{"sendingDomain":"mail.initech.test","surface":"broadcast"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.initech.test","surface":"broadcast"}'
   workspace_id: 3
   occurred_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
@@ -663,7 +664,8 @@
 - id: 801
   contact_id: 800
   email: export.subject@example.com
-  action: email.sent
+  action: message.sent
+  properties: '{"channel":"email"}'
   workspace_id: 1
   occurred_at: '2026-02-02 11:00:00'
   created_at: '2026-02-02 11:00:00'
@@ -696,57 +698,57 @@
 # ADR 0185) and bounce rate 1/8; one older send (48 hours ago) falls outside the window.
 - id: 400
   email: soylent400@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 401
   email: soylent401@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 402
   email: soylent402@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 403
   email: soylent403@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 404
   email: soylent404@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 405
   email: soylent405@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 406
   email: soylent406@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 407
   email: soylent407@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -774,8 +776,8 @@
   created_at: '{{hoursAgo 1}}'
 - id: 411
   email: soylent411@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"mail.soylent.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test"}'
   workspace_id: 6
   occurred_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 48}}'
@@ -1272,8 +1274,8 @@
   contact_id: 20024
   subject_id: 'user:henrik.larsen@wingtip.example'
   email: 'henrik.larsen@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20001,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20001
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -1303,8 +1305,8 @@
   contact_id: 20025
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/signup"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20001,"url":"https://brightpath.localhost/signup"}'
   broadcast_id: 20001
   url: 'https://brightpath.localhost/signup'
   workspace_id: 20
@@ -1314,8 +1316,8 @@
   contact_id: 20024
   subject_id: 'user:henrik.larsen@wingtip.example'
   email: 'henrik.larsen@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20001,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20001
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -1325,8 +1327,8 @@
   contact_id: 20025
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/?utm_content=git-in-a-day"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20001,"url":"https://brightpath.localhost/?utm_content=git-in-a-day"}'
   broadcast_id: 20001
   url: 'https://brightpath.localhost/?utm_content=git-in-a-day'
   workspace_id: 20
@@ -1336,8 +1338,8 @@
   contact_id: 20024
   subject_id: 'user:henrik.larsen@wingtip.example'
   email: 'henrik.larsen@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20001,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20001,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20001
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -1940,8 +1942,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20002,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20002
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -2051,8 +2053,8 @@
   contact_id: 20034
   subject_id: 'user:arjun.mehta@fabrikam.example'
   email: 'arjun.mehta@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/?utm_content=weekly-pick"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20002,"url":"https://brightpath.localhost/?utm_content=weekly-pick"}'
   broadcast_id: 20002
   url: 'https://brightpath.localhost/?utm_content=weekly-pick'
   workspace_id: 20
@@ -2062,8 +2064,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20002,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20002
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -2073,8 +2075,8 @@
   contact_id: 20034
   subject_id: 'user:arjun.mehta@fabrikam.example'
   email: 'arjun.mehta@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/signup"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20002,"url":"https://brightpath.localhost/signup"}'
   broadcast_id: 20002
   url: 'https://brightpath.localhost/signup'
   workspace_id: 20
@@ -2084,8 +2086,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20002,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20002,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20002
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -2783,8 +2785,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -2794,8 +2796,8 @@
   contact_id: 20035
   subject_id: 'user:freya.johansson@contoso.example'
   email: 'freya.johansson@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -2885,8 +2887,8 @@
   contact_id: 20022
   subject_id: 'user:kofi.mensah@adatum.example'
   email: 'kofi.mensah@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -2906,8 +2908,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -2917,8 +2919,8 @@
   contact_id: 20019
   subject_id: 'user:anya.petrova@contoso.example'
   email: 'anya.petrova@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -2928,8 +2930,8 @@
   contact_id: 20025
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -2939,8 +2941,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -2950,8 +2952,8 @@
   contact_id: 20035
   subject_id: 'user:freya.johansson@contoso.example'
   email: 'freya.johansson@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -2961,8 +2963,8 @@
   contact_id: 20022
   subject_id: 'user:kofi.mensah@adatum.example'
   email: 'kofi.mensah@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -2972,8 +2974,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -2983,8 +2985,8 @@
   contact_id: 20019
   subject_id: 'user:anya.petrova@contoso.example'
   email: 'anya.petrova@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -2994,8 +2996,8 @@
   contact_id: 20025
   subject_id: 'user:zara.khan@northwind.example'
   email: 'zara.khan@northwind.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -3005,8 +3007,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -3016,8 +3018,8 @@
   contact_id: 20035
   subject_id: 'user:freya.johansson@contoso.example'
   email: 'freya.johansson@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -3027,8 +3029,8 @@
   contact_id: 20022
   subject_id: 'user:kofi.mensah@adatum.example'
   email: 'kofi.mensah@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20003,"url":"https://brightpath.localhost/?utm_content=sql-for-analysts"}'
   broadcast_id: 20003
   url: 'https://brightpath.localhost/?utm_content=sql-for-analysts'
   workspace_id: 20
@@ -3335,8 +3337,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3376,8 +3378,8 @@
   contact_id: 20027
   subject_id: 'user:nina.kowalski@contoso.example'
   email: 'nina.kowalski@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
@@ -3427,8 +3429,8 @@
   contact_id: 20015
   subject_id: 'user:mei.lin@proseware.example'
   email: 'mei.lin@proseware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -3458,8 +3460,8 @@
   contact_id: 20016
   subject_id: 'user:santiago.ibarra@wingtip.example'
   email: 'santiago.ibarra@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/signup?utm_content=invite"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/signup?utm_content=invite"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/signup?utm_content=invite'
   workspace_id: 20
@@ -3489,8 +3491,8 @@
   contact_id: 20029
   subject_id: 'user:grace.taylor@litware.example'
   email: 'grace.taylor@litware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3510,8 +3512,8 @@
   contact_id: 20039
   subject_id: 'user:camila.torres@proseware.example'
   email: 'camila.torres@proseware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
@@ -3521,8 +3523,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -3532,8 +3534,8 @@
   contact_id: 20027
   subject_id: 'user:nina.kowalski@contoso.example'
   email: 'nina.kowalski@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3543,8 +3545,8 @@
   contact_id: 20015
   subject_id: 'user:mei.lin@proseware.example'
   email: 'mei.lin@proseware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
@@ -3554,8 +3556,8 @@
   contact_id: 20016
   subject_id: 'user:santiago.ibarra@wingtip.example'
   email: 'santiago.ibarra@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -3565,8 +3567,8 @@
   contact_id: 20029
   subject_id: 'user:grace.taylor@litware.example'
   email: 'grace.taylor@litware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3576,8 +3578,8 @@
   contact_id: 20039
   subject_id: 'user:camila.torres@proseware.example'
   email: 'camila.torres@proseware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/?utm_content=design-systems-101"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/?utm_content=design-systems-101'
   workspace_id: 20
@@ -3587,8 +3589,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3598,8 +3600,8 @@
   contact_id: 20027
   subject_id: 'user:nina.kowalski@contoso.example'
   email: 'nina.kowalski@contoso.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3609,8 +3611,8 @@
   contact_id: 20015
   subject_id: 'user:mei.lin@proseware.example'
   email: 'mei.lin@proseware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20004,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20004,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20004
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -3885,8 +3887,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4014,8 +4016,8 @@
   contact_id: 20032
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4025,8 +4027,8 @@
   contact_id: 20036
   subject_id: 'user:samuel.adeyemi@tailspin.example'
   email: 'samuel.adeyemi@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -4046,8 +4048,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/?utm_content=python-for-everyone'
   workspace_id: 20
@@ -4077,8 +4079,8 @@
   contact_id: 20038
   subject_id: 'user:ravi.patel@adatum.example'
   email: 'ravi.patel@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4118,8 +4120,8 @@
   contact_id: 20026
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4129,8 +4131,8 @@
   contact_id: 20021
   subject_id: 'user:valentina.rossi@litware.example'
   email: 'valentina.rossi@litware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -4140,8 +4142,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/?utm_content=python-for-everyone"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/?utm_content=python-for-everyone'
   workspace_id: 20
@@ -4151,8 +4153,8 @@
   contact_id: 20032
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4162,8 +4164,8 @@
   contact_id: 20036
   subject_id: 'user:samuel.adeyemi@tailspin.example'
   email: 'samuel.adeyemi@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4173,8 +4175,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/pricing"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/pricing'
   workspace_id: 20
@@ -4184,8 +4186,8 @@
   contact_id: 20038
   subject_id: 'user:ravi.patel@adatum.example'
   email: 'ravi.patel@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4195,8 +4197,8 @@
   contact_id: 20026
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4206,8 +4208,8 @@
   contact_id: 20021
   subject_id: 'user:valentina.rossi@litware.example'
   email: 'valentina.rossi@litware.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4217,8 +4219,8 @@
   contact_id: 20020
   subject_id: 'user:jack.murphy@tailspin.example'
   email: 'jack.murphy@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4228,8 +4230,8 @@
   contact_id: 20032
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4239,8 +4241,8 @@
   contact_id: 20036
   subject_id: 'user:samuel.adeyemi@tailspin.example'
   email: 'samuel.adeyemi@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4250,8 +4252,8 @@
   contact_id: 20018
   subject_id: 'user:yusuf.demir@fabrikam.example'
   email: 'yusuf.demir@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20005,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20005
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4668,8 +4670,8 @@
   contact_id: 20044
   subject_id: 'user:tyler.brooks@tailspin.example'
   email: 'tyler.brooks@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
@@ -4729,8 +4731,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/pricing?promo=DS20'
   workspace_id: 20
@@ -4740,8 +4742,8 @@
   contact_id: 20032
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4760,8 +4762,8 @@
   contact_id: 20026
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/'
   workspace_id: 20
@@ -4771,8 +4773,8 @@
   contact_id: 20044
   subject_id: 'user:tyler.brooks@tailspin.example'
   email: 'tyler.brooks@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
@@ -4782,8 +4784,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/pricing?promo=DS20'
   workspace_id: 20
@@ -4793,8 +4795,8 @@
   contact_id: 20032
   subject_id: 'user:diego.vargas@wingtip.example'
   email: 'diego.vargas@wingtip.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/cart"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/cart'
   workspace_id: 20
@@ -4804,8 +4806,8 @@
   contact_id: 20026
   subject_id: 'user:leo.martin@fabrikam.example'
   email: 'leo.martin@fabrikam.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
@@ -4815,8 +4817,8 @@
   contact_id: 20044
   subject_id: 'user:tyler.brooks@tailspin.example'
   email: 'tyler.brooks@tailspin.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/pricing?promo=DS20"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/pricing?promo=DS20'
   workspace_id: 20
@@ -4826,8 +4828,8 @@
   contact_id: 20030
   subject_id: 'user:felix.weber@adatum.example'
   email: 'felix.weber@adatum.example'
-  action: 'email.clicked'
-  properties: '{"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":20006,"url":"https://brightpath.localhost/?utm_content=intro-to-data-science"}'
   broadcast_id: 20006
   url: 'https://brightpath.localhost/?utm_content=intro-to-data-science'
   workspace_id: 20
@@ -5012,8 +5014,8 @@
 # {{range $i := seq 30000 30039}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
@@ -5031,8 +5033,8 @@
 # {{range $i := seq 30046 30085}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 73}}'
   created_at: '{{hoursAgo 73}}'
@@ -5072,8 +5074,8 @@
 # {{range $i := seq 30106 30124}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 145}}'
   created_at: '{{hoursAgo 145}}'
@@ -5092,8 +5094,8 @@
 # {{range $i := seq 30144 30183}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 217}}'
   created_at: '{{hoursAgo 217}}'
@@ -5123,8 +5125,8 @@
 # {{range $i := seq 30188 30227}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 289}}'
   created_at: '{{hoursAgo 289}}'
@@ -5154,8 +5156,8 @@
 # {{range $i := seq 30231 30270}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 361}}'
   created_at: '{{hoursAgo 361}}'
@@ -5185,8 +5187,8 @@
 # {{range $i := seq 30273 30312}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 433}}'
   created_at: '{{hoursAgo 433}}'
@@ -5216,8 +5218,8 @@
 # {{range $i := seq 30314 30353}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 505}}'
   created_at: '{{hoursAgo 505}}'
@@ -5246,8 +5248,8 @@
 # {{range $i := seq 30362 30401}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 577}}'
   created_at: '{{hoursAgo 577}}'
@@ -5276,8 +5278,8 @@
 # {{range $i := seq 30409 30448}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 649}}'
   created_at: '{{hoursAgo 649}}'
@@ -5306,8 +5308,8 @@
 # {{range $i := seq 30453 30492}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 721}}'
   created_at: '{{hoursAgo 721}}'
@@ -5336,8 +5338,8 @@
 # {{range $i := seq 30496 30595}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
@@ -5345,8 +5347,8 @@
 # {{range $i := seq 30596 30635}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"news.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"news.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
   created_at: '{{hoursAgo 793}}'
@@ -5386,8 +5388,8 @@
 # {{range $i := seq 30642 30681}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 865}}'
   created_at: '{{hoursAgo 865}}'
@@ -5405,8 +5407,8 @@
 # {{range $i := seq 30685 30724}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 817}}'
   created_at: '{{hoursAgo 817}}'
@@ -5447,8 +5449,8 @@
 # {{range $i := seq 30800 30839}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 937}}'
   created_at: '{{hoursAgo 937}}'
@@ -5537,8 +5539,8 @@
 # {{range $i := seq 30850 30889}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1153}}'
   created_at: '{{hoursAgo 1153}}'
@@ -5591,8 +5593,8 @@
 # {{range $i := seq 44000 44029}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@google-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1225}}'
   created_at: '{{hoursAgo 1225}}'
@@ -5600,8 +5602,8 @@
 # {{range $i := seq 44030 44039}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@yahoo-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1225}}'
   created_at: '{{hoursAgo 1225}}'
@@ -5655,8 +5657,8 @@
 # {{range $i := seq 47000 47199}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1922}}'
   created_at: '{{hoursAgo 1922}}'
@@ -5682,8 +5684,8 @@
 # {{range $i := seq 47210 47210}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1874}}'
   created_at: '{{hoursAgo 1874}}'
@@ -5691,8 +5693,8 @@
 # {{range $i := seq 47211 47219}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"news.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"news.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 1922}}'
   created_at: '{{hoursAgo 1922}}'
@@ -5758,8 +5760,8 @@
 # {{range $i := seq 46000 46199}}
 - id: '{{$i}}'
   email: 'u{{$i}}@gmail-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2401}}'
   created_at: '{{hoursAgo 2401}}'
@@ -5767,8 +5769,8 @@
 # {{range $i := seq 46200 46219}}
 - id: '{{$i}}'
   email: 'y{{$i}}@yahoo-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"codebasics.dev"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2401}}'
   created_at: '{{hoursAgo 2401}}'
@@ -5776,8 +5778,8 @@
 # {{range $i := seq 46220 46420}}
 - id: '{{$i}}'
   email: 'v{{$i}}@gmail-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2401}}'
   created_at: '{{hoursAgo 2401}}'
@@ -5788,8 +5790,8 @@
 # {{range $i := seq 30728 30767}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test"}'
   workspace_id: 8
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
@@ -5807,8 +5809,8 @@
 # {{range $i := seq 30774 30792}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test"}'
   workspace_id: 8
   occurred_at: '{{hoursAhead 1}}'
   created_at: '{{hoursAhead 1}}'
@@ -5826,8 +5828,8 @@
 # {{range $i := seq 30796 30796}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.kramerica.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test"}'
   workspace_id: 8
   occurred_at: '{{hoursAhead 2}}'
   created_at: '{{hoursAhead 2}}'
@@ -5868,8 +5870,8 @@
 # {{range $i := seq 7100 7119}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.monarch.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.monarch.test"}'
   workspace_id: 73
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
@@ -5897,8 +5899,8 @@
 # {{range $i := seq 7143 7162}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.bluth.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.bluth.test"}'
   workspace_id: 12
   occurred_at: '{{hoursAgo 49}}'
   created_at: '{{hoursAgo 49}}'
@@ -6002,8 +6004,8 @@
 # The Event filter of an event test (#1446): see the Dunder contacts 5552-5558.
 - id: 5520
   contact_id: 5552
-  action: email.clicked
-  properties: '{"broadcastId":7960,"url":"https://dunder.test/pricing?utm=news"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":7960,"url":"https://dunder.test/pricing?utm=news"}'
   broadcast_id: 7960
   url: 'https://dunder.test/pricing?utm=news'
   workspace_id: 60
@@ -6011,8 +6013,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 5521
   contact_id: 5553
-  action: email.clicked
-  properties: '{"broadcastId":7960,"url":"https://dunder.test/blog"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":7960,"url":"https://dunder.test/blog"}'
   broadcast_id: 7960
   url: 'https://dunder.test/blog'
   workspace_id: 60
@@ -6020,8 +6022,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 5522
   contact_id: 5554
-  action: email.clicked
-  properties: '{"broadcastId":7961,"url":"https://dunder.test/pricing?utm=news"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":7961,"url":"https://dunder.test/pricing?utm=news"}'
   broadcast_id: 7961
   url: 'https://dunder.test/pricing?utm=news'
   workspace_id: 60
@@ -6029,8 +6031,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 5523
   contact_id: 5555
-  action: email.clicked
-  properties: '{"broadcastId":7962,"url":"https://dunder.test/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":7962,"url":"https://dunder.test/pricing"}'
   broadcast_id: 7962
   url: 'https://dunder.test/pricing'
   workspace_id: 60
@@ -6363,8 +6365,8 @@
 # machine click on pricing (ADR 0053) is in no count.
 - id: 9320 # fixture: EventLinkClickBroadcastPricing
   contact_id: 100
-  action: email.clicked
-  properties: '{"broadcastId":200,"url":"https://codebasics.dev/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":200,"url":"https://codebasics.dev/pricing"}'
   broadcast_id: 200
   url: 'https://codebasics.dev/pricing'
   workspace_id: 1
@@ -6372,8 +6374,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 9321
   contact_id: 101
-  action: email.clicked
-  properties: '{"broadcastId":200,"url":"https://codebasics.dev/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":200,"url":"https://codebasics.dev/pricing"}'
   broadcast_id: 200
   url: 'https://codebasics.dev/pricing'
   workspace_id: 1
@@ -6381,8 +6383,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 9322
   contact_id: 100
-  action: email.clicked
-  properties: '{"broadcastId":200,"url":"https://codebasics.dev/docs"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":200,"url":"https://codebasics.dev/docs"}'
   broadcast_id: 200
   url: 'https://codebasics.dev/docs'
   workspace_id: 1
@@ -6390,8 +6392,8 @@
   created_at: '{{daysAgo 20}}'
 - id: 9323 # fixture: EventLinkClickMachine
   contact_id: 100
-  action: email.clicked
-  properties: '{"broadcastId":200,"url":"https://codebasics.dev/pricing","machine":true}'
+  action: message.clicked
+  properties: '{"channel":"email","broadcastId":200,"url":"https://codebasics.dev/pricing","machine":true}'
   machine: true
   broadcast_id: 200
   url: 'https://codebasics.dev/pricing'
@@ -6400,8 +6402,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 9324
   contact_id: 101
-  action: email.clicked
-  properties: '{"automationId":102,"automationVersion":1,"automationStepId":"e8082001-6b87-5552-8370-aae0ae62559a","url":"https://codebasics.dev/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"automationId":102,"automationVersion":1,"automationStepId":"e8082001-6b87-5552-8370-aae0ae62559a","url":"https://codebasics.dev/pricing"}'
   automation_id: 102
   automation_version_id: 102
   automation_step_id: 'e8082001-6b87-5552-8370-aae0ae62559a'
@@ -6469,8 +6471,8 @@
 - id: 20416
   contact_id: 132
   email: paid.early@codebasics.dev
-  action: email.clicked
-  properties: '{"machine":true}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":true}'
   machine: true
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
@@ -6521,16 +6523,16 @@
 - id: 20430 # fixture: EventTelegramErasableSent
   contact_id: 106
   email: mason.sql@codebasics.dev
-  action: telegram.sent
-  properties: '{"destination":"801001","integrationId":9}'
+  action: message.sent
+  properties: '{"channel":"telegram","destination":"801001","integrationId":9}'
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 - id: 20431 # fixture: EventTelegramErasableClicked
   contact_id: 106
   email: mason.sql@codebasics.dev
-  action: telegram.clicked
-  properties: '{"url":"https://shop.example/offer?e=mason","integrationId":9}'
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false,"url":"https://shop.example/offer?e=mason","integrationId":9}'
   url: 'https://shop.example/offer?e=mason'
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
@@ -6636,8 +6638,8 @@
   created_at: '{{daysAgo 120}}'
 - id: 20444 # fixture: EventSentSmsBroadcast
   email: feed.names@example.com
-  action: sms.sent
-  properties: '{"broadcastId":7342}'
+  action: message.sent
+  properties: '{"channel":"sms","broadcastId":7342}'
   broadcast_id: 7342
   workspace_id: 1
   occurred_at: '{{daysAgo 120}}'
@@ -6660,8 +6662,8 @@
 # {{range $i := seq 60000 60006}}
 - id: '{{$i}}'
   email: 'rates{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"launch.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"launch.acme.com"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -6703,8 +6705,8 @@
 # lost.acme.com: 1 sent and 1 hard bounce, nothing delivered: Bounce rate 1/1 (no floor), Complaint rate undefined.
 - id: 60020
   email: rates60020@example.com
-  action: email.sent
-  properties: '{"sendingDomain":"lost.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"lost.acme.com"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -6728,8 +6730,8 @@
 # {{range $i := seq 60031 60034}}
 - id: '{{$i}}'
   email: 'rates{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"old.acme.com"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"old.acme.com"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
@@ -6741,8 +6743,8 @@
 - id: 7200 # fixture: EventSoukClick
   contact_id: 7200
   email: buyer@souk.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7273,"broadcastId":7203,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7273,"broadcastId":7203,"url":"https://shop.test/"}'
   broadcast_id: 7203
   url: 'https://shop.test/'
   workspace_id: 78
@@ -6751,8 +6753,8 @@
 - id: 7210 # fixture: EventClickerBroadcastClick
   contact_id: 7210
   email: broadcast@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7210,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7210,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6761,8 +6763,8 @@
 - id: 7211
   contact_id: 7211
   email: automation@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7241,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7241,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6773,8 +6775,8 @@
 - id: 7212
   contact_id: 7212
   email: later@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6785,8 +6787,8 @@
 - id: 7213
   contact_id: 7212
   email: later@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7212,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7212,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6795,8 +6797,8 @@
 - id: 7214
   contact_id: 7212
   email: later@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7242,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6807,8 +6809,8 @@
 - id: 7215
   contact_id: 7213
   email: sametime@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7213,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7213,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6817,8 +6819,8 @@
 - id: 7216
   contact_id: 7213
   email: sametime@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7243,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7243,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6829,8 +6831,8 @@
 - id: 7217
   contact_id: 7214
   email: software@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7244,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7244,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6841,8 +6843,8 @@
 - id: 7218
   contact_id: 7214
   email: software@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7214,"broadcastId":7201,"url":"https://shop.test/","machine":true}'
+  action: message.clicked
+  properties: '{"channel":"email","outboundMessageId":7214,"broadcastId":7201,"url":"https://shop.test/","machine":true}'
   machine: true
   broadcast_id: 7201
   url: 'https://shop.test/'
@@ -6852,8 +6854,8 @@
 - id: 7219
   contact_id: 7214
   email: software@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7255,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7255,"url":"https://shop.test/"}'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
@@ -6861,8 +6863,8 @@
 - id: 7220
   contact_id: 7215
   email: outside@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7215,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7215,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6871,8 +6873,8 @@
 - id: 7221
   contact_id: 7215
   email: outside@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7215,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7215,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6881,8 +6883,8 @@
 - id: 7222
   contact_id: 7216
   email: window@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7216,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7216,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6891,8 +6893,8 @@
 - id: 7223
   contact_id: 7218
   email: month-ago@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7218,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7218,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6901,8 +6903,8 @@
 - id: 7224
   contact_id: 7219
   email: tg-after-email@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7219,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7219,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6911,8 +6913,8 @@
 - id: 7225
   contact_id: 7219
   email: tg-after-email@emporium.test
-  action: telegram.clicked
-  properties: '{"outboundMessageId":7249,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false,"outboundMessageId":7249,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6923,8 +6925,8 @@
 - id: 7226
   contact_id: 7220
   email: email-after-tg@emporium.test
-  action: telegram.clicked
-  properties: '{"outboundMessageId":7250,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false,"outboundMessageId":7250,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6935,8 +6937,8 @@
 - id: 7227
   contact_id: 7220
   email: email-after-tg@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7220,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7220,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6945,8 +6947,8 @@
 - id: 7228
   contact_id: 7221
   email: tg-machine@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7221,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7221,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6955,8 +6957,8 @@
 - id: 7229
   contact_id: 7221
   email: tg-machine@emporium.test
-  action: telegram.clicked
-  properties: '{"outboundMessageId":7251,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
+  action: message.clicked
+  properties: '{"channel":"telegram","outboundMessageId":7251,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
   machine: true
   automation_id: 7201
   automation_version_id: 7201
@@ -6968,8 +6970,8 @@
 - id: 7230
   contact_id: 7222
   email: sms-after-email@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7222,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7222,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -6978,8 +6980,8 @@
 - id: 7231
   contact_id: 7222
   email: sms-after-email@emporium.test
-  action: sms.clicked
-  properties: '{"outboundMessageId":7252,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"sms","machine":false,"outboundMessageId":7252,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -6990,8 +6992,8 @@
 - id: 7232
   contact_id: 7223
   email: email-after-sms@emporium.test
-  action: sms.clicked
-  properties: '{"outboundMessageId":7253,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"sms","machine":false,"outboundMessageId":7253,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/"}'
   automation_id: 7201
   automation_version_id: 7201
   automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
@@ -7002,8 +7004,8 @@
 - id: 7233
   contact_id: 7223
   email: email-after-sms@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7223,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7223,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -7012,8 +7014,8 @@
 - id: 7234
   contact_id: 7224
   email: sms-machine@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7224,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7224,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -7022,8 +7024,8 @@
 - id: 7235
   contact_id: 7224
   email: sms-machine@emporium.test
-  action: sms.clicked
-  properties: '{"outboundMessageId":7254,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
+  action: message.clicked
+  properties: '{"channel":"sms","outboundMessageId":7254,"automationId":7201,"automationVersion":1,"automationStepId":"0245f8a8-d748-5892-a036-75c8761fefa4","url":"https://shop.test/","machine":true}'
   machine: true
   automation_id: 7201
   automation_version_id: 7201
@@ -7036,8 +7038,8 @@
 - id: 7236
   contact_id: 7225
   email: no-message@emporium.test
-  action: email.clicked
-  properties: '{"outboundMessageId":7256,"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":7256,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -7046,8 +7048,8 @@
 - id: 7237
   contact_id: 7225
   email: no-message@emporium.test
-  action: email.clicked
-  properties: '{"broadcastId":7201,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":7201,"url":"https://shop.test/"}'
   broadcast_id: 7201
   url: 'https://shop.test/'
   workspace_id: 76
@@ -7194,7 +7196,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 60105 # fixture: EventWayneSentStale
   email: fay@stale.test
-  action: email.sent
+  action: message.sent
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
@@ -7258,8 +7261,8 @@
   contact_id: 20012
   broadcast_id: 22001
   email: ethan.walker@tailspin.example
-  action: sms.sent
-  properties: '{"destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  action: message.sent
+  properties: '{"channel":"sms","destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 48}}'
@@ -7276,8 +7279,8 @@
   contact_id: 20029
   broadcast_id: 22001
   email: grace.taylor@litware.example
-  action: sms.sent
-  properties: '{"destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  action: message.sent
+  properties: '{"channel":"sms","destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 48}}'
   created_at: '{{hoursAgo 48}}'
@@ -7294,8 +7297,8 @@
   contact_id: 20012
   broadcast_id: 22002
   email: ethan.walker@tailspin.example
-  action: telegram.sent
-  properties: '{"destination":"220120","outboundMessageId":22003,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
+  action: message.sent
+  properties: '{"channel":"telegram","destination":"220120","outboundMessageId":22003,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 24}}'
@@ -7303,8 +7306,8 @@
   contact_id: 20015
   broadcast_id: 22002
   email: mei.lin@proseware.example
-  action: telegram.sent
-  properties: '{"destination":"220121","outboundMessageId":22004,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
+  action: message.sent
+  properties: '{"channel":"telegram","destination":"220121","outboundMessageId":22004,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 24}}'
   created_at: '{{hoursAgo 24}}'
@@ -7361,8 +7364,8 @@
   created_at: '{{daysAgo 38}}'
 - id: 15562 # fixture: EventLedgerAutomationClicked
   email: bo@ledger.test
-  action: email.clicked
-  properties: '{"automationId":15560,"outboundMessageId":15560,"url":"https://ledger.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"automationId":15560,"outboundMessageId":15560,"url":"https://ledger.test/"}'
   automation_id: 15560
   url: 'https://ledger.test/'
   workspace_id: 1555
@@ -7582,14 +7585,15 @@
   created_at: '{{daysAgo 1}}'
 - id: 970110
   contact_id: 970010
-  action: email.sent
+  action: message.sent
+  properties: '{"channel":"email"}'
   workspace_id: 970003
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 970111 # fixture: EventEventideClickPricing
   contact_id: 970010
-  action: email.clicked
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/pricing"}'
   broadcast_id: 970003
   url: 'https://eventide.test/pricing'
   workspace_id: 970003
@@ -7597,8 +7601,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 970112
   contact_id: 970011
-  action: email.clicked
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/pricing"}'
   broadcast_id: 970003
   url: 'https://eventide.test/pricing'
   workspace_id: 970003
@@ -7606,8 +7610,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 970113
   contact_id: 970010
-  action: email.clicked
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/docs"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/docs"}'
   broadcast_id: 970003
   url: 'https://eventide.test/docs'
   workspace_id: 970003
@@ -7615,8 +7619,8 @@
   created_at: '{{daysAgo 20}}'
 - id: 970114
   contact_id: 970010
-  action: email.clicked
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing","machine":true}'
+  action: message.clicked
+  properties: '{"channel":"email","broadcastId":970003,"url":"https://eventide.test/pricing","machine":true}'
   machine: true
   broadcast_id: 970003
   url: 'https://eventide.test/pricing'
@@ -7625,8 +7629,8 @@
   created_at: '{{daysAgo 2}}'
 - id: 970115
   contact_id: 970011
-  action: email.clicked
-  properties: '{"automationId":970005,"automationVersion":1,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","url":"https://eventide.test/pricing"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"automationId":970005,"automationVersion":1,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","url":"https://eventide.test/pricing"}'
   automation_id: 970005
   automation_version_id: 970005
   automation_step_id: '1d3c14bd-1c77-507c-abb1-c48326af4a05'
@@ -7665,8 +7669,8 @@
 # {{range $i := seq 984000 984039}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.strict.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test"}'
   workspace_id: 980090
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
@@ -7684,8 +7688,8 @@
 # {{range $i := seq 984046 984064}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.strict.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test"}'
   workspace_id: 980090
   occurred_at: '{{hoursAhead 1}}'
   created_at: '{{hoursAhead 1}}'
@@ -7703,8 +7707,8 @@
 # {{range $i := seq 984068 984068}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.strict.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test"}'
   workspace_id: 980090
   occurred_at: '{{hoursAhead 2}}'
   created_at: '{{hoursAhead 2}}'
@@ -7743,8 +7747,8 @@
 # {{range $i := seq 910600 910639}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.smuggler.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.smuggler.test"}'
   workspace_id: 910600
   occurred_at: '{{hoursAgo 2401}}'
   created_at: '{{hoursAgo 2401}}'
@@ -7772,8 +7776,8 @@
 # {{range $i := seq 910686 910725}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 2401}}'
   created_at: '{{hoursAgo 2401}}'
@@ -7967,8 +7971,8 @@
 - id: 988011
   created_at: '{{daysAgo 2}}'
   updated_at: '{{now}}'
-  action: 'email.clicked'
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/pricing"}'
   occurred_at: '{{daysAgo 2}}'
   machine: false
   captured: false
@@ -7982,8 +7986,8 @@
 - id: 988012
   created_at: '{{daysAgo 2}}'
   updated_at: '{{now}}'
-  action: 'email.clicked'
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/pricing"}'
   occurred_at: '{{daysAgo 2}}'
   machine: false
   captured: false
@@ -7997,8 +8001,8 @@
 - id: 988013
   created_at: '{{daysAgo 20}}'
   updated_at: '{{now}}'
-  action: 'email.clicked'
-  properties: '{"broadcastId":970003,"url":"https://eventide.test/docs"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"broadcastId":970003,"url":"https://eventide.test/docs"}'
   occurred_at: '{{daysAgo 20}}'
   machine: false
   captured: false
@@ -8012,8 +8016,8 @@
 - id: 988014
   created_at: '{{daysAgo 2}}'
   updated_at: '{{now}}'
-  action: 'email.clicked'
-  properties: '{"broadcastId":970003,"machine":true,"url":"https://eventide.test/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","broadcastId":970003,"machine":true,"url":"https://eventide.test/pricing"}'
   occurred_at: '{{daysAgo 2}}'
   machine: true
   captured: false
@@ -8027,8 +8031,8 @@
 - id: 988015
   created_at: '{{daysAgo 1}}'
   updated_at: '{{now}}'
-  action: 'email.clicked'
-  properties: '{"automationId":970005,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","automationVersion":1,"url":"https://eventide.test/pricing"}'
+  action: 'message.clicked'
+  properties: '{"channel":"email","machine":false,"automationId":970005,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","automationVersion":1,"url":"https://eventide.test/pricing"}'
   occurred_at: '{{daysAgo 1}}'
   machine: false
   captured: false
@@ -8197,16 +8201,16 @@
 - id: 911000 # fixture: EventJtTelegramErasableSent
   contact_id: 911000
   email: mason@jttelegram.test
-  action: telegram.sent
-  properties: '{"destination":"801001","integrationId":919400}'
+  action: message.sent
+  properties: '{"channel":"telegram","destination":"801001","integrationId":919400}'
   workspace_id: 919400
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 - id: 911001 # fixture: EventJtTelegramErasableClicked
   contact_id: 911000
   email: mason@jttelegram.test
-  action: telegram.clicked
-  properties: '{"url":"https://shop.example/offer?e=mason","integrationId":919400}'
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false,"url":"https://shop.example/offer?e=mason","integrationId":919400}'
   url: 'https://shop.example/offer?e=mason'
   workspace_id: 919400
   occurred_at: '{{daysAgo 1}}'
@@ -8239,8 +8243,8 @@
 - id: 922010 # fixture: EventJlWithdrawalClicked
   contact_id: 922010
   email: alice@jlwithdrawal.example.com
-  action: email.clicked
-  properties: '{"outboundMessageId":922010,"url":"https://example.com/offer"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":922010,"url":"https://example.com/offer"}'
   url: 'https://example.com/offer'
   workspace_id: 922010
   occurred_at: '{{hoursAgo 1}}'
@@ -8276,8 +8280,8 @@
 # (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
 - id: 996000
   source_id: 'fixture:pennant:click:996001'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996000,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996001}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996000,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996001}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559601'
   contact_id: 996001
@@ -8288,8 +8292,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996001
   source_id: 'fixture:pennant:click:996004'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996004}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996004}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559600'
   contact_id: 996000
@@ -8300,8 +8304,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996002
   source_id: 'fixture:pennant:click:996005'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996005}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996005}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559601'
   contact_id: 996001
@@ -8312,8 +8316,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996003
   source_id: 'fixture:pennant:click:996009'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996002,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996009}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996002,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996009}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559601'
   contact_id: 996001
@@ -8324,8 +8328,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996004
   source_id: 'fixture:pennant:click:996016'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996016}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996016}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559600'
   contact_id: 996000
@@ -8336,8 +8340,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996005
   source_id: 'fixture:pennant:click:996017'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996017}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996017}'
   url: 'https://shop.test/offer?a=1&b=2'
   phone: '+16175559601'
   contact_id: 996001
@@ -8351,8 +8355,8 @@
 # hours before, unless said otherwise).
 - id: 996100
   source_id: 'fixture:cartwheel:click:996101'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996100,"integrationId":996100,"automationStepId":"000f3304-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996101}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559701","automationId":996100,"integrationId":996100,"automationStepId":"000f3304-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996101}'
   url: 'https://shop.test/cart'
   phone: '+16175559701'
   contact_id: 996101
@@ -8365,8 +8369,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996101
   source_id: 'fixture:cartwheel:click:996105'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996101,"integrationId":996100,"automationStepId":"000f3305-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996105}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559701","automationId":996101,"integrationId":996100,"automationStepId":"000f3305-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996105}'
   url: 'https://shop.test/cart'
   phone: '+16175559701'
   contact_id: 996101
@@ -8379,8 +8383,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996102
   source_id: 'fixture:cartwheel:click:996110'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996110}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559700","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996110}'
   url: 'https://shop.test/cart'
   phone: '+16175559700'
   contact_id: 996100
@@ -8393,8 +8397,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996103
   source_id: 'fixture:cartwheel:click:996111'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996111}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559701","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996111}'
   url: 'https://shop.test/cart'
   phone: '+16175559701'
   contact_id: 996101
@@ -8407,8 +8411,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996104
   source_id: 'fixture:cartwheel:click:996114'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996114}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559700","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996114}'
   url: 'https://shop.test/cart'
   phone: '+16175559700'
   contact_id: 996100
@@ -8421,8 +8425,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996105
   source_id: 'fixture:cartwheel:click:996116'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559702","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":2,"outboundMessageId":996116}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559702","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":2,"outboundMessageId":996116}'
   url: 'https://shop.test/cart'
   phone: '+16175559702'
   contact_id: 996102
@@ -8435,8 +8439,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996106
   source_id: 'fixture:cartwheel:click:996119'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559703","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000002","automationVersion":2,"outboundMessageId":996119}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559703","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000002","automationVersion":2,"outboundMessageId":996119}'
   url: 'https://shop.test/cart'
   phone: '+16175559703'
   contact_id: 996103
@@ -8449,8 +8453,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996107
   source_id: 'fixture:cartwheel:click:996121'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996105,"integrationId":996100,"automationStepId":"000f3309-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996121}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559701","automationId":996105,"integrationId":996100,"automationStepId":"000f3309-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996121}'
   url: 'https://shop.test/cart'
   phone: '+16175559701'
   contact_id: 996101
@@ -8463,8 +8467,8 @@
   updated_at: '{{hoursAgo 48}}'
 - id: 996108
   source_id: 'fixture:cartwheel:click:996124'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996106,"integrationId":996100,"automationStepId":"000f330a-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996124}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","destination":"+16175559700","automationId":996106,"integrationId":996100,"automationStepId":"000f330a-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996124}'
   url: 'https://shop.test/cart'
   phone: '+16175559700'
   contact_id: 996100
@@ -8478,8 +8482,8 @@
 # Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
 - id: 996200
   source_id: 'fixture:lumen:click:996200'
-  action: 'sms.clicked'
-  properties: '{"url":"https://shop.test/cart","broadcastId":996200,"destination":"+16175559801","integrationId":996200,"outboundMessageId":996200}'
+  action: 'message.clicked'
+  properties: '{"channel":"sms","machine":false,"url":"https://shop.test/cart","broadcastId":996200,"destination":"+16175559801","integrationId":996200,"outboundMessageId":996200}'
   url: 'https://shop.test/cart'
   phone: '+16175559801'
   contact_id: 996200
@@ -8490,8 +8494,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996201
   source_id: 'fixture:lumen:click:996203'
-  action: 'telegram.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77403","integrationId":996201,"outboundMessageId":996203}'
+  action: 'message.clicked'
+  properties: '{"channel":"telegram","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77403","integrationId":996201,"outboundMessageId":996203}'
   url: 'https://shop.test/offer?a=1&b=2'
   contact_id: 996202
   broadcast_id: 996202
@@ -8501,8 +8505,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996202
   source_id: 'fixture:lumen:click:996205'
-  action: 'telegram.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77405","integrationId":996201,"outboundMessageId":996205}'
+  action: 'message.clicked'
+  properties: '{"channel":"telegram","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77405","integrationId":996201,"outboundMessageId":996205}'
   url: 'https://shop.test/offer?a=1&b=2'
   contact_id: 996204
   broadcast_id: 996202
@@ -8512,8 +8516,8 @@
   updated_at: '{{hoursAgo 5}}'
 - id: 996203
   source_id: 'fixture:lumen:click:996206'
-  action: 'telegram.clicked'
-  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996203,"destination":"77401","integrationId":996201,"outboundMessageId":996206}'
+  action: 'message.clicked'
+  properties: '{"channel":"telegram","machine":false,"url":"https://shop.test/offer?a=1&b=2","broadcastId":996203,"destination":"77401","integrationId":996201,"outboundMessageId":996206}'
   url: 'https://shop.test/offer?a=1&b=2'
   contact_id: 996201
   broadcast_id: 996203
@@ -8730,9 +8734,9 @@
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 2}}'
 - id: 1000401 # fixture: EventReaderMailClicked
-  source_id: 'fixture:1000400:email.clicked'
-  action: email.clicked
-  properties: '{"broadcastId":1000400,"outboundMessageId":1000400,"url":"https://dest.test/a"}'
+  source_id: 'fixture:1000400:message.clicked'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":1000400,"outboundMessageId":1000400,"url":"https://dest.test/a"}'
   email: reader@readermail.test
   url: 'https://dest.test/a'
   contact_id: 1000400
@@ -8766,8 +8770,8 @@
 - id: 1010001 # fixture: EventReachbackClick
   contact_id: 1010004
   email: click@reachback.test
-  action: email.clicked
-  properties: '{"outboundMessageId":1010004,"broadcastId":1010001,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":1010004,"broadcastId":1010001,"url":"https://shop.test/"}'
   broadcast_id: 1010001
   url: 'https://shop.test/'
   workspace_id: 1010000
@@ -8778,8 +8782,8 @@
 - id: 1040000
   contact_id: 1040000
   email: withdrawn@emporiumwithdrawn.test
-  action: email.clicked
-  properties: '{"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
   automation_id: 1040000
   automation_version_id: 1040000
   automation_step_id: '7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21'
@@ -8790,8 +8794,8 @@
 - id: 1040001
   contact_id: 1040000
   email: withdrawn@emporiumwithdrawn.test
-  action: email.clicked
-  properties: '{"outboundMessageId":1040000,"broadcastId":1040000,"url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":1040000,"broadcastId":1040000,"url":"https://shop.test/"}'
   broadcast_id: 1040000
   url: 'https://shop.test/'
   workspace_id: 1040000
@@ -8800,8 +8804,8 @@
 - id: 1040002
   contact_id: 1040000
   email: withdrawn@emporiumwithdrawn.test
-  action: email.clicked
-  properties: '{"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"outboundMessageId":1040001,"automationId":1040000,"automationVersion":1,"automationStepId":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","url":"https://shop.test/"}'
   automation_id: 1040000
   automation_version_id: 1040000
   automation_step_id: '7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21'
@@ -8842,8 +8846,8 @@
 # {{range $i := seq 2100000 2101099}}
 - id: '{{$i}}'
   email: 'burst-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.lakeside.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.lakeside.test"}'
   workspace_id: 21
   occurred_at: '{{hoursAgo 3360}}'
   created_at: '{{hoursAgo 3360}}'
@@ -8851,8 +8855,8 @@
 # {{range $i := seq 2101100 2101699}}
 - id: '{{$i}}'
   email: 'burst-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.orbit.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.orbit.test"}'
   workspace_id: 22
   occurred_at: '{{hoursAgo 3600}}'
   created_at: '{{hoursAgo 3600}}'
@@ -8860,8 +8864,8 @@
 # {{range $i := seq 2101700 2102799}}
 - id: '{{$i}}'
   email: 'burst-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.orbit.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.orbit.test"}'
   workspace_id: 22
   occurred_at: '{{hoursAgo 3360}}'
   created_at: '{{hoursAgo 3360}}'
@@ -8869,8 +8873,8 @@
 # {{range $i := seq 2102800 2103799}}
 - id: '{{$i}}'
   email: 'burst-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"news.orbit.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"news.orbit.test"}'
   workspace_id: 22
   occurred_at: '{{hoursAgo 3360}}'
   created_at: '{{hoursAgo 3360}}'
@@ -8882,8 +8886,8 @@
 # {{range $i := seq 2110000 2110099}}
 - id: '{{$i}}'
   email: 'sent-{{$i}}@google-hosted.test'
-  action: email.sent
-  properties: '{"sendingDomain":"news.vandelay.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"news.vandelay.test"}'
   workspace_id: 7
   occurred_at: '{{hoursAgo 4800}}'
   created_at: '{{hoursAgo 4800}}'
@@ -8908,8 +8912,8 @@
 # {{range $i := seq 9042000 9042599}}
 - id: '{{$i}}'
   email: 'history-{{$i}}@example.com'
-  action: email.sent
-  properties: '{"sendingDomain":"mail.surge.test"}'
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.surge.test"}'
   workspace_id: 903800
   occurred_at: '{{hoursAgo 241}}'
   created_at: '{{hoursAgo 241}}'

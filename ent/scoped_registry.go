@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -685,6 +686,12 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationOccurrenceCursor().Create()
+				if src.SegmentObservedAt != nil {
+					b.SetSegmentObservedAt(*src.SegmentObservedAt)
+				}
+				if src.SegmentGapAt != nil {
+					b.SetSegmentGapAt(*src.SegmentGapAt)
+				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetSpanStartedAt(src.SpanStartedAt)
 				b.SetDecidedThroughAt(src.DecidedThroughAt)
@@ -747,10 +754,19 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationRun().Create()
+				if !reflect.ValueOf(src.SegmentEntry).IsZero() {
+					b.SetSegmentEntry(src.SegmentEntry)
+				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				b.SetVersionID(remap("version", "AutomationVersion", src.VersionID))
 				b.SetProgressState(src.ProgressState)
+				if src.ExitReason != nil {
+					b.SetExitReason(*src.ExitReason)
+				}
+				if src.DecidingAction != nil {
+					b.SetDecidingAction(*src.DecidingAction)
+				}
 				b.SetBeganAt(src.BeganAt)
 				if src.EventAction != nil {
 					b.SetEventAction(*src.EventAction)
@@ -850,6 +866,60 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:           Kinds["AutomationSegmentObservation"],
+			Name:           "AutomationSegmentObservation",
+			Wrapper:        reflect.TypeFor[*AutomationSegmentObservationScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationSegmentObservationUpdate](), reflect.TypeFor[*AutomationSegmentObservationUpdateOne](), reflect.TypeFor[*AutomationSegmentObservationScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AutomationSegmentObservation.Query().Where(automationsegmentobservation.WorkspaceID(ws)).Order(Asc(automationsegmentobservation.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AutomationSegmentObservation().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationSegmentObservation().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationSegmentObservation().Update().Where(automationsegmentobservation.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AutomationSegmentObservation().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AutomationSegmentObservation().Delete().Where(automationsegmentobservation.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AutomationSegmentObservation.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AutomationSegmentObservation().Create()
+				b.SetCursorID(remap("cursor", "AutomationOccurrenceCursor", src.CursorID))
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				b.SetVerdict(src.Verdict)
+				b.SetObservedAt(src.ObservedAt)
+				b.SetEventWatermark(src.EventWatermark)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AutomationSegmentObservation().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["AutomationSkippedEntry"],
 			Name:           "AutomationSkippedEntry",
 			Wrapper:        reflect.TypeFor[*AutomationSkippedEntryScoped](),
@@ -880,6 +950,9 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationSkippedEntry().Create()
+				if !reflect.ValueOf(src.SegmentEntry).IsZero() {
+					b.SetSegmentEntry(src.SegmentEntry)
+				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				if src.SourceID != nil {
@@ -3065,6 +3138,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetBackfill(src.Backfill)
 				b.SetSendLocked(src.SendLocked)
+				if !reflect.ValueOf(src.AutomationChain).IsZero() {
+					b.SetAutomationChain(src.AutomationChain)
+				}
 				b.SetLinkedOnRecording(src.LinkedOnRecording)
 				b.SetRuleCaused(src.RuleCaused)
 				switch via {

@@ -114,6 +114,15 @@ module Sphericon
           @backing_store.set("revision", value)
         end
 
+        # Observation progress and the most recent gap for a live Segment Trigger.
+        def segment_observation
+          @backing_store.get("segmentObservation")
+        end
+
+        def segment_observation=(value)
+          @backing_store.set("segmentObservation", value)
+        end
+
         # The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
         def topic_id
           @backing_store.get("topicId")
@@ -162,6 +171,7 @@ module Sphericon
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "publicName" => ->(n) { @backing_store.set("publicName", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
+            "segmentObservation" => ->(n) { @backing_store.set("segmentObservation", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentObservation.create_from_discriminator_value(pn) })) },
             "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
@@ -183,6 +193,7 @@ module Sphericon
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("publicName", @backing_store.get("publicName"))
           writer.write_number_value("revision", @backing_store.get("revision"))
+          writer.write_object_value("segmentObservation", @backing_store.get("segmentObservation"))
           writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

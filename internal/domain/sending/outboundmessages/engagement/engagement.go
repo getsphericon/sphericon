@@ -298,25 +298,18 @@ func (e engaged) engagement(action, dest string, machine bool, at time.Time) *se
 	}
 }
 
-// clickOn builds the Event of a click on dest: the Channel's own, with the same facts.
+// clickOn builds the occurrence using the identity and sending context on the locked message.
 func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.DomainEvent {
 	return func(e engaged, machine bool, at time.Time) events.DomainEvent {
 		from := e.source()
-		click := sendingevents.LinkClick{
-			ObservedAt:  at,
-			WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(), Destination: e.msg.Destination,
-			IntegrationID: lo.FromPtr(e.msg.IntegrationID), URL: dest,
+		return &sendingevents.MessageClick{
+			ObservedAt: at, Channel: e.msg.Channel, WorkspaceID: e.msg.WorkspaceID,
+			ContactID: e.contactID(), Email: e.email, Destination: e.msg.Destination, URL: dest,
+			IntegrationID: lo.FromPtr(e.msg.IntegrationID), OutboundMessageID: e.msg.ID,
 			BroadcastID: from.broadcastID, AutomationID: from.automationID, AutomationStep: from.step,
-			OutboundMessageID: e.msg.ID, Machine: machine,
+			EnrollmentID: lo.FromPtr(e.msg.AutomationRunID), Machine: machine, Surface: string(e.msg.Kind),
+			SendingSource: lo.FromPtr(e.msg.SendingSource), SendingDomain: lo.FromPtr(e.msg.SendingDomain),
+			ProviderMessageID: lo.FromPtr(e.msg.ProviderMessageID),
 		}
-		switch e.msg.Channel {
-		case channels.Telegram:
-			return new(sendingevents.TelegramClicked(click))
-		case channels.SMS:
-			return new(sendingevents.SmsClicked(click))
-		case channels.Email:
-			// An email click is the Email engagement below, as is a value outside the set.
-		}
-		return e.engagement(systemevent.EmailClicked, dest, machine, at)
 	}
 }

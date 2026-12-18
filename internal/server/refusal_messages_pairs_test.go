@@ -82,13 +82,13 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "invalid trigger", want: "invalid trigger: ", head: len("invalid trigger: "),
 			site: func(c *siteapi.Client) error {
-				// test writes: the site create of an automation on email.sent is refused with "invalid trigger: "
-				return refusalOf(c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.EmailSent)},
+				// test writes: the site create of an automation on message.sent is refused with "invalid trigger: "
+				return refusalOf(c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.MessageSent)},
 					siteapi.SiteAutomationsCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the API create of an automation on email.sent is refused with "invalid trigger: "
-				return refusalOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger(systemevent.EmailSent)}, externalapi.AutomationsCreateParams{}))
+				// test writes: the API create of an automation on message.sent is refused with "invalid trigger: "
+				return refusalOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "x", Trigger: testhelper.ExternalTrigger(systemevent.MessageSent)}, externalapi.AutomationsCreateParams{}))
 			},
 		},
 		{

@@ -159,8 +159,10 @@ func TestDeactivateEndsAnEnrollmentAsAnExitDoes(t *testing.T) {
 	byContact := lo.GroupBy(changes, func(c *orchestrationevents.EnrollmentChange) int64 { return c.ContactID })
 	exit := byContact[contact][0]
 	other := byContact[env.Unscoped.AutomationRun.GetX(ctx, endedByDeactivate).ContactID][0]
-	exit.ContactID, exit.Email, other.ContactID, other.Email = 0, "", 0, ""
-	assert.Equal(t, exit, other, "the same event, but for the Contact")
+	assert.Equal(t, "direct", exit.Reason)
+	assert.Equal(t, "deactivated", other.Reason)
+	assert.Equal(t, exit.AutomationID, other.AutomationID)
+	assert.NotEqual(t, exit.EnrollmentID, other.EnrollmentID)
 }
 
 // An Enrollment erased with its Contact between the moment Deactivate reads it and its turn is

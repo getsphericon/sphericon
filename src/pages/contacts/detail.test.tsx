@@ -211,7 +211,7 @@ const eventsBySwitch = (requested: (string | null)[]) =>
   handleSiteEventsList(({ request }) => {
     const includeMachine = new URL(request.url).searchParams.get('includeMachine')
     requested.push(includeMachine)
-    const human = { id: 'e2', subjectId: 's1', action: 'email.clicked', createdAt: NOW }
+    const human = { id: 'e2', subjectId: 's1', action: 'message.clicked', createdAt: NOW }
     const machine = { id: 'e1', subjectId: 's1', action: 'email.opened', createdAt: NOW }
     return HttpResponse.json(
       page(
@@ -231,7 +231,7 @@ test('asks the API for machine events only when the URL says to show them', asyn
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await screen.getByRole('tab', { name: 'Events' }).click()
-  await expect.element(screen.getByText('Clicked a link in an email')).toBeInTheDocument()
+  await expect.element(screen.getByText('Clicked a link in a message')).toBeInTheDocument()
   await expect.element(screen.getByText('Opened an email')).not.toBeInTheDocument()
   expect(requested.at(-1)).not.toBe('true')
 })

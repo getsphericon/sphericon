@@ -18,12 +18,12 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 	for _, name := range []string{
 		systemevent.ContactCreated,
 		systemevent.ContactErased,
-		systemevent.EmailSent,
+		systemevent.MessageSent,
 		systemevent.EmailDelivered,
 		systemevent.EmailDelayed,
 		systemevent.EmailDropped,
 		systemevent.EmailOpened,
-		systemevent.EmailClicked,
+		systemevent.MessageClicked,
 		systemevent.EmailUnsubscribed,
 		systemevent.EmailBounced,
 		systemevent.EmailComplained,
@@ -105,4 +105,16 @@ func TestAQueuedEmailConfirmationUsesTheCurrentActionWhenDelivered(t *testing.T)
 	require.NoError(t, err)
 	assert.Equal(t, "email.confirmed", delivery.Name)
 	assert.Equal(t, "email", delivery.Channel)
+}
+
+func TestQueuedClicksKeepTheirChannelAndPublicAction(t *testing.T) {
+	for _, channel := range []string{"email", "sms", "telegram"} {
+		delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+			Name: channel + ".clicked", Version: 1, WorkspaceID: 7,
+			Data: []byte(`{"workspaceId":7,"contactId":5,"outboundMessageId":3,"destination":"subject","email":"person@example.com","url":"https://example.com/offer","machine":true}`),
+		})
+		require.NoError(t, err, channel)
+		assert.Equal(t, "message.clicked", delivery.Name, channel)
+		assert.Equal(t, channel, delivery.Channel)
+	}
 }

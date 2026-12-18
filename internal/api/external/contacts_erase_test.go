@@ -88,7 +88,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	}
 
 	ratesBefore, countsBefore := ratesOf(), countsOf()
-	assert.Equal(t, 2, countsBefore[systemevent.EmailSent])
+	assert.Equal(t, 2, countsBefore[systemevent.MessageSent])
 
 	err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
@@ -96,7 +96,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	assert.Equal(t, ratesBefore, ratesOf(), "complaint and bounce rates")
 	countsAfter := countsOf()
 	for _, action := range []string{
-		systemevent.EmailSent, systemevent.EmailOpened, systemevent.EmailClicked, systemevent.EmailDelivered, systemevent.EmailDelayed,
+		systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailDelivered, systemevent.EmailDelayed,
 		systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailUnsubscribed,
 		systemevent.ContactCreated,
 	} {

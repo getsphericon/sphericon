@@ -47,6 +47,9 @@ model SiteAutomationResource {
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
 
+  /** Observation progress and the most recent gap for a live Segment Trigger. */
+  segmentObservation?: SegmentObservation;
+
   /** Unpublished changes, the one version above live; null when there are none */
   draft: AutomationVersion | null;
 
@@ -241,7 +244,7 @@ namespace SiteAutomationReports {
    * The opens and clicks of an automation's messages, with a count per clicked link, and its
    * results over a period. The engagement figures are the automation's whole history: opens come
    * from the `email.opened` Events and clicks from the click Events of every Channel
-   * (`email.clicked`, `telegram.clicked`, `sms.clicked`).
+   * (`message.clicked`).
    * The results are read from its enrollments for the chosen period and the one before it.
    */
   @get

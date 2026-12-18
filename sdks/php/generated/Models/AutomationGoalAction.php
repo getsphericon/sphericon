@@ -13,14 +13,14 @@ class AutomationGoalAction extends Enum {
     public const CONTACT_FIELD_CHANGED = "contact.field_changed";
     public const CONTACT_TAGGED = "contact.tagged";
     public const CONTACT_UNTAGGED = "contact.untagged";
-    public const EMAIL_CLICKED = "email.clicked";
+    public const MESSAGE_CLICKED = "message.clicked";
     public const EMAIL_ENGAGEMENT_TRACKING_DENIED = "email.engagement_tracking_denied";
     public const EMAIL_ENGAGEMENT_TRACKING_GRANTED = "email.engagement_tracking_granted";
     public const EMAIL_OPENED = "email.opened";
     public const EMAIL_UNSUBSCRIBED = "email.unsubscribed";
     public const EMAIL_CONFIRMED = "email.confirmed";
+    public const ONSITE_FORM_CLICKED = "onsite_form.clicked";
     public const ONSITE_FORM_SUBMITTED = "onsite_form.submitted";
-    public const SMS_CLICKED = "sms.clicked";
     public const SMS_CONFIRMED = "sms.confirmed";
     public const SMS_DELIVERED = "sms.delivered";
     public const SMS_ENGAGEMENT_TRACKING_DENIED = "sms.engagement_tracking_denied";
@@ -29,7 +29,6 @@ class AutomationGoalAction extends Enum {
     public const SMS_UNDELIVERED = "sms.undelivered";
     public const SMS_UNSUBSCRIBED = "sms.unsubscribed";
     public const TELEGRAM_BOUND = "telegram.bound";
-    public const TELEGRAM_CLICKED = "telegram.clicked";
     public const TELEGRAM_ENGAGEMENT_TRACKING_DENIED = "telegram.engagement_tracking_denied";
     public const TELEGRAM_ENGAGEMENT_TRACKING_GRANTED = "telegram.engagement_tracking_granted";
     public const TELEGRAM_RECEIVED = "telegram.received";

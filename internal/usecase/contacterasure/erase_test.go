@@ -139,7 +139,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
 	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain, "bounceKind": "hard"}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableBouncedID).Properties)
 	clicked := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableClickedID)
-	assert.Empty(t, clicked.Properties, "the clicked url is gone")
+	assert.Equal(t, map[string]any{"channel": "email", "machine": false}, clicked.Properties, "the clicked URL is gone")
 	assert.Nil(t, clicked.URL, "and so is its column")
 	assert.Nil(t, clicked.BroadcastID, "the provenance goes with the properties")
 	assert.Nil(t, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableOpenedID).BroadcastID)

@@ -28,7 +28,7 @@ import (
 )
 
 // The Payment recovery fixture's live version: trigger payment_failed, exit events account_closed,
-// plan_downgraded and email.clicked, goal event payment_succeeded (#751).
+// plan_downgraded and message.clicked, goal event payment_succeeded (#751).
 const (
 	recoveryExit = "account_closed"
 	recoveryGoal = "payment_succeeded"
@@ -271,7 +271,7 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 // The exit or goal Event was handled before the Enrollment was made, with nothing to end: the
 // Enrollment is made already ended by the first such Event recorded since the trigger, and no step
 // is to run. A machine click and a backfilled Event end nothing (ADR 0053). The Contact's Events
-// (fixture): account_closed 5 days ago, payment_succeeded 3 days ago, a machine email.clicked and a
+// (fixture): account_closed 5 days ago, payment_succeeded 3 days ago, a machine message.clicked and a
 // backfilled plan_downgraded a day ago.
 func TestAnEnrollmentIsMadeEndedByAnExitOrGoalEventRecordedSinceTheTrigger(t *testing.T) {
 	day := 24 * time.Hour
@@ -403,7 +403,7 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 		want error
 	}{
 		{"an empty exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: " "}}}, automations.ErrInvalidExitEvent},
-		{"an infrastructure exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.EmailSent}}}, automations.ErrInvalidExitEvent},
+		{"an infrastructure exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.MessageSent}}}, automations.ErrInvalidExitEvent},
 		{"an infrastructure goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, automations.ErrInvalidGoalEvent},
 		{"a carried opt-outs exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactOptOutsCarried}}}, automations.ErrInvalidExitEvent},
 		{"a carried opt-outs goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactOptOutsCarried}}, automations.ErrInvalidGoalEvent},
@@ -484,7 +484,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	require.NotNil(t, draft)
 	assert.Empty(t, draft.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: "invoice_paid"}, draft.Goal)
-	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.EmailClicked}}, live.Exits)
+	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.MessageClicked}}, live.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: recoveryGoal}, live.Goal)
 
 	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)), GoalEvent: patch.Clear[eventmatcher.Matcher]()})

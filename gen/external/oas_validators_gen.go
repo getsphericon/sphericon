@@ -2100,7 +2100,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -2112,9 +2112,9 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -2131,8 +2131,6 @@ func (s AutomationExitAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -2475,7 +2473,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -2487,9 +2485,9 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -2506,8 +2504,6 @@ func (s AutomationGoalAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -3487,7 +3483,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -3499,9 +3495,9 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -3518,8 +3514,6 @@ func (s AutomationStartAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -4461,7 +4455,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -4473,9 +4467,9 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -4492,8 +4486,6 @@ func (s AutomationWaitAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -10850,11 +10842,25 @@ func (s CountCustomerEventSelectionInputKind) Validate() error {
 
 func (s CountSystemEventAction) Validate() error {
 	switch s {
+	case "onsite_form.shown":
+		return nil
+	case "onsite_form.closed":
+		return nil
+	case "onsite_form.clicked":
+		return nil
 	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "email.sent":
+	case "message.clicked":
+		return nil
+	case "message.sent":
+		return nil
+	case "message.skipped":
+		return nil
+	case "message.failed":
+		return nil
+	case "message.unconfirmed":
 		return nil
 	case "email.delivered":
 		return nil
@@ -10863,8 +10869,6 @@ func (s CountSystemEventAction) Validate() error {
 	case "email.dropped":
 		return nil
 	case "email.opened":
-		return nil
-	case "email.clicked":
 		return nil
 	case "email.unsubscribed":
 		return nil
@@ -10888,15 +10892,13 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "automation.exited":
 		return nil
+	case "automation.failed":
+		return nil
 	case "telegram.bound":
 		return nil
 	case "telegram.unbound":
 		return nil
 	case "telegram.received":
-		return nil
-	case "telegram.sent":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.unsubscribed":
 		return nil
@@ -10904,15 +10906,11 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.sent":
-		return nil
 	case "sms.delivered":
 		return nil
 	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
-		return nil
-	case "sms.clicked":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -15834,6 +15832,25 @@ func (s EnrollStepType) Validate() error {
 	}
 }
 
+func (s EnrollmentExitReason) Validate() error {
+	switch s {
+	case "configured":
+		return nil
+	case "deactivated":
+		return nil
+	case "direct":
+		return nil
+	case "telegram_link":
+		return nil
+	case "reply":
+		return nil
+	case "merged":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EnrollmentFailure) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15859,6 +15876,8 @@ func (s *EnrollmentFailure) Validate() error {
 
 func (s EnrollmentFailureKind) Validate() error {
 	switch s {
+	case "execution":
+		return nil
 	case "invalid_body":
 		return nil
 	case "timeout":
@@ -16022,6 +16041,24 @@ func (s *EnrollmentResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.ExitReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "exitReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Occurrence.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -16036,6 +16073,24 @@ func (s *EnrollmentResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "occurrence",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SegmentEntry.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "segmentEntry",
 			Error: err,
 		})
 	}
@@ -16166,6 +16221,24 @@ func (s *EnrollmentTimeline) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.ExitReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "exitReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Timeline == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -16190,6 +16263,24 @@ func (s *EnrollmentTimeline) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "timeline",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Failure.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "failure",
 			Error: err,
 		})
 	}
@@ -25841,7 +25932,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -25855,9 +25946,9 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -25874,8 +25965,6 @@ func (s RuleTriggerAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -26391,6 +26480,29 @@ func (s SegmentConditionNodeSum) Validate() error {
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
+}
+
+func (s *SegmentEnrollmentEntry) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *SegmentList) Validate() error {
@@ -30549,11 +30661,25 @@ func (s *SuppressionResourceHeaders) Validate() error {
 
 func (s SystemEventAction) Validate() error {
 	switch s {
+	case "onsite_form.shown":
+		return nil
+	case "onsite_form.closed":
+		return nil
+	case "onsite_form.clicked":
+		return nil
 	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "email.sent":
+	case "message.clicked":
+		return nil
+	case "message.sent":
+		return nil
+	case "message.skipped":
+		return nil
+	case "message.failed":
+		return nil
+	case "message.unconfirmed":
 		return nil
 	case "email.delivered":
 		return nil
@@ -30562,8 +30688,6 @@ func (s SystemEventAction) Validate() error {
 	case "email.dropped":
 		return nil
 	case "email.opened":
-		return nil
-	case "email.clicked":
 		return nil
 	case "email.unsubscribed":
 		return nil
@@ -30587,15 +30711,13 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "automation.exited":
 		return nil
+	case "automation.failed":
+		return nil
 	case "telegram.bound":
 		return nil
 	case "telegram.unbound":
 		return nil
 	case "telegram.received":
-		return nil
-	case "telegram.sent":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.unsubscribed":
 		return nil
@@ -30603,15 +30725,11 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.sent":
-		return nil
 	case "sms.delivered":
 		return nil
 	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
-		return nil
-	case "sms.clicked":
 		return nil
 	case "sms.unsubscribed":
 		return nil

@@ -137,7 +137,7 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 	}
 	var converted map[automationstep.ID]int
 	if v.Goal != nil {
-		goal, err := byHuman(*v.Goal)
+		goal, err := matching(s.WorkspaceID(), *v.Goal, liveOccurrence())
 		if err != nil {
 			return SplitFigures{}, err
 		}

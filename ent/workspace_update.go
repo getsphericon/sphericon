@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -1739,6 +1740,21 @@ func (_u *WorkspaceUpdate) AddAutomationOccurrenceCursors(v ...*AutomationOccurr
 		ids[i] = v[i].ID
 	}
 	return _u.AddAutomationOccurrenceCursorIDs(ids...)
+}
+
+// AddAutomationSegmentObservationIDs adds the "automation_segment_observations" edge to the AutomationSegmentObservation entity by IDs.
+func (_u *WorkspaceUpdate) AddAutomationSegmentObservationIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAutomationSegmentObservationIDs(ids...)
+	return _u
+}
+
+// AddAutomationSegmentObservations adds the "automation_segment_observations" edges to the AutomationSegmentObservation entity.
+func (_u *WorkspaceUpdate) AddAutomationSegmentObservations(v ...*AutomationSegmentObservation) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAutomationSegmentObservationIDs(ids...)
 }
 
 // AddEmailTemplateIDs adds the "email_templates" edge to the EmailTemplate entity by IDs.
@@ -3525,6 +3541,27 @@ func (_u *WorkspaceUpdate) RemoveAutomationOccurrenceCursors(v ...*AutomationOcc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAutomationOccurrenceCursorIDs(ids...)
+}
+
+// ClearAutomationSegmentObservations clears all "automation_segment_observations" edges to the AutomationSegmentObservation entity.
+func (_u *WorkspaceUpdate) ClearAutomationSegmentObservations() *WorkspaceUpdate {
+	_u.mutation.ClearAutomationSegmentObservations()
+	return _u
+}
+
+// RemoveAutomationSegmentObservationIDs removes the "automation_segment_observations" edge to AutomationSegmentObservation entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAutomationSegmentObservationIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAutomationSegmentObservationIDs(ids...)
+	return _u
+}
+
+// RemoveAutomationSegmentObservations removes "automation_segment_observations" edges to AutomationSegmentObservation entities.
+func (_u *WorkspaceUpdate) RemoveAutomationSegmentObservations(v ...*AutomationSegmentObservation) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAutomationSegmentObservationIDs(ids...)
 }
 
 // ClearEmailTemplates clears all "email_templates" edges to the EmailTemplate entity.
@@ -7268,6 +7305,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AutomationSegmentObservationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAutomationSegmentObservationsIDs(); len(nodes) > 0 && !_u.mutation.AutomationSegmentObservationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationSegmentObservationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.EmailTemplatesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -10537,6 +10619,21 @@ func (_u *WorkspaceUpdateOne) AddAutomationOccurrenceCursors(v ...*AutomationOcc
 	return _u.AddAutomationOccurrenceCursorIDs(ids...)
 }
 
+// AddAutomationSegmentObservationIDs adds the "automation_segment_observations" edge to the AutomationSegmentObservation entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAutomationSegmentObservationIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAutomationSegmentObservationIDs(ids...)
+	return _u
+}
+
+// AddAutomationSegmentObservations adds the "automation_segment_observations" edges to the AutomationSegmentObservation entity.
+func (_u *WorkspaceUpdateOne) AddAutomationSegmentObservations(v ...*AutomationSegmentObservation) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAutomationSegmentObservationIDs(ids...)
+}
+
 // AddEmailTemplateIDs adds the "email_templates" edge to the EmailTemplate entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEmailTemplateIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEmailTemplateIDs(ids...)
@@ -12321,6 +12418,27 @@ func (_u *WorkspaceUpdateOne) RemoveAutomationOccurrenceCursors(v ...*Automation
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAutomationOccurrenceCursorIDs(ids...)
+}
+
+// ClearAutomationSegmentObservations clears all "automation_segment_observations" edges to the AutomationSegmentObservation entity.
+func (_u *WorkspaceUpdateOne) ClearAutomationSegmentObservations() *WorkspaceUpdateOne {
+	_u.mutation.ClearAutomationSegmentObservations()
+	return _u
+}
+
+// RemoveAutomationSegmentObservationIDs removes the "automation_segment_observations" edge to AutomationSegmentObservation entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAutomationSegmentObservationIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAutomationSegmentObservationIDs(ids...)
+	return _u
+}
+
+// RemoveAutomationSegmentObservations removes "automation_segment_observations" edges to AutomationSegmentObservation entities.
+func (_u *WorkspaceUpdateOne) RemoveAutomationSegmentObservations(v ...*AutomationSegmentObservation) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAutomationSegmentObservationIDs(ids...)
 }
 
 // ClearEmailTemplates clears all "email_templates" edges to the EmailTemplate entity.
@@ -16087,6 +16205,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationoccurrencecursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AutomationSegmentObservationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAutomationSegmentObservationsIDs(); len(nodes) > 0 && !_u.mutation.AutomationSegmentObservationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AutomationSegmentObservationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AutomationSegmentObservationsTable,
+			Columns: []string{workspace.AutomationSegmentObservationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automationsegmentobservation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

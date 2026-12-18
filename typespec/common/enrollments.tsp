@@ -15,9 +15,10 @@ enum EnrollmentProgressState {
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
  * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
  * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure).
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 enum EnrollmentFailureKind {
+  execution,
   invalid_body: "invalid_body",
   timeout: "timeout",
   blocked_address: "blocked_address",
@@ -25,7 +26,17 @@ enum EnrollmentFailureKind {
   network: "network",
 }
 
-/** What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment. */
+/** What exited an Enrollment before it completed. */
+enum EnrollmentExitReason {
+  configured,
+  deactivated,
+  direct,
+  telegram_link,
+  reply,
+  merged,
+}
+
+/** The failure category and any diagnostics from its HTTP Step. */
 model EnrollmentFailure {
   /** The closed error kind */
   kind: EnrollmentFailureKind;
@@ -142,11 +153,19 @@ model EnrollmentTimelineStep {
 model EnrollmentTimeline {
   progressState: EnrollmentProgressState;
 
+  /** Why an exited Enrollment stopped. */
+  exitReason?: EnrollmentExitReason;
+
+  /** The Event action that decided the exit or goal, when one did. */
+  @untrusted
+  decidingAction?: string;
+
   @untrusted
   keyValue?: string;
 
   timeline: EnrollmentTimelineStep[];
   endedAt?: Timestamp;
+  failure?: EnrollmentFailure;
 }
 
 /** One Contact's progress through an Automation. Erased with the Contact. */
@@ -175,6 +194,13 @@ model EnrollmentResource {
   /** Where the Enrollment is */
   progressState: EnrollmentProgressState;
 
+  /** Why an exited Enrollment stopped. */
+  exitReason?: EnrollmentExitReason;
+
+  /** The Event action that decided the exit or goal, when one did. */
+  @untrusted
+  decidingAction?: string;
+
   /** Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included */
   ordinal: int32;
@@ -189,6 +215,9 @@ model EnrollmentResource {
    * rule's enroll action began */
   occurrence?: EnrollmentOccurrence;
 
+  /** The reviewed Segment revision and observation that started this Enrollment. */
+  segmentEntry?: SegmentEnrollmentEntry;
+
   /** Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps */
   currentStepId?: StepId;
 
@@ -201,7 +230,7 @@ model EnrollmentResource {
   /** Why the send of the Step the Enrollment stands on waits: the cause of its latest Deferral; absent whenever `deferredSince` is */
   deferralCause?: DeferralCause;
 
-  /** Present on a failed Enrollment whose failure an HTTP step recorded */
+  /** Present when the Enrollment failed. */
   failure?: EnrollmentFailure;
 
   /** The Events its Wait for event Steps arrived on, by name (ADR 0136): kept while the Enrollment runs, and cleared when it ends, so empty once it ended */
@@ -445,4 +474,10 @@ model PathPreviewResult {
 
   @untrusted
   keyValue?: string;
+}
+
+/** The reviewed Segment observation that started an Enrollment or produced a recorded skip. */
+model SegmentEnrollmentEntry {
+  revision: Revision;
+  observedAt: Timestamp;
 }

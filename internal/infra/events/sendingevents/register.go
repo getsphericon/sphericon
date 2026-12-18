@@ -7,6 +7,7 @@ package sendingevents
 
 import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -25,20 +26,36 @@ func Register(r *events.Registry) {
 	r.Register(NameSmsBroadcastContentChanged, func() events.DomainEvent { return &SmsBroadcastContentChanged{} })
 	r.Register(NameSmsDestinationUnreachable, func() events.DomainEvent { return &SmsDestinationUnreachable{} })
 
-	r.Register(systemevent.EmailSent, func() events.DomainEvent { return &EmailEngagement{} })
+	for _, action := range systemevent.MessageOutcomeActions {
+		r.Register(action, func() events.DomainEvent { return &MessageOutcome{} })
+	}
+	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+		r.DecodeAlias(string(ch)+".sent", systemevent.MessageSent, func(ev events.DomainEvent) {
+			outcome := ev.(*MessageOutcome)
+			outcome.Action, outcome.Channel = systemevent.MessageSent, ch
+			if ch == channels.Email {
+				outcome.Destination = outcome.Email
+			}
+		})
+	}
 	r.Register(systemevent.EmailOpened, func() events.DomainEvent { return &EmailEngagement{} })
-	r.Register(systemevent.EmailClicked, func() events.DomainEvent { return &EmailEngagement{} })
+	r.Register(systemevent.MessageClicked, func() events.DomainEvent { return &MessageClick{} })
+	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+		r.DecodeAlias(string(ch)+".clicked", systemevent.MessageClicked, func(ev events.DomainEvent) {
+			click := ev.(*MessageClick)
+			click.Channel = ch
+			if ch == channels.Email {
+				click.Destination = click.Email
+			}
+		})
+	}
 	r.Register(systemevent.EmailDelivered, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailDelayed, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailDropped, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailBounced, func() events.DomainEvent { return &EmailDelivery{} })
 	r.Register(systemevent.EmailComplained, func() events.DomainEvent { return &EmailDelivery{} })
 
-	r.Register(systemevent.TelegramSent, func() events.DomainEvent { return &TelegramSent{} })
-	r.Register(systemevent.TelegramClicked, func() events.DomainEvent { return &TelegramClicked{} })
 	r.Register(systemevent.SmsReceived, func() events.DomainEvent { return &SmsReceived{} })
-	r.Register(systemevent.SmsSent, func() events.DomainEvent { return &SmsSent{} })
 	r.Register(systemevent.SmsDelivered, func() events.DomainEvent { return &SmsDelivery{} })
 	r.Register(systemevent.SmsUndelivered, func() events.DomainEvent { return &SmsDelivery{} })
-	r.Register(systemevent.SmsClicked, func() events.DomainEvent { return &SmsClicked{} })
 }

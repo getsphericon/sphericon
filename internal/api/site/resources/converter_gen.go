@@ -796,6 +796,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -932,6 +933,7 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -1160,6 +1162,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+		siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source)
 		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
@@ -2991,6 +2994,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -3344,11 +3348,33 @@ func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) site
 	siteapiEnrollStep.AutomationId = EntityID(source.AutomationID)
 	return siteapiEnrollStep
 }
+func (c *ConverterImpl) EnrollmentExitReasonToResource(source automationrun.ExitReason) site.EnrollmentExitReason {
+	var siteapiEnrollmentExitReason site.EnrollmentExitReason
+	switch source {
+	case automationrun.ExitReasonConfigured:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonConfigured
+	case automationrun.ExitReasonDeactivated:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDeactivated
+	case automationrun.ExitReasonDirect:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDirect
+	case automationrun.ExitReasonMerged:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonMerged
+	case automationrun.ExitReasonReply:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonReply
+	case automationrun.ExitReasonTelegramLink:
+		siteapiEnrollmentExitReason = site.EnrollmentExitReasonTelegramLink
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEnrollmentExitReason
+}
 func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) site.EnrollmentFailureKind {
 	var siteapiEnrollmentFailureKind site.EnrollmentFailureKind
 	switch source {
 	case automationrun.FailureKindBlockedAddress:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindBlockedAddress
+	case automationrun.FailureKindExecution:
+		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindExecution
 	case automationrun.FailureKindHTTPStatus:
 		siteapiEnrollmentFailureKind = site.EnrollmentFailureKindHTTPStatus
 	case automationrun.FailureKindInvalidBody:
@@ -3387,9 +3413,12 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		siteapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
 		siteapiEnrollmentResource.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		siteapiEnrollmentResource.ExitReason = optEnrollmentExitReason(c, (*source).ExitReason)
+		siteapiEnrollmentResource.DecidingAction = site.NewOptStringFromPtr((*source).DecidingAction)
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
+		siteapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		siteapiEnrollmentResource.CurrentStepId = optStepID((*source).CurrentStepID)
 		siteapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		siteapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)

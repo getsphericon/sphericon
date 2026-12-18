@@ -188,6 +188,9 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 
 // PermitsOccurrence gates the consumer and the stored occurrence check by the same Rule policy.
 func PermitsOccurrence(action string, properties map[string]any) bool {
+	if events.NonreactiveOutcome(action, properties) {
+		return false
+	}
 	if policy, ok := systemevent.ForAction(action); ok {
 		if policy.Uses != nil {
 			return policy.Allows(systemevent.UseRule, nil)

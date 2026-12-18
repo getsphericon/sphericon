@@ -193,7 +193,7 @@ model SmsStep {
   @untrusted
   text: string;
 
-  /** Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083) */
+  /** Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083) */
   linkTracking: boolean;
 
   /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
@@ -1037,14 +1037,14 @@ enum AutomationStartAction {
   `contact.field_changed`,
   `contact.tagged`,
   `contact.untagged`,
-  `email.clicked`,
+  `message.clicked`,
   `email.engagement_tracking_denied`,
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
   `email.confirmed`,
+  `onsite_form.clicked`,
   `onsite_form.submitted`,
-  `sms.clicked`,
   `sms.confirmed`,
   `sms.delivered`,
   `sms.engagement_tracking_denied`,
@@ -1053,7 +1053,6 @@ enum AutomationStartAction {
   `sms.undelivered`,
   `sms.unsubscribed`,
   `telegram.bound`,
-  `telegram.clicked`,
   `telegram.engagement_tracking_denied`,
   `telegram.engagement_tracking_granted`,
   `telegram.received`,
@@ -1216,14 +1215,14 @@ enum AutomationExitAction {
   `contact.field_changed`,
   `contact.tagged`,
   `contact.untagged`,
-  `email.clicked`,
+  `message.clicked`,
   `email.engagement_tracking_denied`,
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
   `email.confirmed`,
+  `onsite_form.clicked`,
   `onsite_form.submitted`,
-  `sms.clicked`,
   `sms.confirmed`,
   `sms.delivered`,
   `sms.engagement_tracking_denied`,
@@ -1232,7 +1231,6 @@ enum AutomationExitAction {
   `sms.undelivered`,
   `sms.unsubscribed`,
   `telegram.bound`,
-  `telegram.clicked`,
   `telegram.engagement_tracking_denied`,
   `telegram.engagement_tracking_granted`,
   `telegram.received`,
@@ -1272,14 +1270,14 @@ enum AutomationGoalAction {
   `contact.field_changed`,
   `contact.tagged`,
   `contact.untagged`,
-  `email.clicked`,
+  `message.clicked`,
   `email.engagement_tracking_denied`,
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
   `email.confirmed`,
+  `onsite_form.clicked`,
   `onsite_form.submitted`,
-  `sms.clicked`,
   `sms.confirmed`,
   `sms.delivered`,
   `sms.engagement_tracking_denied`,
@@ -1288,7 +1286,6 @@ enum AutomationGoalAction {
   `sms.undelivered`,
   `sms.unsubscribed`,
   `telegram.bound`,
-  `telegram.clicked`,
   `telegram.engagement_tracking_denied`,
   `telegram.engagement_tracking_granted`,
   `telegram.received`,
@@ -1328,14 +1325,14 @@ enum AutomationWaitAction {
   `contact.field_changed`,
   `contact.tagged`,
   `contact.untagged`,
-  `email.clicked`,
+  `message.clicked`,
   `email.engagement_tracking_denied`,
   `email.engagement_tracking_granted`,
   `email.opened`,
   `email.unsubscribed`,
   `email.confirmed`,
+  `onsite_form.clicked`,
   `onsite_form.submitted`,
-  `sms.clicked`,
   `sms.confirmed`,
   `sms.delivered`,
   `sms.engagement_tracking_denied`,
@@ -1344,7 +1341,6 @@ enum AutomationWaitAction {
   `sms.undelivered`,
   `sms.unsubscribed`,
   `telegram.bound`,
-  `telegram.clicked`,
   `telegram.engagement_tracking_denied`,
   `telegram.engagement_tracking_granted`,
   `telegram.received`,
@@ -1438,6 +1434,18 @@ model AutomationStructuralWarning {
 
   /** The Step to review, when the warning refers to a Step */
   stepId?: StepId;
+}
+
+/** Observation of the current Segment Trigger. Present while that Trigger is active. */
+model SegmentObservation {
+  /** When this active observation started. */
+  startedAt: Timestamp;
+
+  /** Last completed observation. Unset while the initial baseline is being established. */
+  observedAt?: Timestamp;
+
+  /** The most recent reset after an observation gap longer than 24 hours. */
+  gapAt?: Timestamp;
 }
 
 /** One version of an automation's definition: what publishing makes it do (ADR 0065) */

@@ -71,7 +71,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Tag the vips who clicked"),
-		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.EmailClicked, "link_followed", systemevent.EmailClicked),
+		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.MessageClicked, "link_followed", systemevent.MessageClicked),
 		Condition:     siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition)),
 		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker"), tagAction(siteapi.RuleActionTypeRemoveTag, "cold")},
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
@@ -83,9 +83,9 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	require.True(t, drafted)
 	assert.EqualValues(t, 1, draft.Number)
 	draftActions := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
-	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, draftActions, "a repeated Trigger event is kept once")
-	draftActions := ruleActionTypes(draft.Actions)
-	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, draftActions)
+	assert.Equal(t, []string{systemevent.MessageClicked, "link_followed"}, draftActions, "a repeated Trigger event is kept once")
+	actions := ruleActionTypes(draft.Actions)
+	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, actions)
 	assert.Equal(t, "clicker", draft.Actions[0].Tag)
 	condition := testhelper.JSONOf(t, &draft.Condition)
 	assert.JSONEq(t, vipCondition, condition)
@@ -104,7 +104,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	assert.True(t, actRes.Draft.Null)
 
 	edit := ruleEdit(t, c, res.ID)
-	edit.Name, edit.TriggerEvents = "Tag the clickers", testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.EmailClicked)
+	edit.Name, edit.TriggerEvents = "Tag the clickers", testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.MessageClicked)
 	upd, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	updRes := upd
@@ -113,13 +113,13 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	require.True(t, drafted, "an edit of a live Rule is a draft")
 	assert.EqualValues(t, 2, edited.Number)
 	editedActions := testhelper.RuleTriggerActions(t, edited.TriggerEvents)
-	assert.Equal(t, []string{systemevent.EmailClicked}, editedActions)
+	assert.Equal(t, []string{systemevent.MessageClicked}, editedActions)
 	editedActions := ruleActionTypes(edited.Actions)
 	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, editedActions,
 		"an update that resends the actions as read keeps them")
 	stillLive, _ := updRes.Live.Get()
 	stillLiveActions := testhelper.RuleTriggerActions(t, stillLive.TriggerEvents)
-	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, stillLiveActions, "the live version is untouched")
+	assert.Equal(t, []string{systemevent.MessageClicked, "link_followed"}, stillLiveActions, "the live version is untouched")
 	assert.Equal(t, siteapi.RuleActivityStateActive, updRes.ActivityState)
 
 	deact, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspaceID, ID: res.ID})

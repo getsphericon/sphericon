@@ -7,6 +7,18 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum CountSystemEventAction
     {
+        [EnumMember(Value = "onsite_form.shown")]
+        #pragma warning disable CS1591
+        Onsite_formShown,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.closed")]
+        #pragma warning disable CS1591
+        Onsite_formClosed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "onsite_form.clicked")]
+        #pragma warning disable CS1591
+        Onsite_formClicked,
+        #pragma warning restore CS1591
         [EnumMember(Value = "onsite_form.submitted")]
         #pragma warning disable CS1591
         Onsite_formSubmitted,
@@ -15,9 +27,25 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ContactCreated,
         #pragma warning restore CS1591
-        [EnumMember(Value = "email.sent")]
+        [EnumMember(Value = "message.clicked")]
         #pragma warning disable CS1591
-        EmailSent,
+        MessageClicked,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "message.sent")]
+        #pragma warning disable CS1591
+        MessageSent,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "message.skipped")]
+        #pragma warning disable CS1591
+        MessageSkipped,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "message.failed")]
+        #pragma warning disable CS1591
+        MessageFailed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "message.unconfirmed")]
+        #pragma warning disable CS1591
+        MessageUnconfirmed,
         #pragma warning restore CS1591
         [EnumMember(Value = "email.delivered")]
         #pragma warning disable CS1591
@@ -34,10 +62,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "email.opened")]
         #pragma warning disable CS1591
         EmailOpened,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "email.clicked")]
-        #pragma warning disable CS1591
-        EmailClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "email.unsubscribed")]
         #pragma warning disable CS1591
@@ -83,6 +107,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         AutomationExited,
         #pragma warning restore CS1591
+        [EnumMember(Value = "automation.failed")]
+        #pragma warning disable CS1591
+        AutomationFailed,
+        #pragma warning restore CS1591
         [EnumMember(Value = "telegram.bound")]
         #pragma warning disable CS1591
         TelegramBound,
@@ -94,14 +122,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "telegram.received")]
         #pragma warning disable CS1591
         TelegramReceived,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.sent")]
-        #pragma warning disable CS1591
-        TelegramSent,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "telegram.clicked")]
-        #pragma warning disable CS1591
-        TelegramClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "telegram.unsubscribed")]
         #pragma warning disable CS1591
@@ -115,10 +135,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SmsReceived,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.sent")]
-        #pragma warning disable CS1591
-        SmsSent,
-        #pragma warning restore CS1591
         [EnumMember(Value = "sms.delivered")]
         #pragma warning disable CS1591
         SmsDelivered,
@@ -130,10 +146,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "sms.confirmed")]
         #pragma warning disable CS1591
         SmsConfirmed,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms.clicked")]
-        #pragma warning disable CS1591
-        SmsClicked,
         #pragma warning restore CS1591
         [EnumMember(Value = "sms.unsubscribed")]
         #pragma warning disable CS1591

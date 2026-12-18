@@ -126,9 +126,9 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	onClick := int64(fixtures.AutomationJbOuroborosOnClickAgainID)
-	click := func(at time.Time) *sendingevents.EmailEngagement {
-		return &sendingevents.EmailEngagement{
-			Action: systemevent.EmailClicked, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
+	click := func(at time.Time) *sendingevents.MessageClick {
+		return &sendingevents.MessageClick{
+			Channel: channels.Email, WorkspaceID: fixtures.JcClickAgainID, ContactID: fixtures.ContactJcClickAgainUmaID,
 			Email: fixtures.ContactJcClickAgainUmaEmail, AutomationID: onClick, ObservedAt: at,
 		}
 	}

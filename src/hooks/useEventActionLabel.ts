@@ -17,7 +17,7 @@ import type { WordedAction } from '../utils/systemEvents.ts'
 type WordedActionKey = CodeKey<WordedAction | InstanceActivityAction | WebhookOperationalAction>
 
 // The actions the app words. Any other is a customer's own, shown as tracked even when its name
-// happens to camel-case to a worded one's key (`email_sent`).
+// happens to camel-case to a worded one's key (`message_sent`).
 const wordedActions = new Set<string>([
   ...Object.keys(systemEventCatalogue),
   PAGE_VIEW_ACTION,
@@ -56,6 +56,7 @@ const EVENT_ACTION_GROUPS = [
   'contact',
   ...Object.values(ChannelStateChannel),
   'automation',
+  'message',
   'website',
   'workspace',
   'custom',

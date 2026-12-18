@@ -19,6 +19,7 @@ func Register(r *events.Registry) {
 	r.Register(systemevent.AutomationEnrolled, func() events.DomainEvent { return &EnrollmentChange{} })
 	r.Register(systemevent.AutomationCompleted, func() events.DomainEvent { return &EnrollmentChange{} })
 	r.Register(systemevent.AutomationGoalReached, func() events.DomainEvent { return &EnrollmentChange{} })
+	r.Register(systemevent.AutomationFailed, func() events.DomainEvent { return &EnrollmentChange{} })
 	r.Register(systemevent.AutomationExited, func() events.DomainEvent { return &EnrollmentChange{} })
 	r.Register(NameWebhookEndpointDisabled, func() events.DomainEvent { return &WebhookEndpointDisabled{} })
 	r.Register(NameNotifyQueued, func() events.DomainEvent { return &NotifyQueued{} })

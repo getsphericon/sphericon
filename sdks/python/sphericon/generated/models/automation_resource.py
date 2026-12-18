@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .automation_activity_state import AutomationActivityState
     from .automation_version import AutomationVersion
     from .entity_id import EntityId
+    from .segment_observation import SegmentObservation
     from .timestamp import Timestamp
 
 @dataclass
@@ -42,6 +43,8 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
     public_name: Optional[str] = None
     # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
     revision: Optional[int] = None
+    # Observation progress and the most recent gap for a live Segment Trigger.
+    segment_observation: Optional[SegmentObservation] = None
     # The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
     topic_id: Optional[EntityId] = None
     # Last update timestamp
@@ -66,11 +69,13 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         from .automation_activity_state import AutomationActivityState
         from .automation_version import AutomationVersion
         from .entity_id import EntityId
+        from .segment_observation import SegmentObservation
         from .timestamp import Timestamp
 
         from .automation_activity_state import AutomationActivityState
         from .automation_version import AutomationVersion
         from .entity_id import EntityId
+        from .segment_observation import SegmentObservation
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -84,6 +89,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "publicName": lambda n : setattr(self, 'public_name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "segmentObservation": lambda n : setattr(self, 'segment_observation', n.get_object_value(SegmentObservation)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
@@ -107,6 +113,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("name", self.name)
         writer.write_str_value("publicName", self.public_name)
         writer.write_int_value("revision", self.revision)
+        writer.write_object_value("segmentObservation", self.segment_observation)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)

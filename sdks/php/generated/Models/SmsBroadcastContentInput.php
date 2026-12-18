@@ -69,7 +69,7 @@ class SmsBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+     * Gets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
      * @return bool|null
     */
     public function getLinkTracking(): ?bool {
@@ -119,7 +119,7 @@ class SmsBroadcastContentInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+     * Sets the linkTracking property value. Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
      * @param bool|null $value Value to set for the linkTracking property.
     */
     public function setLinkTracking(?bool $value): void {

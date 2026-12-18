@@ -34,6 +34,10 @@ func (AutomationOccurrenceCursor) Mixin() []ent.Mixin {
 func (AutomationOccurrenceCursor) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
+		field.Time("segment_observed_at").Optional().Nillable().
+			Annotations(Attribute("the last complete Segment observation; a new span clears it")),
+		field.Time("segment_gap_at").Optional().Nillable().
+			Annotations(Attribute("the most recent Segment observation that found a gap longer than 24 hours")),
 		field.Int64("automation_id").
 			Immutable(),
 		// The start of the active span of the live version (decision 1 of #1613): the later of the

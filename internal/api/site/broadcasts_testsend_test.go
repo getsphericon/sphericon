@@ -48,7 +48,7 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	messagesBefore := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
-	sentEventsBefore := env.Unscoped.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
+	sentEventsBefore := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent)).IDsX(t.Context())
 
 	res, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
 	require.NoError(t, err)
@@ -64,8 +64,8 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	assert.Empty(t, env.CustomerMail.Messages(), "no Integration is involved")
 	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")
-	sentEventsAfter := env.Unscoped.Event.Query().Where(event.Action(systemevent.EmailSent)).IDsX(t.Context())
-	assert.ElementsMatch(t, sentEventsBefore, sentEventsAfter, "and no email.sent Event")
+	sentEventsAfter := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent)).IDsX(t.Context())
+	assert.ElementsMatch(t, sentEventsBefore, sentEventsAfter, "and no message.sent Event")
 	checklist := readSetupChecklist(t, c, idStr(fixtures.GlobexID))
 	assert.True(t, checklist.CompletedAt.Null)
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -33,9 +34,9 @@ func checkObservationSelection(t *rapid.T) {
 	}
 	cases := []sample{
 		{&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, OutboundMessageID: id, Machine: machine}, systemevent.EmailOpened, true},
-		{&sendingevents.EmailEngagement{Action: systemevent.EmailClicked, OutboundMessageID: id, Machine: machine}, systemevent.EmailClicked, true},
-		{&sendingevents.SmsClicked{OutboundMessageID: id, Machine: machine}, systemevent.SmsClicked, true},
-		{&sendingevents.TelegramClicked{OutboundMessageID: id, Machine: machine}, systemevent.TelegramClicked, true},
+		{&sendingevents.MessageClick{Channel: channels.Email, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
+		{&sendingevents.MessageClick{Channel: channels.SMS, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
+		{&sendingevents.MessageClick{Channel: channels.Telegram, OutboundMessageID: id, Machine: machine}, systemevent.MessageClicked, true},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailDelivered, OutboundMessageID: id}, systemevent.EmailDelivered, false},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, OutboundMessageID: id}, systemevent.EmailBounced, false},
 		{&sendingevents.EmailDelivery{Action: systemevent.EmailComplained, OutboundMessageID: id}, systemevent.EmailComplained, false},

@@ -215,6 +215,8 @@ const (
 	EdgeNotifies = "notifies"
 	// EdgeAutomationOccurrenceCursors holds the string denoting the automation_occurrence_cursors edge name in mutations.
 	EdgeAutomationOccurrenceCursors = "automation_occurrence_cursors"
+	// EdgeAutomationSegmentObservations holds the string denoting the automation_segment_observations edge name in mutations.
+	EdgeAutomationSegmentObservations = "automation_segment_observations"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
 	EdgeEmailTemplates = "email_templates"
 	// EdgeEmailTemplateAuthors holds the string denoting the email_template_authors edge name in mutations.
@@ -704,6 +706,13 @@ const (
 	AutomationOccurrenceCursorsInverseTable = "automation_occurrence_cursors"
 	// AutomationOccurrenceCursorsColumn is the table column denoting the automation_occurrence_cursors relation/edge.
 	AutomationOccurrenceCursorsColumn = "workspace_id"
+	// AutomationSegmentObservationsTable is the table that holds the automation_segment_observations relation/edge.
+	AutomationSegmentObservationsTable = "automation_segment_observations"
+	// AutomationSegmentObservationsInverseTable is the table name for the AutomationSegmentObservation entity.
+	// It exists in this package in order to avoid circular dependency with the "automationsegmentobservation" package.
+	AutomationSegmentObservationsInverseTable = "automation_segment_observations"
+	// AutomationSegmentObservationsColumn is the table column denoting the automation_segment_observations relation/edge.
+	AutomationSegmentObservationsColumn = "workspace_id"
 	// EmailTemplatesTable is the table that holds the email_templates relation/edge.
 	EmailTemplatesTable = "email_templates"
 	// EmailTemplatesInverseTable is the table name for the EmailTemplate entity.
@@ -2158,6 +2167,20 @@ func ByAutomationOccurrenceCursors(term sql.OrderTerm, terms ...sql.OrderTerm) O
 	}
 }
 
+// ByAutomationSegmentObservationsCount orders the results by automation_segment_observations count.
+func ByAutomationSegmentObservationsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAutomationSegmentObservationsStep(), opts...)
+	}
+}
+
+// ByAutomationSegmentObservations orders the results by automation_segment_observations terms.
+func ByAutomationSegmentObservations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationSegmentObservationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEmailTemplatesCount orders the results by email_templates count.
 func ByEmailTemplatesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3074,6 +3097,13 @@ func newAutomationOccurrenceCursorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AutomationOccurrenceCursorsTable, AutomationOccurrenceCursorsColumn),
 	)
 }
+func newAutomationSegmentObservationsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationSegmentObservationsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AutomationSegmentObservationsTable, AutomationSegmentObservationsColumn),
+	)
+}
 func newEmailTemplatesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3573,6 +3603,10 @@ const (
 	ReadsOf_HasAutomationOccurrenceCursorsWith    = "AutomationOccurrenceCursor"
 	ReadsOf_ByAutomationOccurrenceCursorsCount    = "AutomationOccurrenceCursor"
 	ReadsOf_ByAutomationOccurrenceCursors         = "AutomationOccurrenceCursor"
+	ReadsOf_HasAutomationSegmentObservations      = "AutomationSegmentObservation"
+	ReadsOf_HasAutomationSegmentObservationsWith  = "AutomationSegmentObservation"
+	ReadsOf_ByAutomationSegmentObservationsCount  = "AutomationSegmentObservation"
+	ReadsOf_ByAutomationSegmentObservations       = "AutomationSegmentObservation"
 	ReadsOf_HasEmailTemplates                     = "EmailTemplate"
 	ReadsOf_HasEmailTemplatesWith                 = "EmailTemplate"
 	ReadsOf_ByEmailTemplatesCount                 = "EmailTemplate"

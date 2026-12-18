@@ -726,7 +726,7 @@ export type AutomationChannelFigures = ({
 export type AutomationCompletedHistoryEvent = {
   action: 'automation.completed';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentCompletedEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -911,14 +911,14 @@ export const AutomationExitAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -927,7 +927,6 @@ export const AutomationExitAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -997,7 +996,20 @@ export type AutomationExitSystemSelectionInput = {
 export type AutomationExitedHistoryEvent = {
   action: 'automation.exited';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentExitEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type AutomationFailedHistoryEvent = {
+  action: 'automation.failed';
+  channel: null;
+  properties: EnrollmentFailedEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -1016,14 +1028,14 @@ export const AutomationGoalAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -1032,7 +1044,6 @@ export const AutomationGoalAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -1051,7 +1062,7 @@ export type AutomationGoalAction = typeof AutomationGoalAction[keyof typeof Auto
 export type AutomationGoalReachedHistoryEvent = {
   action: 'automation.goal_reached';
   channel: null;
-  properties: EnrollmentEventProperties | null;
+  properties: EnrollmentGoalEventProperties | null;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -1675,14 +1686,14 @@ export const AutomationStartAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -1691,7 +1702,6 @@ export const AutomationStartAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -2043,14 +2053,14 @@ export const AutomationWaitAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -2059,7 +2069,6 @@ export const AutomationWaitAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -2851,18 +2860,6 @@ export type CarriedOptOutsEventProperties = {
   channel: ChannelStateChannel;
   via: string;
   sources: Array<CarriedOptOutSource>;
-};
-
-export type ChannelClickEventProperties = {
-  broadcastId?: number;
-  automationId?: number;
-  outboundMessageId?: number;
-  automationVersion?: number;
-  automationStepId?: string;
-  url: string;
-  destination: string;
-  integrationId?: number;
-  machine?: boolean;
 };
 
 /**
@@ -5233,14 +5230,20 @@ export type CountCustomerEventSelectionInput = {
  * A System action whose occurrences can be counted by a Condition.
  */
 export const CountSystemEventAction = {
+  ONSITE_FORM_SHOWN: 'onsite_form.shown',
+  ONSITE_FORM_CLOSED: 'onsite_form.closed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  EMAIL_SENT: 'email.sent',
+  MESSAGE_CLICKED: 'message.clicked',
+  MESSAGE_SENT: 'message.sent',
+  MESSAGE_SKIPPED: 'message.skipped',
+  MESSAGE_FAILED: 'message.failed',
+  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
   EMAIL_DELIVERED: 'email.delivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
-  EMAIL_CLICKED: 'email.clicked',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
@@ -5252,19 +5255,16 @@ export const CountSystemEventAction = {
   AUTOMATION_COMPLETED: 'automation.completed',
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_FAILED: 'automation.failed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_SENT: 'telegram.sent',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_CLICKED: 'sms.clicked',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
@@ -6341,19 +6341,6 @@ export type EmailBroadcastContentInput = {
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
-export type EmailClickedHistoryEvent = {
-  action: 'email.clicked';
-  channel: 'email';
-  properties: EmailEngagementEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
 export type EmailComplainedHistoryEvent = {
   action: 'email.complained';
   channel: 'email';
@@ -6523,19 +6510,6 @@ export type EmailReturnEventProperties = {
   via: ConsentReturnVia;
   topicId?: number;
   automationId?: number;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type EmailSentHistoryEvent = {
-  action: 'email.sent';
-  channel: 'email';
-  properties: EmailEngagementEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
 };
 
 /**
@@ -6902,12 +6876,110 @@ export type EnrollStepInput = {
   automationId: EntityId;
 };
 
+export type EnrollmentCompletedEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+};
+
+export type EnrollmentDecisionProperties = {
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+};
+
 export type EnrollmentEventProperties = {
   automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+};
+
+export type EnrollmentExitEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
+};
+
+export type EnrollmentExitProperties = {
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  reason: EnrollmentExitReason;
 };
 
 /**
- * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
+ * What exited an Enrollment before it completed.
+ */
+export const EnrollmentExitReason = {
+  CONFIGURED: 'configured',
+  DEACTIVATED: 'deactivated',
+  DIRECT: 'direct',
+  TELEGRAM_LINK: 'telegram_link',
+  REPLY: 'reply',
+  MERGED: 'merged'
+} as const;
+
+/**
+ * What exited an Enrollment before it completed.
+ */
+export type EnrollmentExitReason = typeof EnrollmentExitReason[keyof typeof EnrollmentExitReason];
+
+export type EnrollmentFailedEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  failureKind: EnrollmentFailureKind;
+};
+
+export type EnrollmentFailedProperties = {
+  failureKind: EnrollmentFailureKind;
+};
+
+/**
+ * The failure category and any diagnostics from its HTTP Step.
  */
 export type EnrollmentFailure = {
   /**
@@ -6928,9 +7000,10 @@ export type EnrollmentFailure = {
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
  * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
  * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure).
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export const EnrollmentFailureKind = {
+  EXECUTION: 'execution',
   INVALID_BODY: 'invalid_body',
   TIMEOUT: 'timeout',
   BLOCKED_ADDRESS: 'blocked_address',
@@ -6942,9 +7015,40 @@ export const EnrollmentFailureKind = {
  * Why an Enrollment failed. A closed set: `invalid_body` (an HTTP step's body did not render
  * to valid JSON), `timeout` (no answer in time), `blocked_address` (the URL names an address
  * this instance does not permit), `http_status` (a non-2xx answer, see `status`) and
- * `network` (any other transport failure).
+ * `network` (any other transport failure) and `execution` (another Step execution failure).
  */
 export type EnrollmentFailureKind = typeof EnrollmentFailureKind[keyof typeof EnrollmentFailureKind];
+
+export type EnrollmentGoalEventProperties = {
+  automationId: number;
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+};
+
+export type EnrollmentIdentityProperties = {
+  /**
+   * Matches the Enrollment across its beginning and terminal outcome.
+   */
+  enrollmentId: EntityId;
+  /**
+   * The Automation version on which the Enrollment began.
+   */
+  automationVersion: number;
+};
 
 /**
  * The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a
@@ -6993,6 +7097,14 @@ export type EnrollmentResource = {
    */
   progressState: EnrollmentProgressState;
   /**
+   * Why an exited Enrollment stopped.
+   */
+  exitReason?: EnrollmentExitReason;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
+  /**
    * Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each
    * after it, an enrollment that ended as it was made included
    */
@@ -7008,6 +7120,10 @@ export type EnrollmentResource = {
    * rule's enroll action began
    */
   occurrence?: EnrollmentOccurrence;
+  /**
+   * The reviewed Segment revision and observation that started this Enrollment.
+   */
+  segmentEntry?: SegmentEnrollmentEntry;
   /**
    * Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps
    */
@@ -7025,7 +7141,7 @@ export type EnrollmentResource = {
    */
   deferralCause?: DeferralCause;
   /**
-   * Present on a failed Enrollment whose failure an HTTP step recorded
+   * Present when the Enrollment failed.
    */
   failure?: EnrollmentFailure;
   /**
@@ -7054,14 +7170,30 @@ export type EnrollmentResource = {
   updatedAt: Timestamp;
 };
 
+export type EnrollmentTerminalProperties = {
+  /**
+   * The last Step reached, when applicable.
+   */
+  stepId?: StepId;
+};
+
 /**
  * An Enrollment's recorded path and final state.
  */
 export type EnrollmentTimeline = {
   progressState: EnrollmentProgressState;
+  /**
+   * Why an exited Enrollment stopped.
+   */
+  exitReason?: EnrollmentExitReason;
+  /**
+   * The Event action that decided the exit or goal, when one did.
+   */
+  decidingAction?: string;
   keyValue?: string;
   timeline: Array<EnrollmentTimelineStep>;
   endedAt?: Timestamp;
+  failure?: EnrollmentFailure;
 };
 
 /**
@@ -7492,42 +7624,6 @@ export type FilterPropertyLeafInput = {
 export type FontFamily = string;
 
 /**
- * Public display rules. Conditions from Segments and Visitor attributes stay private.
- */
-export type FormDisplayRules = {
-  delaySeconds?: number;
-  urlInclude?: SiteOnsiteFormUrlRule;
-  urlExclude?: SiteOnsiteFormUrlRule;
-  device?: SiteOnsiteFormDevice;
-  visitor?: FormVisitKind;
-  entryCampaign?: FormEntryCampaign;
-  entryReferrer?: SiteOnsiteFormUrlRule;
-  /**
-   * Wait for an explicit site request to show the form.
-   */
-  manual?: boolean;
-  /**
-   * Open a popup directly on touch devices. The default shows its teaser first.
-   */
-  showPopupDirectly?: boolean;
-  scrollPercent?: number;
-  exitIntent?: boolean;
-  clickSelector?: string;
-  minPages?: number;
-  event?: string;
-  /**
-   * The data-sphericon-placement name reserved by the site for an embedded form.
-   */
-  placement?: string;
-  priority?: SiteOnsiteFormPriority;
-  closeFrequency?: SiteOnsiteFormCloseFrequency;
-  /**
-   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
-   */
-  closeFrequencyDays?: number;
-};
-
-/**
  * UTM values from the start of the visit. Configured values must all match.
  */
 export type FormEntryCampaign = {
@@ -7536,6 +7632,12 @@ export type FormEntryCampaign = {
   campaign?: string;
   term?: string;
   content?: string;
+};
+
+export type FormResponseContext = {
+  page?: string;
+  entryReferrer?: string;
+  entryCampaign?: FormEntryCampaign;
 };
 
 export type FormScheduleInput = {
@@ -8582,6 +8684,37 @@ export type MaxPerDay = number;
  */
 export type MaxPerSecond = number;
 
+export type MessageClickEventProperties = {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  channel: ChannelStateChannel;
+  url?: string;
+  destination?: string;
+  integrationId?: number;
+  enrollmentId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  machine: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageClickedHistoryEvent = {
+  action: 'message.clicked';
+  channel: ChannelStateChannel;
+  properties: MessageClickEventProperties;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
 /**
  * What a test of an Enrollment's own message asks of it: that it was opened (an email Step's
  * message only) or clicked
@@ -8593,6 +8726,54 @@ export const MessageEngagement = { OPENED: 'opened', CLICKED: 'clicked' } as con
  * message only) or clicked
  */
 export type MessageEngagement = typeof MessageEngagement[keyof typeof MessageEngagement];
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageFailedHistoryEvent = {
+  action: 'message.failed';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+export type MessageOutcomeEventProperties = {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  channel?: ChannelStateChannel;
+  destination?: string;
+  integrationId?: number;
+  surface?: string;
+  sendingSource?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  captured?: boolean;
+  reason?: MessageOutcomeReason;
+};
+
+export const MessageOutcomeReason = {
+  SUPPRESSED: 'suppressed',
+  UNSUBSCRIBED_EVERYTHING: 'unsubscribed_everything',
+  UNSUBSCRIBED_SOURCE: 'unsubscribed_source',
+  CONTROL_GROUP: 'control_group',
+  UNCONFIRMED: 'unconfirmed',
+  NO_DESTINATION: 'no_destination',
+  CONTACT_ERASED: 'contact_erased',
+  NO_LOCAL_TIME: 'no_local_time',
+  FREQUENCY_CAP: 'frequency_cap',
+  INVALID_CONTENT: 'invalid_content',
+  PROVIDER_REFUSED: 'provider_refused',
+  RETRIES_EXHAUSTED: 'retries_exhausted',
+  RECIPIENT_FAILED: 'recipient_failed',
+  PROVIDER_ANSWER_UNKNOWN: 'provider_answer_unknown',
+  LEASE_EXPIRED: 'lease_expired'
+} as const;
+
+export type MessageOutcomeReason = typeof MessageOutcomeReason[keyof typeof MessageOutcomeReason];
 
 export type MessageReferenceEventProperties = {
   broadcastId?: number;
@@ -8629,6 +8810,32 @@ export const MessageSender = { BROADCAST: 'broadcast', AUTOMATION: 'automation' 
  * What sends the message a message's System event is about
  */
 export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageSentHistoryEvent = {
+  action: 'message.sent';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageSkippedHistoryEvent = {
+  action: 'message.skipped';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
 
 /**
  * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
@@ -8700,6 +8907,19 @@ export type MessageStyleInput = {
    * Corner radius of a button in pixels, 0 to 32
    */
   buttonRadius: number;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageUnconfirmedHistoryEvent = {
+  action: 'message.unconfirmed';
+  channel: ChannelStateChannel;
+  properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
 };
 
 /**
@@ -8933,9 +9153,102 @@ export type OnceEnrollmentOccurrence = {
   recurrence: 'once';
 };
 
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormClickedHistoryEvent = {
+  action: 'onsite_form.clicked';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormClosedHistoryEvent = {
+  action: 'onsite_form.closed';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
 export type OnsiteFormEventProperties = {
+  formName?: string;
+  version?: number;
+  step?: string;
+  device?: string;
   formId: EntityId;
   versionId: EntityId;
+};
+
+export type OnsiteFormFigures = {
+  views: number;
+  closes: number;
+  /**
+   * Clicks on URL buttons, across capture and success.
+   */
+  clicks: number;
+  /**
+   * Submits divided by recorded views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /**
+   * New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+   */
+  emailConfirmations: number;
+};
+
+export type OnsiteFormReport = {
+  totals: OnsiteFormFigures;
+  /**
+   * The last 30 Report days across all form versions and devices, oldest first.
+   */
+  daily: Array<OnsiteFormReportDay>;
+};
+
+export type OnsiteFormReportDay = {
+  views: number;
+  closes: number;
+  /**
+   * Clicks on URL buttons, across capture and success.
+   */
+  clicks: number;
+  /**
+   * Submits divided by recorded views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /**
+   * New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+   */
+  emailConfirmations: number;
+  /**
+   * The Report day, YYYY-MM-DD in the Workspace time zone.
+   */
+  day: string;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type OnsiteFormShownHistoryEvent = {
+  action: 'onsite_form.shown';
+  channel: null;
+  properties: OnsiteFormEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
 };
 
 /**
@@ -10795,15 +11108,15 @@ export const RuleTriggerAction = {
   CONTACT_FIELD_CHANGED: 'contact.field_changed',
   CONTACT_TAGGED: 'contact.tagged',
   CONTACT_UNTAGGED: 'contact.untagged',
-  EMAIL_CLICKED: 'email.clicked',
+  MESSAGE_CLICKED: 'message.clicked',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_OPENED: 'email.opened',
   EMAIL_RESUBSCRIBED: 'email.resubscribed',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_CONFIRMED: 'email.confirmed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
-  SMS_CLICKED: 'sms.clicked',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_DELIVERED: 'sms.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
@@ -10812,7 +11125,6 @@ export const RuleTriggerAction = {
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
   TELEGRAM_ENGAGEMENT_TRACKING_GRANTED: 'telegram.engagement_tracking_granted',
   TELEGRAM_RECEIVED: 'telegram.received',
@@ -10959,6 +11271,32 @@ export type SegmentConditionNodeInput = ({
 } & EventLeafInput) | ({
   kind: 'order';
 } & OrderLeafInput);
+
+/**
+ * The reviewed Segment observation that started an Enrollment or produced a recorded skip.
+ */
+export type SegmentEnrollmentEntry = {
+  revision: Revision;
+  observedAt: Timestamp;
+};
+
+/**
+ * Observation of the current Segment Trigger. Present while that Trigger is active.
+ */
+export type SegmentObservation = {
+  /**
+   * When this active observation started.
+   */
+  startedAt: Timestamp;
+  /**
+   * Last completed observation. Unset while the initial baseline is being established.
+   */
+  observedAt?: Timestamp;
+  /**
+   * The most recent reset after an observation gap longer than 24 hours.
+   */
+  gapAt?: Timestamp;
+};
 
 /**
  * A reviewed copy of a saved Segment (ADR 0303).
@@ -12395,7 +12733,7 @@ export type SiteAnalyticsEmailReport = {
  */
 export type SiteAnalyticsEventAction = {
   /**
-   * The Event action: a System event of any Channel, such as `email.clicked`, `sms.clicked` or
+   * The Event action: a System event of any Channel, such as `message.clicked` or
    * `telegram.received`, or one tracked by the customer
    */
   action: string;
@@ -13234,6 +13572,10 @@ export type SiteAutomationResource = {
    * What it does now: the version new enrollments begin on; null until first published
    */
   live: AutomationVersion | null;
+  /**
+   * Observation progress and the most recent gap for a live Segment Trigger.
+   */
+  segmentObservation?: SegmentObservation;
   /**
    * Unpublished changes, the one version above live; null when there are none
    */
@@ -16452,6 +16794,16 @@ export type SiteOAuthDecisionResult = {
 };
 
 /**
+ * Whether an On-site form can be displayed.
+ */
+export const SiteOnsiteFormActivityState = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
+
+/**
+ * Whether an On-site form can be displayed.
+ */
+export type SiteOnsiteFormActivityState = typeof SiteOnsiteFormActivityState[keyof typeof SiteOnsiteFormActivityState];
+
+/**
  * Who can see the On-site form.
  */
 export const SiteOnsiteFormAudience = {
@@ -16502,25 +16854,15 @@ export type SiteOnsiteFormCreateInput = {
  * The material and local rules a draft will use when published.
  */
 export type SiteOnsiteFormDefinition = {
-  title: string;
-  description: string;
+  /**
+   * The ordered capture and success blocks and copied theme in Puck Data.
+   */
+  content: unknown;
   audience: SiteOnsiteFormAudience;
   /**
    * The Segment selected for a membership or exclusion audience.
    */
   segmentId?: EntityId;
-  /**
-   * Include a required email field.
-   */
-  email?: boolean;
-  /**
-   * Include a first-name field mapped to the Contact's first name.
-   */
-  firstName?: boolean;
-  /**
-   * Optional text displayed next to the visitor's unchecked permission checkbox.
-   */
-  permissionStatement?: string;
   delaySeconds?: number;
   urlInclude?: SiteOnsiteFormUrlRule;
   urlExclude?: SiteOnsiteFormUrlRule;
@@ -16558,6 +16900,30 @@ export type SiteOnsiteFormDefinition = {
 };
 
 /**
+ * Publication status and the draft definition, or the live definition when no draft exists.
+ */
+export type SiteOnsiteFormDetail = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
+  definition?: SiteOnsiteFormEditableDefinition;
+};
+
+/**
  * The device type determined by the browser's primary pointer.
  */
 export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as const;
@@ -16566,6 +16932,52 @@ export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as 
  * The device type determined by the browser's primary pointer.
  */
 export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
+
+export type SiteOnsiteFormEditableDefinition = {
+  /**
+   * The ordered capture and success blocks and copied theme in Puck Data.
+   */
+  content: unknown;
+  audience: SiteOnsiteFormAudience;
+  /**
+   * The Segment selected for a membership or exclusion audience.
+   */
+  segmentId?: EntityId;
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormReadUrlRule;
+  urlExclude?: SiteOnsiteFormReadUrlRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: SiteOnsiteFormReadEntryCampaign;
+  entryReferrer?: SiteOnsiteFormReadUrlRule;
+  /**
+   * Wait for an explicit site request to show the form.
+   */
+  manual?: boolean;
+  /**
+   * Open a popup directly on touch devices. The default shows its teaser first.
+   */
+  showPopupDirectly?: boolean;
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  minPages?: number;
+  event?: string;
+  /**
+   * The data-sphericon-placement name reserved by the site for an embedded form.
+   */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+   */
+  closeFrequencyDays?: number;
+  /**
+   * Start and end of display. ISO dates or times without an offset use the Workspace zone.
+   */
+  schedule?: SiteOnsiteFormReadSchedule;
+};
 
 /**
  * How the On-site form occupies the page, fixed at creation.
@@ -16602,6 +17014,45 @@ export type SiteOnsiteFormInput = {
   revision?: unknown;
 };
 
+export type SiteOnsiteFormListItem = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
+  /**
+   * Recorded views over the last 30 Report days.
+   */
+  views: number;
+  /**
+   * Period submits divided by period views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  /**
+   * New Contacts created by this form over the last 30 Report days.
+   */
+  newContacts: number;
+};
+
+/**
+ * A temporary reference to a saved On-site form draft.
+ */
+export type SiteOnsiteFormPreview = {
+  token: string;
+};
+
 /**
  * Which of the qualifying On-site forms takes precedence. Defaults to normal.
  */
@@ -16617,6 +17068,27 @@ export const SiteOnsiteFormPriority = {
 export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
 
 /**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export type SiteOnsiteFormReadEntryCampaign = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+};
+
+export type SiteOnsiteFormReadSchedule = {
+  startsAt: string;
+  endsAt: string;
+};
+
+export type SiteOnsiteFormReadUrlRule = {
+  operator: SiteOnsiteFormUrlMatch;
+  value: string;
+};
+
+/**
  * An On-site form and the revision a Publish approves.
  */
 export type SiteOnsiteFormResource = {
@@ -16624,6 +17096,47 @@ export type SiteOnsiteFormResource = {
   name: string;
   format: SiteOnsiteFormFormat;
   revision: Revision;
+};
+
+/**
+ * What Publish would approve for the saved form.
+ */
+export type SiteOnsiteFormReview = {
+  /**
+   * The revision the publisher must name when approving this review.
+   */
+  revision: Revision;
+  /**
+   * The draft's unapproved authors, earliest first.
+   */
+  authors: Array<Author>;
+  /**
+   * Hosts reached by the version under review, with unfamiliar hosts marked new.
+   */
+  hosts: Array<ReviewHost>;
+};
+
+/**
+ * Publication state without the versioned definitions.
+ */
+export type SiteOnsiteFormStatus = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
 };
 
 /**
@@ -19754,7 +20267,7 @@ export type SiteSmsBroadcastContent = {
    */
   text: string;
   /**
-   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)
    */
   linkTracking: boolean;
 };
@@ -19772,7 +20285,7 @@ export type SiteSmsBroadcastContentInput = {
    */
   text: string;
   /**
-   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)
    */
   linkTracking: boolean;
 };
@@ -20701,6 +21214,10 @@ export type SiteUpdateAutomationInput = {
    * The resource's `live` as read: taken and ignored
    */
   live?: unknown;
+  /**
+   * The resource's `segmentObservation` as read: taken and ignored
+   */
+  segmentObservation?: unknown;
   /**
    * The resource's `draft` as read: taken and ignored
    */
@@ -22464,22 +22981,9 @@ export type SmsBroadcastContentInput = {
    */
   text?: string;
   /**
-   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083). On when omitted.
+   * Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083). On when omitted.
    */
   linkTracking?: boolean;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type SmsClickedHistoryEvent = {
-  action: 'sms.clicked';
-  channel: 'sms';
-  properties: ChannelClickEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
 };
 
 /**
@@ -22653,19 +23157,6 @@ export type SmsReceivedHistoryEvent = {
 export type SmsSender = string;
 
 /**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type SmsSentHistoryEvent = {
-  action: 'sms.sent';
-  channel: 'sms';
-  properties: ChannelSentEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
  * A Step that sends an SMS through the Integration it names
  */
 export type SmsStep = {
@@ -22679,7 +23170,7 @@ export type SmsStep = {
    */
   text: string;
   /**
-   * Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)
+   * Whether the links of the text go out as short tracked links, whose clicks record `message.clicked` (ADR 0083)
    */
   linkTracking: boolean;
   /**
@@ -23162,14 +23653,20 @@ export type SuppressionReason = typeof SuppressionReason[keyof typeof Suppressio
  * The action of an Event that Sphericon records.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SHOWN: 'onsite_form.shown',
+  ONSITE_FORM_CLOSED: 'onsite_form.closed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
-  EMAIL_SENT: 'email.sent',
+  MESSAGE_CLICKED: 'message.clicked',
+  MESSAGE_SENT: 'message.sent',
+  MESSAGE_SKIPPED: 'message.skipped',
+  MESSAGE_FAILED: 'message.failed',
+  MESSAGE_UNCONFIRMED: 'message.unconfirmed',
   EMAIL_DELIVERED: 'email.delivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
-  EMAIL_CLICKED: 'email.clicked',
   EMAIL_UNSUBSCRIBED: 'email.unsubscribed',
   EMAIL_BOUNCED: 'email.bounced',
   EMAIL_COMPLAINED: 'email.complained',
@@ -23181,19 +23678,16 @@ export const SystemEventAction = {
   AUTOMATION_COMPLETED: 'automation.completed',
   AUTOMATION_GOAL_REACHED: 'automation.goal_reached',
   AUTOMATION_EXITED: 'automation.exited',
+  AUTOMATION_FAILED: 'automation.failed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_UNBOUND: 'telegram.unbound',
   TELEGRAM_RECEIVED: 'telegram.received',
-  TELEGRAM_SENT: 'telegram.sent',
-  TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',
   SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_CLICKED: 'sms.clicked',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
   EMAIL_ENGAGEMENT_TRACKING_DENIED: 'email.engagement_tracking_denied',
@@ -23225,14 +23719,28 @@ export type SystemEventSelection = {
  * System events projected by an available producer.
  */
 export type SystemHistoryEvent = ({
+  action: 'onsite_form.shown';
+} & OnsiteFormShownHistoryEvent) | ({
+  action: 'onsite_form.closed';
+} & OnsiteFormClosedHistoryEvent) | ({
+  action: 'onsite_form.clicked';
+} & OnsiteFormClickedHistoryEvent) | ({
   action: 'onsite_form.submitted';
 } & OnsiteFormSubmittedHistoryEvent) | ({
   action: 'contact.created';
 } & ContactCreatedHistoryEvent) | ({
   action: 'contact.erased';
 } & ContactErasedHistoryEvent) | ({
-  action: 'email.sent';
-} & EmailSentHistoryEvent) | ({
+  action: 'message.clicked';
+} & MessageClickedHistoryEvent) | ({
+  action: 'message.sent';
+} & MessageSentHistoryEvent) | ({
+  action: 'message.skipped';
+} & MessageSkippedHistoryEvent) | ({
+  action: 'message.failed';
+} & MessageFailedHistoryEvent) | ({
+  action: 'message.unconfirmed';
+} & MessageUnconfirmedHistoryEvent) | ({
   action: 'email.delivered';
 } & EmailDeliveredHistoryEvent) | ({
   action: 'email.delayed';
@@ -23241,8 +23749,6 @@ export type SystemHistoryEvent = ({
 } & EmailDroppedHistoryEvent) | ({
   action: 'email.opened';
 } & EmailOpenedHistoryEvent) | ({
-  action: 'email.clicked';
-} & EmailClickedHistoryEvent) | ({
   action: 'email.unsubscribed';
 } & EmailUnsubscribedHistoryEvent) | ({
   action: 'email.bounced';
@@ -23265,32 +23771,26 @@ export type SystemHistoryEvent = ({
 } & AutomationGoalReachedHistoryEvent) | ({
   action: 'automation.exited';
 } & AutomationExitedHistoryEvent) | ({
+  action: 'automation.failed';
+} & AutomationFailedHistoryEvent) | ({
   action: 'telegram.bound';
 } & TelegramBoundHistoryEvent) | ({
   action: 'telegram.unbound';
 } & TelegramUnboundHistoryEvent) | ({
   action: 'telegram.received';
 } & TelegramReceivedHistoryEvent) | ({
-  action: 'telegram.sent';
-} & TelegramSentHistoryEvent) | ({
-  action: 'telegram.clicked';
-} & TelegramClickedHistoryEvent) | ({
   action: 'telegram.unsubscribed';
 } & TelegramUnsubscribedHistoryEvent) | ({
   action: 'telegram.resubscribed';
 } & TelegramResubscribedHistoryEvent) | ({
   action: 'sms.received';
 } & SmsReceivedHistoryEvent) | ({
-  action: 'sms.sent';
-} & SmsSentHistoryEvent) | ({
   action: 'sms.delivered';
 } & SmsDeliveredHistoryEvent) | ({
   action: 'sms.undelivered';
 } & SmsUndeliveredHistoryEvent) | ({
   action: 'sms.confirmed';
 } & SmsConfirmedHistoryEvent) | ({
-  action: 'sms.clicked';
-} & SmsClickedHistoryEvent) | ({
   action: 'sms.unsubscribed';
 } & SmsUnsubscribedHistoryEvent) | ({
   action: 'email.engagement_tracking_granted';
@@ -23455,19 +23955,6 @@ export type TelegramButtonInput = {
 };
 
 /**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type TelegramClickedHistoryEvent = {
-  action: 'telegram.clicked';
-  channel: 'telegram';
-  properties: ChannelClickEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
  * A Telegram bot without its token: who it is, as Telegram said when it was connected
  */
 export type TelegramConfig = {
@@ -23564,19 +24051,6 @@ export type TelegramReturnEventProperties = {
   destination: string;
   topicId?: number;
   automationId?: number;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type TelegramSentHistoryEvent = {
-  action: 'telegram.sent';
-  channel: 'telegram';
-  properties: ChannelSentEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
 };
 
 /**
@@ -34345,6 +34819,80 @@ export type SiteMembershipsResetSecondFactorResponses = {
 
 export type SiteMembershipsResetSecondFactorResponse = SiteMembershipsResetSecondFactorResponses[keyof SiteMembershipsResetSecondFactorResponses];
 
+export type SiteOnsiteFormsListData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+    /**
+     * true lists the archived resources instead of the kept ones; the default hides them
+     */
+    archived?: boolean;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
+  };
+  url: '/workspaces/{workspaceId}/onsite-forms';
+};
+
+export type SiteOnsiteFormsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsListError = SiteOnsiteFormsListErrors[keyof SiteOnsiteFormsListErrors];
+
+export type SiteOnsiteFormsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SiteOnsiteFormListItem>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteOnsiteFormsListResponse = SiteOnsiteFormsListResponses[keyof SiteOnsiteFormsListResponses];
+
 export type SiteOnsiteFormsCreateData = {
   body: SiteOnsiteFormCreateInput;
   path: {
@@ -34381,6 +34929,43 @@ export type SiteOnsiteFormsCreateResponses = {
 
 export type SiteOnsiteFormsCreateResponse = SiteOnsiteFormsCreateResponses[keyof SiteOnsiteFormsCreateResponses];
 
+export type SiteOnsiteFormsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}';
+};
+
+export type SiteOnsiteFormsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsGetError = SiteOnsiteFormsGetErrors[keyof SiteOnsiteFormsGetErrors];
+
+export type SiteOnsiteFormsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormDetail;
+};
+
+export type SiteOnsiteFormsGetResponse = SiteOnsiteFormsGetResponses[keyof SiteOnsiteFormsGetResponses];
+
 export type SiteOnsiteFormsUpdateData = {
   body: SiteOnsiteFormInput;
   path: {
@@ -34413,7 +34998,7 @@ export type SiteOnsiteFormsUpdateResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteOnsiteFormResource;
+  200: SiteOnsiteFormDetail;
 };
 
 export type SiteOnsiteFormsUpdateResponse = SiteOnsiteFormsUpdateResponses[keyof SiteOnsiteFormsUpdateResponses];
@@ -34492,6 +35077,43 @@ export type SiteOnsiteFormsDeactivateResponses = {
 
 export type SiteOnsiteFormsDeactivateResponse = SiteOnsiteFormsDeactivateResponses[keyof SiteOnsiteFormsDeactivateResponses];
 
+export type SiteOnsiteFormsPreviewData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/preview';
+};
+
+export type SiteOnsiteFormsPreviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsPreviewError = SiteOnsiteFormsPreviewErrors[keyof SiteOnsiteFormsPreviewErrors];
+
+export type SiteOnsiteFormsPreviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormPreview;
+};
+
+export type SiteOnsiteFormsPreviewResponse = SiteOnsiteFormsPreviewResponses[keyof SiteOnsiteFormsPreviewResponses];
+
 export type SiteOnsiteFormsPublishData = {
   body: RevisionInput;
   path: {
@@ -34528,6 +35150,113 @@ export type SiteOnsiteFormsPublishResponses = {
 };
 
 export type SiteOnsiteFormsPublishResponse = SiteOnsiteFormsPublishResponses[keyof SiteOnsiteFormsPublishResponses];
+
+export type SiteOnsiteFormReportsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/report';
+};
+
+export type SiteOnsiteFormReportsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormReportsGetError = SiteOnsiteFormReportsGetErrors[keyof SiteOnsiteFormReportsGetErrors];
+
+export type SiteOnsiteFormReportsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: OnsiteFormReport;
+};
+
+export type SiteOnsiteFormReportsGetResponse = SiteOnsiteFormReportsGetResponses[keyof SiteOnsiteFormReportsGetResponses];
+
+export type SiteOnsiteFormsRevertData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/revert';
+};
+
+export type SiteOnsiteFormsRevertErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsRevertError = SiteOnsiteFormsRevertErrors[keyof SiteOnsiteFormsRevertErrors];
+
+export type SiteOnsiteFormsRevertResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsRevertResponse = SiteOnsiteFormsRevertResponses[keyof SiteOnsiteFormsRevertResponses];
+
+export type SiteOnsiteFormsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/review';
+};
+
+export type SiteOnsiteFormsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsReviewError = SiteOnsiteFormsReviewErrors[keyof SiteOnsiteFormsReviewErrors];
+
+export type SiteOnsiteFormsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormReview;
+};
+
+export type SiteOnsiteFormsReviewResponse = SiteOnsiteFormsReviewResponses[keyof SiteOnsiteFormsReviewResponses];
 
 export type SiteOnsiteFormsUnarchiveData = {
   body?: never;

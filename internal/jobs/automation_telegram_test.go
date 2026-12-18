@@ -58,7 +58,7 @@ func TestATelegramStepSendsTheRenderedAndEscapedTextToTheBoundChat(t *testing.T)
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.Equal(t, channels.Telegram, msg.Channel)
 	assert.Equal(t, "555001", msg.Destination)
-	env.QueuedOne(t, systemevent.TelegramSent, map[string]any{
+	env.QueuedOne(t, systemevent.MessageSent, map[string]any{
 		"contactId": fixtures.ContactJtTelegramMarkupID, "automationId": automationID, "destination": "555001", "integrationId": bot.Integration.ID,
 	})
 }
@@ -75,7 +75,7 @@ func TestAContactWithTwoBindingsGetsTwoCallsAndOneOutboundMessage(t *testing.T) 
 	assert.Equal(t, []string{"555151", "555152"}, chats)
 	destinations := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).Select(outboundmessage.FieldDestination).StringsX(t.Context())
 	assert.Equal(t, []string{"555151"}, destinations, "the first Binding that accepted it")
-	sent := env.QueuedOne(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedOne(t, systemevent.MessageSent, nil)
 	assert.Equal(t, "555151", sent.Data["destination"])
 }
 
@@ -95,7 +95,7 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	telegramStepID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, telegramStepID, *skipped.AutomationStepID)
-	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
+	sent := env.QueuedMatching(t, systemevent.MessageSent, nil)
 	assert.Empty(t, sent)
 }
 

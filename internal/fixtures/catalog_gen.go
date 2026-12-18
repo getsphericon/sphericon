@@ -8490,7 +8490,7 @@ const (
 	// EventBystanderCustomID is from fixtures/events.
 	EventBystanderCustomID = 970
 	// EventBystanderSentAction is from fixtures/events.
-	EventBystanderSentAction = "email.sent"
+	EventBystanderSentAction = "message.sent"
 	// EventBystanderSentEmail is from fixtures/events.
 	EventBystanderSentEmail = "ben@initech.test"
 	// EventBystanderSentID is from fixtures/events.
@@ -8502,7 +8502,7 @@ const (
 	// EventCarrySegmentConfirmedID is from fixtures/events.
 	EventCarrySegmentConfirmedID = 2786001
 	// EventClickerBroadcastClickAction is from fixtures/events.
-	EventClickerBroadcastClickAction = "email.clicked"
+	EventClickerBroadcastClickAction = "message.clicked"
 	// EventClickerBroadcastClickEmail is from fixtures/events.
 	EventClickerBroadcastClickEmail = "broadcast@emporium.test"
 	// EventClickerBroadcastClickID is from fixtures/events.
@@ -8534,7 +8534,7 @@ const (
 	// EventErasableBouncedID is from fixtures/events.
 	EventErasableBouncedID = 955
 	// EventErasableClickedAction is from fixtures/events.
-	EventErasableClickedAction = "email.clicked"
+	EventErasableClickedAction = "message.clicked"
 	// EventErasableClickedEmail is from fixtures/events.
 	EventErasableClickedEmail = "erin@initech.test"
 	// EventErasableClickedID is from fixtures/events.
@@ -8592,7 +8592,7 @@ const (
 	// EventErasableOpenedID is from fixtures/events.
 	EventErasableOpenedID = 953
 	// EventErasableSentAction is from fixtures/events.
-	EventErasableSentAction = "email.sent"
+	EventErasableSentAction = "message.sent"
 	// EventErasableSentEmail is from fixtures/events.
 	EventErasableSentEmail = "erin@initech.test"
 	// EventErasableSentID is from fixtures/events.
@@ -8604,7 +8604,7 @@ const (
 	// EventErasableUnsubscribedID is from fixtures/events.
 	EventErasableUnsubscribedID = 957
 	// EventEventideClickPricingAction is from fixtures/events.
-	EventEventideClickPricingAction = "email.clicked"
+	EventEventideClickPricingAction = "message.clicked"
 	// EventEventideClickPricingID is from fixtures/events.
 	EventEventideClickPricingID = 970111
 	// EventEventideClickPricingURL is from fixtures/events.
@@ -8784,7 +8784,7 @@ const (
 	// EventJcSmsTessConfirmedPhone is from fixtures/events.
 	EventJcSmsTessConfirmedPhone = "+14155550920"
 	// EventJlWithdrawalClickedAction is from fixtures/events.
-	EventJlWithdrawalClickedAction = "email.clicked"
+	EventJlWithdrawalClickedAction = "message.clicked"
 	// EventJlWithdrawalClickedEmail is from fixtures/events.
 	EventJlWithdrawalClickedEmail = "alice@jlwithdrawal.example.com"
 	// EventJlWithdrawalClickedID is from fixtures/events.
@@ -8804,7 +8804,7 @@ const (
 	// EventJtTelegramErasableBoundID is from fixtures/events.
 	EventJtTelegramErasableBoundID = 911002
 	// EventJtTelegramErasableClickedAction is from fixtures/events.
-	EventJtTelegramErasableClickedAction = "telegram.clicked"
+	EventJtTelegramErasableClickedAction = "message.clicked"
 	// EventJtTelegramErasableClickedEmail is from fixtures/events.
 	EventJtTelegramErasableClickedEmail = "mason@jttelegram.test"
 	// EventJtTelegramErasableClickedID is from fixtures/events.
@@ -8818,13 +8818,13 @@ const (
 	// EventJtTelegramErasableReceivedID is from fixtures/events.
 	EventJtTelegramErasableReceivedID = 911003
 	// EventJtTelegramErasableSentAction is from fixtures/events.
-	EventJtTelegramErasableSentAction = "telegram.sent"
+	EventJtTelegramErasableSentAction = "message.sent"
 	// EventJtTelegramErasableSentEmail is from fixtures/events.
 	EventJtTelegramErasableSentEmail = "mason@jttelegram.test"
 	// EventJtTelegramErasableSentID is from fixtures/events.
 	EventJtTelegramErasableSentID = 911000
 	// EventLedgerAutomationClickedAction is from fixtures/events.
-	EventLedgerAutomationClickedAction = "email.clicked"
+	EventLedgerAutomationClickedAction = "message.clicked"
 	// EventLedgerAutomationClickedEmail is from fixtures/events.
 	EventLedgerAutomationClickedEmail = "bo@ledger.test"
 	// EventLedgerAutomationClickedID is from fixtures/events.
@@ -8874,19 +8874,19 @@ const (
 	// EventLedgerUnsubscribedByHandID is from fixtures/events.
 	EventLedgerUnsubscribedByHandID = 15567
 	// EventLinkClickBroadcastPricingAction is from fixtures/events.
-	EventLinkClickBroadcastPricingAction = "email.clicked"
+	EventLinkClickBroadcastPricingAction = "message.clicked"
 	// EventLinkClickBroadcastPricingID is from fixtures/events.
 	EventLinkClickBroadcastPricingID = 9320
 	// EventLinkClickBroadcastPricingURL is from fixtures/events.
 	EventLinkClickBroadcastPricingURL = "https://codebasics.dev/pricing"
 	// EventLinkClickMachineAction is from fixtures/events.
-	EventLinkClickMachineAction = "email.clicked"
+	EventLinkClickMachineAction = "message.clicked"
 	// EventLinkClickMachineID is from fixtures/events.
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
 	// EventOldClickAction is from fixtures/events.
-	EventOldClickAction = "email.clicked"
+	EventOldClickAction = "message.clicked"
 	// EventOldClickEmail is from fixtures/events.
 	EventOldClickEmail = "old316@example.com"
 	// EventOldClickID is from fixtures/events.
@@ -8936,7 +8936,7 @@ const (
 	// EventOldPageViewID is from fixtures/events.
 	EventOldPageViewID = 300
 	// EventOldSentAction is from fixtures/events.
-	EventOldSentAction = "email.sent"
+	EventOldSentAction = "message.sent"
 	// EventOldSentEmail is from fixtures/events.
 	EventOldSentEmail = "old301@example.com"
 	// EventOldSentID is from fixtures/events.
@@ -9056,7 +9056,7 @@ const (
 	// EventRazedCustomID is from fixtures/events.
 	EventRazedCustomID = 902200
 	// EventReachbackClickAction is from fixtures/events.
-	EventReachbackClickAction = "email.clicked"
+	EventReachbackClickAction = "message.clicked"
 	// EventReachbackClickEmail is from fixtures/events.
 	EventReachbackClickEmail = "click@reachback.test"
 	// EventReachbackClickID is from fixtures/events.
@@ -9064,7 +9064,7 @@ const (
 	// EventReachbackClickURL is from fixtures/events.
 	EventReachbackClickURL = "https://shop.test/"
 	// EventReaderMailClickedAction is from fixtures/events.
-	EventReaderMailClickedAction = "email.clicked"
+	EventReaderMailClickedAction = "message.clicked"
 	// EventReaderMailClickedEmail is from fixtures/events.
 	EventReaderMailClickedEmail = "reader@readermail.test"
 	// EventReaderMailClickedID is from fixtures/events.
@@ -9124,7 +9124,7 @@ const (
 	// EventRuledDoneID is from fixtures/events.
 	EventRuledDoneID = 933513
 	// EventSentSmsBroadcastAction is from fixtures/events.
-	EventSentSmsBroadcastAction = "sms.sent"
+	EventSentSmsBroadcastAction = "message.sent"
 	// EventSentSmsBroadcastEmail is from fixtures/events.
 	EventSentSmsBroadcastEmail = "feed.names@example.com"
 	// EventSentSmsBroadcastID is from fixtures/events.
@@ -9146,7 +9146,7 @@ const (
 	// EventSincePendingThenPaidPlacedID is from fixtures/events.
 	EventSincePendingThenPaidPlacedID = 933505
 	// EventSoukClickAction is from fixtures/events.
-	EventSoukClickAction = "email.clicked"
+	EventSoukClickAction = "message.clicked"
 	// EventSoukClickEmail is from fixtures/events.
 	EventSoukClickEmail = "buyer@souk.test"
 	// EventSoukClickID is from fixtures/events.
@@ -9260,7 +9260,7 @@ const (
 	// EventTelegramErasableBoundID is from fixtures/events.
 	EventTelegramErasableBoundID = 20432
 	// EventTelegramErasableClickedAction is from fixtures/events.
-	EventTelegramErasableClickedAction = "telegram.clicked"
+	EventTelegramErasableClickedAction = "message.clicked"
 	// EventTelegramErasableClickedEmail is from fixtures/events.
 	EventTelegramErasableClickedEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableClickedID is from fixtures/events.
@@ -9274,7 +9274,7 @@ const (
 	// EventTelegramErasableReceivedID is from fixtures/events.
 	EventTelegramErasableReceivedID = 20433
 	// EventTelegramErasableSentAction is from fixtures/events.
-	EventTelegramErasableSentAction = "telegram.sent"
+	EventTelegramErasableSentAction = "message.sent"
 	// EventTelegramErasableSentEmail is from fixtures/events.
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
@@ -9390,7 +9390,7 @@ const (
 	// EventWayneDeliveredOutlookComID is from fixtures/events.
 	EventWayneDeliveredOutlookComID = 60101
 	// EventWayneSentStaleAction is from fixtures/events.
-	EventWayneSentStaleAction = "email.sent"
+	EventWayneSentStaleAction = "message.sent"
 	// EventWayneSentStaleEmail is from fixtures/events.
 	EventWayneSentStaleEmail = "fay@stale.test"
 	// EventWayneSentStaleID is from fixtures/events.

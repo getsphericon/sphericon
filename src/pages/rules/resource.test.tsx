@@ -906,7 +906,7 @@ const WEAK_OPEN_WARNING =
 
 test.each([
   ['email.opened', [WEAK_OPEN_WARNING]],
-  ['email.clicked', []],
+  ['message.clicked', []],
 ] as const)('saving a Rule that counts %s explains weak opens', async (action, warnings) => {
   const condition: RuleCondition = {
     ...EMPTY_CONDITION,

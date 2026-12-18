@@ -342,7 +342,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	})
 	names := lo.Map(forRecipient, func(m testhelper.QueuedMessage, _ int) string { return m.Envelope.Name })
 	assert.Contains(t, names, systemevent.EmailOpened)
-	assert.Contains(t, names, systemevent.EmailClicked)
+	assert.Contains(t, names, systemevent.MessageClicked)
 	assert.Contains(t, names, systemevent.EmailUnsubscribed)
 }
 

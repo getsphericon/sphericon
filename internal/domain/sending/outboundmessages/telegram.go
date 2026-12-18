@@ -287,24 +287,6 @@ func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.P
 	})
 }
 
-// publishSent publishes telegram.sent, with the Broadcast or Automation the message came from.
-func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f sentFact) error {
-	e := &sendingevents.TelegramSent{
-		WorkspaceID:       f.workspaceID,
-		ContactID:         f.contactID,
-		Destination:       f.dest,
-		Email:             f.req.contactEmail(),
-		IntegrationID:     f.integrationID,
-		BroadcastID:       f.req.broadcastID(),
-		AutomationID:      f.req.automationID(),
-		OutboundMessageID: f.messageID,
-		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source().Kind(),
-		DedupID:           fmt.Sprintf("%s:%d", systemevent.TelegramSent, f.messageID),
-	}
-	return pub.Publish(ctx, e)
-}
-
 // TelegramPreview is a Telegram message's text rendered for a sample Contact.
 type TelegramPreview struct{ Text string }
 

@@ -104,10 +104,10 @@ test('a redacted System event shows its Channel and only retained details', asyn
       body: {
         items: [
           event(1, {
-            action: 'email.clicked',
+            action: 'message.clicked',
             channel: 'email',
             system: {
-              action: 'email.clicked',
+              action: 'message.clicked',
               channel: 'email',
               properties: { sendingDomain: 'example.com' },
               redacted: true,

@@ -1225,6 +1225,24 @@ func (s *AutomationCompletedHistoryEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1415,6 +1433,24 @@ func (s *AutomationEnrolledHistoryEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1448,7 +1484,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -1460,9 +1496,9 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -1479,8 +1515,6 @@ func (s AutomationExitAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -1822,6 +1856,24 @@ func (s *AutomationExitedHistoryEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1831,6 +1883,56 @@ func (s *AutomationExitedHistoryEvent) Validate() error {
 func (s AutomationExitedHistoryEventAction) Validate() error {
 	switch s {
 	case "automation.exited":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AutomationFailedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AutomationFailedHistoryEventAction) Validate() error {
+	switch s {
+	case "automation.failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1855,7 +1957,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -1867,9 +1969,9 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -1886,8 +1988,6 @@ func (s AutomationGoalAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -1918,6 +2018,24 @@ func (s *AutomationGoalReachedHistoryEvent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
 			Error: err,
 		})
 	}
@@ -2719,7 +2837,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -2731,9 +2849,9 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -2750,8 +2868,6 @@ func (s AutomationStartAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -3733,7 +3849,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -3745,9 +3861,9 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -3764,8 +3880,6 @@ func (s AutomationWaitAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -11303,11 +11417,25 @@ func (s CountCustomerEventSelectionInputKind) Validate() error {
 
 func (s CountSystemEventAction) Validate() error {
 	switch s {
+	case "onsite_form.shown":
+		return nil
+	case "onsite_form.closed":
+		return nil
+	case "onsite_form.clicked":
+		return nil
 	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "email.sent":
+	case "message.clicked":
+		return nil
+	case "message.sent":
+		return nil
+	case "message.skipped":
+		return nil
+	case "message.failed":
+		return nil
+	case "message.unconfirmed":
 		return nil
 	case "email.delivered":
 		return nil
@@ -11316,8 +11444,6 @@ func (s CountSystemEventAction) Validate() error {
 	case "email.dropped":
 		return nil
 	case "email.opened":
-		return nil
-	case "email.clicked":
 		return nil
 	case "email.unsubscribed":
 		return nil
@@ -11341,15 +11467,13 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "automation.exited":
 		return nil
+	case "automation.failed":
+		return nil
 	case "telegram.bound":
 		return nil
 	case "telegram.unbound":
 		return nil
 	case "telegram.received":
-		return nil
-	case "telegram.sent":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.unsubscribed":
 		return nil
@@ -11357,15 +11481,11 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.sent":
-		return nil
 	case "sms.delivered":
 		return nil
 	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
-		return nil
-	case "sms.clicked":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -13445,58 +13565,6 @@ func (s EmailBroadcastContentInputChannel) Validate() error {
 	}
 }
 
-func (s *EmailClickedHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EmailClickedHistoryEventAction) Validate() error {
-	switch s {
-	case "email.clicked":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s EmailClickedHistoryEventChannel) Validate() error {
-	switch s {
-	case "email":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *EmailComplainedHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -14063,58 +14131,6 @@ func (s *EmailReturnEventProperties) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *EmailSentHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EmailSentHistoryEventAction) Validate() error {
-	switch s {
-	case "email.sent":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s EmailSentHistoryEventChannel) Validate() error {
-	switch s {
-	case "email":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *EmailStep) Validate() error {
@@ -14951,6 +14967,139 @@ func (s EnrollStepType) Validate() error {
 	}
 }
 
+func (s *EnrollmentCompletedEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.EnrollmentId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollmentId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EnrollmentEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.EnrollmentId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollmentId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EnrollmentExitEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.EnrollmentId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Reason.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "reason",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EnrollmentExitReason) Validate() error {
+	switch s {
+	case "configured":
+		return nil
+	case "deactivated":
+		return nil
+	case "direct":
+		return nil
+	case "telegram_link":
+		return nil
+	case "reply":
+		return nil
+	case "merged":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *EnrollmentFailedEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.EnrollmentId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.FailureKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "failureKind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *EnrollmentFailure) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -14976,6 +15125,8 @@ func (s *EnrollmentFailure) Validate() error {
 
 func (s EnrollmentFailureKind) Validate() error {
 	switch s {
+	case "execution":
+		return nil
 	case "invalid_body":
 		return nil
 	case "timeout":
@@ -14989,6 +15140,29 @@ func (s EnrollmentFailureKind) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *EnrollmentGoalEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.EnrollmentId.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enrollmentId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *EnrollmentOccurrence) Validate() error {
@@ -15099,6 +15273,24 @@ func (s *EnrollmentResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.ExitReason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "exitReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Occurrence.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -15113,6 +15305,24 @@ func (s *EnrollmentResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "occurrence",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SegmentEntry.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "segmentEntry",
 			Error: err,
 		})
 	}
@@ -18255,11 +18465,234 @@ func (s MaxPerSecond) Validate() error {
 	return nil
 }
 
+func (s *MessageClickEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *MessageClickedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Properties.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageClickedHistoryEventAction) Validate() error {
+	switch s {
+	case "message.clicked":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s MessageEngagement) Validate() error {
 	switch s {
 	case "opened":
 		return nil
 	case "clicked":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageFailedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageFailedHistoryEventAction) Validate() error {
+	switch s {
+	case "message.failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageOutcomeEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Channel.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Reason.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "reason",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageOutcomeReason) Validate() error {
+	switch s {
+	case "suppressed":
+		return nil
+	case "unsubscribed_everything":
+		return nil
+	case "unsubscribed_source":
+		return nil
+	case "control_group":
+		return nil
+	case "unconfirmed":
+		return nil
+	case "no_destination":
+		return nil
+	case "contact_erased":
+		return nil
+	case "no_local_time":
+		return nil
+	case "frequency_cap":
+		return nil
+	case "invalid_content":
+		return nil
+	case "provider_refused":
+		return nil
+	case "retries_exhausted":
+		return nil
+	case "recipient_failed":
+		return nil
+	case "provider_answer_unknown":
+		return nil
+	case "lease_expired":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18301,6 +18734,128 @@ func (s MessageSender) Validate() error {
 	case "broadcast":
 		return nil
 	case "automation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageSentHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageSentHistoryEventAction) Validate() error {
+	switch s {
+	case "message.sent":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageSkippedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageSkippedHistoryEventAction) Validate() error {
+	switch s {
+	case "message.skipped":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -18503,6 +19058,67 @@ func (s *MessageStyleInput) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *MessageUnconfirmedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageUnconfirmedHistoryEventAction) Validate() error {
+	switch s {
+	case "message.unconfirmed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s MomentOperator) Validate() error {
@@ -18991,6 +19607,106 @@ func (s OnceEnrollmentOccurrenceRecurrence) Validate() error {
 	}
 }
 
+func (s *OnsiteFormClickedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s OnsiteFormClickedHistoryEventAction) Validate() error {
+	switch s {
+	case "onsite_form.clicked":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *OnsiteFormClosedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s OnsiteFormClosedHistoryEventAction) Validate() error {
+	switch s {
+	case "onsite_form.closed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *OnsiteFormEventProperties) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -19023,6 +19739,167 @@ func (s *OnsiteFormEventProperties) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *OnsiteFormFigures) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SubmitRate.Get(); ok {
+			if err := func() error {
+				if err := (validate.Float{}).Validate(float64(value)); err != nil {
+					return errors.Wrap(err, "float")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "submitRate",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *OnsiteFormReport) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Totals.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "totals",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Daily == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Daily {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "daily",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *OnsiteFormReportDay) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SubmitRate.Get(); ok {
+			if err := func() error {
+				if err := (validate.Float{}).Validate(float64(value)); err != nil {
+					return errors.Wrap(err, "float")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "submitRate",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *OnsiteFormShownHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s OnsiteFormShownHistoryEventAction) Validate() error {
+	switch s {
+	case "onsite_form.shown":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *OnsiteFormSubmittedHistoryEvent) Validate() error {
@@ -23175,7 +24052,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "contact.untagged":
 		return nil
-	case "email.clicked":
+	case "message.clicked":
 		return nil
 	case "email.engagement_tracking_denied":
 		return nil
@@ -23189,9 +24066,9 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
-	case "onsite_form.submitted":
+	case "onsite_form.clicked":
 		return nil
-	case "sms.clicked":
+	case "onsite_form.submitted":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -23208,8 +24085,6 @@ func (s RuleTriggerAction) Validate() error {
 	case "sms.unsubscribed":
 		return nil
 	case "telegram.bound":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.engagement_tracking_denied":
 		return nil
@@ -23600,6 +24475,29 @@ func (s SegmentConditionNodeSum) Validate() error {
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
+}
+
+func (s *SegmentEnrollmentEntry) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *SegmentTrigger) Validate() error {
@@ -33333,6 +34231,17 @@ func (s *SiteOAuthDecisionInput) Validate() error {
 	return nil
 }
 
+func (s SiteOnsiteFormActivityState) Validate() error {
+	switch s {
+	case "active":
+		return nil
+	case "inactive":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s SiteOnsiteFormAudience) Validate() error {
 	switch s {
 	case "everyone":
@@ -33422,52 +34331,6 @@ func (s *SiteOnsiteFormDefinition) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := (validate.String{
-			MinLength:     1,
-			MinLengthSet:  true,
-			MaxLength:     200,
-			MaxLengthSet:  true,
-			Email:         false,
-			Hostname:      false,
-			Regex:         nil,
-			MinNumeric:    0,
-			MinNumericSet: false,
-			MaxNumeric:    0,
-			MaxNumericSet: false,
-		}).Validate(string(s.Title)); err != nil {
-			return errors.Wrap(err, "string")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "title",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := (validate.String{
-			MinLength:     0,
-			MinLengthSet:  false,
-			MaxLength:     2000,
-			MaxLengthSet:  true,
-			Email:         false,
-			Hostname:      false,
-			Regex:         nil,
-			MinNumeric:    0,
-			MinNumericSet: false,
-			MaxNumeric:    0,
-			MaxNumericSet: false,
-		}).Validate(string(s.Description)); err != nil {
-			return errors.Wrap(err, "string")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "description",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Audience.Validate(); err != nil {
 			return err
 		}
@@ -33493,36 +34356,6 @@ func (s *SiteOnsiteFormDefinition) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "segmentId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.PermissionStatement.Get(); ok {
-			if err := func() error {
-				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
-					MaxLength:     2000,
-					MaxLengthSet:  true,
-					Email:         false,
-					Hostname:      false,
-					Regex:         nil,
-					MinNumeric:    0,
-					MinNumericSet: false,
-					MaxNumeric:    0,
-					MaxNumericSet: false,
-				}).Validate(string(value)); err != nil {
-					return errors.Wrap(err, "string")
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "permissionStatement",
 			Error: err,
 		})
 	}
@@ -33770,6 +34603,80 @@ func (s *SiteOnsiteFormDefinition) Validate() error {
 	return nil
 }
 
+func (s *SiteOnsiteFormDetail) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Format.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "format",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ActivityState.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "activityState",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Definition.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "definition",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s SiteOnsiteFormDevice) Validate() error {
 	switch s {
 	case "desktop":
@@ -33779,6 +34686,285 @@ func (s SiteOnsiteFormDevice) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *SiteOnsiteFormEditableDefinition) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Audience.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "audience",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SegmentId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.DelaySeconds.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           0,
+					MaxSet:        true,
+					Max:           86400,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "delaySeconds",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.UrlInclude.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "urlInclude",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.UrlExclude.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "urlExclude",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Device.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "device",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Visitor.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitor",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.EntryReferrer.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "entryReferrer",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ScrollPercent.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           0,
+					MaxSet:        true,
+					Max:           100,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "scrollPercent",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MinPages.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           0,
+					MaxSet:        false,
+					Max:           0,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "minPages",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Priority.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "priority",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.CloseFrequency.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "closeFrequency",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.CloseFrequencyDays.Get(); ok {
+			if err := func() error {
+				if err := (validate.Int{
+					MinSet:        true,
+					Min:           1,
+					MaxSet:        false,
+					Max:           0,
+					MinExclusive:  false,
+					MaxExclusive:  false,
+					MultipleOfSet: false,
+					MultipleOf:    0,
+					Pattern:       nil,
+				}).Validate(int64(value)); err != nil {
+					return errors.Wrap(err, "int")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "closeFrequencyDays",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s SiteOnsiteFormFormat) Validate() error {
@@ -33830,6 +35016,80 @@ func (s *SiteOnsiteFormInput) Validate() error {
 	return nil
 }
 
+func (s *SiteOnsiteFormListItem) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Format.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "format",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ActivityState.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "activityState",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SubmitRate.Get(); ok {
+			if err := func() error {
+				if err := (validate.Float{}).Validate(float64(value)); err != nil {
+					return errors.Wrap(err, "float")
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "submitRate",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s SiteOnsiteFormPriority) Validate() error {
 	switch s {
 	case "high":
@@ -33841,6 +35101,29 @@ func (s SiteOnsiteFormPriority) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *SiteOnsiteFormReadURLRule) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *SiteOnsiteFormResource) Validate() error {
@@ -33888,6 +35171,85 @@ func (s *SiteOnsiteFormResource) Validate() error {
 	return nil
 }
 
+func (s *SiteOnsiteFormReview) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Authors == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Authors {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "authors",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Hosts == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Hosts {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "hosts",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s SiteOnsiteFormURLMatch) Validate() error {
 	switch s {
 	case "equals":
@@ -33917,6 +35279,46 @@ func (s *SiteOnsiteFormURLRule) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "operator",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteOnsiteFormsListOK) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
 			Error: err,
 		})
 	}
@@ -42811,58 +44213,6 @@ func (s SmsBroadcastContentInputChannel) Validate() error {
 	}
 }
 
-func (s *SmsClickedHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmsClickedHistoryEventAction) Validate() error {
-	switch s {
-	case "sms.clicked":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SmsClickedHistoryEventChannel) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SmsConfirmation) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -43296,58 +44646,6 @@ func (s SmsSender) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
-}
-
-func (s *SmsSentHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmsSentHistoryEventAction) Validate() error {
-	switch s {
-	case "sms.sent":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SmsSentHistoryEventChannel) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SmsStep) Validate() error {
@@ -44568,11 +45866,25 @@ func (s SuppressionReason) Validate() error {
 
 func (s SystemEventAction) Validate() error {
 	switch s {
+	case "onsite_form.shown":
+		return nil
+	case "onsite_form.closed":
+		return nil
+	case "onsite_form.clicked":
+		return nil
 	case "onsite_form.submitted":
 		return nil
 	case "contact.created":
 		return nil
-	case "email.sent":
+	case "message.clicked":
+		return nil
+	case "message.sent":
+		return nil
+	case "message.skipped":
+		return nil
+	case "message.failed":
+		return nil
+	case "message.unconfirmed":
 		return nil
 	case "email.delivered":
 		return nil
@@ -44581,8 +45893,6 @@ func (s SystemEventAction) Validate() error {
 	case "email.dropped":
 		return nil
 	case "email.opened":
-		return nil
-	case "email.clicked":
 		return nil
 	case "email.unsubscribed":
 		return nil
@@ -44606,15 +45916,13 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "automation.exited":
 		return nil
+	case "automation.failed":
+		return nil
 	case "telegram.bound":
 		return nil
 	case "telegram.unbound":
 		return nil
 	case "telegram.received":
-		return nil
-	case "telegram.sent":
-		return nil
-	case "telegram.clicked":
 		return nil
 	case "telegram.unsubscribed":
 		return nil
@@ -44622,15 +45930,11 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.sent":
-		return nil
 	case "sms.delivered":
 		return nil
 	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
-		return nil
-	case "sms.clicked":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -44752,6 +46056,21 @@ func (s *SystemHistoryEvent) Validate() error {
 
 func (s SystemHistoryEventSum) Validate() error {
 	switch s.Type {
+	case OnsiteFormShownHistoryEventSystemHistoryEventSum:
+		if err := s.OnsiteFormShownHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case OnsiteFormClosedHistoryEventSystemHistoryEventSum:
+		if err := s.OnsiteFormClosedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case OnsiteFormClickedHistoryEventSystemHistoryEventSum:
+		if err := s.OnsiteFormClickedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case OnsiteFormSubmittedHistoryEventSystemHistoryEventSum:
 		if err := s.OnsiteFormSubmittedHistoryEvent.Validate(); err != nil {
 			return err
@@ -44767,8 +46086,28 @@ func (s SystemHistoryEventSum) Validate() error {
 			return err
 		}
 		return nil
-	case EmailSentHistoryEventSystemHistoryEventSum:
-		if err := s.EmailSentHistoryEvent.Validate(); err != nil {
+	case MessageClickedHistoryEventSystemHistoryEventSum:
+		if err := s.MessageClickedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case MessageSentHistoryEventSystemHistoryEventSum:
+		if err := s.MessageSentHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case MessageSkippedHistoryEventSystemHistoryEventSum:
+		if err := s.MessageSkippedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case MessageFailedHistoryEventSystemHistoryEventSum:
+		if err := s.MessageFailedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case MessageUnconfirmedHistoryEventSystemHistoryEventSum:
+		if err := s.MessageUnconfirmedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -44789,11 +46128,6 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case EmailOpenedHistoryEventSystemHistoryEventSum:
 		if err := s.EmailOpenedHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case EmailClickedHistoryEventSystemHistoryEventSum:
-		if err := s.EmailClickedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -44852,6 +46186,11 @@ func (s SystemHistoryEventSum) Validate() error {
 			return err
 		}
 		return nil
+	case AutomationFailedHistoryEventSystemHistoryEventSum:
+		if err := s.AutomationFailedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case TelegramBoundHistoryEventSystemHistoryEventSum:
 		if err := s.TelegramBoundHistoryEvent.Validate(); err != nil {
 			return err
@@ -44864,16 +46203,6 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case TelegramReceivedHistoryEventSystemHistoryEventSum:
 		if err := s.TelegramReceivedHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case TelegramSentHistoryEventSystemHistoryEventSum:
-		if err := s.TelegramSentHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case TelegramClickedHistoryEventSystemHistoryEventSum:
-		if err := s.TelegramClickedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -44892,11 +46221,6 @@ func (s SystemHistoryEventSum) Validate() error {
 			return err
 		}
 		return nil
-	case SmsSentHistoryEventSystemHistoryEventSum:
-		if err := s.SmsSentHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
 	case SmsDeliveredHistoryEventSystemHistoryEventSum:
 		if err := s.SmsDeliveredHistoryEvent.Validate(); err != nil {
 			return err
@@ -44909,11 +46233,6 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case SmsConfirmedHistoryEventSystemHistoryEventSum:
 		if err := s.SmsConfirmedHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsClickedHistoryEventSystemHistoryEventSum:
-		if err := s.SmsClickedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -45259,58 +46578,6 @@ func (s TelegramBroadcastContentInputChannel) Validate() error {
 	}
 }
 
-func (s *TelegramClickedHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TelegramClickedHistoryEventAction) Validate() error {
-	switch s {
-	case "telegram.clicked":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TelegramClickedHistoryEventChannel) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *TelegramEngagementTrackingDeniedHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -45576,58 +46843,6 @@ func (s *TelegramReturnEventProperties) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *TelegramSentHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TelegramSentHistoryEventAction) Validate() error {
-	switch s {
-	case "telegram.sent":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TelegramSentHistoryEventChannel) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *TelegramStep) Validate() error {

@@ -72,7 +72,7 @@ func TestAnEmailEngagementCountIsUnknownForARefusedAddress(t *testing.T) {
 	notAtMostNone := judge(t, env, ws, segmentOf(negated(opened("atMost", 0))), ann, bob, cara)
 	atLeastOne := judge(t, env, ws, segmentOf(opened("atLeast", 1)), ann, bob, cara)
 	notAtLeastOne := judge(t, env, ws, segmentOf(negated(opened("atLeast", 1))), ann, bob, cara)
-	clicked := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailClicked, "atMost", 0, 0)), ann, bob, cara)
+	clicked := judge(t, env, ws, segmentOf(clickLeaf("email", "atMost", 0, 0)), ann, bob, cara)
 
 	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, atMostTwo, "everyone opened at most twice, but only Cara is known to")
 	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, atMostNone, "Ann opened nothing seen, which is not none")
@@ -121,8 +121,8 @@ func TestATelegramEngagementCountIsUnknownWhenAnyChatIsNotTracked(t *testing.T) 
 	env := testhelper.Setup(t)
 	tara, otis := int64(fixtures.ContactTgOneDeniedTaraID), int64(fixtures.ContactTgOneDeniedOtisID)
 
-	none := judge(t, env, fixtures.TgOneDeniedID, segmentOf(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0)), tara, otis)
-	some := judge(t, env, fixtures.TgOneDeniedID, segmentOf(negated(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0))), tara, otis)
+	none := judge(t, env, fixtures.TgOneDeniedID, segmentOf(clickLeaf("telegram", "atMost", 0, 0)), tara, otis)
+	some := judge(t, env, fixtures.TgOneDeniedID, segmentOf(negated(clickLeaf("telegram", "atMost", 0, 0))), tara, otis)
 
 	assert.Equal(t, verdicts{matched: []int64{otis}, leftOut: []int64{tara}}, none)
 	assert.Equal(t, verdicts{leftOut: []int64{tara}}, some)
@@ -134,8 +134,8 @@ func TestAnSMSEngagementCountIsUnknownForARefusedPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	kim, cora := int64(fixtures.KrustyRefusedKimID), int64(fixtures.KrustyRefusedCoraID)
 
-	none := judge(t, env, fixtures.KrustyRefusedID, segmentOf(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0)), kim, cora)
-	some := judge(t, env, fixtures.KrustyRefusedID, segmentOf(negated(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0))), kim, cora)
+	none := judge(t, env, fixtures.KrustyRefusedID, segmentOf(clickLeaf("sms", "atMost", 0, 0)), kim, cora)
+	some := judge(t, env, fixtures.KrustyRefusedID, segmentOf(negated(clickLeaf("sms", "atMost", 0, 0))), kim, cora)
 	email := judge(t, env, fixtures.KrustyRefusedID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 0)), kim, cora)
 
 	assert.Equal(t, verdicts{matched: []int64{cora}, leftOut: []int64{kim}}, none)
@@ -168,7 +168,7 @@ func TestAnUnknownEngagementCountComposesByKleenesRules(t *testing.T) {
 func TestATestOfAnEmptyFieldLeavesNobodyOutForEngagement(t *testing.T) {
 	env := testhelper.Setup(t)
 	notThatAddress := attribute("email", text("neq", "x@example.com"))
-	clicked := eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0)
+	clicked := clickLeaf("telegram", "atMost", 0, 0)
 
 	got := judge(t, env, fixtures.DuffID, segmentOf(notThatAddress, clicked), tara, otis)
 
@@ -189,4 +189,10 @@ func TestUnknownEngagementFollowsKleenesLogicAtAnyDepth(t *testing.T) {
 
 		assert.Equal(rt, g.expected(everyone), got)
 	})
+}
+
+func clickLeaf(channel, operator string, times, withinDays int) leaf {
+	entry := eventLeaf(systemevent.MessageClicked, operator, times, withinDays)
+	entry["selection"].(leaf)["channels"] = []string{channel}
+	return entry
 }

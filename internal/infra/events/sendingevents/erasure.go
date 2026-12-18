@@ -7,10 +7,6 @@ import "github.com/getsphericon/sphericon/internal/infra/events"
 // count; every other Event is deleted.
 
 func (*SmsReceived) OnErasure() events.Erasure     { return events.ErasureDeleted }
-func (*TelegramSent) OnErasure() events.Erasure    { return events.ErasureKept }
-func (*SmsSent) OnErasure() events.Erasure         { return events.ErasureKept }
 func (*SmsDelivery) OnErasure() events.Erasure     { return events.ErasureKept }
-func (*SmsClicked) OnErasure() events.Erasure      { return events.ErasureKept }
-func (*TelegramClicked) OnErasure() events.Erasure { return events.ErasureKept }
 func (*EmailEngagement) OnErasure() events.Erasure { return events.ErasureKept }
 func (*EmailDelivery) OnErasure() events.Erasure   { return events.ErasureKept }

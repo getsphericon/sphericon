@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -429,6 +430,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilMailboxProvider
 // goverter:extend nilMailboxProviderRate
 // goverter:extend optDeferralCause
+// goverter:extend optEnrollmentExitReason
 // goverter:extend auditDiff
 // goverter:extend nilAuditCredential
 // goverter:extend optWebhookDisabledReason
@@ -954,6 +956,7 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
+	// goverter:map . SegmentObservation | segmentObservation
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
 	// goverter:map Ended | noEnded
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
@@ -961,6 +964,7 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | endedCount
 	AutomationDeactivatedToResource(source automations.Deactivated) (externalapi.AutomationResource, error)
 	// An Automation a Deactivate answers: its Revision is the ETag (ADR 0222).
@@ -1182,11 +1186,13 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
+	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) externalapi.EnrollmentResource
 	// goverter:map . Timeline | enrollmentTimeline
+	// goverter:map . Failure | enrollmentFailure
 	EnrollmentTimelineToResource(source *ent.AutomationRun) externalapi.EnrollmentTimeline
 	// goverter:map StepID StepId
 	// goverter:map PathID PathId
@@ -1499,6 +1505,8 @@ type Converter interface {
 	CustomFieldTypeToResource(source customfield.Type) externalapi.CustomFieldType
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) externalapi.EnrollmentFailureKind
+	// goverter:enum:transform value
+	EnrollmentExitReasonToResource(source automationrun.ExitReason) externalapi.EnrollmentExitReason
 	// goverter:enum:transform value
 	EnrollmentProgressStateToResource(source automationrun.ProgressState) externalapi.EnrollmentProgressState
 	// goverter:enum:transform value
@@ -2022,6 +2030,10 @@ func messageDeliveryState(c Converter, m *ent.OutboundMessage) externalapi.Messa
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
+}
+
+func optEnrollmentExitReason(c Converter, v *automationrun.ExitReason) externalapi.OptEnrollmentExitReason {
+	return convert.OptVia[externalapi.OptEnrollmentExitReason](v, c.EnrollmentExitReasonToResource)
 }
 
 // optDeferralCause is absent on everything that does not wait.
@@ -2869,4 +2881,33 @@ func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
 
 func connectionLocation(id externalapi.EntityId) string {
 	return apilinks.ConnectionsGet(string(id)).String()
+}
+
+func segmentObservation(a *ent.Automation) externalapi.OptSegmentObservation {
+	c := a.Edges.OccurrenceCursor
+	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegment == nil {
+		return externalapi.OptSegmentObservation{}
+	}
+	return externalapi.NewOptSegmentObservation(externalapi.SegmentObservation{
+		StartedAt:  timestamp(c.SpanStartedAt),
+		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
+		GapAt:      segmentObservationTime(c.SegmentGapAt),
+	})
+}
+
+func segmentObservationTime(t *time.Time) externalapi.OptTimestamp {
+	if t == nil {
+		return externalapi.OptTimestamp{}
+	}
+	return externalapi.NewOptTimestamp(timestamp(*t))
+}
+
+func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentEnrollmentEntry {
+	if entry == nil {
+		return externalapi.OptSegmentEnrollmentEntry{}
+	}
+	return externalapi.NewOptSegmentEnrollmentEntry(externalapi.SegmentEnrollmentEntry{
+		Revision:   revision(entry.Revision),
+		ObservedAt: timestamp(entry.ObservedAt),
+	})
 }
