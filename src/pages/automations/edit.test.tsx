@@ -127,6 +127,42 @@ test('previews the saved draft for a contact with the sample trigger properties'
   expect(bodies).toEqual([])
 })
 
+test('sample trigger properties that are no JSON object block the preview under their field', async () => {
+  const requests: unknown[] = []
+  const { screen } = await renderEditor(
+    STORED,
+    handleSiteContactsList({
+      body: page([
+        {
+          ...NO_CONTACT_FIELDS,
+          ...NO_CHANNEL_STATES,
+          ...TIMESTAMPS,
+          id: testId(11),
+          email: 'alice@example.com',
+          tags: [],
+          revision: 1,
+        },
+      ]),
+    }),
+    handleSiteAutomationPathPreviewsPreview(async ({ request }) => {
+      requests.push(await request.json())
+      return HttpResponse.json({ steps: [] })
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Preview path' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Preview path' })
+  await dialog.getByRole('combobox', { name: 'Contact' }).click()
+  await screen.getByRole('option', { name: 'alice@example.com' }).click()
+  await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
+  const properties = dialog.getByRole('textbox', { name: 'Sample trigger event properties' })
+  await properties.fill('["order-42"]')
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect.element(properties).toHaveAccessibleDescription('Enter a JSON object')
+  expect(requests).toEqual([])
+})
+
 test('saving from the builder sends the name as typed, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await expect
