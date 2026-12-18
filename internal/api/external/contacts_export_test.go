@@ -152,7 +152,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// Internal reaction eligibility and cycle protection are not personal attributes.
 		event.FieldAutomationChain, event.FieldLinkedOnRecording, event.FieldRuleCaused, event.FieldReactionSuppressed,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
-		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
+		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt,
+		// An anonymized Event has no Contact, so a Contact's export never holds one.
+		event.FieldAnonymized)
 	// The Automation or the Topic an opt-out names is exported inside its sendingSource, not as a field of its own.
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at",
 		unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID)
