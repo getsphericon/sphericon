@@ -203,7 +203,7 @@ function PlatformInputSelector({
       to={platformRoute.to}
       params={{ workspaceId, platform }}
       search={{ inputId: input.inputId }}
-      aria-current={input.inputId === source.inputId ? 'true' : undefined}
+      aria-current={input.inputId === source.inputId ? 'page' : undefined}
       variant={input.inputId === source.inputId ? 'filled' : 'subtle'}
     >
       {input.inputName}

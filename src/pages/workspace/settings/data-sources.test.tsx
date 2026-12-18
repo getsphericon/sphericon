@@ -48,6 +48,11 @@ const segment: SiteProviderCatalogEntry = {
   maturity: 'stable',
   setup: 'eventSource',
   eventSourceAvailable: true,
+  eventSourcePaths: {
+    delivery: '/sources/segment',
+    testAuth: '/sources/segment/test-auth',
+    testDelivery: '/sources/segment/test',
+  },
 }
 
 beforeEach(() => {
@@ -217,7 +222,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Default' }))
-    .toHaveAttribute('aria-current', 'true')
+    .toHaveAttribute('aria-current', 'page')
   await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()

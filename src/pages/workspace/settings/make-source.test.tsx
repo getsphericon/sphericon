@@ -77,7 +77,10 @@ test('unrelated API events do not make the Make guide claim a connection or last
   await expect
     .element(screen.getByText(/cannot attribute API activity to a specific workflow/))
     .toBeVisible()
-  await screen.getByRole('link', { name: 'Open Activity' }).click()
-  await expect.element(screen.getByRole('heading', { name: 'Activity' })).toBeVisible()
+  const activity = screen.getByRole('link', { name: 'Open Activity' })
+  await expect.element(activity).toHaveAttribute('target', '_blank')
+  await expect
+    .element(activity)
+    .toHaveAttribute('href', expect.stringContaining('/activity?action=spreadsheet.row_added'))
   await expectAccessible()
 })
