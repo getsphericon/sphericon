@@ -67,7 +67,7 @@ func TestHostileAddressesAreRefused(t *testing.T) {
 			} {
 				_, err := emailblocksrender.Render(mustJSON(t, doc), style, "")
 
-				_, refused := errors.AsType[*emailblocksrender.Violations](err)
+				_, refused := errors.AsType[*emailblocksrender.ValidationError](err)
 				assert.Truef(t, refused, "%s %q: %v", name, address, err)
 			}
 		})
@@ -99,14 +99,14 @@ func TestHostileVariableNamesAreRefused(t *testing.T) {
 
 			_, err := emailblocksrender.Render(doc, style, "")
 
-			_, refused := errors.AsType[*emailblocksrender.Violations](err)
+			_, refused := errors.AsType[*emailblocksrender.ValidationError](err)
 			assert.Truef(t, refused, "%v", err)
 		})
 	}
 }
 
 // The document comes from an editor or an agent: whatever bytes arrive, Check neither panics nor
-// answers with anything but nil or a *emailblocksrender.Violations, and Render renders what Check takes.
+// answers with anything but nil or a *emailblocksrender.ValidationError, and Render renders what Check takes.
 func FuzzCheckRefusesCleanly(f *testing.F) {
 	golden, err := os.ReadFile(filepath.Join("testdata", "golden.json"))
 	require.NoError(f, err)
@@ -119,7 +119,7 @@ func FuzzCheckRefusesCleanly(f *testing.F) {
 		checked := emailblocksrender.Check(doc, style)
 		_, rendered := emailblocksrender.Render(doc, style, "preview")
 
-		_, invalid := errors.AsType[*emailblocksrender.Violations](checked)
+		_, invalid := errors.AsType[*emailblocksrender.ValidationError](checked)
 		assert.True(t, checked == nil || invalid, "%q was refused with an error of no known kind: %v", doc, checked)
 		assert.Equal(t, checked, rendered, "Render refuses what Check refuses, and renders what it takes")
 	})

@@ -28,24 +28,24 @@ type Violation struct {
 	Reason string
 }
 
-// Violations lists every problem in document order, then style order.
-type Violations struct{ Fields []Violation }
+// ValidationError lists every problem in document order, then style order.
+type ValidationError struct{ Fields []Violation }
 
-func (v *Violations) Error() string {
+func (v *ValidationError) Error() string {
 	return fmt.Sprintf("email blocks: %d validation failures", len(v.Fields))
 }
 
-func (v *Violations) add(path, reason string) {
+func (v *ValidationError) add(path, reason string) {
 	v.Fields = append(v.Fields, Violation{Path: path, Reason: reason})
 }
 
 // Check holds a document (BlockNote's Block[] as JSON) and a style to their JSON Schemas (schema.go)
-// and returns a *Violations naming every violation at its path in the write
+// and returns a *ValidationError naming every violation at its path in the write
 // (doc[3].children[0].props.level, style.accentColor) with the reason in words, or nil. It repairs
 // nothing (ADR 0040). The document is held to its limits of size, depth and node count before the
 // schema: a document over one is refused for that alone.
 func Check(doc []byte, style emailblocks.Style) error {
-	refused := &Violations{}
+	refused := &ValidationError{}
 	checkDocument(doc, "doc", refused)
 	checkStyle(style, "style", refused)
 	return orNil(refused)
@@ -55,22 +55,22 @@ func Check(doc []byte, style emailblocks.Style) error {
 // the same schema and limits as Check, naming each violation under root (footer[0].type) instead of
 // under doc.
 func CheckDocument(doc []byte, root string) error {
-	refused := &Violations{}
+	refused := &ValidationError{}
 	checkDocument(doc, root, refused)
 	return orNil(refused)
 }
 
 // CheckStyle holds a message's style to its JSON Schema, the rules of the Brand kit's message fields,
-// and returns a *Violations naming each refused field by its own name (accentColor), or
+// and returns a *ValidationError naming each refused field by its own name (accentColor), or
 // nil. The Brand kit holds its own fields to it.
 func CheckStyle(style emailblocks.Style) error {
-	refused := &Violations{}
+	refused := &ValidationError{}
 	checkStyle(style, "", refused)
 	return orNil(refused)
 }
 
 // orNil is a refusal as an error: nil when it names no field.
-func orNil(refused *Violations) error {
+func orNil(refused *ValidationError) error {
 	if len(refused.Fields) == 0 {
 		return nil
 	}
@@ -78,7 +78,7 @@ func orNil(refused *Violations) error {
 }
 
 // checkStyle adds the style's violations under root.
-func checkStyle(style emailblocks.Style, root string, refused *Violations) {
+func checkStyle(style emailblocks.Style, root string, refused *ValidationError) {
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(mustJSON(style)))
 	if err != nil {
 		panic(fmt.Sprintf("emailblocks: a style is always JSON: %v", err))
@@ -87,7 +87,7 @@ func checkStyle(style emailblocks.Style, root string, refused *Violations) {
 }
 
 // checkDocument adds the violations of a document to refused, each at root and its path into it.
-func checkDocument(doc []byte, root string, refused *Violations) {
+func checkDocument(doc []byte, root string, refused *ValidationError) {
 	// The size is counted on the bytes, before they are decoded: a JSON Schema has no word for it.
 	if len(doc) > maxBytes {
 		refused.add(root, fmt.Sprintf("The document is %d bytes and the limit is %d.", len(doc), maxBytes))
@@ -192,7 +192,7 @@ type violation struct {
 // value, in the order of the value: a list's items by their index, an object's keys by name. Only
 // the deepest failures are kept, the ones that say what to fix; the library reports the object's
 // keys in no fixed order.
-func addViolations(refused *Violations, value any, root string, err error) {
+func addViolations(refused *ValidationError, value any, root string, err error) {
 	if err == nil {
 		return
 	}

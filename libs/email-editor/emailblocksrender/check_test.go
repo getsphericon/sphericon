@@ -19,8 +19,8 @@ import (
 // refusedFields is what Check refused: every field it names, with its reasons.
 func refusedFields(t *testing.T, err error) []emailblocksrender.Violation {
 	t.Helper()
-	refused, ok := errors.AsType[*emailblocksrender.Violations](err)
-	require.Truef(t, ok, "want a *emailblocksrender.Violations, got %v", err)
+	refused, ok := errors.AsType[*emailblocksrender.ValidationError](err)
+	require.Truef(t, ok, "want a *emailblocksrender.ValidationError, got %v", err)
 	return refused.Fields
 }
 

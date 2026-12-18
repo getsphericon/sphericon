@@ -54,7 +54,7 @@ type inline struct {
 // table with a fixed-width table for Outlook, and one row per top-level block, every style inline.
 // Text is HTML-escaped; the address of a link or a button is written as it is (its Liquid runs
 // at send), with the characters around its Liquid tags escaped. A document Check refuses is its
-// *Violations, and nothing is rendered.
+// *ValidationError, and nothing is rendered.
 //
 // The markup is written with fmt and html.EscapeString, not html/template: the address of a link,
 // a button or an image keeps its Liquid tags for the send (attrURL), and html/template's escaping of
