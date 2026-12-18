@@ -180,7 +180,7 @@ const (
 	KindTelegram        ConfigKind = "telegram"
 	KindTwilioAPIKey    ConfigKind = "twilioApiKey"
 	KindTwilioAuthToken ConfigKind = "twilioAuthToken"
-	KindSMS             ConfigKind = "vonage"
+	KindSMS             ConfigKind = "connectedSms"
 )
 
 // Kind is the kind of the config a read returns; empty when it holds none.
