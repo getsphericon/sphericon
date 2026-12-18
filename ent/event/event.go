@@ -70,6 +70,8 @@ const (
 	FieldLinkedOnRecording = "linked_on_recording"
 	// FieldReactionSuppressed holds the string denoting the reaction_suppressed field in the database.
 	FieldReactionSuppressed = "reaction_suppressed"
+	// FieldAnonymized holds the string denoting the anonymized field in the database.
+	FieldAnonymized = "anonymized"
 	// FieldRuleCaused holds the string denoting the rule_caused field in the database.
 	FieldRuleCaused = "rule_caused"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -170,6 +172,7 @@ var Columns = []string{
 	FieldAutomationChain,
 	FieldLinkedOnRecording,
 	FieldReactionSuppressed,
+	FieldAnonymized,
 	FieldRuleCaused,
 }
 
@@ -208,6 +211,8 @@ var (
 	DefaultLinkedOnRecording bool
 	// DefaultReactionSuppressed holds the default value on creation for the "reaction_suppressed" field.
 	DefaultReactionSuppressed bool
+	// DefaultAnonymized holds the default value on creation for the "anonymized" field.
+	DefaultAnonymized bool
 	// DefaultRuleCaused holds the default value on creation for the "rule_caused" field.
 	DefaultRuleCaused bool
 )
@@ -348,6 +353,11 @@ func ByLinkedOnRecording(opts ...sql.OrderTermOption) OrderOption {
 // ByReactionSuppressed orders the results by the reaction_suppressed field.
 func ByReactionSuppressed(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReactionSuppressed, opts...).ToFunc()
+}
+
+// ByAnonymized orders the results by the anonymized field.
+func ByAnonymized(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAnonymized, opts...).ToFunc()
 }
 
 // ByRuleCaused orders the results by the rule_caused field.

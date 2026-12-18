@@ -167,6 +167,12 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
+		// Set by the Erasure that anonymizes the Event (eventsunchecked.Module.EraseSubject), in the
+		// same update that clears its references, so the history reports it redacted from the fact
+		// itself and not from references that happen to be absent.
+		field.Bool("anonymized").
+			Annotations(Attribute("fixed by the Erasure that anonymizes the row, never cleared")).
+			Default(false),
 		field.Bool("rule_caused").
 			Annotations(Attribute(reasonFact)).
 			Default(false).

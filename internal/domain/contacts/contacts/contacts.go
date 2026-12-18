@@ -22,7 +22,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
 	"strings"
 	"time"
 
@@ -811,8 +810,9 @@ func fillOnlyFields(typed, stored map[string]any) map[string]any {
 }
 
 // enriches reports whether enrich writes anything into existing: an alias key it lacks, a core
-// attribute core sets to another value or clears, or a Custom field typed holds another value of,
-// compared as publishFieldChanges compares them (storedValue), so the two never disagree.
+// attribute core sets to another value or clears, or a Custom field typed holds another value of.
+// The Custom fields are the change set publishFieldChanges records (changedFields), not a second
+// comparison of them.
 func enriches(existing *ent.Contact, in UpsertInput, core Core, typed map[string]any) bool {
 	fills := func(have, given *string) bool { return have == nil && given != nil }
 	if fills(existing.SubjectID, in.SubjectID) || (existing.Email == nil && in.Email != nil) || fills(existing.Phone, in.Phone) {
@@ -828,12 +828,7 @@ func enriches(existing *ent.Contact, in UpsertInput, core Core, typed map[string
 		differs(core.Avatar, existing.Avatar, same) || differs(core.Birthday, existing.Birthday, time.Time.Equal) {
 		return true
 	}
-	for key, value := range typed {
-		if !reflect.DeepEqual(storedValue(existing.CustomFields[key]), storedValue(value)) {
-			return true
-		}
-	}
-	return false
+	return len(changedFields(existing.CustomFields, lo.Assign(existing.CustomFields, typed))) > 0
 }
 
 // differs reports whether f laid over have leaves another value than have.

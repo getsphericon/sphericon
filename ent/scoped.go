@@ -43927,6 +43927,24 @@ func (x *EventScopedCreate) SetNillableReactionSuppressed(v *bool) *EventScopedC
 
 const RoleOf_EventScopedCreate_SetNillableReactionSuppressed = RoleStep
 
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedCreate) SetAnonymized(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAnonymized(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAnonymized = RoleStep
+
 // SetRuleCaused sets the "rule_caused" field.
 func (x *EventScopedCreate) SetRuleCaused(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetRuleCaused(v) })
@@ -44385,6 +44403,22 @@ func (u *EventScopedUpsert) ClearURL() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearURL = RoleStep
+
+// SetAnonymized sets the "anonymized" field.
+func (u *EventScopedUpsert) SetAnonymized(v bool) *EventScopedUpsert {
+	u.u.Set(event.FieldAnonymized, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetAnonymized = RoleStep
+
+// UpdateAnonymized sets the "anonymized" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAnonymized() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAnonymized)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAnonymized = RoleStep
 
 // EventScopedUpsertOne is the "upsert" of one Event: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -44897,6 +44931,24 @@ func (x *EventScopedUpdateOne) ClearURL() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearURL = RoleStep
 
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedUpdateOne) SetAnonymized(v bool) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAnonymized(v *bool) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAnonymized = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdateOne) SetContact(v *Contact) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetContact(v) })
@@ -45394,6 +45446,24 @@ func (x *EventScopedUpdate) ClearURL() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearURL = RoleStep
+
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedUpdate) SetAnonymized(v bool) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAnonymized(v *bool) *EventScopedUpdate {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAnonymized = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdate) SetContact(v *Contact) *EventScopedUpdate {

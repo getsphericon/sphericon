@@ -1988,14 +1988,10 @@ func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
 // eventSystem decodes the stored public projection into the generated action variant. The
 // Event row remains the canonical source of the identity, time and references in the response.
 func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
-	capability, known := systemevent.ForAction(e.Action)
-	if !known {
+	if _, known := systemevent.ForAction(e.Action); !known {
 		return siteapi.OptSystemHistoryEvent{}
 	}
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
-	// Publication stamps a source ID. Erasure clears it with every identity reference.
-	redacted := capability.Erasure == systemevent.ErasureAnonymize && e.SourceID == nil && e.ContactID == nil &&
-		e.SubjectID == "" && e.Email == nil && e.Phone == nil && e.VisitorID == nil
 	details := struct {
 		Action     string         `json:"action"`
 		Channel    *string        `json:"channel"`
@@ -2004,7 +2000,7 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 	}{
 		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
 		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),
-		Redacted:   redacted,
+		Redacted:   e.Anonymized,
 	}
 	var system siteapi.OptSystemHistoryEvent
 	data, err := json.Marshal(details)

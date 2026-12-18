@@ -83,6 +83,8 @@ type Event struct {
 	LinkedOnRecording bool `json:"linked_on_recording,omitempty"`
 	// ReactionSuppressed holds the value of the "reaction_suppressed" field.
 	ReactionSuppressed bool `json:"reaction_suppressed,omitempty"`
+	// Anonymized holds the value of the "anonymized" field.
+	Anonymized bool `json:"anonymized,omitempty"`
 	// RuleCaused holds the value of the "rule_caused" field.
 	RuleCaused bool `json:"rule_caused,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -198,7 +200,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case event.FieldProperties, event.FieldAutomationChain:
 			values[i] = new([]byte)
-		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked, event.FieldLinkedOnRecording, event.FieldReactionSuppressed, event.FieldRuleCaused:
+		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked, event.FieldLinkedOnRecording, event.FieldReactionSuppressed, event.FieldAnonymized, event.FieldRuleCaused:
 			values[i] = new(sql.NullBool)
 		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldEventSourceID, event.FieldEventSourceInputID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
@@ -412,6 +414,12 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ReactionSuppressed = value.Bool
 			}
+		case event.FieldAnonymized:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field anonymized", values[i])
+			} else if value.Valid {
+				_m.Anonymized = value.Bool
+			}
 		case event.FieldRuleCaused:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field rule_caused", values[i])
@@ -598,6 +606,9 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("reaction_suppressed=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ReactionSuppressed))
+	builder.WriteString(", ")
+	builder.WriteString("anonymized=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Anonymized))
 	builder.WriteString(", ")
 	builder.WriteString("rule_caused=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RuleCaused))

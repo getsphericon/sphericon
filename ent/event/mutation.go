@@ -40,6 +40,7 @@ type Mutation struct {
 	appendautomation_chain    []int64
 	linked_on_recording       *bool
 	reaction_suppressed       *bool
+	anonymized                *bool
 	rule_caused               *bool
 	clearedFields             map[string]struct{}
 	workspace                 *int64
@@ -829,6 +830,25 @@ func (m *Mutation) ResetReactionSuppressed() {
 	m.reaction_suppressed = nil
 }
 
+// SetAnonymized sets the "anonymized" field.
+func (m *Mutation) SetAnonymized(b bool) {
+	m.anonymized = &b
+}
+
+// Anonymized returns the value of the "anonymized" field in the mutation.
+func (m *Mutation) Anonymized() (r bool, exists bool) {
+	v := m.anonymized
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAnonymized resets all changes to the "anonymized" field.
+func (m *Mutation) ResetAnonymized() {
+	m.anonymized = nil
+}
+
 // SetRuleCaused sets the "rule_caused" field.
 func (m *Mutation) SetRuleCaused(b bool) {
 	m.rule_caused = &b
@@ -1071,7 +1091,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1156,6 +1176,9 @@ func (m *Mutation) Fields() []string {
 	if m.reaction_suppressed != nil {
 		fields = append(fields, FieldReactionSuppressed)
 	}
+	if m.anonymized != nil {
+		fields = append(fields, FieldAnonymized)
+	}
 	if m.rule_caused != nil {
 		fields = append(fields, FieldRuleCaused)
 	}
@@ -1223,6 +1246,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LinkedOnRecording()
 	case FieldReactionSuppressed:
 		return m.ReactionSuppressed()
+	case FieldAnonymized:
+		return m.Anonymized()
 	case FieldRuleCaused:
 		return m.RuleCaused()
 	}
@@ -1436,6 +1461,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetReactionSuppressed(v)
+		return nil
+	case FieldAnonymized:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnonymized(v)
 		return nil
 	case FieldRuleCaused:
 		v, ok := value.(bool)
@@ -1678,6 +1710,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldReactionSuppressed:
 		m.ResetReactionSuppressed()
+		return nil
+	case FieldAnonymized:
+		m.ResetAnonymized()
 		return nil
 	case FieldRuleCaused:
 		m.ResetRuleCaused()

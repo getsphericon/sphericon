@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	entevent "github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -348,4 +349,38 @@ func TestSiteEventsActionsDropsAnActionWhoseLastEventWasErased(t *testing.T) {
 	after, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	assert.NotContains(t, after.Actions, fixtures.EventExportCustomAction)
+}
+
+// An Event is reported redacted because an Erasure anonymized it, not because it happens to hold no
+// identity reference: a kept-anonymous action with every reference absent that no Erasure touched
+// is not redacted.
+func TestSiteEventsRedactedMeansAnonymizedByAnErasure(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	const link = "https://example.com/never-erased"
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageClick{
+		Channel: channels.Telegram, WorkspaceID: fixtures.AcmeID, Destination: "314159265", URL: link,
+	}))
+	// test writes: the row carries none of the references an Erasure clears, without having been erased.
+	_, err := env.Unscoped.Event.Update().
+		Where(entevent.WorkspaceID(fixtures.AcmeID), entevent.Action(systemevent.MessageClicked), entevent.URL(link)).
+		ClearSourceID().ClearContactID().ClearEmail().ClearPhone().ClearVisitorID().ClearSubjectID().
+		Save(ctx)
+	require.NoError(t, err)
+
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(systemevent.MessageClicked),
+	})
+	require.NoError(t, err)
+	item, found := lo.Find(page.Items, func(item siteapi.SiteEventResource) bool {
+		return string(item.Properties.Value["url"]) == `"`+link+`"`
+	})
+	require.True(t, found)
+	fact, ok := item.System.Get()
+	require.True(t, ok)
+	body, err := fact.MarshalJSON()
+	require.NoError(t, err)
+	assert.NotContains(t, string(body), "redacted")
 }

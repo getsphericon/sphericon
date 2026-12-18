@@ -294,6 +294,20 @@ func (_u *EventUpdate) ClearURL() *EventUpdate {
 	return _u
 }
 
+// SetAnonymized sets the "anonymized" field.
+func (_u *EventUpdate) SetAnonymized(v bool) *EventUpdate {
+	_u.mutation.SetAnonymized(v)
+	return _u
+}
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableAnonymized(v *bool) *EventUpdate {
+	if v != nil {
+		_u.SetAnonymized(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *EventUpdate) SetContact(v *Contact) *EventUpdate {
 	return _u.SetContactID(v.ID)
@@ -472,6 +486,9 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.AutomationChainCleared() {
 		_spec.ClearField(event.FieldAutomationChain, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Anonymized(); ok {
+		_spec.SetField(event.FieldAnonymized, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -898,6 +915,20 @@ func (_u *EventUpdateOne) ClearURL() *EventUpdateOne {
 	return _u
 }
 
+// SetAnonymized sets the "anonymized" field.
+func (_u *EventUpdateOne) SetAnonymized(v bool) *EventUpdateOne {
+	_u.mutation.SetAnonymized(v)
+	return _u
+}
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableAnonymized(v *bool) *EventUpdateOne {
+	if v != nil {
+		_u.SetAnonymized(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *EventUpdateOne) SetContact(v *Contact) *EventUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -1106,6 +1137,9 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if _u.mutation.AutomationChainCleared() {
 		_spec.ClearField(event.FieldAutomationChain, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Anonymized(); ok {
+		_spec.SetField(event.FieldAnonymized, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
