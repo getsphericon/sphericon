@@ -599,7 +599,8 @@ func (m *UseCase) quietEventTraffic(ctx context.Context, s *ent.Scoped, _ at) ([
 	}
 	items := make([]Item, 0, len(quiet))
 	inputIndex := make(map[int64]int, len(quiet))
-	for _, e := range quiet {
+	for i := range quiet {
+		e := &quiet[i]
 		inputIndex[e.InputID] = len(items)
 		items = append(items, Item{
 			Kind: KindEventSourceQuiet, Count: 1,

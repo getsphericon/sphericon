@@ -94,7 +94,7 @@ func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[sitea
 	siteItems := quietSources(t, env)
 	site := lo.Map(siteItems, func(it quietItem, _ int) input {
 		assert.Equal(t, siteapi.AttentionSeverityDegraded, it.Severity)
-		return input{string(it.Source.InputId), string(it.Source.ID), string(it.Source.Platform), it.Source.InputName, it.Since}
+		return input{string(it.Source.InputId), string(it.Source.ID), it.Source.Platform, it.Source.InputName, it.Since}
 	})
 	bearer := env.ScopedBearerFor(t, fixtures.HushedID, apitokens.ScopeAttentionRead)
 	report, err := env.ExternalWithToken(t, bearer).AttentionGet(t.Context())
@@ -106,7 +106,7 @@ func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[sitea
 		subject, ok := it.Object.Value.OneOf.GetAttentionEventSourceObject()
 		assert.True(t, ok)
 		assert.Equal(t, externalapi.AttentionSeverityDegraded, it.Severity)
-		return input{string(subject.InputId), string(subject.ID), string(subject.Platform), subject.InputName, time.Time(it.Since.Value).UTC()}, true
+		return input{string(subject.InputId), string(subject.ID), subject.Platform, subject.InputName, time.Time(it.Since.Value).UTC()}, true
 	})
 	assert.ElementsMatch(t, site, external)
 	names := lo.SliceToMap(siteItems, func(it quietItem) (siteapi.EntityId, string) {

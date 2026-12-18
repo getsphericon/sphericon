@@ -93,8 +93,8 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 		siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: backend.Resource.InputId})
 	require.NoError(t, err)
 	got := list(member, acme(), renamed.InputId)
-	var outcomes []siteapi.SiteTrackingOutcome
-	var reasons []string
+	outcomes := make([]siteapi.SiteTrackingOutcome, 0, len(got))
+	reasons := make([]string, 0, len(got))
 	for _, row := range got {
 		assert.Equal(t, renamed.InputId, row.InputId.Value)
 		assert.Equal(t, "segment", row.Source)

@@ -26,7 +26,7 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 	listed := listEventSources(t, c)
 	for i := range listed {
 		source := &listed[i]
-		if source.Platform == platform {
+		if source.Platform == platform && source.InputName == "Default" {
 			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
 			res, err := c.SiteEventSourcesReissueKey(t.Context(), siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: acme(), Platform: platform, InputId: source.InputId})
 			require.NoError(t, err)
@@ -64,6 +64,7 @@ func segmentSource(t *testing.T, c *siteapi.Client) siteapi.SiteEventSourceResou
 
 func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
 	env := testhelper.Setup(t)
+	issuedPrefixes := make(map[siteapi.EntityId]string)
 	for platform, email := range map[string]string{
 		"segment":     fixtures.OwnerJohnEmail,
 		"rudderstack": fixtures.AdminAliceEmail,
@@ -77,11 +78,16 @@ func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
 		assert.Equal(t, "Default", issued.Resource.InputName)
 		assert.True(t, issued.Resource.KeyExpiresAt.Null)
 		assert.True(t, issued.Resource.KeyLastUsedAt.Null)
+		issuedPrefixes[issued.Resource.InputId] = parsed.Prefix
 	}
 
 	list := listEventSources(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
-	platforms := lo.Map(list, func(it siteapi.SiteEventSourceResource, _ int) string { return it.Platform })
-	assert.ElementsMatch(t, []string{"segment", "rudderstack"}, platforms)
+	connected := lo.Filter(list, func(input siteapi.SiteEventSourceResource, _ int) bool {
+		return !input.KeyPrefix.Null
+	})
+	assert.Equal(t, issuedPrefixes, lo.SliceToMap(connected, func(input siteapi.SiteEventSourceResource) (siteapi.EntityId, string) {
+		return input.InputId, input.KeyPrefix.Value
+	}))
 	raw, err := json.Marshal(list)
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), "omes_", "a list shows the prefix only")

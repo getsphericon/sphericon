@@ -60,7 +60,7 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	require.Empty(t, recordedSegmentDelivery(deliveries).GetBody())
 	sample := postSegmentAt(t, remote, "/sources/segment/test", segmentKey, segmentTrack)
 	require.Equal(t, http.StatusOK, sample.Code)
-	require.Equal(t, []byte(segmentTrack), recordedSegmentDelivery(deliveries).GetBody())
+	require.JSONEq(t, segmentTrack, string(recordedSegmentDelivery(deliveries).GetBody()))
 
 	second := strings.NewReplacer("segment-switch-first", "segment-switch-second", `"seats":3`, `"seats":4`).Replace(segmentTrack)
 	for _, body := range []string{segmentTrack, second} {

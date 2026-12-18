@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -116,9 +117,7 @@ func fixtureInputMessage(t *testing.T, platform, name string, replacements map[s
 	require.NoError(t, err)
 	var message map[string]any
 	require.NoError(t, json.Unmarshal(raw, &message))
-	for key, value := range replacements {
-		message[key] = value
-	}
+	maps.Copy(message, replacements)
 	data, err := json.Marshal(message)
 	require.NoError(t, err)
 	return string(data)
