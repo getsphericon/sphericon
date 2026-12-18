@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // ID filters vertices based on their ID field.
@@ -292,23 +293,33 @@ func DestinationContainsFold(v string) predicate.Confirmation {
 }
 
 // ProvenanceEQ applies the EQ predicate on the "provenance" field.
-func ProvenanceEQ(v Provenance) predicate.Confirmation {
-	return predicate.Confirmation(sql.FieldEQ(FieldProvenance, v))
+func ProvenanceEQ(v provenance.Confirmation) predicate.Confirmation {
+	vc := v
+	return predicate.Confirmation(sql.FieldEQ(FieldProvenance, vc))
 }
 
 // ProvenanceNEQ applies the NEQ predicate on the "provenance" field.
-func ProvenanceNEQ(v Provenance) predicate.Confirmation {
-	return predicate.Confirmation(sql.FieldNEQ(FieldProvenance, v))
+func ProvenanceNEQ(v provenance.Confirmation) predicate.Confirmation {
+	vc := v
+	return predicate.Confirmation(sql.FieldNEQ(FieldProvenance, vc))
 }
 
 // ProvenanceIn applies the In predicate on the "provenance" field.
-func ProvenanceIn(vs ...Provenance) predicate.Confirmation {
-	return predicate.Confirmation(sql.FieldIn(FieldProvenance, vs...))
+func ProvenanceIn(vs ...provenance.Confirmation) predicate.Confirmation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Confirmation(sql.FieldIn(FieldProvenance, v...))
 }
 
 // ProvenanceNotIn applies the NotIn predicate on the "provenance" field.
-func ProvenanceNotIn(vs ...Provenance) predicate.Confirmation {
-	return predicate.Confirmation(sql.FieldNotIn(FieldProvenance, vs...))
+func ProvenanceNotIn(vs ...provenance.Confirmation) predicate.Confirmation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Confirmation(sql.FieldNotIn(FieldProvenance, v...))
 }
 
 // WordingEQ applies the EQ predicate on the "wording" field.

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // grandfatherTyrell grandfathers Tyrell's eligibility matrix page by page, limit addresses at a
@@ -36,7 +37,7 @@ func grandfatherTyrell(t *testing.T, env *testhelper.TestEnv, limit int) (record
 }
 
 // provenanceOf is the provenance of the email Confirmation of address in Tyrell, "" when it has none.
-func provenanceOf(t *testing.T, env *testhelper.TestEnv, address string) confirmation.Provenance {
+func provenanceOf(t *testing.T, env *testhelper.TestEnv, address string) provenance.Confirmation {
 	t.Helper()
 	c, err := env.DB.Scoped(fixtures.TyrellID).Confirmation().Query().
 		Where(confirmation.ChannelEQ(channels.Email), confirmation.DestinationEQ(address)).Only(t.Context())
@@ -55,7 +56,7 @@ func TestGrandfatheringCoversTheMailableAddressesOnly(t *testing.T) {
 
 	recorded := grandfatherTyrell(t, env, confirmations.GrandfatherPage)
 
-	got := map[string]confirmation.Provenance{}
+	got := map[string]provenance.Confirmation{}
 	for _, address := range []string{
 		fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixUnsubAutomationEmail,
 		fixtures.TyrellMatrixSuppressedEmail, fixtures.TyrellMatrixUnsubEverythingEmail, fixtures.TyrellMatrixConfirmedEmail,
@@ -63,17 +64,17 @@ func TestGrandfatheringCoversTheMailableAddressesOnly(t *testing.T) {
 		got[address] = provenanceOf(t, env, address)
 	}
 	grandfathered, err := env.DB.Scoped(fixtures.TyrellID).Confirmation().Query().
-		Where(confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).
+		Where(confirmation.ProvenanceEQ(provenance.Grandfathered)).
 		Select(confirmation.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
 
-	assert.Equal(t, map[string]confirmation.Provenance{
-		fixtures.TyrellMatrixCleanEmail:           confirmation.ProvenanceGrandfathered,
-		fixtures.TyrellMatrixUnsubBroadcastsEmail: confirmation.ProvenanceGrandfathered,
-		fixtures.TyrellMatrixUnsubAutomationEmail: confirmation.ProvenanceGrandfathered,
+	assert.Equal(t, map[string]provenance.Confirmation{
+		fixtures.TyrellMatrixCleanEmail:           provenance.Grandfathered,
+		fixtures.TyrellMatrixUnsubBroadcastsEmail: provenance.Grandfathered,
+		fixtures.TyrellMatrixUnsubAutomationEmail: provenance.Grandfathered,
 		fixtures.TyrellMatrixSuppressedEmail:      "",
 		fixtures.TyrellMatrixUnsubEverythingEmail: "",
-		fixtures.TyrellMatrixConfirmedEmail:       confirmation.ProvenanceDoubleOptIn,
+		fixtures.TyrellMatrixConfirmedEmail:       provenance.DoubleOptIn,
 	}, got)
 	assert.ElementsMatch(t, []string{
 		fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixUnsubAutomationEmail,

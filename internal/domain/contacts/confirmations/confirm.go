@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -20,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -76,7 +76,7 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 			return err
 		}
 		_, err = m.recordIn(ctx, sc, grant{
-			channel: channels.Email, destination: dest, provenance: confirmation.ProvenanceDoubleOptIn,
+			channel: channels.Email, destination: dest, provenance: provenance.DoubleOptIn,
 			contactID: contactID, ip: clientip.FromContext(ctx), at: consentstamps.At(at), form: target.Form,
 		})
 		if errors.Is(err, ErrSuperseded) {

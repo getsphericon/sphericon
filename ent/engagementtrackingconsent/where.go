@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // ID filters vertices based on their ID field.
@@ -292,23 +293,33 @@ func StateNotIn(vs ...State) predicate.EngagementTrackingConsent {
 }
 
 // ProvenanceEQ applies the EQ predicate on the "provenance" field.
-func ProvenanceEQ(v Provenance) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldProvenance, v))
+func ProvenanceEQ(v provenance.Tracking) predicate.EngagementTrackingConsent {
+	vc := v
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldProvenance, vc))
 }
 
 // ProvenanceNEQ applies the NEQ predicate on the "provenance" field.
-func ProvenanceNEQ(v Provenance) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldProvenance, v))
+func ProvenanceNEQ(v provenance.Tracking) predicate.EngagementTrackingConsent {
+	vc := v
+	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldProvenance, vc))
 }
 
 // ProvenanceIn applies the In predicate on the "provenance" field.
-func ProvenanceIn(vs ...Provenance) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldIn(FieldProvenance, vs...))
+func ProvenanceIn(vs ...provenance.Tracking) predicate.EngagementTrackingConsent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EngagementTrackingConsent(sql.FieldIn(FieldProvenance, v...))
 }
 
 // ProvenanceNotIn applies the NotIn predicate on the "provenance" field.
-func ProvenanceNotIn(vs ...Provenance) predicate.EngagementTrackingConsent {
-	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldProvenance, vs...))
+func ProvenanceNotIn(vs ...provenance.Tracking) predicate.EngagementTrackingConsent {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldProvenance, v...))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

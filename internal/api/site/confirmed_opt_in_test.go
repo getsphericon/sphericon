@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -128,7 +129,7 @@ func grandfatheredOfAcme(t *testing.T, env *testhelper.TestEnv) []string {
 func grandfatheredOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()
 	destinations, err := env.Unscoped.Confirmation.Query().
-		Where(confirmation.WorkspaceID(workspaceID), confirmation.ProvenanceEQ(confirmation.ProvenanceGrandfathered)).
+		Where(confirmation.WorkspaceID(workspaceID), confirmation.ProvenanceEQ(provenance.Grandfathered)).
 		Select(confirmation.FieldDestination).Strings(t.Context())
 	require.NoError(t, err)
 	return destinations

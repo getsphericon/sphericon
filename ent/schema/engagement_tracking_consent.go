@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // EngagementTrackingConsent is the derived row of a Destination's Engagement tracking consent
@@ -56,7 +57,7 @@ func (EngagementTrackingConsent) Fields() []ent.Field {
 		// on the Contact card (manual), the customer through the API or an import (imported), an
 		// On-site form's checkbox (onsite_form).
 		field.Enum("provenance").
-			Values("page", "manual", "imported", "onsite_form"),
+			GoType(provenance.Tracking("")),
 	}
 }
 

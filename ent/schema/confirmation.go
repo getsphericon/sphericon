@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Confirmation is the derived read-model row for a confirmed subscription on a (workspace,
@@ -54,7 +55,7 @@ func (Confirmation) Fields() []ent.Field {
 		// with its evidence; "keyword" is a START the person texted (ADR 0077); "carried" is an email
 		// Confirmation that followed its Contact to a new address, the weakest of all (ADR 0274).
 		field.Enum("provenance").
-			Values("double_opt_in", "grandfathered", "imported", "keyword", "carried"),
+			GoType(provenance.Confirmation("")),
 		// The evidence of an imported Confirmation, as its marketing.confirmed Event carries it
 		// (ADR 0077): the consent wording the person was shown, where it was collected, and the
 		// brand it was given to. Null on a Confirmation that carries none (a double opt-in, a

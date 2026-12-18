@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // ConfirmationUpdate is the builder for updating Confirmation entities.
@@ -66,13 +67,13 @@ func (_u *ConfirmationUpdate) SetNillableDestination(v *string) *ConfirmationUpd
 }
 
 // SetProvenance sets the "provenance" field.
-func (_u *ConfirmationUpdate) SetProvenance(v confirmation.Provenance) *ConfirmationUpdate {
+func (_u *ConfirmationUpdate) SetProvenance(v provenance.Confirmation) *ConfirmationUpdate {
 	_u.mutation.SetProvenance(v)
 	return _u
 }
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *ConfirmationUpdate) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationUpdate {
+func (_u *ConfirmationUpdate) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationUpdate {
 	if v != nil {
 		_u.SetProvenance(*v)
 	}
@@ -368,13 +369,13 @@ func (_u *ConfirmationUpdateOne) SetNillableDestination(v *string) *Confirmation
 }
 
 // SetProvenance sets the "provenance" field.
-func (_u *ConfirmationUpdateOne) SetProvenance(v confirmation.Provenance) *ConfirmationUpdateOne {
+func (_u *ConfirmationUpdateOne) SetProvenance(v provenance.Confirmation) *ConfirmationUpdateOne {
 	_u.mutation.SetProvenance(v)
 	return _u
 }
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (_u *ConfirmationUpdateOne) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationUpdateOne {
+func (_u *ConfirmationUpdateOne) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationUpdateOne {
 	if v != nil {
 		_u.SetProvenance(*v)
 	}

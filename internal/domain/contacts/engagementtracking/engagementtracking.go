@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // State is whether a Destination agreed to be tracked.
@@ -60,14 +61,14 @@ const (
 // Provenance is who recorded a consent: the person on a page reached from a message (page), a
 // member on the Contact card (manual), the customer through the API or an import (imported), an
 // On-site form's checkbox (onsite_form).
-type Provenance = engagementtrackingconsent.Provenance
+type Provenance = provenance.Tracking
 
 // The provenances of a consent.
 const (
-	Page       = engagementtrackingconsent.ProvenancePage
-	Manual     = engagementtrackingconsent.ProvenanceManual
-	Imported   = engagementtrackingconsent.ProvenanceImported
-	OnsiteForm = engagementtrackingconsent.ProvenanceOnsiteForm
+	Page       = provenance.Page
+	Manual     = provenance.Manual
+	Imported   = provenance.ImportedTracking
+	OnsiteForm = provenance.OnsiteForm
 )
 
 // Decision is whether a Destination's opens and clicks are tracked: the effective consent, and the
@@ -371,7 +372,7 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 	}
 	fact := contactevents.EngagementTracking{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: in.Channel, Destination: in.Destination,
-		Provenance: string(in.Provenance), OccurredAt: in.OccurredAt,
+		Provenance: in.Provenance, OccurredAt: in.OccurredAt,
 	}
 	var proof events.DomainEvent = &contactevents.EngagementTrackingGranted{EngagementTracking: fact}
 	if in.State == Denied {

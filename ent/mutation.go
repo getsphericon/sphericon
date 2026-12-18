@@ -154,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -8064,7 +8065,7 @@ func (m *ConfirmationMutation) OldDestination(ctx context.Context) (v string, er
 // OldProvenance returns the old "provenance" field's value of the Confirmation entity.
 // If the Confirmation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConfirmationMutation) OldProvenance(ctx context.Context) (v confirmation.Provenance, err error) {
+func (m *ConfirmationMutation) OldProvenance(ctx context.Context) (v provenance.Confirmation, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProvenance is only allowed on UpdateOne operations")
 	}
@@ -13921,7 +13922,7 @@ func (m *EngagementTrackingConsentMutation) OldState(ctx context.Context) (v eng
 // OldProvenance returns the old "provenance" field's value of the EngagementTrackingConsent entity.
 // If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EngagementTrackingConsentMutation) OldProvenance(ctx context.Context) (v engagementtrackingconsent.Provenance, err error) {
+func (m *EngagementTrackingConsentMutation) OldProvenance(ctx context.Context) (v provenance.Tracking, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProvenance is only allowed on UpdateOne operations")
 	}

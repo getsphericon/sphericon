@@ -125,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -25354,7 +25355,7 @@ func (x *ConfirmationScopedCreate) SetDestination(v string) *ConfirmationScopedC
 const RoleOf_ConfirmationScopedCreate_SetDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedCreate) SetProvenance(v confirmation.Provenance) *ConfirmationScopedCreate {
+func (x *ConfirmationScopedCreate) SetProvenance(v provenance.Confirmation) *ConfirmationScopedCreate {
 	x.set = append(x.set, func(b *ConfirmationCreate) { b.SetProvenance(v) })
 	return x
 }
@@ -25595,7 +25596,7 @@ func (u *ConfirmationScopedUpsert) UpdateDestination() *ConfirmationScopedUpsert
 const RoleOf_ConfirmationScopedUpsert_UpdateDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (u *ConfirmationScopedUpsert) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpsert {
+func (u *ConfirmationScopedUpsert) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpsert {
 	u.u.Set(confirmation.FieldProvenance, v)
 	return u
 }
@@ -25918,7 +25919,7 @@ func (x *ConfirmationScopedUpdateOne) SetNillableDestination(v *string) *Confirm
 const RoleOf_ConfirmationScopedUpdateOne_SetNillableDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedUpdateOne) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpdateOne {
+func (x *ConfirmationScopedUpdateOne) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpdateOne {
 	x.set = append(x.set, func(b *ConfirmationUpdateOne) { b.SetProvenance(v) })
 	return x
 }
@@ -25926,7 +25927,7 @@ func (x *ConfirmationScopedUpdateOne) SetProvenance(v confirmation.Provenance) *
 const RoleOf_ConfirmationScopedUpdateOne_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *ConfirmationScopedUpdateOne) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationScopedUpdateOne {
+func (x *ConfirmationScopedUpdateOne) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationScopedUpdateOne {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -26182,7 +26183,7 @@ func (x *ConfirmationScopedUpdate) SetNillableDestination(v *string) *Confirmati
 const RoleOf_ConfirmationScopedUpdate_SetNillableDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedUpdate) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpdate {
+func (x *ConfirmationScopedUpdate) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpdate {
 	x.set = append(x.set, func(b *ConfirmationUpdate) { b.SetProvenance(v) })
 	return x
 }
@@ -26190,7 +26191,7 @@ func (x *ConfirmationScopedUpdate) SetProvenance(v confirmation.Provenance) *Con
 const RoleOf_ConfirmationScopedUpdate_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *ConfirmationScopedUpdate) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationScopedUpdate {
+func (x *ConfirmationScopedUpdate) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationScopedUpdate {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -42940,7 +42941,7 @@ func (x *EngagementTrackingConsentScopedCreate) SetState(v engagementtrackingcon
 const RoleOf_EngagementTrackingConsentScopedCreate_SetState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedCreate) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedCreate {
+func (x *EngagementTrackingConsentScopedCreate) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedCreate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetProvenance(v) })
 	return x
 }
@@ -43106,7 +43107,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableState(v *engagemen
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedUpdateOne {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetProvenance(v) })
 	return x
 }
@@ -43114,7 +43115,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v engagementtra
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentScopedUpdateOne {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -43250,7 +43251,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetNillableState(v *engagementtr
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedUpdate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetProvenance(v) })
 	return x
 }
@@ -43258,7 +43259,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v engagementtracki
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdate) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentScopedUpdate {
 	if v != nil {
 		x.SetProvenance(*v)
 	}

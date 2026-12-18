@@ -6,7 +6,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -18,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -48,7 +48,7 @@ var suppressionReasons = entsuppression.Reason("").Values()
 
 // provenances are the provenances of a Confirmation an export writes, every provenance the schema
 // has, each recorded as an imported Confirmation.
-var provenances = confirmation.Provenance("").Values()
+var provenances = provenance.Confirmation("").Values()
 
 // channelPart is a header of a Channel's state: the Channel and the part of its state.
 type channelPart struct {

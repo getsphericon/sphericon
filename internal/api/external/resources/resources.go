@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -92,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -1394,7 +1394,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingReadingToResource(source engagementtracking.Reading) externalapi.EngagementTrackingReading
 	// goverter:enum:transform value
-	EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) externalapi.EngagementTrackingProvenance
+	EngagementTrackingProvenanceToResource(source provenance.Tracking) externalapi.EngagementTrackingProvenance
 	// goverter:enum:transform value
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) externalapi.EngagementTrackingDecision
 	// goverter:enum:transform value
@@ -1573,7 +1573,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConsentChannelToResource(source channels.Channel) externalapi.ConsentChannel
 	// goverter:enum:transform value
-	ConfirmationProvenanceToResource(source confirmation.Provenance) externalapi.ConfirmationProvenance
+	ConfirmationProvenanceToResource(source provenance.Confirmation) externalapi.ConfirmationProvenance
 	// goverter:enum:transform value
 	SuppressionReasonToResource(source suppression.Reason) externalapi.SuppressionReason
 	// goverter:enum:transform value
@@ -2694,7 +2694,7 @@ func sourceToResource(c Converter, src sendingsource.Source) externalapi.Sending
 	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
-func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {
+func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) externalapi.NilConfirmationProvenance {
 	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
