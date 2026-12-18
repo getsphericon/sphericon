@@ -1279,3 +1279,28 @@ test("the Trigger event suggests the Workspace's own actions after the built-in 
   expect(options.at(-1)).toBe('order.completed')
   expect(options).not.toContain('Message acceptedmessage.sent')
 })
+
+test('an empty Workspace can save a delivery Trigger for SMS alone', async () => {
+  const { screen, bodies } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('Message delivered')
+  await screen.getByRole('option', { name: 'Message delivered', exact: false }).click()
+  await screen.getByRole('combobox', { name: 'Channels' }).click()
+  await expect.element(screen.getByRole('option', { name: 'SMS', exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('option', { name: 'Email', exact: true }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('option', { name: 'SMS', exact: true }).click()
+  await save(screen)
+
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        trigger: {
+          kind: 'event',
+          selection: { kind: 'system', action: 'message.delivered', channels: ['sms'] },
+        },
+      },
+    ])
+})

@@ -478,6 +478,7 @@ type Inputs interface {
 	// goverter:map EventTypes | webhookEventTypesIn
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
 	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:ignore AuthorizeSuppressions
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector

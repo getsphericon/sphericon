@@ -273,10 +273,55 @@ model ChannelSentEventProperties {
   sendingSource?: string;
 }
 
-model SmsDeliveryEventProperties {
-  ...ChannelSentEventProperties;
+/** Channels whose providers report final delivery. */
+enum MessageDeliveryChannel {
+  email,
+  sms,
+}
+
+model MessageDeliveryEventProperties {
+  ...EmailDeliveryEventProperties;
+  ...AutomationMessageEventProperties;
+  enrollmentId?: int64;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: int64;
   errorCode?: string;
 }
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["channel", "sendingDomain", "surface"],
+  filterKeys: #["integrationId"],
+  filterChannels: #[
+    #{ key: "integrationId", channels: #[ChannelStateChannel.sms] }
+  ],
+  channelUses: #[
+    #{ channel: ChannelStateChannel.email, uses: countUses },
+    #{ channel: ChannelStateChannel.sms, uses: reactionUses }
+  ],
+})
+model MessageDeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.messageDelivered,
+  MessageDeliveryChannel,
+  MessageDeliveryEventProperties
+>;
+
+@systemEvent(#{
+  group: "message",
+  identity: "optional",
+  erasure: "anonymize",
+  anonymousProperties: #["channel", "surface", "reason"],
+  filterKeys: #["integrationId", "errorCode", "reason"],
+  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
+})
+model MessageUndeliveredHistoryEvent is SystemEventOf<
+  SystemEventAction.messageUndelivered,
+  "sms",
+  MessageDeliveryEventProperties
+>;
 
 model MessageClickEventProperties {
   ...MessageReferenceEventProperties;
@@ -591,20 +636,6 @@ model ContactErasedHistoryEvent is SystemEventOf<
   filterKeys: #[],
   channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
 })
-model EmailDeliveredHistoryEvent is SystemEventOf<
-  SystemEventAction.emailDelivered,
-  "email",
-  EmailDeliveryEventProperties | null
->;
-
-@systemEvent(#{
-  group: "email",
-  identity: "optional",
-  erasure: "anonymize",
-  anonymousProperties: #["sendingDomain", "bounceKind"],
-  filterKeys: #[],
-  channelUses: #[#{ channel: ChannelStateChannel.email, uses: countUses }],
-})
 model EmailDelayedHistoryEvent is SystemEventOf<
   SystemEventAction.emailDelayed,
   "email",
@@ -907,34 +938,6 @@ model SmsReceivedHistoryEvent is SystemEventOf<
 
 @systemEvent(#{
   group: "sms",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
-  filterKeys: #["integrationId", "errorCode"],
-  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
-})
-model SmsDeliveredHistoryEvent is SystemEventOf<
-  SystemEventAction.smsDelivered,
-  "sms",
-  SmsDeliveryEventProperties | null
->;
-
-@systemEvent(#{
-  group: "sms",
-  identity: "linked",
-  erasure: "anonymize",
-  anonymousProperties: #[],
-  filterKeys: #["integrationId", "errorCode"],
-  channelUses: #[#{ channel: ChannelStateChannel.sms, uses: reactionUses }],
-})
-model SmsUndeliveredHistoryEvent is SystemEventOf<
-  SystemEventAction.smsUndelivered,
-  "sms",
-  SmsDeliveryEventProperties | null
->;
-
-@systemEvent(#{
-  group: "sms",
   identity: "optional",
   erasure: "delete",
   anonymousProperties: #[],
@@ -1112,7 +1115,7 @@ union SystemHistoryEvent {
   `message.skipped`: MessageSkippedHistoryEvent,
   `message.failed`: MessageFailedHistoryEvent,
   `message.unconfirmed`: MessageUnconfirmedHistoryEvent,
-  `email.delivered`: EmailDeliveredHistoryEvent,
+  `message.delivered`: MessageDeliveredHistoryEvent,
   `email.delayed`: EmailDelayedHistoryEvent,
   `email.dropped`: EmailDroppedHistoryEvent,
   `email.opened`: EmailOpenedHistoryEvent,
@@ -1134,8 +1137,7 @@ union SystemHistoryEvent {
   `telegram.unsubscribed`: TelegramUnsubscribedHistoryEvent,
   `telegram.resubscribed`: TelegramResubscribedHistoryEvent,
   `sms.received`: SmsReceivedHistoryEvent,
-  `sms.delivered`: SmsDeliveredHistoryEvent,
-  `sms.undelivered`: SmsUndeliveredHistoryEvent,
+  `message.undelivered`: MessageUndeliveredHistoryEvent,
   `sms.confirmed`: SmsConfirmedHistoryEvent,
   `sms.unsubscribed`: SmsUnsubscribedHistoryEvent,
   `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedHistoryEvent,

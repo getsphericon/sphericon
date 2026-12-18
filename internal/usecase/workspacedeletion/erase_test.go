@@ -267,7 +267,7 @@ func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []w
 func bounceIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) {
 	t.Helper()
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &sendingevents.EmailDelivery{
+		return pub.Publish(t.Context(), &sendingevents.MessageDelivery{
 			Action: systemevent.EmailBounced, WorkspaceID: workspaceID, Email: address,
 			BounceKind: systemevent.BounceKindHard, DedupID: fmt.Sprintf("bounce-%d", workspaceID),
 		})

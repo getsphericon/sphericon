@@ -15,7 +15,7 @@ import (
 // (events.Bus.OnStored), so neither a repeated notice nor a rolled-back one counts. It is an event
 // subscriber, a driver (review rule 5), which the wiring registers on the bus.
 func RecordSendOutcome(ctx context.Context, ev events.DomainEvent) {
-	f, ok := ev.(*sendingevents.EmailDelivery)
+	f, ok := ev.(*sendingevents.MessageDelivery)
 	if !ok || f.Provider == "" {
 		return
 	}

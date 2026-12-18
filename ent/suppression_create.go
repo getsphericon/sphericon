@@ -77,6 +77,20 @@ func (_c *SuppressionCreate) SetReason(v suppression.Reason) *SuppressionCreate 
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *SuppressionCreate) SetOrigin(v suppression.Origin) *SuppressionCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *SuppressionCreate) SetNillableOrigin(v *suppression.Origin) *SuppressionCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // SetContactID sets the "contact_id" field.
 func (_c *SuppressionCreate) SetContactID(v int64) *SuppressionCreate {
 	_c.mutation.SetContactID(v)
@@ -201,6 +215,11 @@ func (_c *SuppressionCreate) check() error {
 			return &ValidationError{Name: "reason", err: fmt.Errorf(`ent: validator failed for field "Suppression.reason": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.Origin(); ok {
+		if err := suppression.OriginValidator(v); err != nil {
+			return &ValidationError{Name: "origin", err: fmt.Errorf(`ent: validator failed for field "Suppression.origin": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Suppression.workspace"`)}
 	}
@@ -256,6 +275,10 @@ func (_c *SuppressionCreate) createSpec() (*Suppression, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Reason(); ok {
 		_spec.SetField(suppression.FieldReason, field.TypeEnum, value)
 		_node.Reason = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(suppression.FieldOrigin, field.TypeEnum, value)
+		_node.Origin = value
 	}
 	if value, ok := _c.mutation.LiftedAt(); ok {
 		_spec.SetField(suppression.FieldLiftedAt, field.TypeTime, value)
@@ -453,6 +476,9 @@ func (u *SuppressionUpsertOne) UpdateNewValues() *SuppressionUpsertOne {
 		}
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(suppression.FieldWorkspaceID)
+		}
+		if _, exists := u.create.mutation.Origin(); exists {
+			s.SetIgnore(suppression.FieldOrigin)
 		}
 	}))
 	return u
@@ -770,6 +796,9 @@ func (u *SuppressionUpsertBulk) UpdateNewValues() *SuppressionUpsertBulk {
 			}
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(suppression.FieldWorkspaceID)
+			}
+			if _, exists := b.mutation.Origin(); exists {
+				s.SetIgnore(suppression.FieldOrigin)
 			}
 		}
 	}))

@@ -10,7 +10,9 @@ import java.util.Objects;
 public enum WebhookOperationalAction implements ValuedEnum {
     AuditEntry("audit.entry"),
     Needs_attentionOpened("needs_attention.opened"),
-    Needs_attentionResolved("needs_attention.resolved");
+    Needs_attentionResolved("needs_attention.resolved"),
+    SuppressionAdded("suppression.added"),
+    SuppressionLifted("suppression.lifted");
     public final String value;
     WebhookOperationalAction(final String value) {
         this.value = value;
@@ -24,6 +26,8 @@ public enum WebhookOperationalAction implements ValuedEnum {
             case "audit.entry": return AuditEntry;
             case "needs_attention.opened": return Needs_attentionOpened;
             case "needs_attention.resolved": return Needs_attentionResolved;
+            case "suppression.added": return SuppressionAdded;
+            case "suppression.lifted": return SuppressionLifted;
             default: return null;
         }
     }

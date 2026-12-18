@@ -2,7 +2,6 @@ package callbackinterpretation
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -16,10 +15,10 @@ import (
 // A Delivery notice can reach the hook before the message it is about is committed: Twilio posts a
 // text's final status as soon as the carrier answers, which can be before the send's transaction
 // records the SID, and Twilio does not post it again. Such a notice is not lost: it is deferred to
-// a job and read again shortly, a few times, and dropped once no message has turned up.
+// a job and read again shortly before an unresolved report is recorded without message correlation.
 
 // LateNoticeDelays are the waits before each new reading of a notice that matched no message: the
-// first is after the first reading, and once they are spent the notice is dropped.
+// first is after the first reading.
 var LateNoticeDelays = []time.Duration{5 * time.Second, 30 * time.Second, 2 * time.Minute}
 
 // LateNoticeArgs is a Delivery notice read again later, because it matched no message when it came.
@@ -44,17 +43,8 @@ func (LateNoticeArgs) Kind() string { return "ingest_late_notice" }
 func (LateNoticeArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: 5} }
 
 // deferNotice queues n to be read again after the wait of the next attempt, in the request's
-// transaction, so a rolled-back request queues nothing. Once the attempts are spent it is dropped
-// and logged.
+// transaction, so a rolled-back request queues nothing.
 func (tx Tx) deferNotice(ctx context.Context, n inbound.DeliveryNotice) error {
-	if n.MessageID == "" {
-		return nil // nothing would ever find its message
-	}
-	if tx.attempt >= len(LateNoticeDelays) {
-		slog.InfoContext(ctx, "ingest: a delivery notice matched no message and is dropped",
-			"integration_id", tx.Integration.ID, "event_id", n.ID, "attempts", tx.attempt+1)
-		return nil
-	}
 	n.Destination, n.Reason = "", ""
 	return tx.queue.Enqueue(ctx, LateNoticeArgs{
 		WorkspaceID:   tx.Integration.WorkspaceID,

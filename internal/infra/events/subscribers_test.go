@@ -169,13 +169,13 @@ func TestDistinctSemanticFactsMayShareAnExternalSource(t *testing.T) {
 
 func TestDistinctProjectedFactsMayShareAnExternalSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, action := range []string{systemevent.EmailDelivered, systemevent.EmailBounced} {
-		fact := &sendingevents.EmailDelivery{Action: action, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, DedupID: "shared-notification"}
+	for _, action := range []string{systemevent.MessageDelivered, systemevent.EmailBounced} {
+		fact := &sendingevents.MessageDelivery{Action: action, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, DedupID: "shared-notification"}
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 		require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	}
 	actions := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.SourceIDContains("shared-notification")).Select(event.FieldAction).StringsX(t.Context())
-	expected := []string{systemevent.EmailBounced, systemevent.EmailDelivered}
+	expected := []string{systemevent.EmailBounced, systemevent.MessageDelivered}
 	assert.ElementsMatch(t, expected, actions)
 	queued := env.JobsOf(t, jobs.MessageObservationArgs{}.Kind())
 	observed := make([]string, 0, len(queued))

@@ -1502,7 +1502,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -1510,7 +1510,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -1975,7 +1975,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -1983,7 +1983,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -2855,7 +2855,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -2863,7 +2863,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -3867,7 +3867,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -3875,7 +3875,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -11437,7 +11437,9 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "message.unconfirmed":
 		return nil
-	case "email.delivered":
+	case "message.delivered":
+		return nil
+	case "message.undelivered":
 		return nil
 	case "email.delayed":
 		return nil
@@ -11480,10 +11482,6 @@ func (s CountSystemEventAction) Validate() error {
 	case "telegram.resubscribed":
 		return nil
 	case "sms.received":
-		return nil
-	case "sms.delivered":
-		return nil
-	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -13761,58 +13759,6 @@ func (s EmailDelayedHistoryEventAction) Validate() error {
 }
 
 func (s EmailDelayedHistoryEventChannel) Validate() error {
-	switch s {
-	case "email":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *EmailDeliveredHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s EmailDeliveredHistoryEventAction) Validate() error {
-	switch s {
-	case "email.delivered":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s EmailDeliveredHistoryEventChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
@@ -18542,6 +18488,94 @@ func (s MessageClickedHistoryEventAction) Validate() error {
 	}
 }
 
+func (s *MessageDeliveredHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Properties.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageDeliveredHistoryEventAction) Validate() error {
+	switch s {
+	case "message.delivered":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s MessageDeliveryChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "sms":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageDeliveryEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s MessageEngagement) Validate() error {
 	switch s {
 	case "opened":
@@ -19115,6 +19149,69 @@ func (s *MessageUnconfirmedHistoryEvent) Validate() error {
 func (s MessageUnconfirmedHistoryEventAction) Validate() error {
 	switch s {
 	case "message.unconfirmed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MessageUndeliveredHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Properties.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MessageUndeliveredHistoryEventAction) Validate() error {
+	switch s {
+	case "message.undelivered":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s MessageUndeliveredHistoryEventChannel) Validate() error {
+	switch s {
+	case "sms":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -24072,7 +24169,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -24080,7 +24177,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -44384,58 +44481,6 @@ func (s *SmsConsent) Validate() error {
 	return nil
 }
 
-func (s *SmsDeliveredHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmsDeliveredHistoryEventAction) Validate() error {
-	switch s {
-	case "sms.delivered":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SmsDeliveredHistoryEventChannel) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SmsEngagementTrackingDeniedHistoryEvent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -44740,58 +44785,6 @@ func (s SmsStepInputType) Validate() error {
 }
 
 func (s SmsStepType) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *SmsUndeliveredHistoryEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Action.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "action",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Channel.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "channel",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmsUndeliveredHistoryEventAction) Validate() error {
-	switch s {
-	case "sms.undelivered":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SmsUndeliveredHistoryEventChannel) Validate() error {
 	switch s {
 	case "sms":
 		return nil
@@ -45886,7 +45879,9 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "message.unconfirmed":
 		return nil
-	case "email.delivered":
+	case "message.delivered":
+		return nil
+	case "message.undelivered":
 		return nil
 	case "email.delayed":
 		return nil
@@ -45929,10 +45924,6 @@ func (s SystemEventAction) Validate() error {
 	case "telegram.resubscribed":
 		return nil
 	case "sms.received":
-		return nil
-	case "sms.delivered":
-		return nil
-	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -46111,8 +46102,8 @@ func (s SystemHistoryEventSum) Validate() error {
 			return err
 		}
 		return nil
-	case EmailDeliveredHistoryEventSystemHistoryEventSum:
-		if err := s.EmailDeliveredHistoryEvent.Validate(); err != nil {
+	case MessageDeliveredHistoryEventSystemHistoryEventSum:
+		if err := s.MessageDeliveredHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -46221,13 +46212,8 @@ func (s SystemHistoryEventSum) Validate() error {
 			return err
 		}
 		return nil
-	case SmsDeliveredHistoryEventSystemHistoryEventSum:
-		if err := s.SmsDeliveredHistoryEvent.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsUndeliveredHistoryEventSystemHistoryEventSum:
-		if err := s.SmsUndeliveredHistoryEvent.Validate(); err != nil {
+	case MessageUndeliveredHistoryEventSystemHistoryEventSum:
+		if err := s.MessageUndeliveredHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -49188,6 +49174,10 @@ func (s WebhookOperationalAction) Validate() error {
 	case "needs_attention.opened":
 		return nil
 	case "needs_attention.resolved":
+		return nil
+	case "suppression.added":
+		return nil
+	case "suppression.lifted":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

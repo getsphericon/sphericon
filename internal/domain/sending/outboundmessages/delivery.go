@@ -2,6 +2,7 @@ package outboundmessages
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -139,9 +140,9 @@ func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origi
 }
 
 // StampFinal sets a message's final delivery state, delivered or undelivered (ADR 0079). Only a
-// message the provider accepted (sent) takes one, and it moves only forward: the first final
-// report stamps it, and a later one of either kind, a redelivery included, is
-// lifecycle.ErrInvalidTransition, as is a report of a message that was not sent. An undelivered
+// message the provider accepted or may have accepted takes one. The first final
+// report stamps it. Subsequent reports return lifecycle.ErrInvalidTransition but can move the
+// same result's timestamp earlier. An undelivered
 // stamp keeps the provider's error code, nil when it gave none.
 //
 // The final report is one latch over the pair (ADR 0109): the write that sets either moment
@@ -158,7 +159,7 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 	if err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		u := s.OutboundMessage().Update().
 			Where(
-				outboundmessage.ID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+				outboundmessage.ID(id), outboundmessage.DeliveryStateIn(outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateUnconfirmed),
 				outboundmessage.DeliveredAtIsNil(), outboundmessage.UndeliveredAtIsNil(),
 			)
 		if result == ResultDelivered {
@@ -172,6 +173,17 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 		n, err := u.Save(ctx)
 		return n == 1, err
 	}); err != nil {
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			u := s.OutboundMessage().Update().Where(outboundmessage.ID(id))
+			if result == ResultDelivered {
+				u.Where(outboundmessage.DeliveredAtGT(at)).SetDeliveredAt(at)
+			} else {
+				u.Where(outboundmessage.UndeliveredAtGT(at)).SetUndeliveredAt(at)
+			}
+			if _, stampErr := u.Save(ctx); stampErr != nil {
+				return fmt.Errorf("keep earliest final delivery of message %d: %w", id, stampErr)
+			}
+		}
 		return fmt.Errorf("stamp message %d %s: %w", id, result, err)
 	}
 	return nil

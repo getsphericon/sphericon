@@ -79,9 +79,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SmsConfirmed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.delivered")]
+        [EnumMember(Value = "message.delivered")]
         #pragma warning disable CS1591
-        SmsDelivered,
+        MessageDelivered,
         #pragma warning restore CS1591
         [EnumMember(Value = "sms.engagement_tracking_denied")]
         #pragma warning disable CS1591
@@ -95,9 +95,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SmsReceived,
         #pragma warning restore CS1591
-        [EnumMember(Value = "sms.undelivered")]
+        [EnumMember(Value = "message.undelivered")]
         #pragma warning disable CS1591
-        SmsUndelivered,
+        MessageUndelivered,
         #pragma warning restore CS1591
         [EnumMember(Value = "sms.unsubscribed")]
         #pragma warning disable CS1591

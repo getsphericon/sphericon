@@ -18516,7 +18516,7 @@
           "type": {
             "type": "string",
             "enum": ["needs_attention.opened"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -18566,7 +18566,7 @@
           "type": {
             "type": "string",
             "enum": ["needs_attention.resolved"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -19297,7 +19297,7 @@
           "type": {
             "type": "string",
             "enum": ["audit.entry"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -19543,7 +19543,7 @@
           "type": {
             "type": "string",
             "enum": ["automation.completed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -19850,7 +19850,7 @@
           "type": {
             "type": "string",
             "enum": ["automation.enrolled"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -19909,11 +19909,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -20097,7 +20097,7 @@
           "type": {
             "type": "string",
             "enum": ["automation.exited"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -20192,7 +20192,7 @@
           "type": {
             "type": "string",
             "enum": ["automation.failed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -20251,11 +20251,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -20322,7 +20322,7 @@
           "type": {
             "type": "string",
             "enum": ["automation.goal_reached"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -21501,11 +21501,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -22041,11 +22041,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -26003,7 +26003,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.consent_superseded"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -26139,7 +26139,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.created"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -26337,7 +26337,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.erased"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -27504,7 +27504,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.field_changed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -27707,7 +27707,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.opt_outs_carried"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -28040,7 +28040,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.tagged"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -28135,7 +28135,7 @@
           "type": {
             "type": "string",
             "enum": ["contact.untagged"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -28373,7 +28373,8 @@
           "message.skipped",
           "message.failed",
           "message.unconfirmed",
-          "email.delivered",
+          "message.delivered",
+          "message.undelivered",
           "email.delayed",
           "email.dropped",
           "email.opened",
@@ -28395,8 +28396,6 @@
           "telegram.unsubscribed",
           "telegram.resubscribed",
           "sms.received",
-          "sms.delivered",
-          "sms.undelivered",
           "sms.confirmed",
           "sms.unsubscribed",
           "email.engagement_tracking_granted",
@@ -30131,7 +30130,7 @@
           },
           "type": {
             "type": "string",
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -30858,7 +30857,7 @@
           "type": {
             "type": "string",
             "enum": ["email.bounced"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -31261,7 +31260,7 @@
           "type": {
             "type": "string",
             "enum": ["email.complained"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -31453,7 +31452,7 @@
           "type": {
             "type": "string",
             "enum": ["email.confirmed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -31554,108 +31553,7 @@
           "type": {
             "type": "string",
             "enum": ["email.delayed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
-          },
-          "occurredAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the event happened"
-          },
-          "workspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace the event belongs to"
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
-          },
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
-          },
-          "data": {
-            "$ref": "#/components/schemas/EmailDeliveryWebhookData",
-            "description": "What happened, shaped by `type`"
-          }
-        },
-        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
-      },
-      "EmailDeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["email.delivered"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["email"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "email",
-          "identity": "optional",
-          "erasure": "anonymize",
-          "anonymousProperties": ["sendingDomain", "bounceKind"],
-          "filterKeys": [],
-          "channelUses": [
-            {
-              "channel": "email",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "EmailDeliveredWebhookEvent": {
-        "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["email.delivered"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -31907,7 +31805,7 @@
             "description": "Whether the email went to a sender that delivers nowhere outside (a Test inbox)"
           }
         },
-        "description": "The data of `email.delivered`, `email.delayed`, `email.dropped`, `email.bounced` and `email.complained`"
+        "description": "The data of `email.delayed`, `email.dropped`, `email.bounced` and `email.complained`"
       },
       "EmailDroppedHistoryEvent": {
         "type": "object",
@@ -31971,7 +31869,7 @@
           "type": {
             "type": "string",
             "enum": ["email.dropped"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -32120,7 +32018,7 @@
           "type": {
             "type": "string",
             "enum": ["email.engagement_tracking_denied"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -32221,7 +32119,7 @@
           "type": {
             "type": "string",
             "enum": ["email.engagement_tracking_granted"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -32488,7 +32386,7 @@
           "type": {
             "type": "string",
             "enum": ["email.opened"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -32673,7 +32571,7 @@
           "type": {
             "type": "string",
             "enum": ["email.resubscribed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -33141,7 +33039,7 @@
           "type": {
             "type": "string",
             "enum": ["email.unsubscribed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -36926,7 +36824,7 @@
           "type": {
             "type": "string",
             "enum": ["message.clicked"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -36965,10 +36863,389 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "MessageDeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["message.delivered"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "message",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["channel", "sendingDomain", "surface"],
+          "filterKeys": ["integrationId"],
+          "filterChannels": [
+            {
+              "key": "integrationId",
+              "channels": ["sms"]
+            }
+          ],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "MessageDeliveredWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["message.delivered"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageDeliveryWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "MessageDeliveryChannel": {
+        "type": "string",
+        "enum": ["email", "sms"],
+        "description": "Channels whose providers report final delivery."
+      },
+      "MessageDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "MessageDeliveryState": {
         "type": "string",
         "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed", "unconfirmed"],
         "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
+      },
+      "MessageDeliveryWebhookData": {
+        "type": "object",
+        "required": [
+          "automationStep",
+          "enrollmentId",
+          "providerMessageId",
+          "channel",
+          "observedAt",
+          "contactId",
+          "email",
+          "destination",
+          "integrationId",
+          "outboundMessageId",
+          "broadcastId",
+          "automationId",
+          "surface",
+          "sendingSource",
+          "sendingDomain",
+          "reason",
+          "captured",
+          "errorCode"
+        ],
+        "properties": {
+          "automationStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enrollmentId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerMessageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "observedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sendingSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sendingDomain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's code of an undelivered text"
+          }
+        },
+        "description": "A delivery observation and the message references known when it was recorded."
       },
       "MessageEngagement": {
         "type": "string",
@@ -37062,7 +37339,7 @@
           "type": {
             "type": "string",
             "enum": ["message.failed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -37652,7 +37929,7 @@
           "type": {
             "type": "string",
             "enum": ["message.sent"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -37778,7 +38055,7 @@
           "type": {
             "type": "string",
             "enum": ["message.skipped"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -37997,7 +38274,7 @@
           "type": {
             "type": "string",
             "enum": ["message.unconfirmed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -38031,6 +38308,100 @@
           },
           "data": {
             "$ref": "#/components/schemas/MessageOutcomeWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "MessageUndeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["message.undelivered"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "message",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["channel", "surface", "reason"],
+          "filterKeys": ["integrationId", "errorCode", "reason"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "MessageUndeliveredWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["message.undelivered"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageDeliveryWebhookData",
             "description": "What happened, shaped by `type`"
           }
         },
@@ -38354,7 +38725,7 @@
           "type": {
             "type": "string",
             "enum": ["onsite_form.clicked"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -38449,7 +38820,7 @@
           "type": {
             "type": "string",
             "enum": ["onsite_form.closed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -38569,7 +38940,7 @@
           "type": {
             "type": "string",
             "enum": ["onsite_form.shown"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -38664,7 +39035,7 @@
           "type": {
             "type": "string",
             "enum": ["onsite_form.submitted"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -41714,11 +42085,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -44067,7 +44438,7 @@
           "type": {
             "type": "string",
             "enum": ["sms.confirmed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -44105,242 +44476,6 @@
           }
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
-      },
-      "SmsDeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["sms.delivered"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "sms",
-          "identity": "linked",
-          "erasure": "anonymize",
-          "anonymousProperties": [],
-          "filterKeys": ["integrationId", "errorCode"],
-          "channelUses": [
-            {
-              "channel": "sms",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "SmsDeliveredWebhookEvent": {
-        "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["sms.delivered"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
-          },
-          "occurredAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the event happened"
-          },
-          "workspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace the event belongs to"
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
-          },
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
-          },
-          "data": {
-            "$ref": "#/components/schemas/SmsDeliveryWebhookData",
-            "description": "What happened, shaped by `type`"
-          }
-        },
-        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
-      },
-      "SmsDeliveryEventProperties": {
-        "type": "object",
-        "required": ["destination"],
-        "properties": {
-          "broadcastId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "automationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "outboundMessageId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "destination": {
-            "type": "string"
-          },
-          "integrationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "surface": {
-            "type": "string"
-          },
-          "sendingSource": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          }
-        }
-      },
-      "SmsDeliveryWebhookData": {
-        "type": "object",
-        "required": [
-          "contactId",
-          "email",
-          "integrationId",
-          "destination",
-          "broadcastId",
-          "automationId",
-          "outboundMessageId",
-          "surface",
-          "sendingSource",
-          "errorCode"
-        ],
-        "properties": {
-          "contactId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "integrationId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "destination": {
-            "type": "string",
-            "description": "Where the message went: the number in E.164, the Telegram user id"
-          },
-          "broadcastId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "automationId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "outboundMessageId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Message"
-          },
-          "surface": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The surface that sent the message"
-          },
-          "sendingSource": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SendingSourceKind"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "errorCode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The provider's code of an undelivered text"
-          }
-        },
-        "description": "The data of `sms.delivered` and `sms.undelivered`"
       },
       "SmsEngagementTrackingDeniedHistoryEvent": {
         "type": "object",
@@ -44404,7 +44539,7 @@
           "type": {
             "type": "string",
             "enum": ["sms.engagement_tracking_denied"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -44505,7 +44640,7 @@
           "type": {
             "type": "string",
             "enum": ["sms.engagement_tracking_granted"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -44659,7 +44794,7 @@
           "type": {
             "type": "string",
             "enum": ["sms.received"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -44774,107 +44909,6 @@
         "description": "A Step that sends an SMS, as a request writes it",
         "additionalProperties": false
       },
-      "SmsUndeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["sms.undelivered"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "sms",
-          "identity": "linked",
-          "erasure": "anonymize",
-          "anonymousProperties": [],
-          "filterKeys": ["integrationId", "errorCode"],
-          "channelUses": [
-            {
-              "channel": "sms",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "SmsUndeliveredWebhookEvent": {
-        "type": "object",
-        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
-          },
-          "type": {
-            "type": "string",
-            "enum": ["sms.undelivered"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
-          },
-          "occurredAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the event happened"
-          },
-          "workspaceId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace the event belongs to"
-          },
-          "subject": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
-          },
-          "contactId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
-          },
-          "data": {
-            "$ref": "#/components/schemas/SmsDeliveryWebhookData",
-            "description": "What happened, shaped by `type`"
-          }
-        },
-        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
-      },
       "SmsUnsubscribedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -44984,7 +45018,7 @@
           "type": {
             "type": "string",
             "enum": ["sms.unsubscribed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -45586,10 +45620,110 @@
           }
         }
       },
+      "SuppressionAddedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["suppression.added"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SuppressionWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
       "SuppressionChannel": {
         "type": "string",
         "enum": ["email", "telegram", "sms"],
         "description": "A Channel a destination can be suppressed on"
+      },
+      "SuppressionLiftedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["suppression.lifted"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SuppressionWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "SuppressionList": {
         "type": "object",
@@ -45628,6 +45762,11 @@
             "nextCursor": null
           }
         ]
+      },
+      "SuppressionOrigin": {
+        "type": "string",
+        "enum": ["manual", "provider", "imported"],
+        "description": "The origin of an effective Suppression transition."
       },
       "SuppressionReason": {
         "type": "string",
@@ -45670,6 +45809,27 @@
           }
         ]
       },
+      "SuppressionWebhookData": {
+        "type": "object",
+        "required": ["suppressionId", "channel", "reason", "origin"],
+        "properties": {
+          "suppressionId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Shared by the addition and lift, including when the lift arrives first."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/SuppressionChannel"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SuppressionReason"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/SuppressionOrigin",
+            "description": "Who or what caused this transition."
+          }
+        },
+        "description": "An effective transition in the Workspace's Suppression registry."
+      },
       "SystemEventAction": {
         "type": "string",
         "enum": [
@@ -45683,7 +45843,8 @@
           "message.skipped",
           "message.failed",
           "message.unconfirmed",
-          "email.delivered",
+          "message.delivered",
+          "message.undelivered",
           "email.delayed",
           "email.dropped",
           "email.opened",
@@ -45705,8 +45866,6 @@
           "telegram.unsubscribed",
           "telegram.resubscribed",
           "sms.received",
-          "sms.delivered",
-          "sms.undelivered",
           "sms.confirmed",
           "sms.unsubscribed",
           "email.engagement_tracking_granted",
@@ -45779,7 +45938,7 @@
             "$ref": "#/components/schemas/MessageUnconfirmedHistoryEvent"
           },
           {
-            "$ref": "#/components/schemas/EmailDeliveredHistoryEvent"
+            "$ref": "#/components/schemas/MessageDeliveredHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/EmailDelayedHistoryEvent"
@@ -45845,10 +46004,7 @@
             "$ref": "#/components/schemas/SmsReceivedHistoryEvent"
           },
           {
-            "$ref": "#/components/schemas/SmsDeliveredHistoryEvent"
-          },
-          {
-            "$ref": "#/components/schemas/SmsUndeliveredHistoryEvent"
+            "$ref": "#/components/schemas/MessageUndeliveredHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/SmsConfirmedHistoryEvent"
@@ -45898,7 +46054,7 @@
             "message.skipped": "#/components/schemas/MessageSkippedHistoryEvent",
             "message.failed": "#/components/schemas/MessageFailedHistoryEvent",
             "message.unconfirmed": "#/components/schemas/MessageUnconfirmedHistoryEvent",
-            "email.delivered": "#/components/schemas/EmailDeliveredHistoryEvent",
+            "message.delivered": "#/components/schemas/MessageDeliveredHistoryEvent",
             "email.delayed": "#/components/schemas/EmailDelayedHistoryEvent",
             "email.dropped": "#/components/schemas/EmailDroppedHistoryEvent",
             "email.opened": "#/components/schemas/EmailOpenedHistoryEvent",
@@ -45920,8 +46076,7 @@
             "telegram.unsubscribed": "#/components/schemas/TelegramUnsubscribedHistoryEvent",
             "telegram.resubscribed": "#/components/schemas/TelegramResubscribedHistoryEvent",
             "sms.received": "#/components/schemas/SmsReceivedHistoryEvent",
-            "sms.delivered": "#/components/schemas/SmsDeliveredHistoryEvent",
-            "sms.undelivered": "#/components/schemas/SmsUndeliveredHistoryEvent",
+            "message.undelivered": "#/components/schemas/MessageUndeliveredHistoryEvent",
             "sms.confirmed": "#/components/schemas/SmsConfirmedHistoryEvent",
             "sms.unsubscribed": "#/components/schemas/SmsUnsubscribedHistoryEvent",
             "email.engagement_tracking_granted": "#/components/schemas/EmailEngagementTrackingGrantedHistoryEvent",
@@ -46145,7 +46300,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.bound"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -46542,7 +46697,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.engagement_tracking_denied"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -46643,7 +46798,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.engagement_tracking_granted"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -46853,7 +47008,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.received"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -47023,7 +47178,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.resubscribed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -47285,7 +47440,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.unbound"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -47450,7 +47605,7 @@
           "type": {
             "type": "string",
             "enum": ["telegram.unsubscribed"],
-            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
           },
           "occurredAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -49953,7 +50108,7 @@
             "$ref": "#/components/schemas/MessageUnconfirmedWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/EmailDeliveredWebhookEvent"
+            "$ref": "#/components/schemas/MessageDeliveredWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/EmailDelayedWebhookEvent"
@@ -50013,10 +50168,7 @@
             "$ref": "#/components/schemas/SmsReceivedWebhookEvent"
           },
           {
-            "$ref": "#/components/schemas/SmsDeliveredWebhookEvent"
-          },
-          {
-            "$ref": "#/components/schemas/SmsUndeliveredWebhookEvent"
+            "$ref": "#/components/schemas/MessageUndeliveredWebhookEvent"
           },
           {
             "$ref": "#/components/schemas/SmsConfirmedWebhookEvent"
@@ -50061,6 +50213,12 @@
             "$ref": "#/components/schemas/AttentionResolvedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/SuppressionAddedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SuppressionLiftedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/CustomerWebhookEvent"
           }
         ],
@@ -50080,7 +50238,7 @@
             "message.skipped": "#/components/schemas/MessageSkippedWebhookEvent",
             "message.failed": "#/components/schemas/MessageFailedWebhookEvent",
             "message.unconfirmed": "#/components/schemas/MessageUnconfirmedWebhookEvent",
-            "email.delivered": "#/components/schemas/EmailDeliveredWebhookEvent",
+            "message.delivered": "#/components/schemas/MessageDeliveredWebhookEvent",
             "email.delayed": "#/components/schemas/EmailDelayedWebhookEvent",
             "email.dropped": "#/components/schemas/EmailDroppedWebhookEvent",
             "email.bounced": "#/components/schemas/EmailBouncedWebhookEvent",
@@ -50100,8 +50258,7 @@
             "telegram.unsubscribed": "#/components/schemas/TelegramUnsubscribedWebhookEvent",
             "telegram.resubscribed": "#/components/schemas/TelegramResubscribedWebhookEvent",
             "sms.received": "#/components/schemas/SmsReceivedWebhookEvent",
-            "sms.delivered": "#/components/schemas/SmsDeliveredWebhookEvent",
-            "sms.undelivered": "#/components/schemas/SmsUndeliveredWebhookEvent",
+            "message.undelivered": "#/components/schemas/MessageUndeliveredWebhookEvent",
             "sms.confirmed": "#/components/schemas/SmsConfirmedWebhookEvent",
             "sms.unsubscribed": "#/components/schemas/SmsUnsubscribedWebhookEvent",
             "email.engagement_tracking_granted": "#/components/schemas/EmailEngagementTrackingGrantedWebhookEvent",
@@ -50115,7 +50272,9 @@
             "contact.opt_outs_carried": "#/components/schemas/ContactOptOutsCarriedWebhookEvent",
             "audit.entry": "#/components/schemas/AuditEntryWebhookEvent",
             "needs_attention.opened": "#/components/schemas/AttentionOpenedWebhookEvent",
-            "needs_attention.resolved": "#/components/schemas/AttentionResolvedWebhookEvent"
+            "needs_attention.resolved": "#/components/schemas/AttentionResolvedWebhookEvent",
+            "suppression.added": "#/components/schemas/SuppressionAddedWebhookEvent",
+            "suppression.lifted": "#/components/schemas/SuppressionLiftedWebhookEvent"
           },
           "defaultMapping": "#/components/schemas/CustomerWebhookEvent"
         },
@@ -50251,7 +50410,13 @@
       },
       "WebhookOperationalAction": {
         "type": "string",
-        "enum": ["audit.entry", "needs_attention.opened", "needs_attention.resolved"],
+        "enum": [
+          "audit.entry",
+          "needs_attention.opened",
+          "needs_attention.resolved",
+          "suppression.added",
+          "suppression.lifted"
+        ],
         "description": "Operational Events available by explicit subscription."
       },
       "WebhookResource": {

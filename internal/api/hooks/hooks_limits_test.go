@@ -64,8 +64,8 @@ func TestARequestOfMoreFactsThanTheLimitIsRefusedWholeAndOneAtTheLimitIsTaken(t 
 		rec := postEvent(t, env, key, "hook", "pw", facts(inbound.MaxFacts))
 
 		assert.Equal(t, http.StatusOK, rec.Code)
-		recorded := testhelper.Queued[*sendingevents.EmailDelivery](t, env, deliveryNames...)
-		recipients := lo.Map(recorded, func(e *sendingevents.EmailDelivery, _ int) string { return e.Email })
+		recorded := testhelper.Queued[*sendingevents.MessageDelivery](t, env, deliveryNames...)
+		recipients := lo.Map(recorded, func(e *sendingevents.MessageDelivery, _ int) string { return e.Email })
 		assert.ElementsMatch(t, factRecipients(inbound.MaxFacts), recipients)
 	})
 	t.Run("over the limit", func(t *testing.T) {

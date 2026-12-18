@@ -415,11 +415,11 @@ export const zAutomationExitAction = z.enum([
   'onsite_form.clicked',
   'onsite_form.submitted',
   'sms.confirmed',
-  'sms.delivered',
+  'message.delivered',
   'sms.engagement_tracking_denied',
   'sms.engagement_tracking_granted',
   'sms.received',
-  'sms.undelivered',
+  'message.undelivered',
   'sms.unsubscribed',
   'telegram.bound',
   'telegram.engagement_tracking_denied',
@@ -450,11 +450,11 @@ export const zAutomationGoalAction = z.enum([
   'onsite_form.clicked',
   'onsite_form.submitted',
   'sms.confirmed',
-  'sms.delivered',
+  'message.delivered',
   'sms.engagement_tracking_denied',
   'sms.engagement_tracking_granted',
   'sms.received',
-  'sms.undelivered',
+  'message.undelivered',
   'sms.unsubscribed',
   'telegram.bound',
   'telegram.engagement_tracking_denied',
@@ -596,11 +596,11 @@ export const zAutomationStartAction = z.enum([
   'onsite_form.clicked',
   'onsite_form.submitted',
   'sms.confirmed',
-  'sms.delivered',
+  'message.delivered',
   'sms.engagement_tracking_denied',
   'sms.engagement_tracking_granted',
   'sms.received',
-  'sms.undelivered',
+  'message.undelivered',
   'sms.unsubscribed',
   'telegram.bound',
   'telegram.engagement_tracking_denied',
@@ -649,11 +649,11 @@ export const zAutomationWaitAction = z.enum([
   'onsite_form.clicked',
   'onsite_form.submitted',
   'sms.confirmed',
-  'sms.delivered',
+  'message.delivered',
   'sms.engagement_tracking_denied',
   'sms.engagement_tracking_granted',
   'sms.received',
-  'sms.undelivered',
+  'message.undelivered',
   'sms.unsubscribed',
   'telegram.bound',
   'telegram.engagement_tracking_denied',
@@ -1600,7 +1600,8 @@ export const zCountSystemEventAction = z.enum([
   'message.skipped',
   'message.failed',
   'message.unconfirmed',
-  'email.delivered',
+  'message.delivered',
+  'message.undelivered',
   'email.delayed',
   'email.dropped',
   'email.opened',
@@ -1622,8 +1623,6 @@ export const zCountSystemEventAction = z.enum([
   'telegram.unsubscribed',
   'telegram.resubscribed',
   'sms.received',
-  'sms.delivered',
-  'sms.undelivered',
   'sms.confirmed',
   'sms.unsubscribed',
   'email.engagement_tracking_granted',
@@ -1906,16 +1905,6 @@ export const zEmailComplainedHistoryEvent = z.object({
  */
 export const zEmailDelayedHistoryEvent = z.object({
   action: z.enum(['email.delayed']),
-  channel: z.enum(['email']),
-  properties: zEmailDeliveryEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zEmailDeliveredHistoryEvent = z.object({
-  action: z.enum(['email.delivered']),
   channel: z.enum(['email']),
   properties: zEmailDeliveryEventProperties.nullable(),
   redacted: z.boolean().exactOptional()
@@ -2939,6 +2928,43 @@ export const zMessageClickedHistoryEvent = z.object({
 });
 
 /**
+ * Channels whose providers report final delivery.
+ */
+export const zMessageDeliveryChannel = z.enum(['email', 'sms']);
+
+export const zMessageDeliveryEventProperties = z.object({
+  broadcastId: z.int().exactOptional(),
+  automationId: z.int().exactOptional(),
+  outboundMessageId: z.int().exactOptional(),
+  bounceKind: z.string().exactOptional(),
+  statusCode: z.string().exactOptional(),
+  provider: z.string().exactOptional(),
+  sendingDomain: z.string().exactOptional(),
+  reason: z.string().exactOptional(),
+  providerMessageId: z.string().exactOptional(),
+  surface: z.string().exactOptional(),
+  sendingSource: z.string().exactOptional(),
+  captured: z.boolean().exactOptional(),
+  automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  automationStepId: z.string().exactOptional(),
+  enrollmentId: z.int().exactOptional(),
+  channel: zMessageDeliveryChannel,
+  destination: z.string().exactOptional(),
+  integrationId: z.int().exactOptional(),
+  errorCode: z.string().exactOptional()
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zMessageDeliveredHistoryEvent = z.object({
+  action: z.enum(['message.delivered']),
+  channel: zMessageDeliveryChannel,
+  properties: zMessageDeliveryEventProperties,
+  redacted: z.boolean().exactOptional()
+});
+
+/**
  * What a test of an Enrollment's own message asks of it: that it was opened (an email Step's
  * message only) or clicked
  */
@@ -3080,6 +3106,16 @@ export const zMessageUnconfirmedHistoryEvent = z.object({
   action: z.enum(['message.unconfirmed']),
   channel: zChannelStateChannel,
   properties: zMessageOutcomeEventProperties.nullable(),
+  redacted: z.boolean().exactOptional()
+});
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export const zMessageUndeliveredHistoryEvent = z.object({
+  action: z.enum(['message.undelivered']),
+  channel: z.enum(['sms']),
+  properties: zMessageDeliveryEventProperties,
   redacted: z.boolean().exactOptional()
 });
 
@@ -4141,11 +4177,11 @@ export const zRuleTriggerAction = z.enum([
   'onsite_form.clicked',
   'onsite_form.submitted',
   'sms.confirmed',
-  'sms.delivered',
+  'message.delivered',
   'sms.engagement_tracking_denied',
   'sms.engagement_tracking_granted',
   'sms.received',
-  'sms.undelivered',
+  'message.undelivered',
   'sms.unsubscribed',
   'telegram.bound',
   'telegram.engagement_tracking_denied',
@@ -7618,27 +7654,6 @@ export const zSmsConfirmedHistoryEvent = z.object({
   redacted: z.boolean().exactOptional()
 });
 
-export const zSmsDeliveryEventProperties = z.object({
-  broadcastId: z.int().exactOptional(),
-  automationId: z.int().exactOptional(),
-  outboundMessageId: z.int().exactOptional(),
-  destination: z.string(),
-  integrationId: z.int().exactOptional(),
-  surface: z.string().exactOptional(),
-  sendingSource: z.string().exactOptional(),
-  errorCode: z.string().exactOptional()
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zSmsDeliveredHistoryEvent = z.object({
-  action: z.enum(['sms.delivered']),
-  channel: z.enum(['sms']),
-  properties: zSmsDeliveryEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
-});
-
 /**
  * What an SMS integration's messages go out from
  */
@@ -7781,16 +7796,6 @@ export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
  */
 export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
   config: zSiteIntegrationConfigInput
-});
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export const zSmsUndeliveredHistoryEvent = z.object({
-  action: z.enum(['sms.undelivered']),
-  channel: z.enum(['sms']),
-  properties: zSmsDeliveryEventProperties.nullable(),
-  redacted: z.boolean().exactOptional()
 });
 
 /**
@@ -8637,6 +8642,15 @@ export const zSiteCreateSuppressionInput = z.strictObject({
 });
 
 /**
+ * The origin of an effective Suppression transition.
+ */
+export const zSuppressionOrigin = z.enum([
+  'manual',
+  'provider',
+  'imported'
+]);
+
+/**
  * Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a
  * suppression: it is a separate, per-source opt-out.
  */
@@ -8661,7 +8675,8 @@ export const zSystemEventAction = z.enum([
   'message.skipped',
   'message.failed',
   'message.unconfirmed',
-  'email.delivered',
+  'message.delivered',
+  'message.undelivered',
   'email.delayed',
   'email.dropped',
   'email.opened',
@@ -8683,8 +8698,6 @@ export const zSystemEventAction = z.enum([
   'telegram.unsubscribed',
   'telegram.resubscribed',
   'sms.received',
-  'sms.delivered',
-  'sms.undelivered',
   'sms.confirmed',
   'sms.unsubscribed',
   'email.engagement_tracking_granted',
@@ -11397,7 +11410,7 @@ export const zSystemHistoryEvent = z.discriminatedUnion('action', [
   zMessageSkippedHistoryEvent.extend({ action: z.literal('message.skipped') }),
   zMessageFailedHistoryEvent.extend({ action: z.literal('message.failed') }),
   zMessageUnconfirmedHistoryEvent.extend({ action: z.literal('message.unconfirmed') }),
-  zEmailDeliveredHistoryEvent.extend({ action: z.literal('email.delivered') }),
+  zMessageDeliveredHistoryEvent.extend({ action: z.literal('message.delivered') }),
   zEmailDelayedHistoryEvent.extend({ action: z.literal('email.delayed') }),
   zEmailDroppedHistoryEvent.extend({ action: z.literal('email.dropped') }),
   zEmailOpenedHistoryEvent.extend({ action: z.literal('email.opened') }),
@@ -11419,8 +11432,7 @@ export const zSystemHistoryEvent = z.discriminatedUnion('action', [
   zTelegramUnsubscribedHistoryEvent.extend({ action: z.literal('telegram.unsubscribed') }),
   zTelegramResubscribedHistoryEvent.extend({ action: z.literal('telegram.resubscribed') }),
   zSmsReceivedHistoryEvent.extend({ action: z.literal('sms.received') }),
-  zSmsDeliveredHistoryEvent.extend({ action: z.literal('sms.delivered') }),
-  zSmsUndeliveredHistoryEvent.extend({ action: z.literal('sms.undelivered') }),
+  zMessageUndeliveredHistoryEvent.extend({ action: z.literal('message.undelivered') }),
   zSmsConfirmedHistoryEvent.extend({ action: z.literal('sms.confirmed') }),
   zSmsUnsubscribedHistoryEvent.extend({ action: z.literal('sms.unsubscribed') }),
   zEmailEngagementTrackingGrantedHistoryEvent.extend({ action: z.literal('email.engagement_tracking_granted') }),
@@ -12121,7 +12133,9 @@ export const zWebhookFailure = z.object({
 export const zWebhookOperationalAction = z.enum([
   'audit.entry',
   'needs_attention.opened',
-  'needs_attention.resolved'
+  'needs_attention.resolved',
+  'suppression.added',
+  'suppression.lifted'
 ]);
 
 export const zOperationalWebhookSelection = z.object({

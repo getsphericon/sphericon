@@ -123,7 +123,7 @@ func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 	err := m.client.Event.Query().
 		Where(
 			event.Or(event.ActionIn(systemevent.EmailDeliveryActions...),
-				event.And(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email))),
+				event.And(event.ActionIn(systemevent.MessageSent, systemevent.MessageDelivered), events.OnChannel(channels.Email))),
 			event.CreatedAtGTE(since),
 			event.EmailNotNil(),
 			events.NotCaptured(),

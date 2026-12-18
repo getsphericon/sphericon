@@ -3,6 +3,7 @@ import {
   AutomationGoalAction,
   AutomationStartAction,
   AutomationWaitAction,
+  SystemEventAction,
 } from '../../generated/site/types.gen.ts'
 import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
 import { isInstanceActivity, isSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
@@ -44,6 +45,9 @@ export function automationEventChannels(action: string, use: AutomationEventUse)
   }
   const applicable = systemEventChannels(action)
   const allowed = systemEventChannels(action, use)
+  if (use === 'start' && action === SystemEventAction.MESSAGE_UNDELIVERED) {
+    return { required: true, channels: allowed }
+  }
   return applicable.length > 1
     ? { required: allowed.length < applicable.length, channels: allowed }
     : { required: false, channels: [] }

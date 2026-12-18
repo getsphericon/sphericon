@@ -38,7 +38,7 @@ func TestADeliveryToANewDomainIsAtNoProviderUntilTheLookupJobRuns(t *testing.T) 
 
 	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 	require.Equal(t, http.StatusOK, rec.Code)
-	delivered := acmeEventsTo(t, env, newDomainRecipient, event.Action(systemevent.EmailDelivered))
+	delivered := acmeEventsTo(t, env, newDomainRecipient, event.Action(systemevent.MessageDelivered))
 	before := acmeEventsTo(t, env, newDomainRecipient, mailboxproviders.NotLookedUp())
 	env.EnqueueJob(t, jobs.LookUpRecipientDomainsArgs{})
 	env.PerformEnqueuedJobs(t, jobs.LookUpRecipientDomainsArgs{})

@@ -175,7 +175,11 @@ const subjectless = (id: string, action: string, properties: Record<string, unkn
 test('an email Event names the email by its subject, linked to the Broadcast while it exists', async () => {
   serve(
     emailEvent(testId(1), 'email.opened', { broadcastId: testId(5) }),
-    { ...emailEvent(testId(2), 'email.delivered', { broadcastId: testId(6) }), broadcast: null },
+    {
+      ...emailEvent(testId(2), 'message.delivered', { broadcastId: testId(6) }),
+      broadcast: null,
+      channel: 'email',
+    },
     {
       ...emailEvent(testId(3), 'message.sent', { automationId: testId(7) }),
       channel: 'email',
@@ -531,18 +535,16 @@ test('an Event without what its row names shows the words of its action', async 
 test("an SMS message's delivery state shows, an undelivered one with the provider's error code", async () => {
   serve(
     event(testId(1), 'message.sent', { destination: '+14155550177' }),
-    event(testId(2), 'sms.delivered', { destination: '+14155550177' }),
-    event(testId(3), 'sms.undelivered', { destination: '+14155550177', errorCode: '30003' }),
-    event(testId(4), 'sms.undelivered', { destination: '+14155550177' }),
+    event(testId(2), 'message.delivered', { destination: '+14155550177' }),
+    event(testId(3), 'message.undelivered', { destination: '+14155550177', errorCode: '30003' }),
+    event(testId(4), 'message.undelivered', { destination: '+14155550177' }),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('Message accepted')).toBeVisible()
-  await expect.element(screen.getByText('Text message delivered')).toBeVisible()
+  await expect.element(screen.getByText('Message delivered')).toBeVisible()
   await expect
     .element(screen.getByText('Text message not delivered (error 30003)', { exact: true }))
     .toBeVisible()
-  await expect
-    .element(screen.getByText('Text message not delivered', { exact: true }))
-    .toBeVisible()
+  await expect.element(screen.getByText('Message not delivered', { exact: true })).toBeVisible()
 })

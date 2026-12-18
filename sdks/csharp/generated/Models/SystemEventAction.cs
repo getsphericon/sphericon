@@ -47,9 +47,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         MessageUnconfirmed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "email.delivered")]
+        [EnumMember(Value = "message.delivered")]
         #pragma warning disable CS1591
-        EmailDelivered,
+        MessageDelivered,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "message.undelivered")]
+        #pragma warning disable CS1591
+        MessageUndelivered,
         #pragma warning restore CS1591
         [EnumMember(Value = "email.delayed")]
         #pragma warning disable CS1591
@@ -134,14 +138,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "sms.received")]
         #pragma warning disable CS1591
         SmsReceived,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms.delivered")]
-        #pragma warning disable CS1591
-        SmsDelivered,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "sms.undelivered")]
-        #pragma warning disable CS1591
-        SmsUndelivered,
         #pragma warning restore CS1591
         [EnumMember(Value = "sms.confirmed")]
         #pragma warning disable CS1591

@@ -7,6 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -28,7 +29,13 @@ func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.Webhooks
 func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
-	e, err := h.Webhooks.Create(ctx, auth.TokenScoped(ctx), inputs.WebhookCreate(req))
+	in := inputs.WebhookCreate(req)
+	if webhookendpoints.SelectsSuppression(in.EventTypes) {
+		if err := requireSuppressionSubscription(ctx); err != nil {
+			return nil, err
+		}
+	}
+	e, err := h.Webhooks.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -54,6 +61,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
+	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
 	e, err := h.Webhooks.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -70,4 +78,8 @@ func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.Webhoo
 		return err
 	}
 	return nil
+}
+
+func requireSuppressionSubscription(ctx context.Context) error {
+	return auth.RequireTokenScopes(ctx, apitokens.ScopeSuppressionsWrite)
 }

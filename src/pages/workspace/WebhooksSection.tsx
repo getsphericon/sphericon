@@ -77,11 +77,15 @@ import { withPage } from '../../searchSchemas.ts'
 import { actionFilter } from '../../utils/actionFilter.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
 import { webhooksListQuery } from '../../utils/listQueries.ts'
+import { can } from '../../utils/permissions.ts'
 import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
 
 function useWebhookOptions(workspaceId: string) {
   const auditOffered = useAuditLogOffered(workspaceId)
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const suppressionsOffered = can(workspace, 'suppressions:manage')
   const groups = useEventActionGroups()
   const recorded = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const customerActions = (recorded.data?.actions ?? []).filter(
@@ -92,9 +96,18 @@ function useWebhookOptions(workspaceId: string) {
       ...Object.values(SystemEventAction),
       ...customerActions,
       ...Object.values(InstanceActivityAction),
-      ...Object.values(WebhookOperationalAction).filter(
-        (action) => action !== WebhookOperationalAction.AUDIT_ENTRY || auditOffered,
-      ),
+      ...Object.values(WebhookOperationalAction).filter((action) => {
+        if (action === WebhookOperationalAction.AUDIT_ENTRY) {
+          return auditOffered
+        }
+        if (
+          action === WebhookOperationalAction.SUPPRESSION_ADDED ||
+          action === WebhookOperationalAction.SUPPRESSION_LIFTED
+        ) {
+          return suppressionsOffered
+        }
+        return true
+      }),
     ]),
   ).flatMap(({ group, items }) => {
     const values = items.flatMap((action) => {

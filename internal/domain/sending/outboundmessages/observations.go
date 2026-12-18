@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -38,8 +39,11 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 			return o, false
 		}
 		o.MessageID, o.Action = e.OutboundMessageID, e.Action
-	case *sendingevents.EmailDelivery:
-		if e.Action != systemevent.EmailDelivered && e.Action != systemevent.EmailBounced && e.Action != systemevent.EmailComplained {
+	case *sendingevents.MessageDelivery:
+		if e.Channel == channels.SMS {
+			return o, false
+		}
+		if e.Action != systemevent.MessageDelivered && e.Action != systemevent.EmailBounced && e.Action != systemevent.EmailComplained {
 			return o, false
 		}
 		o.MessageID, o.Action, o.BounceKind = e.OutboundMessageID, e.Action, e.BounceKind
@@ -74,7 +78,7 @@ func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observa
 	case contactevents.NameMessageUnsubscribed:
 		_, err := m.StampUnsubscribed(ctx, s, o.MessageID, o.ObservedAt)
 		return err
-	case systemevent.EmailDelivered:
+	case systemevent.MessageDelivered:
 		return stampDelivery(ctx, s, o.MessageID, ResultDelivered, o.ObservedAt)
 	case systemevent.EmailBounced:
 		if err := stampDelivery(ctx, s, o.MessageID, ResultBounced, o.ObservedAt); err != nil {

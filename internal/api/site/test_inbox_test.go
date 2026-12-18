@@ -257,7 +257,7 @@ func TestTheOutboundMessageOfACapturedSendIsStampedDeliveredOnceAndNothingBounce
 	assert.NotNil(t, row.DeliveredAt)
 	assert.Nil(t, row.BouncedAt)
 	assert.Nil(t, row.ComplainedAt)
-	env.QueuedOne(t, systemevent.EmailDelivered, map[string]any{"outboundMessageId": sent.ID})
+	env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": sent.ID})
 	bounced := env.QueuedMatching(t, systemevent.EmailBounced, map[string]any{"outboundMessageId": sent.ID})
 	assert.Empty(t, bounced)
 	complained := env.QueuedMatching(t, systemevent.EmailComplained, map[string]any{"outboundMessageId": sent.ID})

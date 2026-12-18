@@ -7,6 +7,8 @@ const (
 	AuditEntry             = "audit.entry"
 	NeedsAttentionOpened   = "needs_attention.opened"
 	NeedsAttentionResolved = "needs_attention.resolved"
+	SuppressionAdded       = "suppression.added"
+	SuppressionLifted      = "suppression.lifted"
 )
 
 // OperationalWebhookActions names every explicit webhook subscription.
@@ -14,4 +16,6 @@ var OperationalWebhookActions = []string{
 	AuditEntry,
 	NeedsAttentionOpened,
 	NeedsAttentionResolved,
+	SuppressionAdded,
+	SuppressionLifted,
 }

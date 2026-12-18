@@ -67,12 +67,20 @@ func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomat
 	return got.ID
 }
 
-// eventTrigger is the Trigger on the Event action, with no filter.
-func eventTrigger(action string) externalapi.AutomationTriggerInput {
-	selection, err := convert.Document[externalapi.AutomationStartSelectionInput](eventmatcher.Matcher{Action: action}.Selection())
+func eventSelection[T any, PT interface {
+	*T
+	json.Unmarshaler
+}](action string) T {
+	selection, err := convert.Document[T, PT](eventmatcher.Matcher{Action: action}.Selection())
 	if err != nil {
 		panic(err)
 	}
+	return selection
+}
+
+// eventTrigger is the Trigger on the Event action, with no filter.
+func eventTrigger(action string) externalapi.AutomationTriggerInput {
+	selection := eventSelection[externalapi.AutomationStartSelectionInput](action)
 	return externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(
 		externalapi.EventTriggerInput{Kind: externalapi.EventTriggerInputKindEvent, Selection: selection},
 	)}
@@ -213,9 +221,9 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 	w.t.Helper()
 	return w.publishAutomation("keyed", &externalapi.CreateAutomationInput{
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
-			Kind: externalapi.EventTriggerInputKindEvent, Selection: eventTrigger(a.TriggerEvent).OneOf.EventTriggerInput.Selection, EnrollmentKey: externalapi.NewOptString(a.Key),
+			Kind: externalapi.EventTriggerInputKindEvent, Selection: eventSelection[externalapi.AutomationStartSelectionInput](a.TriggerEvent), EnrollmentKey: externalapi.NewOptString(a.Key),
 		})},
-		ExitEvents: []externalapi.AutomationExitMatcherInput{{Action: a.ExitEvent}},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{{Selection: eventSelection[externalapi.AutomationExitSelectionInput](a.ExitEvent)}},
 		Steps: rootPath(
 			w.emailStep(a.Subject, "Thank you for your order"),
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitStepInputAutomationStepInputSum(externalapi.WaitStepInput{
@@ -389,7 +397,7 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 		Name:           externalapi.StepName(a.Name),
 		TimeoutSeconds: narrow.Int32(int64(a.Timeout / time.Second)),
 		Awaits: externalapi.WaitForEventAwaitsInput{OneOf: externalapi.NewAwaitedEventInputWaitForEventAwaitsInputSum(
-			externalapi.AwaitedEventInput{Kind: externalapi.AwaitedEventInputKindEvent, Matchers: []externalapi.EventMatcherInput{{Action: a.Awaited}}},
+			externalapi.AwaitedEventInput{Kind: externalapi.AwaitedEventInputKindEvent, Matchers: []externalapi.WaitEventMatcherInput{{Selection: eventSelection[externalapi.AutomationWaitSelectionInput](a.Awaited)}}},
 		)},
 		Arrived:  externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.ArrivedSubject, a.ArrivedText)}},
 		TimedOut: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.TimedOutSubject, a.TimedOutSubject)}},

@@ -46,7 +46,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	default:
 		return fmt.Errorf("lookup contact %q: %w", address, err)
 	}
-	ev := &sendingevents.EmailDelivery{
+	ev := &sendingevents.MessageDelivery{
 		ObservedAt:        tx.Now,
 		Action:            actionOf(n.Kind),
 		WorkspaceID:       tx.Scoped.WorkspaceID(),
@@ -57,6 +57,10 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,
 		DedupID:           tx.DedupKey(n.ID) + "/" + address,
+	}
+	if n.Kind == inbound.Delivery {
+		ev.IntegrationID = tx.Integration.ID
+		ev.Reason = ""
 	}
 	if n.Kind == inbound.Delivery || n.Kind == inbound.Complaint {
 		// Kept on the Event, so a later change of the Inbound adapter changes no past figure (ADR 0232).
@@ -89,6 +93,9 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	}
 	if msg != nil {
 		ev.OutboundMessageID = msg.ID
+		if n.Kind == inbound.Delivery {
+			ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)
+		}
 		ev.Surface = string(msg.Kind)
 		ev.AutomationID = lo.FromPtr(msg.AutomationID)
 		ev.BroadcastID = lo.FromPtr(msg.BroadcastID)
@@ -166,7 +173,7 @@ func recipientStatus(code string) bool {
 func actionOf(k inbound.Kind) string {
 	switch k {
 	case inbound.Delivery:
-		return systemevent.EmailDelivered
+		return systemevent.MessageDelivered
 	case inbound.Delay:
 		return systemevent.EmailDelayed
 	case inbound.Drop:

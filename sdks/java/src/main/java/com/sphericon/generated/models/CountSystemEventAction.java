@@ -18,7 +18,8 @@ public enum CountSystemEventAction implements ValuedEnum {
     MessageSkipped("message.skipped"),
     MessageFailed("message.failed"),
     MessageUnconfirmed("message.unconfirmed"),
-    EmailDelivered("email.delivered"),
+    MessageDelivered("message.delivered"),
+    MessageUndelivered("message.undelivered"),
     EmailDelayed("email.delayed"),
     EmailDropped("email.dropped"),
     EmailOpened("email.opened"),
@@ -40,8 +41,6 @@ public enum CountSystemEventAction implements ValuedEnum {
     TelegramUnsubscribed("telegram.unsubscribed"),
     TelegramResubscribed("telegram.resubscribed"),
     SmsReceived("sms.received"),
-    SmsDelivered("sms.delivered"),
-    SmsUndelivered("sms.undelivered"),
     SmsConfirmed("sms.confirmed"),
     SmsUnsubscribed("sms.unsubscribed"),
     EmailEngagement_tracking_granted("email.engagement_tracking_granted"),
@@ -71,7 +70,8 @@ public enum CountSystemEventAction implements ValuedEnum {
             case "message.skipped": return MessageSkipped;
             case "message.failed": return MessageFailed;
             case "message.unconfirmed": return MessageUnconfirmed;
-            case "email.delivered": return EmailDelivered;
+            case "message.delivered": return MessageDelivered;
+            case "message.undelivered": return MessageUndelivered;
             case "email.delayed": return EmailDelayed;
             case "email.dropped": return EmailDropped;
             case "email.opened": return EmailOpened;
@@ -93,8 +93,6 @@ public enum CountSystemEventAction implements ValuedEnum {
             case "telegram.unsubscribed": return TelegramUnsubscribed;
             case "telegram.resubscribed": return TelegramResubscribed;
             case "sms.received": return SmsReceived;
-            case "sms.delivered": return SmsDelivered;
-            case "sms.undelivered": return SmsUndelivered;
             case "sms.confirmed": return SmsConfirmed;
             case "sms.unsubscribed": return SmsUnsubscribed;
             case "email.engagement_tracking_granted": return EmailEngagement_tracking_granted;

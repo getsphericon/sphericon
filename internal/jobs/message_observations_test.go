@@ -38,8 +38,8 @@ func TestMessageProjectionsKeepEarliestObservationsDespiteHandlingOrderAndWorker
 			ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
 			OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
 		}))
-		for _, action := range []string{systemevent.EmailDelivered, systemevent.EmailBounced, systemevent.EmailComplained} {
-			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailDelivery{
+		for _, action := range []string{systemevent.MessageDelivered, systemevent.EmailBounced, systemevent.EmailComplained} {
+			require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.MessageDelivery{
 				Action: action, WorkspaceID: fixtures.AcmeID,
 				ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail,
 				OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: observed,
@@ -85,7 +85,7 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 					Action: systemevent.EmailOpened, WorkspaceID: fixtures.InitechID, ContactID: contactID,
 					Email: msg.Destination, OutboundMessageID: id,
 				}))
-				require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.EmailDelivery{
+				require.NoError(t, env.Bus.Publish(t.Context(), &sendingevents.MessageDelivery{
 					Action: systemevent.EmailBounced, WorkspaceID: fixtures.InitechID, ContactID: contactID,
 					Email: msg.Destination, OutboundMessageID: id,
 				}))

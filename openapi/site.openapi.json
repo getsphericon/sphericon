@@ -26202,11 +26202,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -26444,11 +26444,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -27420,11 +27420,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -27978,11 +27978,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -33133,7 +33133,8 @@
           "message.skipped",
           "message.failed",
           "message.unconfirmed",
-          "email.delivered",
+          "message.delivered",
+          "message.undelivered",
           "email.delayed",
           "email.dropped",
           "email.opened",
@@ -33155,8 +33156,6 @@
           "telegram.unsubscribed",
           "telegram.resubscribed",
           "sms.received",
-          "sms.delivered",
-          "sms.undelivered",
           "sms.confirmed",
           "sms.unsubscribed",
           "email.engagement_tracking_granted",
@@ -35099,57 +35098,6 @@
           "action": {
             "type": "string",
             "enum": ["email.delayed"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["email"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "email",
-          "identity": "optional",
-          "erasure": "anonymize",
-          "anonymousProperties": ["sendingDomain", "bounceKind"],
-          "filterKeys": [],
-          "channelUses": [
-            {
-              "channel": "email",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": false,
-                "start": false,
-                "exit": false,
-                "goal": false,
-                "wait": false,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "EmailDeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["email.delivered"]
           },
           "channel": {
             "type": "string",
@@ -38514,6 +38462,142 @@
           ]
         }
       },
+      "MessageDeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["message.delivered"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "message",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["channel", "sendingDomain", "surface"],
+          "filterKeys": ["integrationId"],
+          "filterChannels": [
+            {
+              "key": "integrationId",
+              "channels": ["sms"]
+            }
+          ],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": false,
+                "start": false,
+                "exit": false,
+                "goal": false,
+                "wait": false,
+                "webhook": true
+              }
+            },
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "MessageDeliveryChannel": {
+        "type": "string",
+        "enum": ["email", "sms"],
+        "description": "Channels whose providers report final delivery."
+      },
+      "MessageDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "MessageEngagement": {
         "type": "string",
         "enum": ["opened", "clicked"],
@@ -39025,6 +39109,50 @@
                 "exit": false,
                 "goal": false,
                 "wait": false,
+                "webhook": true
+              }
+            }
+          ]
+        }
+      },
+      "MessageUndeliveredHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["message.undelivered"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "properties": {
+            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "message",
+          "identity": "optional",
+          "erasure": "anonymize",
+          "anonymousProperties": ["channel", "surface", "reason"],
+          "filterKeys": ["integrationId", "errorCode", "reason"],
+          "channelUses": [
+            {
+              "channel": "sms",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
                 "webhook": true
               }
             }
@@ -42260,11 +42388,11 @@
           "onsite_form.clicked",
           "onsite_form.submitted",
           "sms.confirmed",
-          "sms.delivered",
+          "message.delivered",
           "sms.engagement_tracking_denied",
           "sms.engagement_tracking_granted",
           "sms.received",
-          "sms.undelivered",
+          "message.undelivered",
           "sms.unsubscribed",
           "telegram.bound",
           "telegram.engagement_tracking_denied",
@@ -58579,91 +58707,6 @@
         },
         "description": "Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number"
       },
-      "SmsDeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["sms.delivered"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "sms",
-          "identity": "linked",
-          "erasure": "anonymize",
-          "anonymousProperties": [],
-          "filterKeys": ["integrationId", "errorCode"],
-          "channelUses": [
-            {
-              "channel": "sms",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
-                "webhook": true
-              }
-            }
-          ]
-        }
-      },
-      "SmsDeliveryEventProperties": {
-        "type": "object",
-        "required": ["destination"],
-        "properties": {
-          "broadcastId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "automationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "outboundMessageId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "destination": {
-            "type": "string"
-          },
-          "integrationId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "surface": {
-            "type": "string"
-          },
-          "sendingSource": {
-            "type": "string"
-          },
-          "errorCode": {
-            "type": "string"
-          }
-        }
-      },
       "SmsEngagementTrackingDeniedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -58929,57 +58972,6 @@
         },
         "description": "A Step that sends an SMS, as a request writes it",
         "additionalProperties": false
-      },
-      "SmsUndeliveredHistoryEvent": {
-        "type": "object",
-        "required": ["action", "channel", "properties"],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": ["sms.undelivered"]
-          },
-          "channel": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "properties": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SmsDeliveryEventProperties"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "redacted": {
-            "type": "boolean",
-            "description": "True when Erasure has removed the identity and personal properties."
-          }
-        },
-        "description": "The public details of a System event. The containing history row supplies identity and time.",
-        "x-system-event": {
-          "group": "sms",
-          "identity": "linked",
-          "erasure": "anonymize",
-          "anonymousProperties": [],
-          "filterKeys": ["integrationId", "errorCode"],
-          "channelUses": [
-            {
-              "channel": "sms",
-              "uses": {
-                "history": true,
-                "count": true,
-                "rule": true,
-                "start": true,
-                "exit": true,
-                "goal": true,
-                "wait": true,
-                "webhook": true
-              }
-            }
-          ]
-        }
       },
       "SmsUnsubscribedHistoryEvent": {
         "type": "object",
@@ -59605,6 +59597,11 @@
         "enum": ["email", "telegram", "sms"],
         "description": "A Channel a destination can be suppressed on"
       },
+      "SuppressionOrigin": {
+        "type": "string",
+        "enum": ["manual", "provider", "imported"],
+        "description": "The origin of an effective Suppression transition."
+      },
       "SuppressionReason": {
         "type": "string",
         "enum": ["bounce", "soft_bounce_run", "complaint", "manual"],
@@ -59623,7 +59620,8 @@
           "message.skipped",
           "message.failed",
           "message.unconfirmed",
-          "email.delivered",
+          "message.delivered",
+          "message.undelivered",
           "email.delayed",
           "email.dropped",
           "email.opened",
@@ -59645,8 +59643,6 @@
           "telegram.unsubscribed",
           "telegram.resubscribed",
           "sms.received",
-          "sms.delivered",
-          "sms.undelivered",
           "sms.confirmed",
           "sms.unsubscribed",
           "email.engagement_tracking_granted",
@@ -59719,7 +59715,7 @@
             "$ref": "#/components/schemas/MessageUnconfirmedHistoryEvent"
           },
           {
-            "$ref": "#/components/schemas/EmailDeliveredHistoryEvent"
+            "$ref": "#/components/schemas/MessageDeliveredHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/EmailDelayedHistoryEvent"
@@ -59785,10 +59781,7 @@
             "$ref": "#/components/schemas/SmsReceivedHistoryEvent"
           },
           {
-            "$ref": "#/components/schemas/SmsDeliveredHistoryEvent"
-          },
-          {
-            "$ref": "#/components/schemas/SmsUndeliveredHistoryEvent"
+            "$ref": "#/components/schemas/MessageUndeliveredHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/SmsConfirmedHistoryEvent"
@@ -59838,7 +59831,7 @@
             "message.skipped": "#/components/schemas/MessageSkippedHistoryEvent",
             "message.failed": "#/components/schemas/MessageFailedHistoryEvent",
             "message.unconfirmed": "#/components/schemas/MessageUnconfirmedHistoryEvent",
-            "email.delivered": "#/components/schemas/EmailDeliveredHistoryEvent",
+            "message.delivered": "#/components/schemas/MessageDeliveredHistoryEvent",
             "email.delayed": "#/components/schemas/EmailDelayedHistoryEvent",
             "email.dropped": "#/components/schemas/EmailDroppedHistoryEvent",
             "email.opened": "#/components/schemas/EmailOpenedHistoryEvent",
@@ -59860,8 +59853,7 @@
             "telegram.unsubscribed": "#/components/schemas/TelegramUnsubscribedHistoryEvent",
             "telegram.resubscribed": "#/components/schemas/TelegramResubscribedHistoryEvent",
             "sms.received": "#/components/schemas/SmsReceivedHistoryEvent",
-            "sms.delivered": "#/components/schemas/SmsDeliveredHistoryEvent",
-            "sms.undelivered": "#/components/schemas/SmsUndeliveredHistoryEvent",
+            "message.undelivered": "#/components/schemas/MessageUndeliveredHistoryEvent",
             "sms.confirmed": "#/components/schemas/SmsConfirmedHistoryEvent",
             "sms.unsubscribed": "#/components/schemas/SmsUnsubscribedHistoryEvent",
             "email.engagement_tracking_granted": "#/components/schemas/EmailEngagementTrackingGrantedHistoryEvent",
@@ -62217,7 +62209,13 @@
       },
       "WebhookOperationalAction": {
         "type": "string",
-        "enum": ["audit.entry", "needs_attention.opened", "needs_attention.resolved"],
+        "enum": [
+          "audit.entry",
+          "needs_attention.opened",
+          "needs_attention.resolved",
+          "suppression.added",
+          "suppression.lifted"
+        ],
         "description": "Operational Events available by explicit subscription."
       },
       "WebhookTestResult": {

@@ -79,7 +79,7 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 }
 
 func TestRuleSelectionRefusesEmailDelivery(t *testing.T) {
-	ruleSelectionRefusal(t, "system", systemevent.EmailDelivered)
+	ruleSelectionRefusal(t, "system", systemevent.EmailDelayed)
 }
 
 func TestRuleSelectionRefusesACustomerImpersonatingEmailDelivery(t *testing.T) {

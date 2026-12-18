@@ -7143,16 +7143,16 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionOnsiteFormSubmitted
 	case AutomationExitActionSMSConfirmed:
 		*s = AutomationExitActionSMSConfirmed
-	case AutomationExitActionSMSDelivered:
-		*s = AutomationExitActionSMSDelivered
+	case AutomationExitActionMessageDelivered:
+		*s = AutomationExitActionMessageDelivered
 	case AutomationExitActionSMSEngagementTrackingDenied:
 		*s = AutomationExitActionSMSEngagementTrackingDenied
 	case AutomationExitActionSMSEngagementTrackingGranted:
 		*s = AutomationExitActionSMSEngagementTrackingGranted
 	case AutomationExitActionSMSReceived:
 		*s = AutomationExitActionSMSReceived
-	case AutomationExitActionSMSUndelivered:
-		*s = AutomationExitActionSMSUndelivered
+	case AutomationExitActionMessageUndelivered:
+		*s = AutomationExitActionMessageUndelivered
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
 	case AutomationExitActionTelegramBound:
@@ -8201,16 +8201,16 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionOnsiteFormSubmitted
 	case AutomationGoalActionSMSConfirmed:
 		*s = AutomationGoalActionSMSConfirmed
-	case AutomationGoalActionSMSDelivered:
-		*s = AutomationGoalActionSMSDelivered
+	case AutomationGoalActionMessageDelivered:
+		*s = AutomationGoalActionMessageDelivered
 	case AutomationGoalActionSMSEngagementTrackingDenied:
 		*s = AutomationGoalActionSMSEngagementTrackingDenied
 	case AutomationGoalActionSMSEngagementTrackingGranted:
 		*s = AutomationGoalActionSMSEngagementTrackingGranted
 	case AutomationGoalActionSMSReceived:
 		*s = AutomationGoalActionSMSReceived
-	case AutomationGoalActionSMSUndelivered:
-		*s = AutomationGoalActionSMSUndelivered
+	case AutomationGoalActionMessageUndelivered:
+		*s = AutomationGoalActionMessageUndelivered
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
 	case AutomationGoalActionTelegramBound:
@@ -12701,16 +12701,16 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionOnsiteFormSubmitted
 	case AutomationStartActionSMSConfirmed:
 		*s = AutomationStartActionSMSConfirmed
-	case AutomationStartActionSMSDelivered:
-		*s = AutomationStartActionSMSDelivered
+	case AutomationStartActionMessageDelivered:
+		*s = AutomationStartActionMessageDelivered
 	case AutomationStartActionSMSEngagementTrackingDenied:
 		*s = AutomationStartActionSMSEngagementTrackingDenied
 	case AutomationStartActionSMSEngagementTrackingGranted:
 		*s = AutomationStartActionSMSEngagementTrackingGranted
 	case AutomationStartActionSMSReceived:
 		*s = AutomationStartActionSMSReceived
-	case AutomationStartActionSMSUndelivered:
-		*s = AutomationStartActionSMSUndelivered
+	case AutomationStartActionMessageUndelivered:
+		*s = AutomationStartActionMessageUndelivered
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
 	case AutomationStartActionTelegramBound:
@@ -16228,16 +16228,16 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionOnsiteFormSubmitted
 	case AutomationWaitActionSMSConfirmed:
 		*s = AutomationWaitActionSMSConfirmed
-	case AutomationWaitActionSMSDelivered:
-		*s = AutomationWaitActionSMSDelivered
+	case AutomationWaitActionMessageDelivered:
+		*s = AutomationWaitActionMessageDelivered
 	case AutomationWaitActionSMSEngagementTrackingDenied:
 		*s = AutomationWaitActionSMSEngagementTrackingDenied
 	case AutomationWaitActionSMSEngagementTrackingGranted:
 		*s = AutomationWaitActionSMSEngagementTrackingGranted
 	case AutomationWaitActionSMSReceived:
 		*s = AutomationWaitActionSMSReceived
-	case AutomationWaitActionSMSUndelivered:
-		*s = AutomationWaitActionSMSUndelivered
+	case AutomationWaitActionMessageUndelivered:
+		*s = AutomationWaitActionMessageUndelivered
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
 	case AutomationWaitActionTelegramBound:
@@ -35441,8 +35441,10 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionMessageFailed
 	case CountSystemEventActionMessageUnconfirmed:
 		*s = CountSystemEventActionMessageUnconfirmed
-	case CountSystemEventActionEmailDelivered:
-		*s = CountSystemEventActionEmailDelivered
+	case CountSystemEventActionMessageDelivered:
+		*s = CountSystemEventActionMessageDelivered
+	case CountSystemEventActionMessageUndelivered:
+		*s = CountSystemEventActionMessageUndelivered
 	case CountSystemEventActionEmailDelayed:
 		*s = CountSystemEventActionEmailDelayed
 	case CountSystemEventActionEmailDropped:
@@ -35485,10 +35487,6 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionTelegramResubscribed
 	case CountSystemEventActionSMSReceived:
 		*s = CountSystemEventActionSMSReceived
-	case CountSystemEventActionSMSDelivered:
-		*s = CountSystemEventActionSMSDelivered
-	case CountSystemEventActionSMSUndelivered:
-		*s = CountSystemEventActionSMSUndelivered
 	case CountSystemEventActionSMSConfirmed:
 		*s = CountSystemEventActionSMSConfirmed
 	case CountSystemEventActionSMSUnsubscribed:
@@ -90173,16 +90171,16 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionOnsiteFormSubmitted
 	case RuleTriggerActionSMSConfirmed:
 		*s = RuleTriggerActionSMSConfirmed
-	case RuleTriggerActionSMSDelivered:
-		*s = RuleTriggerActionSMSDelivered
+	case RuleTriggerActionMessageDelivered:
+		*s = RuleTriggerActionMessageDelivered
 	case RuleTriggerActionSMSEngagementTrackingDenied:
 		*s = RuleTriggerActionSMSEngagementTrackingDenied
 	case RuleTriggerActionSMSEngagementTrackingGranted:
 		*s = RuleTriggerActionSMSEngagementTrackingGranted
 	case RuleTriggerActionSMSReceived:
 		*s = RuleTriggerActionSMSReceived
-	case RuleTriggerActionSMSUndelivered:
-		*s = RuleTriggerActionSMSUndelivered
+	case RuleTriggerActionMessageUndelivered:
+		*s = RuleTriggerActionMessageUndelivered
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
 	case RuleTriggerActionTelegramBound:
@@ -105785,8 +105783,10 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionMessageFailed
 	case SystemEventActionMessageUnconfirmed:
 		*s = SystemEventActionMessageUnconfirmed
-	case SystemEventActionEmailDelivered:
-		*s = SystemEventActionEmailDelivered
+	case SystemEventActionMessageDelivered:
+		*s = SystemEventActionMessageDelivered
+	case SystemEventActionMessageUndelivered:
+		*s = SystemEventActionMessageUndelivered
 	case SystemEventActionEmailDelayed:
 		*s = SystemEventActionEmailDelayed
 	case SystemEventActionEmailDropped:
@@ -105829,10 +105829,6 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionTelegramResubscribed
 	case SystemEventActionSMSReceived:
 		*s = SystemEventActionSMSReceived
-	case SystemEventActionSMSDelivered:
-		*s = SystemEventActionSMSDelivered
-	case SystemEventActionSMSUndelivered:
-		*s = SystemEventActionSMSUndelivered
 	case SystemEventActionSMSConfirmed:
 		*s = SystemEventActionSMSConfirmed
 	case SystemEventActionSMSUnsubscribed:
@@ -120939,6 +120935,10 @@ func (s *WebhookOperationalAction) Decode(d *jx.Decoder) error {
 		*s = WebhookOperationalActionNeedsAttentionOpened
 	case WebhookOperationalActionNeedsAttentionResolved:
 		*s = WebhookOperationalActionNeedsAttentionResolved
+	case WebhookOperationalActionSuppressionAdded:
+		*s = WebhookOperationalActionSuppressionAdded
+	case WebhookOperationalActionSuppressionLifted:
+		*s = WebhookOperationalActionSuppressionLifted
 	default:
 		*s = WebhookOperationalAction(v)
 	}

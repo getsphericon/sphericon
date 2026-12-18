@@ -17,7 +17,8 @@ const (
 	MessageSkipped                    = "message.skipped"
 	MessageFailed                     = "message.failed"
 	MessageUnconfirmed                = "message.unconfirmed"
-	EmailDelivered                    = "email.delivered"
+	MessageDelivered                  = "message.delivered"
+	MessageUndelivered                = "message.undelivered"
 	EmailDelayed                      = "email.delayed"
 	EmailDropped                      = "email.dropped"
 	EmailOpened                       = "email.opened"
@@ -39,8 +40,6 @@ const (
 	TelegramUnsubscribed              = "telegram.unsubscribed"
 	TelegramResubscribed              = "telegram.resubscribed"
 	SmsReceived                       = "sms.received"
-	SmsDelivered                      = "sms.delivered"
-	SmsUndelivered                    = "sms.undelivered"
 	SmsConfirmed                      = "sms.confirmed"
 	SmsUnsubscribed                   = "sms.unsubscribed"
 	EmailEngagementTrackingGranted    = "email.engagement_tracking_granted"
@@ -67,7 +66,8 @@ var Actions = []string{
 	MessageSkipped,
 	MessageFailed,
 	MessageUnconfirmed,
-	EmailDelivered,
+	MessageDelivered,
+	MessageUndelivered,
 	EmailDelayed,
 	EmailDropped,
 	EmailOpened,
@@ -89,8 +89,6 @@ var Actions = []string{
 	TelegramUnsubscribed,
 	TelegramResubscribed,
 	SmsReceived,
-	SmsDelivered,
-	SmsUndelivered,
 	SmsConfirmed,
 	SmsUnsubscribed,
 	EmailEngagementTrackingGranted,

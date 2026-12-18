@@ -264,7 +264,7 @@ func TestExternalEventsRefuseSMSActions(t *testing.T) {
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: systemevent.SmsDelivered}},
+		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: systemevent.MessageDelivered}},
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")

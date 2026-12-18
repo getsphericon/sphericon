@@ -29,8 +29,11 @@ enum CountSystemEventAction {
   /** The provider may have accepted the Outbound message. */
   messageUnconfirmed: "message.unconfirmed",
 
-  /** An email reached the recipient's server */
-  emailDelivered: "email.delivered",
+  /** The Channel reported delivery of the message. */
+  messageDelivered: "message.delivered",
+
+  /** The Channel reported that the message did not reach the recipient. */
+  messageUndelivered: "message.undelivered",
 
   /** The recipient's server deferred an email */
   emailDelayed: "email.delayed",
@@ -96,12 +99,6 @@ enum CountSystemEventAction {
 
   /** The Contact sent a text to an SMS Integration's sender */
   smsReceived: "sms.received",
-
-  /** A text reached the Contact's phone */
-  smsDelivered: "sms.delivered",
-
-  /** A text did not reach the Contact's phone */
-  smsUndelivered: "sms.undelivered",
 
   /** The Contact confirmed its phone number for SMS marketing */
   smsConfirmed: "sms.confirmed",

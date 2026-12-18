@@ -2337,6 +2337,7 @@ func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhooke
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
+		// webhookendpointsUpdateInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsUpdateInput
 }

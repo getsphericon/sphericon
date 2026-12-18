@@ -137,7 +137,7 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 		{Email: externalapi.NewOptNilEmailAddress(email)},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.EmailDelivery{
+	require.NoError(t, env.Bus.Publish(ctx, &sendingevents.MessageDelivery{
 		WorkspaceID: fixtures.AcmeID, Action: systemevent.EmailBounced, Email: email,
 		BounceKind: systemevent.BounceKindHard, ProviderMessageID: "unmatched-provider-message",
 	}))

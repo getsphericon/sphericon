@@ -2353,7 +2353,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -2361,7 +2361,7 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -2726,7 +2726,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -2734,7 +2734,7 @@ func (s AutomationGoalAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -3836,7 +3836,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -3844,7 +3844,7 @@ func (s AutomationStartAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -4808,7 +4808,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -4816,7 +4816,7 @@ func (s AutomationWaitAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -12333,7 +12333,9 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "message.unconfirmed":
 		return nil
-	case "email.delivered":
+	case "message.delivered":
+		return nil
+	case "message.undelivered":
 		return nil
 	case "email.delayed":
 		return nil
@@ -12376,10 +12378,6 @@ func (s CountSystemEventAction) Validate() error {
 	case "telegram.resubscribed":
 		return nil
 	case "sms.received":
-		return nil
-	case "sms.delivered":
-		return nil
-	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -28620,7 +28618,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.confirmed":
 		return nil
-	case "sms.delivered":
+	case "message.delivered":
 		return nil
 	case "sms.engagement_tracking_denied":
 		return nil
@@ -28628,7 +28626,7 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "sms.received":
 		return nil
-	case "sms.undelivered":
+	case "message.undelivered":
 		return nil
 	case "sms.unsubscribed":
 		return nil
@@ -33868,7 +33866,9 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "message.unconfirmed":
 		return nil
-	case "email.delivered":
+	case "message.delivered":
+		return nil
+	case "message.undelivered":
 		return nil
 	case "email.delayed":
 		return nil
@@ -33911,10 +33911,6 @@ func (s SystemEventAction) Validate() error {
 	case "telegram.resubscribed":
 		return nil
 	case "sms.received":
-		return nil
-	case "sms.delivered":
-		return nil
-	case "sms.undelivered":
 		return nil
 	case "sms.confirmed":
 		return nil
@@ -39672,6 +39668,10 @@ func (s WebhookOperationalAction) Validate() error {
 	case "needs_attention.opened":
 		return nil
 	case "needs_attention.resolved":
+		return nil
+	case "suppression.added":
+		return nil
+	case "suppression.lifted":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

@@ -61,7 +61,7 @@ const (
 // may name it (a sent-by test). Web push joins them when it is built.
 var MessageActions = slices.Concat(EmailDeliveryActions, MessageOutcomeActions, []string{
 	EmailOpened, MessageClicked, EmailUnsubscribed,
-	SmsDelivered, SmsUndelivered, SmsUnsubscribed,
+	MessageDelivered, MessageUndelivered, SmsUnsubscribed,
 	TelegramUnsubscribed,
 })
 
@@ -69,10 +69,9 @@ var MessageActions = slices.Concat(EmailDeliveryActions, MessageOutcomeActions, 
 var MessageOutcomeActions = []string{MessageSent, MessageSkipped, MessageFailed, MessageUnconfirmed}
 
 // EmailDeliveryActions are the System events of what became of an email's
-// delivery (a Delivery notice on email, ADR 0053): the Events whose recipient addresses name the
-// domains a Mailbox provider is looked up for (ADR 0185).
+// delivery (ADR 0053). The cross-Channel delivery action is selected separately by Channel.
 var EmailDeliveryActions = []string{
-	EmailDelivered, EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
+	EmailDelayed, EmailDropped, EmailBounced, EmailComplained,
 }
 
 // UnsubscribedActions is the Event of an opt-out on each Channel: `<channel>.unsubscribed`.

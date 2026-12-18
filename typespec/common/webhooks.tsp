@@ -7,6 +7,8 @@ enum WebhookOperationalAction {
   auditEntry: "audit.entry",
   attentionOpened: "needs_attention.opened",
   attentionResolved: "needs_attention.resolved",
+  suppressionAdded: "suppression.added",
+  suppressionLifted: "suppression.lifted",
 }
 
 model InstanceActivityWebhookSelection {

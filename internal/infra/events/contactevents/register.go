@@ -13,6 +13,8 @@ import (
 // Register adds the contacts context's event types to r.
 func Register(r *events.Registry) {
 	r.Register(NameSmsOptOutRecorded, func() events.DomainEvent { return &SmsOptOutRecorded{} })
+	r.Register(NameSuppressionAdded, func() events.DomainEvent { return &SuppressionChange{} })
+	r.Register(NameSuppressionLifted, func() events.DomainEvent { return &SuppressionChange{} })
 	r.Register(NameEmailSuppressionRecorded, func() events.DomainEvent { return &EmailSuppressionRecorded{} })
 	r.Register(NameSmsSuppressionRecorded, func() events.DomainEvent { return &SmsSuppressionRecorded{} })
 	r.Register(NameMessageUnsubscribed, func() events.DomainEvent { return &MessageUnsubscribed{} })

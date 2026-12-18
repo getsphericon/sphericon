@@ -444,15 +444,18 @@ export const systemEventCatalogue = {
       "surface": "string"
     }
   },
-  "email.delivered": {
-    "group": "email",
+  "message.delivered": {
+    "group": "message",
     "identity": "optional",
     "erasure": "anonymize",
     "anonymousProperties": [
+      "channel",
       "sendingDomain",
-      "bounceKind"
+      "surface"
     ],
-    "filterKeys": [],
+    "filterKeys": [
+      "integrationId"
+    ],
     "channelUses": [
       {
         "channel": "email",
@@ -466,9 +469,29 @@ export const systemEventCatalogue = {
           "wait": false,
           "webhook": true
         }
+      },
+      {
+        "channel": "sms",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true
+        }
       }
     ],
-    "filterKinds": {}
+    "filterKinds": {
+      "integrationId": "integer"
+    },
+    "filterChannels": {
+      "integrationId": [
+        "sms"
+      ]
+    }
   },
   "email.delayed": {
     "group": "email",
@@ -1029,14 +1052,19 @@ export const systemEventCatalogue = {
       "text": "string"
     }
   },
-  "sms.delivered": {
-    "group": "sms",
-    "identity": "linked",
+  "message.undelivered": {
+    "group": "message",
+    "identity": "optional",
     "erasure": "anonymize",
-    "anonymousProperties": [],
+    "anonymousProperties": [
+      "channel",
+      "surface",
+      "reason"
+    ],
     "filterKeys": [
       "integrationId",
-      "errorCode"
+      "errorCode",
+      "reason"
     ],
     "channelUses": [
       {
@@ -1055,36 +1083,8 @@ export const systemEventCatalogue = {
     ],
     "filterKinds": {
       "integrationId": "integer",
-      "errorCode": "string"
-    }
-  },
-  "sms.undelivered": {
-    "group": "sms",
-    "identity": "linked",
-    "erasure": "anonymize",
-    "anonymousProperties": [],
-    "filterKeys": [
-      "integrationId",
-      "errorCode"
-    ],
-    "channelUses": [
-      {
-        "channel": "sms",
-        "uses": {
-          "history": true,
-          "count": true,
-          "rule": true,
-          "start": true,
-          "exit": true,
-          "goal": true,
-          "wait": true,
-          "webhook": true
-        }
-      }
-    ],
-    "filterKinds": {
-      "integrationId": "integer",
-      "errorCode": "string"
+      "errorCode": "string",
+      "reason": "string"
     }
   },
   "sms.confirmed": {

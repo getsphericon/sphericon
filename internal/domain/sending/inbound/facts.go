@@ -63,6 +63,8 @@ const MaxReasonChars = 500
 // DeliveryNotice is the normalized shape of a delivery result, one of the facts an Inbound adapter
 // produces. The core interprets the result for Suppression and deliverability rates.
 type DeliveryNotice struct {
+	// ObservedAt carries the first intake time across late reconciliation.
+	ObservedAt time.Time `json:"observed_at,omitzero"`
 	// ID is the provider's event id; with Destination it dedupes a redelivery.
 	ID string `json:"id"`
 	// Channel is the Channel of the message the notice is about: email when the adapter names

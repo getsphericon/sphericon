@@ -32,6 +32,8 @@ type Suppression struct {
 	Destination string `json:"destination,omitempty"`
 	// Reason holds the value of the "reason" field.
 	Reason suppression.Reason `json:"reason,omitempty"`
+	// Origin holds the value of the "origin" field.
+	Origin suppression.Origin `json:"origin,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// LiftedAt holds the value of the "lifted_at" field.
@@ -82,7 +84,7 @@ func (*Suppression) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case suppression.FieldID, suppression.FieldWorkspaceID, suppression.FieldContactID:
 			values[i] = new(sql.NullInt64)
-		case suppression.FieldChannel, suppression.FieldDestination, suppression.FieldReason:
+		case suppression.FieldChannel, suppression.FieldDestination, suppression.FieldReason, suppression.FieldOrigin:
 			values[i] = new(sql.NullString)
 		case suppression.FieldCreatedAt, suppression.FieldUpdatedAt, suppression.FieldLiftedAt:
 			values[i] = new(sql.NullTime)
@@ -142,6 +144,12 @@ func (_m *Suppression) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = suppression.Reason(value.String)
+			}
+		case suppression.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = suppression.Origin(value.String)
 			}
 		case suppression.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -220,6 +228,9 @@ func (_m *Suppression) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("reason=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Reason))
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Origin))
 	builder.WriteString(", ")
 	if v := _m.ContactID; v != nil {
 		builder.WriteString("contact_id=")

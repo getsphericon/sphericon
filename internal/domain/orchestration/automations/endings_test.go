@@ -404,7 +404,7 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 	}{
 		{"an empty exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: " "}}}, automations.ErrInvalidExitEvent},
 		{"an infrastructure exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.MessageSent}}}, automations.ErrInvalidExitEvent},
-		{"an infrastructure goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, automations.ErrInvalidGoalEvent},
+		{"an infrastructure goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.MessageDelivered}}, automations.ErrInvalidGoalEvent},
 		{"a carried opt-outs exit", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactOptOutsCarried}}}, automations.ErrInvalidExitEvent},
 		{"a carried opt-outs goal", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: trigger}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactOptOutsCarried}}, automations.ErrInvalidGoalEvent},
 		{"a carried opt-outs trigger", automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactOptOutsCarried}}}, automations.ErrInvalidTrigger},

@@ -53,7 +53,7 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: data}
 		ev, err := registry.Decode(env)
 		require.NoError(t, err, name)
-		reachesEndpoints := !registry.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}, name)
+		reachesEndpoints := !registry.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved, contactevents.NameSuppressionAdded, contactevents.NameSuppressionLifted}, name)
 		handed := webhooks.Wants(events.PublishedOf(env, ev))
 		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}

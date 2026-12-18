@@ -23,11 +23,11 @@ class RuleTriggerAction extends Enum {
     public const ONSITE_FORM_CLICKED = "onsite_form.clicked";
     public const ONSITE_FORM_SUBMITTED = "onsite_form.submitted";
     public const SMS_CONFIRMED = "sms.confirmed";
-    public const SMS_DELIVERED = "sms.delivered";
+    public const MESSAGE_DELIVERED = "message.delivered";
     public const SMS_ENGAGEMENT_TRACKING_DENIED = "sms.engagement_tracking_denied";
     public const SMS_ENGAGEMENT_TRACKING_GRANTED = "sms.engagement_tracking_granted";
     public const SMS_RECEIVED = "sms.received";
-    public const SMS_UNDELIVERED = "sms.undelivered";
+    public const MESSAGE_UNDELIVERED = "message.undelivered";
     public const SMS_UNSUBSCRIBED = "sms.unsubscribed";
     public const TELEGRAM_BOUND = "telegram.bound";
     public const TELEGRAM_ENGAGEMENT_TRACKING_DENIED = "telegram.engagement_tracking_denied";

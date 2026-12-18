@@ -3684,11 +3684,11 @@ const (
 	AutomationExitActionOnsiteFormClicked                 AutomationExitAction = "onsite_form.clicked"
 	AutomationExitActionOnsiteFormSubmitted               AutomationExitAction = "onsite_form.submitted"
 	AutomationExitActionSMSConfirmed                      AutomationExitAction = "sms.confirmed"
-	AutomationExitActionSMSDelivered                      AutomationExitAction = "sms.delivered"
+	AutomationExitActionMessageDelivered                  AutomationExitAction = "message.delivered"
 	AutomationExitActionSMSEngagementTrackingDenied       AutomationExitAction = "sms.engagement_tracking_denied"
 	AutomationExitActionSMSEngagementTrackingGranted      AutomationExitAction = "sms.engagement_tracking_granted"
 	AutomationExitActionSMSReceived                       AutomationExitAction = "sms.received"
-	AutomationExitActionSMSUndelivered                    AutomationExitAction = "sms.undelivered"
+	AutomationExitActionMessageUndelivered                AutomationExitAction = "message.undelivered"
 	AutomationExitActionSMSUnsubscribed                   AutomationExitAction = "sms.unsubscribed"
 	AutomationExitActionTelegramBound                     AutomationExitAction = "telegram.bound"
 	AutomationExitActionTelegramEngagementTrackingDenied  AutomationExitAction = "telegram.engagement_tracking_denied"
@@ -3718,11 +3718,11 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionOnsiteFormClicked,
 		AutomationExitActionOnsiteFormSubmitted,
 		AutomationExitActionSMSConfirmed,
-		AutomationExitActionSMSDelivered,
+		AutomationExitActionMessageDelivered,
 		AutomationExitActionSMSEngagementTrackingDenied,
 		AutomationExitActionSMSEngagementTrackingGranted,
 		AutomationExitActionSMSReceived,
-		AutomationExitActionSMSUndelivered,
+		AutomationExitActionMessageUndelivered,
 		AutomationExitActionSMSUnsubscribed,
 		AutomationExitActionTelegramBound,
 		AutomationExitActionTelegramEngagementTrackingDenied,
@@ -3770,7 +3770,7 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationExitActionSMSConfirmed:
 		return []byte(s), nil
-	case AutomationExitActionSMSDelivered:
+	case AutomationExitActionMessageDelivered:
 		return []byte(s), nil
 	case AutomationExitActionSMSEngagementTrackingDenied:
 		return []byte(s), nil
@@ -3778,7 +3778,7 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationExitActionSMSReceived:
 		return []byte(s), nil
-	case AutomationExitActionSMSUndelivered:
+	case AutomationExitActionMessageUndelivered:
 		return []byte(s), nil
 	case AutomationExitActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -3853,8 +3853,8 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 	case AutomationExitActionSMSConfirmed:
 		*s = AutomationExitActionSMSConfirmed
 		return nil
-	case AutomationExitActionSMSDelivered:
-		*s = AutomationExitActionSMSDelivered
+	case AutomationExitActionMessageDelivered:
+		*s = AutomationExitActionMessageDelivered
 		return nil
 	case AutomationExitActionSMSEngagementTrackingDenied:
 		*s = AutomationExitActionSMSEngagementTrackingDenied
@@ -3865,8 +3865,8 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 	case AutomationExitActionSMSReceived:
 		*s = AutomationExitActionSMSReceived
 		return nil
-	case AutomationExitActionSMSUndelivered:
-		*s = AutomationExitActionSMSUndelivered
+	case AutomationExitActionMessageUndelivered:
+		*s = AutomationExitActionMessageUndelivered
 		return nil
 	case AutomationExitActionSMSUnsubscribed:
 		*s = AutomationExitActionSMSUnsubscribed
@@ -4529,11 +4529,11 @@ const (
 	AutomationGoalActionOnsiteFormClicked                 AutomationGoalAction = "onsite_form.clicked"
 	AutomationGoalActionOnsiteFormSubmitted               AutomationGoalAction = "onsite_form.submitted"
 	AutomationGoalActionSMSConfirmed                      AutomationGoalAction = "sms.confirmed"
-	AutomationGoalActionSMSDelivered                      AutomationGoalAction = "sms.delivered"
+	AutomationGoalActionMessageDelivered                  AutomationGoalAction = "message.delivered"
 	AutomationGoalActionSMSEngagementTrackingDenied       AutomationGoalAction = "sms.engagement_tracking_denied"
 	AutomationGoalActionSMSEngagementTrackingGranted      AutomationGoalAction = "sms.engagement_tracking_granted"
 	AutomationGoalActionSMSReceived                       AutomationGoalAction = "sms.received"
-	AutomationGoalActionSMSUndelivered                    AutomationGoalAction = "sms.undelivered"
+	AutomationGoalActionMessageUndelivered                AutomationGoalAction = "message.undelivered"
 	AutomationGoalActionSMSUnsubscribed                   AutomationGoalAction = "sms.unsubscribed"
 	AutomationGoalActionTelegramBound                     AutomationGoalAction = "telegram.bound"
 	AutomationGoalActionTelegramEngagementTrackingDenied  AutomationGoalAction = "telegram.engagement_tracking_denied"
@@ -4563,11 +4563,11 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionOnsiteFormClicked,
 		AutomationGoalActionOnsiteFormSubmitted,
 		AutomationGoalActionSMSConfirmed,
-		AutomationGoalActionSMSDelivered,
+		AutomationGoalActionMessageDelivered,
 		AutomationGoalActionSMSEngagementTrackingDenied,
 		AutomationGoalActionSMSEngagementTrackingGranted,
 		AutomationGoalActionSMSReceived,
-		AutomationGoalActionSMSUndelivered,
+		AutomationGoalActionMessageUndelivered,
 		AutomationGoalActionSMSUnsubscribed,
 		AutomationGoalActionTelegramBound,
 		AutomationGoalActionTelegramEngagementTrackingDenied,
@@ -4615,7 +4615,7 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationGoalActionSMSConfirmed:
 		return []byte(s), nil
-	case AutomationGoalActionSMSDelivered:
+	case AutomationGoalActionMessageDelivered:
 		return []byte(s), nil
 	case AutomationGoalActionSMSEngagementTrackingDenied:
 		return []byte(s), nil
@@ -4623,7 +4623,7 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationGoalActionSMSReceived:
 		return []byte(s), nil
-	case AutomationGoalActionSMSUndelivered:
+	case AutomationGoalActionMessageUndelivered:
 		return []byte(s), nil
 	case AutomationGoalActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -4698,8 +4698,8 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 	case AutomationGoalActionSMSConfirmed:
 		*s = AutomationGoalActionSMSConfirmed
 		return nil
-	case AutomationGoalActionSMSDelivered:
-		*s = AutomationGoalActionSMSDelivered
+	case AutomationGoalActionMessageDelivered:
+		*s = AutomationGoalActionMessageDelivered
 		return nil
 	case AutomationGoalActionSMSEngagementTrackingDenied:
 		*s = AutomationGoalActionSMSEngagementTrackingDenied
@@ -4710,8 +4710,8 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 	case AutomationGoalActionSMSReceived:
 		*s = AutomationGoalActionSMSReceived
 		return nil
-	case AutomationGoalActionSMSUndelivered:
-		*s = AutomationGoalActionSMSUndelivered
+	case AutomationGoalActionMessageUndelivered:
+		*s = AutomationGoalActionMessageUndelivered
 		return nil
 	case AutomationGoalActionSMSUnsubscribed:
 		*s = AutomationGoalActionSMSUnsubscribed
@@ -6570,11 +6570,11 @@ const (
 	AutomationStartActionOnsiteFormClicked                 AutomationStartAction = "onsite_form.clicked"
 	AutomationStartActionOnsiteFormSubmitted               AutomationStartAction = "onsite_form.submitted"
 	AutomationStartActionSMSConfirmed                      AutomationStartAction = "sms.confirmed"
-	AutomationStartActionSMSDelivered                      AutomationStartAction = "sms.delivered"
+	AutomationStartActionMessageDelivered                  AutomationStartAction = "message.delivered"
 	AutomationStartActionSMSEngagementTrackingDenied       AutomationStartAction = "sms.engagement_tracking_denied"
 	AutomationStartActionSMSEngagementTrackingGranted      AutomationStartAction = "sms.engagement_tracking_granted"
 	AutomationStartActionSMSReceived                       AutomationStartAction = "sms.received"
-	AutomationStartActionSMSUndelivered                    AutomationStartAction = "sms.undelivered"
+	AutomationStartActionMessageUndelivered                AutomationStartAction = "message.undelivered"
 	AutomationStartActionSMSUnsubscribed                   AutomationStartAction = "sms.unsubscribed"
 	AutomationStartActionTelegramBound                     AutomationStartAction = "telegram.bound"
 	AutomationStartActionTelegramEngagementTrackingDenied  AutomationStartAction = "telegram.engagement_tracking_denied"
@@ -6604,11 +6604,11 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionOnsiteFormClicked,
 		AutomationStartActionOnsiteFormSubmitted,
 		AutomationStartActionSMSConfirmed,
-		AutomationStartActionSMSDelivered,
+		AutomationStartActionMessageDelivered,
 		AutomationStartActionSMSEngagementTrackingDenied,
 		AutomationStartActionSMSEngagementTrackingGranted,
 		AutomationStartActionSMSReceived,
-		AutomationStartActionSMSUndelivered,
+		AutomationStartActionMessageUndelivered,
 		AutomationStartActionSMSUnsubscribed,
 		AutomationStartActionTelegramBound,
 		AutomationStartActionTelegramEngagementTrackingDenied,
@@ -6656,7 +6656,7 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStartActionSMSConfirmed:
 		return []byte(s), nil
-	case AutomationStartActionSMSDelivered:
+	case AutomationStartActionMessageDelivered:
 		return []byte(s), nil
 	case AutomationStartActionSMSEngagementTrackingDenied:
 		return []byte(s), nil
@@ -6664,7 +6664,7 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationStartActionSMSReceived:
 		return []byte(s), nil
-	case AutomationStartActionSMSUndelivered:
+	case AutomationStartActionMessageUndelivered:
 		return []byte(s), nil
 	case AutomationStartActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -6739,8 +6739,8 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 	case AutomationStartActionSMSConfirmed:
 		*s = AutomationStartActionSMSConfirmed
 		return nil
-	case AutomationStartActionSMSDelivered:
-		*s = AutomationStartActionSMSDelivered
+	case AutomationStartActionMessageDelivered:
+		*s = AutomationStartActionMessageDelivered
 		return nil
 	case AutomationStartActionSMSEngagementTrackingDenied:
 		*s = AutomationStartActionSMSEngagementTrackingDenied
@@ -6751,8 +6751,8 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 	case AutomationStartActionSMSReceived:
 		*s = AutomationStartActionSMSReceived
 		return nil
-	case AutomationStartActionSMSUndelivered:
-		*s = AutomationStartActionSMSUndelivered
+	case AutomationStartActionMessageUndelivered:
+		*s = AutomationStartActionMessageUndelivered
 		return nil
 	case AutomationStartActionSMSUnsubscribed:
 		*s = AutomationStartActionSMSUnsubscribed
@@ -8842,11 +8842,11 @@ const (
 	AutomationWaitActionOnsiteFormClicked                 AutomationWaitAction = "onsite_form.clicked"
 	AutomationWaitActionOnsiteFormSubmitted               AutomationWaitAction = "onsite_form.submitted"
 	AutomationWaitActionSMSConfirmed                      AutomationWaitAction = "sms.confirmed"
-	AutomationWaitActionSMSDelivered                      AutomationWaitAction = "sms.delivered"
+	AutomationWaitActionMessageDelivered                  AutomationWaitAction = "message.delivered"
 	AutomationWaitActionSMSEngagementTrackingDenied       AutomationWaitAction = "sms.engagement_tracking_denied"
 	AutomationWaitActionSMSEngagementTrackingGranted      AutomationWaitAction = "sms.engagement_tracking_granted"
 	AutomationWaitActionSMSReceived                       AutomationWaitAction = "sms.received"
-	AutomationWaitActionSMSUndelivered                    AutomationWaitAction = "sms.undelivered"
+	AutomationWaitActionMessageUndelivered                AutomationWaitAction = "message.undelivered"
 	AutomationWaitActionSMSUnsubscribed                   AutomationWaitAction = "sms.unsubscribed"
 	AutomationWaitActionTelegramBound                     AutomationWaitAction = "telegram.bound"
 	AutomationWaitActionTelegramEngagementTrackingDenied  AutomationWaitAction = "telegram.engagement_tracking_denied"
@@ -8876,11 +8876,11 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionOnsiteFormClicked,
 		AutomationWaitActionOnsiteFormSubmitted,
 		AutomationWaitActionSMSConfirmed,
-		AutomationWaitActionSMSDelivered,
+		AutomationWaitActionMessageDelivered,
 		AutomationWaitActionSMSEngagementTrackingDenied,
 		AutomationWaitActionSMSEngagementTrackingGranted,
 		AutomationWaitActionSMSReceived,
-		AutomationWaitActionSMSUndelivered,
+		AutomationWaitActionMessageUndelivered,
 		AutomationWaitActionSMSUnsubscribed,
 		AutomationWaitActionTelegramBound,
 		AutomationWaitActionTelegramEngagementTrackingDenied,
@@ -8928,7 +8928,7 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationWaitActionSMSConfirmed:
 		return []byte(s), nil
-	case AutomationWaitActionSMSDelivered:
+	case AutomationWaitActionMessageDelivered:
 		return []byte(s), nil
 	case AutomationWaitActionSMSEngagementTrackingDenied:
 		return []byte(s), nil
@@ -8936,7 +8936,7 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AutomationWaitActionSMSReceived:
 		return []byte(s), nil
-	case AutomationWaitActionSMSUndelivered:
+	case AutomationWaitActionMessageUndelivered:
 		return []byte(s), nil
 	case AutomationWaitActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -9011,8 +9011,8 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 	case AutomationWaitActionSMSConfirmed:
 		*s = AutomationWaitActionSMSConfirmed
 		return nil
-	case AutomationWaitActionSMSDelivered:
-		*s = AutomationWaitActionSMSDelivered
+	case AutomationWaitActionMessageDelivered:
+		*s = AutomationWaitActionMessageDelivered
 		return nil
 	case AutomationWaitActionSMSEngagementTrackingDenied:
 		*s = AutomationWaitActionSMSEngagementTrackingDenied
@@ -9023,8 +9023,8 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 	case AutomationWaitActionSMSReceived:
 		*s = AutomationWaitActionSMSReceived
 		return nil
-	case AutomationWaitActionSMSUndelivered:
-		*s = AutomationWaitActionSMSUndelivered
+	case AutomationWaitActionMessageUndelivered:
+		*s = AutomationWaitActionMessageUndelivered
 		return nil
 	case AutomationWaitActionSMSUnsubscribed:
 		*s = AutomationWaitActionSMSUnsubscribed
@@ -21894,7 +21894,8 @@ const (
 	CountSystemEventActionMessageSkipped                    CountSystemEventAction = "message.skipped"
 	CountSystemEventActionMessageFailed                     CountSystemEventAction = "message.failed"
 	CountSystemEventActionMessageUnconfirmed                CountSystemEventAction = "message.unconfirmed"
-	CountSystemEventActionEmailDelivered                    CountSystemEventAction = "email.delivered"
+	CountSystemEventActionMessageDelivered                  CountSystemEventAction = "message.delivered"
+	CountSystemEventActionMessageUndelivered                CountSystemEventAction = "message.undelivered"
 	CountSystemEventActionEmailDelayed                      CountSystemEventAction = "email.delayed"
 	CountSystemEventActionEmailDropped                      CountSystemEventAction = "email.dropped"
 	CountSystemEventActionEmailOpened                       CountSystemEventAction = "email.opened"
@@ -21916,8 +21917,6 @@ const (
 	CountSystemEventActionTelegramUnsubscribed              CountSystemEventAction = "telegram.unsubscribed"
 	CountSystemEventActionTelegramResubscribed              CountSystemEventAction = "telegram.resubscribed"
 	CountSystemEventActionSMSReceived                       CountSystemEventAction = "sms.received"
-	CountSystemEventActionSMSDelivered                      CountSystemEventAction = "sms.delivered"
-	CountSystemEventActionSMSUndelivered                    CountSystemEventAction = "sms.undelivered"
 	CountSystemEventActionSMSConfirmed                      CountSystemEventAction = "sms.confirmed"
 	CountSystemEventActionSMSUnsubscribed                   CountSystemEventAction = "sms.unsubscribed"
 	CountSystemEventActionEmailEngagementTrackingGranted    CountSystemEventAction = "email.engagement_tracking_granted"
@@ -21942,7 +21941,8 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionMessageSkipped,
 		CountSystemEventActionMessageFailed,
 		CountSystemEventActionMessageUnconfirmed,
-		CountSystemEventActionEmailDelivered,
+		CountSystemEventActionMessageDelivered,
+		CountSystemEventActionMessageUndelivered,
 		CountSystemEventActionEmailDelayed,
 		CountSystemEventActionEmailDropped,
 		CountSystemEventActionEmailOpened,
@@ -21964,8 +21964,6 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionTelegramUnsubscribed,
 		CountSystemEventActionTelegramResubscribed,
 		CountSystemEventActionSMSReceived,
-		CountSystemEventActionSMSDelivered,
-		CountSystemEventActionSMSUndelivered,
 		CountSystemEventActionSMSConfirmed,
 		CountSystemEventActionSMSUnsubscribed,
 		CountSystemEventActionEmailEngagementTrackingGranted,
@@ -22001,7 +21999,9 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case CountSystemEventActionMessageUnconfirmed:
 		return []byte(s), nil
-	case CountSystemEventActionEmailDelivered:
+	case CountSystemEventActionMessageDelivered:
+		return []byte(s), nil
+	case CountSystemEventActionMessageUndelivered:
 		return []byte(s), nil
 	case CountSystemEventActionEmailDelayed:
 		return []byte(s), nil
@@ -22044,10 +22044,6 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionTelegramResubscribed:
 		return []byte(s), nil
 	case CountSystemEventActionSMSReceived:
-		return []byte(s), nil
-	case CountSystemEventActionSMSDelivered:
-		return []byte(s), nil
-	case CountSystemEventActionSMSUndelivered:
 		return []byte(s), nil
 	case CountSystemEventActionSMSConfirmed:
 		return []byte(s), nil
@@ -22105,8 +22101,11 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 	case CountSystemEventActionMessageUnconfirmed:
 		*s = CountSystemEventActionMessageUnconfirmed
 		return nil
-	case CountSystemEventActionEmailDelivered:
-		*s = CountSystemEventActionEmailDelivered
+	case CountSystemEventActionMessageDelivered:
+		*s = CountSystemEventActionMessageDelivered
+		return nil
+	case CountSystemEventActionMessageUndelivered:
+		*s = CountSystemEventActionMessageUndelivered
 		return nil
 	case CountSystemEventActionEmailDelayed:
 		*s = CountSystemEventActionEmailDelayed
@@ -22170,12 +22169,6 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionSMSReceived:
 		*s = CountSystemEventActionSMSReceived
-		return nil
-	case CountSystemEventActionSMSDelivered:
-		*s = CountSystemEventActionSMSDelivered
-		return nil
-	case CountSystemEventActionSMSUndelivered:
-		*s = CountSystemEventActionSMSUndelivered
 		return nil
 	case CountSystemEventActionSMSConfirmed:
 		*s = CountSystemEventActionSMSConfirmed
@@ -25777,124 +25770,6 @@ func (s *EmailDelayedHistoryEventChannel) UnmarshalText(data []byte) error {
 	switch EmailDelayedHistoryEventChannel(data) {
 	case EmailDelayedHistoryEventChannelEmail:
 		*s = EmailDelayedHistoryEventChannelEmail
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/EmailDeliveredHistoryEvent
-type EmailDeliveredHistoryEvent struct {
-	Action     EmailDeliveredHistoryEventAction  `json:"action"`
-	Channel    EmailDeliveredHistoryEventChannel `json:"channel"`
-	Properties NilEmailDeliveryEventProperties   `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *EmailDeliveredHistoryEvent) GetAction() EmailDeliveredHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *EmailDeliveredHistoryEvent) GetChannel() EmailDeliveredHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *EmailDeliveredHistoryEvent) GetProperties() NilEmailDeliveryEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *EmailDeliveredHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *EmailDeliveredHistoryEvent) SetAction(val EmailDeliveredHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *EmailDeliveredHistoryEvent) SetChannel(val EmailDeliveredHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *EmailDeliveredHistoryEvent) SetProperties(val NilEmailDeliveryEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *EmailDeliveredHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type EmailDeliveredHistoryEventAction string
-
-const (
-	EmailDeliveredHistoryEventActionEmailDelivered EmailDeliveredHistoryEventAction = "email.delivered"
-)
-
-// AllValues returns all EmailDeliveredHistoryEventAction values.
-func (EmailDeliveredHistoryEventAction) AllValues() []EmailDeliveredHistoryEventAction {
-	return []EmailDeliveredHistoryEventAction{
-		EmailDeliveredHistoryEventActionEmailDelivered,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EmailDeliveredHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case EmailDeliveredHistoryEventActionEmailDelivered:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EmailDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
-	switch EmailDeliveredHistoryEventAction(data) {
-	case EmailDeliveredHistoryEventActionEmailDelivered:
-		*s = EmailDeliveredHistoryEventActionEmailDelivered
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type EmailDeliveredHistoryEventChannel string
-
-const (
-	EmailDeliveredHistoryEventChannelEmail EmailDeliveredHistoryEventChannel = "email"
-)
-
-// AllValues returns all EmailDeliveredHistoryEventChannel values.
-func (EmailDeliveredHistoryEventChannel) AllValues() []EmailDeliveredHistoryEventChannel {
-	return []EmailDeliveredHistoryEventChannel{
-		EmailDeliveredHistoryEventChannelEmail,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EmailDeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case EmailDeliveredHistoryEventChannelEmail:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EmailDeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch EmailDeliveredHistoryEventChannel(data) {
-	case EmailDeliveredHistoryEventChannelEmail:
-		*s = EmailDeliveredHistoryEventChannelEmail
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -35032,6 +34907,346 @@ func (s *MessageClickedHistoryEventAction) UnmarshalText(data []byte) error {
 	}
 }
 
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/MessageDeliveredHistoryEvent
+type MessageDeliveredHistoryEvent struct {
+	Action     MessageDeliveredHistoryEventAction `json:"action"`
+	Channel    MessageDeliveryChannel             `json:"channel"`
+	Properties MessageDeliveryEventProperties     `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *MessageDeliveredHistoryEvent) GetAction() MessageDeliveredHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageDeliveredHistoryEvent) GetChannel() MessageDeliveryChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *MessageDeliveredHistoryEvent) GetProperties() MessageDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *MessageDeliveredHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *MessageDeliveredHistoryEvent) SetAction(val MessageDeliveredHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageDeliveredHistoryEvent) SetChannel(val MessageDeliveryChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *MessageDeliveredHistoryEvent) SetProperties(val MessageDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *MessageDeliveredHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type MessageDeliveredHistoryEventAction string
+
+const (
+	MessageDeliveredHistoryEventActionMessageDelivered MessageDeliveredHistoryEventAction = "message.delivered"
+)
+
+// AllValues returns all MessageDeliveredHistoryEventAction values.
+func (MessageDeliveredHistoryEventAction) AllValues() []MessageDeliveredHistoryEventAction {
+	return []MessageDeliveredHistoryEventAction{
+		MessageDeliveredHistoryEventActionMessageDelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageDeliveredHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageDeliveredHistoryEventActionMessageDelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
+	switch MessageDeliveredHistoryEventAction(data) {
+	case MessageDeliveredHistoryEventActionMessageDelivered:
+		*s = MessageDeliveredHistoryEventActionMessageDelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Channels whose providers report final delivery.
+// Ref: #/components/schemas/MessageDeliveryChannel
+type MessageDeliveryChannel string
+
+const (
+	MessageDeliveryChannelEmail MessageDeliveryChannel = "email"
+	MessageDeliveryChannelSMS   MessageDeliveryChannel = "sms"
+)
+
+// AllValues returns all MessageDeliveryChannel values.
+func (MessageDeliveryChannel) AllValues() []MessageDeliveryChannel {
+	return []MessageDeliveryChannel{
+		MessageDeliveryChannelEmail,
+		MessageDeliveryChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageDeliveryChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageDeliveryChannelEmail:
+		return []byte(s), nil
+	case MessageDeliveryChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
+	switch MessageDeliveryChannel(data) {
+	case MessageDeliveryChannelEmail:
+		*s = MessageDeliveryChannelEmail
+		return nil
+	case MessageDeliveryChannelSMS:
+		*s = MessageDeliveryChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MessageDeliveryEventProperties
+type MessageDeliveryEventProperties struct {
+	BroadcastId       OptInt64               `json:"broadcastId"`
+	AutomationId      OptInt64               `json:"automationId"`
+	OutboundMessageId OptInt64               `json:"outboundMessageId"`
+	BounceKind        OptString              `json:"bounceKind"`
+	StatusCode        OptString              `json:"statusCode"`
+	Provider          OptString              `json:"provider"`
+	SendingDomain     OptString              `json:"sendingDomain"`
+	Reason            OptString              `json:"reason"`
+	ProviderMessageId OptString              `json:"providerMessageId"`
+	Surface           OptString              `json:"surface"`
+	SendingSource     OptString              `json:"sendingSource"`
+	Captured          OptBool                `json:"captured"`
+	AutomationVersion OptInt32               `json:"automationVersion"`
+	AutomationStepId  OptString              `json:"automationStepId"`
+	EnrollmentId      OptInt64               `json:"enrollmentId"`
+	Channel           MessageDeliveryChannel `json:"channel"`
+	Destination       OptString              `json:"destination"`
+	IntegrationId     OptInt64               `json:"integrationId"`
+	ErrorCode         OptString              `json:"errorCode"`
+}
+
+// GetBroadcastId returns the value of BroadcastId.
+func (s *MessageDeliveryEventProperties) GetBroadcastId() OptInt64 {
+	return s.BroadcastId
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *MessageDeliveryEventProperties) GetAutomationId() OptInt64 {
+	return s.AutomationId
+}
+
+// GetOutboundMessageId returns the value of OutboundMessageId.
+func (s *MessageDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
+	return s.OutboundMessageId
+}
+
+// GetBounceKind returns the value of BounceKind.
+func (s *MessageDeliveryEventProperties) GetBounceKind() OptString {
+	return s.BounceKind
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *MessageDeliveryEventProperties) GetStatusCode() OptString {
+	return s.StatusCode
+}
+
+// GetProvider returns the value of Provider.
+func (s *MessageDeliveryEventProperties) GetProvider() OptString {
+	return s.Provider
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageDeliveryEventProperties) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
+}
+
+// GetProviderMessageId returns the value of ProviderMessageId.
+func (s *MessageDeliveryEventProperties) GetProviderMessageId() OptString {
+	return s.ProviderMessageId
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageDeliveryEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageDeliveryEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageDeliveryEventProperties) GetCaptured() OptBool {
+	return s.Captured
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageDeliveryEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepId returns the value of AutomationStepId.
+func (s *MessageDeliveryEventProperties) GetAutomationStepId() OptString {
+	return s.AutomationStepId
+}
+
+// GetEnrollmentId returns the value of EnrollmentId.
+func (s *MessageDeliveryEventProperties) GetEnrollmentId() OptInt64 {
+	return s.EnrollmentId
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageDeliveryEventProperties) GetChannel() MessageDeliveryChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageDeliveryEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *MessageDeliveryEventProperties) GetIntegrationId() OptInt64 {
+	return s.IntegrationId
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *MessageDeliveryEventProperties) GetErrorCode() OptString {
+	return s.ErrorCode
+}
+
+// SetBroadcastId sets the value of BroadcastId.
+func (s *MessageDeliveryEventProperties) SetBroadcastId(val OptInt64) {
+	s.BroadcastId = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *MessageDeliveryEventProperties) SetAutomationId(val OptInt64) {
+	s.AutomationId = val
+}
+
+// SetOutboundMessageId sets the value of OutboundMessageId.
+func (s *MessageDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
+	s.OutboundMessageId = val
+}
+
+// SetBounceKind sets the value of BounceKind.
+func (s *MessageDeliveryEventProperties) SetBounceKind(val OptString) {
+	s.BounceKind = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *MessageDeliveryEventProperties) SetStatusCode(val OptString) {
+	s.StatusCode = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *MessageDeliveryEventProperties) SetProvider(val OptString) {
+	s.Provider = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageDeliveryEventProperties) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// SetProviderMessageId sets the value of ProviderMessageId.
+func (s *MessageDeliveryEventProperties) SetProviderMessageId(val OptString) {
+	s.ProviderMessageId = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageDeliveryEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageDeliveryEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageDeliveryEventProperties) SetCaptured(val OptBool) {
+	s.Captured = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageDeliveryEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepId sets the value of AutomationStepId.
+func (s *MessageDeliveryEventProperties) SetAutomationStepId(val OptString) {
+	s.AutomationStepId = val
+}
+
+// SetEnrollmentId sets the value of EnrollmentId.
+func (s *MessageDeliveryEventProperties) SetEnrollmentId(val OptInt64) {
+	s.EnrollmentId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageDeliveryEventProperties) SetChannel(val MessageDeliveryChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageDeliveryEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *MessageDeliveryEventProperties) SetIntegrationId(val OptInt64) {
+	s.IntegrationId = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *MessageDeliveryEventProperties) SetErrorCode(val OptString) {
+	s.ErrorCode = val
+}
+
 // What a test of an Enrollment's own message asks of it: that it was opened (an email Step's message
 // only) or clicked.
 // Ref: #/components/schemas/MessageEngagement
@@ -35943,6 +36158,124 @@ func (s *MessageUnconfirmedHistoryEventAction) UnmarshalText(data []byte) error 
 	switch MessageUnconfirmedHistoryEventAction(data) {
 	case MessageUnconfirmedHistoryEventActionMessageUnconfirmed:
 		*s = MessageUnconfirmedHistoryEventActionMessageUnconfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/MessageUndeliveredHistoryEvent
+type MessageUndeliveredHistoryEvent struct {
+	Action     MessageUndeliveredHistoryEventAction  `json:"action"`
+	Channel    MessageUndeliveredHistoryEventChannel `json:"channel"`
+	Properties MessageDeliveryEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *MessageUndeliveredHistoryEvent) GetAction() MessageUndeliveredHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageUndeliveredHistoryEvent) GetChannel() MessageUndeliveredHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *MessageUndeliveredHistoryEvent) GetProperties() MessageDeliveryEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *MessageUndeliveredHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *MessageUndeliveredHistoryEvent) SetAction(val MessageUndeliveredHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageUndeliveredHistoryEvent) SetChannel(val MessageUndeliveredHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *MessageUndeliveredHistoryEvent) SetProperties(val MessageDeliveryEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *MessageUndeliveredHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type MessageUndeliveredHistoryEventAction string
+
+const (
+	MessageUndeliveredHistoryEventActionMessageUndelivered MessageUndeliveredHistoryEventAction = "message.undelivered"
+)
+
+// AllValues returns all MessageUndeliveredHistoryEventAction values.
+func (MessageUndeliveredHistoryEventAction) AllValues() []MessageUndeliveredHistoryEventAction {
+	return []MessageUndeliveredHistoryEventAction{
+		MessageUndeliveredHistoryEventActionMessageUndelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageUndeliveredHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageUndeliveredHistoryEventActionMessageUndelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageUndeliveredHistoryEventAction) UnmarshalText(data []byte) error {
+	switch MessageUndeliveredHistoryEventAction(data) {
+	case MessageUndeliveredHistoryEventActionMessageUndelivered:
+		*s = MessageUndeliveredHistoryEventActionMessageUndelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type MessageUndeliveredHistoryEventChannel string
+
+const (
+	MessageUndeliveredHistoryEventChannelSMS MessageUndeliveredHistoryEventChannel = "sms"
+)
+
+// AllValues returns all MessageUndeliveredHistoryEventChannel values.
+func (MessageUndeliveredHistoryEventChannel) AllValues() []MessageUndeliveredHistoryEventChannel {
+	return []MessageUndeliveredHistoryEventChannel{
+		MessageUndeliveredHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageUndeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageUndeliveredHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageUndeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch MessageUndeliveredHistoryEventChannel(data) {
+	case MessageUndeliveredHistoryEventChannelSMS:
+		*s = MessageUndeliveredHistoryEventChannelSMS
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -40869,72 +41202,6 @@ func NewNilSmsConfirmationEventPropertiesFromPtr(v *SmsConfirmationEventProperti
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSmsConfirmationEventProperties) Ptr() *SmsConfirmationEventProperties {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsDeliveryEventProperties returns new NilSmsDeliveryEventProperties with value set to v.
-func NewNilSmsDeliveryEventProperties(v SmsDeliveryEventProperties) NilSmsDeliveryEventProperties {
-	return NilSmsDeliveryEventProperties{
-		Value: v,
-	}
-}
-
-// NilSmsDeliveryEventProperties is nullable SmsDeliveryEventProperties.
-type NilSmsDeliveryEventProperties struct {
-	Value SmsDeliveryEventProperties
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsDeliveryEventProperties) SetTo(v SmsDeliveryEventProperties) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsDeliveryEventProperties) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsDeliveryEventProperties) SetToNull() {
-	o.Null = true
-	var v SmsDeliveryEventProperties
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsDeliveryEventProperties) Get() (v SmsDeliveryEventProperties, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsDeliveryEventProperties) Or(d SmsDeliveryEventProperties) SmsDeliveryEventProperties {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsDeliveryEventPropertiesFromPtr returns new NilSmsDeliveryEventProperties with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsDeliveryEventPropertiesFromPtr(v *SmsDeliveryEventProperties) NilSmsDeliveryEventProperties {
-	if v == nil {
-		return NilSmsDeliveryEventProperties{
-			Null: true,
-		}
-	}
-	return NewNilSmsDeliveryEventProperties(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsDeliveryEventProperties) Ptr() *SmsDeliveryEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -60357,11 +60624,11 @@ const (
 	RuleTriggerActionOnsiteFormClicked                 RuleTriggerAction = "onsite_form.clicked"
 	RuleTriggerActionOnsiteFormSubmitted               RuleTriggerAction = "onsite_form.submitted"
 	RuleTriggerActionSMSConfirmed                      RuleTriggerAction = "sms.confirmed"
-	RuleTriggerActionSMSDelivered                      RuleTriggerAction = "sms.delivered"
+	RuleTriggerActionMessageDelivered                  RuleTriggerAction = "message.delivered"
 	RuleTriggerActionSMSEngagementTrackingDenied       RuleTriggerAction = "sms.engagement_tracking_denied"
 	RuleTriggerActionSMSEngagementTrackingGranted      RuleTriggerAction = "sms.engagement_tracking_granted"
 	RuleTriggerActionSMSReceived                       RuleTriggerAction = "sms.received"
-	RuleTriggerActionSMSUndelivered                    RuleTriggerAction = "sms.undelivered"
+	RuleTriggerActionMessageUndelivered                RuleTriggerAction = "message.undelivered"
 	RuleTriggerActionSMSUnsubscribed                   RuleTriggerAction = "sms.unsubscribed"
 	RuleTriggerActionTelegramBound                     RuleTriggerAction = "telegram.bound"
 	RuleTriggerActionTelegramEngagementTrackingDenied  RuleTriggerAction = "telegram.engagement_tracking_denied"
@@ -60393,11 +60660,11 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionOnsiteFormClicked,
 		RuleTriggerActionOnsiteFormSubmitted,
 		RuleTriggerActionSMSConfirmed,
-		RuleTriggerActionSMSDelivered,
+		RuleTriggerActionMessageDelivered,
 		RuleTriggerActionSMSEngagementTrackingDenied,
 		RuleTriggerActionSMSEngagementTrackingGranted,
 		RuleTriggerActionSMSReceived,
-		RuleTriggerActionSMSUndelivered,
+		RuleTriggerActionMessageUndelivered,
 		RuleTriggerActionSMSUnsubscribed,
 		RuleTriggerActionTelegramBound,
 		RuleTriggerActionTelegramEngagementTrackingDenied,
@@ -60448,7 +60715,7 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleTriggerActionSMSConfirmed:
 		return []byte(s), nil
-	case RuleTriggerActionSMSDelivered:
+	case RuleTriggerActionMessageDelivered:
 		return []byte(s), nil
 	case RuleTriggerActionSMSEngagementTrackingDenied:
 		return []byte(s), nil
@@ -60456,7 +60723,7 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleTriggerActionSMSReceived:
 		return []byte(s), nil
-	case RuleTriggerActionSMSUndelivered:
+	case RuleTriggerActionMessageUndelivered:
 		return []byte(s), nil
 	case RuleTriggerActionSMSUnsubscribed:
 		return []byte(s), nil
@@ -60536,8 +60803,8 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 	case RuleTriggerActionSMSConfirmed:
 		*s = RuleTriggerActionSMSConfirmed
 		return nil
-	case RuleTriggerActionSMSDelivered:
-		*s = RuleTriggerActionSMSDelivered
+	case RuleTriggerActionMessageDelivered:
+		*s = RuleTriggerActionMessageDelivered
 		return nil
 	case RuleTriggerActionSMSEngagementTrackingDenied:
 		*s = RuleTriggerActionSMSEngagementTrackingDenied
@@ -60548,8 +60815,8 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 	case RuleTriggerActionSMSReceived:
 		*s = RuleTriggerActionSMSReceived
 		return nil
-	case RuleTriggerActionSMSUndelivered:
-		*s = RuleTriggerActionSMSUndelivered
+	case RuleTriggerActionMessageUndelivered:
+		*s = RuleTriggerActionMessageUndelivered
 		return nil
 	case RuleTriggerActionSMSUnsubscribed:
 		*s = RuleTriggerActionSMSUnsubscribed
@@ -98513,216 +98780,6 @@ func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
 }
 
 // The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsDeliveredHistoryEvent
-type SmsDeliveredHistoryEvent struct {
-	Action     SmsDeliveredHistoryEventAction  `json:"action"`
-	Channel    SmsDeliveredHistoryEventChannel `json:"channel"`
-	Properties NilSmsDeliveryEventProperties   `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsDeliveredHistoryEvent) GetAction() SmsDeliveredHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsDeliveredHistoryEvent) GetChannel() SmsDeliveredHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsDeliveredHistoryEvent) GetProperties() NilSmsDeliveryEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsDeliveredHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsDeliveredHistoryEvent) SetAction(val SmsDeliveredHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsDeliveredHistoryEvent) SetChannel(val SmsDeliveredHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsDeliveredHistoryEvent) SetProperties(val NilSmsDeliveryEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsDeliveredHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsDeliveredHistoryEventAction string
-
-const (
-	SmsDeliveredHistoryEventActionSMSDelivered SmsDeliveredHistoryEventAction = "sms.delivered"
-)
-
-// AllValues returns all SmsDeliveredHistoryEventAction values.
-func (SmsDeliveredHistoryEventAction) AllValues() []SmsDeliveredHistoryEventAction {
-	return []SmsDeliveredHistoryEventAction{
-		SmsDeliveredHistoryEventActionSMSDelivered,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsDeliveredHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsDeliveredHistoryEventActionSMSDelivered:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsDeliveredHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsDeliveredHistoryEventAction(data) {
-	case SmsDeliveredHistoryEventActionSMSDelivered:
-		*s = SmsDeliveredHistoryEventActionSMSDelivered
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsDeliveredHistoryEventChannel string
-
-const (
-	SmsDeliveredHistoryEventChannelSMS SmsDeliveredHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsDeliveredHistoryEventChannel values.
-func (SmsDeliveredHistoryEventChannel) AllValues() []SmsDeliveredHistoryEventChannel {
-	return []SmsDeliveredHistoryEventChannel{
-		SmsDeliveredHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsDeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsDeliveredHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsDeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsDeliveredHistoryEventChannel(data) {
-	case SmsDeliveredHistoryEventChannelSMS:
-		*s = SmsDeliveredHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/SmsDeliveryEventProperties
-type SmsDeliveryEventProperties struct {
-	BroadcastId       OptInt64  `json:"broadcastId"`
-	AutomationId      OptInt64  `json:"automationId"`
-	OutboundMessageId OptInt64  `json:"outboundMessageId"`
-	Destination       string    `json:"destination"`
-	IntegrationId     OptInt64  `json:"integrationId"`
-	Surface           OptString `json:"surface"`
-	SendingSource     OptString `json:"sendingSource"`
-	ErrorCode         OptString `json:"errorCode"`
-}
-
-// GetBroadcastId returns the value of BroadcastId.
-func (s *SmsDeliveryEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
-}
-
-// GetAutomationId returns the value of AutomationId.
-func (s *SmsDeliveryEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
-}
-
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *SmsDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
-}
-
-// GetDestination returns the value of Destination.
-func (s *SmsDeliveryEventProperties) GetDestination() string {
-	return s.Destination
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SmsDeliveryEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
-}
-
-// GetSurface returns the value of Surface.
-func (s *SmsDeliveryEventProperties) GetSurface() OptString {
-	return s.Surface
-}
-
-// GetSendingSource returns the value of SendingSource.
-func (s *SmsDeliveryEventProperties) GetSendingSource() OptString {
-	return s.SendingSource
-}
-
-// GetErrorCode returns the value of ErrorCode.
-func (s *SmsDeliveryEventProperties) GetErrorCode() OptString {
-	return s.ErrorCode
-}
-
-// SetBroadcastId sets the value of BroadcastId.
-func (s *SmsDeliveryEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
-}
-
-// SetAutomationId sets the value of AutomationId.
-func (s *SmsDeliveryEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
-}
-
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *SmsDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
-}
-
-// SetDestination sets the value of Destination.
-func (s *SmsDeliveryEventProperties) SetDestination(val string) {
-	s.Destination = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SmsDeliveryEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
-}
-
-// SetSurface sets the value of Surface.
-func (s *SmsDeliveryEventProperties) SetSurface(val OptString) {
-	s.Surface = val
-}
-
-// SetSendingSource sets the value of SendingSource.
-func (s *SmsDeliveryEventProperties) SetSendingSource(val OptString) {
-	s.SendingSource = val
-}
-
-// SetErrorCode sets the value of ErrorCode.
-func (s *SmsDeliveryEventProperties) SetErrorCode(val OptString) {
-	s.ErrorCode = val
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/SmsEngagementTrackingDeniedHistoryEvent
 type SmsEngagementTrackingDeniedHistoryEvent struct {
 	Action     SmsEngagementTrackingDeniedHistoryEventAction  `json:"action"`
@@ -99392,124 +99449,6 @@ func (s *SmsStepType) UnmarshalText(data []byte) error {
 	switch SmsStepType(data) {
 	case SmsStepTypeSMS:
 		*s = SmsStepTypeSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsUndeliveredHistoryEvent
-type SmsUndeliveredHistoryEvent struct {
-	Action     SmsUndeliveredHistoryEventAction  `json:"action"`
-	Channel    SmsUndeliveredHistoryEventChannel `json:"channel"`
-	Properties NilSmsDeliveryEventProperties     `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsUndeliveredHistoryEvent) GetAction() SmsUndeliveredHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsUndeliveredHistoryEvent) GetChannel() SmsUndeliveredHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsUndeliveredHistoryEvent) GetProperties() NilSmsDeliveryEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsUndeliveredHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsUndeliveredHistoryEvent) SetAction(val SmsUndeliveredHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsUndeliveredHistoryEvent) SetChannel(val SmsUndeliveredHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsUndeliveredHistoryEvent) SetProperties(val NilSmsDeliveryEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsUndeliveredHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsUndeliveredHistoryEventAction string
-
-const (
-	SmsUndeliveredHistoryEventActionSMSUndelivered SmsUndeliveredHistoryEventAction = "sms.undelivered"
-)
-
-// AllValues returns all SmsUndeliveredHistoryEventAction values.
-func (SmsUndeliveredHistoryEventAction) AllValues() []SmsUndeliveredHistoryEventAction {
-	return []SmsUndeliveredHistoryEventAction{
-		SmsUndeliveredHistoryEventActionSMSUndelivered,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsUndeliveredHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsUndeliveredHistoryEventActionSMSUndelivered:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsUndeliveredHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsUndeliveredHistoryEventAction(data) {
-	case SmsUndeliveredHistoryEventActionSMSUndelivered:
-		*s = SmsUndeliveredHistoryEventActionSMSUndelivered
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsUndeliveredHistoryEventChannel string
-
-const (
-	SmsUndeliveredHistoryEventChannelSMS SmsUndeliveredHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsUndeliveredHistoryEventChannel values.
-func (SmsUndeliveredHistoryEventChannel) AllValues() []SmsUndeliveredHistoryEventChannel {
-	return []SmsUndeliveredHistoryEventChannel{
-		SmsUndeliveredHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsUndeliveredHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsUndeliveredHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsUndeliveredHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsUndeliveredHistoryEventChannel(data) {
-	case SmsUndeliveredHistoryEventChannelSMS:
-		*s = SmsUndeliveredHistoryEventChannelSMS
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -101917,7 +101856,8 @@ const (
 	SystemEventActionMessageSkipped                    SystemEventAction = "message.skipped"
 	SystemEventActionMessageFailed                     SystemEventAction = "message.failed"
 	SystemEventActionMessageUnconfirmed                SystemEventAction = "message.unconfirmed"
-	SystemEventActionEmailDelivered                    SystemEventAction = "email.delivered"
+	SystemEventActionMessageDelivered                  SystemEventAction = "message.delivered"
+	SystemEventActionMessageUndelivered                SystemEventAction = "message.undelivered"
 	SystemEventActionEmailDelayed                      SystemEventAction = "email.delayed"
 	SystemEventActionEmailDropped                      SystemEventAction = "email.dropped"
 	SystemEventActionEmailOpened                       SystemEventAction = "email.opened"
@@ -101939,8 +101879,6 @@ const (
 	SystemEventActionTelegramUnsubscribed              SystemEventAction = "telegram.unsubscribed"
 	SystemEventActionTelegramResubscribed              SystemEventAction = "telegram.resubscribed"
 	SystemEventActionSMSReceived                       SystemEventAction = "sms.received"
-	SystemEventActionSMSDelivered                      SystemEventAction = "sms.delivered"
-	SystemEventActionSMSUndelivered                    SystemEventAction = "sms.undelivered"
 	SystemEventActionSMSConfirmed                      SystemEventAction = "sms.confirmed"
 	SystemEventActionSMSUnsubscribed                   SystemEventAction = "sms.unsubscribed"
 	SystemEventActionEmailEngagementTrackingGranted    SystemEventAction = "email.engagement_tracking_granted"
@@ -101968,7 +101906,8 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionMessageSkipped,
 		SystemEventActionMessageFailed,
 		SystemEventActionMessageUnconfirmed,
-		SystemEventActionEmailDelivered,
+		SystemEventActionMessageDelivered,
+		SystemEventActionMessageUndelivered,
 		SystemEventActionEmailDelayed,
 		SystemEventActionEmailDropped,
 		SystemEventActionEmailOpened,
@@ -101990,8 +101929,6 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionTelegramUnsubscribed,
 		SystemEventActionTelegramResubscribed,
 		SystemEventActionSMSReceived,
-		SystemEventActionSMSDelivered,
-		SystemEventActionSMSUndelivered,
 		SystemEventActionSMSConfirmed,
 		SystemEventActionSMSUnsubscribed,
 		SystemEventActionEmailEngagementTrackingGranted,
@@ -102030,7 +101967,9 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case SystemEventActionMessageUnconfirmed:
 		return []byte(s), nil
-	case SystemEventActionEmailDelivered:
+	case SystemEventActionMessageDelivered:
+		return []byte(s), nil
+	case SystemEventActionMessageUndelivered:
 		return []byte(s), nil
 	case SystemEventActionEmailDelayed:
 		return []byte(s), nil
@@ -102073,10 +102012,6 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionTelegramResubscribed:
 		return []byte(s), nil
 	case SystemEventActionSMSReceived:
-		return []byte(s), nil
-	case SystemEventActionSMSDelivered:
-		return []byte(s), nil
-	case SystemEventActionSMSUndelivered:
 		return []byte(s), nil
 	case SystemEventActionSMSConfirmed:
 		return []byte(s), nil
@@ -102140,8 +102075,11 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	case SystemEventActionMessageUnconfirmed:
 		*s = SystemEventActionMessageUnconfirmed
 		return nil
-	case SystemEventActionEmailDelivered:
-		*s = SystemEventActionEmailDelivered
+	case SystemEventActionMessageDelivered:
+		*s = SystemEventActionMessageDelivered
+		return nil
+	case SystemEventActionMessageUndelivered:
+		*s = SystemEventActionMessageUndelivered
 		return nil
 	case SystemEventActionEmailDelayed:
 		*s = SystemEventActionEmailDelayed
@@ -102205,12 +102143,6 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionSMSReceived:
 		*s = SystemEventActionSMSReceived
-		return nil
-	case SystemEventActionSMSDelivered:
-		*s = SystemEventActionSMSDelivered
-		return nil
-	case SystemEventActionSMSUndelivered:
-		*s = SystemEventActionSMSUndelivered
 		return nil
 	case SystemEventActionSMSConfirmed:
 		*s = SystemEventActionSMSConfirmed
@@ -102356,7 +102288,7 @@ type SystemHistoryEventSum struct {
 	MessageSkippedHistoryEvent                    MessageSkippedHistoryEvent
 	MessageFailedHistoryEvent                     MessageFailedHistoryEvent
 	MessageUnconfirmedHistoryEvent                MessageUnconfirmedHistoryEvent
-	EmailDeliveredHistoryEvent                    EmailDeliveredHistoryEvent
+	MessageDeliveredHistoryEvent                  MessageDeliveredHistoryEvent
 	EmailDelayedHistoryEvent                      EmailDelayedHistoryEvent
 	EmailDroppedHistoryEvent                      EmailDroppedHistoryEvent
 	EmailOpenedHistoryEvent                       EmailOpenedHistoryEvent
@@ -102378,8 +102310,7 @@ type SystemHistoryEventSum struct {
 	TelegramUnsubscribedHistoryEvent              TelegramUnsubscribedHistoryEvent
 	TelegramResubscribedHistoryEvent              TelegramResubscribedHistoryEvent
 	SmsReceivedHistoryEvent                       SmsReceivedHistoryEvent
-	SmsDeliveredHistoryEvent                      SmsDeliveredHistoryEvent
-	SmsUndeliveredHistoryEvent                    SmsUndeliveredHistoryEvent
+	MessageUndeliveredHistoryEvent                MessageUndeliveredHistoryEvent
 	SmsConfirmedHistoryEvent                      SmsConfirmedHistoryEvent
 	SmsUnsubscribedHistoryEvent                   SmsUnsubscribedHistoryEvent
 	EmailEngagementTrackingGrantedHistoryEvent    EmailEngagementTrackingGrantedHistoryEvent
@@ -102409,7 +102340,7 @@ const (
 	MessageSkippedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "message.skipped"
 	MessageFailedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "message.failed"
 	MessageUnconfirmedHistoryEventSystemHistoryEventSum                SystemHistoryEventSumType = "message.unconfirmed"
-	EmailDeliveredHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "email.delivered"
+	MessageDeliveredHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "message.delivered"
 	EmailDelayedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.delayed"
 	EmailDroppedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "email.dropped"
 	EmailOpenedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "email.opened"
@@ -102431,8 +102362,7 @@ const (
 	TelegramUnsubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.unsubscribed"
 	TelegramResubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.resubscribed"
 	SmsReceivedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "sms.received"
-	SmsDeliveredHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.delivered"
-	SmsUndeliveredHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "sms.undelivered"
+	MessageUndeliveredHistoryEventSystemHistoryEventSum                SystemHistoryEventSumType = "message.undelivered"
 	SmsConfirmedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.confirmed"
 	SmsUnsubscribedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "sms.unsubscribed"
 	EmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum    SystemHistoryEventSumType = "email.engagement_tracking_granted"
@@ -102501,9 +102431,9 @@ func (s SystemHistoryEventSum) IsMessageUnconfirmedHistoryEvent() bool {
 	return s.Type == MessageUnconfirmedHistoryEventSystemHistoryEventSum
 }
 
-// IsEmailDeliveredHistoryEvent reports whether SystemHistoryEventSum is EmailDeliveredHistoryEvent.
-func (s SystemHistoryEventSum) IsEmailDeliveredHistoryEvent() bool {
-	return s.Type == EmailDeliveredHistoryEventSystemHistoryEventSum
+// IsMessageDeliveredHistoryEvent reports whether SystemHistoryEventSum is MessageDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) IsMessageDeliveredHistoryEvent() bool {
+	return s.Type == MessageDeliveredHistoryEventSystemHistoryEventSum
 }
 
 // IsEmailDelayedHistoryEvent reports whether SystemHistoryEventSum is EmailDelayedHistoryEvent.
@@ -102611,14 +102541,9 @@ func (s SystemHistoryEventSum) IsSmsReceivedHistoryEvent() bool {
 	return s.Type == SmsReceivedHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsDeliveredHistoryEvent reports whether SystemHistoryEventSum is SmsDeliveredHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsDeliveredHistoryEvent() bool {
-	return s.Type == SmsDeliveredHistoryEventSystemHistoryEventSum
-}
-
-// IsSmsUndeliveredHistoryEvent reports whether SystemHistoryEventSum is SmsUndeliveredHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsUndeliveredHistoryEvent() bool {
-	return s.Type == SmsUndeliveredHistoryEventSystemHistoryEventSum
+// IsMessageUndeliveredHistoryEvent reports whether SystemHistoryEventSum is MessageUndeliveredHistoryEvent.
+func (s SystemHistoryEventSum) IsMessageUndeliveredHistoryEvent() bool {
+	return s.Type == MessageUndeliveredHistoryEventSystemHistoryEventSum
 }
 
 // IsSmsConfirmedHistoryEvent reports whether SystemHistoryEventSum is SmsConfirmedHistoryEvent.
@@ -102907,24 +102832,24 @@ func NewMessageUnconfirmedHistoryEventSystemHistoryEventSum(v MessageUnconfirmed
 	return s
 }
 
-// SetEmailDeliveredHistoryEvent sets SystemHistoryEventSum to EmailDeliveredHistoryEvent.
-func (s *SystemHistoryEventSum) SetEmailDeliveredHistoryEvent(v EmailDeliveredHistoryEvent) {
-	s.Type = EmailDeliveredHistoryEventSystemHistoryEventSum
-	s.EmailDeliveredHistoryEvent = v
+// SetMessageDeliveredHistoryEvent sets SystemHistoryEventSum to MessageDeliveredHistoryEvent.
+func (s *SystemHistoryEventSum) SetMessageDeliveredHistoryEvent(v MessageDeliveredHistoryEvent) {
+	s.Type = MessageDeliveredHistoryEventSystemHistoryEventSum
+	s.MessageDeliveredHistoryEvent = v
 }
 
-// GetEmailDeliveredHistoryEvent returns EmailDeliveredHistoryEvent and true boolean if SystemHistoryEventSum is EmailDeliveredHistoryEvent.
-func (s SystemHistoryEventSum) GetEmailDeliveredHistoryEvent() (v EmailDeliveredHistoryEvent, ok bool) {
-	if !s.IsEmailDeliveredHistoryEvent() {
+// GetMessageDeliveredHistoryEvent returns MessageDeliveredHistoryEvent and true boolean if SystemHistoryEventSum is MessageDeliveredHistoryEvent.
+func (s SystemHistoryEventSum) GetMessageDeliveredHistoryEvent() (v MessageDeliveredHistoryEvent, ok bool) {
+	if !s.IsMessageDeliveredHistoryEvent() {
 		return v, false
 	}
-	return s.EmailDeliveredHistoryEvent, true
+	return s.MessageDeliveredHistoryEvent, true
 }
 
-// NewEmailDeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from EmailDeliveredHistoryEvent.
-func NewEmailDeliveredHistoryEventSystemHistoryEventSum(v EmailDeliveredHistoryEvent) SystemHistoryEventSum {
+// NewMessageDeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from MessageDeliveredHistoryEvent.
+func NewMessageDeliveredHistoryEventSystemHistoryEventSum(v MessageDeliveredHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetEmailDeliveredHistoryEvent(v)
+	s.SetMessageDeliveredHistoryEvent(v)
 	return s
 }
 
@@ -103369,45 +103294,24 @@ func NewSmsReceivedHistoryEventSystemHistoryEventSum(v SmsReceivedHistoryEvent) 
 	return s
 }
 
-// SetSmsDeliveredHistoryEvent sets SystemHistoryEventSum to SmsDeliveredHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsDeliveredHistoryEvent(v SmsDeliveredHistoryEvent) {
-	s.Type = SmsDeliveredHistoryEventSystemHistoryEventSum
-	s.SmsDeliveredHistoryEvent = v
+// SetMessageUndeliveredHistoryEvent sets SystemHistoryEventSum to MessageUndeliveredHistoryEvent.
+func (s *SystemHistoryEventSum) SetMessageUndeliveredHistoryEvent(v MessageUndeliveredHistoryEvent) {
+	s.Type = MessageUndeliveredHistoryEventSystemHistoryEventSum
+	s.MessageUndeliveredHistoryEvent = v
 }
 
-// GetSmsDeliveredHistoryEvent returns SmsDeliveredHistoryEvent and true boolean if SystemHistoryEventSum is SmsDeliveredHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsDeliveredHistoryEvent() (v SmsDeliveredHistoryEvent, ok bool) {
-	if !s.IsSmsDeliveredHistoryEvent() {
+// GetMessageUndeliveredHistoryEvent returns MessageUndeliveredHistoryEvent and true boolean if SystemHistoryEventSum is MessageUndeliveredHistoryEvent.
+func (s SystemHistoryEventSum) GetMessageUndeliveredHistoryEvent() (v MessageUndeliveredHistoryEvent, ok bool) {
+	if !s.IsMessageUndeliveredHistoryEvent() {
 		return v, false
 	}
-	return s.SmsDeliveredHistoryEvent, true
+	return s.MessageUndeliveredHistoryEvent, true
 }
 
-// NewSmsDeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsDeliveredHistoryEvent.
-func NewSmsDeliveredHistoryEventSystemHistoryEventSum(v SmsDeliveredHistoryEvent) SystemHistoryEventSum {
+// NewMessageUndeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from MessageUndeliveredHistoryEvent.
+func NewMessageUndeliveredHistoryEventSystemHistoryEventSum(v MessageUndeliveredHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsDeliveredHistoryEvent(v)
-	return s
-}
-
-// SetSmsUndeliveredHistoryEvent sets SystemHistoryEventSum to SmsUndeliveredHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsUndeliveredHistoryEvent(v SmsUndeliveredHistoryEvent) {
-	s.Type = SmsUndeliveredHistoryEventSystemHistoryEventSum
-	s.SmsUndeliveredHistoryEvent = v
-}
-
-// GetSmsUndeliveredHistoryEvent returns SmsUndeliveredHistoryEvent and true boolean if SystemHistoryEventSum is SmsUndeliveredHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsUndeliveredHistoryEvent() (v SmsUndeliveredHistoryEvent, ok bool) {
-	if !s.IsSmsUndeliveredHistoryEvent() {
-		return v, false
-	}
-	return s.SmsUndeliveredHistoryEvent, true
-}
-
-// NewSmsUndeliveredHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsUndeliveredHistoryEvent.
-func NewSmsUndeliveredHistoryEventSystemHistoryEventSum(v SmsUndeliveredHistoryEvent) SystemHistoryEventSum {
-	var s SystemHistoryEventSum
-	s.SetSmsUndeliveredHistoryEvent(v)
+	s.SetMessageUndeliveredHistoryEvent(v)
 	return s
 }
 
@@ -109214,6 +109118,8 @@ const (
 	WebhookOperationalActionAuditEntry             WebhookOperationalAction = "audit.entry"
 	WebhookOperationalActionNeedsAttentionOpened   WebhookOperationalAction = "needs_attention.opened"
 	WebhookOperationalActionNeedsAttentionResolved WebhookOperationalAction = "needs_attention.resolved"
+	WebhookOperationalActionSuppressionAdded       WebhookOperationalAction = "suppression.added"
+	WebhookOperationalActionSuppressionLifted      WebhookOperationalAction = "suppression.lifted"
 )
 
 // AllValues returns all WebhookOperationalAction values.
@@ -109222,6 +109128,8 @@ func (WebhookOperationalAction) AllValues() []WebhookOperationalAction {
 		WebhookOperationalActionAuditEntry,
 		WebhookOperationalActionNeedsAttentionOpened,
 		WebhookOperationalActionNeedsAttentionResolved,
+		WebhookOperationalActionSuppressionAdded,
+		WebhookOperationalActionSuppressionLifted,
 	}
 }
 
@@ -109233,6 +109141,10 @@ func (s WebhookOperationalAction) MarshalText() ([]byte, error) {
 	case WebhookOperationalActionNeedsAttentionOpened:
 		return []byte(s), nil
 	case WebhookOperationalActionNeedsAttentionResolved:
+		return []byte(s), nil
+	case WebhookOperationalActionSuppressionAdded:
+		return []byte(s), nil
+	case WebhookOperationalActionSuppressionLifted:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -109250,6 +109162,12 @@ func (s *WebhookOperationalAction) UnmarshalText(data []byte) error {
 		return nil
 	case WebhookOperationalActionNeedsAttentionResolved:
 		*s = WebhookOperationalActionNeedsAttentionResolved
+		return nil
+	case WebhookOperationalActionSuppressionAdded:
+		*s = WebhookOperationalActionSuppressionAdded
+		return nil
+	case WebhookOperationalActionSuppressionLifted:
+		*s = WebhookOperationalActionSuppressionLifted
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

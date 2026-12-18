@@ -19,5 +19,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Needs_attentionResolved,
         #pragma warning restore CS1591
+        [EnumMember(Value = "suppression.added")]
+        #pragma warning disable CS1591
+        SuppressionAdded,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "suppression.lifted")]
+        #pragma warning disable CS1591
+        SuppressionLifted,
+        #pragma warning restore CS1591
     }
 }

@@ -15,7 +15,8 @@ class SystemEventAction extends Enum {
     public const MESSAGE_SKIPPED = "message.skipped";
     public const MESSAGE_FAILED = "message.failed";
     public const MESSAGE_UNCONFIRMED = "message.unconfirmed";
-    public const EMAIL_DELIVERED = "email.delivered";
+    public const MESSAGE_DELIVERED = "message.delivered";
+    public const MESSAGE_UNDELIVERED = "message.undelivered";
     public const EMAIL_DELAYED = "email.delayed";
     public const EMAIL_DROPPED = "email.dropped";
     public const EMAIL_OPENED = "email.opened";
@@ -37,8 +38,6 @@ class SystemEventAction extends Enum {
     public const TELEGRAM_UNSUBSCRIBED = "telegram.unsubscribed";
     public const TELEGRAM_RESUBSCRIBED = "telegram.resubscribed";
     public const SMS_RECEIVED = "sms.received";
-    public const SMS_DELIVERED = "sms.delivered";
-    public const SMS_UNDELIVERED = "sms.undelivered";
     public const SMS_CONFIRMED = "sms.confirmed";
     public const SMS_UNSUBSCRIBED = "sms.unsubscribed";
     public const EMAIL_ENGAGEMENT_TRACKING_GRANTED = "email.engagement_tracking_granted";

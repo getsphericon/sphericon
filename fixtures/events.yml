@@ -286,72 +286,72 @@
   created_at: '{{daysAgo 3}}'
 - id: 215
   email: rates215@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 216
   email: rates216@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 217
   email: rates217@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 218
   email: rates218@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 219
   email: rates219@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 220
   email: rates220@example.com
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 221
   email: rates221@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 40}}'
 - id: 222
   email: rates222@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"codebasics.dev","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 - id: 223
   email: rates223@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"codebasics.dev","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"codebasics.dev","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{daysAgo 3}}'
@@ -406,7 +406,8 @@
   created_at: '{{daysAgo 500}}'
 - id: 307 # fixture: EventOldDelivered
   email: old307@example.com
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
@@ -584,8 +585,8 @@
   contact_id: 300
   subject_id: erin@initech.test
   email: erin@initech.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.initech.test","provider":"ses","outboundMessageId":300,"providerMessageId":"<erin-300@initech.test>"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.initech.test","provider":"ses","outboundMessageId":300,"providerMessageId":"<erin-300@initech.test>"}'
   email_in_complaint_rate: true
   workspace_id: 3
   occurred_at: '2026-01-02 00:30:00'
@@ -783,48 +784,48 @@
   created_at: '{{hoursAgo 48}}'
 - id: 412
   email: soylent412@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 413
   email: soylent413@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 414
   email: soylent414@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 415
   email: soylent415@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 416
   email: soylent416@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
 - id: 417
   email: soylent417@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.soylent.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.soylent.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 6
   occurred_at: '{{hoursAgo 2}}'
@@ -5052,8 +5053,8 @@
 # {{range $i := seq 40000 40039}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 73}}'
@@ -5062,8 +5063,8 @@
 # {{range $i := seq 40040 40079}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 8
   occurred_at: '{{hoursAgo 73}}'
@@ -5113,8 +5114,8 @@
 # {{range $i := seq 40080 40119}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 217}}'
@@ -5144,8 +5145,8 @@
 # {{range $i := seq 40120 40159}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 289}}'
@@ -5175,8 +5176,8 @@
 # {{range $i := seq 40160 40199}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 361}}'
@@ -5206,8 +5207,8 @@
 # {{range $i := seq 40200 40239}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 433}}'
@@ -5236,8 +5237,8 @@
 # {{range $i := seq 40240 40271}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 505}}'
@@ -5266,8 +5267,8 @@
 # {{range $i := seq 40272 40304}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 577}}'
@@ -5296,8 +5297,8 @@
 # {{range $i := seq 40305 40340}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 649}}'
@@ -5326,8 +5327,8 @@
 # {{range $i := seq 40341 40377}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 721}}'
@@ -5366,8 +5367,8 @@
 # {{range $i := seq 40378 40477}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
@@ -5376,8 +5377,8 @@
 # {{range $i := seq 40478 40517}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"news.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"news.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 793}}'
@@ -5426,8 +5427,8 @@
 # {{range $i := seq 40518 40557}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 865}}'
@@ -5436,8 +5437,8 @@
 # {{range $i := seq 40558 40597}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 817}}'
@@ -5484,8 +5485,8 @@
 # {{range $i := seq 42000 42499}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1009}}'
@@ -5494,8 +5495,8 @@
 # {{range $i := seq 43000 43999}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@google-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1009}}'
@@ -5515,8 +5516,8 @@
 # {{range $i := seq 40738 40937}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1081}}'
@@ -5525,8 +5526,8 @@
 # {{range $i := seq 41000 41999}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@google-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1081}}'
@@ -5567,8 +5568,8 @@
 # {{range $i := seq 40700 40718}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1153}}'
@@ -5577,8 +5578,8 @@
 # {{range $i := seq 40719 40737}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@google-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 1153}}'
@@ -5715,8 +5716,8 @@
 # {{range $i := seq 47300 48298}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 2162}}'
@@ -5735,8 +5736,8 @@
 # {{range $i := seq 48300 48300}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 2138}}'
@@ -5745,8 +5746,8 @@
 # {{range $i := seq 48301 48301}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 2114}}'
@@ -5837,8 +5838,8 @@
 # {{range $i := seq 40598 40637}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 8
   occurred_at: '{{hoursAgo 1}}'
@@ -5847,8 +5848,8 @@
 # {{range $i := seq 40638 40656}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 8
   occurred_at: '{{hoursAhead 1}}'
@@ -5857,8 +5858,8 @@
 # {{range $i := seq 40657 40657}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.kramerica.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.kramerica.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 8
   occurred_at: '{{hoursAhead 2}}'
@@ -5889,8 +5890,8 @@
 # {{range $i := seq 7123 7142}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.monarch.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.monarch.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 73
   occurred_at: '{{hoursAgo 49}}'
@@ -5918,8 +5919,8 @@
 # {{range $i := seq 7166 7185}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.bluth.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.bluth.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 12
   occurred_at: '{{hoursAgo 49}}'
@@ -6680,8 +6681,8 @@
 # {{range $i := seq 60009 60013}}
 - id: '{{$i}}'
   email: 'rates{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"launch.acme.com","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"launch.acme.com","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
@@ -6697,8 +6698,8 @@
   created_at: '{{hoursAgo 2}}'
 - id: 60015
   email: rates60015@yahoo-hosted.test
-  action: email.delivered
-  properties: '{"sendingDomain":"launch.acme.com","provider":"generic"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"launch.acme.com","provider":"generic"}'
   workspace_id: 1
   occurred_at: '{{hoursAgo 2}}'
   created_at: '{{hoursAgo 2}}'
@@ -7166,13 +7167,15 @@
 # one, so it names no domain.
 - id: 60100 # fixture: EventWayneDeliveredGoogleHosted
   email: ann@hosted-by-google.test
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 365}}'
   created_at: '{{hoursAgo 1}}'
 - id: 60101 # fixture: EventWayneDeliveredOutlookCom
   email: bob@outlook.com
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{hoursAgo 1}}'
@@ -7184,13 +7187,15 @@
   created_at: '{{hoursAgo 1}}'
 - id: 60103 # fixture: EventWayneDeliveredLapsed
   email: dan@lapsed.test
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
 - id: 60104 # fixture: EventWayneDeliveredFresh
   email: eve@fresh.test
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
@@ -7202,7 +7207,8 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 - id: 60106 # fixture: EventWayneDeliveredErased
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
@@ -7210,7 +7216,8 @@
 # 20 hours ago: a lookup run then names its domain, a lookup run now does not.
 - id: 60107 # fixture: EventGothamDeliveredNotLookedUp
   email: dan@not-looked-up.test
-  action: email.delivered
+  action: message.delivered
+  properties: '{"channel":"email"}'
   workspace_id: 61
   occurred_at: '{{hoursAgo 20}}'
   created_at: '{{hoursAgo 20}}'
@@ -7270,8 +7277,8 @@
   contact_id: 20012
   broadcast_id: 22001
   email: ethan.walker@tailspin.example
-  action: sms.delivered
-  properties: '{"destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  action: message.delivered
+  properties: '{"channel":"sms","destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 47}}'
   created_at: '{{hoursAgo 47}}'
@@ -7288,8 +7295,8 @@
   contact_id: 20029
   broadcast_id: 22001
   email: grace.taylor@litware.example
-  action: sms.undelivered
-  properties: '{"destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts","errorCode":"30003"}'
+  action: message.undelivered
+  properties: '{"channel":"sms","destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts","errorCode":"30003"}'
   workspace_id: 20
   occurred_at: '{{hoursAgo 47}}'
   created_at: '{{hoursAgo 47}}'
@@ -7716,8 +7723,8 @@
 # {{range $i := seq 984100 984139}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 980090
   occurred_at: '{{hoursAgo 1}}'
@@ -7726,8 +7733,8 @@
 # {{range $i := seq 984140 984158}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 980090
   occurred_at: '{{hoursAhead 1}}'
@@ -7736,8 +7743,8 @@
 # {{range $i := seq 984159 984159}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.strict.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 980090
   occurred_at: '{{hoursAhead 2}}'
@@ -7766,8 +7773,8 @@
 # {{range $i := seq 910646 910685}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.smuggler.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.smuggler.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 910600
   occurred_at: '{{hoursAgo 2401}}'
@@ -7795,8 +7802,8 @@
 # {{range $i := seq 910732 910771}}
 - id: '{{$i}}'
   email: 'delivered-{{$i}}@yahoo-hosted.test'
-  action: email.delivered
-  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.vandelay.test","provider":"ses"}'
   email_in_complaint_rate: true
   workspace_id: 7
   occurred_at: '{{hoursAgo 2401}}'
@@ -7959,7 +7966,8 @@
 - id: 988010
   created_at: '{{daysAgo 2}}'
   updated_at: '{{now}}'
-  action: 'email.sent'
+  action: 'message.sent'
+  properties: '{"channel":"email"}'
   occurred_at: '{{daysAgo 2}}'
   machine: false
   captured: false

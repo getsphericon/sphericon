@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -64,4 +65,14 @@ func SelectionOf(value string) Selection {
 		return Selection{Kind: "operational", Action: value}
 	}
 	return Selection{Kind: "customer", Action: value}
+}
+
+// IsSuppressionAction reports whether a subscription or sample needs Suppression management.
+func IsSuppressionAction(action string) bool {
+	return action == contactevents.NameSuppressionAdded || action == contactevents.NameSuppressionLifted
+}
+
+// SelectsSuppression reports whether the endpoint explicitly selects a Suppression transition.
+func SelectsSuppression(types []string) bool {
+	return slices.ContainsFunc(types, IsSuppressionAction)
 }

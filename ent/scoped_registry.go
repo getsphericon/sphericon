@@ -6612,6 +6612,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetReason(src.Reason)
+				if !reflect.ValueOf(src.Origin).IsZero() {
+					b.SetOrigin(src.Origin)
+				}
 				{
 					var stored int64
 					if src.ContactID != nil {

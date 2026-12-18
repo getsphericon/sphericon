@@ -97,3 +97,28 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	require.Contains(t, actions, events.ActionWebhookEndpointTest)
 	assert.Equal(t, "api_token", actions[events.ActionWebhookEndpointTest].Actor.Kind)
 }
+
+func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	selection := testhelper.ExternalOperationalWebhook("suppression.added")
+	create := &externalapi.CreateWebhookInput{
+		URL: "https://example.com/registry", EventTypes: []externalapi.WebhookEventSelectionInput{selection},
+	}
+	writer := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	_, err := writer.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+
+	// test writes: a caller with both authorities configures the registry endpoint.
+	endpoint, err := env.ExternalAnchor(t).WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
+	require.NoError(t, err)
+	_, err = writer.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{
+		URL: externalapi.NewOptString("https://example.com/replacement"),
+	}, externalapi.WebhooksUpdateParams{ID: endpoint.Response.ID, IfMatch: endpoint.ETag})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+
+	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
+	_, err = tester.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: selection},
+		externalapi.WebhooksTestParams{ID: endpoint.Response.ID})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}

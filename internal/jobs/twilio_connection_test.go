@@ -141,7 +141,7 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 				"To": {number}, "From": {sender}, "MessageStatus": {"delivered"}}
 			status := env.PostTwilioCallback(t, route.HookUrl, authToken, delivered)
 			require.Equal(t, http.StatusOK, status.Code, status.Body.String())
-			env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
+			env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
 
 			canSend := func() bool {
 				t.Helper()

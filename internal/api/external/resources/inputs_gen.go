@@ -1316,6 +1316,7 @@ func (c *InputsImpl) WebhookUpdate(source *external.UpdateWebhookInput, context 
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
+		// webhookendpointsUpdateInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsUpdateInput, nil
 }

@@ -374,15 +374,15 @@ func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentF
 	if !f.receipt.DeliveryConfirmed {
 		return nil
 	}
-	return pub.Publish(ctx, &sendingevents.EmailDelivery{
+	return pub.Publish(ctx, &sendingevents.MessageDelivery{
 		ObservedAt:        f.observedAt,
-		Action:            systemevent.EmailDelivered,
+		Action:            systemevent.MessageDelivered,
 		WorkspaceID:       f.workspaceID,
 		ContactID:         f.contactID,
 		Email:             f.dest,
 		ProviderMessageID: f.receipt.MessageID,
 		SendingDomain:     f.as.sendingDomain,
-		DedupID:           fmt.Sprintf("%s:%d/%s", systemevent.EmailDelivered, f.messageID, f.dest),
+		DedupID:           fmt.Sprintf("%s:%d/%s", systemevent.MessageDelivered, f.messageID, f.dest),
 		OutboundMessageID: f.messageID,
 		Surface:           string(f.req.Kind()),
 		SendingSource:     f.req.source().Kind(),

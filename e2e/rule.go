@@ -43,7 +43,7 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	ctx := w.t.Context()
 	res, err := w.site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName(siteapi.Name("e2e rule " + uniq())),
-		TriggerEvents: []string{r.TriggerEvent},
+		TriggerEvents: []siteapi.RuleTriggerEventInput{{Selection: eventSelection[siteapi.RuleEventSelectionInput](r.TriggerEvent)}},
 		Condition:     w.ruleCondition(r.Condition),
 		Actions:       ruleActions(r),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: w.workspaceID})

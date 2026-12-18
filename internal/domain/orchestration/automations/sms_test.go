@@ -58,17 +58,26 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	delivered, undelivered := systemevent.SmsDelivered, systemevent.SmsUndelivered
+	delivered, undelivered := systemevent.MessageDelivered, systemevent.MessageUndelivered
+	sms := []string{"sms"}
+
+	for _, channels := range [][]string{nil, {"email"}, {"email", "sms"}} {
+		// test writes: the create request checks the selected Channels before accepting the Trigger.
+		_, err := m.Create(t.Context(), s, automations.CreateInput{
+			Name: "Invalid delivery", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: channels}},
+		})
+		require.Error(t, err)
+	}
 
 	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onUndelivered, err := m.Create(t.Context(), s, automations.CreateInput{
-		Name: "Undelivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: undelivered}}, ExitEvents: []eventmatcher.Matcher{{Action: delivered}},
+		Name: "Undelivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: undelivered, Channels: sms}}, ExitEvents: []eventmatcher.Matcher{{Action: delivered, Channels: sms}},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onUndelivered.ID)
 	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onDelivered, err := m.Create(t.Context(), s, automations.CreateInput{
-		Name: "Delivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: undelivered},
+		Name: "Delivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: sms}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: undelivered, Channels: sms},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onDelivered.ID)

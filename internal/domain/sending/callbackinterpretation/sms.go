@@ -39,61 +39,74 @@ type sms struct {
 	out *outboundmessages.Module
 }
 
-// DeliveryNotice reads a final delivery report of a text: delivered, or undelivered with the
-// provider's error code. It lands on the text the provider's id names among the Integration's, and
-// moves it only forward: the first final report of a sent text stamps it and records sms.delivered
-// or sms.undelivered, and any later one, a redelivery included, changes nothing. A report that names no
-// text yet is read again shortly (deferNotice): it may have come before the send recorded the
-// provider's id, and the provider does not post it again; one that never finds a text, a text we did
-// not send, records nothing. An undelivered report saying the number reaches no handset suppresses the
-// number like a hard bounce, as the same answer at send time does. A report of a text whose Contact
-// was erased records nothing: Erasure dropped the provider's id the report names the text by.
+// DeliveryNotice records a carrier's final observation. Only the first valid final
+// report can change the Outbound message or its Suppression and Hold state.
 func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error {
 	if n.TestSend {
 		return nil
 	}
-	result, action := outboundmessages.ResultDelivered, systemevent.SmsDelivered
+	result, action := outboundmessages.ResultDelivered, systemevent.MessageDelivered
 	switch n.Kind {
 	case inbound.Delivery:
 	case inbound.Undelivered:
-		result, action = outboundmessages.ResultUndelivered, systemevent.SmsUndelivered
-	case inbound.Bounce, inbound.Complaint, inbound.Delay, inbound.Drop:
-		return nil // email's kinds: an adapter that names one on sms reports no final state
+		result, action = outboundmessages.ResultUndelivered, systemevent.MessageUndelivered
+	default:
+		return nil
+	}
+	code := lo.Ternary(result == outboundmessages.ResultUndelivered, safeDeliveryCode(n.ErrorCode), "")
+	refusal := n.SMSRefusal
+	if refusal == "" {
+		refusal = smsReportRefusal(tx.Integration.Provider, code)
+	}
+	observedAt := occurred(tx, n.ObservedAt)
+	ev := &sendingevents.MessageDelivery{
+		Action: action, Channel: channels.SMS, WorkspaceID: tx.Scoped.WorkspaceID(),
+		IntegrationID: tx.Integration.ID, ErrorCode: code, DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
+	}
+	if result == outboundmessages.ResultUndelivered {
+		switch refusal {
+		case messaging.SMSRefusalContent, messaging.SMSRefusalDeadNumber:
+			ev.Reason = string(refusal)
+		default:
+			ev.Reason = "unknown"
+		}
 	}
 	msg, err := t.out.FindSMSMessage(ctx, tx.Scoped, tx.Integration.ID, n.MessageID)
 	if err != nil {
 		return err
 	}
-	// A match that committed after the destination-lock lookup belongs to the late recheck.
+	// A match that committed after the Destination-lock lookup belongs to the late recheck.
 	if msg == nil || msg.Destination != n.Destination {
-		return tx.deferNotice(ctx, n)
-	}
-	code := lo.Ternary(result == outboundmessages.ResultUndelivered, n.ErrorCode, "")
-	refusal := n.SMSRefusal
-	if refusal == "" {
-		refusal = smsReportRefusal(tx.Integration.Provider, code)
+		if n.MessageID != "" && tx.attempt < len(LateNoticeDelays) {
+			n.ObservedAt = observedAt
+			return tx.deferNotice(ctx, n)
+		}
+		return tx.Pub.Publish(ctx, ev)
 	}
 	err = t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
-		Result: result, Code: code, At: tx.Now, ContentRefused: refusal == messaging.SMSRefusalContent,
+		Result: result, Code: code, At: observedAt, ContentRefused: refusal == messaging.SMSRefusalContent,
 	})
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil // the text has its final report already, or was never sent: this one records nothing
-	}
-	if err != nil {
+	won := err == nil
+	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err
 	}
-	if refusal == messaging.SMSRefusalContent && msg.BroadcastID != nil {
-		if err := tx.Pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: tx.Now}); err != nil {
+	if won && refusal == messaging.SMSRefusalContent && msg.BroadcastID != nil {
+		if err := tx.Pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: observedAt}); err != nil {
 			return err
 		}
 	}
+	ev.OutboundMessageID = msg.ID
+	ev.ProviderMessageID = lo.FromPtr(msg.ProviderMessageID)
+	ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)
+	ev.BroadcastID, ev.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
+	ev.Surface, ev.SendingSource = string(msg.Kind), lo.FromPtr(msg.SendingSource)
 	if msg.ContactID == nil {
-		return nil
+		return tx.Pub.Publish(ctx, ev)
 	}
-	if refusal == messaging.SMSRefusalDeadNumber {
+	if won && refusal == messaging.SMSRefusalDeadNumber {
 		err := tx.Pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: msg.Destination, ContactID: *msg.ContactID,
-			DedupID: tx.DedupKey(n.ID), ObservedAt: tx.Now,
+			DedupID: tx.DedupKey(n.ID), ObservedAt: observedAt,
 		})
 		if err != nil {
 			return err
@@ -103,12 +116,8 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	if err != nil {
 		return fmt.Errorf("ingest: the contact of sms message %d: %w", msg.ID, err)
 	}
-	return tx.Pub.Publish(ctx, &sendingevents.SmsDelivery{
-		Action: action, WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(),
-		IntegrationID: tx.Integration.ID, Destination: msg.Destination, ErrorCode: code,
-		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), OutboundMessageID: msg.ID,
-		Surface: string(msg.Kind), SendingSource: lo.FromPtr(msg.SendingSource), DedupID: tx.DedupKey(n.ID),
-	})
+	ev.ContactID, ev.Email, ev.Destination = c.ID, lo.FromPtr(c.Email).String(), msg.Destination
+	return tx.Pub.Publish(ctx, ev)
 }
 
 // smsReportRefusal reads Twilio's error code the same way the adapter reads it at send time.

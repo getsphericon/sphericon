@@ -93824,6 +93824,24 @@ func (x *SuppressionScopedCreate) SetReason(v suppression.Reason) *SuppressionSc
 
 const RoleOf_SuppressionScopedCreate_SetReason = RoleStep
 
+// SetOrigin sets the "origin" field.
+func (x *SuppressionScopedCreate) SetOrigin(v suppression.Origin) *SuppressionScopedCreate {
+	x.set = append(x.set, func(b *SuppressionCreate) { b.SetOrigin(v) })
+	return x
+}
+
+const RoleOf_SuppressionScopedCreate_SetOrigin = RoleStep
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (x *SuppressionScopedCreate) SetNillableOrigin(v *suppression.Origin) *SuppressionScopedCreate {
+	if v != nil {
+		x.SetOrigin(*v)
+	}
+	return x
+}
+
+const RoleOf_SuppressionScopedCreate_SetNillableOrigin = RoleStep
+
 // SetContactID sets the "contact_id" field.
 func (x *SuppressionScopedCreate) SetContactID(v int64) *SuppressionScopedCreate {
 	x.set = append(x.set, func(b *SuppressionCreate) { b.SetContactID(v) })

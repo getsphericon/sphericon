@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
@@ -215,4 +216,16 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.NoError(t, results["bounce"])
 	after := r.entry(t)
 	require.Nil(t, after)
+	added := testhelper.Queued[*contactevents.SuppressionChange](t, r.env, contactevents.NameSuppressionAdded)
+	lifted := testhelper.Queued[*contactevents.SuppressionChange](t, r.env, contactevents.NameSuppressionLifted)
+	suppressionIDs := func(changes []*contactevents.SuppressionChange) []int64 {
+		ids := make([]int64, 0, len(changes))
+		for _, change := range changes {
+			ids = append(ids, change.SuppressionID)
+		}
+		return ids
+	}
+	expected := []int64{testhelper.Key(entry.ID)}
+	require.Equal(t, expected, suppressionIDs(added))
+	require.Equal(t, expected, suppressionIDs(lifted))
 }

@@ -278,6 +278,7 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:ignore AuthorizeSuppressions
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector

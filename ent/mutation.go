@@ -34757,6 +34757,23 @@ func (m *SuppressionMutation) OldReason(ctx context.Context) (v suppression.Reas
 	return oldValue.Reason, nil
 }
 
+// OldOrigin returns the old "origin" field's value of the Suppression entity.
+// If the Suppression object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SuppressionMutation) OldOrigin(ctx context.Context) (v suppression.Origin, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
 // OldContactID returns the old "contact_id" field's value of the Suppression entity.
 // If the Suppression object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -34808,6 +34825,8 @@ func (m *SuppressionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDestination(ctx)
 	case suppression.FieldReason:
 		return m.OldReason(ctx)
+	case suppression.FieldOrigin:
+		return m.OldOrigin(ctx)
 	case suppression.FieldContactID:
 		return m.OldContactID(ctx)
 	case suppression.FieldLiftedAt:

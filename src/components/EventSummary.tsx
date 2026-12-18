@@ -72,8 +72,8 @@ function MessageEventSummary(row: Row) {
   switch (event.action) {
     case SystemEventAction.MESSAGE_SENT:
       return <MessageSent {...row} />
-    case SystemEventAction.EMAIL_DELIVERED:
-      return <EmailEvent {...row} prefix={t(($) => $.eventRows.received)} />
+    case SystemEventAction.MESSAGE_DELIVERED:
+      return <DeliveredMessage {...row} />
     case SystemEventAction.EMAIL_DELAYED:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.delayed)} />
     case SystemEventAction.EMAIL_DROPPED:
@@ -92,11 +92,24 @@ function MessageEventSummary(row: Row) {
       return <BouncedEmail {...row} />
     case SystemEventAction.MESSAGE_CLICKED:
       return <ClickedLink {...row} />
-    case SystemEventAction.SMS_UNDELIVERED:
+    case SystemEventAction.MESSAGE_UNDELIVERED:
       return <SmsUndelivered event={event} />
     default:
       return <EventLabel event={event} />
   }
+}
+
+function DeliveredMessage(row: Row) {
+  const { t } = useTranslation()
+  switch (row.event.channel) {
+    case 'email':
+      return <EmailEvent {...row} prefix={t(($) => $.eventRows.received)} />
+    case 'sms':
+    case 'telegram':
+    case undefined:
+      break
+  }
+  return <EventLabel event={row.event} />
 }
 
 function MessageSent(row: Row) {

@@ -224,6 +224,9 @@ func (_u *SuppressionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Reason(); ok {
 		_spec.SetField(suppression.FieldReason, field.TypeEnum, value)
 	}
+	if _u.mutation.OriginCleared() {
+		_spec.ClearField(suppression.FieldOrigin, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.LiftedAt(); ok {
 		_spec.SetField(suppression.FieldLiftedAt, field.TypeTime, value)
 	}
@@ -503,6 +506,9 @@ func (_u *SuppressionUpdateOne) sqlSave(ctx context.Context) (_node *Suppression
 	}
 	if value, ok := _u.mutation.Reason(); ok {
 		_spec.SetField(suppression.FieldReason, field.TypeEnum, value)
+	}
+	if _u.mutation.OriginCleared() {
+		_spec.ClearField(suppression.FieldOrigin, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.LiftedAt(); ok {
 		_spec.SetField(suppression.FieldLiftedAt, field.TypeTime, value)

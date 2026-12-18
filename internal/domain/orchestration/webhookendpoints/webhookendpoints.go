@@ -83,6 +83,9 @@ type UpdateInput struct {
 	URL        patch.Field[string]
 	EventTypes patch.Field[[]string]
 	Enabled    patch.Field[bool]
+	// AuthorizeSuppressions checks the caller's authority if the updated endpoint receives
+	// Suppression changes. It runs inside the update transaction, including when the filter is kept.
+	AuthorizeSuppressions func() error
 }
 
 // Module is the webhooks module. Every call receives the Workspace-scoped client.
@@ -349,6 +352,11 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			}
 			if err != nil {
 				return err
+			}
+			if in.AuthorizeSuppressions != nil && SelectsSuppression(e.EventTypes) {
+				if err := in.AuthorizeSuppressions(); err != nil {
+					return err
+				}
 			}
 			if toggles || retypes {
 				return m.forgetUnsubscribed(ctx, l)

@@ -127,11 +127,11 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 	if err != nil {
 		return nil, err
 	}
-	delivered, err := count(systemevent.EmailDelivered)
+	delivered, err := count(systemevent.MessageDelivered, events.OnChannel(channels.Email))
 	if err != nil {
 		return nil, err
 	}
-	counted, err := count(systemevent.EmailDelivered, m.counted()...)
+	counted, err := count(systemevent.MessageDelivered, append(m.counted(), events.OnChannel(channels.Email))...)
 	if err != nil {
 		return nil, err
 	}

@@ -125,7 +125,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	// links); one standing before them would refuse every send of that story.
 	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(entsuppression.ReasonManual).Exec(ctx)
 	require.NoError(t, err)
-	kinds := []string{systemevent.MessageClicked, systemevent.MessageSent, systemevent.SmsDelivered, systemevent.SmsUnsubscribed}
+	kinds := []string{systemevent.MessageClicked, systemevent.MessageDelivered, systemevent.MessageSent, systemevent.SmsUnsubscribed}
 	keptEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactJcSmsTessID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)
 	keptActions := lo.Map(keptEvents, func(e *ent.Event, _ int) string { return e.Action })
 	require.Equal(t, kinds, keptActions)
@@ -147,7 +147,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 			NamesSID: strings.Contains(lo.FromPtr(e.SourceID), sent.SID), Properties: len(e.Properties)}
 	})
 	assert.Equal(t, []erasedEvent{
-		{Action: systemevent.MessageClicked, Properties: 3}, {Action: systemevent.MessageSent, Properties: 2}, {Action: systemevent.SmsDelivered},
+		{Action: systemevent.MessageClicked, Properties: 3}, {Action: systemevent.MessageDelivered, Properties: 2}, {Action: systemevent.MessageSent, Properties: 2},
 		{Action: systemevent.SmsUnsubscribed},
 	}, keeps, "the facts keep no Contact, phone, provider reference, Destination or url")
 	texts := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID)).AllX(ctx)

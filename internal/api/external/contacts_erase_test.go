@@ -96,7 +96,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	assert.Equal(t, ratesBefore, ratesOf(), "complaint and bounce rates")
 	countsAfter := countsOf()
 	for _, action := range []string{
-		systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.EmailDelivered, systemevent.EmailDelayed,
+		systemevent.MessageSent, systemevent.EmailOpened, systemevent.MessageClicked, systemevent.MessageDelivered, systemevent.EmailDelayed,
 		systemevent.EmailDropped, systemevent.EmailBounced, systemevent.EmailComplained, systemevent.EmailUnsubscribed,
 		systemevent.ContactCreated,
 	} {

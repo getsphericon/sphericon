@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -19,7 +20,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		systemevent.ContactCreated,
 		systemevent.ContactErased,
 		systemevent.MessageSent,
-		systemevent.EmailDelivered,
+		systemevent.MessageDelivered,
 		systemevent.EmailDelayed,
 		systemevent.EmailDropped,
 		systemevent.EmailOpened,
@@ -29,8 +30,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		systemevent.EmailComplained,
 		systemevent.EmailConfirmed,
 		systemevent.SmsConfirmed,
-		systemevent.SmsDelivered,
-		systemevent.SmsUndelivered,
+		systemevent.MessageUndelivered,
 		events.NameCollected,
 		events.NameAuditEntry,
 		sendingevents.NameTrackingDomainChanged,
@@ -67,10 +67,10 @@ func TestEventsReportTheirEnvelopeMetadata(t *testing.T) {
 	for _, ev := range []events.Projected{
 		&contactevents.ContactCreated{WorkspaceID: 7},
 		&sendingevents.EmailEngagement{Action: systemevent.EmailOpened, WorkspaceID: 7},
-		&sendingevents.EmailDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
+		&sendingevents.MessageDelivery{Action: systemevent.EmailBounced, WorkspaceID: 7},
 		&contactevents.EmailConfirmed{WorkspaceID: 7},
 		&contactevents.SmsConfirmed{WorkspaceID: 7},
-		&sendingevents.SmsDelivery{Action: systemevent.SmsUndelivered, WorkspaceID: 7},
+		&sendingevents.MessageDelivery{Action: systemevent.MessageUndelivered, WorkspaceID: 7},
 		&events.CollectedEvent{WorkspaceID: 7, Action: "page_view"},
 	} {
 		assert.EqualValues(t, 7, ev.Workspace(), "%T", ev)
@@ -108,7 +108,8 @@ func TestAQueuedEmailConfirmationUsesTheCurrentActionWhenDelivered(t *testing.T)
 }
 
 func TestQueuedClicksKeepTheirChannelAndPublicAction(t *testing.T) {
-	for _, channel := range []string{"email", "sms", "telegram"} {
+	for _, ch := range channels.All() {
+		channel := string(ch)
 		delivery, err := registry.WebhookDeliveryOf(events.Envelope{
 			Name: channel + ".clicked", Version: 1, WorkspaceID: 7,
 			Data: []byte(`{"workspaceId":7,"contactId":5,"outboundMessageId":3,"destination":"subject","email":"person@example.com","url":"https://example.com/offer","machine":true}`),

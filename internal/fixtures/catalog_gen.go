@@ -8574,7 +8574,7 @@ const (
 	// EventErasableDelayedID is from fixtures/events.
 	EventErasableDelayedID = 961
 	// EventErasableDeliveredAction is from fixtures/events.
-	EventErasableDeliveredAction = "email.delivered"
+	EventErasableDeliveredAction = "message.delivered"
 	// EventErasableDeliveredEmail is from fixtures/events.
 	EventErasableDeliveredEmail = "erin@initech.test"
 	// EventErasableDeliveredID is from fixtures/events.
@@ -8644,7 +8644,7 @@ const (
 	// EventGlobexID is from fixtures/events.
 	EventGlobexID = 900
 	// EventGothamDeliveredNotLookedUpAction is from fixtures/events.
-	EventGothamDeliveredNotLookedUpAction = "email.delivered"
+	EventGothamDeliveredNotLookedUpAction = "message.delivered"
 	// EventGothamDeliveredNotLookedUpEmail is from fixtures/events.
 	EventGothamDeliveredNotLookedUpEmail = "dan@not-looked-up.test"
 	// EventGothamDeliveredNotLookedUpID is from fixtures/events.
@@ -8912,7 +8912,7 @@ const (
 	// EventOldDelayedID is from fixtures/events.
 	EventOldDelayedID = 308
 	// EventOldDeliveredAction is from fixtures/events.
-	EventOldDeliveredAction = "email.delivered"
+	EventOldDeliveredAction = "message.delivered"
 	// EventOldDeliveredEmail is from fixtures/events.
 	EventOldDeliveredEmail = "old307@example.com"
 	// EventOldDeliveredID is from fixtures/events.
@@ -9362,29 +9362,29 @@ const (
 	// EventWayneComplainedYahooHostedID is from fixtures/events.
 	EventWayneComplainedYahooHostedID = 60102
 	// EventWayneDeliveredErasedAction is from fixtures/events.
-	EventWayneDeliveredErasedAction = "email.delivered"
+	EventWayneDeliveredErasedAction = "message.delivered"
 	// EventWayneDeliveredErasedID is from fixtures/events.
 	EventWayneDeliveredErasedID = 60106
 	// EventWayneDeliveredFreshAction is from fixtures/events.
-	EventWayneDeliveredFreshAction = "email.delivered"
+	EventWayneDeliveredFreshAction = "message.delivered"
 	// EventWayneDeliveredFreshEmail is from fixtures/events.
 	EventWayneDeliveredFreshEmail = "eve@fresh.test"
 	// EventWayneDeliveredFreshID is from fixtures/events.
 	EventWayneDeliveredFreshID = 60104
 	// EventWayneDeliveredGoogleHostedAction is from fixtures/events.
-	EventWayneDeliveredGoogleHostedAction = "email.delivered"
+	EventWayneDeliveredGoogleHostedAction = "message.delivered"
 	// EventWayneDeliveredGoogleHostedEmail is from fixtures/events.
 	EventWayneDeliveredGoogleHostedEmail = "ann@hosted-by-google.test"
 	// EventWayneDeliveredGoogleHostedID is from fixtures/events.
 	EventWayneDeliveredGoogleHostedID = 60100
 	// EventWayneDeliveredLapsedAction is from fixtures/events.
-	EventWayneDeliveredLapsedAction = "email.delivered"
+	EventWayneDeliveredLapsedAction = "message.delivered"
 	// EventWayneDeliveredLapsedEmail is from fixtures/events.
 	EventWayneDeliveredLapsedEmail = "dan@lapsed.test"
 	// EventWayneDeliveredLapsedID is from fixtures/events.
 	EventWayneDeliveredLapsedID = 60103
 	// EventWayneDeliveredOutlookComAction is from fixtures/events.
-	EventWayneDeliveredOutlookComAction = "email.delivered"
+	EventWayneDeliveredOutlookComAction = "message.delivered"
 	// EventWayneDeliveredOutlookComEmail is from fixtures/events.
 	EventWayneDeliveredOutlookComEmail = "bob@outlook.com"
 	// EventWayneDeliveredOutlookComID is from fixtures/events.

@@ -920,11 +920,11 @@ export const AutomationExitAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_DELIVERED: 'sms.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
   SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
   SMS_RECEIVED: 'sms.received',
-  SMS_UNDELIVERED: 'sms.undelivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
@@ -1037,11 +1037,11 @@ export const AutomationGoalAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_DELIVERED: 'sms.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
   SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
   SMS_RECEIVED: 'sms.received',
-  SMS_UNDELIVERED: 'sms.undelivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
@@ -1695,11 +1695,11 @@ export const AutomationStartAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_DELIVERED: 'sms.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
   SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
   SMS_RECEIVED: 'sms.received',
-  SMS_UNDELIVERED: 'sms.undelivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
@@ -2062,11 +2062,11 @@ export const AutomationWaitAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_DELIVERED: 'sms.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
   SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
   SMS_RECEIVED: 'sms.received',
-  SMS_UNDELIVERED: 'sms.undelivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
@@ -5240,7 +5240,8 @@ export const CountSystemEventAction = {
   MESSAGE_SKIPPED: 'message.skipped',
   MESSAGE_FAILED: 'message.failed',
   MESSAGE_UNCONFIRMED: 'message.unconfirmed',
-  EMAIL_DELIVERED: 'email.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
@@ -5262,8 +5263,6 @@ export const CountSystemEventAction = {
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_DELIVERED: 'sms.delivered',
-  SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
@@ -6378,19 +6377,6 @@ export type EmailConfirmedHistoryEvent = {
  */
 export type EmailDelayedHistoryEvent = {
   action: 'email.delayed';
-  channel: 'email';
-  properties: EmailDeliveryEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type EmailDeliveredHistoryEvent = {
-  action: 'email.delivered';
   channel: 'email';
   properties: EmailDeliveryEventProperties | null;
   /**
@@ -8716,6 +8702,51 @@ export type MessageClickedHistoryEvent = {
 };
 
 /**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageDeliveredHistoryEvent = {
+  action: 'message.delivered';
+  channel: MessageDeliveryChannel;
+  properties: MessageDeliveryEventProperties;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * Channels whose providers report final delivery.
+ */
+export const MessageDeliveryChannel = { EMAIL: 'email', SMS: 'sms' } as const;
+
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+
+export type MessageDeliveryEventProperties = {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  bounceKind?: string;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  reason?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+};
+
+/**
  * What a test of an Enrollment's own message asks of it: that it was opened (an email Step's
  * message only) or clicked
  */
@@ -8916,6 +8947,19 @@ export type MessageUnconfirmedHistoryEvent = {
   action: 'message.unconfirmed';
   channel: ChannelStateChannel;
   properties: MessageOutcomeEventProperties | null;
+  /**
+   * True when Erasure has removed the identity and personal properties.
+   */
+  redacted?: boolean;
+};
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export type MessageUndeliveredHistoryEvent = {
+  action: 'message.undelivered';
+  channel: 'sms';
+  properties: MessageDeliveryEventProperties;
   /**
    * True when Erasure has removed the identity and personal properties.
    */
@@ -11118,11 +11162,11 @@ export const RuleTriggerAction = {
   ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   SMS_CONFIRMED: 'sms.confirmed',
-  SMS_DELIVERED: 'sms.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
   SMS_ENGAGEMENT_TRACKING_DENIED: 'sms.engagement_tracking_denied',
   SMS_ENGAGEMENT_TRACKING_GRANTED: 'sms.engagement_tracking_granted',
   SMS_RECEIVED: 'sms.received',
-  SMS_UNDELIVERED: 'sms.undelivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   TELEGRAM_BOUND: 'telegram.bound',
   TELEGRAM_ENGAGEMENT_TRACKING_DENIED: 'telegram.engagement_tracking_denied',
@@ -23057,30 +23101,6 @@ export type SmsConsent = {
 /**
  * The public details of a System event. The containing history row supplies identity and time.
  */
-export type SmsDeliveredHistoryEvent = {
-  action: 'sms.delivered';
-  channel: 'sms';
-  properties: SmsDeliveryEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
-};
-
-export type SmsDeliveryEventProperties = {
-  broadcastId?: number;
-  automationId?: number;
-  outboundMessageId?: number;
-  destination: string;
-  integrationId?: number;
-  surface?: string;
-  sendingSource?: string;
-  errorCode?: string;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
 export type SmsEngagementTrackingDeniedHistoryEvent = {
   action: 'sms.engagement_tracking_denied';
   channel: 'sms';
@@ -23200,19 +23220,6 @@ export type SmsStepInput = {
    * The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default
    */
   integrationId?: EntityId | null;
-};
-
-/**
- * The public details of a System event. The containing history row supplies identity and time.
- */
-export type SmsUndeliveredHistoryEvent = {
-  action: 'sms.undelivered';
-  channel: 'sms';
-  properties: SmsDeliveryEventProperties | null;
-  /**
-   * True when Erasure has removed the identity and personal properties.
-   */
-  redacted?: boolean;
 };
 
 /**
@@ -23633,6 +23640,20 @@ export const SuppressionChannel = {
 export type SuppressionChannel = typeof SuppressionChannel[keyof typeof SuppressionChannel];
 
 /**
+ * The origin of an effective Suppression transition.
+ */
+export const SuppressionOrigin = {
+  MANUAL: 'manual',
+  PROVIDER: 'provider',
+  IMPORTED: 'imported'
+} as const;
+
+/**
+ * The origin of an effective Suppression transition.
+ */
+export type SuppressionOrigin = typeof SuppressionOrigin[keyof typeof SuppressionOrigin];
+
+/**
  * Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a
  * suppression: it is a separate, per-source opt-out.
  */
@@ -23663,7 +23684,8 @@ export const SystemEventAction = {
   MESSAGE_SKIPPED: 'message.skipped',
   MESSAGE_FAILED: 'message.failed',
   MESSAGE_UNCONFIRMED: 'message.unconfirmed',
-  EMAIL_DELIVERED: 'email.delivered',
+  MESSAGE_DELIVERED: 'message.delivered',
+  MESSAGE_UNDELIVERED: 'message.undelivered',
   EMAIL_DELAYED: 'email.delayed',
   EMAIL_DROPPED: 'email.dropped',
   EMAIL_OPENED: 'email.opened',
@@ -23685,8 +23707,6 @@ export const SystemEventAction = {
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
   TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
-  SMS_DELIVERED: 'sms.delivered',
-  SMS_UNDELIVERED: 'sms.undelivered',
   SMS_CONFIRMED: 'sms.confirmed',
   SMS_UNSUBSCRIBED: 'sms.unsubscribed',
   EMAIL_ENGAGEMENT_TRACKING_GRANTED: 'email.engagement_tracking_granted',
@@ -23741,8 +23761,8 @@ export type SystemHistoryEvent = ({
 } & MessageFailedHistoryEvent) | ({
   action: 'message.unconfirmed';
 } & MessageUnconfirmedHistoryEvent) | ({
-  action: 'email.delivered';
-} & EmailDeliveredHistoryEvent) | ({
+  action: 'message.delivered';
+} & MessageDeliveredHistoryEvent) | ({
   action: 'email.delayed';
 } & EmailDelayedHistoryEvent) | ({
   action: 'email.dropped';
@@ -23785,10 +23805,8 @@ export type SystemHistoryEvent = ({
 } & TelegramResubscribedHistoryEvent) | ({
   action: 'sms.received';
 } & SmsReceivedHistoryEvent) | ({
-  action: 'sms.delivered';
-} & SmsDeliveredHistoryEvent) | ({
-  action: 'sms.undelivered';
-} & SmsUndeliveredHistoryEvent) | ({
+  action: 'message.undelivered';
+} & MessageUndeliveredHistoryEvent) | ({
   action: 'sms.confirmed';
 } & SmsConfirmedHistoryEvent) | ({
   action: 'sms.unsubscribed';
@@ -25303,7 +25321,9 @@ export type WebhookFailure = {
 export const WebhookOperationalAction = {
   AUDIT_ENTRY: 'audit.entry',
   NEEDS_ATTENTION_OPENED: 'needs_attention.opened',
-  NEEDS_ATTENTION_RESOLVED: 'needs_attention.resolved'
+  NEEDS_ATTENTION_RESOLVED: 'needs_attention.resolved',
+  SUPPRESSION_ADDED: 'suppression.added',
+  SUPPRESSION_LIFTED: 'suppression.lifted'
 } as const;
 
 /**

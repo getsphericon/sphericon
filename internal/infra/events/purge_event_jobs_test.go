@@ -18,8 +18,8 @@ import (
 )
 
 // hardBounce is a hard bounce of email in the Workspace, as a provider's notice publishes it.
-func hardBounce(workspaceID, contactID int64, email, dedupID string) *sendingevents.EmailDelivery {
-	return &sendingevents.EmailDelivery{
+func hardBounce(workspaceID, contactID int64, email, dedupID string) *sendingevents.MessageDelivery {
+	return &sendingevents.MessageDelivery{
 		Action: systemevent.EmailBounced, WorkspaceID: workspaceID, ContactID: contactID, Email: email,
 		BounceKind: systemevent.BounceKindHard, DedupID: dedupID,
 	}

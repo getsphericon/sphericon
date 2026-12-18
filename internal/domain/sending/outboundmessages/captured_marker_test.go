@@ -51,7 +51,7 @@ func TestASendThroughASenderThatKeepsItsMailIsMarkedCapturedOnEverySurface(t *te
 		assert.True(t, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).Captured, surface)
 		match := map[string]any{"outboundMessageId": res.MessageID, "captured": true}
 		env.QueuedOne(t, systemevent.MessageSent, match)
-		env.QueuedOne(t, systemevent.EmailDelivered, match)
+		env.QueuedOne(t, systemevent.MessageDelivered, match)
 	}
 }
 

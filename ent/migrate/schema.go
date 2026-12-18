@@ -5302,6 +5302,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "reason", Type: field.TypeEnum, Enums: []string{"bounce", "soft_bounce_run", "complaint", "manual"}},
+		{Name: "origin", Type: field.TypeEnum, Nullable: true, Enums: []string{"manual", "provider", "imported"}},
 		{Name: "lifted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -5314,13 +5315,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "suppressions_contacts_contact",
-				Columns:    []*schema.Column{SuppressionsColumns[7]},
+				Columns:    []*schema.Column{SuppressionsColumns[8]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "suppressions_workspaces_suppressions",
-				Columns:    []*schema.Column{SuppressionsColumns[8]},
+				Columns:    []*schema.Column{SuppressionsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5329,12 +5330,12 @@ var (
 			{
 				Name:    "suppression_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[1], SuppressionsColumns[0]},
+				Columns: []*schema.Column{SuppressionsColumns[9], SuppressionsColumns[1], SuppressionsColumns[0]},
 			},
 			{
 				Name:    "suppressions_workspace_id_channel_destination",
 				Unique:  true,
-				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[3], SuppressionsColumns[4]},
+				Columns: []*schema.Column{SuppressionsColumns[9], SuppressionsColumns[3], SuppressionsColumns[4]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "lifted_at IS NULL",
 				},
@@ -5342,7 +5343,7 @@ var (
 			{
 				Name:    "suppressions_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{SuppressionsColumns[8], SuppressionsColumns[7]},
+				Columns: []*schema.Column{SuppressionsColumns[9], SuppressionsColumns[8]},
 			},
 		},
 	}

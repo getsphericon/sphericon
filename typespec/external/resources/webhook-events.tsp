@@ -9,7 +9,7 @@ model WebhookEventOf<Type extends string, Data> {
   /** The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too. */
   id: string;
 
-  /** The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action */
+  /** The event type: a System event's action, an operational subscription, or a customer's own action */
   type: Type;
 
   /** When the event happened */
@@ -144,7 +144,7 @@ model EmailUnsubscribedWebhookData {
   topicId: EntityId | null;
 }
 
-/** The data of `email.delivered`, `email.delayed`, `email.dropped`, `email.bounced` and `email.complained` */
+/** The data of `email.delayed`, `email.dropped`, `email.bounced` and `email.complained` */
 model EmailDeliveryWebhookData {
   /** When the provider observed it */
   observedAt: Timestamp | null;
@@ -397,9 +397,25 @@ model MessageSentWebhookData {
   sendingSource: SendingSourceKind | null;
 }
 
-/** The data of `sms.delivered` and `sms.undelivered` */
-model SmsDeliveryWebhookData {
-  ...MessageSentWebhookData;
+/** A delivery observation and the message references known when it was recorded. */
+model MessageDeliveryWebhookData {
+  automationStep: WebhookAutomationStep | null;
+  enrollmentId: EntityId | null;
+  providerMessageId: string | null;
+  channel: MessageDeliveryChannel;
+  observedAt: Timestamp | null;
+  contactId: EntityId | null;
+  email: string | null;
+  destination: string | null;
+  integrationId: EntityId | null;
+  outboundMessageId: EntityId | null;
+  broadcastId: EntityId | null;
+  automationId: EntityId | null;
+  surface: string | null;
+  sendingSource: SendingSourceKind | null;
+  sendingDomain: string | null;
+  reason: string | null;
+  captured: boolean;
 
   /** The provider's code of an undelivered text */
   errorCode: string | null;
@@ -639,9 +655,9 @@ model EmailUnsubscribedWebhookEvent is WebhookEventOf<
   "email.unsubscribed",
   EmailUnsubscribedWebhookData
 >;
-model EmailDeliveredWebhookEvent is WebhookEventOf<
-  "email.delivered",
-  EmailDeliveryWebhookData
+model MessageDeliveredWebhookEvent is WebhookEventOf<
+  "message.delivered",
+  MessageDeliveryWebhookData
 >;
 model EmailDelayedWebhookEvent is WebhookEventOf<
   "email.delayed",
@@ -719,13 +735,9 @@ model SmsReceivedWebhookEvent is WebhookEventOf<
   "sms.received",
   SmsReceivedWebhookData
 >;
-model SmsDeliveredWebhookEvent is WebhookEventOf<
-  "sms.delivered",
-  SmsDeliveryWebhookData
->;
-model SmsUndeliveredWebhookEvent is WebhookEventOf<
-  "sms.undelivered",
-  SmsDeliveryWebhookData
+model MessageUndeliveredWebhookEvent is WebhookEventOf<
+  "message.undelivered",
+  MessageDeliveryWebhookData
 >;
 model SmsConfirmedWebhookEvent is WebhookEventOf<
   "sms.confirmed",
@@ -775,6 +787,27 @@ model AuditEntryWebhookEvent is WebhookEventOf<
   "audit.entry",
   AuditEntryWebhookData
 >;
+/** An effective transition in the Workspace's Suppression registry. */
+model SuppressionWebhookData {
+  /** Shared by the addition and lift, including when the lift arrives first. */
+  suppressionId: EntityId;
+
+  channel: SuppressionChannel;
+  reason: SuppressionReason;
+
+  /** Who or what caused this transition. */
+  origin: SuppressionOrigin;
+}
+
+model SuppressionAddedWebhookEvent is WebhookEventOf<
+  "suppression.added",
+  SuppressionWebhookData
+>;
+model SuppressionLiftedWebhookEvent is WebhookEventOf<
+  "suppression.lifted",
+  SuppressionWebhookData
+>;
+
 model AttentionOpenedWebhookEvent is WebhookEventOf<
   "needs_attention.opened",
   AttentionWebhookData
@@ -804,7 +837,7 @@ union WebhookEvent {
   `message.skipped`: MessageSkippedWebhookEvent,
   `message.failed`: MessageFailedWebhookEvent,
   `message.unconfirmed`: MessageUnconfirmedWebhookEvent,
-  `email.delivered`: EmailDeliveredWebhookEvent,
+  `message.delivered`: MessageDeliveredWebhookEvent,
   `email.delayed`: EmailDelayedWebhookEvent,
   `email.dropped`: EmailDroppedWebhookEvent,
   `email.bounced`: EmailBouncedWebhookEvent,
@@ -824,8 +857,7 @@ union WebhookEvent {
   `telegram.unsubscribed`: TelegramUnsubscribedWebhookEvent,
   `telegram.resubscribed`: TelegramResubscribedWebhookEvent,
   `sms.received`: SmsReceivedWebhookEvent,
-  `sms.delivered`: SmsDeliveredWebhookEvent,
-  `sms.undelivered`: SmsUndeliveredWebhookEvent,
+  `message.undelivered`: MessageUndeliveredWebhookEvent,
   `sms.confirmed`: SmsConfirmedWebhookEvent,
   `sms.unsubscribed`: SmsUnsubscribedWebhookEvent,
   `email.engagement_tracking_granted`: EmailEngagementTrackingGrantedWebhookEvent,
@@ -840,5 +872,7 @@ union WebhookEvent {
   `audit.entry`: AuditEntryWebhookEvent,
   `needs_attention.opened`: AttentionOpenedWebhookEvent,
   `needs_attention.resolved`: AttentionResolvedWebhookEvent,
+  `suppression.added`: SuppressionAddedWebhookEvent,
+  `suppression.lifted`: SuppressionLiftedWebhookEvent,
   CustomerWebhookEvent,
 }

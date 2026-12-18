@@ -49,13 +49,28 @@ func Register(r *events.Registry) {
 			}
 		})
 	}
-	r.Register(systemevent.EmailDelivered, func() events.DomainEvent { return &EmailDelivery{} })
-	r.Register(systemevent.EmailDelayed, func() events.DomainEvent { return &EmailDelivery{} })
-	r.Register(systemevent.EmailDropped, func() events.DomainEvent { return &EmailDelivery{} })
-	r.Register(systemevent.EmailBounced, func() events.DomainEvent { return &EmailDelivery{} })
-	r.Register(systemevent.EmailComplained, func() events.DomainEvent { return &EmailDelivery{} })
+	r.Register(systemevent.EmailDelayed, func() events.DomainEvent { return &MessageDelivery{} })
+	r.Register(systemevent.EmailDropped, func() events.DomainEvent { return &MessageDelivery{} })
+	r.Register(systemevent.EmailBounced, func() events.DomainEvent { return &MessageDelivery{} })
+	r.Register(systemevent.EmailComplained, func() events.DomainEvent { return &MessageDelivery{} })
 
 	r.Register(systemevent.SmsReceived, func() events.DomainEvent { return &SmsReceived{} })
-	r.Register(systemevent.SmsDelivered, func() events.DomainEvent { return &SmsDelivery{} })
-	r.Register(systemevent.SmsUndelivered, func() events.DomainEvent { return &SmsDelivery{} })
+	r.Register(systemevent.MessageDelivered, func() events.DomainEvent { return &MessageDelivery{} })
+	r.Register(systemevent.MessageUndelivered, func() events.DomainEvent { return &MessageDelivery{} })
+	for _, legacy := range []struct {
+		name, action string
+		channel      channels.Channel
+	}{
+		{"email.delivered", systemevent.MessageDelivered, channels.Email},
+		{"sms.delivered", systemevent.MessageDelivered, channels.SMS},
+		{"sms.undelivered", systemevent.MessageUndelivered, channels.SMS},
+	} {
+		r.DecodeAlias(legacy.name, legacy.action, func(ev events.DomainEvent) {
+			delivery := ev.(*MessageDelivery)
+			delivery.Action, delivery.Channel = legacy.action, legacy.channel
+			if legacy.action == systemevent.MessageUndelivered {
+				delivery.Reason = "unknown"
+			}
+		})
+	}
 }

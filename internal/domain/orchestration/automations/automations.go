@@ -791,6 +791,9 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 	switch m.Kind {
 	case "", "system":
 		if system {
+			if use == systemevent.UseStart && m.Action == systemevent.MessageUndelivered && len(m.Channels) == 0 {
+				return fieldname.Channels, "select SMS for a delivery Trigger"
+			}
 			if !capability.Allows(use, m.Channels) {
 				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
 					return capability.Allows(use, []string{channel})

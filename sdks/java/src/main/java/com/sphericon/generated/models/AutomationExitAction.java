@@ -25,11 +25,11 @@ public enum AutomationExitAction implements ValuedEnum {
     Onsite_formClicked("onsite_form.clicked"),
     Onsite_formSubmitted("onsite_form.submitted"),
     SmsConfirmed("sms.confirmed"),
-    SmsDelivered("sms.delivered"),
+    MessageDelivered("message.delivered"),
     SmsEngagement_tracking_denied("sms.engagement_tracking_denied"),
     SmsEngagement_tracking_granted("sms.engagement_tracking_granted"),
     SmsReceived("sms.received"),
-    SmsUndelivered("sms.undelivered"),
+    MessageUndelivered("message.undelivered"),
     SmsUnsubscribed("sms.unsubscribed"),
     TelegramBound("telegram.bound"),
     TelegramEngagement_tracking_denied("telegram.engagement_tracking_denied"),
@@ -64,11 +64,11 @@ public enum AutomationExitAction implements ValuedEnum {
             case "onsite_form.clicked": return Onsite_formClicked;
             case "onsite_form.submitted": return Onsite_formSubmitted;
             case "sms.confirmed": return SmsConfirmed;
-            case "sms.delivered": return SmsDelivered;
+            case "message.delivered": return MessageDelivered;
             case "sms.engagement_tracking_denied": return SmsEngagement_tracking_denied;
             case "sms.engagement_tracking_granted": return SmsEngagement_tracking_granted;
             case "sms.received": return SmsReceived;
-            case "sms.undelivered": return SmsUndelivered;
+            case "message.undelivered": return MessageUndelivered;
             case "sms.unsubscribed": return SmsUnsubscribed;
             case "telegram.bound": return TelegramBound;
             case "telegram.engagement_tracking_denied": return TelegramEngagement_tracking_denied;
