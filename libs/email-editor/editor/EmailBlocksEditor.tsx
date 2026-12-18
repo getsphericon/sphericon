@@ -377,28 +377,19 @@ const FOOTER_SLASH_ITEMS = [
 ] as const
 
 function normalizeDocumentLinks(
-  blocks: Editor['document'],
+  blocks: EditorBlock[],
   normalizeLink: (href: string) => string,
-): EmailBlock[] {
-  function normalizeInlineLinks(content: unknown[]) {
-    return content.map((node) => {
-      if (
-        typeof node === 'object' &&
-        node !== null &&
-        'href' in node &&
-        typeof node.href === 'string'
-      ) {
-        return { ...node, href: normalizeLink(node.href) }
-      }
-      return node
-    })
-  }
-
-  return blocks.map((block) => ({
-    ...block,
-    ...(Array.isArray(block.content) && { content: normalizeInlineLinks(block.content) }),
-    children: normalizeDocumentLinks(block.children, normalizeLink),
-  }))
+): EditorBlock[] {
+  return blocks.map((block) => {
+    const children = normalizeDocumentLinks(block.children, normalizeLink)
+    if (!block.content) {
+      return { ...block, children }
+    }
+    const content = block.content.map((node) =>
+      node.type === 'link' ? { ...node, href: normalizeLink(node.href) } : node,
+    )
+    return { ...block, children, content }
+  })
 }
 
 export interface EmailBlocksEditorProps {
