@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 import { OpensByHourChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
+import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { siteAnalyticsOpensByHourOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
@@ -9,10 +11,14 @@ import { ReportBoundary } from '../ReportBoundary.tsx'
 // OpensByHourPage is the Opens by hour page of the email report: a weekday by hour grid of human
 // opens, in the Workspace time zone, for the section's window.
 export function OpensByHourPage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <OpensByHourReport />
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.opensByHour)} />
+      <ReportBoundary>
+        <OpensByHourReport />
+      </ReportBoundary>
+    </>
   )
 }
 

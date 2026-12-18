@@ -3,8 +3,10 @@ import { z } from 'zod'
 
 import { siteIntegrationsListOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../../../generated/site/zod.gen.ts'
+import { i18n } from '../../../../i18n.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
 import { broadcastsListQuery } from '../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/')({
@@ -28,4 +30,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/')({
       ),
     ])
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.broadcasts),
+    ),
 })

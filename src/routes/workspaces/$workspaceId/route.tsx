@@ -1,8 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { siteWorkspacesListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { requireWorkspaces } from '../../../guards.ts'
-import { pageHead } from '../../../utils/pageHead.ts'
 import { Route as newWorkspaceRoute } from '../new.tsx'
 import { Route as overviewRoute } from './index.tsx'
 
@@ -20,11 +18,4 @@ export const Route = createFileRoute('/workspaces/$workspaceId')({
     }
     return { workspaces }
   },
-  head: ({ matches, match, params }) =>
-    pageHead(
-      matches,
-      match.context.queryClient
-        .getQueryData(siteWorkspacesListOptions().queryKey)
-        ?.find((workspace) => workspace.id === params.workspaceId)?.name,
-    ),
 })

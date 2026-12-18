@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { requireUser } from '../currentUser.ts'
+import { i18n } from '../i18n.ts'
+import { pageHead } from '../utils/pageHead.ts'
 import { Route as rootRoute } from './__root.tsx'
 
 export const Route = createFileRoute('/signup-survey')({
@@ -13,4 +15,9 @@ export const Route = createFileRoute('/signup-survey')({
       throw redirect({ to: rootRoute.to })
     }
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.pageTitles.signupSurvey),
+    ),
 })

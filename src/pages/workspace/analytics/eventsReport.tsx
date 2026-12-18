@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { siteAnalyticsEventsOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
@@ -19,9 +20,12 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 export function EventsReportPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary errorTitle={t(($) => $.analytics.events.loadError)}>
-      <EventsReport />
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.events)} />
+      <ReportBoundary errorTitle={t(($) => $.analytics.events.loadError)}>
+        <EventsReport />
+      </ReportBoundary>
+    </>
   )
 }
 

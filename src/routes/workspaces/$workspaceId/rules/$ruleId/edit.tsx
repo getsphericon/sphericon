@@ -1,3 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/workspaces/$workspaceId/rules/$ruleId/edit')()
+import { i18n } from '../../../../../i18n.ts'
+import { workspacePageHead } from '../../../../../utils/pageHead.ts'
+
+export const Route = createFileRoute('/workspaces/$workspaceId/rules/$ruleId/edit')({
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.rules.editTitle),
+    ),
+})

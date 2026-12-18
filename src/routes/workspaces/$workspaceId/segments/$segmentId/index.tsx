@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { siteSegmentsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch } from '../../../../../searchSchemas.ts'
+import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segmentId/')({
@@ -13,4 +15,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
       siteSegmentsGetOptions({ path: { workspaceId: params.workspaceId, id: params.segmentId } }),
     )
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.pageTitles.segment),
+    ),
 })

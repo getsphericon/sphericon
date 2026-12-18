@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { StaffPermission } from '../../../generated/staff/types.gen.ts'
+import { i18n } from '../../../i18n.ts'
+import { pageHead } from '../../../utils/pageHead.ts'
 import { Route as consoleWorkspacesRoute } from './_enterprise/workspaces.index.tsx'
 
 // The console's home. A console that serves the Enterprise sections opens on the Workspaces, as it
@@ -11,4 +13,9 @@ export const Route = createFileRoute('/console/_authed/')({
       throw redirect({ to: consoleWorkspacesRoute.to })
     }
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.console.home.title),
+    ),
 })

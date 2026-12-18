@@ -1,6 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { StaffPermission } from '../../../generated/staff/types.gen.ts'
+import { i18n } from '../../../i18n.ts'
+import { pageHead } from '../../../utils/pageHead.ts'
 import { Route as consoleHomeRoute } from './index.tsx'
 
 export const Route = createFileRoute('/console/_authed/jobs')({
@@ -9,4 +11,9 @@ export const Route = createFileRoute('/console/_authed/jobs')({
       throw redirect({ to: consoleHomeRoute.to })
     }
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.console.nav.jobs),
+    ),
 })

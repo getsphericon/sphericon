@@ -6,8 +6,10 @@ import {
   zSiteTrackingCall,
   zSiteTrackingOutcome,
 } from '../../../generated/site/zod.gen.ts'
+import { i18n } from '../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { liveEventsListQuery } from '../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
@@ -26,4 +28,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, liveEventsListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.liveEvents.title),
+    ),
 })

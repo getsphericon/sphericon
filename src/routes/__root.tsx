@@ -11,6 +11,6 @@ import { pageHead } from '../utils/pageHead.ts'
 // pollute their event stream and break the install-status check. Dashboard product
 // analytics, if added later, must use a separate collect key.
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: ({ matches }) => pageHead(matches),
+  head: (context) => pageHead(context),
   component: AppRoot,
 })

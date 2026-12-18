@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { i18n } from '../../../i18n.ts'
+import { pageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
 
 export const Route = createFileRoute('/console/_authed/signup-items/$itemId')({
@@ -15,4 +17,9 @@ export const Route = createFileRoute('/console/_authed/signup-items/$itemId')({
       preload(context.queryClient, staffSignupItemsListVersionsOptions({ path })),
     ])
   },
+  head: (context) =>
+    pageHead(
+      context,
+      i18n.t(($) => $.pageTitles.signupItem),
+    ),
 })

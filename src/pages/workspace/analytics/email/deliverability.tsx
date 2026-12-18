@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../../components/DataTable.tsx'
 import { MailboxProviderTable } from '../../../../components/MailboxProviderTable.tsx'
+import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { siteAnalyticsDeliverabilityOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
@@ -17,12 +18,15 @@ import { ReportBoundary } from '../ReportBoundary.tsx'
 export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (
-    <ReportBoundary errorTitle={t(($) => $.analytics.deliverability.loadError)}>
-      <Stack>
-        <DeliverabilityReport />
-        <DeliverabilityByProvider />
-      </Stack>
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.deliverability)} />
+      <ReportBoundary errorTitle={t(($) => $.analytics.deliverability.loadError)}>
+        <Stack>
+          <DeliverabilityReport />
+          <DeliverabilityByProvider />
+        </Stack>
+      </ReportBoundary>
+    </>
   )
 }
 

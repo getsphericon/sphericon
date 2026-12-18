@@ -4,8 +4,10 @@ import {
   siteAutomationReportsGetOptions,
   siteAutomationsGetOptions,
 } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
 import { enrollmentsListQuery } from '../../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/automations/$automationId/report')({
@@ -35,4 +37,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/$auto
       ),
     ])
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.pageTitles.automationReport),
+    ),
 })

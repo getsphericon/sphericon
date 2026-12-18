@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionCell } from '../../../components/EventActionName.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
@@ -20,13 +21,16 @@ export function RecentActivityPage() {
   const { t } = useTranslation()
   const { day } = Route.useSearch()
   return (
-    <QueryBoundary
-      key={day}
-      fallback={<TableSkeleton />}
-      errorTitle={t(($) => $.analytics.loadError)}
-    >
-      <RecentActivity />
-    </QueryBoundary>
+    <>
+      <PageHeader title={t(($) => $.recentActivity.title)} />
+      <QueryBoundary
+        key={day}
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.analytics.loadError)}
+      >
+        <RecentActivity />
+      </QueryBoundary>
+    </>
   )
 }
 

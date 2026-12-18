@@ -1,7 +1,9 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
+import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { capturedMessagesListQuery } from '../../../../utils/listQueries.ts'
+import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages/')({
@@ -13,4 +15,9 @@ export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages
   loader: async ({ context, params, deps }) => {
     await preload(context.queryClient, capturedMessagesListQuery(params.workspaceId, deps))
   },
+  head: (context) =>
+    workspacePageHead(
+      context,
+      i18n.t(($) => $.nav.capturedMessages),
+    ),
 })

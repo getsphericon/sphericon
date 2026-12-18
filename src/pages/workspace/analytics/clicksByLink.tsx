@@ -4,6 +4,7 @@ import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { siteAnalyticsClicksByLinkOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsLinkOwner } from '../../../generated/site/types.gen.ts'
@@ -57,10 +58,14 @@ function Owner({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyti
 // ClicksByLinkPage is the Clicks by link report: every clicked link of the Workspace in the
 // section's window, split by the Broadcast or Automation that carried it.
 export function ClicksByLinkPage() {
+  const { t } = useTranslation()
   return (
-    <ReportBoundary>
-      <ClicksByLinkReport />
-    </ReportBoundary>
+    <>
+      <PageHeader title={t(($) => $.analytics.nav.clicksByLink)} />
+      <ReportBoundary>
+        <ClicksByLinkReport />
+      </ReportBoundary>
+    </>
   )
 }
 
