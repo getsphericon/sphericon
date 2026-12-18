@@ -22,9 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // BroadcastCreate is the builder for creating a Broadcast entity.

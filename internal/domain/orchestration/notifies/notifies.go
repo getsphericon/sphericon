@@ -32,9 +32,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/notifiesbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/liquid"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // The unique constraint of the Notify rows (ADR 0106).

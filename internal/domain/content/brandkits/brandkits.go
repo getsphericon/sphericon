@@ -11,12 +11,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/brandkitbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
 // ErrRevisionChanged means the save was made on a revision the Brand kit has moved past (ADR 0119):
@@ -262,7 +262,7 @@ func validate(in Input) (Input, error) {
 		*text = strings.TrimSpace(*text)
 	}
 	if err := emailblocksrender.CheckStyle(kitOfInput(in).Style()); err != nil {
-		return in, err
+		return in, emailrender.DocumentError(err)
 	}
 	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {
 		*color = strings.ToLower(*color)
@@ -321,5 +321,5 @@ func attributeURL(raw string) (*url.URL, bool) {
 // under the kit's own field: a refusal names footer[0].type, not the message's doc[0].type. The style
 // was checked under its own names already.
 func checkFooter(in Input) error {
-	return emailblocksrender.CheckDocument(in.Footer, fieldname.Footer)
+	return emailrender.DocumentError(emailblocksrender.CheckDocument(in.Footer, fieldname.Footer))
 }

@@ -21,8 +21,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // place is what the tree of one place admits (ADR 0181): the kinds of entry, the contract's union

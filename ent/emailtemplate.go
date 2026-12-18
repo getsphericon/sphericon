@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // EmailTemplate is the model entity for the EmailTemplate schema.

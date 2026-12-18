@@ -6,13 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -32,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -46,16 +45,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a

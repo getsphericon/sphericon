@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // onWorkspaceClock is the moment a local date and time (YYYY-MM-DDTHH:MM) names on the clock of a
@@ -13,7 +13,7 @@ import (
 // an instant. A value that names no moment (a day its month does not have) is refused at the
 // field it was given at: Schedule's body or the Sending window's question.
 func onWorkspaceClock(field, local string, workspaceZone *string) (time.Time, error) {
-	zone, err := localcalendar.Zone(nil, workspaceZone)
+	zone, err := timezone.Zone(nil, workspaceZone)
 	if err != nil {
 		return time.Time{}, err
 	}

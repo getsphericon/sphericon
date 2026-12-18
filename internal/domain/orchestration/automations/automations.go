@@ -59,11 +59,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // Domain errors. Callers match with errors.Is.

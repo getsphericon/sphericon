@@ -494,7 +494,7 @@ exit "$status"
 '''
 
 ["test:fuzz"]
-description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
+description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/, libs/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"
 # A target may build the test Instance (internal/api/hooks), so it runs on the test database.
 extends = "test-db"
 # Go fuzzes one target per run, so each target is run on its own. SPHERICON_FUZZTIME is read from the
@@ -511,18 +511,18 @@ done
 '''
 
 ["test:fuzz:targets"]
-description = "Every Fuzz target of cmd/, tools/, internal/ and ee/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
+description = "Every Fuzz target of cmd/, tools/, internal/, libs/ and ee/ as <dir>:<Fuzz func>, one per line: what test:fuzz runs and the nightly fans out, one job each"
 # The targets are found by name, not listed: a new `func Fuzz...` is fuzzed without a change here
 # or in the nightly.
-run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
+run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal libs ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
 ["test:race:cover"]
-description = "Go tests once under the race detector and with coverage over cmd/, tools/ and internal/ (ee/ too), two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
+description = "Go tests once under the race detector and with coverage over cmd/, tools/, internal/, libs/ and ee/, two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
 extends = "test-db"
 # Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
 env = { CGO_ENABLED = "1" }
 run = [
-  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./libs/...,./ee/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 
@@ -748,7 +748,7 @@ description = "openapi/{service,external,site,staff} (x-required-scopes, x-requi
 run = "go run ./tools/scopegen"
 
 ["generate:bounds"]
-description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds, ADR 0264) and the tracker's bounds.gen.ts"
+description = "openapi/*.openapi.json (the value bounds boundgen.Bounds lists; fails on a bound of a client's input that neither Bounds nor TransportOnly accounts for) -> Go (a package <owner>bounds per owner under internal/kernel/bounds or libs, ADR 0264) and the tracker's bounds.gen.ts"
 run = "go run ./tools/boundgen"
 
 ["generate:sdks"]
@@ -905,7 +905,7 @@ run = [
 ["check:css"]
 description = "The project has no custom CSS: no stylesheet may be tracked but a CSS module of a component (library CSS comes from node_modules)"
 run = '''
-if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$' | grep -Ev '^src/components/[^/]+\.module\.css$'; then
+if git ls-files | grep -Ei '\.(css|scss|sass|less|pcss|styl)$' | grep -Ev '^(src/components/[^/]+|libs/email-editor/editor/EmailBlocksEditor)\.module\.css$'; then
   echo 'error: custom CSS is not allowed, style through Mantine (CODING_STANDARDS.md)'; exit 1
 fi
 '''

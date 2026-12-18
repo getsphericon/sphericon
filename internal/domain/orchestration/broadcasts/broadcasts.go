@@ -45,14 +45,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/localspan"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localspan"
 )
 
 var (
@@ -255,11 +256,11 @@ func (l LocalTime) check() error {
 }
 
 // dueFor is when a Contact whose time zone is contactZone is due under the schedule: the time on its
-// date in the Contact's zone, else the Workspace's (workspaceZone), else UTC (localcalendar.Zone: a
+// date in the Contact's zone, else the Workspace's (workspaceZone), else UTC (timezone.Zone: a
 // zone the database does not know is the Workspace's). The plan freezes it on each Recipient and the
 // Sending window question judges each Contact at it, so the two agree.
 func (l LocalTime) dueFor(contactZone, workspaceZone *string) (time.Time, error) {
-	loc, err := localcalendar.Zone(contactZone, workspaceZone)
+	loc, err := timezone.Zone(contactZone, workspaceZone)
 	if err != nil {
 		return time.Time{}, err
 	}

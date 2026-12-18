@@ -21,7 +21,7 @@ const (
 	city                 = "city"
 	contactOwner         = "Contact"
 	brandKitOwner        = "BrandKit"
-	styleOwner           = "internal/kernel/emailblocksrender"
+	styleOwner           = "libs/email-editor/emailblocksrender"
 	limit                = "limit"
 	telemetryReport      = "TelemetryReport"
 	httpcallOwner        = "internal/infra/httpcall"
@@ -405,11 +405,11 @@ var Bounds = []Bound{
 	{Name: "BranchPaths", Spec: site, Schema: "BranchUnknownPathInput", Property: "conditions"},
 	{
 		Name: "DateOffsetDays", Doc: "is how many whole days before (negative) or after a Contact's date its occurrence comes (ADR 0126).",
-		Spec: site, Schema: "DateOffsetDays", Owners: []string{"internal/vocabulary/localcalendar"},
+		Spec: site, Schema: "DateOffsetDays", Owners: []string{"libs/calendar/localcalendar"},
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"internal/vocabulary/localcalendar", sendingWindowOwner},
+		Spec: site, Schema: "LocalTime", Owners: []string{"libs/calendar/localcalendar", sendingWindowOwner},
 	},
 	{
 		Name: "SendingWindowOpens", Doc: "is the local time a new Sending window opens at on each day, a new Workspace's too (ADR 0134).",
@@ -421,7 +421,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",
-		Spec: site, Schema: "LocalDateTime", Owners: []string{"internal/vocabulary/localcalendar"},
+		Spec: site, Schema: "LocalDateTime", Owners: []string{"libs/calendar/localcalendar"},
 	},
 	{
 		Name: "SplitPaths", Doc: "are the paths of a Split (ADR 0124).",

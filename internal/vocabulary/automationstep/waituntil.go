@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // WaitUntil holds the Enrollment until a calendar moment (ADR 0126), which Until says by its form.
@@ -150,7 +150,7 @@ func (WentOn) Values() []string {
 const BoundDays = 366
 
 // Contact is what a Wait until reads of the Contact that reaches it: the zone its local times are
-// read in (localcalendar.Zone), the Workspace's zone a datetime value's date is read in, and the
+// read in (timezone.Zone), the Workspace's zone a datetime value's date is read in, and the
 // dates it holds.
 type Contact struct {
 	Zone, Workspace *time.Location

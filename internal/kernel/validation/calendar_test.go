@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 func TestScheduleRefusesEachPartOutOfBoundsOnItsField(t *testing.T) {

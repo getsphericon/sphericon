@@ -22,7 +22,7 @@ const (
 	globalNumber = "+80012345678"
 )
 
-var friday = utc(2027, time.January, 15, 10, 0)
+var friday = time.Date(2027, time.January, 15, 10, 0, 0, 0, time.UTC)
 
 func globexSMS(t *testing.T, env *testhelper.TestEnv) sendingwindow.Rule {
 	t.Helper()
@@ -41,13 +41,13 @@ func judge(t *testing.T, rule sendingwindow.Rule, number string, contactZone *st
 func TestACountrysWindowOutranksTheChannelsForItsNumbers(t *testing.T) {
 	env := testhelper.Setup(t)
 	rule := globexSMS(t, env)
-	saturday := utc(2027, time.January, 16, 12, 0)
+	saturday := time.Date(2027, time.January, 16, 12, 0, 0, 0, time.UTC)
 
 	german := judge(t, rule, berlinNumber, nil, saturday)
 	american := judge(t, rule, bostonNumber, nil, saturday)
 
 	assert.False(t, german.Open)
-	assert.WithinDuration(t, utc(2027, time.January, 18, 8, 0), german.Opens, 0, "Monday at 9:00 in Berlin")
+	assert.WithinDuration(t, time.Date(2027, time.January, 18, 8, 0, 0, 0, time.UTC), german.Opens, 0, "Monday at 9:00 in Berlin")
 	assert.True(t, american.Open, "the Channel's window holds the other numbers")
 }
 
@@ -59,7 +59,7 @@ func TestAContactsTimeZoneKeepsTheWindowClosedWhereItIsNight(t *testing.T) {
 	j := judge(t, globexSMS(t, env), berlinNumber, new("America/New_York"), friday)
 
 	assert.False(t, j.Open)
-	assert.WithinDuration(t, utc(2027, time.January, 15, 14, 0), j.Opens, 0)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 0, 0, 0, time.UTC), j.Opens, 0)
 }
 
 func TestAContactsTimeZoneThatIsNoZoneCountsForNothing(t *testing.T) {
@@ -127,7 +127,7 @@ func TestAChannelWithNoWindowIsOpenAtEveryMoment(t *testing.T) {
 	rule, err := sendingwindow.New().Rule(t.Context(), env.DB.Scoped(fixtures.GlobexID), channels.Email)
 	require.NoError(t, err)
 
-	j := judge(t, rule, "ada@example.com", nil, utc(2027, time.January, 16, 3, 0))
+	j := judge(t, rule, "ada@example.com", nil, time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))
 
 	assert.True(t, j.Open)
 	assert.False(t, j.Windowed)

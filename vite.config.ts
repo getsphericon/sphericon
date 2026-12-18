@@ -94,10 +94,10 @@ export default defineConfig({
       'react-dom/client',
       '@puckeditor/core',
       'preact',
-      '@blocknote/core',
-      '@blocknote/core/locales',
-      '@blocknote/mantine',
-      '@blocknote/react',
+      '@sphericon/email-editor > @blocknote/core',
+      '@sphericon/email-editor > @blocknote/core/locales',
+      '@sphericon/email-editor > @blocknote/mantine',
+      '@sphericon/email-editor > @blocknote/react',
       '@dagrejs/dagre',
       '@mantine/charts',
       '@mantine/core',
@@ -195,7 +195,7 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}', 'packages/analytics/src/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'packages/analytics/src/**/*.ts', 'libs/**/*.{ts,tsx}'],
       // The route files are declarations: the router plugin compiles each into lazy-loading
       // glue whose branches no test calls, and the guards in them delegate to src/guards.ts.
       exclude: [
@@ -254,7 +254,12 @@ export default defineConfig({
         test: {
           // The logic tests: plain calls in Node, with no page to start.
           name: 'logic',
-          include: ['src/**/*.test.ts', 'packages/**/*.test.ts', 'mise/scripts/**/*.test.ts'],
+          include: [
+            'src/**/*.test.ts',
+            'packages/**/*.test.ts',
+            'libs/**/*.test.ts',
+            'mise/scripts/**/*.test.ts',
+          ],
           exclude: BROWSER_LOGIC,
           environment: 'node',
         },

@@ -1,0 +1,8 @@
+{
+  "name": "@sphericon/liquid",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./liquid.ts"
+  }
+}

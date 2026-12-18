@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/libs/calendar/window"
 )
 
 // Module is the Sending window module. It is stateless.
@@ -32,14 +33,14 @@ func New() *Module { return &Module{} }
 type Rule struct {
 	channel channels.Channel
 	// own is the Channel's own window, nil without one; countries the windows of countries.
-	own       *Window
-	countries map[string]Window
+	own       *window.Window
+	countries map[string]window.Window
 }
 
 // Rule reads the Sending window rule of the scoped Workspace's Channel ch from its window rows. A
 // Channel no window holds (workspaces.HasSendingWindow) has a rule with none.
 func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (Rule, error) {
-	rule := Rule{channel: ch, countries: map[string]Window{}}
+	rule := Rule{channel: ch, countries: map[string]window.Window{}}
 	if !workspaces.HasSendingWindow(ch) {
 		return rule, nil
 	}
@@ -48,7 +49,7 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (
 		return Rule{}, fmt.Errorf("sendingwindow: read the windows: %w", err)
 	}
 	for _, r := range rows {
-		w := NewWindow(workspaces.WindowHours(r))
+		w := window.NewWindow(workspaces.WindowHours(r))
 		if r.Country == nil {
 			rule.own = &w
 			continue
@@ -60,14 +61,14 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (
 
 // window is the window that holds number, and whether one does: its country's row when the
 // Channel takes one and the Workspace has it, else the Channel's own.
-func (r Rule) window(number string) (Window, bool) {
+func (r Rule) window(number string) (window.Window, bool) {
 	if workspaces.TakesCountry(r.channel) {
 		if w, ok := r.countries[phone.Country(number)]; ok {
 			return w, true
 		}
 	}
 	if r.own == nil {
-		return Window{}, false
+		return window.Window{}, false
 	}
 	return *r.own, true
 }
@@ -127,7 +128,7 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 		j.NoLocalTime = true
 	case opens.Equal(at):
 		j.Open = true
-		if closes := w.closes(at, locs); !closes.IsZero() {
+		if closes := w.Closes(at, locs); !closes.IsZero() {
 			j.Closes = &closes
 		}
 	default:

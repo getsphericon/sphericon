@@ -8,8 +8,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 func formScheduleZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
@@ -17,7 +17,7 @@ func formScheduleZone(ctx context.Context, s *ent.Scoped) (*time.Location, error
 	if err != nil {
 		return nil, err
 	}
-	return localcalendar.Zone(nil, ws.Timezone)
+	return timezone.Zone(nil, ws.Timezone)
 }
 
 func formScheduleTimes(schedule onsiteformdef.Schedule, zone *time.Location) (start, end time.Time, err error) {

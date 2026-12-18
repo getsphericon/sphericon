@@ -10,6 +10,8 @@ RUN npm install -g pnpm@12.28.0
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/analytics/package.json packages/analytics/
+COPY libs/email-editor/editor/package.json libs/email-editor/editor/
+COPY libs/liquid/package.json libs/liquid/
 # pnpm-workspace.yaml's patchedDependencies: the install fails without the patch files.
 COPY patches/ patches/
 

@@ -108,11 +108,9 @@ import (
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
-	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -123,6 +121,8 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	"time"
 )
 

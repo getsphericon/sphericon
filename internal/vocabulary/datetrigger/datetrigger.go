@@ -2,7 +2,7 @@
 // (ADR 0126): the field (the Contact's birthday or a datetime Custom field), the recurrence, the
 // offset in days and the local time. A date Trigger stores it in its version's Trigger document,
 // and a Wait until's date form takes the same model. The calendar it is read on is
-// internal/vocabulary/localcalendar.
+// libs/calendar/localcalendar.
 package datetrigger
 
 import (
@@ -12,7 +12,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
 // Values are the kinds of date field, the values of a column that stores one.

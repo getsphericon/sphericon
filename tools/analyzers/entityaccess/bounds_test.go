@@ -84,7 +84,7 @@ var foreignImports = []string{
 
 // readers are the packages that read the bounds of the columns they size without owning the field
 // (ADR 0253, ADR 0264).
-var readers = []string{"ent/schema", "internal/vocabulary/emailaddress", "internal/vocabulary/localcalendar"}
+var readers = []string{"ent/schema", "internal/vocabulary/emailaddress"}
 
 // ownersWithTwoPackagesOfBounds lists, as "<owner>: <package>, <package>", each package that an
 // entity's table is written by when a package of bounds exists under the entity's name and another
@@ -121,7 +121,7 @@ func importsOfAnotherOwnersBounds(t *testing.T, tables map[string]string) []stri
 	}
 	const prefix = "github.com/getsphericon/sphericon/internal/kernel/bounds/"
 	var out []string
-	for _, top := range []string{"internal", "ent", "ee", "cmd"} {
+	for _, top := range []string{"internal", "ent", "ee", "cmd", "libs"} {
 		err := filepath.WalkDir(filepath.Join(root, top), func(file string, d os.DirEntry, err error) error {
 			if err != nil || d.IsDir() || !strings.HasSuffix(file, ".go") || strings.HasSuffix(file, "_test.go") {
 				return err
@@ -135,7 +135,11 @@ func importsOfAnotherOwnersBounds(t *testing.T, tables map[string]string) []stri
 				return err
 			}
 			for _, imp := range f.Imports {
-				bounds, isBounds := strings.CutPrefix(unquoted(imp.Path.Value), prefix)
+				importPath := unquoted(imp.Path.Value)
+				bounds, isBounds := strings.CutPrefix(importPath, prefix)
+				if strings.HasPrefix(importPath, "github.com/getsphericon/sphericon/libs/") && strings.HasSuffix(importPath, "bounds") {
+					bounds, isBounds = path.Base(importPath), true
+				}
 				if isBounds && !slices.Contains(allowed[bounds], filepath.ToSlash(pkg)) {
 					out = append(out, filepath.ToSlash(pkg)+" imports "+bounds)
 				}
@@ -186,6 +190,9 @@ func boundPackages(t *testing.T) []boundsPackage {
 	t.Helper()
 	files, err := filepath.Glob(filepath.Join(boundsDir, "*", "bounds_gen.go"))
 	require.NoError(t, err)
+	libraryFiles, err := filepath.Glob(filepath.Join(root, "libs", "*", "*bounds", "bounds_gen.go"))
+	require.NoError(t, err)
+	files = append(files, libraryFiles...)
 	out := make([]boundsPackage, 0, len(files))
 	for _, file := range files {
 		out = append(out, boundsPackage{name: filepath.Base(filepath.Dir(file)), owners: boundOwners(t, file)})

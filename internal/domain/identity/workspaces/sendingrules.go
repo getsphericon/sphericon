@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/frequencycapbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/localcalendarbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/sendingwindowbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -25,7 +24,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
+	"github.com/getsphericon/sphericon/libs/calendar/localcalendarbounds"
+	"github.com/getsphericon/sphericon/libs/calendar/window"
 )
 
 // The unique constraints of the sending rules (ADR 0106): no client can break them.
@@ -68,17 +69,9 @@ type FrequencyCap struct {
 // the numbers of Country or, with none, for every number on the Channel. A day it does not list
 // stays closed.
 type SendingWindow struct {
-	Channel channels.Channel `json:"channel"`
-	Country *string          `json:"country"`
-	Hours   []OpenHours      `json:"hours"`
-}
-
-// OpenHours is the stretch of one day a Sending window is open: from the minute of the day StartMinute
-// to the later EndMinute (1440 is midnight at the day's end).
-type OpenHours struct {
-	Day         localcalendar.Weekday `json:"day"`
-	StartMinute int                   `json:"startMinute"`
-	EndMinute   int                   `json:"endMinute"`
+	Channel channels.Channel   `json:"channel"`
+	Country *string            `json:"country"`
+	Hours   []window.OpenHours `json:"hours"`
 }
 
 // WindowWeek is a Sending window's week as a person edits it (ADR 0206): each day, open or not,
@@ -135,7 +128,7 @@ func (w WindowWeek) days() []struct {
 
 // Days is the window's week: each day it lists open with its hours, every other day closed.
 func (w SendingWindow) Days() WindowWeek {
-	open := map[localcalendar.Weekday]OpenHours{}
+	open := map[localcalendar.Weekday]window.OpenHours{}
 	for _, h := range w.Hours {
 		open[h.Day] = h
 	}
@@ -241,9 +234,9 @@ func startingCap(ch channels.Channel) *FrequencyCap {
 func startingWindow(ch channels.Channel) *SendingWindow {
 	switch ch {
 	case channels.SMS:
-		hours := make([]OpenHours, 0, len(localcalendar.Weekdays))
+		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, OpenHours{Day: day, StartMinute: newWindowOpens, EndMinute: newWindowCloses})
+			hours = append(hours, window.OpenHours{Day: day, StartMinute: newWindowOpens, EndMinute: newWindowCloses})
 		}
 		return &SendingWindow{Channel: ch, Hours: hours}
 	case channels.Email, channels.Telegram:
@@ -474,8 +467,8 @@ func checkSendingWindows(windows []SendingWindowInput) ([]SendingWindow, error) 
 
 // checkWeek checks the week of the window whose days are at, and answers the hours of the days it
 // opens on, Monday first. A closed day's hours are not read.
-func checkWeek(at string, week WindowWeek) ([]OpenHours, error) {
-	hours := make([]OpenHours, 0, len(localcalendar.Weekdays))
+func checkWeek(at string, week WindowWeek) ([]window.OpenHours, error) {
+	hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
 	for _, d := range week.days() {
 		if !d.hours.Open {
 			continue
@@ -496,7 +489,7 @@ func checkWeek(at string, week WindowWeek) ([]OpenHours, error) {
 		if end <= start {
 			return nil, ErrSendingWindowHours.On(closes)
 		}
-		hours = append(hours, OpenHours{Day: d.day, StartMinute: start, EndMinute: end})
+		hours = append(hours, window.OpenHours{Day: d.day, StartMinute: start, EndMinute: end})
 	}
 	if len(hours) == 0 {
 		return nil, ErrSendingWindowNeverOpens.On(at)
@@ -578,7 +571,7 @@ func sameWindow(a, b SendingWindow) bool {
 
 // WindowHours is the hours of the days a Sending window row is open on, Monday first: the one
 // reading of its columns.
-func WindowHours(r *ent.SendingWindow) []OpenHours {
+func WindowHours(r *ent.SendingWindow) []window.OpenHours {
 	days := []struct {
 		day           localcalendar.Weekday
 		opens, closes *int
@@ -591,10 +584,10 @@ func WindowHours(r *ent.SendingWindow) []OpenHours {
 		{localcalendar.Saturday, r.SaturdayOpens, r.SaturdayCloses},
 		{localcalendar.Sunday, r.SundayOpens, r.SundayCloses},
 	}
-	hours := make([]OpenHours, 0, len(days))
+	hours := make([]window.OpenHours, 0, len(days))
 	for _, d := range days {
 		if d.opens != nil && d.closes != nil {
-			hours = append(hours, OpenHours{Day: d.day, StartMinute: *d.opens, EndMinute: *d.closes})
+			hours = append(hours, window.OpenHours{Day: d.day, StartMinute: *d.opens, EndMinute: *d.closes})
 		}
 	}
 	return hours
@@ -602,7 +595,7 @@ func WindowHours(r *ent.SendingWindow) []OpenHours {
 
 // withHours is the create c with the hours of each day the window is open on; a day hours do not
 // list stays closed (its columns null).
-func withHours(c *ent.SendingWindowScopedCreate, hours []OpenHours) *ent.SendingWindowScopedCreate {
+func withHours(c *ent.SendingWindowScopedCreate, hours []window.OpenHours) *ent.SendingWindowScopedCreate {
 	for _, h := range hours {
 		switch h.Day {
 		case localcalendar.Monday:

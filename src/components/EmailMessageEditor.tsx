@@ -7,13 +7,13 @@ import { useTranslation } from 'react-i18next'
 
 import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
 import { useUploadImage } from '../hooks/useUploadImage.ts'
-import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
+import { withoutSchemeBeforeVariable, channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import { BlockSkeleton } from './Skeletons.tsx'
 
 // The editor's code is its own chunk: it loads when a message is first edited.
 const EmailBlocksEditor = lazy(async () =>
-  import('./EmailBlocksEditor.tsx').then((m) => ({ default: m.EmailBlocksEditor })),
+  import('@sphericon/email-editor').then((m) => ({ default: m.EmailBlocksEditor })),
 )
 
 interface EmailMessageEditorProps {
@@ -44,7 +44,7 @@ export function EmailMessageEditor({
   actions,
   preview,
 }: EmailMessageEditorProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [expanded, { open, close }] = useDisclosure(false)
   // The editor reads its document once, when it mounts.
   const [initial] = useState(doc)
@@ -81,10 +81,26 @@ export function EmailMessageEditor({
         <Suspense fallback={<BlockSkeleton />}>
           <EmailBlocksEditor
             footer={footer}
+            language={i18n.language}
+            labels={{
+              buttonTextLabel: t(($) => $.emailEditor.buttonTextLabel),
+              buttonUrlLabel: t(($) => $.emailEditor.buttonUrlLabel),
+              buttonUrlDescription: t(($) => $.emailEditor.buttonUrlDescription),
+              buttonAlignmentLabel: t(($) => $.emailEditor.buttonAlignmentLabel),
+              alignLeft: t(($) => $.emailEditor.alignLeft),
+              alignCenter: t(($) => $.emailEditor.alignCenter),
+              alignRight: t(($) => $.emailEditor.alignRight),
+              placeholder: t(($) => $.messageEditor.placeholder),
+              label: t(($) => $.messageEditor.label),
+              buttonItem: t(($) => $.emailEditor.buttonItem),
+              buttonItemHint: t(($) => $.emailEditor.buttonItemHint),
+              buttonDefaultText: t(($) => $.emailEditor.buttonDefaultText),
+              collapse: t(($) => $.emailEditor.collapse),
+            }}
             initial={initial}
             expanded={expanded}
             onCollapse={close}
-            onChange={onChange}
+            onChange={(value) => onChange(withoutSchemeBeforeVariables(value))}
             messageStyle={messageStyle}
             variables={channelTags('email', bound)}
             upload={uploadImage}
@@ -93,4 +109,26 @@ export function EmailMessageEditor({
       )}
     </Box>
   )
+}
+
+// The document with every link whose whole address is `{{ unsubscribe_url }}` written as the tag
+// alone: the link toolbar prefixes `https://` to what the Member types (ADR 0218), which would break
+// it. Any other address keeps its scheme.
+function withoutSchemeBeforeVariables<T>(node: T): T {
+  if (Array.isArray(node)) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, mapped
+    return node.map((child: unknown) => withoutSchemeBeforeVariables(child)) as T
+  }
+  if (typeof node !== 'object' || node === null) {
+    return node
+  }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the same shape, its hrefs mapped
+  return Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [
+      key,
+      key === 'href' && typeof value === 'string'
+        ? withoutSchemeBeforeVariable(value)
+        : withoutSchemeBeforeVariables(value),
+    ]),
+  ) as T
 }

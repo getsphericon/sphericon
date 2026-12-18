@@ -1,0 +1,24 @@
+{
+  "name": "@sphericon/email-editor",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./EmailBlocksEditor.tsx",
+    "./addresses": "./sendableAddress.ts"
+  },
+  "dependencies": {
+    "@blocknote/core": "0.58.0",
+    "@blocknote/mantine": "0.58.0",
+    "@blocknote/react": "0.58.0",
+    "@sphericon/liquid": "workspace:*",
+    "@tabler/icons-react": "^3.59.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4"
+  },
+  "peerDependencies": {
+    "@mantine/core": "10.0.0-alpha.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

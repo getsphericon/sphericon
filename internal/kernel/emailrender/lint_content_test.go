@@ -5,11 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
 // A link or an image on plain http loads insecurely (ADR 0130, ADR 0188).
@@ -210,9 +211,22 @@ var testStyle = emailblocks.Style{
 // every block and style, with a preview text.
 func goldenBody(t *testing.T) string {
 	t.Helper()
-	doc, err := os.ReadFile(filepath.Join("..", "emailblocksrender", "testdata", "golden.json"))
+	doc, err := os.ReadFile(filepath.Join("..", "..", "..", "libs", "email-editor", "emailblocksrender", "testdata", "golden.json"))
 	require.NoError(t, err)
 	body, err := emailrender.Build(emailrender.Written{PreviewText: "Our spring sale starts today", Style: testStyle, Doc: doc})
 	require.NoError(t, err)
 	return body
+}
+
+// The preview text is the body's preheader as the lint reads it: hidden, first, and no hidden text
+// of the message.
+func TestThePreviewTextIsTheBodysPreheader(t *testing.T) {
+	body := goldenBody(t)
+	report := emailrender.Lint(emailrender.Message{Subject: "Spring", Body: body})
+	require.NoError(t, report.Error)
+	codes := lo.Map(report.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
+	assert.NotContains(t, codes, emailrender.CodeHiddenText)
+	text := emailrender.FinalHTMLToText(body)
+	assert.NotContains(t, text, "Our spring sale starts today", "the preheader is left out of the text part")
+	assert.Contains(t, text, "Welcome to Acme")
 }

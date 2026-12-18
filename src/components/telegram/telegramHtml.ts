@@ -4,7 +4,8 @@
 // the server would drop the tags and run the lines together. These two functions turn one into the
 // other: a line is a paragraph, a quote a blockquote of lines, a pre a code block.
 
-import { splitLiquid } from '../../utils/liquid.ts'
+import { splitLiquid } from '@sphericon/liquid'
+
 import { ESCAPES } from '../../utils/telegramContent.ts'
 
 const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)

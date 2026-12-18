@@ -3,7 +3,7 @@
 // Tracked links are layered on by the Outbound send, not here.
 package smsrender
 
-import "github.com/getsphericon/sphericon/internal/kernel/liquid"
+import "github.com/getsphericon/sphericon/libs/liquid"
 
 // Render renders text for one recipient. An error is a template that does not render: the message
 // must not go out with its tags unrendered.

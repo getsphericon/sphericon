@@ -33,7 +33,7 @@ export function planFor(files: string[]): Plan {
     ),
     frontend: files.some(
       (file) =>
-        (file.startsWith('src/') || file.startsWith('packages/')) &&
+        (file.startsWith('src/') || file.startsWith('packages/') || file.startsWith('libs/')) &&
         (isTypeScript(file) || file.endsWith('.css')),
     ),
   }

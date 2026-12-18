@@ -6,7 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
 // link is an absolute http(s) URL as a phone finds it in a text: the scheme, then everything up to

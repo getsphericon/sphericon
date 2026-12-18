@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 // reading is what reading a file's rows needs beside the rows: the mapping, the type of each
@@ -35,7 +35,7 @@ func workspaceZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
 	if err != nil {
 		return nil, err
 	}
-	return localcalendar.Zone(nil, ws.Timezone)
+	return timezone.Zone(nil, ws.Timezone)
 }
 
 // readingOf is the reading, as of now, of a file with header by mapping, for the Workspace of s.

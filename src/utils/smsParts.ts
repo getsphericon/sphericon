@@ -1,5 +1,6 @@
+import { liquidEnd } from '@sphericon/liquid'
+
 import type { SiteSmsLengthLimit } from '../generated/site/types.gen.ts'
-import { liquidEnd } from './liquid.ts'
 
 // The SMS counter (ADR 0078): what the editor shows as the marketer types. internal/kernel/smsrender
 // counts the same way for the save, and both agree on internal/kernel/smsrender/testdata/parts.json.
