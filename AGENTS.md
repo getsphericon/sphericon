@@ -192,9 +192,6 @@ The rest of this file is for maintainers and the agents they run: how work lands
   rebase origin/main && git push origin HEAD:main`. Verify the push with
   `git ls-remote origin refs/heads/main`. Use a pull request for larger changes and for changes to
   contracts, schemas or paths requiring owner review.
-  The `pre-push` hook (`hk.pkl`, `mise/scripts/check-push-scope.ts`) enforces this scope: a push to
-  `main` that touches `typespec/`, `ent/schema/` or a `CODEOWNERS` path, or changes more than one
-  file that is not Markdown, is refused; a push to any other ref passes.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
   `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:

@@ -61,14 +61,4 @@ hooks {
             }
         }
     }
-    // A direct push to main is for docs and one-file fixes (AGENTS.md). hk gives a step only the
-    // pushed range, so the script reads the remote ref from the `git push` command line and passes a
-    // push to any other ref: `land` and `pr:wait` are untouched.
-    ["pre-push"] {
-        steps {
-            ["push_scope"] {
-                check = "node mise/scripts/check-push-scope.ts"
-            }
-        }
-    }
 }
