@@ -26650,7 +26650,7 @@ func (x *ConnectionScopedCreate) SetName(v string) *ConnectionScopedCreate {
 const RoleOf_ConnectionScopedCreate_SetName = RoleStep
 
 // SetProviderID sets the "provider_id" field.
-func (x *ConnectionScopedCreate) SetProviderID(v string) *ConnectionScopedCreate {
+func (x *ConnectionScopedCreate) SetProviderID(v providers.ID) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetProviderID(v) })
 	return x
 }

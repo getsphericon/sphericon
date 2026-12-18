@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Mutation represents an operation that mutates the Connection nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	updated_at                   *time.Time
 	discarded_at                 *time.Time
 	name                         *string
-	provider_id                  *string
+	provider_id                  *providers.ID
 	settings_version             *int32
 	addsettings_version          *int32
 	paused                       *bool
@@ -181,12 +182,12 @@ func (m *Mutation) ResetName() {
 }
 
 // SetProviderID sets the "provider_id" field.
-func (m *Mutation) SetProviderID(s string) {
-	m.provider_id = &s
+func (m *Mutation) SetProviderID(pr providers.ID) {
+	m.provider_id = &pr
 }
 
 // ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *Mutation) ProviderID() (r string, exists bool) {
+func (m *Mutation) ProviderID() (r providers.ID, exists bool) {
 	v := m.provider_id
 	if v == nil {
 		return
@@ -1164,7 +1165,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetName(v)
 		return nil
 	case FieldProviderID:
-		v, ok := value.(string)
+		v, ok := value.(providers.ID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

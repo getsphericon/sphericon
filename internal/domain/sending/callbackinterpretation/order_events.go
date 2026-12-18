@@ -208,7 +208,7 @@ func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.C
 		return storeorderevent.ProcessingStateInvalid, nil
 	}
 	err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
-		Origin: orderorigin.Origin{System: row.ProviderID, Store: *row.ExternalAccount}, Order: order,
+		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}, Order: order,
 	})
 	switch {
 	case err == nil:

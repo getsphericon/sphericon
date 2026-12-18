@@ -12,7 +12,7 @@ import (
 // Config holds the sender settings. The Connection holds the credentials.
 type Config struct {
 	CallbacksSet  bool              `json:"callbacksSet,omitempty"`
-	ClaimProvider string            `json:"claimProvider,omitempty"`
+	ClaimProvider providers.ID      `json:"claimProvider,omitempty"`
 	From          string            `json:"from"`
 	Dependencies  map[string]string `json:"dependencies,omitempty"`
 }

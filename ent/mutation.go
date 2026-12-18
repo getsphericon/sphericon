@@ -8375,7 +8375,7 @@ func (m *ConnectionMutation) OldName(ctx context.Context) (v string, err error) 
 // OldProviderID returns the old "provider_id" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionMutation) OldProviderID(ctx context.Context) (v string, err error) {
+func (m *ConnectionMutation) OldProviderID(ctx context.Context) (v providers.ID, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
 	}

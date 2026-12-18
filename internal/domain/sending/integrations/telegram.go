@@ -193,7 +193,7 @@ func (m *Module) claimTelegram(ctx context.Context, s *ent.Scoped, id int64, tok
 
 func telegramClaimKey(token string) int64 {
 	// Workspace 0 gives the bot lock an Instance-wide namespace.
-	return postgres.DestinationKey("provider-webhook", 0, string(providers.Telegram), botOf(token))
+	return postgres.DestinationKey("provider-webhook", 0, string(providers.Telegram.ID()), botOf(token))
 }
 
 // botOf is the bot id a token is of: its part before the colon (telegram.ValidToken).

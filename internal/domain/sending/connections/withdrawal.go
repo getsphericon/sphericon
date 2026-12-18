@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Withdrawal reads the Connections an Instance operator needs to review before withdrawing a Provider.
@@ -19,8 +20,8 @@ func NewWithdrawal(client *ent.Unscoped) *Withdrawal {
 }
 
 // Affected lists live Connection metadata for one Provider across all Workspaces.
-func (w *Withdrawal) Affected(ctx context.Context, providerID string) ([]*ent.Connection, error) {
-	providerID = strings.TrimSpace(providerID)
+func (w *Withdrawal) Affected(ctx context.Context, providerID providers.ID) ([]*ent.Connection, error) {
+	providerID = providers.ID(strings.TrimSpace(string(providerID)))
 	if providerID == "" {
 		return nil, errors.New("a Provider ID is required")
 	}

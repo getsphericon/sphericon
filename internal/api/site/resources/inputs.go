@@ -77,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -99,6 +100,7 @@ import (
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend EntityID
+// goverter:extend providerIDIn
 // goverter:extend EntityKey
 // goverter:extend stringPatch
 // goverter:extend revisionIn
@@ -1757,3 +1759,7 @@ func onsiteFormURLRule(input siteapi.OptSiteOnsiteFormURLRule) onsiteformdef.URL
 	rule, _ := input.Get()
 	return onsiteformdef.URLRule{Operator: string(rule.Operator), Value: rule.Value}
 }
+
+// providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
+// contract carries no enum).
+func providerIDIn(v string) providers.ID { return providers.ID(v) }

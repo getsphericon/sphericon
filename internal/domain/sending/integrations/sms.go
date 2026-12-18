@@ -34,7 +34,7 @@ func redactSMS(plaintext []byte) (RedactedConfig, error) {
 }
 
 type CallbackSetup struct {
-	Provider              string
+	Provider              providers.ID
 	Credentials, Settings map[string]string
 	Headers               []string
 }
@@ -90,14 +90,14 @@ func (m *Module) twilioCallbackSetup(row *ent.Integration) (CallbackSetup, error
 		credentials["previousAuthToken"] = tokens[1]
 	}
 	return CallbackSetup{
-		Provider: string(providers.Twilio), Credentials: credentials, Settings: cfg.Settings(),
+		Provider: providers.Twilio.ID(), Credentials: credentials, Settings: cfg.Settings(),
 		Headers: []string{"X-Twilio-Signature"},
 	}, nil
 }
 
 func (m *Module) repointConnectedTwilio(ctx context.Context, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
 	account, err := m.accounts.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
-	if err != nil || account.Provider != string(providers.Twilio) {
+	if err != nil || account.Provider != providers.Twilio.ID() {
 		return nil, err
 	}
 	cfg, err := m.smsConnectionConfig(row)
@@ -140,7 +140,7 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 		return nil, err
 	}
 	cfg.ClaimProvider = account.Provider
-	if account.Provider == string(providers.Twilio) {
+	if account.Provider == providers.Twilio.ID() {
 		var err error
 		cfg.CallbacksSet, err = m.configureConnectedTwilio(ctx, account, cfg, key)
 		if err != nil {
@@ -152,8 +152,8 @@ func (m *Module) prepareSMSSender(ctx context.Context, s *ent.Scoped, id int64, 
 
 // claimSMS holds the resource lock until the sender write commits. A stored Twilio Integration
 // without a Connection claims its sender too.
-func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider, from string) error {
-	key := postgres.DestinationKey("provider-webhook", 0, provider, from)
+func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID, from string) error {
+	key := postgres.DestinationKey("provider-webhook", 0, string(provider), from)
 	if err := m.bus.LockIn(ctx, s, key); err != nil {
 		return err
 	}
@@ -174,7 +174,7 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 		}
 		owner := other.ClaimProvider
 		if row.Provider == providers.Twilio {
-			owner = string(row.Provider)
+			owner = row.Provider.ID()
 		}
 		if owner == provider && other.From == from {
 			return validation.Conflict("sender resource is already connected", i18n.ErrorsProviderSettingsInvalid)

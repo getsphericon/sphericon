@@ -1677,7 +1677,7 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.Co
 	if source != nil {
 		externalapiConnectionResource.ID = EntityID((*source).ID)
 		externalapiConnectionResource.Name = external.Name((*source).Name)
-		externalapiConnectionResource.ProviderId = (*source).ProviderID
+		externalapiConnectionResource.ProviderId = providerIDOut((*source).ProviderID)
 		externalapiConnectionResource.SettingsVersion = (*source).SettingsVersion
 		externalapiConnectionResource.Paused = (*source).Paused
 		externalapiConnectionResource.Managed = (*source).Managed
@@ -2756,7 +2756,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 	if pChannelsChannel != nil {
 		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
 	}
-	externalapiIntegrationResource.Provider = source.ProviderID
+	externalapiIntegrationResource.Provider = providerIDOut(source.ProviderID)
 	var pBool *bool
 	if source.Row != nil {
 		pBool = &source.Row.Enabled
@@ -3390,7 +3390,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.IconUrl = optNonEmpty(source.IconURL)
 	externalapiProviderCatalogEntry.SetupInstructions = optNonEmpty(source.SetupInstructions)
 	externalapiProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
-	externalapiProviderCatalogEntry.ProviderId = source.ProviderID
+	externalapiProviderCatalogEntry.ProviderId = providerIDOut(source.ProviderID)
 	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
 	externalapiProviderCatalogEntry.Description = source.Description
 	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL

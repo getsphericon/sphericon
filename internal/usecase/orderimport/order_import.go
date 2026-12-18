@@ -65,7 +65,7 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64) (Progress, e
 		before = historicalCutoff(row, u.now())
 	}
 	page, err := u.readPage(ctx, &v1.ListOrdersRequest{
-		ProviderId: row.ProviderID, SettingsVersion: account.SettingsVersion,
+		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion,
 		Account: authorization["shop"], AccessToken: authorization["accessToken"],
 		PageToken: checkpoint.Cursor, Before: before.Format(time.RFC3339Nano),
 	})
@@ -132,7 +132,7 @@ func (u *UseCase) readPage(ctx context.Context, request *v1.ListOrdersRequest) (
 }
 
 func (u *UseCase) recordPage(ctx context.Context, ts *ent.Scoped, row *ent.Connection, page *v1.ListOrdersResponse, liveSince *time.Time) error {
-	source := orderorigin.Origin{System: row.ProviderID, Store: *row.ExternalAccount}
+	source := orderorigin.Origin{System: string(row.ProviderID), Store: *row.ExternalAccount}
 	for _, order := range page.GetOrders() {
 		err := u.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
 			Origin: source, Order: order, Backfill: liveSince == nil, LiveSince: liveSince,

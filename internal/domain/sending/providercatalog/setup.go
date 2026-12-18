@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Schema is the supported subset of JSON Schema used by account and use setup.
@@ -59,7 +60,7 @@ type FieldText struct {
 }
 
 type Setup struct {
-	ProviderID        string
+	ProviderID        providers.ID
 	Version           uint32
 	Account           *Schema
 	SMS               *Schema

@@ -2,10 +2,10 @@
 package providercatalog
 
 import (
+	"cmp"
 	"context"
 	"net/url"
 	"slices"
-	"strings"
 	"sync/atomic"
 	"time"
 
@@ -30,7 +30,7 @@ var (
 type Module struct {
 	logos     atomic.Pointer[map[string][]byte]
 	executor  providerexec.Executor
-	oauthApps map[string]OAuthApp
+	oauthApps map[providers.ID]OAuthApp
 }
 
 func New(executor providerexec.Executor) *Module {
@@ -47,7 +47,7 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 	var result []providers.Provider
 	for _, item := range observations {
 		if item.Status == "" && item.Manifest.GetPeriodicSendQuota() {
-			result = append(result, providers.Provider(item.Manifest.GetProviderId()))
+			result = append(result, providers.Provider(ManifestID(item.Manifest)))
 		}
 	}
 	return result, nil
@@ -56,7 +56,7 @@ func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.Provid
 // Entry describes a Provider's installed implementation and the setup this app understands.
 type Entry struct {
 	LogoHash             string
-	ProviderID           string
+	ProviderID           providers.ID
 	DisplayName          string
 	Description          string
 	DocumentationURL     string
@@ -84,12 +84,12 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		return nil, errCatalogUnavailable
 	}
 	entries := make([]Entry, 0, len(observations))
-	seen := make(map[string]struct{}, len(observations))
+	seen := make(map[providers.ID]struct{}, len(observations))
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
 		manifest := observation.Manifest
 		isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
-		id := manifest.GetProviderId()
+		id := ManifestID(manifest)
 		if id == "" || manifest.GetDisplayName() == "" {
 			return nil, errCatalogUnavailable
 		}
@@ -140,7 +140,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		})
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
-		return strings.Compare(a.ProviderID, b.ProviderID)
+		return cmp.Compare(a.ProviderID, b.ProviderID)
 	})
 	if refresh {
 		m.logos.Store(&logos)
@@ -177,7 +177,7 @@ func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexec
 }
 
 // RequireEventSource checks that the selected adapter supports Event source setup.
-func (m *Module) RequireEventSource(ctx context.Context, platform string) error {
+func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) error {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
 		return err
@@ -201,7 +201,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform string) error 
 	return errEventSourceUnknown
 }
 
-func (m *Module) SMSSetup(ctx context.Context, provider string) (Setup, error) {
+func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, error) {
 	return m.accountSetup(ctx, provider, SetupSMS)
 }
 
@@ -212,11 +212,11 @@ func UsesAccountSettings(kind SetupStatus) bool {
 
 var accountKinds = []SetupStatus{SetupSMS, SetupSES, SetupSMTP, SetupTelegram}
 
-func (m *Module) AccountSetup(ctx context.Context, provider string) (Setup, error) {
+func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup, error) {
 	return m.accountSetup(ctx, provider, accountKinds...)
 }
 
-func (m *Module) accountSetup(ctx context.Context, provider string, supported ...SetupStatus) (Setup, error) {
+func (m *Module) accountSetup(ctx context.Context, provider providers.ID, supported ...SetupStatus) (Setup, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
 		return Setup{}, err
@@ -316,7 +316,7 @@ func knownNames[T comparable, N ~string](values []T, names map[T]N) []N {
 // ManifestSetup interprets an offered manifest without activating its executor.
 func ManifestSetup(manifest *integrationv1.ProviderManifest) (settings Setup, status SetupStatus) {
 	settings = Setup{
-		ProviderID:        manifest.GetProviderId(),
+		ProviderID:        ManifestID(manifest),
 		Account:           parseSchema(manifest.GetAccountSchemaJson()),
 		SMS:               parseSchema(manifest.GetUseSchemasJson()[integrationv1.Capability_CAPABILITY_SMS_SEND.String()]),
 		Version:           manifest.GetSettingsVersion(),
@@ -352,32 +352,32 @@ func supportsEventSource(manifest *integrationv1.ProviderManifest) bool {
 	return manifestStatus(manifest) == "" &&
 		slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) &&
 		manifest.GetSettingsVersion() == providerexecutor.EventSourceSettingsVersion &&
-		visitornamespace.ValidPlatformID(manifest.GetProviderId())
+		visitornamespace.ValidPlatformID(string(ManifestID(manifest)))
 }
 
 func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if status := manifestStatus(manifest); status != "" {
 		return status
 	}
-	if manifest.GetProviderId() == shopify.ID {
+	if ManifestID(manifest) == shopify.ID {
 		if manifest.GetSettingsVersion() == shopify.SettingsVersion && manifest.GetOauth() != nil {
 			return SetupOAuth
 		}
 		return SetupUpgradeRequired
 	}
-	if manifest.GetProviderId() == string(providers.Telegram) {
+	if ManifestID(manifest) == providers.Telegram.ID() {
 		if manifest.GetSettingsVersion() != 1 ||
 			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_TELEGRAM_BOT) {
 			return SetupUpgradeRequired
 		}
 		return SetupTelegram
 	}
-	if id := manifest.GetProviderId(); id == smtp.ID || id == smtp.PostmarkID || id == smtp.MailgunID || id == string(providers.SES) {
+	if id := ManifestID(manifest); id == smtp.ID || id == smtp.PostmarkID || id == smtp.MailgunID || id == providers.SES.ID() {
 		if manifest.GetSettingsVersion() != 1 ||
 			!slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EMAIL_SEND) {
 			return SetupUpgradeRequired
 		}
-		if id == string(providers.SES) {
+		if id == providers.SES.ID() {
 			return SetupSES
 		}
 		return SetupSMTP
@@ -414,7 +414,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
 	}
 	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: setup.ProviderID, SettingsVersion: setup.Version, Credentials: input.Credentials,
+		ProviderId: string(setup.ProviderID), SettingsVersion: setup.Version, Credentials: input.Credentials,
 		ExpectedTelegramWebhookUrl: input.ExpectedTelegramWebhookURL,
 	})
 	if err != nil || report == nil {
@@ -429,4 +429,9 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 		})
 	}
 	return report
+}
+
+// ManifestID is the id a manifest names its adapter by.
+func ManifestID(manifest *integrationv1.ProviderManifest) providers.ID {
+	return providers.ID(manifest.GetProviderId())
 }

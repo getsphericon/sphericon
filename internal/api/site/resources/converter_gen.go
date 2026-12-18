@@ -1980,12 +1980,12 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	if pString != nil {
 		siteapiConnectionDetails.Name = site.Name(*pString)
 	}
-	var pString2 *string
+	var pProvidersID *providers.ID
 	if source.Connection != nil {
-		pString2 = &source.Connection.ProviderID
+		pProvidersID = &source.Connection.ProviderID
 	}
-	if pString2 != nil {
-		siteapiConnectionDetails.ProviderId = *pString2
+	if pProvidersID != nil {
+		siteapiConnectionDetails.ProviderId = providerIDOut(*pProvidersID)
 	}
 	var pInt32 *int32
 	if source.Connection != nil {
@@ -2091,7 +2091,7 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) site.Connec
 	if source != nil {
 		siteapiConnectionResource.ID = EntityID((*source).ID)
 		siteapiConnectionResource.Name = site.Name((*source).Name)
-		siteapiConnectionResource.ProviderId = (*source).ProviderID
+		siteapiConnectionResource.ProviderId = providerIDOut((*source).ProviderID)
 		siteapiConnectionResource.SettingsVersion = (*source).SettingsVersion
 		siteapiConnectionResource.Paused = (*source).Paused
 		siteapiConnectionResource.Managed = (*source).Managed
@@ -4002,7 +4002,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 	if pChannelsChannel != nil {
 		siteapiSiteIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
 	}
-	siteapiSiteIntegrationResource.Provider = source.ProviderID
+	siteapiSiteIntegrationResource.Provider = providerIDOut(source.ProviderID)
 	var pBool *bool
 	if source.Row != nil {
 		pBool = &source.Row.Enabled
@@ -5420,7 +5420,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.IconUrl = optNonZeroString(source.IconURL)
 	siteapiSiteProviderCatalogEntry.SetupInstructions = optNonZeroString(source.SetupInstructions)
 	siteapiSiteProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
-	siteapiSiteProviderCatalogEntry.ProviderId = source.ProviderID
+	siteapiSiteProviderCatalogEntry.ProviderId = providerIDOut(source.ProviderID)
 	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
 	siteapiSiteProviderCatalogEntry.Description = source.Description
 	siteapiSiteProviderCatalogEntry.DocumentationUrl = source.DocumentationURL

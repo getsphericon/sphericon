@@ -62,7 +62,7 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 	}
 	defer func() { _ = tx.Rollback() }()
 	client := c.client.InTx(tx)
-	rows, err := client.Connection.Query().Where(connection.ProviderID(candidate.GetProviderId()), connection.DiscardedAtIsNil()).
+	rows, err := client.Connection.Query().Where(connection.ProviderID(providercatalog.ManifestID(candidate)), connection.DiscardedAtIsNil()).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
 			connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderSubscriptionState).

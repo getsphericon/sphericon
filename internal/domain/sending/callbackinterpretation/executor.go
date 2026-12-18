@@ -34,7 +34,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 		return Answer{}, m.refused(ctx, row, adapter, inbound.ErrUnavailable)
 	}
 	req := &integrationv1.VerifyCallbackRequest{
-		ProviderId: setup.Provider, Credentials: setup.Credentials, Settings: setup.Settings, Method: in.Method,
+		ProviderId: string(setup.Provider), Credentials: setup.Credentials, Settings: setup.Settings, Method: in.Method,
 		Url: in.URL, Body: in.Body,
 	}
 	// Forward the headers the adapter can read and keep browser and proxy credentials local.

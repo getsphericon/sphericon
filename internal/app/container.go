@@ -181,6 +181,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Container is the dependency container of an Instance over cfg: every singleton registered,
@@ -872,7 +873,9 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventsources.Module, error) {
 		catalog := do.MustInvoke[*providercatalog.Module](i)
-		return eventsources.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), catalog.RequireEventSource), nil
+		return eventsources.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), func(ctx context.Context, platform eventsources.Platform) error {
+			return catalog.RequireEventSource(ctx, providers.ID(platform))
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
 		return joindomains.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
@@ -1154,7 +1157,7 @@ var sendingPackage = do.Package(
 		}
 		catalog := providercatalog.New(executor)
 		cfg := do.MustInvoke[*config.Config](i)
-		catalog.ConfigureOAuth(map[string]providercatalog.OAuthApp{
+		catalog.ConfigureOAuth(map[providers.ID]providercatalog.OAuthApp{
 			"shopify": {ClientID: cfg.ShopifyClientID, ClientSecret: cfg.ShopifyClientSecret, RedirectURI: pagelinks.OauthProvider().On(cfg.AppURL)},
 		})
 		return catalog, nil
