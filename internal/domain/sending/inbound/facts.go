@@ -104,11 +104,14 @@ type Channel string
 // SMSChannel is the Channel of a notice about a text message.
 const SMSChannel = Channel(kernelchannels.SMS)
 
+// TelegramChannel is the Channel of a message to a Telegram bot.
+const TelegramChannel = Channel(kernelchannels.Telegram)
+
 // channels are the Channels of ADR 0074. A Channel sphericon does not build yet is still read
 // here: the Ingest hook drops a message whose Channel is not its Integration's.
 // The Channels sphericon builds are the kernel's; the others are named here until they are built.
 var channels = []Channel{
-	EmailChannel, SMSChannel, "whatsapp", Channel(kernelchannels.Telegram),
+	EmailChannel, SMSChannel, "whatsapp", TelegramChannel,
 	"web_push", "mobile_push",
 }
 

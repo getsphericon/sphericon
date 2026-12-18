@@ -5,25 +5,26 @@ package sendingevents
 import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"time"
 )
 
 type emailDeliveryWebhookData struct {
-	AutomationID      *string             `json:"automationId"`
-	BounceKind        *string             `json:"bounceKind"`
-	BroadcastID       *string             `json:"broadcastId"`
-	Captured          bool                `json:"captured"`
-	ContactID         *string             `json:"contactId"`
-	Email             string              `json:"email"`
-	ObservedAt        *time.Time          `json:"observedAt"`
-	OutboundMessageID *string             `json:"outboundMessageId"`
-	Provider          *string             `json:"provider"`
-	ProviderMessageID *string             `json:"providerMessageId"`
-	Reason            *string             `json:"reason"`
-	SendingDomain     *string             `json:"sendingDomain"`
-	SendingSource     *sendingsource.Kind `json:"sendingSource"`
-	StatusCode        *string             `json:"statusCode"`
-	Surface           *string             `json:"surface"`
+	AutomationID      *string                 `json:"automationId"`
+	BounceKind        *systemevent.BounceKind `json:"bounceKind"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	Captured          bool                    `json:"captured"`
+	ContactID         *string                 `json:"contactId"`
+	Email             string                  `json:"email"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID *string                 `json:"outboundMessageId"`
+	Provider          *string                 `json:"provider"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	Reason            *string                 `json:"reason"`
+	SendingDomain     *string                 `json:"sendingDomain"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	StatusCode        *string                 `json:"statusCode"`
+	Surface           *string                 `json:"surface"`
 }
 
 type emailEngagementWebhookData struct {

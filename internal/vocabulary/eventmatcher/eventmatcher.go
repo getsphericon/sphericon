@@ -8,10 +8,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
+// SelectionKind is the family an Event selection takes its action from.
+type SelectionKind string
+
+const (
+	SelectionCustomer         SelectionKind = "customer"
+	SelectionSystem           SelectionKind = "system"
+	SelectionInstanceActivity SelectionKind = "instanceActivity"
+	// SelectionOperational is an operational action of a Webhook endpoint, which no matcher selects.
+	SelectionOperational SelectionKind = "operational"
+)
+
 // Matcher names the Events it matches: those of Action whose properties pass Filter. A nil Filter
 // matches every Event of the action. Its JSON form is the document a matcher column holds.
 type Matcher struct {
-	Kind     string                     `json:"kind,omitempty"`
+	Kind     SelectionKind              `json:"kind,omitempty"`
 	Channels []string                   `json:"channels,omitempty"`
 	Action   string                     `json:"action"`
 	Filter   *conditiontree.EventFilter `json:"filter,omitempty"`
@@ -21,19 +32,19 @@ type Matcher struct {
 
 // Selection is the structural public choice, without the matcher's property filter.
 type Selection struct {
-	Kind     string   `json:"kind"`
-	Action   string   `json:"action"`
-	Channels []string `json:"channels,omitempty"`
+	Kind     SelectionKind `json:"kind"`
+	Action   string        `json:"action"`
+	Channels []string      `json:"channels,omitempty"`
 }
 
 func (m Matcher) Selection() Selection {
 	kind := m.Kind
 	if kind == "" {
-		kind = "customer"
+		kind = SelectionCustomer
 		if _, system := systemevent.ForAction(m.Action); system {
-			kind = "system"
+			kind = SelectionSystem
 		} else if systemevent.IsInstanceActivity(m.Action) {
-			kind = "instanceActivity"
+			kind = SelectionInstanceActivity
 		}
 	}
 	return Selection{Kind: kind, Action: m.Action, Channels: m.Channels}

@@ -100,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
@@ -2632,7 +2633,7 @@ func eventVisitorNamespace(_ Converter, e *ent.Event) externalapi.NilString {
 	case e.VisitorID == nil:
 		return externalapi.NilString{Null: true}
 	case e.Edges.EventSource == nil:
-		return externalapi.NewNilString("tracker")
+		return externalapi.NewNilString(string(visitornamespace.Tracker))
 	}
 	return externalapi.NewNilString(e.Edges.EventSource.Platform)
 }

@@ -729,6 +729,15 @@ export const zBooleanPropertyTestInput = z.strictObject({
 });
 
 /**
+ * The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address
+ */
+export const zBounceKind = z.enum([
+  'hard',
+  'soft',
+  'sender'
+]);
+
+/**
  * Whether a Branch needs its unknown path (ADR 0124)
  */
 export const zBranchUnknownPathResult = z.object({
@@ -1903,7 +1912,7 @@ export const zEmailDeliveryEventProperties = z.object({
   automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   automationStepId: z.string().exactOptional(),
   enrollmentId: z.int().exactOptional(),
-  bounceKind: z.string().exactOptional(),
+  bounceKind: zBounceKind.exactOptional(),
   statusCode: z.string().exactOptional(),
   provider: z.string().exactOptional(),
   sendingDomain: z.string().exactOptional(),
@@ -3010,7 +3019,7 @@ export const zMessageDeliveryEventProperties = z.object({
   automationVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   automationStepId: z.string().exactOptional(),
   enrollmentId: z.int().exactOptional(),
-  bounceKind: z.string().exactOptional(),
+  bounceKind: zBounceKind.exactOptional(),
   statusCode: z.string().exactOptional(),
   provider: z.string().exactOptional(),
   sendingDomain: z.string().exactOptional(),

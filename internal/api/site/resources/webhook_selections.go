@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 // WebhookEventType converts a wire selection to its stored form. An invalid
@@ -16,16 +17,16 @@ func WebhookEventType(input siteapi.WebhookEventSelectionInput) string {
 		for _, channel := range system.Channels {
 			channels = append(channels, string(channel))
 		}
-		return (webhookendpoints.Selection{Kind: "system", Action: string(system.Action), Channels: channels}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: channels}).EventType()
 	}
 	if customer, ok := input.OneOf.GetCustomerWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "customer", Action: customer.Action}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionCustomer, Action: customer.Action}).EventType()
 	}
 	if operational, ok := input.OneOf.GetOperationalWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "operational", Action: string(operational.Action)}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionOperational, Action: string(operational.Action)}).EventType()
 	}
 	if activity, ok := input.OneOf.GetInstanceActivityWebhookSelectionInput(); ok {
-		return (webhookendpoints.Selection{Kind: "instanceActivity", Action: string(activity.Action)}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionInstanceActivity, Action: string(activity.Action)}).EventType()
 	}
 	return ""
 }
@@ -50,7 +51,7 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 	for i, name := range endpoint.EventTypes {
 		s := webhookendpoints.SelectionOf(name)
 		switch s.Kind {
-		case "system":
+		case eventmatcher.SelectionSystem:
 			var channels []siteapi.ChannelStateChannel
 			for _, channel := range s.Channels {
 				channels = append(channels, siteapi.ChannelStateChannel(channel))
@@ -58,11 +59,11 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 			selections[i].OneOf = siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
 				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: channels,
 			})
-		case "operational":
+		case eventmatcher.SelectionOperational:
 			selections[i].OneOf = siteapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(siteapi.OperationalWebhookSelection{
 				Kind: siteapi.OperationalWebhookSelectionKindOperational, Action: siteapi.WebhookOperationalAction(s.Action),
 			})
-		case "instanceActivity":
+		case eventmatcher.SelectionInstanceActivity:
 			selections[i].OneOf = siteapi.NewInstanceActivityWebhookSelectionWebhookEventSelectionSum(siteapi.InstanceActivityWebhookSelection{
 				Kind: siteapi.InstanceActivityWebhookSelectionKindInstanceActivity, Action: siteapi.InstanceActivityAction(s.Action),
 			})

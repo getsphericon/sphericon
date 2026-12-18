@@ -80,7 +80,7 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Telegr
 		} else {
 			err = b.Message(inbound.InboundMessage{
 				ID: update.GetEventId(), Destination: update.GetDestination(), OccurredAt: at,
-				Channel: inbound.Channel("telegram"), ChatID: update.GetChatId(), MessageID: update.GetMessageId(),
+				Channel: inbound.TelegramChannel, ChatID: update.GetChatId(), MessageID: update.GetMessageId(),
 				Text: update.GetText(), Payload: update.GetPayload(), CallbackID: update.GetCallbackId(),
 			})
 		}

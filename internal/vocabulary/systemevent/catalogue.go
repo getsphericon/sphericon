@@ -19,14 +19,35 @@ const (
 	UseWebhook Use = "webhook"
 )
 
+// Identity is how a System action's Event is tied to a person, as its @systemEvent policy declares.
+type Identity string
+
+const (
+	IdentityLinked    Identity = "linked"
+	IdentityOptional  Identity = "optional"
+	IdentityAnonymous Identity = "anonymous"
+)
+
+// ErasurePolicy is what a Contact's Erasure does to a System action's Events, as its @systemEvent
+// policy declares.
+type ErasurePolicy string
+
+const (
+	ErasureDelete         ErasurePolicy = "delete"
+	ErasureAnonymize      ErasurePolicy = "anonymize"
+	ErasureAccountability ErasurePolicy = "accountability"
+)
+
 // Capability records the declared applicability and data policy of one System action.
 type Capability struct {
-	Group, Identity, Erasure string
-	FilterKinds              map[string]string
-	FilterChannels           map[string][]string
-	AnonymousProperties      []string
-	Uses                     map[Use]bool
-	ChannelUses              map[string]map[Use]bool
+	Group               string
+	Identity            Identity
+	Erasure             ErasurePolicy
+	FilterKinds         map[string]string
+	FilterChannels      map[string][]string
+	AnonymousProperties []string
+	Uses                map[Use]bool
+	ChannelUses         map[string]map[Use]bool
 }
 
 // ForAction looks up a public System event's capability.

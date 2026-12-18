@@ -126,7 +126,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 // that says the receiving side refused the sender or the message, not the address, makes it a
 // Sender rejection whatever its class digit and whatever the adapter's verdict; any other code, and
 // no code, keeps the adapter's hard or soft.
-func bounceKind(hard bool, code string) string {
+func bounceKind(hard bool, code string) systemevent.BounceKind {
 	if senderStatus(code) {
 		return systemevent.BounceKindSender
 	}

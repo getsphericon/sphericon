@@ -2995,6 +2995,20 @@ export type BooleanPropertyTestInput = {
 };
 
 /**
+ * The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address
+ */
+export const BounceKind = {
+  HARD: 'hard',
+  SOFT: 'soft',
+  SENDER: 'sender'
+} as const;
+
+/**
+ * The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the message rather than the address
+ */
+export type BounceKind = typeof BounceKind[keyof typeof BounceKind];
+
+/**
  * A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
  * reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
  * match
@@ -7857,7 +7871,7 @@ export type EmailDeliveryEventProperties = {
   automationVersion?: number;
   automationStepId?: string;
   enrollmentId?: number;
-  bounceKind?: string;
+  bounceKind?: BounceKind;
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
@@ -7891,7 +7905,7 @@ export type EmailDeliveryWebhookData = {
   /**
    * `hard`, `soft` or `sender`, on a bounce. `sender` is a Sender rejection: the receiving side refused the sender or the message, not the address, as its status code says (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`); it suppresses no one and counts in no Bounce rate. The address is fine: do not delete it
    */
-  bounceKind: string | null;
+  bounceKind: BounceKind | null;
   /**
    * The provider that reported it, such as `ses`
    */
@@ -11174,7 +11188,7 @@ export type MessageDeliveryEventProperties = {
   automationVersion?: number;
   automationStepId?: string;
   enrollmentId?: number;
-  bounceKind?: string;
+  bounceKind?: BounceKind;
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;

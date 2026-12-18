@@ -1202,14 +1202,14 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 		switch ev.Selection.OneOf.Type {
 		case siteapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
 			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
-			matcher.Kind, matcher.Action = "system", string(selection.Action)
+			matcher.Kind, matcher.Action = eventmatcher.SelectionSystem, string(selection.Action)
 			matcher.Channels = lo.Map(selection.Channels, func(channel siteapi.ChannelStateChannel, _ int) string {
 				return string(channel)
 			})
 		case siteapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
-			matcher.Kind, matcher.Action = "instanceActivity", string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
+			matcher.Kind, matcher.Action = eventmatcher.SelectionInstanceActivity, string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
 		case siteapi.CustomerEventSelectionInputAutomationStartSelectionInputSum:
-			matcher.Kind, matcher.Action = "customer", ev.Selection.OneOf.CustomerEventSelectionInput.Action
+			matcher.Kind, matcher.Action = eventmatcher.SelectionCustomer, ev.Selection.OneOf.CustomerEventSelectionInput.Action
 		}
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case siteapi.SegmentTriggerInputAutomationTriggerInputSum:
@@ -1699,7 +1699,7 @@ func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.Path
 	}
 }
 
-func connectionProviderIn(id siteapi.OptString) string { return id.Or("vonage") }
+func connectionProviderIn(id siteapi.OptString) string { return id.Or(connections.VonageProviderID) }
 func oauthConnectionID(id siteapi.OptEntityId) int64 {
 	if value, ok := id.Get(); ok {
 		return EntityKey(value)

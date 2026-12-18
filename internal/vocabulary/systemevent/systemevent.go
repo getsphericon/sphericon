@@ -27,9 +27,15 @@ func IsInstanceActivity(action string) bool {
 const (
 	StatusCodeProperty = "statusCode" // RFC 3463 enhanced status code of a bounce.
 	BounceKindProperty = "bounceKind"
-	BounceKindHard     = "hard"
-	BounceKindSoft     = "soft"
-	BounceKindSender   = "sender"
+)
+
+// BounceKind is the kind of a bounce, the bounceKind property of email.bounced.
+type BounceKind string
+
+const (
+	BounceKindHard   BounceKind = "hard"
+	BounceKindSoft   BounceKind = "soft"
+	BounceKindSender BounceKind = "sender"
 )
 
 // ProviderProperty is the property of an email delivery Event that names the Inbound adapter its Delivery

@@ -44,7 +44,7 @@ var (
 
 // ForEvent identifies the notices that immediately suppress their destination. A soft
 // bounce instead contributes to a run when its code concerns the recipient (ADR 0186).
-func ForEvent(name, bounceKind string) (entsuppression.Reason, bool) {
+func ForEvent(name string, bounceKind systemevent.BounceKind) (entsuppression.Reason, bool) {
 	switch name {
 	case systemevent.EmailComplained:
 		return entsuppression.ReasonComplaint, true

@@ -21,7 +21,7 @@ type Observation struct {
 	ObservedAt time.Time `json:"observedAt"`
 	// BounceKind is the kind of a bounce (systemevent.BounceKindHard, Soft or Sender), "" for any
 	// other observation.
-	BounceKind string `json:"bounceKind,omitempty"`
+	BounceKind systemevent.BounceKind `json:"bounceKind,omitempty"`
 }
 
 // HardBounce reports whether the observation is a hard bounce (ADR 0269).

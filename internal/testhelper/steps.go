@@ -134,7 +134,7 @@ func selectionFor(action string, use systemevent.Use) eventmatcher.Selection {
 			available = available || c.Allows(use, []string{channel})
 		}
 		if !available {
-			matcher.Kind = "customer"
+			matcher.Kind = eventmatcher.SelectionCustomer
 		}
 	}
 	return matcher.Selection()

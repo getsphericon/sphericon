@@ -139,6 +139,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -1994,7 +1995,7 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 	}
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
 	// Publication stamps a source ID. Erasure clears it with every identity reference.
-	redacted := capability.Erasure == "anonymize" && e.SourceID == nil && e.ContactID == nil &&
+	redacted := capability.Erasure == systemevent.ErasureAnonymize && e.SourceID == nil && e.ContactID == nil &&
 		e.SubjectID == "" && e.Email == nil && e.Phone == nil && e.VisitorID == nil
 	details := struct {
 		Action     string         `json:"action"`
@@ -3198,7 +3199,7 @@ func eventVisitorNamespace(_ Converter, e *ent.Event) siteapi.NilString {
 	case e.VisitorID == nil:
 		return siteapi.NilString{Null: true}
 	case e.Edges.EventSource == nil:
-		return siteapi.NewNilString("tracker")
+		return siteapi.NewNilString(string(visitornamespace.Tracker))
 	}
 	return siteapi.NewNilString(e.Edges.EventSource.Platform)
 }

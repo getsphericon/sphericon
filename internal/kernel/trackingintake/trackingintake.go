@@ -12,16 +12,25 @@ type Item struct {
 	Note string
 }
 
+// Verification is how a call's identity token fared: unchecked, accepted or refused.
+type Verification string
+
+const (
+	VerificationUnverified Verification = "unverified"
+	VerificationPassed     Verification = "verified"
+	VerificationFailed     Verification = "failed"
+)
+
 type Observation struct {
 	Items        []Item
-	Verification string
+	Verification Verification
 }
 
 type observationKey struct{}
 type itemKey struct{}
 
 func Observe(ctx context.Context, size int) (context.Context, *Observation) {
-	o := &Observation{Items: make([]Item, size), Verification: "unverified"}
+	o := &Observation{Items: make([]Item, size), Verification: VerificationUnverified}
 	return context.WithValue(ctx, observationKey{}, o), o
 }
 
@@ -58,9 +67,9 @@ func Committed(ctx context.Context) {
 }
 func Verified(ctx context.Context, success bool) {
 	if o, ok := ctx.Value(observationKey{}).(*Observation); ok {
-		o.Verification = "failed"
+		o.Verification = VerificationFailed
 		if success {
-			o.Verification = "verified"
+			o.Verification = VerificationPassed
 		}
 	}
 }

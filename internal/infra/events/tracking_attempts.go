@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
 // AttemptRetention is how long a tracking attempt is kept and listed.
@@ -37,8 +38,9 @@ type TrackingRequest struct {
 }
 
 type AttemptResult struct {
-	Outcome, Reason, Verification string
-	ContactID                     int64
+	Outcome, Reason string
+	Verification    trackingintake.Verification
+	ContactID       int64
 }
 
 // BeginAttempts persists sanitized input before intake can race with Erasure. Finishing updates
@@ -66,7 +68,7 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 			SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
 			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))
 		if present {
-			w.SetIdentityTokenPresent(true).SetIdentityVerification("unverified")
+			w.SetIdentityTokenPresent(true).SetIdentityVerification(string(trackingintake.VerificationUnverified))
 		}
 		if payload != nil {
 			w.SetPayload(payload)
@@ -79,7 +81,7 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 func (r *TrackingRequest) FinishAttempt(ctx context.Context, s *ent.Scoped, row *ent.TrackingAttempt, result AttemptResult) error {
 	w := s.TrackingAttempt().Update().Where(trackingattempt.ID(row.ID)).SetOutcome(result.Outcome).SetReason(r.clean(result.Reason))
 	if row.IdentityTokenPresent {
-		w.SetIdentityVerification(result.Verification)
+		w.SetIdentityVerification(string(result.Verification))
 	}
 	if result.ContactID != 0 {
 		w.SetContactID(result.ContactID)
