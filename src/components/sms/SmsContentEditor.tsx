@@ -1,4 +1,5 @@
 import { Group, Stack, Text } from '@mantine/core'
+import { measureSms, tooLongForSms } from '@sphericon/sms'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
@@ -10,7 +11,6 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import { MESSAGE_WIDTH } from '../../utils/messageWidth.ts'
-import { measureSms, tooLongForSms } from '../../utils/smsParts.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
 import { SmsPreview } from './SmsPreview.tsx'

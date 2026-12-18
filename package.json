@@ -40,6 +40,8 @@
     "@sphericon/analytics": "workspace:*",
     "@sphericon/email-editor": "workspace:*",
     "@sphericon/liquid": "workspace:*",
+    "@sphericon/message-links": "workspace:*",
+    "@sphericon/sms": "workspace:*",
     "@tabler/icons-react": "^3.59.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/react-form": "^1.33.6",

@@ -246,6 +246,8 @@ sets:
 
 components:
   lib-liquid: { in: libs/liquid }
+  lib-message-links: { in: libs/message-links }
+  lib-sms: { in: libs/sms }
   lib-calendar: { in: libs/calendar }
   lib-email-editor: { in: libs/email-editor }
   # The public API surfaces. Each has its own TypeSpec contract, handler package and auth scheme.
@@ -815,7 +817,7 @@ layers:
   - [kernel, ee-licensekey]
   - vocabulary
   - kernel-bounds
-  - [lib-calendar, lib-liquid, lib-email-editor]
+  - [lib-calendar, lib-liquid, lib-email-editor, lib-message-links, lib-sms]
 
 # Every component may use the infrastructure (publish through the bus, among others), the kernel and
 # the vocabulary below it, and import the generated ent client.
@@ -842,6 +844,14 @@ rules:
   lib-liquid:
     must_not_depend_on: &no-app [infra, kernel, catalogues, bus, vocabulary, kernel-bounds, ent]
     because: Liquid must run without the application or other libraries (ADR 0304)
+  lib-message-links:
+    must_not_depend_on: *no-app
+    may_depend_on: [lib-liquid]
+    because: message links use Liquid to find the end of a tag in a URL (ADR 0304)
+  lib-sms:
+    must_not_depend_on: *no-app
+    may_depend_on: [lib-message-links]
+    because: SMS measurement takes the provider limit and short link length from the caller (ADR 0304)
   lib-calendar:
     must_not_depend_on: *no-app
     because: calendar arithmetic takes dates and locations from its caller (ADR 0304)
@@ -1012,7 +1022,17 @@ rules:
     may_depend_on: []
     because: the dates and the dayjs locale data wrap dayjs and import nothing of ours, so every part of the frontend can use them
   web-shared:
-    may_depend_on: [web-generated, web-dates, web-routes, web-app, lib-liquid, lib-email-editor]
+    may_depend_on:
+      [
+        web-generated,
+        web-dates,
+        web-routes,
+        web-app,
+        lib-liquid,
+        lib-email-editor,
+        lib-message-links,
+        lib-sms,
+      ]
     because: shared components, hooks and layouts sit below the pages; a page imports them, never the reverse (they link through a route's `Route`, never a path string)
   web-routes:
     may_depend_on: [web-generated, web-shared, web-app]
@@ -1036,6 +1056,18 @@ rules:
 # means, not how it is written: restate a rule and they keep passing. Before adding a new path,
 # ask `easement propose <from> <to>` for its decision.
 examples:
+  - from: libs/sms/parts.go
+    to: libs/message-links/links.go
+    expect: allowed
+    because: SMS measurement can substitute short links
+  - from: libs/message-links/links.go
+    to: libs/sms/parts.go
+    expect: rejected
+    because: scanning plain text must work independently of the message channel
+  - from: libs/sms/sms.ts
+    to: src/generated/site/types.gen.ts
+    expect: rejected
+    because: callers supply the encoding limits without the generated client
   - from: libs/liquid/liquid.go
     to: internal/kernel/i18n/i18n.go
     expect: rejected

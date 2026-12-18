@@ -1,4 +1,5 @@
 import { Blockquote, Code, Image, Paper, Stack, Text } from '@mantine/core'
+import { findLinks } from '@sphericon/message-links'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -76,17 +77,33 @@ function toNodes(parent: Node, prefix: string): ReactNode[] {
   return out
 }
 
-// The host of the text's first link, a link tag's or one written out, as Telegram previews it; null
-// for a text with none.
-function firstLinkHost(body: HTMLElement): string | null {
-  const tagged = body.querySelector('a[href]')
-  const href = tagged
-    ? tagged.getAttribute('href')
-    : /https?:\/\/[^\s<>"]+/.exec(body.textContent)?.[0]
-  if (href === undefined || href === null || !URL.canParse(href)) {
-    return null
+function webHost(href: string): string | null {
+  const url = URL.parse(href)
+  return url && (url.protocol === 'http:' || url.protocol === 'https:') ? url.host : null
+}
+
+// Follow telegramrender.Links in reading order. An anchor contributes its href only.
+function firstLinkHost(parent: Element): string | null {
+  for (const node of parent.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      for (const link of findLinks(node.textContent ?? '')) {
+        const host = webHost(link)
+        if (host) {
+          return host
+        }
+      }
+    } else if (
+      node instanceof Element &&
+      !node.matches('code, pre, script, style, template, head, title')
+    ) {
+      const host =
+        node.localName === 'a' ? webHost(node.getAttribute('href') ?? '') : firstLinkHost(node)
+      if (host) {
+        return host
+      }
+    }
   }
-  return new URL(href).host
+  return null
 }
 
 // TelegramPreview approximates the message's bubble for the text it is given, as it is (the server

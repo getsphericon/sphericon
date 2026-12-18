@@ -43,8 +43,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // Summary is one Workspace's summary.
@@ -60,7 +60,7 @@ type Summary struct {
 	// tracks no links; SMSMaxLength is the longest text an SMS goes out as. The SMS counter
 	// counts against both.
 	ShortLinkLength int
-	SMSMaxLength    smsrender.Limit
+	SMSMaxLength    sms.Limit
 	// TrackingTarget is the host a Tracking domain's CNAME points at, "" when the Instance has none.
 	TrackingTarget string
 	// SecondFactorRequirementGraceEndsAt is when the grace of the members the Workspace had when

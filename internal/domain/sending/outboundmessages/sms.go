@@ -19,13 +19,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/liquid"
+	"github.com/getsphericon/sphericon/libs/message-links"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // SMSContent is SMS's Message content (ADR 0078): one plain text with Liquid merge tags, no media,
@@ -159,7 +160,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
 		return nil, err
 	}
-	body, err := smsrender.Render(content.Text, vars)
+	body, err := liquid.Render(content.Text, vars)
 	if err != nil {
 		return nil, contentError{err}
 	}
@@ -172,11 +173,11 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 		if err != nil {
 			return nil, err
 		}
-		if body, err = smsrender.RewriteLinks(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
+		if body, err = messagelinks.Rewrite(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
 			return nil, err
 		}
 	}
-	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(smsrender.Links(body), unsub)}, nil
+	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(messagelinks.Links(body), unsub)}, nil
 }
 
 // smsAtHandOver rechecks the effective route after taking the source's fence, then
@@ -374,7 +375,7 @@ func previewVariables() map[string]any {
 // its links as written, and the parts it takes, the links counted as short links when tracked. It
 // stores and sends nothing. A text that does not render is emailrender.ErrInvalidContent on `text`.
 func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
-	text, err := smsrender.Render(content.Text, previewVariables())
+	text, err := liquid.Render(content.Text, previewVariables())
 	if err != nil {
 		return SMSPreview{}, emailrender.InvalidContent("text", err.Error())
 	}
@@ -384,5 +385,5 @@ func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSConte
 			return SMSPreview{}, err
 		}
 	}
-	return SMSPreview{Text: text, Parts: smsrender.MeasureLinked(text, linkLength).Parts}, nil
+	return SMSPreview{Text: text, Parts: sms.MeasureLinked(text, linkLength).Parts}, nil
 }

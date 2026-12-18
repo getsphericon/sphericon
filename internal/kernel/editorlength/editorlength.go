@@ -1,7 +1,7 @@
 // Package editorlength measures a text the way the app's editors count it: in UTF-16 code units,
 // as a browser's string length is, so a character beyond the Basic Multilingual Plane (an emoji)
 // counts two. What the server refuses as too long is what the editor showed as too long: a
-// Telegram text's written length, an SMS's characters in UCS-2.
+// Telegram text's written length.
 package editorlength
 
 import (

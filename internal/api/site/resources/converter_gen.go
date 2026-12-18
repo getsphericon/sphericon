@@ -86,7 +86,6 @@ import (
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
-	smsrender "github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -124,6 +123,7 @@ import (
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	sms "github.com/getsphericon/sphericon/libs/sms"
 	"time"
 )
 
@@ -6839,7 +6839,7 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) site
 	}
 	return siteapiSmsFromKind
 }
-func (c *ConverterImpl) SmsLengthLimitToResource(source smsrender.Limit) site.SiteSmsLengthLimit {
+func (c *ConverterImpl) SmsLengthLimitToResource(source sms.Limit) site.SiteSmsLengthLimit {
 	var siteapiSiteSmsLengthLimit site.SiteSmsLengthLimit
 	siteapiSiteSmsLengthLimit.Gsm7 = count(source.GSM7)
 	siteapiSiteSmsLengthLimit.Ucs2 = count(source.UCS2)
