@@ -1285,7 +1285,9 @@ test('an empty Workspace can save a delivery Trigger for SMS alone', async () =>
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('Message delivered')
   await screen.getByRole('option', { name: 'Message delivered', exact: false }).click()
-  await screen.getByRole('combobox', { name: 'Channels' }).click()
+  await userEvent.tab()
+  await expect.element(screen.getByRole('combobox', { name: 'Channels' })).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}')
   await expect.element(screen.getByRole('option', { name: 'SMS', exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('option', { name: 'Email', exact: true }))

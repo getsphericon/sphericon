@@ -94,7 +94,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
 
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
-  await expect.element(screen.getByText('Received an email')).toBeInTheDocument()
+  await expect.element(screen.getByText('Message delivered')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open contact profile' }))
     .not.toBeInTheDocument()

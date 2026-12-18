@@ -146,7 +146,7 @@ func TestSiteAutomationDeliveryTriggerRequiresSMS(t *testing.T) {
 		t.Run(action, func(t *testing.T) {
 			filter := testhelper.ConditionInput[siteapi.EventFilterInput](t,
 				`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"channel","test":{"kind":"text","operator":"eq","value":"sms"}}]}`)
-			for _, channels := range [][]siteapi.ChannelStateChannel{nil, {"email"}, {"email", "sms"}} {
+			for _, channels := range [][]siteapi.ChannelStateChannel{nil, {siteapi.ChannelStateChannelEmail}, {siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS}} {
 				trigger := testhelper.SiteTrigger(action, filter)
 				trigger.OneOf.EventTriggerInput.Selection.OneOf.AutomationStartSystemSelectionInput.Channels = channels
 				_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: siteapi.Name(action), Trigger: trigger}, params)
@@ -154,7 +154,7 @@ func TestSiteAutomationDeliveryTriggerRequiresSMS(t *testing.T) {
 			}
 
 			trigger := testhelper.SiteTrigger(action)
-			trigger.OneOf.EventTriggerInput.Selection.OneOf.AutomationStartSystemSelectionInput.Channels = []siteapi.ChannelStateChannel{"sms"}
+			trigger.OneOf.EventTriggerInput.Selection.OneOf.AutomationStartSystemSelectionInput.Channels = []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelSMS}
 			_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: siteapi.Name(action), Trigger: trigger}, params)
 			require.NoError(t, err)
 		})

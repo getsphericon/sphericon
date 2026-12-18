@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -59,12 +60,12 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	delivered, undelivered := systemevent.MessageDelivered, systemevent.MessageUndelivered
-	sms := []string{"sms"}
+	sms := []string{string(channels.SMS)}
 
-	for _, channels := range [][]string{nil, {"email"}, {"email", "sms"}} {
+	for _, selection := range [][]string{nil, {string(channels.Email)}, {string(channels.Email), string(channels.SMS)}} {
 		// test writes: the create request checks the selected Channels before accepting the Trigger.
 		_, err := m.Create(t.Context(), s, automations.CreateInput{
-			Name: "Invalid delivery", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: channels}},
+			Name: "Invalid delivery", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: selection}},
 		})
 		require.Error(t, err)
 	}
