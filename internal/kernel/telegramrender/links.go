@@ -7,7 +7,7 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	"github.com/getsphericon/sphericon/libs/message-links"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Links are the URLs a Telegram client opens from text as written, its merge tags unrendered, in

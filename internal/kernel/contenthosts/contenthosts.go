@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
-	"github.com/getsphericon/sphericon/libs/message-links"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Use is what reaches a host: a link a recipient follows, an image their client loads, or an HTTP

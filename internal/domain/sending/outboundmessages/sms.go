@@ -24,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/liquid"
-	"github.com/getsphericon/sphericon/libs/message-links"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 	"github.com/getsphericon/sphericon/libs/sms"
 )
 
@@ -160,7 +160,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 
 // smsAtHandOver rechecks the effective route after taking the source's fence, then
 // reserves capacity on that route.
-func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, sms smsMessage) (*Result, error) {
+func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, msg smsMessage) (*Result, error) {
 	route, err := m.route(ctx, s, channels.SMS, req.IntegrationID, true)
 	if err != nil {
 		return nil, err
@@ -169,7 +169,7 @@ func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, 
 		return &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
 	g.route = route
-	if !req.source().IsZero() && route.needsSMSUnsubscribe() && !sms.hasUnsubscribe {
+	if !req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
 		return &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
 	}
 	short, err := m.reserve(ctx, s, req, route, ws)
