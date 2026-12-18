@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	provider "github.com/getsphericon/integrations/telegram"
+	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

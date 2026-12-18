@@ -7,10 +7,10 @@ import (
 	"slices"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/ses"
-	"github.com/getsphericon/integrations/shopify"
-	"github.com/getsphericon/integrations/smtp"
-	"github.com/getsphericon/integrations/telegram"
+	sharedses "github.com/getsphericon/integrations/providers/ses"
+	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/getsphericon/integrations/providers/smtp"
+	"github.com/getsphericon/integrations/providers/telegram"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"

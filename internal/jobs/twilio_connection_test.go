@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/twilio"
+	"github.com/getsphericon/integrations/providers/twilio"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 

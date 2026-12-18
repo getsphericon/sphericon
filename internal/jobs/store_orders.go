@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/integrations/shopify"
+	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"

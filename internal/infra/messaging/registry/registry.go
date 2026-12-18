@@ -6,9 +6,9 @@ package registry
 
 import (
 	providerexec "github.com/getsphericon/integrations"
-	sharedses "github.com/getsphericon/integrations/ses"
-	transport "github.com/getsphericon/integrations/smtp"
-	sharedtwilio "github.com/getsphericon/integrations/twilio"
+	sharedses "github.com/getsphericon/integrations/providers/ses"
+	transport "github.com/getsphericon/integrations/providers/smtp"
+	sharedtwilio "github.com/getsphericon/integrations/providers/twilio"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"

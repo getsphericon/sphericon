@@ -7,7 +7,7 @@ import (
 	"encoding/pem"
 	"errors"
 
-	shared "github.com/getsphericon/integrations/ses"
+	shared "github.com/getsphericon/integrations/providers/ses"
 )
 
 // Certificates supplies an SNS signing certificate in controlled hook tests.

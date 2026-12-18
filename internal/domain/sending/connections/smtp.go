@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/getsphericon/integrations/smtp"
+	"github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/ent"
 )

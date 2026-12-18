@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/vonage"
+	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 

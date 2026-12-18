@@ -17,7 +17,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/shopify"
+	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"

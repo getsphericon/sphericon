@@ -3,7 +3,7 @@ package connections
 import (
 	"context"
 
-	shared "github.com/getsphericon/integrations/ses"
+	shared "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/ent"
 )

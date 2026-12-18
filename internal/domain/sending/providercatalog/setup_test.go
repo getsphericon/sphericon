@@ -7,8 +7,8 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/ses"
-	"github.com/getsphericon/integrations/vonage"
+	"github.com/getsphericon/integrations/providers/ses"
+	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"

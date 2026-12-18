@@ -10,7 +10,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	sharedses "github.com/getsphericon/integrations/ses"
+	sharedses "github.com/getsphericon/integrations/providers/ses"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsphericon/integrations/smtp"
+	"github.com/getsphericon/integrations/providers/smtp"
 	"github.com/wneessen/go-mail"
 
 	"github.com/getsphericon/sphericon/config"

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strconv"
 
-	sharedtwilio "github.com/getsphericon/integrations/twilio"
+	sharedtwilio "github.com/getsphericon/integrations/providers/twilio"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
