@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/server/formresources"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 const (
@@ -91,6 +93,18 @@ func (h formHandlers) FormContentRead(ctx context.Context, params formsapi.FormC
 	return &formsapi.PublishedFormContentHeaders{CacheControl: formContentCache, ETag: etag, Response: response}, nil
 }
 
+func (h formHandlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPreviewInput) (*formsapi.FormPreviewContent, error) {
+	scope, _, err := h.keys.FormWorkspace(ctx, req.Key)
+	if err != nil {
+		return nil, err
+	}
+	content, err := h.forms.ReadPreview(ctx, scope, req.Token)
+	if err != nil {
+		return nil, err
+	}
+	return new(h.resources.PreviewContent(content)), nil
+}
+
 func (h formHandlers) FormAudienceRead(ctx context.Context, req *formsapi.FormAudienceInput) ([]formsapi.EntityId, error) {
 	if !req.Granted {
 		return nil, errTrackerGrantRequired
@@ -116,16 +130,47 @@ func (h formHandlers) FormChallengeCreate(ctx context.Context, params formsapi.F
 	return &out, nil
 }
 
-func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSubmitInput) error {
+func (h formHandlers) FormSubmitCreate(ctx context.Context, req *formsapi.FormSubmitInput) (formsapi.FormSubmitCreateRes, error) {
 	ctx, err := h.collectAuth(ctx, req.Key)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return h.submissions.Accept(ctx, auth.CollectScoped(ctx), onsiteforms.Submission{
+	var device onsiteformdailyfigures.Device
+	if value, ok := req.Device.Get(); ok {
+		device = h.resources.Device(value)
+	}
+	submission := onsiteforms.Submission{
 		Filling: formFilling(req.ID, req.Version, req.SubmissionId), Proof: h.resources.Proof(req.Proof),
-		Email: string(req.Email.Or("")), FirstName: req.FirstName.Or(""), VisitorID: req.VisitorId.Or(""),
-		Permission: req.Permission.Or(false),
-	})
+		Email: string(req.Email.Or("")), VisitorID: req.VisitorId.Or(""),
+		ReviewedEmail: string(req.ReviewedEmail.Or("")),
+		Device:        device,
+		Context:       formResponseContext(req.Context.Value),
+	}
+	if value, ok := req.FirstName.Get(); ok {
+		submission.FirstName = &value
+	}
+	if value, ok := req.Permission.Get(); ok {
+		submission.Permission = &value
+	}
+	err = h.submissions.Accept(ctx, auth.CollectScoped(ctx), submission)
+	if typo, ok := errors.AsType[*onsiteforms.EmailTypoError](err); ok {
+		return &formsapi.FormEmailTypo{SuggestedEmail: formsapi.EmailAddress(typo.SuggestedEmail)}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &formsapi.FormSubmitCreateNoContent{}, nil
+}
+
+func formResponseContext(value formsapi.FormResponseContext) onsiteforms.ResponseContext {
+	campaign := value.EntryCampaign.Value
+	return onsiteforms.ResponseContext{
+		Page: value.Page.Or(""), EntryReferrer: value.EntryReferrer.Or(""),
+		EntryCampaign: onsiteformdef.EntryCampaign{
+			Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""),
+			Campaign: campaign.Campaign.Or(""), Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
+		},
+	}
 }
 
 func (h formHandlers) collectAuth(ctx context.Context, key string) (context.Context, error) {

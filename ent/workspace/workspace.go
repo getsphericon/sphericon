@@ -241,6 +241,8 @@ const (
 	EdgeOnsiteForms = "onsite_forms"
 	// EdgeOnsiteFormVersions holds the string denoting the onsite_form_versions edge name in mutations.
 	EdgeOnsiteFormVersions = "onsite_form_versions"
+	// EdgeOnsiteFormDailyFigures holds the string denoting the onsite_form_daily_figures edge name in mutations.
+	EdgeOnsiteFormDailyFigures = "onsite_form_daily_figures"
 	// EdgeRuleVersionTriggers holds the string denoting the rule_version_triggers edge name in mutations.
 	EdgeRuleVersionTriggers = "rule_version_triggers"
 	// EdgeRuleFirings holds the string denoting the rule_firings edge name in mutations.
@@ -793,6 +795,13 @@ const (
 	OnsiteFormVersionsInverseTable = "onsite_form_versions"
 	// OnsiteFormVersionsColumn is the table column denoting the onsite_form_versions relation/edge.
 	OnsiteFormVersionsColumn = "workspace_id"
+	// OnsiteFormDailyFiguresTable is the table that holds the onsite_form_daily_figures relation/edge.
+	OnsiteFormDailyFiguresTable = "onsite_form_daily_figures"
+	// OnsiteFormDailyFiguresInverseTable is the table name for the OnsiteFormDailyFigures entity.
+	// It exists in this package in order to avoid circular dependency with the "onsiteformdailyfigures" package.
+	OnsiteFormDailyFiguresInverseTable = "onsite_form_daily_figures"
+	// OnsiteFormDailyFiguresColumn is the table column denoting the onsite_form_daily_figures relation/edge.
+	OnsiteFormDailyFiguresColumn = "workspace_id"
 	// RuleVersionTriggersTable is the table that holds the rule_version_triggers relation/edge.
 	RuleVersionTriggersTable = "rule_version_triggers"
 	// RuleVersionTriggersInverseTable is the table name for the RuleVersionTrigger entity.
@@ -2331,6 +2340,20 @@ func ByOnsiteFormVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOptio
 	}
 }
 
+// ByOnsiteFormDailyFiguresCount orders the results by onsite_form_daily_figures count.
+func ByOnsiteFormDailyFiguresCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOnsiteFormDailyFiguresStep(), opts...)
+	}
+}
+
+// ByOnsiteFormDailyFigures orders the results by onsite_form_daily_figures terms.
+func ByOnsiteFormDailyFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormDailyFiguresStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByRuleVersionTriggersCount orders the results by rule_version_triggers count.
 func ByRuleVersionTriggersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3142,6 +3165,13 @@ func newOnsiteFormVersionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormVersionsTable, OnsiteFormVersionsColumn),
 	)
 }
+func newOnsiteFormDailyFiguresStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OnsiteFormDailyFiguresInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormDailyFiguresTable, OnsiteFormDailyFiguresColumn),
+	)
+}
 func newRuleVersionTriggersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3595,6 +3625,10 @@ const (
 	ReadsOf_HasOnsiteFormVersionsWith             = "OnsiteFormVersion"
 	ReadsOf_ByOnsiteFormVersionsCount             = "OnsiteFormVersion"
 	ReadsOf_ByOnsiteFormVersions                  = "OnsiteFormVersion"
+	ReadsOf_HasOnsiteFormDailyFigures             = "OnsiteFormDailyFigures"
+	ReadsOf_HasOnsiteFormDailyFiguresWith         = "OnsiteFormDailyFigures"
+	ReadsOf_ByOnsiteFormDailyFiguresCount         = "OnsiteFormDailyFigures"
+	ReadsOf_ByOnsiteFormDailyFigures              = "OnsiteFormDailyFigures"
 	ReadsOf_HasRuleVersionTriggers                = "RuleVersionTrigger"
 	ReadsOf_HasRuleVersionTriggersWith            = "RuleVersionTrigger"
 	ReadsOf_ByRuleVersionTriggersCount            = "RuleVersionTrigger"

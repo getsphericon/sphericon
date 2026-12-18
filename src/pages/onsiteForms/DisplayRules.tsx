@@ -1,0 +1,424 @@
+import { Checkbox, Fieldset, NativeSelect, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
+import { pickBy } from 'es-toolkit'
+import { useTranslation } from 'react-i18next'
+
+import {
+  FormVisitKind,
+  SiteOnsiteFormAudience,
+  SiteOnsiteFormCloseFrequency,
+  SiteOnsiteFormDevice,
+  SiteOnsiteFormPriority,
+  SiteOnsiteFormUrlMatch,
+} from '../../generated/site/types.gen.ts'
+import type {
+  FormEntryCampaign,
+  SiteOnsiteFormEditableDefinition,
+  SiteOnsiteFormReadUrlRule,
+} from '../../generated/site/types.gen.ts'
+import { zSiteOnsiteFormDefinition } from '../../generated/site/zod.gen.ts'
+import { boundsOf } from '../../utils/bounds.ts'
+
+type Definition = SiteOnsiteFormEditableDefinition
+type OptionalRules = Omit<Definition, 'content' | 'audience'>
+type RulePatch = { [Key in keyof OptionalRules]?: OptionalRules[Key] | undefined } & Pick<
+  Partial<Definition>,
+  'audience'
+>
+interface Choice<Value extends string> {
+  value: Value
+  label: string
+}
+
+const fields = zSiteOnsiteFormDefinition.shape
+
+function choices<Value extends string>(
+  values: Record<string, Value>,
+  labels: Record<NoInfer<Value>, string>,
+): Choice<Value>[] {
+  return Object.values(values).map((value) => ({ value, label: labels[value] }))
+}
+
+function RuleSelect<Value extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: NoInfer<Value>
+  options: Choice<Value>[]
+  onChange: (value: NoInfer<Value>) => void
+}) {
+  return (
+    <NativeSelect
+      label={label}
+      data={options}
+      value={value}
+      onChange={(event) => {
+        const selected = options.find((option) => option.value === event.currentTarget.value)
+        if (selected) {
+          onChange(selected.value)
+        }
+      }}
+    />
+  )
+}
+
+function RuleNumber({
+  label,
+  value,
+  min,
+  max,
+  placeholder,
+  onChange,
+}: {
+  label: string
+  value?: number | undefined
+  min: number
+  max: number
+  placeholder?: string
+  onChange: (value: number | undefined) => void
+}) {
+  return (
+    <TextInput
+      type="number"
+      label={label}
+      value={value ?? ''}
+      min={min}
+      max={max}
+      placeholder={placeholder}
+      onChange={(event) => {
+        const input = event.currentTarget
+        onChange(input.value === '' ? undefined : input.valueAsNumber)
+      }}
+    />
+  )
+}
+
+function URLMatch({
+  label,
+  valueLabel,
+  rule,
+  onChange,
+}: {
+  label: string
+  valueLabel: string
+  rule?: SiteOnsiteFormReadUrlRule | undefined
+  onChange: (rule: SiteOnsiteFormReadUrlRule | undefined) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <RuleSelect<SiteOnsiteFormReadUrlRule['operator'] | ''>
+        label={label}
+        value={rule?.operator ?? ''}
+        options={[
+          { value: '', label: t(($) => $.onsiteForms.display.any) },
+          ...choices(SiteOnsiteFormUrlMatch, {
+            equals: t(($) => $.onsiteForms.display.equals),
+            contains: t(($) => $.onsiteForms.display.contains),
+            startsWith: t(($) => $.onsiteForms.display.startsWith),
+            wildcard: t(($) => $.onsiteForms.display.wildcard),
+          }),
+        ]}
+        onChange={(operator) =>
+          onChange(operator ? { operator, value: rule?.value ?? '' } : undefined)
+        }
+      />
+      {rule && (
+        <TextInput
+          label={valueLabel}
+          value={rule.value}
+          required
+          onChange={(event) => onChange({ ...rule, value: event.currentTarget.value })}
+        />
+      )}
+    </>
+  )
+}
+
+export function DisplayRules({
+  definition,
+  savedDefinition,
+  onChange,
+}: {
+  definition: Definition
+  savedDefinition: Definition
+  onChange: (value: Definition) => void
+}) {
+  const { t } = useTranslation()
+  function update(patch: RulePatch) {
+    const next = Object.assign({ ...definition }, patch)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) {
+        Reflect.deleteProperty(next, key)
+      }
+    }
+    onChange(next)
+  }
+
+  let mode: 'automatic' | 'site' | 'selector' = 'automatic'
+  if (definition.clickSelector !== undefined) {
+    mode = 'selector'
+  } else if (definition.manual) {
+    mode = 'site'
+  }
+  const originalAudience = savedDefinition.audience
+  const audiences: Choice<Definition['audience']>[] = [
+    { value: SiteOnsiteFormAudience.ANONYMOUS, label: t(($) => $.onsiteForms.display.anonymous) },
+    { value: SiteOnsiteFormAudience.EVERYONE, label: t(($) => $.onsiteForms.display.everyone) },
+    { value: SiteOnsiteFormAudience.KNOWN, label: t(($) => $.onsiteForms.display.known) },
+  ]
+  if (originalAudience === 'inSegment' || originalAudience === 'notInSegment') {
+    audiences.push({
+      value: originalAudience,
+      label:
+        originalAudience === 'inSegment'
+          ? t(($) => $.onsiteForms.display.inSegment)
+          : t(($) => $.onsiteForms.display.notInSegment),
+    })
+  }
+
+  const campaignFields: { key: keyof FormEntryCampaign; label: string }[] = [
+    { key: 'source', label: t(($) => $.onsiteForms.display.source) },
+    { key: 'medium', label: t(($) => $.onsiteForms.display.medium) },
+    { key: 'campaign', label: t(($) => $.onsiteForms.display.campaign) },
+    { key: 'term', label: t(($) => $.onsiteForms.display.term) },
+    { key: 'content', label: t(($) => $.onsiteForms.display.content) },
+  ]
+  const schedule = definition.schedule
+  const frequency = definition.closeFrequency ?? 'afterDays'
+
+  return (
+    <Stack>
+      <Fieldset legend={t(($) => $.onsiteForms.display.triggers)}>
+        <Stack>
+          <RuleSelect
+            label={t(($) => $.onsiteForms.display.open)}
+            value={mode}
+            options={[
+              { value: 'automatic', label: t(($) => $.onsiteForms.display.automatic) },
+              { value: 'selector', label: t(($) => $.onsiteForms.display.selector) },
+              { value: 'site', label: t(($) => $.onsiteForms.display.site) },
+            ]}
+            onChange={(value) =>
+              update({
+                manual: value === 'automatic' ? undefined : true,
+                clickSelector: value === 'selector' ? '' : undefined,
+                delaySeconds: undefined,
+                scrollPercent: undefined,
+                exitIntent: undefined,
+                minPages: undefined,
+                event: undefined,
+              })
+            }
+          />
+          {mode === 'automatic' && (
+            <>
+              <Text size="sm" c="dimmed">
+                {t(($) => $.onsiteForms.display.automaticHint)}
+              </Text>
+              <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                <RuleNumber
+                  label={t(($) => $.onsiteForms.display.delay)}
+                  value={definition.delaySeconds}
+                  {...boundsOf(fields.delaySeconds.unwrap())}
+                  onChange={(delaySeconds) => update({ delaySeconds })}
+                />
+                <RuleNumber
+                  label={t(($) => $.onsiteForms.display.scroll)}
+                  value={definition.scrollPercent}
+                  {...boundsOf(fields.scrollPercent.unwrap())}
+                  onChange={(scrollPercent) => update({ scrollPercent })}
+                />
+                <RuleNumber
+                  label={t(($) => $.onsiteForms.display.pages)}
+                  value={definition.minPages}
+                  {...boundsOf(fields.minPages.unwrap())}
+                  onChange={(minPages) => update({ minPages })}
+                />
+                <TextInput
+                  label={t(($) => $.onsiteForms.display.event)}
+                  value={definition.event ?? ''}
+                  onChange={(event) => update({ event: event.currentTarget.value || undefined })}
+                />
+              </SimpleGrid>
+              <Checkbox
+                label={t(($) => $.onsiteForms.display.exit)}
+                checked={definition.exitIntent ?? false}
+                onChange={(event) =>
+                  update({ exitIntent: event.currentTarget.checked || undefined })
+                }
+              />
+            </>
+          )}
+          {mode === 'selector' && (
+            <TextInput
+              label={t(($) => $.onsiteForms.display.cssSelector)}
+              required
+              value={definition.clickSelector ?? ''}
+              onChange={(event) => update({ clickSelector: event.currentTarget.value })}
+            />
+          )}
+          <Checkbox
+            label={t(($) => $.onsiteForms.display.direct)}
+            description={t(($) => $.onsiteForms.display.teaser)}
+            checked={definition.showPopupDirectly ?? false}
+            onChange={(event) =>
+              update({ showPopupDirectly: event.currentTarget.checked || undefined })
+            }
+          />
+        </Stack>
+      </Fieldset>
+
+      <Fieldset legend={t(($) => $.onsiteForms.display.targeting)}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <Stack>
+            <URLMatch
+              label={t(($) => $.onsiteForms.display.include)}
+              valueLabel={t(($) => $.onsiteForms.display.includeValue)}
+              rule={definition.urlInclude}
+              onChange={(urlInclude) => update({ urlInclude })}
+            />
+            <URLMatch
+              label={t(($) => $.onsiteForms.display.exclude)}
+              valueLabel={t(($) => $.onsiteForms.display.excludeValue)}
+              rule={definition.urlExclude}
+              onChange={(urlExclude) => update({ urlExclude })}
+            />
+            <RuleSelect<NonNullable<Definition['device']> | ''>
+              label={t(($) => $.onsiteForms.display.device)}
+              value={definition.device ?? ''}
+              options={[
+                { value: '', label: t(($) => $.onsiteForms.display.any) },
+                ...choices(SiteOnsiteFormDevice, {
+                  desktop: t(($) => $.onsiteForms.desktop),
+                  mobile: t(($) => $.onsiteForms.phone),
+                }),
+              ]}
+              onChange={(device) => update({ device: device || undefined })}
+            />
+            <RuleSelect
+              label={t(($) => $.onsiteForms.display.audience)}
+              value={definition.audience}
+              options={audiences}
+              onChange={(audience) =>
+                update({
+                  audience,
+                  segmentId: audience === originalAudience ? savedDefinition.segmentId : undefined,
+                })
+              }
+            />
+          </Stack>
+          <Stack>
+            <RuleSelect<NonNullable<Definition['visitor']> | ''>
+              label={t(($) => $.onsiteForms.display.visit)}
+              value={definition.visitor ?? ''}
+              options={[
+                { value: '', label: t(($) => $.onsiteForms.display.any) },
+                ...choices(FormVisitKind, {
+                  new: t(($) => $.onsiteForms.display.newVisit),
+                  returning: t(($) => $.onsiteForms.display.returning),
+                }),
+              ]}
+              onChange={(visitor) => update({ visitor: visitor || undefined })}
+            />
+            <URLMatch
+              label={t(($) => $.onsiteForms.display.referrer)}
+              valueLabel={t(($) => $.onsiteForms.display.referrerValue)}
+              rule={definition.entryReferrer}
+              onChange={(entryReferrer) => update({ entryReferrer })}
+            />
+            {campaignFields.map(({ key, label }) => (
+              <TextInput
+                key={key}
+                label={label}
+                value={definition.entryCampaign?.[key] ?? ''}
+                onChange={(event) => {
+                  const campaign = pickBy(
+                    { ...definition.entryCampaign, [key]: event.currentTarget.value },
+                    Boolean,
+                  )
+                  update({ entryCampaign: Object.keys(campaign).length > 0 ? campaign : undefined })
+                }}
+              />
+            ))}
+          </Stack>
+        </SimpleGrid>
+      </Fieldset>
+
+      <Fieldset legend={t(($) => $.onsiteForms.display.schedule)}>
+        <Stack>
+          <Checkbox
+            label={t(($) => $.onsiteForms.display.scheduleDisplay)}
+            checked={schedule !== undefined}
+            onChange={(event) =>
+              update({
+                schedule: event.currentTarget.checked ? { startsAt: '', endsAt: '' } : undefined,
+              })
+            }
+          />
+          {schedule && (
+            <>
+              <Text size="sm" c="dimmed">
+                {t(($) => $.onsiteForms.display.scheduleHint)}
+              </Text>
+              <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                <TextInput
+                  label={t(($) => $.onsiteForms.display.startsAt)}
+                  required
+                  value={schedule.startsAt}
+                  onChange={(event) =>
+                    update({ schedule: { ...schedule, startsAt: event.currentTarget.value } })
+                  }
+                />
+                <TextInput
+                  label={t(($) => $.onsiteForms.display.endsAt)}
+                  required
+                  value={schedule.endsAt}
+                  onChange={(event) =>
+                    update({ schedule: { ...schedule, endsAt: event.currentTarget.value } })
+                  }
+                />
+              </SimpleGrid>
+            </>
+          )}
+        </Stack>
+      </Fieldset>
+
+      <Fieldset legend={t(($) => $.onsiteForms.display.priorityAndFrequency)}>
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <RuleSelect
+            label={t(($) => $.onsiteForms.display.priority)}
+            value={definition.priority ?? 'normal'}
+            options={choices(SiteOnsiteFormPriority, {
+              high: t(($) => $.onsiteForms.display.high),
+              normal: t(($) => $.onsiteForms.display.normal),
+              low: t(($) => $.onsiteForms.display.low),
+            })}
+            onChange={(priority) => update({ priority })}
+          />
+          <RuleSelect
+            label={t(($) => $.onsiteForms.display.return)}
+            value={frequency}
+            options={choices(SiteOnsiteFormCloseFrequency, {
+              afterDays: t(($) => $.onsiteForms.display.afterDays),
+              nextVisit: t(($) => $.onsiteForms.display.nextVisit),
+              never: t(($) => $.onsiteForms.display.never),
+            })}
+            onChange={(closeFrequency) => update({ closeFrequency })}
+          />
+          {frequency === 'afterDays' && (
+            <RuleNumber
+              label={t(($) => $.onsiteForms.display.waitDays)}
+              value={definition.closeFrequencyDays}
+              {...boundsOf(fields.closeFrequencyDays.unwrap())}
+              placeholder={String(7)}
+              onChange={(closeFrequencyDays) => update({ closeFrequencyDays })}
+            />
+          )}
+        </SimpleGrid>
+      </Fieldset>
+    </Stack>
+  )
+}

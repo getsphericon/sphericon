@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1039,6 +1040,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.OnsiteFormVersion.Query().Where(onsiteformversion.IDIn(ids...), onsiteformversion.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("onsite_form_versions: OnsiteFormVersion: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OnsiteFormDailyFiguresIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OnsiteFormDailyFigures.Query().Where(onsiteformdailyfigures.IDIn(ids...), onsiteformdailyfigures.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("onsite_form_daily_figures: OnsiteFormDailyFigures: %w", ErrNotInWorkspace)
 			}
 		}
 	}

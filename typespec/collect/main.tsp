@@ -8,6 +8,7 @@ import "../common/errors.tsp";
 import "../common/system-events.tsp";
 import "./resources/identify.tsp";
 import "./resources/events.tsp";
+import "./resources/onsite-form-observations.tsp";
 import "./resources/telegram.tsp";
 import "./resources/link-identities.tsp";
 

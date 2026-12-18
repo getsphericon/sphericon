@@ -825,6 +825,18 @@ func (f OnsiteFormAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OnsiteFormAuthorMutation", m)
 }
 
+// The OnsiteFormDailyFiguresFunc type is an adapter to allow the use of ordinary
+// function as OnsiteFormDailyFigures mutator.
+type OnsiteFormDailyFiguresFunc func(context.Context, *ent.OnsiteFormDailyFiguresMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OnsiteFormDailyFiguresFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OnsiteFormDailyFiguresMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OnsiteFormDailyFiguresMutation", m)
+}
+
 // The OnsiteFormVersionFunc type is an adapter to allow the use of ordinary
 // function as OnsiteFormVersion mutator.
 type OnsiteFormVersionFunc func(context.Context, *ent.OnsiteFormVersionMutation) (ent.Value, error)

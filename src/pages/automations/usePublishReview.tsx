@@ -34,7 +34,7 @@ export function usePublishReview() {
       await read(siteAutomationsGetOptions({ path: { workspaceId, id: request.automationId } })),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
     handleError: usePublishRefusal(workspaceId),
-    render: (request, revision, close) => (
+    render: (request, { revision }, close) => (
       <PublishReview
         automationId={request.automationId}
         onCancel={close}

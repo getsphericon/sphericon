@@ -2,79 +2,134 @@
 import type { TargetedSubmitEvent } from 'preact'
 import { useRef, useState } from 'preact/hooks'
 
+import { FormBlockView } from './formBlocks.tsx'
+import type { FormDocument } from './formBlocks.tsx'
 import { FormClosedError, submitForm } from './formSubmit.ts'
 import type { FormSubmission } from './formSubmit.ts'
-import type { FormContent } from './generated/forms/types.gen.ts'
 
 export function FormView({
   content,
   submission,
   close,
 }: {
-  content: FormContent
+  content: FormDocument
   submission: FormSubmission
   close: () => void
 }) {
   const fillingRef = useRef<string>(undefined)
+  const reviewedEmailRef = useRef<string>(undefined)
+  const [warning, setWarning] = useState<{ email: string; suggestion: string }>()
   const [status, setStatus] = useState<'ready' | 'sending' | 'failed' | 'closed' | 'complete'>(
     'ready',
   )
 
+  function emailEdited(form: HTMLFormElement) {
+    const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value
+    if (warning && email !== warning.email) {
+      setWarning(undefined)
+    }
+    if (email !== reviewedEmailRef.current) {
+      reviewedEmailRef.current = undefined
+    }
+  }
+
+  function chooseEmail(button: HTMLButtonElement, email: string) {
+    const form = button.form
+    const field = form?.querySelector<HTMLInputElement>('input[name="email"]')
+    if (!form || !field || field.value !== warning?.email) {
+      return
+    }
+    field.value = email
+    reviewedEmailRef.current = email
+    setWarning(undefined)
+    form.requestSubmit()
+  }
+
   async function send(event: TargetedSubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    if (status === 'sending') {
+    if (submission.preview) {
+      setStatus('complete')
+      return
+    }
+    const form = event.currentTarget
+    const answers = new FormData(form)
+    const email = answers.get('email')
+    if (
+      status === 'sending' ||
+      status === 'closed' ||
+      (warning?.email === email && reviewedEmailRef.current !== email)
+    ) {
       return
     }
     setStatus('sending')
     try {
       fillingRef.current ??= crypto.randomUUID()
-      await submitForm(submission, fillingRef.current, new FormData(event.currentTarget))
-      setStatus('complete')
-      if (!submission.preview) {
-        submission.onComplete?.()
+      const result = await submitForm(submission, fillingRef.current, {
+        answers,
+        reviewedEmail: reviewedEmailRef.current,
+      })
+      if (result && typeof email === 'string') {
+        if (form.querySelector<HTMLInputElement>('input[name="email"]')?.value === email) {
+          setWarning({ email, suggestion: result.suggestedEmail })
+        }
+        setStatus('ready')
+        return
       }
+      setStatus('complete')
+      submission.onComplete?.()
     } catch (error) {
       setStatus(error instanceof FormClosedError ? 'closed' : 'failed')
     }
   }
 
+  const observeClick = submission.preview ? undefined : submission.onClick
+  const emailWarning = warning && (
+    <div>
+      <output>Did you mean {warning.suggestion}?</output>
+      <button
+        type="button"
+        onClick={(event) => chooseEmail(event.currentTarget, warning.suggestion)}
+      >
+        Use suggested email
+      </button>
+      <button type="button" onClick={(event) => chooseEmail(event.currentTarget, warning.email)}>
+        Keep email as typed
+      </button>
+    </div>
+  )
+
   return (
     <>
-      <h2>{content.title}</h2>
-      {content.description && <p>{content.description}</p>}
-      <form onSubmit={(event) => void send(event)}>
-        {status === 'complete' ? (
-          <output>Thank you.</output>
-        ) : (
-          <>
-            {content.firstName && (
-              <label>
-                <input name="firstName" type="text" />
-                First name
-              </label>
-            )}
-            {content.email && (
-              <label>
-                <input name="email" type="email" required />
-                Email
-              </label>
-            )}
-            {content.permissionStatement && (
-              <label>
-                <input name="permission" type="checkbox" />
-                {content.permissionStatement}
-              </label>
-            )}
-            <button type="submit" disabled={status === 'sending' || status === 'closed'}>
-              Submit
-            </button>
-            {status === 'closed' && (
-              <p role="alert">This form is no longer accepting submissions.</p>
-            )}
-            {status === 'failed' && <p role="alert">The form could not be submitted. Try again.</p>}
-          </>
-        )}
-      </form>
+      <div aria-live="polite">
+        {status === 'complete' &&
+          content.root.props.success.map((block) => (
+            <FormBlockView
+              key={block.props.id}
+              block={block}
+              onClose={close}
+              onClick={() => observeClick?.('success')}
+            />
+          ))}
+      </div>
+      {status !== 'complete' && (
+        <form
+          onSubmit={(event) => void send(event)}
+          onInput={(event) => emailEdited(event.currentTarget)}
+        >
+          {content.root.props.capture.map((block) => (
+            <FormBlockView
+              key={block.props.id}
+              block={block}
+              disabled={status === 'sending' || status === 'closed' || warning !== undefined}
+              emailWarning={emailWarning}
+              onClose={close}
+              onClick={() => observeClick?.('capture')}
+            />
+          ))}
+          {status === 'closed' && <p role="alert">This form is no longer accepting submissions.</p>}
+          {status === 'failed' && <p role="alert">The form could not be submitted. Try again.</p>}
+        </form>
+      )}
       <button type="button" onClick={close}>
         Close
       </button>

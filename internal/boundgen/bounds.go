@@ -13,6 +13,8 @@ const (
 
 // The names the lists repeat: a bound's, an owner's, a parameter's and a schema's.
 const (
+	visitorIDBound       = "VisitorID"
+	visitorIDProperty    = "visitorId"
 	onsiteFormDefinition = "SiteOnsiteFormDefinition"
 	onsiteFormOwner      = "internal/domain/orchestration/onsiteforms"
 	contactCity          = "ContactCity"
@@ -41,10 +43,9 @@ const (
 // A bound added here is checked by each of its owners: the bound-ownership test refuses one that an
 // owner's code does not use. An entry that repeats a Name is another place of that bound.
 var Bounds = []Bound{
+	{Name: "ResponsePage", Doc: "is the page URL accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "page", Owners: []string{onsiteFormOwner, "packages/analytics/src"}},
+	{Name: "ResponseEntryReferrer", Doc: "is the entry referrer accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "entryReferrer", Owners: []string{onsiteFormOwner, "packages/analytics/src"}},
 	{Name: "FirstName", Doc: "is the first name accepted in a Form submission.", Spec: forms, Schema: "FormSubmitInput", Property: "firstName", Owners: []string{onsiteFormOwner}},
-	{Name: "Title", Doc: "is the text at the top of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "title", Owners: []string{onsiteFormOwner}},
-	{Name: "Description", Doc: "is the explanatory text of an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "description", Owners: []string{onsiteFormOwner}},
-	{Name: "PermissionStatement", Doc: "is the permission text displayed on the form.", Spec: site, Schema: onsiteFormDefinition, Property: "permissionStatement", Owners: []string{onsiteFormOwner}},
 	{Name: "DelaySeconds", Doc: "is the delay after page load before an On-site form can show.", Spec: site, Schema: onsiteFormDefinition, Property: "delaySeconds", Owners: []string{onsiteFormOwner}},
 	{Name: "ScrollPercent", Doc: "is the page scroll percentage required to show an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "scrollPercent", Owners: []string{onsiteFormOwner}},
 	{Name: "MinPages", Doc: "is the minimum number of page views required to show an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "minPages", Owners: []string{onsiteFormOwner}},
@@ -276,12 +277,13 @@ var Bounds = []Bound{
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "TelegramStepInput", Property: "unsubscribeButton"},
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "unsubscribeButton"},
 	{
-		Name: "VisitorID", Doc: "is the tracker's id of a Visitor, the device an Event, an Identify or a start link names.",
-		Spec: collect, Schema: "CollectEventInput", Property: "visitorId", Owners: []string{"Visitor"},
+		Name: visitorIDBound, Doc: "is the tracker's id of a Visitor, the device an Event, an Identify or a start link names.",
+		Spec: collect, Schema: "CollectEventInput", Property: visitorIDProperty, Owners: []string{"Visitor"},
 	},
-	{Name: "VisitorID", Spec: collect, Schema: "CollectIdentifyInput", Property: "visitorId"},
-	{Name: "VisitorID", Spec: collect, Schema: "CollectTelegramStartLinkInput", Property: "visitorId"},
-	{Name: "VisitorID", Spec: collect, Schema: "CollectLinkIdentityInput", Property: "visitorId"},
+	{Name: visitorIDBound, Spec: collect, Schema: "CollectIdentifyInput", Property: visitorIDProperty},
+	{Name: visitorIDBound, Spec: collect, Schema: "OnsiteFormObservationInput", Property: visitorIDProperty},
+	{Name: visitorIDBound, Spec: collect, Schema: "CollectTelegramStartLinkInput", Property: visitorIDProperty},
+	{Name: visitorIDBound, Spec: collect, Schema: "CollectLinkIdentityInput", Property: visitorIDProperty},
 	{
 		Name: "LinkIdentityHost", Doc: "is a hostname of a Workspace's own site a Link identity token may go to.",
 		Spec: site, Schema: "LinkIdentityHost", Owners: []string{workspaceOwner},

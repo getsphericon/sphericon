@@ -10,5 +10,6 @@ const (
 	FormChallengeCreateOperation OperationName = "FormChallengeCreate"
 	FormConfigReadOperation      OperationName = "FormConfigRead"
 	FormContentReadOperation     OperationName = "FormContentRead"
+	FormPreviewReadOperation     OperationName = "FormPreviewRead"
 	FormSubmitCreateOperation    OperationName = "FormSubmitCreate"
 )

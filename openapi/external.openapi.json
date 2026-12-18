@@ -34589,6 +34589,156 @@
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
       },
+      "OnsiteFormClickedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["onsite_form.clicked"],
+            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerEventWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "OnsiteFormClosedWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["onsite_form.closed"],
+            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerEventWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "OnsiteFormShownWebhookEvent": {
+        "type": "object",
+        "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["onsite_form.shown"],
+            "description": "The event type: a System event's action, `audit.entry`, `needs_attention.opened`, `needs_attention.resolved`, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CustomerEventWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
       "OnsiteFormSubmittedWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -40882,6 +41032,9 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.shown",
+          "onsite_form.closed",
+          "onsite_form.clicked",
           "onsite_form.submitted",
           "contact.created",
           "contact.erased",
@@ -44535,6 +44688,15 @@
         "type": "object",
         "oneOf": [
           {
+            "$ref": "#/components/schemas/OnsiteFormShownWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/OnsiteFormClosedWebhookEvent"
+          },
+          {
+            "$ref": "#/components/schemas/OnsiteFormClickedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/OnsiteFormSubmittedWebhookEvent"
           },
           {
@@ -44679,6 +44841,9 @@
         "discriminator": {
           "propertyName": "type",
           "mapping": {
+            "onsite_form.shown": "#/components/schemas/OnsiteFormShownWebhookEvent",
+            "onsite_form.closed": "#/components/schemas/OnsiteFormClosedWebhookEvent",
+            "onsite_form.clicked": "#/components/schemas/OnsiteFormClickedWebhookEvent",
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedWebhookEvent",
             "contact.created": "#/components/schemas/ContactCreatedWebhookEvent",
             "contact.erased": "#/components/schemas/ContactErasedWebhookEvent",

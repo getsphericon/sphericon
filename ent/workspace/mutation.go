@@ -278,6 +278,9 @@ type Mutation struct {
 	onsite_form_versions                     map[int64]struct{}
 	removedonsite_form_versions              map[int64]struct{}
 	clearedonsite_form_versions              bool
+	onsite_form_daily_figures                map[int64]struct{}
+	removedonsite_form_daily_figures         map[int64]struct{}
+	clearedonsite_form_daily_figures         bool
 	rule_version_triggers                    map[int64]struct{}
 	removedrule_version_triggers             map[int64]struct{}
 	clearedrule_version_triggers             bool
@@ -5452,6 +5455,60 @@ func (m *Mutation) ResetOnsiteFormVersions() {
 	m.removedonsite_form_versions = nil
 }
 
+// AddOnsiteFormDailyFigureIDs adds the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity by ids.
+func (m *Mutation) AddOnsiteFormDailyFigureIDs(ids ...int64) {
+	if m.onsite_form_daily_figures == nil {
+		m.onsite_form_daily_figures = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.onsite_form_daily_figures[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOnsiteFormDailyFigures clears the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity.
+func (m *Mutation) ClearOnsiteFormDailyFigures() {
+	m.clearedonsite_form_daily_figures = true
+}
+
+// OnsiteFormDailyFiguresCleared reports if the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity was cleared.
+func (m *Mutation) OnsiteFormDailyFiguresCleared() bool {
+	return m.clearedonsite_form_daily_figures
+}
+
+// RemoveOnsiteFormDailyFigureIDs removes the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity by IDs.
+func (m *Mutation) RemoveOnsiteFormDailyFigureIDs(ids ...int64) {
+	if m.removedonsite_form_daily_figures == nil {
+		m.removedonsite_form_daily_figures = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.onsite_form_daily_figures, ids[i])
+		m.removedonsite_form_daily_figures[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOnsiteFormDailyFigures returns the removed IDs of the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity.
+func (m *Mutation) RemovedOnsiteFormDailyFiguresIDs() (ids []int64) {
+	for id := range m.removedonsite_form_daily_figures {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OnsiteFormDailyFiguresIDs returns the "onsite_form_daily_figures" edge IDs in the mutation.
+func (m *Mutation) OnsiteFormDailyFiguresIDs() (ids []int64) {
+	for id := range m.onsite_form_daily_figures {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOnsiteFormDailyFigures resets all changes to the "onsite_form_daily_figures" edge.
+func (m *Mutation) ResetOnsiteFormDailyFigures() {
+	m.onsite_form_daily_figures = nil
+	m.clearedonsite_form_daily_figures = false
+	m.removedonsite_form_daily_figures = nil
+}
+
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by ids.
 func (m *Mutation) AddRuleVersionTriggerIDs(ids ...int64) {
 	if m.rule_version_triggers == nil {
@@ -7616,7 +7673,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 94)
+	edges := make([]string, 0, 95)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7829,6 +7886,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.onsite_form_versions != nil {
 		edges = append(edges, EdgeOnsiteFormVersions)
+	}
+	if m.onsite_form_daily_figures != nil {
+		edges = append(edges, EdgeOnsiteFormDailyFigures)
 	}
 	if m.rule_version_triggers != nil {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -8332,6 +8392,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOnsiteFormDailyFigures:
+		ids := make([]ent.Value, 0, len(m.onsite_form_daily_figures))
+		for id := range m.onsite_form_daily_figures {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeRuleVersionTriggers:
 		ids := make([]ent.Value, 0, len(m.rule_version_triggers))
 		for id := range m.rule_version_triggers {
@@ -8472,7 +8538,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 94)
+	edges := make([]string, 0, 95)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8685,6 +8751,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedonsite_form_versions != nil {
 		edges = append(edges, EdgeOnsiteFormVersions)
+	}
+	if m.removedonsite_form_daily_figures != nil {
+		edges = append(edges, EdgeOnsiteFormDailyFigures)
 	}
 	if m.removedrule_version_triggers != nil {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -9182,6 +9251,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOnsiteFormDailyFigures:
+		ids := make([]ent.Value, 0, len(m.removedonsite_form_daily_figures))
+		for id := range m.removedonsite_form_daily_figures {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeRuleVersionTriggers:
 		ids := make([]ent.Value, 0, len(m.removedrule_version_triggers))
 		for id := range m.removedrule_version_triggers {
@@ -9314,7 +9389,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 94)
+	edges := make([]string, 0, 95)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9527,6 +9602,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedonsite_form_versions {
 		edges = append(edges, EdgeOnsiteFormVersions)
+	}
+	if m.clearedonsite_form_daily_figures {
+		edges = append(edges, EdgeOnsiteFormDailyFigures)
 	}
 	if m.clearedrule_version_triggers {
 		edges = append(edges, EdgeRuleVersionTriggers)
@@ -9746,6 +9824,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedonsite_forms
 	case EdgeOnsiteFormVersions:
 		return m.clearedonsite_form_versions
+	case EdgeOnsiteFormDailyFigures:
+		return m.clearedonsite_form_daily_figures
 	case EdgeRuleVersionTriggers:
 		return m.clearedrule_version_triggers
 	case EdgeRuleFirings:
@@ -10026,6 +10106,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeOnsiteFormVersions:
 		m.ResetOnsiteFormVersions()
+		return nil
+	case EdgeOnsiteFormDailyFigures:
+		m.ResetOnsiteFormDailyFigures()
 		return nil
 	case EdgeRuleVersionTriggers:
 		m.ResetRuleVersionTriggers()

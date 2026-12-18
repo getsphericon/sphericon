@@ -1299,6 +1299,10 @@ type Handler interface {
 	//
 	// GET /oauth/authorization
 	SiteOAuthDescribe(ctx context.Context, params SiteOAuthDescribeParams) (*SiteOAuthAuthorizationRequest, error)
+	// SiteOnsiteFormReportsGet implements SiteOnsiteFormReports_get operation.
+	//
+	// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+	SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (*OnsiteFormReport, error)
 	// SiteOnsiteFormsArchive implements SiteOnsiteForms_archive operation.
 	//
 	// Archive the form and stop accepting submissions from all versions immediately.
@@ -1317,12 +1321,42 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/onsite-forms/{id}/deactivate
 	SiteOnsiteFormsDeactivate(ctx context.Context, params SiteOnsiteFormsDeactivateParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsGet implements SiteOnsiteForms_get operation.
+	//
+	// Read the form's activity and editable definition, including for archived forms.
+	//
+	// GET /workspaces/{workspaceId}/onsite-forms/{id}
+	SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (*SiteOnsiteFormDetail, error)
+	// SiteOnsiteFormsList implements SiteOnsiteForms_list operation.
+	//
+	// List a Workspace's kept or archived On-site forms.
+	//
+	// GET /workspaces/{workspaceId}/onsite-forms
+	SiteOnsiteFormsList(ctx context.Context, params SiteOnsiteFormsListParams) (*SiteOnsiteFormsListOK, error)
+	// SiteOnsiteFormsPreview implements SiteOnsiteForms_preview operation.
+	//
+	// Issue a temporary preview of the saved revision.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+	SiteOnsiteFormsPreview(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPreviewParams) (*SiteOnsiteFormPreview, error)
 	// SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
 	//
 	// Make the approved definition live.
 	//
 	// POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
 	SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsRevert implements SiteOnsiteForms_revert operation.
+	//
+	// Drop the named draft and its approvals while keeping the live version.
+	//
+	// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+	SiteOnsiteFormsRevert(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsRevertParams) (*SiteOnsiteFormResource, error)
+	// SiteOnsiteFormsReview implements SiteOnsiteForms_review operation.
+	//
+	// Review a saved draft or the live version that would be reactivated.
+	//
+	// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+	SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (*SiteOnsiteFormReview, error)
 	// SiteOnsiteFormsUnarchive implements SiteOnsiteForms_unarchive operation.
 	//
 	// Restore the form as inactive. Previously closed versions remain closed.
@@ -1334,7 +1368,7 @@ type Handler interface {
 	// Save the next draft.
 	//
 	// PUT /workspaces/{workspaceId}/onsite-forms/{id}
-	SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormResource, error)
+	SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (*SiteOnsiteFormDetail, error)
 	// SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 	//
 	// The optional consents in effect (not deleted, with a published version) and the User's current

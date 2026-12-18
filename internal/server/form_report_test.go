@@ -1,0 +1,193 @@
+package server_test
+
+import (
+	"fmt"
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+)
+
+func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing.T) {
+	clock := testhelper.NewClock(time.Date(2026, time.December, 18, 4, 59, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
+	// test writes: the Report day must turn at the Workspace's midnight, not UTC midnight.
+	_, err := owner.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
+		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: a verified sender is required to enable confirmed opt-in.
+	_, err = owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: siteapi.EmailAddress("hello@" + fixtures.SendingDomainVerifiedDomain),
+	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: the first response is a new Contact whose email still needs confirmation.
+	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	content := testFormDocument(
+		`{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
+		 {"type":"Email","props":{"id":"email","label":"Email"}},
+		 {"type":"FirstName","props":{"id":"first","label":"First name"}},
+		 {"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}},
+		 {"type":"UrlButton","props":{"id":"details","url":"https://example.com/details","label":"Details"}}`,
+		`{"type":"UrlButton","props":{"id":"next","url":"https://example.com/next","label":"Next offer"}}`,
+	)
+	// test writes: both steps have a URL action so observations can name the action's actual step.
+	popup, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: "Form under test", Definition: siteapi.SiteOnsiteFormDefinition{
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone, Content: content,
+		},
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	// test writes: publish the fixture form that accepts the fillings counted in this report.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: popup.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	require.NotEmpty(t, version)
+	observe := func(key, visitor, observation, action, step, device string) int {
+		t.Helper()
+		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":%q,"clientEventId":%q,"kind":%q,"step":%q,"device":%q,"context":{"page":"https://example.com/signup"}}`, form, version, visitor, observation, action, step, device)
+		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": key}).Code
+	}
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-a", "popup-view-a", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-a", "popup-close-a", "closed", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
+	require.Equal(t, http.StatusNotFound, observe(fixtures.GlobexCollectKey, "popup-viewer-b", "popup-view-b", "shown", "capture", "mobile"))
+
+	email := "new-popup-contact@example.com"
+	post := func(filling, address string, badProof bool) int {
+		t.Helper()
+		return submitDisplayedForm(t, env, form, version, fixtures.AcmeCollectKey, filling, "", address, badProof).Code
+	}
+	submitNew := func() {
+		t.Helper()
+		response := submitDisplayedForm(t, env, form, version, fixtures.AcmeCollectKey, "popup-new-filling", "popup-viewer-b", email, false)
+		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	}
+	submitNew()
+	submitNew()
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
+	require.Equal(t, http.StatusNotFound, observe(fixtures.GlobexCollectKey, "popup-viewer-b", "popup-success-click", "clicked", "success", "mobile"))
+	firstReport, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.OnsiteFormFigures{Views: 2, Closes: 1, Clicks: 1, Submits: 1, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.5))}, firstReport.Totals)
+
+	// test writes: replace the displayed version before the retry and the next filling.
+	draft, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: "Replacement popup", Definition: siteapi.SiteOnsiteFormDefinition{
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone, Content: content, ShowPopupDirectly: siteapi.NewOptBool(true),
+		},
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	// test writes: the new publication must not relabel the retry or the old display.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	replacement := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	require.NotEqual(t, version, replacement)
+
+	clock.Advance(2 * time.Minute)
+	require.Equal(t, http.StatusNoContent, post("popup-new-filling", email, false))
+	require.Equal(t, http.StatusNoContent, post("popup-known-filling", fixtures.ContactAliceEmail, false))
+	original := version
+	version = replacement
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-b", "popup-capture-click", "clicked", "capture", "desktop"))
+	require.Equal(t, http.StatusNoContent, post("popup-replacement-filling", fixtures.ContactAliceEmail, false))
+	require.Equal(t, http.StatusBadRequest, post("popup-refused-filling", "refused@example.com", true))
+
+	for _, action := range []string{systemevent.OnsiteFormSubmitted, systemevent.OnsiteFormShown, systemevent.OnsiteFormClosed, systemevent.OnsiteFormClicked} {
+		// test writes: a custom Event claiming the reserved action must be rejected.
+		err = env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+			Events: []collectapi.CollectEventInput{{VisitorId: "popup-custom-visitor", Action: action}},
+		})
+		testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+	}
+	shown := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormShown)
+	shownVisitors := lo.Map(shown, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
+	require.Equal(t, []string{"popup-viewer-a", "popup-viewer-b"}, shownVisitors)
+	assert.Equal(t, "mobile", shown[0].Properties["device"])
+	assert.Equal(t, "capture", shown[0].Properties["step"])
+	assert.Equal(t, "https://example.com/signup", shown[0].Properties["page"])
+	closed := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClosed)
+	closedVisitors := lo.Map(closed, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string { return ev.VisitorID })
+	assert.Equal(t, []string{"popup-viewer-a"}, closedVisitors)
+
+	clicked := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClicked)
+	require.Equal(t, []string{"success", "capture"}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
+		return fmt.Sprint(ev.Properties["step"])
+	}))
+	assert.Equal(t, "popup-viewer-b", clicked[0].VisitorID)
+	assert.Equal(t, string(form), clicked[0].Properties["formId"])
+	assert.Equal(t, original, clicked[0].Properties["versionId"])
+	assert.Equal(t, "mobile", clicked[0].Properties["device"])
+	assert.Equal(t, replacement, clicked[1].Properties["versionId"])
+	assert.Equal(t, "desktop", clicked[1].Properties["device"])
+
+	events := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
+	require.Equal(t, []string{email, fixtures.ContactAliceEmail, fixtures.ContactAliceEmail},
+		lo.Map(events, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
+	assert.Equal(t, events[0].ContactID, clicked[0].ContactID)
+	assert.Equal(t, original, events[0].Properties["versionId"])
+	assert.Equal(t, original, events[1].Properties["versionId"])
+	assert.Equal(t, replacement, events[2].Properties["versionId"])
+	assert.Equal(t, "capture", events[2].Properties["step"])
+	assert.Empty(t, events[2].VisitorID)
+
+	read := func() *siteapi.OnsiteFormReport {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: form})
+		require.NoError(t, err)
+		return report
+	}
+	before := read()
+	assert.Equal(t, siteapi.OnsiteFormFigures{Views: 2, Closes: 1, Clicks: 2, Submits: 3, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(1.5))}, before.Totals)
+	wantDays := make([]siteapi.OnsiteFormReportDay, 0, 30)
+	firstDay := time.Date(2026, time.November, 19, 0, 0, 0, 0, time.UTC)
+	for i := range 28 {
+		wantDays = append(wantDays, siteapi.OnsiteFormReportDay{Day: firstDay.AddDate(0, 0, i).Format(time.DateOnly), SubmitRate: siteapi.NewNilFloat64FromPtr(nil)})
+	}
+	wantDays = append(wantDays,
+		siteapi.OnsiteFormReportDay{Day: "2026-12-17", Views: 2, Closes: 1, Clicks: 1, Submits: 1, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.5))},
+		siteapi.OnsiteFormReportDay{Day: "2026-12-18", Clicks: 1, Submits: 2, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)},
+	)
+	assert.Equal(t, wantDays, before.Daily)
+
+	list, err := owner.SiteOnsiteFormsList(t.Context(), siteapi.SiteOnsiteFormsListParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	item, found := lo.Find(list.Items, func(item siteapi.SiteOnsiteFormListItem) bool { return item.ID == form })
+	require.True(t, found)
+	assert.EqualValues(t, 1, item.NewContacts)
+	assert.EqualValues(t, 2, item.Views)
+	assert.Equal(t, siteapi.NewNilFloat64FromPtr(new(1.5)), item.SubmitRate)
+
+	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	_, err = foreign.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: form,
+	})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+
+	// test writes: erase the new Contact and its individual Form submit.
+	require.NoError(t, owner.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: workspace, Email: email}))
+	assert.Equal(t, before, read())
+
+	require.Equal(t, http.StatusNoContent, observe(fixtures.AcmeCollectKey, "popup-viewer-c", "popup-view-c", "shown", "capture", "mobile"))
+	weighted := read()
+	assert.Equal(t, siteapi.NewNilFloat64FromPtr(new(1.0)), weighted.Totals.SubmitRate)
+	assert.Equal(t, siteapi.NewNilFloat64FromPtr(new(2.0)), weighted.Daily[29].SubmitRate)
+}

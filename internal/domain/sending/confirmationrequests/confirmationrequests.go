@@ -192,9 +192,13 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 }
 
 // AskByFormIn queues the confirmation email in the Form submit's transaction. A visitor
-// receives the same successful response when Suppression or the per-address budget blocks it.
+// receives the same successful response when no confirmation email is configured or when a
+// Suppression or the per-address budget blocks delivery.
 func (m *Module) AskByFormIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation) error {
 	if err := m.setUp(ctx, s); err != nil {
+		if errors.Is(err, workspaces.ErrConfirmationEmailRequired) {
+			return nil
+		}
 		return err
 	}
 	address, err := emailaddress.Parse(target.Destination)
@@ -279,7 +283,7 @@ func job(workspaceID int64, by outboundmessages.ConfirmationAsker, target linkta
 	return SendArgs{
 		WorkspaceID: workspaceID,
 		ContactID:   target.ContactID, AskedBy: by, Request: ulid.Make().String(), Destination: target.Destination,
-		FormEngagementConsentAt: target.FormEngagementConsentAt,
+		FormEngagementConsentAt: target.FormEngagementConsentAt, Form: target.Form,
 	}
 }
 
@@ -292,8 +296,9 @@ type SendArgs struct {
 	AskedBy   outboundmessages.ConfirmationAsker `json:"asked_by"`
 	Request   string                             `json:"request"`
 	// Destination binds a person’s request to the address they asked to confirm.
-	Destination             string `json:"destination,omitempty"`
-	FormEngagementConsentAt int64  `json:"form_engagement_consent_at,omitempty"`
+	Destination             string                       `json:"destination,omitempty"`
+	FormEngagementConsentAt int64                        `json:"form_engagement_consent_at,omitempty"`
+	Form                    *linktarget.ConfirmationForm `json:"form,omitempty"`
 }
 
 // Kind is the job's kind, which Erasure purges by its Contact.
@@ -333,7 +338,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	}
 	req := outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
 		Request: args.Request, Contact: c, AskedBy: args.AskedBy, Email: workspaces.ConfirmationEmailOf(ws),
-		FormEngagementConsentAt: args.FormEngagementConsentAt,
+		FormEngagementConsentAt: args.FormEngagementConsentAt, Form: args.Form,
 	})
 	res, err := m.out.Send(ctx, s, req)
 	switch {

@@ -9,6 +9,10 @@ namespace Sphericon;
  * log's `audit.entry`. */
 enum SystemEventAction {
   /** A visitor submitted a displayed version of an On-site form. */
+  onsiteFormShown: "onsite_form.shown",
+
+  onsiteFormClosed: "onsite_form.closed",
+  onsiteFormClicked: "onsite_form.clicked",
   onsiteFormSubmitted: "onsite_form.submitted",
 
   /** A Contact was created */

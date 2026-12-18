@@ -4,6 +4,7 @@ import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
+import { formTestDocument, signupFields } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -35,15 +36,17 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     startsAt: now.toISOString(),
     endsAt: new Date(now.getTime() + 60_000).toISOString(),
   }
+  const closing = { ...scheduled, id: '70', version: '71' }
   const content = new Map([
-    [scheduled.id, { ...scheduled, content: { title: 'New visitor offer' } }],
-    [ready.id, { ...ready, content: { title: 'Display is ready' } }],
+    [scheduled.id, { ...scheduled, content: formTestDocument('New visitor offer', signupFields) }],
+    [ready.id, { ...ready, content: formTestDocument('Display is ready') }],
+    [closing.id, { ...closing, content: formTestDocument('Closing offer') }],
   ])
   const fetchContent = vi.fn<(id: string) => Response>((id) => HttpResponse.json(content.get(id)))
   const challenge = vi.fn<() => Response>(() => HttpResponse.error())
   worker.use(
     http.get('/forms/config', () =>
-      HttpResponse.json({ requireTrackerConsent: false, forms: [scheduled, ready] }),
+      HttpResponse.json({ requireTrackerConsent: false, forms: [scheduled, ready, closing] }),
     ),
     http.get(
       '/forms/display.js',
@@ -86,10 +89,16 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     await expect.element(dialog).not.toBeInTheDocument()
 
     await vi.advanceTimersByTimeAsync(20_000)
+    history.pushState(history.state, '', '?page=schedule-end')
+    window.dispatchEvent(new CustomEvent('sphericon:show-form', { detail: closing.id }))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fetchContent).not.toHaveBeenCalledWith(closing.id)
+
     history.pushState(history.state, '', '?sph_form=90')
     await expect.element(dialog).toBeVisible()
+    await dialog.getByLabelText('Email').fill('reader@example.com')
     await dialog.getByRole('button', { name: 'Submit' }).click()
-    await expect.element(dialog.getByRole('status')).toHaveTextContent('Thank you.')
+    await expect.element(dialog.getByText('Thank you.')).toBeVisible()
     expect(challenge).not.toHaveBeenCalled()
     await dialog.getByRole('button', { name: 'Close' }).click()
   } finally {

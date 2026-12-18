@@ -83,6 +83,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -284,6 +285,8 @@ type Client struct {
 	OnsiteForm *OnsiteFormClient
 	// OnsiteFormAuthor is the client for interacting with the OnsiteFormAuthor builders.
 	OnsiteFormAuthor *OnsiteFormAuthorClient
+	// OnsiteFormDailyFigures is the client for interacting with the OnsiteFormDailyFigures builders.
+	OnsiteFormDailyFigures *OnsiteFormDailyFiguresClient
 	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
 	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
@@ -475,6 +478,7 @@ func (c *Client) init() {
 	c.OAuthRefreshToken = NewOAuthRefreshTokenClient(c.config)
 	c.OnsiteForm = NewOnsiteFormClient(c.config)
 	c.OnsiteFormAuthor = NewOnsiteFormAuthorClient(c.config)
+	c.OnsiteFormDailyFigures = NewOnsiteFormDailyFiguresClient(c.config)
 	c.OnsiteFormVersion = NewOnsiteFormVersionClient(c.config)
 	c.Order = NewOrderClient(c.config)
 	c.OrderFact = NewOrderFactClient(c.config)
@@ -691,6 +695,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
 		OnsiteForm:                    NewOnsiteFormClient(cfg),
 		OnsiteFormAuthor:              NewOnsiteFormAuthorClient(cfg),
+		OnsiteFormDailyFigures:        NewOnsiteFormDailyFiguresClient(cfg),
 		OnsiteFormVersion:             NewOnsiteFormVersionClient(cfg),
 		Order:                         NewOrderClient(cfg),
 		OrderFact:                     NewOrderFactClient(cfg),
@@ -834,6 +839,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OAuthRefreshToken:             NewOAuthRefreshTokenClient(cfg),
 		OnsiteForm:                    NewOnsiteFormClient(cfg),
 		OnsiteFormAuthor:              NewOnsiteFormAuthorClient(cfg),
+		OnsiteFormDailyFigures:        NewOnsiteFormDailyFiguresClient(cfg),
 		OnsiteFormVersion:             NewOnsiteFormVersionClient(cfg),
 		Order:                         NewOrderClient(cfg),
 		OrderFact:                     NewOrderFactClient(cfg),
@@ -936,12 +942,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
 		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormVersion, c.Order,
+		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -976,12 +982,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.Notify,
 		c.OAuthClient, c.OAuthCode, c.OAuthRefreshToken, c.OnsiteForm,
-		c.OnsiteFormAuthor, c.OnsiteFormVersion, c.Order, c.OrderFact,
-		c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage, c.Passkey,
-		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
-		c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode, c.Rule,
-		c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger, c.SchemaState,
-		c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
+		c.OnsiteFormAuthor, c.OnsiteFormDailyFigures, c.OnsiteFormVersion, c.Order,
+		c.OrderFact, c.OrderFactIdentity, c.OrderMovement, c.OutboundMessage,
+		c.Passkey, c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange,
+		c.ProviderLimiter, c.ProviderOAuthAttempt, c.RecipientDomain, c.RecoveryCode,
+		c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion, c.RuleVersionTrigger,
+		c.SchemaState, c.SecondFactor, c.Segment, c.SegmentAuthor, c.SegmentErasure,
 		c.SegmentErasureCandidate, c.SendCapLimiter, c.SendingDomain,
 		c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential, c.SignUpSetting,
 		c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember,
@@ -1134,6 +1140,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OnsiteForm.mutate(ctx, m)
 	case *OnsiteFormAuthorMutation:
 		return c.OnsiteFormAuthor.mutate(ctx, m)
+	case *OnsiteFormDailyFiguresMutation:
+		return c.OnsiteFormDailyFigures.mutate(ctx, m)
 	case *OnsiteFormVersionMutation:
 		return c.OnsiteFormVersion.mutate(ctx, m)
 	case *OrderMutation:
@@ -13117,6 +13125,187 @@ func (c *OnsiteFormAuthorClient) mutate(ctx context.Context, m *OnsiteFormAuthor
 	}
 }
 
+// OnsiteFormDailyFiguresClient is a client for the OnsiteFormDailyFigures schema.
+type OnsiteFormDailyFiguresClient struct {
+	config
+}
+
+// NewOnsiteFormDailyFiguresClient returns a client for the OnsiteFormDailyFigures from the given config.
+func NewOnsiteFormDailyFiguresClient(c config) *OnsiteFormDailyFiguresClient {
+	return &OnsiteFormDailyFiguresClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `onsiteformdailyfigures.Hooks(f(g(h())))`.
+func (c *OnsiteFormDailyFiguresClient) Use(hooks ...Hook) {
+	c.hooks.OnsiteFormDailyFigures = append(c.hooks.OnsiteFormDailyFigures, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `onsiteformdailyfigures.Intercept(f(g(h())))`.
+func (c *OnsiteFormDailyFiguresClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OnsiteFormDailyFigures = append(c.inters.OnsiteFormDailyFigures, interceptors...)
+}
+
+// Create returns a builder for creating a OnsiteFormDailyFigures entity.
+func (c *OnsiteFormDailyFiguresClient) Create() *OnsiteFormDailyFiguresCreate {
+	mutation := newOnsiteFormDailyFiguresMutation(c.config, OpCreate)
+	return &OnsiteFormDailyFiguresCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OnsiteFormDailyFigures entities.
+func (c *OnsiteFormDailyFiguresClient) CreateBulk(builders ...*OnsiteFormDailyFiguresCreate) *OnsiteFormDailyFiguresCreateBulk {
+	return &OnsiteFormDailyFiguresCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OnsiteFormDailyFiguresClient) MapCreateBulk(slice any, setFunc func(*OnsiteFormDailyFiguresCreate, int)) *OnsiteFormDailyFiguresCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OnsiteFormDailyFiguresCreateBulk{err: fmt.Errorf("calling to OnsiteFormDailyFiguresClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OnsiteFormDailyFiguresCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OnsiteFormDailyFiguresCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) Update() *OnsiteFormDailyFiguresUpdate {
+	mutation := newOnsiteFormDailyFiguresMutation(c.config, OpUpdate)
+	return &OnsiteFormDailyFiguresUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OnsiteFormDailyFiguresClient) UpdateOne(_m *OnsiteFormDailyFigures) *OnsiteFormDailyFiguresUpdateOne {
+	mutation := newOnsiteFormDailyFiguresMutation(c.config, OpUpdateOne, withOnsiteFormDailyFigures(_m))
+	return &OnsiteFormDailyFiguresUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OnsiteFormDailyFiguresClient) UpdateOneID(id int64) *OnsiteFormDailyFiguresUpdateOne {
+	mutation := newOnsiteFormDailyFiguresMutation(c.config, OpUpdateOne, withOnsiteFormDailyFiguresID(id))
+	return &OnsiteFormDailyFiguresUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) Delete() *OnsiteFormDailyFiguresDelete {
+	mutation := newOnsiteFormDailyFiguresMutation(c.config, OpDelete)
+	return &OnsiteFormDailyFiguresDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OnsiteFormDailyFiguresClient) DeleteOne(_m *OnsiteFormDailyFigures) *OnsiteFormDailyFiguresDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OnsiteFormDailyFiguresClient) DeleteOneID(id int64) *OnsiteFormDailyFiguresDeleteOne {
+	builder := c.Delete().Where(onsiteformdailyfigures.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &OnsiteFormDailyFiguresDeleteOne{builder}
+}
+
+// Query returns a query builder for OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) Query() *OnsiteFormDailyFiguresQuery {
+	return &OnsiteFormDailyFiguresQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOnsiteFormDailyFigures},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OnsiteFormDailyFigures entity by its id.
+func (c *OnsiteFormDailyFiguresClient) Get(ctx context.Context, id int64) (*OnsiteFormDailyFigures, error) {
+	return c.Query().Where(onsiteformdailyfigures.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OnsiteFormDailyFiguresClient) GetX(ctx context.Context, id int64) *OnsiteFormDailyFigures {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) QueryWorkspace(_m *OnsiteFormDailyFigures) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformdailyfigures.Table, onsiteformdailyfigures.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, onsiteformdailyfigures.WorkspaceTable, onsiteformdailyfigures.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOnsiteForm queries the onsite_form edge of a OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) QueryOnsiteForm(_m *OnsiteFormDailyFigures) *OnsiteFormQuery {
+	query := (&OnsiteFormClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformdailyfigures.Table, onsiteformdailyfigures.FieldID, id),
+			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformdailyfigures.OnsiteFormTable, onsiteformdailyfigures.OnsiteFormColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVersion queries the version edge of a OnsiteFormDailyFigures.
+func (c *OnsiteFormDailyFiguresClient) QueryVersion(_m *OnsiteFormDailyFigures) *OnsiteFormVersionQuery {
+	query := (&OnsiteFormVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformdailyfigures.Table, onsiteformdailyfigures.FieldID, id),
+			sqlgraph.To(onsiteformversion.Table, onsiteformversion.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformdailyfigures.VersionTable, onsiteformdailyfigures.VersionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OnsiteFormDailyFiguresClient) Hooks() []Hook {
+	return c.hooks.OnsiteFormDailyFigures
+}
+
+// Interceptors returns the client interceptors.
+func (c *OnsiteFormDailyFiguresClient) Interceptors() []Interceptor {
+	return c.inters.OnsiteFormDailyFigures
+}
+
+func (c *OnsiteFormDailyFiguresClient) mutate(ctx context.Context, m *OnsiteFormDailyFiguresMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OnsiteFormDailyFiguresCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OnsiteFormDailyFiguresUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OnsiteFormDailyFiguresUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OnsiteFormDailyFiguresDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OnsiteFormDailyFigures mutation op: %q", m.Op())
+	}
+}
+
 // OnsiteFormVersionClient is a client for the OnsiteFormVersion schema.
 type OnsiteFormVersionClient struct {
 	config
@@ -23431,6 +23620,22 @@ func (c *WorkspaceClient) QueryOnsiteFormVersions(_m *Workspace) *OnsiteFormVers
 	return query
 }
 
+// QueryOnsiteFormDailyFigures queries the onsite_form_daily_figures edge of a Workspace.
+func (c *WorkspaceClient) QueryOnsiteFormDailyFigures(_m *Workspace) *OnsiteFormDailyFiguresQuery {
+	query := (&OnsiteFormDailyFiguresClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(onsiteformdailyfigures.Table, onsiteformdailyfigures.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormDailyFiguresTable, workspace.OnsiteFormDailyFiguresColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryRuleVersionTriggers queries the rule_version_triggers edge of a Workspace.
 func (c *WorkspaceClient) QueryRuleVersionTriggers(_m *Workspace) *RuleVersionTriggerQuery {
 	query := (&RuleVersionTriggerClient{config: c.config}).Query()
@@ -23990,19 +24195,19 @@ type (
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, Notify, OAuthClient,
-		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormVersion,
-		Order, OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
-		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Hook
+		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
+		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -24019,19 +24224,19 @@ type (
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationProviderState, Invitation, JoinDomain, KnownHost,
 		LegalDocumentDraft, LegalDocumentVersion, Membership, Notify, OAuthClient,
-		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormVersion,
-		Order, OrderFact, OrderFactIdentity, OrderMovement, OutboundMessage, Passkey,
-		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
-		ProviderOAuthAttempt, RecipientDomain, RecoveryCode, Rule, RuleAuthor,
-		RuleFiring, RuleVersion, RuleVersionTrigger, SchemaState, SecondFactor,
-		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, StoreOrderEvent, Suppression, Tag,
-		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
-		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormVersion, Order, OrderFact, OrderFactIdentity,
+		OrderMovement, OutboundMessage, Passkey, PasskeyChallenge, PendingSignup,
+		PrivateRelayRange, ProviderLimiter, ProviderOAuthAttempt, RecipientDomain,
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SegmentErasure,
+		SegmentErasureCandidate, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
+		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
+		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
+		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

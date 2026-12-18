@@ -501,6 +501,7 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(suppressions.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		bus.UseSubscribers(automations.ScopedEmailExitSubscriber())
+		bus.UseSubscribers(onsiteforms.ConfirmationReportSubscriber(bus))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
@@ -1226,7 +1227,7 @@ var orchestrationPackage = do.Package(
 		return knownhosts.New(own...), nil
 	}),
 	do.Lazy(func(i do.Injector) (*onsiteforms.Module, error) {
-		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
+		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*onsiteforms.Submissions, error) {
 		return onsiteforms.NewSubmissions(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*config.Config](i).JWTSecret, do.MustInvoke[Clock](i)), nil
@@ -1515,7 +1516,7 @@ var surfacesPackage = do.Package(
 	}),
 	// The handlers of the Collect API, over the Visitor identification use case (ADR 0111).
 	do.Lazy(func(i do.Injector) (*apicollect.Handlers, error) {
-		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i)), nil
+		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i), do.MustInvoke[*onsiteforms.Submissions](i)), nil
 	}),
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).

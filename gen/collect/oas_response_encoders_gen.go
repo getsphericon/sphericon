@@ -39,6 +39,12 @@ func encodeCollectLinkIdentitiesCreateResponse(response *CollectLinkIdentitiesCr
 	return nil
 }
 
+func encodeCollectOnsiteFormObservationsCreateResponse(response *CollectOnsiteFormObservationsCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeCollectTelegramStartLinksCreateResponse(response *CollectTelegramStartLink, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)

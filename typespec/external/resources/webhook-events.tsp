@@ -518,6 +518,20 @@ model AuditEntryWebhookData {
 /** A customer's own Event: its `type` is the action the customer sent, never one of a System event's namespaces */
 model CustomerWebhookEvent is WebhookEventOf<string, CustomerEventWebhookData>;
 
+model OnsiteFormShownWebhookEvent is WebhookEventOf<
+  "onsite_form.shown",
+  CustomerEventWebhookData
+>;
+model OnsiteFormClosedWebhookEvent is WebhookEventOf<
+  "onsite_form.closed",
+  CustomerEventWebhookData
+>;
+
+model OnsiteFormClickedWebhookEvent is WebhookEventOf<
+  "onsite_form.clicked",
+  CustomerEventWebhookData
+>;
+
 model OnsiteFormSubmittedWebhookEvent is WebhookEventOf<
   "onsite_form.submitted",
   CustomerEventWebhookData
@@ -708,6 +722,9 @@ model AttentionResolvedWebhookEvent is WebhookEventOf<
  */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
 union WebhookEvent {
+  `onsite_form.shown`: OnsiteFormShownWebhookEvent,
+  `onsite_form.closed`: OnsiteFormClosedWebhookEvent,
+  `onsite_form.clicked`: OnsiteFormClickedWebhookEvent,
   `onsite_form.submitted`: OnsiteFormSubmittedWebhookEvent,
   `contact.created`: ContactCreatedWebhookEvent,
   `contact.erased`: ContactErasedWebhookEvent,

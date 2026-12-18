@@ -372,6 +372,26 @@ func OAuthDescribe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/oauth/authorization").Link()
 }
 
+// OnsiteFormReportsGet is the link of GET /site/workspaces/{workspaceId}/onsite-forms/{id}/report (SiteOnsiteFormReports_get).
+func OnsiteFormReportsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/onsite-forms/{id}/report").Link(workspaceId, id)
+}
+
+// OnsiteFormsGet is the link of GET /site/workspaces/{workspaceId}/onsite-forms/{id} (SiteOnsiteForms_get).
+func OnsiteFormsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/onsite-forms/{id}").Link(workspaceId, id)
+}
+
+// OnsiteFormsList is the link of GET /site/workspaces/{workspaceId}/onsite-forms (SiteOnsiteForms_list).
+func OnsiteFormsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/onsite-forms").Link(workspaceId)
+}
+
+// OnsiteFormsReview is the link of GET /site/workspaces/{workspaceId}/onsite-forms/{id}/review (SiteOnsiteForms_review).
+func OnsiteFormsReview(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/onsite-forms/{id}/review").Link(workspaceId, id)
+}
+
 // OptionalConsentsList is the link of GET /site/me/optional-consents (SiteOptionalConsents_list).
 func OptionalConsentsList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me/optional-consents").Link()

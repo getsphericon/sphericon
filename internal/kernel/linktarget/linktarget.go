@@ -57,6 +57,15 @@ type Confirmation struct {
 	ContactID   int64
 	// FormEngagementConsentAt is the Unix time of an explicit form permission awaiting confirmation.
 	FormEngagementConsentAt int64
+	Form                    *ConfirmationForm
+}
+
+// ConfirmationForm is the originating filling's trusted report attribution.
+type ConfirmationForm struct {
+	ID        int64  `json:"id,string"`
+	VersionID int64  `json:"versionId,string"`
+	Device    string `json:"device"`
+	Filling   string `json:"filling"`
 }
 
 // Preference is the Destination a fresh Preference page link proves.

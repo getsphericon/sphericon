@@ -10,23 +10,28 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/collect/resources"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 type Handlers struct {
 	visitors *visitors.Module
 	identify *visitoridentification.UseCase
+	forms    *onsiteforms.Submissions
 }
 
 // NewHandlers builds the collect handlers over the Visitors an Event is collected for and the
 // Visitor identification. Payload size caps (batch, per event) are enforced before decoding, in
 // internal/server.
-func NewHandlers(visits *visitors.Module, identification *visitoridentification.UseCase) *Handlers {
-	return &Handlers{visitors: visits, identify: identification}
+func NewHandlers(visits *visitors.Module, identification *visitoridentification.UseCase, forms *onsiteforms.Submissions) *Handlers {
+	return &Handlers{visitors: visits, identify: identification, forms: forms}
 }
 
 func (h *Handlers) CollectEventsCreate(ctx context.Context, req *collectapi.CollectEventsInput) error {
@@ -93,4 +98,34 @@ var _ collectapi.Handler = (*Handlers)(nil)
 // the body are decided once for every surface (internal/api/problem).
 func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
 	return problem.Collect(ctx, err)
+}
+
+func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req *collectapi.OnsiteFormObservationInput) error {
+	value := req.Context.Value
+	campaign := value.EntryCampaign.Value
+	return h.forms.Observe(ctx, auth.CollectScoped(ctx), onsiteforms.Observation{
+		ID: convert.Key(req.FormId), Version: convert.Key(req.VersionId),
+		VisitorID: req.VisitorId, ClientEventID: string(req.ClientEventId),
+		Action: onsiteFormAction(req.Kind), Step: string(req.Step), Device: (&resources.ConverterImpl{}).ObservationDevice(req.Device),
+		Context: onsiteforms.ResponseContext{
+			Page: value.Page.Or(""), EntryReferrer: value.EntryReferrer.Or(""),
+			EntryCampaign: onsiteformdef.EntryCampaign{
+				Source: campaign.Source.Or(""), Medium: campaign.Medium.Or(""),
+				Campaign: campaign.Campaign.Or(""), Term: campaign.Term.Or(""), Content: campaign.Content.Or(""),
+			},
+		},
+	})
+}
+
+func onsiteFormAction(kind collectapi.OnsiteFormObservationKind) string {
+	switch kind {
+	case collectapi.OnsiteFormObservationKindShown:
+		return systemevent.OnsiteFormShown
+	case collectapi.OnsiteFormObservationKindClosed:
+		return systemevent.OnsiteFormClosed
+	case collectapi.OnsiteFormObservationKindClicked:
+		return systemevent.OnsiteFormClicked
+	default:
+		panic("unhandled On-site form observation kind")
+	}
 }

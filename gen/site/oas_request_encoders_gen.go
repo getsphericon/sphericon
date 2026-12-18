@@ -842,7 +842,35 @@ func encodeSiteOnsiteFormsCreateRequest(
 	return nil
 }
 
+func encodeSiteOnsiteFormsPreviewRequest(
+	req *RevisionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteOnsiteFormsPublishRequest(
+	req *RevisionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteOnsiteFormsRevertRequest(
 	req *RevisionInput,
 	r *http.Request,
 ) error {

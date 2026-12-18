@@ -4,6 +4,7 @@ import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
+import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -44,7 +45,7 @@ test('discovers new versions on a visible tab and keeps open content while a sto
     Response.json({
       id: replacement.id,
       version: replacement.version,
-      content: { title: 'Published after reconnecting' },
+      content: formTestDocument('Published after reconnecting'),
     }),
   )
   vi.stubGlobal('fetch', mockFormFetch(fetchConfig, fetchContent))

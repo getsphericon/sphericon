@@ -68,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1935,6 +1936,21 @@ func (_u *WorkspaceUpdate) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *Works
 	return _u.AddOnsiteFormVersionIDs(ids...)
 }
 
+// AddOnsiteFormDailyFigureIDs adds the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity by IDs.
+func (_u *WorkspaceUpdate) AddOnsiteFormDailyFigureIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddOnsiteFormDailyFigureIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormDailyFigures adds the "onsite_form_daily_figures" edges to the OnsiteFormDailyFigures entity.
+func (_u *WorkspaceUpdate) AddOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigures) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormDailyFigureIDs(ids...)
+}
+
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
 func (_u *WorkspaceUpdate) AddRuleVersionTriggerIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddRuleVersionTriggerIDs(ids...)
@@ -3782,6 +3798,27 @@ func (_u *WorkspaceUpdate) RemoveOnsiteFormVersions(v ...*OnsiteFormVersion) *Wo
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOnsiteFormVersionIDs(ids...)
+}
+
+// ClearOnsiteFormDailyFigures clears all "onsite_form_daily_figures" edges to the OnsiteFormDailyFigures entity.
+func (_u *WorkspaceUpdate) ClearOnsiteFormDailyFigures() *WorkspaceUpdate {
+	_u.mutation.ClearOnsiteFormDailyFigures()
+	return _u
+}
+
+// RemoveOnsiteFormDailyFigureIDs removes the "onsite_form_daily_figures" edge to OnsiteFormDailyFigures entities by IDs.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormDailyFigureIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveOnsiteFormDailyFigureIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormDailyFigures removes "onsite_form_daily_figures" edges to OnsiteFormDailyFigures entities.
+func (_u *WorkspaceUpdate) RemoveOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigures) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormDailyFigureIDs(ids...)
 }
 
 // ClearRuleVersionTriggers clears all "rule_version_triggers" edges to the RuleVersionTrigger entity.
@@ -7816,6 +7853,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.OnsiteFormDailyFiguresCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormDailyFiguresIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormDailyFiguresCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormDailyFiguresIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.RuleVersionTriggersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -10650,6 +10732,21 @@ func (_u *WorkspaceUpdateOne) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *Wo
 	return _u.AddOnsiteFormVersionIDs(ids...)
 }
 
+// AddOnsiteFormDailyFigureIDs adds the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity by IDs.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormDailyFigureIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddOnsiteFormDailyFigureIDs(ids...)
+	return _u
+}
+
+// AddOnsiteFormDailyFigures adds the "onsite_form_daily_figures" edges to the OnsiteFormDailyFigures entity.
+func (_u *WorkspaceUpdateOne) AddOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigures) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOnsiteFormDailyFigureIDs(ids...)
+}
+
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
 func (_u *WorkspaceUpdateOne) AddRuleVersionTriggerIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddRuleVersionTriggerIDs(ids...)
@@ -12497,6 +12594,27 @@ func (_u *WorkspaceUpdateOne) RemoveOnsiteFormVersions(v ...*OnsiteFormVersion) 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveOnsiteFormVersionIDs(ids...)
+}
+
+// ClearOnsiteFormDailyFigures clears all "onsite_form_daily_figures" edges to the OnsiteFormDailyFigures entity.
+func (_u *WorkspaceUpdateOne) ClearOnsiteFormDailyFigures() *WorkspaceUpdateOne {
+	_u.mutation.ClearOnsiteFormDailyFigures()
+	return _u
+}
+
+// RemoveOnsiteFormDailyFigureIDs removes the "onsite_form_daily_figures" edge to OnsiteFormDailyFigures entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormDailyFigureIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveOnsiteFormDailyFigureIDs(ids...)
+	return _u
+}
+
+// RemoveOnsiteFormDailyFigures removes "onsite_form_daily_figures" edges to OnsiteFormDailyFigures entities.
+func (_u *WorkspaceUpdateOne) RemoveOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigures) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOnsiteFormDailyFigureIDs(ids...)
 }
 
 // ClearRuleVersionTriggers clears all "rule_version_triggers" edges to the RuleVersionTrigger entity.
@@ -16554,6 +16672,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OnsiteFormDailyFiguresCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOnsiteFormDailyFiguresIDs(); len(nodes) > 0 && !_u.mutation.OnsiteFormDailyFiguresCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OnsiteFormDailyFiguresIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

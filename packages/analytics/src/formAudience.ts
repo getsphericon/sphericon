@@ -1,10 +1,10 @@
-import type { FormDisplayContext, PublicForm } from './formDisplay.ts'
+import type { PublicForm } from './formDisplay.ts'
 import { formAudienceReadPath } from './generated/forms/paths.gen.ts'
 import type { FormAudienceInput } from './generated/forms/types.gen.ts'
 
 export function createFormAudience(
   { origin, key }: { origin: string; key: string },
-  context: FormDisplayContext,
+  context: { granted: () => boolean; getVisitorId: () => string | undefined },
   reconsider: () => void,
 ) {
   let request: AbortController | undefined

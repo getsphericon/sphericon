@@ -72,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1663,6 +1664,57 @@ func init() {
 	onsiteformauthor.DefaultUpdatedAt = onsiteformauthorDescUpdatedAt.Default.(func() time.Time)
 	// onsiteformauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	onsiteformauthor.UpdateDefaultUpdatedAt = onsiteformauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	onsiteformdailyfiguresMixin := schema.OnsiteFormDailyFigures{}.Mixin()
+	onsiteformdailyfiguresMixinFields0 := onsiteformdailyfiguresMixin[0].Fields()
+	_ = onsiteformdailyfiguresMixinFields0
+	onsiteformdailyfiguresFields := schema.OnsiteFormDailyFigures{}.Fields()
+	_ = onsiteformdailyfiguresFields
+	// onsiteformdailyfiguresDescCreatedAt is the schema descriptor for created_at field.
+	onsiteformdailyfiguresDescCreatedAt := onsiteformdailyfiguresMixinFields0[0].Descriptor()
+	// onsiteformdailyfigures.DefaultCreatedAt holds the default value on creation for the created_at field.
+	onsiteformdailyfigures.DefaultCreatedAt = onsiteformdailyfiguresDescCreatedAt.Default.(func() time.Time)
+	// onsiteformdailyfiguresDescUpdatedAt is the schema descriptor for updated_at field.
+	onsiteformdailyfiguresDescUpdatedAt := onsiteformdailyfiguresMixinFields0[1].Descriptor()
+	// onsiteformdailyfigures.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	onsiteformdailyfigures.DefaultUpdatedAt = onsiteformdailyfiguresDescUpdatedAt.Default.(func() time.Time)
+	// onsiteformdailyfigures.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	onsiteformdailyfigures.UpdateDefaultUpdatedAt = onsiteformdailyfiguresDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// onsiteformdailyfiguresDescDay is the schema descriptor for day field.
+	onsiteformdailyfiguresDescDay := onsiteformdailyfiguresFields[3].Descriptor()
+	// onsiteformdailyfigures.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	onsiteformdailyfigures.DayValidator = onsiteformdailyfiguresDescDay.Validators[0].(func(string) error)
+	// onsiteformdailyfiguresDescViews is the schema descriptor for views field.
+	onsiteformdailyfiguresDescViews := onsiteformdailyfiguresFields[5].Descriptor()
+	// onsiteformdailyfigures.DefaultViews holds the default value on creation for the views field.
+	onsiteformdailyfigures.DefaultViews = onsiteformdailyfiguresDescViews.Default.(int64)
+	// onsiteformdailyfigures.ViewsValidator is a validator for the "views" field. It is called by the builders before save.
+	onsiteformdailyfigures.ViewsValidator = onsiteformdailyfiguresDescViews.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescCloses is the schema descriptor for closes field.
+	onsiteformdailyfiguresDescCloses := onsiteformdailyfiguresFields[6].Descriptor()
+	// onsiteformdailyfigures.DefaultCloses holds the default value on creation for the closes field.
+	onsiteformdailyfigures.DefaultCloses = onsiteformdailyfiguresDescCloses.Default.(int64)
+	// onsiteformdailyfigures.ClosesValidator is a validator for the "closes" field. It is called by the builders before save.
+	onsiteformdailyfigures.ClosesValidator = onsiteformdailyfiguresDescCloses.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescClicks is the schema descriptor for clicks field.
+	onsiteformdailyfiguresDescClicks := onsiteformdailyfiguresFields[7].Descriptor()
+	// onsiteformdailyfigures.DefaultClicks holds the default value on creation for the clicks field.
+	onsiteformdailyfigures.DefaultClicks = onsiteformdailyfiguresDescClicks.Default.(int64)
+	// onsiteformdailyfigures.ClicksValidator is a validator for the "clicks" field. It is called by the builders before save.
+	onsiteformdailyfigures.ClicksValidator = onsiteformdailyfiguresDescClicks.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescSubmits is the schema descriptor for submits field.
+	onsiteformdailyfiguresDescSubmits := onsiteformdailyfiguresFields[8].Descriptor()
+	// onsiteformdailyfigures.SubmitsValidator is a validator for the "submits" field. It is called by the builders before save.
+	onsiteformdailyfigures.SubmitsValidator = onsiteformdailyfiguresDescSubmits.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescNewContacts is the schema descriptor for new_contacts field.
+	onsiteformdailyfiguresDescNewContacts := onsiteformdailyfiguresFields[9].Descriptor()
+	// onsiteformdailyfigures.NewContactsValidator is a validator for the "new_contacts" field. It is called by the builders before save.
+	onsiteformdailyfigures.NewContactsValidator = onsiteformdailyfiguresDescNewContacts.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescEmailConfirmations is the schema descriptor for email_confirmations field.
+	onsiteformdailyfiguresDescEmailConfirmations := onsiteformdailyfiguresFields[10].Descriptor()
+	// onsiteformdailyfigures.DefaultEmailConfirmations holds the default value on creation for the email_confirmations field.
+	onsiteformdailyfigures.DefaultEmailConfirmations = onsiteformdailyfiguresDescEmailConfirmations.Default.(int64)
+	// onsiteformdailyfigures.EmailConfirmationsValidator is a validator for the "email_confirmations" field. It is called by the builders before save.
+	onsiteformdailyfigures.EmailConfirmationsValidator = onsiteformdailyfiguresDescEmailConfirmations.Validators[0].(func(int64) error)
 	onsiteformversionMixin := schema.OnsiteFormVersion{}.Mixin()
 	onsiteformversionMixinFields0 := onsiteformversionMixin[0].Fields()
 	_ = onsiteformversionMixinFields0

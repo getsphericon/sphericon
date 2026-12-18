@@ -15,7 +15,9 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts"
-    }
+    },
+    "./form-blocks": "./src/formBlocks.tsx",
+    "./form-document": "./src/formDocument.ts"
   },
   "scripts": {
     "build": "vite build && vite build --mode form-display"

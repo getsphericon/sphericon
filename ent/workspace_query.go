@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -191,6 +192,7 @@ type WorkspaceQuery struct {
 	withRuleVersions                   *RuleVersionQuery
 	withOnsiteForms                    *OnsiteFormQuery
 	withOnsiteFormVersions             *OnsiteFormVersionQuery
+	withOnsiteFormDailyFigures         *OnsiteFormDailyFiguresQuery
 	withRuleVersionTriggers            *RuleVersionTriggerQuery
 	withRuleFirings                    *RuleFiringQuery
 	withAttentionItems                 *AttentionItemQuery
@@ -1835,6 +1837,28 @@ func (_q *WorkspaceQuery) QueryOnsiteFormVersions() *OnsiteFormVersionQuery {
 	return query
 }
 
+// QueryOnsiteFormDailyFigures chains the current query on the "onsite_form_daily_figures" edge.
+func (_q *WorkspaceQuery) QueryOnsiteFormDailyFigures() *OnsiteFormDailyFiguresQuery {
+	query := (&OnsiteFormDailyFiguresClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(onsiteformdailyfigures.Table, onsiteformdailyfigures.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OnsiteFormDailyFiguresTable, workspace.OnsiteFormDailyFiguresColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryRuleVersionTriggers chains the current query on the "rule_version_triggers" edge.
 func (_q *WorkspaceQuery) QueryRuleVersionTriggers() *RuleVersionTriggerQuery {
 	query := (&RuleVersionTriggerClient{config: _q.config}).Query()
@@ -2605,6 +2629,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withRuleVersions:                   _q.withRuleVersions.Clone(),
 		withOnsiteForms:                    _q.withOnsiteForms.Clone(),
 		withOnsiteFormVersions:             _q.withOnsiteFormVersions.Clone(),
+		withOnsiteFormDailyFigures:         _q.withOnsiteFormDailyFigures.Clone(),
 		withRuleVersionTriggers:            _q.withRuleVersionTriggers.Clone(),
 		withRuleFirings:                    _q.withRuleFirings.Clone(),
 		withAttentionItems:                 _q.withAttentionItems.Clone(),
@@ -3427,6 +3452,17 @@ func (_q *WorkspaceQuery) WithOnsiteFormVersions(opts ...func(*OnsiteFormVersion
 	return _q
 }
 
+// WithOnsiteFormDailyFigures tells the query-builder to eager-load the nodes that are connected to
+// the "onsite_form_daily_figures" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithOnsiteFormDailyFigures(opts ...func(*OnsiteFormDailyFiguresQuery)) *WorkspaceQuery {
+	query := (&OnsiteFormDailyFiguresClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOnsiteFormDailyFigures = query
+	return _q
+}
+
 // WithRuleVersionTriggers tells the query-builder to eager-load the nodes that are connected to
 // the "rule_version_triggers" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithRuleVersionTriggers(opts ...func(*RuleVersionTriggerQuery)) *WorkspaceQuery {
@@ -3758,7 +3794,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [95]bool{
+		loadedTypes = [96]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3831,6 +3867,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withRuleVersions != nil,
 			_q.withOnsiteForms != nil,
 			_q.withOnsiteFormVersions != nil,
+			_q.withOnsiteFormDailyFigures != nil,
 			_q.withRuleVersionTriggers != nil,
 			_q.withRuleFirings != nil,
 			_q.withAttentionItems != nil,
@@ -4417,6 +4454,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.OnsiteFormVersions = []*OnsiteFormVersion{} },
 			func(n *Workspace, e *OnsiteFormVersion) {
 				n.Edges.OnsiteFormVersions = append(n.Edges.OnsiteFormVersions, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOnsiteFormDailyFigures; query != nil {
+		if err := _q.loadOnsiteFormDailyFigures(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.OnsiteFormDailyFigures = []*OnsiteFormDailyFigures{} },
+			func(n *Workspace, e *OnsiteFormDailyFigures) {
+				n.Edges.OnsiteFormDailyFigures = append(n.Edges.OnsiteFormDailyFigures, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -6743,6 +6789,36 @@ func (_q *WorkspaceQuery) loadOnsiteFormVersions(ctx context.Context, query *Ons
 	}
 	query.Where(predicate.OnsiteFormVersion(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.OnsiteFormVersionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadOnsiteFormDailyFigures(ctx context.Context, query *OnsiteFormDailyFiguresQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *OnsiteFormDailyFigures)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(onsiteformdailyfigures.FieldWorkspaceID)
+	}
+	query.Where(predicate.OnsiteFormDailyFigures(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.OnsiteFormDailyFiguresColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

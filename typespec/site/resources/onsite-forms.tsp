@@ -17,33 +17,25 @@ enum SiteOnsiteFormAudience {
 }
 
 /** The material and local rules a draft will use when published. */
-model SiteOnsiteFormDefinition {
-  @minLength(1)
-  @maxLength(200)
-  title: string;
+model SiteOnsiteFormDefinition is OnsiteFormDefinition<
+  SiteOnsiteFormURLRule,
+  FormEntryCampaign,
+  FormScheduleInput
+>;
 
-  @maxLength(2000)
-  description: string;
+model OnsiteFormDefinition<URLRule, EntryCampaign, Schedule> {
+  /** The ordered capture and success blocks and copied theme in Puck Data. */
+  content: unknown;
 
   audience: SiteOnsiteFormAudience;
 
   /** The Segment selected for a membership or exclusion audience. */
   segmentId?: EntityId;
 
-  /** Include a required email field. */
-  email?: boolean;
-
-  /** Include a first-name field mapped to the Contact's first name. */
-  firstName?: boolean;
-
-  /** Optional text displayed next to the visitor's unchecked permission checkbox. */
-  @maxLength(2000)
-  permissionStatement?: string;
-
-  ...FormDisplayRules;
+  ...FormDisplayRulesOf<URLRule, EntryCampaign>;
 
   /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
-  schedule?: FormScheduleInput;
+  schedule?: Schedule;
 }
 
 model FormScheduleInput {
@@ -79,8 +71,131 @@ model SiteOnsiteFormResource {
   revision: Revision;
 }
 
+/** Whether an On-site form can be displayed. */
+enum SiteOnsiteFormActivityState {
+  active,
+  inactive,
+}
+
+/** Publication state without the versioned definitions. */
+model SiteOnsiteFormStatus {
+  ...SiteOnsiteFormResource;
+  activityState: SiteOnsiteFormActivityState;
+
+  /** When the form was archived, or null while kept. */
+  archivedAt: Timestamp | null;
+
+  /** The published version number, or null before the first publication. */
+  liveVersion: int32 | null;
+
+  /** The unpublished version number, or null when there are no draft changes. */
+  draftVersion: int32 | null;
+}
+
+model SiteOnsiteFormReadURLRule is SiteOnsiteFormURLRule;
+model SiteOnsiteFormReadEntryCampaign is FormEntryCampaign;
+model SiteOnsiteFormReadSchedule is FormScheduleInput;
+model SiteOnsiteFormEditableDefinition is OnsiteFormDefinition<
+  SiteOnsiteFormReadURLRule,
+  SiteOnsiteFormReadEntryCampaign,
+  SiteOnsiteFormReadSchedule
+>;
+
+/** Publication status and the draft definition, or the live definition when no draft exists. */
+model SiteOnsiteFormDetail {
+  ...SiteOnsiteFormStatus;
+  definition?: SiteOnsiteFormEditableDefinition;
+}
+
+/** What Publish would approve for the saved form. */
+model SiteOnsiteFormReview {
+  /** The revision the publisher must name when approving this review. */
+  revision: Revision;
+
+  /** The draft's unapproved authors, earliest first. */
+  authors: Author[];
+
+  /** Hosts reached by the version under review, with unfamiliar hosts marked new. */
+  hosts: ReviewHost[];
+}
+
+model SiteOnsiteFormListItem {
+  ...SiteOnsiteFormStatus;
+
+  /** Recorded views over the last 30 Report days. */
+  views: int64;
+
+  /** Period submits divided by period views, or null when there are no recorded views. */
+  submitRate: float64 | null;
+
+  /** New Contacts created by this form over the last 30 Report days. */
+  newContacts: int64;
+}
+
+model OnsiteFormFigures {
+  views: int64;
+  closes: int64;
+
+  /** Clicks on URL buttons, across capture and success. */
+  clicks: int64;
+
+  /** Submits divided by recorded views, or null when there are no recorded views. */
+  submitRate: float64 | null;
+
+  submits: int64;
+  newContacts: int64;
+
+  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  emailConfirmations: int64;
+}
+
+model OnsiteFormReportDay {
+  ...OnsiteFormFigures;
+
+  /** The Report day, YYYY-MM-DD in the Workspace time zone. */
+  day: string;
+}
+
+model OnsiteFormReport {
+  totals: OnsiteFormFigures;
+
+  /** The last 30 Report days across all form versions and devices, oldest first. */
+  daily: OnsiteFormReportDay[];
+}
+
+@route("/workspaces/{workspaceId}/onsite-forms/{id}/report")
+@tag("Site On-site forms")
+namespace SiteOnsiteFormReports {
+  @get
+  @requiresPermissions(#[])
+  op get(@path workspaceId: EntityId, @path id: EntityId):
+    | OnsiteFormReport
+    | Problem;
+}
+
 @tag("Site On-site forms")
 interface SiteOnsiteForms {
+  /** List a Workspace's kept or archived On-site forms. */
+  @listsResource(SiteOnsiteFormResource)
+  @autoRoute
+  @get
+  @requiresPermissions(#[])
+  list(
+    ...ResourceCollectionParameters<SiteOnsiteFormResource>,
+    ...PageQuery,
+    ...ArchivedFilter,
+    ...SiteListSearch,
+  ): Page<SiteOnsiteFormListItem> | Problem;
+
+  /** Read the form's activity and editable definition, including for archived forms. */
+  @readsResource(SiteOnsiteFormResource)
+  @autoRoute
+  @get
+  @requiresPermissions(#[])
+  get(...ResourceParameters<SiteOnsiteFormResource>):
+    | SiteOnsiteFormDetail
+    | Problem;
+
   /** Create an inactive form with a draft. */
   @createsResource(SiteOnsiteFormResource)
   @autoRoute
@@ -98,13 +213,40 @@ interface SiteOnsiteForms {
   update(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: SiteOnsiteFormInput,
-  ): SiteOnsiteFormResource | Problem;
+  ): SiteOnsiteFormDetail | Problem;
+
+  /** Issue a temporary preview of the saved revision. */
+  @action("preview")
+  @autoRoute
+  @requiresPermissions(#[])
+  preview(
+    ...ResourceParameters<SiteOnsiteFormResource>,
+    @body body: RevisionInput,
+  ): SiteOnsiteFormPreview | Problem;
 
   /** Make the approved definition live. */
   @action("publish")
   @autoRoute
   @requiresPermissions(#[Permission.onsiteFormsPublish])
   publish(
+    ...ResourceParameters<SiteOnsiteFormResource>,
+    @body body: RevisionInput,
+  ): SiteOnsiteFormResource | Problem;
+
+  /** Review a saved draft or the live version that would be reactivated. */
+  @action("review")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  review(...ResourceParameters<SiteOnsiteFormResource>):
+    | SiteOnsiteFormReview
+    | Problem;
+
+  /** Drop the named draft and its approvals while keeping the live version. */
+  @action("revert")
+  @autoRoute
+  @requiresPermissions(#[])
+  revert(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: RevisionInput,
   ): SiteOnsiteFormResource | Problem;
@@ -132,4 +274,9 @@ interface SiteOnsiteForms {
   unarchive(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormResource
     | Problem;
+}
+
+/** A temporary reference to a saved On-site form draft. */
+model SiteOnsiteFormPreview {
+  token: string;
 }

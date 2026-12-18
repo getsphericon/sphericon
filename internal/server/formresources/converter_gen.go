@@ -7,6 +7,7 @@ import (
 	"fmt"
 	altchalibgo "github.com/altcha-org/altcha-lib-go"
 	onsiteform "github.com/getsphericon/sphericon/ent/onsiteform"
+	onsiteformdailyfigures "github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	forms "github.com/getsphericon/sphericon/gen/forms"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -36,6 +37,18 @@ func (c *ConverterImpl) Challenge(source altchalibgo.Challenge) forms.FormChalle
 	formsapiFormChallenge.Signature = source.Signature
 	formsapiFormChallenge.MaxNumber = source.MaxNumber
 	return formsapiFormChallenge
+}
+func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdailyfigures.Device {
+	var onsiteformdailyfiguresDevice onsiteformdailyfigures.Device
+	switch source {
+	case forms.SiteOnsiteFormDeviceDesktop:
+		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceDesktop
+	case forms.SiteOnsiteFormDeviceMobile:
+		onsiteformdailyfiguresDevice = onsiteformdailyfigures.DeviceMobile
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdailyfiguresDevice
 }
 func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDisplayRules {
 	var formsapiFormDisplayRules forms.FormDisplayRules
@@ -75,6 +88,12 @@ func (c *ConverterImpl) Format(source onsiteform.Format) forms.SiteOnsiteFormFor
 	}
 	return formsapiSiteOnsiteFormFormat
 }
+func (c *ConverterImpl) PreviewContent(source onsiteforms.PreviewContent) forms.FormPreviewContent {
+	var formsapiFormPreviewContent forms.FormPreviewContent
+	formsapiFormPreviewContent.Format = c.Format(source.Format)
+	formsapiFormPreviewContent.Content = formDocument(source.Content)
+	return formsapiFormPreviewContent
+}
 func (c *ConverterImpl) Proof(source forms.FormProof) altchalibgo.Payload {
 	var altchaPayload altchalibgo.Payload
 	altchaPayload.Algorithm = source.Algorithm
@@ -88,7 +107,7 @@ func (c *ConverterImpl) PublishedContent(source onsiteforms.PublicContent) forms
 	var formsapiPublishedFormContent forms.PublishedFormContent
 	formsapiPublishedFormContent.ID = forms.EntityId(source.ID)
 	formsapiPublishedFormContent.Version = forms.EntityId(source.Version)
-	formsapiPublishedFormContent.Content = c.onsiteformdefContentToFormsapiFormContent(source.Content)
+	formsapiPublishedFormContent.Content = formDocument(source.Content)
 	return formsapiPublishedFormContent
 }
 func (c *ConverterImpl) PublishedForms(source []onsiteforms.PublicForm) []forms.PublishedForm {
@@ -98,15 +117,6 @@ func (c *ConverterImpl) PublishedForms(source []onsiteforms.PublicForm) []forms.
 		formsapiPublishedFormList[i] = c.onsiteformsPublicFormToFormsapiPublishedForm(source[i])
 	}
 	return formsapiPublishedFormList
-}
-func (c *ConverterImpl) onsiteformdefContentToFormsapiFormContent(source onsiteformdef.Content) forms.FormContent {
-	var formsapiFormContent forms.FormContent
-	formsapiFormContent.Title = source.Title
-	formsapiFormContent.Description = formOptString(source.Description)
-	formsapiFormContent.Email = formOptBool(source.Email)
-	formsapiFormContent.FirstName = formOptBool(source.FirstName)
-	formsapiFormContent.PermissionStatement = formOptString(source.PermissionStatement)
-	return formsapiFormContent
 }
 func (c *ConverterImpl) onsiteformsPublicFormToFormsapiPublishedForm(source onsiteforms.PublicForm) forms.PublishedForm {
 	var formsapiPublishedForm forms.PublishedForm

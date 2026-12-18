@@ -49,17 +49,17 @@ model FormEntryCampaign {
 }
 
 /** Public display rules. Conditions from Segments and Visitor attributes stay private. */
-model FormDisplayRules {
+model FormDisplayRulesOf<URLRule, EntryCampaign> {
   @minValue(0)
   @maxValue(86400)
   delaySeconds?: int32;
 
-  urlInclude?: SiteOnsiteFormURLRule;
-  urlExclude?: SiteOnsiteFormURLRule;
+  urlInclude?: URLRule;
+  urlExclude?: URLRule;
   device?: SiteOnsiteFormDevice;
   visitor?: FormVisitKind;
-  entryCampaign?: FormEntryCampaign;
-  entryReferrer?: SiteOnsiteFormURLRule;
+  entryCampaign?: EntryCampaign;
+  entryReferrer?: URLRule;
 
   /** Wait for an explicit site request to show the form. */
   manual?: boolean;
@@ -96,4 +96,14 @@ enum SiteOnsiteFormFormat {
   slideIn: "slide-in",
   bar,
   embedded,
+}
+
+model FormResponseContext {
+  @maxLength(2048)
+  page?: string;
+
+  @maxLength(2048)
+  entryReferrer?: string;
+
+  entryCampaign?: FormEntryCampaign;
 }

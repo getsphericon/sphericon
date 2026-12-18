@@ -324,6 +324,9 @@ func (CollectOkResponseOk) AllValues() []CollectOkResponseOk {
 	}
 }
 
+// CollectOnsiteFormObservationsCreateNoContent is response for CollectOnsiteFormObservationsCreate operation.
+type CollectOnsiteFormObservationsCreateNoContent struct{}
+
 // A Telegram start link for a visitor: pressing Start in the bot binds the chat to the visitor, which
 // reaches no contact until a proven identify hands it over, or to the contact an identity token
 // proves. The link works once.
@@ -432,6 +435,103 @@ func (s *FieldProblem) SetDetail(val string) {
 	s.Detail = val
 }
 
+// UTM values from the start of the visit. Configured values must all match.
+// Ref: #/components/schemas/FormEntryCampaign
+type FormEntryCampaign struct {
+	Source   OptString `json:"source"`
+	Medium   OptString `json:"medium"`
+	Campaign OptString `json:"campaign"`
+	Term     OptString `json:"term"`
+	Content  OptString `json:"content"`
+}
+
+// GetSource returns the value of Source.
+func (s *FormEntryCampaign) GetSource() OptString {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *FormEntryCampaign) GetMedium() OptString {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *FormEntryCampaign) GetCampaign() OptString {
+	return s.Campaign
+}
+
+// GetTerm returns the value of Term.
+func (s *FormEntryCampaign) GetTerm() OptString {
+	return s.Term
+}
+
+// GetContent returns the value of Content.
+func (s *FormEntryCampaign) GetContent() OptString {
+	return s.Content
+}
+
+// SetSource sets the value of Source.
+func (s *FormEntryCampaign) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *FormEntryCampaign) SetMedium(val OptString) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *FormEntryCampaign) SetCampaign(val OptString) {
+	s.Campaign = val
+}
+
+// SetTerm sets the value of Term.
+func (s *FormEntryCampaign) SetTerm(val OptString) {
+	s.Term = val
+}
+
+// SetContent sets the value of Content.
+func (s *FormEntryCampaign) SetContent(val OptString) {
+	s.Content = val
+}
+
+// Ref: #/components/schemas/FormResponseContext
+type FormResponseContext struct {
+	Page          OptString            `json:"page"`
+	EntryReferrer OptString            `json:"entryReferrer"`
+	EntryCampaign OptFormEntryCampaign `json:"entryCampaign"`
+}
+
+// GetPage returns the value of Page.
+func (s *FormResponseContext) GetPage() OptString {
+	return s.Page
+}
+
+// GetEntryReferrer returns the value of EntryReferrer.
+func (s *FormResponseContext) GetEntryReferrer() OptString {
+	return s.EntryReferrer
+}
+
+// GetEntryCampaign returns the value of EntryCampaign.
+func (s *FormResponseContext) GetEntryCampaign() OptFormEntryCampaign {
+	return s.EntryCampaign
+}
+
+// SetPage sets the value of Page.
+func (s *FormResponseContext) SetPage(val OptString) {
+	s.Page = val
+}
+
+// SetEntryReferrer sets the value of EntryReferrer.
+func (s *FormResponseContext) SetEntryReferrer(val OptString) {
+	s.EntryReferrer = val
+}
+
+// SetEntryCampaign sets the value of EntryCampaign.
+func (s *FormResponseContext) SetEntryCampaign(val OptFormEntryCampaign) {
+	s.EntryCampaign = val
+}
+
 type IdentifyPhone string
 
 type IdentifySubjectId string
@@ -451,6 +551,370 @@ func (s *JsonObject) init() JsonObject {
 		*s = m
 	}
 	return m
+}
+
+// Ref: #/components/schemas/OnsiteFormObservationDevice
+type OnsiteFormObservationDevice string
+
+const (
+	OnsiteFormObservationDeviceDesktop OnsiteFormObservationDevice = "desktop"
+	OnsiteFormObservationDeviceMobile  OnsiteFormObservationDevice = "mobile"
+	OnsiteFormObservationDeviceUnknown OnsiteFormObservationDevice = "unknown"
+)
+
+// AllValues returns all OnsiteFormObservationDevice values.
+func (OnsiteFormObservationDevice) AllValues() []OnsiteFormObservationDevice {
+	return []OnsiteFormObservationDevice{
+		OnsiteFormObservationDeviceDesktop,
+		OnsiteFormObservationDeviceMobile,
+		OnsiteFormObservationDeviceUnknown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormObservationDevice) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormObservationDeviceDesktop:
+		return []byte(s), nil
+	case OnsiteFormObservationDeviceMobile:
+		return []byte(s), nil
+	case OnsiteFormObservationDeviceUnknown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormObservationDevice) UnmarshalText(data []byte) error {
+	switch OnsiteFormObservationDevice(data) {
+	case OnsiteFormObservationDeviceDesktop:
+		*s = OnsiteFormObservationDeviceDesktop
+		return nil
+	case OnsiteFormObservationDeviceMobile:
+		*s = OnsiteFormObservationDeviceMobile
+		return nil
+	case OnsiteFormObservationDeviceUnknown:
+		*s = OnsiteFormObservationDeviceUnknown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A live form interaction sent only with Tracker consent.
+// Ref: #/components/schemas/OnsiteFormObservationInput
+type OnsiteFormObservationInput struct {
+	FormId    EntityId `json:"formId"`
+	VersionId EntityId `json:"versionId"`
+	VisitorId string   `json:"visitorId"`
+	// Generate one ID per observation and reuse it on retries.
+	ClientEventId ClientEventId               `json:"clientEventId"`
+	Kind          OnsiteFormObservationKind   `json:"kind"`
+	Step          OnsiteFormObservationStep   `json:"step"`
+	Device        OnsiteFormObservationDevice `json:"device"`
+	Context       OptFormResponseContext      `json:"context"`
+}
+
+// GetFormId returns the value of FormId.
+func (s *OnsiteFormObservationInput) GetFormId() EntityId {
+	return s.FormId
+}
+
+// GetVersionId returns the value of VersionId.
+func (s *OnsiteFormObservationInput) GetVersionId() EntityId {
+	return s.VersionId
+}
+
+// GetVisitorId returns the value of VisitorId.
+func (s *OnsiteFormObservationInput) GetVisitorId() string {
+	return s.VisitorId
+}
+
+// GetClientEventId returns the value of ClientEventId.
+func (s *OnsiteFormObservationInput) GetClientEventId() ClientEventId {
+	return s.ClientEventId
+}
+
+// GetKind returns the value of Kind.
+func (s *OnsiteFormObservationInput) GetKind() OnsiteFormObservationKind {
+	return s.Kind
+}
+
+// GetStep returns the value of Step.
+func (s *OnsiteFormObservationInput) GetStep() OnsiteFormObservationStep {
+	return s.Step
+}
+
+// GetDevice returns the value of Device.
+func (s *OnsiteFormObservationInput) GetDevice() OnsiteFormObservationDevice {
+	return s.Device
+}
+
+// GetContext returns the value of Context.
+func (s *OnsiteFormObservationInput) GetContext() OptFormResponseContext {
+	return s.Context
+}
+
+// SetFormId sets the value of FormId.
+func (s *OnsiteFormObservationInput) SetFormId(val EntityId) {
+	s.FormId = val
+}
+
+// SetVersionId sets the value of VersionId.
+func (s *OnsiteFormObservationInput) SetVersionId(val EntityId) {
+	s.VersionId = val
+}
+
+// SetVisitorId sets the value of VisitorId.
+func (s *OnsiteFormObservationInput) SetVisitorId(val string) {
+	s.VisitorId = val
+}
+
+// SetClientEventId sets the value of ClientEventId.
+func (s *OnsiteFormObservationInput) SetClientEventId(val ClientEventId) {
+	s.ClientEventId = val
+}
+
+// SetKind sets the value of Kind.
+func (s *OnsiteFormObservationInput) SetKind(val OnsiteFormObservationKind) {
+	s.Kind = val
+}
+
+// SetStep sets the value of Step.
+func (s *OnsiteFormObservationInput) SetStep(val OnsiteFormObservationStep) {
+	s.Step = val
+}
+
+// SetDevice sets the value of Device.
+func (s *OnsiteFormObservationInput) SetDevice(val OnsiteFormObservationDevice) {
+	s.Device = val
+}
+
+// SetContext sets the value of Context.
+func (s *OnsiteFormObservationInput) SetContext(val OptFormResponseContext) {
+	s.Context = val
+}
+
+// Ref: #/components/schemas/OnsiteFormObservationKind
+type OnsiteFormObservationKind string
+
+const (
+	OnsiteFormObservationKindShown   OnsiteFormObservationKind = "shown"
+	OnsiteFormObservationKindClosed  OnsiteFormObservationKind = "closed"
+	OnsiteFormObservationKindClicked OnsiteFormObservationKind = "clicked"
+)
+
+// AllValues returns all OnsiteFormObservationKind values.
+func (OnsiteFormObservationKind) AllValues() []OnsiteFormObservationKind {
+	return []OnsiteFormObservationKind{
+		OnsiteFormObservationKindShown,
+		OnsiteFormObservationKindClosed,
+		OnsiteFormObservationKindClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormObservationKind) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormObservationKindShown:
+		return []byte(s), nil
+	case OnsiteFormObservationKindClosed:
+		return []byte(s), nil
+	case OnsiteFormObservationKindClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormObservationKind) UnmarshalText(data []byte) error {
+	switch OnsiteFormObservationKind(data) {
+	case OnsiteFormObservationKindShown:
+		*s = OnsiteFormObservationKindShown
+		return nil
+	case OnsiteFormObservationKindClosed:
+		*s = OnsiteFormObservationKindClosed
+		return nil
+	case OnsiteFormObservationKindClicked:
+		*s = OnsiteFormObservationKindClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/OnsiteFormObservationStep
+type OnsiteFormObservationStep string
+
+const (
+	OnsiteFormObservationStepCapture OnsiteFormObservationStep = "capture"
+	OnsiteFormObservationStepSuccess OnsiteFormObservationStep = "success"
+)
+
+// AllValues returns all OnsiteFormObservationStep values.
+func (OnsiteFormObservationStep) AllValues() []OnsiteFormObservationStep {
+	return []OnsiteFormObservationStep{
+		OnsiteFormObservationStepCapture,
+		OnsiteFormObservationStepSuccess,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormObservationStep) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormObservationStepCapture:
+		return []byte(s), nil
+	case OnsiteFormObservationStepSuccess:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormObservationStep) UnmarshalText(data []byte) error {
+	switch OnsiteFormObservationStep(data) {
+	case OnsiteFormObservationStepCapture:
+		*s = OnsiteFormObservationStepCapture
+		return nil
+	case OnsiteFormObservationStepSuccess:
+		*s = OnsiteFormObservationStepSuccess
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// NewOptFormEntryCampaign returns new OptFormEntryCampaign with value set to v.
+func NewOptFormEntryCampaign(v FormEntryCampaign) OptFormEntryCampaign {
+	return OptFormEntryCampaign{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormEntryCampaign is optional FormEntryCampaign.
+type OptFormEntryCampaign struct {
+	Value FormEntryCampaign
+	Set   bool
+}
+
+// IsSet returns true if OptFormEntryCampaign was set.
+func (o OptFormEntryCampaign) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormEntryCampaign) Reset() {
+	var v FormEntryCampaign
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormEntryCampaign) SetTo(v FormEntryCampaign) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormEntryCampaign) Get() (v FormEntryCampaign, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormEntryCampaign) Or(d FormEntryCampaign) FormEntryCampaign {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormEntryCampaignFromPtr returns new OptFormEntryCampaign with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormEntryCampaignFromPtr(v *FormEntryCampaign) OptFormEntryCampaign {
+	if v == nil {
+		return OptFormEntryCampaign{}
+	}
+	return NewOptFormEntryCampaign(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormEntryCampaign) Ptr() *FormEntryCampaign {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFormResponseContext returns new OptFormResponseContext with value set to v.
+func NewOptFormResponseContext(v FormResponseContext) OptFormResponseContext {
+	return OptFormResponseContext{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormResponseContext is optional FormResponseContext.
+type OptFormResponseContext struct {
+	Value FormResponseContext
+	Set   bool
+}
+
+// IsSet returns true if OptFormResponseContext was set.
+func (o OptFormResponseContext) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormResponseContext) Reset() {
+	var v FormResponseContext
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormResponseContext) SetTo(v FormResponseContext) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormResponseContext) Get() (v FormResponseContext, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormResponseContext) Or(d FormResponseContext) FormResponseContext {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormResponseContextFromPtr returns new OptFormResponseContext with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormResponseContextFromPtr(v *FormResponseContext) OptFormResponseContext {
+	if v == nil {
+		return OptFormResponseContext{}
+	}
+	return NewOptFormResponseContext(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormResponseContext) Ptr() *FormResponseContext {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptInt32 returns new OptInt32 with value set to v.

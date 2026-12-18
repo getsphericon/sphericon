@@ -386,9 +386,13 @@ var (
 	ErrorsOauthRequestInvalid                             = ID{key: "errors.oauth_request_invalid"}
 	ErrorsOauthScopeExceedsGrant                          = ID{key: "errors.oauth_scope_exceeds_grant"}
 	ErrorsOnsiteFormArchived                              = ID{key: "errors.onsite_form.archived"}
+	ErrorsOnsiteFormContentInvalid                        = ID{key: "errors.onsite_form.content_invalid"}
 	ErrorsOnsiteFormNotFound                              = ID{key: "errors.onsite_form.not_found"}
 	ErrorsOnsiteFormNothingToPublish                      = ID{key: "errors.onsite_form.nothing_to_publish"}
 	ErrorsOnsiteFormNothingToRevert                       = ID{key: "errors.onsite_form.nothing_to_revert"}
+	ErrorsOnsiteFormPreviewGone                           = ID{key: "errors.onsite_form.preview_gone"}
+	ErrorsOnsiteFormPreviewInvalid                        = ID{key: "errors.onsite_form.preview_invalid"}
+	ErrorsOnsiteFormPreviewNoDraft                        = ID{key: "errors.onsite_form.preview_no_draft"}
 	ErrorsOnsiteFormRevisionChanged                       = ID{key: "errors.onsite_form.revision_changed"}
 	ErrorsOnsiteFormScheduleInvalid                       = ID{key: "errors.onsite_form.schedule_invalid"}
 	ErrorsOperationClosedToTokens                         = ID{key: "errors.operation_closed_to_tokens"}

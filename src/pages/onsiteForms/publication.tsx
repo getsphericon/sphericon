@@ -1,0 +1,111 @@
+import { Button, Text } from '@mantine/core'
+import { useIsMutating, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { ReviewBlock } from '../../components/ReviewBlock.tsx'
+import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
+import {
+  siteOnsiteFormsPublishMutation,
+  siteOnsiteFormsRevertMutation,
+  siteOnsiteFormsReviewOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useReviewModal } from '../../hooks/useReviewModal.tsx'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
+import { formDraftSaveKey } from './mutations.ts'
+
+export function FormPublication({
+  form,
+  workspaceId,
+}: {
+  form: SiteOnsiteFormStatus
+  workspaceId: string
+}) {
+  const { t } = useTranslation()
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const canPublish = can(workspace, 'onsite_forms:publish')
+  const saving = useIsMutating({ mutationKey: formDraftSaveKey(workspaceId, form.id) }) > 0
+  const confirm = useConfirmation()
+  const path = { workspaceId, id: form.id }
+  const errorTitle = t(($) => $.onsiteForms.actionError)
+  const publish = useResourceMutation({
+    mutation: siteOnsiteFormsPublishMutation(),
+    successMessage: t(($) => $.onsiteForms.published),
+    errorTitle,
+  })
+  const revert = useResourceMutation({
+    mutation: siteOnsiteFormsRevertMutation(),
+    successMessage: t(($) => $.onsiteForms.reverted),
+    errorTitle,
+  })
+  const pending = publish.isPending || revert.isPending || saving
+  const reviewTitle = t(($) => $.onsiteForms.reviewPublication)
+  const review = useReviewModal({
+    title: reviewTitle,
+    review: (_request: undefined) => siteOnsiteFormsReviewOptions({ path }),
+    errorTitle: t(($) => $.review.readError),
+    render: (_request, snapshot, close) => (
+      <ReviewConfirmation
+        consequence={t(($) => $.onsiteForms.publishConsequence)}
+        summary={
+          <Text size="sm">
+            {t(($) => $.onsiteForms.reviewRevision, { revision: snapshot.revision })}
+          </Text>
+        }
+        review={<ReviewBlock authors={snapshot.authors} hosts={snapshot.hosts} />}
+        confirmLabel={t(($) => $.draft.publish)}
+        confirmDisabled={!canPublish || pending}
+        onCancel={close}
+        onConfirm={() => {
+          close()
+          publish.mutate({ path, body: { revision: snapshot.revision } })
+        }}
+      >
+        {!canPublish && <Text size="sm">{t(($) => $.onsiteForms.publishPermission)}</Text>}
+      </ReviewConfirmation>
+    ),
+  })
+
+  if (form.archivedAt) {
+    return null
+  }
+
+  const hasDraft = form.draftVersion !== null
+  const hasLive = form.liveVersion !== null
+  const canReview = hasDraft || (hasLive && form.activityState === 'inactive')
+  return (
+    <>
+      {hasDraft && hasLive && (
+        <Button
+          variant="default"
+          disabled={pending || review.reading}
+          onClick={() => {
+            const { revision } = form
+            confirm({
+              title: t(($) => $.draft.revertTitle),
+              description: t(($) => $.draft.revertDescription),
+              confirmLabel: t(($) => $.draft.revert),
+              onConfirm: () => revert.mutate({ path, body: { revision } }),
+            })
+          }}
+        >
+          {t(($) => $.draft.revert)}
+        </Button>
+      )}
+      {canReview && (
+        <Button
+          variant="default"
+          disabled={pending}
+          loading={review.reading}
+          onClick={() => review.open(undefined)}
+        >
+          {reviewTitle}
+        </Button>
+      )}
+      {review.modal}
+    </>
+  )
+}

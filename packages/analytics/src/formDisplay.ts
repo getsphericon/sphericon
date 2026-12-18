@@ -1,9 +1,19 @@
+import { v4 as uuid } from 'uuid'
+
+import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
 import { createFormAudience } from './formAudience.ts'
+import { isFormDocument } from './formDocument.ts'
 import { createFormHistory } from './formHistory.ts'
 import type { Visit } from './formHistory.ts'
 import { renderForm } from './formPopup.ts'
+import { forcedLiveFormID } from './formPreviewLink.ts'
+import type { Client } from './generated/collect/client/index.ts'
+import { collectOnsiteFormObservationsCreate } from './generated/collect/sdk.gen.ts'
+import type { OnsiteFormObservationInput } from './generated/collect/types.gen.ts'
 import { formContentReadPath } from './generated/forms/paths.gen.ts'
 import type {
+  FormEntryCampaign,
+  FormResponseContext,
   PublishedForm,
   PublishedFormContent,
   SiteOnsiteFormUrlRule,
@@ -13,7 +23,7 @@ export type PublicForm = PublishedForm
 
 export interface FormDisplayContext {
   granted: () => boolean
-  getVisitorId: () => string | undefined
+  tracker: () => { client: Client; visitorId: string; requests: AbortController } | null
 }
 
 export interface FormPage {
@@ -99,9 +109,7 @@ function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
   )
 }
 
-function formPreviewID(): string | null {
-  return new URLSearchParams(location.search).get('sph_form')
-}
+export { showFormPreview } from './formPreview.ts'
 
 function formReadyAt(form: PublicForm, pageStart: number): number {
   const delay =
@@ -160,7 +168,12 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const clicks = new Set<string>()
   const requests = new Set<string>()
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
-  const audience = createFormAudience({ origin, key }, context, evaluate)
+  const getVisitorId = () => context.tracker()?.visitorId
+  const audience = createFormAudience(
+    { origin, key },
+    { granted: context.granted, getVisitorId },
+    evaluate,
+  )
 
   function qualifies(form: PublicForm): boolean {
     const { rules } = form
@@ -196,7 +209,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     let next = expiresAt
     const now = Date.now()
     const ready = new Map<FormSlot, PublicForm>()
-    const previewID = formPreviewID()
+    const previewID = forcedLiveFormID()
     for (const form of forms) {
       if (previewID && form.id !== previewID) {
         continue
@@ -248,11 +261,57 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         document.hidden ||
         !stillEligible(selected, slot, preview) ||
         published.id !== selected.id ||
-        published.version !== selected.version
+        published.version !== selected.version ||
+        !isFormDocument(published.content)
       ) {
         return
       }
       let submitted = false
+      const getResponseContext = (): FormResponseContext => {
+        const entry = new URLSearchParams(page.visit?.[4])
+        const campaign: FormEntryCampaign = {}
+        for (const name of ['source', 'medium', 'campaign', 'term', 'content'] as const) {
+          const value = entry.get(`utm_${name}`)
+          if (value) {
+            campaign[name] = value
+          }
+        }
+        return {
+          page: (location.origin + location.pathname).slice(0, ResponsePageMaxLength),
+          ...(page.visit?.[5] && {
+            entryReferrer: page.visit[5].slice(0, ResponseEntryReferrerMaxLength),
+          }),
+          ...(Object.keys(campaign).length > 0 && { entryCampaign: campaign }),
+        }
+      }
+      const device = desktop.matches ? 'desktop' : 'mobile'
+      const observe = (
+        kind: OnsiteFormObservationInput['kind'],
+        step: OnsiteFormObservationInput['step'] = 'capture',
+      ) => {
+        if (preview) {
+          return
+        }
+        const tracker = context.tracker()
+        if (!tracker) {
+          return
+        }
+        // Keep the original ID on transport retries and cancel them on consent withdrawal.
+        void collectOnsiteFormObservationsCreate({
+          client: tracker.client,
+          signal: tracker.requests.signal,
+          body: {
+            formId: published.id,
+            versionId: published.version,
+            kind,
+            step,
+            device,
+            clientEventId: uuid(),
+            visitorId: tracker.visitorId,
+            context: getResponseContext(),
+          },
+        }).catch(() => undefined)
+      }
       const dialog = renderForm(
         published.content,
         {
@@ -267,23 +326,28 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
             Date.now() < expiresAt &&
             forms.some(({ version }) => version === selected.version) &&
             stillEligible(selected, slot, preview),
+          onOpen: () => observe('shown'),
         },
-        {
-          origin,
-          key,
-          id: published.id,
-          version: published.version,
-          getVisitorId: context.getVisitorId,
-          preview,
-          onComplete: () => {
-            submitted = true
-            history.record(selected.id, true, page.visit?.[0] ?? 0)
-            audience.invalidate()
-            if (Date.now() < expiresAt) {
-              audience.update(forms)
-            }
-          },
-        },
+        preview
+          ? { preview: true }
+          : {
+              origin,
+              key,
+              id: published.id,
+              version: published.version,
+              device,
+              getVisitorId,
+              getResponseContext,
+              onClick: (step) => observe('clicked', step),
+              onComplete: () => {
+                submitted = true
+                history.record(selected.id, true, page.visit?.[0] ?? 0)
+                audience.invalidate()
+                if (Date.now() < expiresAt) {
+                  audience.update(forms)
+                }
+              },
+            },
       )
       open.set(slot, dialog)
       dialog.addEventListener(
@@ -292,6 +356,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           open.delete(slot)
           if (!preview && !submitted && dialog.dataset.presented) {
             history.record(selected.id, false, page.visit?.[0] ?? 0)
+            observe('closed')
           }
           evaluate()
         },
@@ -309,7 +374,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
 
   function stillEligible(form: PublicForm, slot: FormSlot, preview: boolean): boolean {
     if (preview) {
-      return formPreviewID() === form.id
+      return forcedLiveFormID() === form.id
     }
     return !formEnded(form, Date.now()) && displaySlot(form) === slot && qualifies(form)
   }
@@ -392,7 +457,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       })
     }
     expiresAt = validUntil
-    if (Date.now() < expiresAt && !formPreviewID()) {
+    if (Date.now() < expiresAt && !forcedLiveFormID()) {
       audience.update(forms)
     }
     evaluate()

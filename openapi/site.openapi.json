@@ -112,6 +112,9 @@
       "name": "Site Automations"
     },
     {
+      "name": "Site On-site forms"
+    },
+    {
       "name": "Site Rules"
     },
     {
@@ -155,9 +158,6 @@
     },
     {
       "name": "Site Templates"
-    },
-    {
-      "name": "Site On-site forms"
     },
     {
       "name": "Site Webhooks"
@@ -17511,6 +17511,106 @@
       }
     },
     "/workspaces/{workspaceId}/onsite-forms": {
+      "get": {
+        "operationId": "SiteOnsiteForms_list",
+        "description": "List a Workspace's kept or archived On-site forms.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/ArchivedFilter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteOnsiteFormListItem"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      },
       "post": {
         "operationId": "SiteOnsiteForms_create",
         "description": "Create an inactive form with a draft.",
@@ -17580,6 +17680,66 @@
       }
     },
     "/workspaces/{workspaceId}/onsite-forms/{id}": {
+      "get": {
+        "operationId": "SiteOnsiteForms_get",
+        "description": "Read the form's activity and editable definition, including for archived forms.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      },
       "put": {
         "operationId": "SiteOnsiteForms_update",
         "description": "Save the next draft.",
@@ -17597,7 +17757,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                  "$ref": "#/components/schemas/SiteOnsiteFormDetail"
                 }
               }
             }
@@ -17775,6 +17935,78 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/preview": {
+      "post": {
+        "operationId": "SiteOnsiteForms_preview",
+        "description": "Issue a temporary preview of the saved revision.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/onsite-forms/{id}/publish": {
       "post": {
         "operationId": "SiteOnsiteForms_publish",
@@ -17845,6 +18077,211 @@
           }
         },
         "x-required-permissions": ["onsite_forms:publish"]
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/report": {
+      "get": {
+        "operationId": "SiteOnsiteFormReports_get",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnsiteFormReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/revert": {
+      "post": {
+        "operationId": "SiteOnsiteForms_revert",
+        "description": "Drop the named draft and its approvals while keeping the live version.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/onsite-forms/{id}/review": {
+      "get": {
+        "operationId": "SiteOnsiteForms_review",
+        "description": "Review a saved draft or the live version that would be reactivated.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOnsiteFormReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site On-site forms"],
+        "x-required-permissions": []
       }
     },
     "/workspaces/{workspaceId}/onsite-forms/{id}/unarchive": {
@@ -34059,80 +34496,6 @@
         "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
         "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
       },
-      "FormDisplayRules": {
-        "type": "object",
-        "properties": {
-          "delaySeconds": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0,
-            "maximum": 86400
-          },
-          "urlInclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
-          },
-          "urlExclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
-          },
-          "device": {
-            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
-          },
-          "visitor": {
-            "$ref": "#/components/schemas/FormVisitKind"
-          },
-          "entryCampaign": {
-            "$ref": "#/components/schemas/FormEntryCampaign"
-          },
-          "entryReferrer": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
-          },
-          "manual": {
-            "type": "boolean",
-            "description": "Wait for an explicit site request to show the form."
-          },
-          "showPopupDirectly": {
-            "type": "boolean",
-            "description": "Open a popup directly on touch devices. The default shows its teaser first."
-          },
-          "scrollPercent": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "exitIntent": {
-            "type": "boolean"
-          },
-          "clickSelector": {
-            "type": "string"
-          },
-          "minPages": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
-          },
-          "event": {
-            "type": "string"
-          },
-          "placement": {
-            "type": "string",
-            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
-          },
-          "priority": {
-            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
-          },
-          "closeFrequency": {
-            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
-          },
-          "closeFrequencyDays": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 1,
-            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
-          }
-        },
-        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private."
-      },
       "FormEntryCampaign": {
         "type": "object",
         "properties": {
@@ -34154,6 +34517,22 @@
         },
         "description": "UTM values from the start of the visit. Configured values must all match.",
         "additionalProperties": false
+      },
+      "FormResponseContext": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "entryReferrer": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          }
+        }
       },
       "FormScheduleInput": {
         "type": "object",
@@ -35778,6 +36157,131 @@
           }
         },
         "description": "The occurrence of a once date Trigger an Enrollment was made for: the one it has"
+      },
+      "OnsiteFormFigures": {
+        "type": "object",
+        "required": [
+          "views",
+          "closes",
+          "clicks",
+          "submitRate",
+          "submits",
+          "newContacts",
+          "emailConfirmations"
+        ],
+        "properties": {
+          "views": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "closes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Clicks on URL buttons, across capture and success."
+          },
+          "submitRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Submits divided by recorded views, or null when there are no recorded views."
+          },
+          "submits": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "newContacts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "emailConfirmations": {
+            "type": "integer",
+            "format": "int64",
+            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
+          }
+        }
+      },
+      "OnsiteFormReport": {
+        "type": "object",
+        "required": ["totals", "daily"],
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/OnsiteFormFigures"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnsiteFormReportDay"
+            },
+            "description": "The last 30 Report days across all form versions and devices, oldest first."
+          }
+        }
+      },
+      "OnsiteFormReportDay": {
+        "type": "object",
+        "required": [
+          "views",
+          "closes",
+          "clicks",
+          "submitRate",
+          "submits",
+          "newContacts",
+          "emailConfirmations",
+          "day"
+        ],
+        "properties": {
+          "views": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "closes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Clicks on URL buttons, across capture and success."
+          },
+          "submitRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Submits divided by recorded views, or null when there are no recorded views."
+          },
+          "submits": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "newContacts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "emailConfirmations": {
+            "type": "integer",
+            "format": "int64",
+            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
+          },
+          "day": {
+            "type": "string",
+            "description": "The Report day, YYYY-MM-DD in the Workspace time zone."
+          }
+        }
       },
       "OpenCount": {
         "type": "object",
@@ -46500,6 +47004,11 @@
         },
         "description": "Where to send the user's browser next (back to the client, with a code or an error)"
       },
+      "SiteOnsiteFormActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether an On-site form can be displayed."
+      },
       "SiteOnsiteFormAudience": {
         "type": "string",
         "enum": ["everyone", "anonymous", "known", "inSegment", "notInSegment"],
@@ -46535,16 +47044,10 @@
       },
       "SiteOnsiteFormDefinition": {
         "type": "object",
-        "required": ["title", "description", "audience"],
+        "required": ["content", "audience"],
         "properties": {
-          "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 2000
+          "content": {
+            "description": "The ordered capture and success blocks and copied theme in Puck Data."
           },
           "audience": {
             "$ref": "#/components/schemas/SiteOnsiteFormAudience"
@@ -46552,19 +47055,6 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Segment selected for a membership or exclusion audience."
-          },
-          "email": {
-            "type": "boolean",
-            "description": "Include a required email field."
-          },
-          "firstName": {
-            "type": "boolean",
-            "description": "Include a first-name field mapped to the Contact's first name."
-          },
-          "permissionStatement": {
-            "type": "string",
-            "maxLength": 2000,
-            "description": "Optional text displayed next to the visitor's unchecked permission checkbox."
           },
           "delaySeconds": {
             "type": "integer",
@@ -46642,10 +47132,167 @@
         "description": "The material and local rules a draft will use when published.",
         "additionalProperties": false
       },
+      "SiteOnsiteFormDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "format",
+          "revision",
+          "activityState",
+          "archivedAt",
+          "liveVersion",
+          "draftVersion"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the form was archived, or null while kept."
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version number, or null before the first publication."
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "definition": {
+            "$ref": "#/components/schemas/SiteOnsiteFormEditableDefinition"
+          }
+        },
+        "description": "Publication status and the draft definition, or the live definition when no draft exists."
+      },
       "SiteOnsiteFormDevice": {
         "type": "string",
         "enum": ["desktop", "mobile"],
         "description": "The device type determined by the browser's primary pointer."
+      },
+      "SiteOnsiteFormEditableDefinition": {
+        "type": "object",
+        "required": ["content", "audience"],
+        "properties": {
+          "content": {
+            "description": "The ordered capture and success blocks and copied theme in Puck Data."
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteOnsiteFormAudience"
+          },
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Segment selected for a membership or exclusion audience."
+          },
+          "delaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "urlInclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
+          },
+          "urlExclude": {
+            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
+          },
+          "device": {
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+          },
+          "visitor": {
+            "$ref": "#/components/schemas/FormVisitKind"
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/SiteOnsiteFormReadEntryCampaign"
+          },
+          "entryReferrer": {
+            "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule"
+          },
+          "manual": {
+            "type": "boolean",
+            "description": "Wait for an explicit site request to show the form."
+          },
+          "showPopupDirectly": {
+            "type": "boolean",
+            "description": "Open a popup directly on touch devices. The default shows its teaser first."
+          },
+          "scrollPercent": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "exitIntent": {
+            "type": "boolean"
+          },
+          "clickSelector": {
+            "type": "string"
+          },
+          "minPages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "event": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "description": "The data-sphericon-placement name reserved by the site for an embedded form."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority"
+          },
+          "closeFrequency": {
+            "$ref": "#/components/schemas/SiteOnsiteFormCloseFrequency"
+          },
+          "closeFrequencyDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/SiteOnsiteFormReadSchedule",
+            "description": "Start and end of display. ISO dates or times without an offset use the Workspace zone."
+          }
+        }
       },
       "SiteOnsiteFormFormat": {
         "type": "string",
@@ -46675,10 +47322,155 @@
         "description": "A write replaces the draft of an On-site form.",
         "additionalProperties": false
       },
+      "SiteOnsiteFormListItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "format",
+          "revision",
+          "activityState",
+          "archivedAt",
+          "liveVersion",
+          "draftVersion",
+          "views",
+          "submitRate",
+          "newContacts"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the form was archived, or null while kept."
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version number, or null before the first publication."
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "views": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recorded views over the last 30 Report days."
+          },
+          "submitRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Period submits divided by period views, or null when there are no recorded views."
+          },
+          "newContacts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "New Contacts created by this form over the last 30 Report days."
+          }
+        }
+      },
+      "SiteOnsiteFormPreview": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "description": "A temporary reference to a saved On-site form draft."
+      },
       "SiteOnsiteFormPriority": {
         "type": "string",
         "enum": ["high", "normal", "low"],
         "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormReadEntryCampaign": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "medium": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "description": "UTM values from the start of the visit. Configured values must all match."
+      },
+      "SiteOnsiteFormReadSchedule": {
+        "type": "object",
+        "required": ["startsAt", "endsAt"],
+        "properties": {
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteOnsiteFormReadURLRule": {
+        "type": "object",
+        "required": ["operator", "value"],
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
       },
       "SiteOnsiteFormResource": {
         "type": "object",
@@ -46698,6 +47490,97 @@
           }
         },
         "description": "An On-site form and the revision a Publish approves."
+      },
+      "SiteOnsiteFormReview": {
+        "type": "object",
+        "required": ["revision", "authors", "hosts"],
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision the publisher must name when approving this review."
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "The draft's unapproved authors, earliest first."
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewHost"
+            },
+            "description": "Hosts reached by the version under review, with unfamiliar hosts marked new."
+          }
+        },
+        "description": "What Publish would approve for the saved form."
+      },
+      "SiteOnsiteFormStatus": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "format",
+          "revision",
+          "activityState",
+          "archivedAt",
+          "liveVersion",
+          "draftVersion"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/SiteOnsiteFormFormat"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/SiteOnsiteFormActivityState"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the form was archived, or null while kept."
+          },
+          "liveVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The published version number, or null before the first publication."
+          },
+          "draftVersion": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The unpublished version number, or null when there are no draft changes."
+          }
+        },
+        "description": "Publication state without the versioned definitions."
       },
       "SiteOnsiteFormURLMatch": {
         "type": "string",
@@ -54558,6 +55441,9 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.shown",
+          "onsite_form.closed",
+          "onsite_form.clicked",
           "onsite_form.submitted",
           "contact.created",
           "contact.erased",

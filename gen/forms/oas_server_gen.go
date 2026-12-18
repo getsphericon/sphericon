@@ -32,12 +32,18 @@ type Handler interface {
 	//
 	// GET /content
 	FormContentRead(ctx context.Context, params FormContentReadParams) (FormContentReadRes, error)
+	// FormPreviewRead implements formPreviewRead operation.
+	//
+	// Read a saved draft with a valid preview reference, without caching.
+	//
+	// POST /preview
+	FormPreviewRead(ctx context.Context, req *FormPreviewInput) (*FormPreviewContent, error)
 	// FormSubmitCreate implements formSubmitCreate operation.
 	//
-	// Accept answers against the displayed version once per filling.
+	// Accept answers against the displayed version once per filling or offer an email suggestion.
 	//
 	// POST /submit
-	FormSubmitCreate(ctx context.Context, req *FormSubmitInput) error
+	FormSubmitCreate(ctx context.Context, req *FormSubmitInput) (FormSubmitCreateRes, error)
 	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.

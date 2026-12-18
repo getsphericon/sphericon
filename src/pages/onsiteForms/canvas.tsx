@@ -1,0 +1,121 @@
+import { legacySideBarPlugin } from '@puckeditor/core'
+import type { Config, Slot } from '@puckeditor/core'
+import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
+import type { TFunction } from 'i18next'
+
+import { CanvasChrome, CanvasFrame, CanvasLeaf, FormCanvas } from './CanvasParts.tsx'
+import { blockLabel } from './document.ts'
+
+type LeafProps = {
+  [Name in FormBlock['type']]: Omit<Extract<FormBlock, { type: Name }>['props'], 'id'>
+}
+interface RootProps {
+  capture: Slot
+  success: Slot
+  theme: FormDocument['root']['props']['theme']
+}
+type FormConfig = Config<LeafProps, RootProps>
+
+export const canvasPlugins = [legacySideBarPlugin()]
+export const canvasOverrides = {
+  headerActions: () => <span hidden />,
+  iframe: CanvasFrame,
+  puck: CanvasChrome,
+}
+
+export function canvasConfig(t: TFunction): FormConfig {
+  const textLabel = t(($) => $.onsiteForms.blockText)
+  const labelField = t(($) => $.onsiteForms.label)
+  return {
+    root: {
+      label: t(($) => $.onsiteForms.resourceName),
+      fields: {
+        theme: { type: 'custom', render: () => <span hidden /> },
+        capture: { type: 'slot', label: t(($) => $.onsiteForms.captureStep) },
+        success: {
+          type: 'slot',
+          label: t(($) => $.onsiteForms.successStep),
+          allow: ['Heading', 'Text', 'Image', 'UrlButton', 'CloseButton'],
+        },
+      },
+      render: FormCanvas,
+    },
+    components: {
+      Heading: {
+        label: blockLabel(t, 'Heading'),
+        fields: { text: { type: 'text', label: textLabel } },
+        defaultProps: { text: t(($) => $.onsiteForms.heading) },
+        render: ({ id, text }) => <CanvasLeaf block={{ type: 'Heading', props: { id, text } }} />,
+      },
+      Text: {
+        label: blockLabel(t, 'Text'),
+        fields: { text: { type: 'textarea', label: textLabel } },
+        defaultProps: { text: t(($) => $.onsiteForms.defaultText) },
+        render: ({ id, text }) => <CanvasLeaf block={{ type: 'Text', props: { id, text } }} />,
+      },
+      Image: {
+        label: blockLabel(t, 'Image'),
+        fields: {
+          url: { type: 'text', label: t(($) => $.onsiteForms.imageUrl) },
+          alt: { type: 'text', label: t(($) => $.onsiteForms.alternativeText) },
+        },
+        defaultProps: { url: '', alt: '' },
+        render: ({ id, url, alt }) => (
+          <CanvasLeaf block={{ type: 'Image', props: { id, url, alt } }} />
+        ),
+      },
+      UrlButton: {
+        label: blockLabel(t, 'UrlButton'),
+        fields: {
+          label: { type: 'text', label: labelField },
+          url: { type: 'text', label: t(($) => $.onsiteForms.destinationUrl) },
+        },
+        defaultProps: { label: t(($) => $.onsiteForms.urlButtonBlock), url: '' },
+        render: ({ id, label, url }) => (
+          <CanvasLeaf block={{ type: 'UrlButton', props: { id, label, url } }} />
+        ),
+      },
+      CloseButton: {
+        label: blockLabel(t, 'CloseButton'),
+        fields: { label: { type: 'text', label: labelField } },
+        defaultProps: { label: t(($) => $.actions.close) },
+        render: ({ id, label }) => (
+          <CanvasLeaf block={{ type: 'CloseButton', props: { id, label } }} />
+        ),
+      },
+      Email: {
+        label: blockLabel(t, 'Email'),
+        fields: { label: { type: 'text', label: labelField } },
+        defaultProps: { label: t(($) => $.onsiteForms.emailBlock) },
+        render: ({ id, label }) => <CanvasLeaf block={{ type: 'Email', props: { id, label } }} />,
+      },
+      FirstName: {
+        label: blockLabel(t, 'FirstName'),
+        fields: { label: { type: 'text', label: labelField } },
+        defaultProps: { label: t(($) => $.onsiteForms.firstNameBlock) },
+        render: ({ id, label }) => (
+          <CanvasLeaf block={{ type: 'FirstName', props: { id, label } }} />
+        ),
+      },
+      Permission: {
+        label: blockLabel(t, 'Permission'),
+        fields: { label: { type: 'textarea', label: labelField } },
+        defaultProps: { label: t(($) => $.onsiteForms.permissionLabel) },
+        render: ({ id, label }) => (
+          <CanvasLeaf block={{ type: 'Permission', props: { id, label } }} />
+        ),
+      },
+      Button: {
+        label: blockLabel(t, 'Button'),
+        fields: {
+          label: { type: 'text', label: labelField },
+          action: { type: 'custom', render: () => <span hidden /> },
+        },
+        defaultProps: { label: t(($) => $.onsiteForms.submit), action: 'submit' },
+        render: ({ id, label, action }) => (
+          <CanvasLeaf block={{ type: 'Button', props: { id, label, action } }} />
+        ),
+      },
+    },
+  }
+}

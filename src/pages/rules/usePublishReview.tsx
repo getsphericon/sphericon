@@ -24,7 +24,7 @@ export function usePublishReview() {
     review: (request: PublishRequest) =>
       siteRulesReviewOptions({ path: { workspaceId, id: request.ruleId } }),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
-    render: (request, revision, close) => (
+    render: (request, { revision }, close) => (
       <PublishReview
         ruleId={request.ruleId}
         onCancel={close}

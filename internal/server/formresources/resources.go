@@ -5,8 +5,10 @@ import (
 	"time"
 
 	altcha "github.com/altcha-org/altcha-lib-go"
+	"github.com/go-faster/jx"
 
 	"github.com/getsphericon/sphericon/ent/onsiteform"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -17,6 +19,7 @@ import (
 // goverter:converter
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
+// goverter:extend formDocument
 // goverter:extend formTimestamp
 // goverter:extend formOptString
 // goverter:extend formOptInt
@@ -34,11 +37,14 @@ type Converter interface {
 	// goverter:enum:transform value
 	Format(source onsiteform.Format) formsapi.SiteOnsiteFormFormat
 	// goverter:enum:transform value
+	Device(source formsapi.SiteOnsiteFormDevice) onsiteformdailyfigures.Device
+	// goverter:enum:transform value
 	Audience(source onsiteforms.PublicAudience) formsapi.FormPublicAudience
 	// goverter:map URLInclude UrlInclude
 	// goverter:map URLExclude UrlExclude
 	DisplayRules(source onsiteformdef.Rules) formsapi.FormDisplayRules
 	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
+	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
 	Challenge(source altcha.Challenge) formsapi.FormChallenge
 	Proof(source formsapi.FormProof) altcha.Payload
 }
@@ -95,4 +101,8 @@ func formOptTimestamp(source *time.Time) formsapi.OptTimestamp {
 		return formsapi.OptTimestamp{}
 	}
 	return formsapi.NewOptTimestamp(formTimestamp(*source))
+}
+
+func formDocument(content onsiteformdef.Content) jx.Raw {
+	return jx.Raw(onsiteformdef.ContentJSON(content))
 }

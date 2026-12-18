@@ -2,6 +2,7 @@ package contactevents
 
 import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -78,6 +79,8 @@ type MarketingConfirmed struct {
 	Wording string `json:"wording,omitempty"`
 	Source  string `json:"source,omitempty"`
 	Brand   string `json:"brand,omitempty"`
+	// Form is read only by the synchronous report subscriber.
+	Form *linktarget.ConfirmationForm `json:"-"`
 }
 
 func (*MarketingConfirmed) EventName() string  { return systemevent.MarketingConfirmed }

@@ -23,6 +23,9 @@ var (
 	rn5AllowedHeaders = map[string]string{
 		"POST": "Content-Type,X-Collect-Key",
 	}
+	rn6AllowedHeaders = map[string]string{
+		"POST": "Content-Type,X-Collect-Key",
+	}
 )
 
 func (s *Server) cutPrefix(path string) (string, bool) {
@@ -150,6 +153,31 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					return
 				}
 
+			case 'o': // Prefix: "onsite-form-observations"
+
+				if l := len("onsite-form-observations"); len(elem) >= l && elem[0:l] == "onsite-form-observations" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					// Leaf node.
+					switch r.Method {
+					case "POST":
+						s.handleCollectOnsiteFormObservationsCreateRequest([0]string{}, elemIsEscaped, w, r)
+					default:
+						s.notAllowed(w, r, notAllowedParams{
+							allowedMethods: "POST",
+							allowedHeaders: rn5AllowedHeaders,
+							acceptPost:     "application/json",
+							acceptPatch:    "",
+						})
+					}
+
+					return
+				}
+
 			case 't': // Prefix: "telegram-start-links"
 
 				if l := len("telegram-start-links"); len(elem) >= l && elem[0:l] == "telegram-start-links" {
@@ -166,7 +194,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "POST",
-							allowedHeaders: rn5AllowedHeaders,
+							allowedHeaders: rn6AllowedHeaders,
 							acceptPost:     "application/json",
 							acceptPatch:    "",
 						})
@@ -342,6 +370,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						r.operationID = "CollectLinkIdentities_create"
 						r.operationGroup = ""
 						r.pathPattern = "/link-identities"
+						r.args = args
+						r.count = 0
+						return r, true
+					default:
+						return
+					}
+				}
+
+			case 'o': // Prefix: "onsite-form-observations"
+
+				if l := len("onsite-form-observations"); len(elem) >= l && elem[0:l] == "onsite-form-observations" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					// Leaf node.
+					switch method {
+					case "POST":
+						r.name = CollectOnsiteFormObservationsCreateOperation
+						r.summary = ""
+						r.operationID = "CollectOnsiteFormObservations_create"
+						r.operationGroup = ""
+						r.pathPattern = "/onsite-form-observations"
 						r.args = args
 						r.count = 0
 						return r, true

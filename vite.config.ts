@@ -92,6 +92,8 @@ export default defineConfig({
     include: [
       '@mantine/code-highlight',
       'react-dom/client',
+      '@puckeditor/core',
+      'preact',
       '@blocknote/core',
       '@blocknote/core/locales',
       '@blocknote/mantine',

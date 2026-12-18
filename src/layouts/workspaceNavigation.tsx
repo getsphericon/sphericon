@@ -31,6 +31,7 @@ import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contac
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as onsiteFormsRoute } from '../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/suppressions/index.tsx'
@@ -158,6 +159,13 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         route: rulesRoute,
         label: t(($) => $.nav.rules),
         icon: <resourceIcons.rule size={18} />,
+      },
+    },
+    {
+      page: {
+        route: onsiteFormsRoute,
+        label: t(($) => $.nav.onsiteForms),
+        icon: <IconForms size={18} />,
       },
     },
     { group: { label: t(($) => $.nav.people), icon: <IconUsers size={18} />, pages: people } },

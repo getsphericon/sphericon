@@ -64,14 +64,6 @@ export type FormConfig = {
   forms: Array<PublishedForm>;
 };
 
-export type FormContent = {
-  title: string;
-  description?: string;
-  email?: boolean;
-  firstName?: boolean;
-  permissionStatement?: string;
-};
-
 /**
  * Public display rules. Conditions from Segments and Visitor attributes stay private.
  */
@@ -108,6 +100,10 @@ export type FormDisplayRules = {
   closeFrequencyDays?: number;
 };
 
+export type FormEmailTypo = {
+  suggestedEmail: EmailAddress;
+};
+
 /**
  * UTM values from the start of the visit. Configured values must all match.
  */
@@ -138,6 +134,22 @@ export type FormLookup = {
   version: EntityId;
 };
 
+export type FormPreviewContent = {
+  format: SiteOnsiteFormFormat;
+  /**
+   * The saved capture and success document.
+   */
+  content: unknown;
+};
+
+/**
+ * A temporary draft reference and the Workspace collect key from the page.
+ */
+export type FormPreviewInput = {
+  key: string;
+  token: string;
+};
+
 export type FormProof = {
   algorithm: string;
   salt: string;
@@ -154,6 +166,12 @@ export const FormPublicAudience = {
 
 export type FormPublicAudience = typeof FormPublicAudience[keyof typeof FormPublicAudience];
 
+export type FormResponseContext = {
+  page?: string;
+  entryReferrer?: string;
+  entryCampaign?: FormEntryCampaign;
+};
+
 export type FormSubmitInput = {
   /**
    * Public Workspace collect key from the snippet.
@@ -164,9 +182,18 @@ export type FormSubmitInput = {
   submissionId: string;
   proof: FormProof;
   email?: EmailAddress;
+  /**
+   * The exact email the visitor explicitly chose after reviewing a suggestion.
+   */
+  reviewedEmail?: EmailAddress;
   firstName?: string;
   visitorId?: string;
   permission?: boolean;
+  device?: SiteOnsiteFormDevice;
+  /**
+   * Page context collected only with Tracker consent.
+   */
+  context?: FormResponseContext;
 };
 
 /**
@@ -378,7 +405,10 @@ export type PublishedForm = {
 export type PublishedFormContent = {
   id: EntityId;
   version: EntityId;
-  content: FormContent;
+  /**
+   * The exact document approved for this version.
+   */
+  content: unknown;
 };
 
 /**
@@ -687,6 +717,36 @@ export type FormContentReadResponses = {
 
 export type FormContentReadResponse = FormContentReadResponses[keyof FormContentReadResponses];
 
+export type FormPreviewReadData = {
+  body: FormPreviewInput;
+  path?: never;
+  query?: never;
+  url: '/preview';
+};
+
+export type FormPreviewReadErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type FormPreviewReadError = FormPreviewReadErrors[keyof FormPreviewReadErrors];
+
+export type FormPreviewReadResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: FormPreviewContent;
+};
+
+export type FormPreviewReadResponse = FormPreviewReadResponses[keyof FormPreviewReadResponses];
+
 export type FormSubmitCreateData = {
   body: FormSubmitInput;
   path?: never;
@@ -709,6 +769,10 @@ export type FormSubmitCreateErrors = {
 export type FormSubmitCreateError = FormSubmitCreateErrors[keyof FormSubmitCreateErrors];
 
 export type FormSubmitCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: FormEmailTypo;
   /**
    * There is no content to send for this request, but the headers may be useful.
    */

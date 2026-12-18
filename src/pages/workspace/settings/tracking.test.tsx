@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { assert, expect, test } from 'vitest'
 
 // Vite exposes the original JavaScript as a string for the mocked Form host.
 // oxlint-disable-next-line import/default
@@ -7,6 +7,10 @@ import formDisplay from '../../../../internal/server/assets/display.js?raw'
 // oxlint-disable-next-line import/default -- Vite loads the solver source for the mock host.
 import formSolver from '../../../../internal/server/assets/solver.js?raw'
 import browserSdk from '../../../../internal/server/assets/t.js?raw'
+import {
+  formTestDocument,
+  signupFields,
+} from '../../../../packages/analytics/src/formTestDocument.ts'
 import {
   handleSiteLiveEventsList,
   handleSiteTrackingDomainsList,
@@ -254,7 +258,10 @@ test('submits a form from the installed snippet while the Tracking origin is blo
       })
     }),
     http.get(`${formOrigin}/forms/content`, () =>
-      HttpResponse.json({ ...form, content: { title: 'Join our newsletter' } }),
+      HttpResponse.json({
+        ...form,
+        content: formTestDocument('Join our newsletter', signupFields),
+      }),
     ),
     http.get(`${formOrigin}/forms/challenge`, () =>
       HttpResponse.json({ algorithm: 'SHA-256', salt, challenge, signature: 'test', maxNumber: 0 }),
@@ -280,16 +287,26 @@ test('submits a form from the installed snippet while the Tracking origin is blo
     await expect.poll(() => trackingAttempts).toEqual([`${trackerUrl}/collect/events`])
     await expect.poll(() => customerForm(customer)?.open).toBe(true)
     expect(loadedSolvers).toEqual([])
-    const submit = customerForm(customer)?.querySelector<HTMLButtonElement>('button[type=submit]')
-    expect(submit && getComputedStyle(submit).display).toBe('inline-block')
-    submit?.click()
+    const popup = customerForm(customer)
+    const email = popup?.querySelector<HTMLInputElement>('input[type=email]')
+    const submit = popup?.querySelector<HTMLButtonElement>('button[type=submit]')
+    assert(email)
+    assert(submit)
+    expect(getComputedStyle(submit).display).toBe('inline-block')
+    email.value = 'reader@example.com'
+    submit.click()
     await expect
       .poll(() => submissions)
-      .toEqual([expect.objectContaining({ ...form, key: collectKey, permission: false })])
+      .toEqual([
+        expect.objectContaining({
+          ...form,
+          key: collectKey,
+          email: 'reader@example.com',
+        }),
+      ])
+    expect(submissions[0]).not.toHaveProperty('permission')
     expect(loadedSolvers).toEqual([`${formOrigin}/forms/solver.js`])
-    await expect
-      .poll(() => customerForm(customer)?.querySelector('output')?.textContent)
-      .toBe('Thank you.')
+    await expect.poll(() => customerForm(customer)?.textContent).toContain('Thank you.')
   } finally {
     customer.remove()
   }

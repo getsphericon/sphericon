@@ -1,28 +1,36 @@
 import { formChallengeCreatePath, formSubmitCreatePath } from './generated/forms/paths.gen.ts'
-import type { FormChallenge, FormSubmitInput } from './generated/forms/types.gen.ts'
+import type {
+  FormChallenge,
+  FormEmailTypo,
+  FormResponseContext,
+  FormSubmitInput,
+  SiteOnsiteFormDevice,
+} from './generated/forms/types.gen.ts'
 
-export interface FormSubmission {
+interface LiveFormSubmission {
   origin: string
   key: string
   id: string
   version: string
+  device?: SiteOnsiteFormDevice
+  getResponseContext?: () => FormResponseContext
   getVisitorId?: () => string | undefined
   onComplete?: () => void
-  preview?: boolean
+  onClick?: (step: 'capture' | 'success') => void
+  preview?: false
 }
+
+export type FormSubmission = LiveFormSubmission | { preview: true }
 
 export class FormClosedError extends Error {}
 
 const requestOptions = { credentials: 'omit', referrerPolicy: 'no-referrer' } as const
 
 export async function submitForm(
-  { origin, key, id, version, getVisitorId, preview }: FormSubmission,
+  { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
   submissionId: string,
-  answers: FormData,
-): Promise<void> {
-  if (preview) {
-    return
-  }
+  { answers, reviewedEmail }: { answers: FormData; reviewedEmail: string | undefined },
+): Promise<FormEmailTypo | undefined> {
   const challengeURL = new URL(formChallengeCreatePath, origin)
   challengeURL.search = new URLSearchParams({ key, id, version, submissionId }).toString()
   const challengeResponse = await fetch(challengeURL, requestOptions)
@@ -38,6 +46,7 @@ export async function submitForm(
   }
   const proof = { algorithm, salt, challenge: hash, signature, number: solution.number }
   const visitorId = getVisitorId?.()
+  const context = visitorId ? getResponseContext?.() : undefined
   const email = answers.get('email')
   const firstName = answers.get('firstName')
   const body: FormSubmitInput = {
@@ -46,9 +55,12 @@ export async function submitForm(
     version,
     submissionId,
     proof,
-    permission: answers.has('permission'),
+    ...(answers.has('permission') && { permission: true }),
     ...(visitorId && { visitorId }),
+    ...(device && { device }),
+    ...(context && { context }),
     ...(typeof email === 'string' && { email }),
+    ...(reviewedEmail === email && { reviewedEmail }),
     ...(typeof firstName === 'string' && { firstName }),
   }
   const response = await fetch(new URL(formSubmitCreatePath, origin), {
@@ -60,7 +72,12 @@ export async function submitForm(
   if (response.status === 410) {
     throw new FormClosedError('This form is no longer accepting submissions.')
   }
+  if (response.status === 200) {
+    const warning: FormEmailTypo = await response.json()
+    return warning
+  }
   if (response.status !== 204) {
     throw new Error('Form submission refused')
   }
+  return undefined
 }

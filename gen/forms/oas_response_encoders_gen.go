@@ -220,10 +220,41 @@ func encodeFormContentReadResponse(response FormContentReadRes, w http.ResponseW
 	}
 }
 
-func encodeFormSubmitCreateResponse(response *FormSubmitCreateNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
+func encodeFormPreviewReadResponse(response *FormPreviewContent, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
 
 	return nil
+}
+
+func encodeFormSubmitCreateResponse(response FormSubmitCreateRes, w http.ResponseWriter, span trace.Span) error {
+	switch response := response.(type) {
+	case *FormEmailTypo:
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(200)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *FormSubmitCreateNoContent:
+		w.WriteHeader(204)
+
+		return nil
+
+	default:
+		return errors.Errorf("unexpected response type: %T", response)
+	}
 }
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {

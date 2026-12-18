@@ -9,6 +9,10 @@ const POLICY_LIFETIME_MS = 60_000
 const POLICY_TIMEOUT_MS = 5000
 const RETRY_BASE_MS = 1000
 
+export function formOrigin(config: TrackerConfig, scriptOrigin: string | undefined): string {
+  return config.formUrl || scriptOrigin || config.baseUrl || window.location.origin
+}
+
 // The Form host serves one cacheable configuration for the tracker and the lazy form display code.
 export function observeWorkspaceConfig(
   config: TrackerConfig,
@@ -18,7 +22,7 @@ export function observeWorkspaceConfig(
     suspend: () => void
   },
 ) {
-  const origin = config.formUrl || scriptOrigin || config.baseUrl || window.location.origin
+  const origin = formOrigin(config, scriptOrigin)
   const display = loadFormDisplay(origin, config.collectKey, context)
   let timer: number | undefined
   let loading = false
