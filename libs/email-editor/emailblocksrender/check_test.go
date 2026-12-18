@@ -263,8 +263,9 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 		prefix string
 		call   func(emailblocks.Style) error
 	}{
-		"with a document": {"style.", func(s emailblocks.Style) error { return emailblocksrender.Check([]byte(`[]`), s) }},
-		"alone":           {"", emailblocksrender.CheckStyle},
+		"with a document":        {"style.", func(s emailblocks.Style) error { return emailblocksrender.Check([]byte(`[]`), s) }},
+		"alone":                  {"", func(s emailblocks.Style) error { return emailblocksrender.CheckStyle(s, "") }},
+		"message without blocks": {"style.", func(s emailblocks.Style) error { return emailblocksrender.CheckStyle(s, "style") }},
 	} {
 		for _, tc := range styleRefusals {
 			t.Run(name+"/"+tc.name, func(t *testing.T) {
@@ -280,7 +281,7 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 }
 
 func TestCheckStyleTakesTheBrandKitsStyle(t *testing.T) {
-	err := emailblocksrender.CheckStyle(style)
+	err := emailblocksrender.CheckStyle(style, "")
 
 	require.NoError(t, err)
 }

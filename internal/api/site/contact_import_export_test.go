@@ -15,7 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -28,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -165,7 +165,7 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	assert.Equal(t, entsuppression.ReasonManual, states[fixtures.ContactBouncedEmail][channels.Email].Suppression.Reason)
 	require.NotNil(t, states["liam.python@codebasics.dev"][channels.Email].Confirmation)
 	liam := states["liam.python@codebasics.dev"][channels.Email].Confirmation
-	assert.Equal(t, confirmation.ProvenanceImported, liam.Provenance)
+	assert.Equal(t, provenance.ImportedConfirmation, liam.Provenance)
 	assert.WithinDuration(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), liam.At, 0)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557505"][channels.SMS]))
 	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557504"][channels.SMS]), "on SMS an opt-out of broadcasts comes back as one of everything")

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Mutation represents an operation that mutates the EngagementTrackingConsent nodes in the graph.
@@ -22,7 +23,7 @@ type Mutation struct {
 	channel          *channels.Channel
 	destination      *string
 	state            *State
-	provenance       *Provenance
+	provenance       *provenance.Tracking
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -158,12 +159,12 @@ func (m *Mutation) ResetState() {
 }
 
 // SetProvenance sets the "provenance" field.
-func (m *Mutation) SetProvenance(e Provenance) {
-	m.provenance = &e
+func (m *Mutation) SetProvenance(pr provenance.Tracking) {
+	m.provenance = &pr
 }
 
 // Provenance returns the value of the "provenance" field in the mutation.
-func (m *Mutation) Provenance() (r Provenance, exists bool) {
+func (m *Mutation) Provenance() (r provenance.Tracking, exists bool) {
 	v := m.provenance
 	if v == nil {
 		return
@@ -340,7 +341,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetState(v)
 		return nil
 	case FieldProvenance:
-		v, ok := value.(Provenance)
+		v, ok := value.(provenance.Tracking)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

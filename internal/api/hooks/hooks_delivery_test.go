@@ -57,7 +57,7 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 	require.Equal(t, []string{systemevent.MessageDelivered}, actions)
 	assert.EqualValues(t, fixtures.OutboundMessageSesAliceID, got[0].OutboundMessageID)
 	assert.Equal(t, sesAliceProviderMessageID, got[0].ProviderMessageID)
-	assert.Equal(t, "transactional", got[0].Surface)
+	assert.Equal(t, "transactional", string(got[0].Surface))
 	assert.EqualValues(t, fixtures.ContactAliceID, got[0].ContactID)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

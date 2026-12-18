@@ -225,7 +225,7 @@ func createLocatedConnection(t *testing.T, c *externalapi.Client) created {
 	// test writes: verify the Location returned by this create operation resolves to the created Connection.
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name:          "Located",
-		ProviderId:    externalapi.NewOptString("vonage"),
+		ProviderId:    "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)

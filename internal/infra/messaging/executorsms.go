@@ -21,7 +21,7 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 		callback = ""
 	}
 	reply, err := s.Executor.SendSMS(ctx, &integrationv1.SendSMSRequest{
-		ProviderId:          s.Authorization.Provider,
+		ProviderId:          string(s.Authorization.Provider),
 		SettingsVersion:     s.Authorization.SettingsVersion,
 		Credentials:         s.Authorization.Credentials,
 		Settings:            s.Settings,

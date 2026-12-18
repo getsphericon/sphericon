@@ -391,6 +391,20 @@ func (_c *EventCreate) SetNillableReactionSuppressed(v *bool) *EventCreate {
 	return _c
 }
 
+// SetAnonymized sets the "anonymized" field.
+func (_c *EventCreate) SetAnonymized(v bool) *EventCreate {
+	_c.mutation.SetAnonymized(v)
+	return _c
+}
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (_c *EventCreate) SetNillableAnonymized(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetAnonymized(*v)
+	}
+	return _c
+}
+
 // SetRuleCaused sets the "rule_caused" field.
 func (_c *EventCreate) SetRuleCaused(v bool) *EventCreate {
 	_c.mutation.SetRuleCaused(v)
@@ -521,6 +535,10 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultReactionSuppressed
 		_c.mutation.SetReactionSuppressed(v)
 	}
+	if _, ok := _c.mutation.Anonymized(); !ok {
+		v := event.DefaultAnonymized
+		_c.mutation.SetAnonymized(v)
+	}
 	if _, ok := _c.mutation.RuleCaused(); !ok {
 		v := event.DefaultRuleCaused
 		_c.mutation.SetRuleCaused(v)
@@ -569,6 +587,9 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.ReactionSuppressed(); !ok {
 		return &ValidationError{Name: "reaction_suppressed", err: errors.New(`ent: missing required field "Event.reaction_suppressed"`)}
+	}
+	if _, ok := _c.mutation.Anonymized(); !ok {
+		return &ValidationError{Name: "anonymized", err: errors.New(`ent: missing required field "Event.anonymized"`)}
 	}
 	if _, ok := _c.mutation.RuleCaused(); !ok {
 		return &ValidationError{Name: "rule_caused", err: errors.New(`ent: missing required field "Event.rule_caused"`)}
@@ -692,6 +713,10 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.ReactionSuppressed(); ok {
 		_spec.SetField(event.FieldReactionSuppressed, field.TypeBool, value)
 		_node.ReactionSuppressed = value
+	}
+	if value, ok := _c.mutation.Anonymized(); ok {
+		_spec.SetField(event.FieldAnonymized, field.TypeBool, value)
+		_node.Anonymized = value
 	}
 	if value, ok := _c.mutation.RuleCaused(); ok {
 		_spec.SetField(event.FieldRuleCaused, field.TypeBool, value)
@@ -1114,6 +1139,18 @@ func (u *EventUpsert) ClearURL() *EventUpsert {
 	return u
 }
 
+// SetAnonymized sets the "anonymized" field.
+func (u *EventUpsert) SetAnonymized(v bool) *EventUpsert {
+	u.Set(event.FieldAnonymized, v)
+	return u
+}
+
+// UpdateAnonymized sets the "anonymized" field to the value that was provided on create.
+func (u *EventUpsert) UpdateAnonymized() *EventUpsert {
+	u.SetExcluded(event.FieldAnonymized)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -1491,6 +1528,20 @@ func (u *EventUpsertOne) UpdateURL() *EventUpsertOne {
 func (u *EventUpsertOne) ClearURL() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearURL()
+	})
+}
+
+// SetAnonymized sets the "anonymized" field.
+func (u *EventUpsertOne) SetAnonymized(v bool) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAnonymized(v)
+	})
+}
+
+// UpdateAnonymized sets the "anonymized" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateAnonymized() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAnonymized()
 	})
 }
 
@@ -2037,6 +2088,20 @@ func (u *EventUpsertBulk) UpdateURL() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearURL() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearURL()
+	})
+}
+
+// SetAnonymized sets the "anonymized" field.
+func (u *EventUpsertBulk) SetAnonymized(v bool) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetAnonymized(v)
+	})
+}
+
+// UpdateAnonymized sets the "anonymized" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateAnonymized() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateAnonymized()
 	})
 }
 

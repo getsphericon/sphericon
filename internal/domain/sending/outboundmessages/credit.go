@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -76,7 +75,7 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if channel == "" {
 			return nil, fmt.Errorf("the click Event %d names no Channel", e.ID)
 		}
-		return &orders.Credit{Source: source, MessageID: messageID, Channel: channels.Channel(channel), At: e.OccurredAt}, nil
+		return &orders.Credit{Source: source, MessageID: messageID, Channel: channel, At: e.OccurredAt}, nil
 	}
 }
 

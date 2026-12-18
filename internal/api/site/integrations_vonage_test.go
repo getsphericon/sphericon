@@ -20,6 +20,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	// test writes: authorize one account and add two senders during concurrent setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Globex SMS",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

@@ -60,12 +60,11 @@ func CheckDocument(doc []byte, root string) error {
 	return orNil(refused)
 }
 
-// CheckStyle holds a message's style to its JSON Schema, the rules of the Brand kit's message fields,
-// and returns a *ValidationError naming each refused field by its own name (accentColor), or
-// nil. The Brand kit holds its own fields to it.
-func CheckStyle(style emailblocks.Style) error {
+// CheckStyle validates a style on its own. Errors are relative to root, so
+// "style" reports style.accentColor and an empty root reports accentColor.
+func CheckStyle(style emailblocks.Style, root string) error {
 	refused := &ValidationError{}
-	checkStyle(style, "", refused)
+	checkStyle(style, root, refused)
 	return orNil(refused)
 }
 

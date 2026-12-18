@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -14,24 +15,24 @@ import (
 // MessageClick records one visit to a tracked link and the Outbound message it came from.
 // Separate visits get separate envelope IDs. A replay uses the original occurrence identity.
 type MessageClick struct {
-	Channel           channels.Channel   `json:"channel"`
-	Email             string             `json:"email,omitempty"`
-	EnrollmentID      int64              `json:"enrollmentId,omitempty"`
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	SendingDomain     string             `json:"sendingDomain,omitempty"`
-	ProviderMessageID string             `json:"providerMessageId,omitempty"`
-	ObservedAt        time.Time          `json:"observedAt,omitzero"`
-	WorkspaceID       int64              `json:"workspaceId"`
-	ContactID         int64              `json:"contactId"`
-	Destination       string             `json:"destination"`
-	IntegrationID     int64              `json:"integrationId,omitempty"`
-	URL               string             `json:"url"`
-	BroadcastID       int64              `json:"broadcastId,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	OutboundMessageID int64              `json:"outboundMessageId"`
-	Machine           bool               `json:"machine,omitempty"`
-	DedupID           string             `json:"dedupId,omitempty"`
+	Channel           channels.Channel       `json:"channel"`
+	Email             string                 `json:"email,omitempty"`
+	EnrollmentID      int64                  `json:"enrollmentId,omitempty"`
+	Surface           messagesurface.Surface `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind     `json:"sendingSource,omitempty"`
+	SendingDomain     string                 `json:"sendingDomain,omitempty"`
+	ProviderMessageID string                 `json:"providerMessageId,omitempty"`
+	ObservedAt        time.Time              `json:"observedAt,omitzero"`
+	WorkspaceID       int64                  `json:"workspaceId"`
+	ContactID         int64                  `json:"contactId"`
+	Destination       string                 `json:"destination"`
+	IntegrationID     int64                  `json:"integrationId,omitempty"`
+	URL               string                 `json:"url"`
+	BroadcastID       int64                  `json:"broadcastId,omitempty"`
+	AutomationID      int64                  `json:"automationId,omitempty"`
+	OutboundMessageID int64                  `json:"outboundMessageId"`
+	Machine           bool                   `json:"machine,omitempty"`
+	DedupID           string                 `json:"dedupId,omitempty"`
 	// The version and the Step of the Automation message, as EmailEngagement's.
 	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
 }
@@ -84,10 +85,10 @@ func (e *MessageClick) WebhookShape() any {
 
 func (e *MessageClick) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageClick{
-		Channel:    cmp.Or(channels.Channel(s.Channel), channels.Email),
+		Channel:    cmp.Or(s.Channel, channels.Email),
 		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
 		URL: sampleURL, AutomationID: sampleAutomation, OutboundMessageID: sampleMessageID,
-		AutomationStep: s.Step, Surface: "automation", SendingSource: sendingsource.KindAutomation,
+		AutomationStep: s.Step, Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,
 	}
 	switch e.Channel {
 	case channels.SMS:

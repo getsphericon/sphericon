@@ -216,3 +216,21 @@ func TestAResultOfAnotherKindIsUnreadable(t *testing.T) {
 		})
 	}
 }
+
+// strayAcknowledgement answers a verified callback with an acknowledgement a Telegram webhook cannot return.
+type strayAcknowledgement struct{}
+
+func (strayAcknowledgement) VerifyCallback(context.Context, *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
+	return &v1.VerifyCallbackResponse{
+		Outcome:         v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
+		Acknowledgement: &v1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"},
+	}, nil
+}
+
+func TestTelegramRefusesAnAcknowledgementItCannotReturn(t *testing.T) {
+	_, err := telegram.New(strayAcknowledgement{}).Handle(t.Context(), inbound.Input{
+		Request: inbound.Request{Method: http.MethodPost, Header: http.Header{}, Body: []byte(`{}`)},
+	}, inbound.TelegramSettings{Secret: inbound.NewSecret(secret)})
+
+	require.ErrorIs(t, err, inbound.ErrUnreadable)
+}

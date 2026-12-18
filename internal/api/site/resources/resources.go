@@ -23,13 +23,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -101,7 +99,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -130,6 +127,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -143,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // Converter maps ent entities to site API resources. goverter generates the
@@ -157,6 +156,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend automationPublicName
 // goverter:extend EntityID
+// goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
@@ -958,7 +958,6 @@ type Converter interface {
 	// goverter:map . Kind | connectedSesConfigKind
 	// goverter:map ConnectionID ConnectionId
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:map . Compatible | isCompatibleSES
 	ConnectedSesConfigToResource(source integrations.RedactedSES) siteapi.SiteConnectedSesConfig
 	// goverter:map . Kind | sesCompatibleConfigKind
 	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
@@ -1142,20 +1141,20 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingReadingToResource(source engagementtracking.Reading) siteapi.EngagementTrackingReading
 	// goverter:enum:transform value
-	EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) siteapi.EngagementTrackingProvenance
+	EngagementTrackingProvenanceToResource(source provenance.Tracking) siteapi.EngagementTrackingProvenance
 	// goverter:enum:transform value
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) siteapi.EngagementTrackingDecision
 	// goverter:enum:transform value
 	EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) siteapi.EngagementTrackingOutcome
 	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteBroadcastOutsideWindowResult
-	SmsLengthLimitToResource(source smsrender.Limit) siteapi.SiteSmsLengthLimit
+	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSmsLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
 	// goverter:enum:transform value
 	OptOutViaToResource(source unsubscribe.Via) siteapi.OptOutVia
 	// goverter:map CreatedAt ConfirmedAt
 	SmsConfirmationToResource(source *ent.Confirmation) siteapi.SmsConfirmation
 	// goverter:enum:transform value
-	ConfirmationProvenanceToResource(source confirmation.Provenance) siteapi.ConfirmationProvenance
+	ConfirmationProvenanceToResource(source provenance.Confirmation) siteapi.ConfirmationProvenance
 	TagToResource(source *ent.Tag) siteapi.SiteTagResource
 	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []siteapi.SiteTagResource
@@ -1989,23 +1988,19 @@ func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
 // eventSystem decodes the stored public projection into the generated action variant. The
 // Event row remains the canonical source of the identity, time and references in the response.
 func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
-	capability, known := systemevent.ForAction(e.Action)
-	if !known {
+	if _, known := systemevent.ForAction(e.Action); !known {
 		return siteapi.OptSystemHistoryEvent{}
 	}
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
-	// Publication stamps a source ID. Erasure clears it with every identity reference.
-	redacted := capability.Erasure == systemevent.ErasureAnonymize && e.SourceID == nil && e.ContactID == nil &&
-		e.SubjectID == "" && e.Email == nil && e.Phone == nil && e.VisitorID == nil
 	details := struct {
-		Action     string         `json:"action"`
-		Channel    *string        `json:"channel"`
-		Properties map[string]any `json:"properties"`
-		Redacted   bool           `json:"redacted,omitempty"`
+		Action     string            `json:"action"`
+		Channel    *channels.Channel `json:"channel"`
+		Properties map[string]any    `json:"properties"`
+		Redacted   bool              `json:"redacted,omitempty"`
 	}{
 		Action: e.Action, Channel: lo.EmptyableToPtr(channel),
 		Properties: lo.Ternary(len(e.Properties) == 0, nil, e.Properties),
-		Redacted:   redacted,
+		Redacted:   e.Anonymized,
 	}
 	var system siteapi.OptSystemHistoryEvent
 	data, err := json.Marshal(details)
@@ -2794,8 +2789,6 @@ func connectedSesConfigKind(integrations.RedactedSES) siteapi.SiteConnectedSesCo
 	return siteapi.SiteConnectedSesConfigKindConnectedSes
 }
 
-func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
-
 func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
 	return siteapi.SiteSesConfigKindSes
 }
@@ -3244,7 +3237,7 @@ func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSour
 	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
-func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {
+func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) siteapi.NilConfirmationProvenance {
 	return convert.NilVia[siteapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
@@ -3731,3 +3724,6 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrol
 		ObservedAt: timestamp(entry.ObservedAt),
 	})
 }
+
+// providerIDOut is an adapter id as the contract carries it, a plain string.
+func providerIDOut(v providers.ID) string { return string(v) }

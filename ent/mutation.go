@@ -154,6 +154,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -4938,7 +4939,7 @@ func (m *AutomationVersionMutation) OldTriggerAction(ctx context.Context) (v str
 // OldTriggerChannels returns the old "trigger_channels" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldTriggerChannels(ctx context.Context) (v []string, err error) {
+func (m *AutomationVersionMutation) OldTriggerChannels(ctx context.Context) (v []channels.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldTriggerChannels is only allowed on UpdateOne operations")
 	}
@@ -4955,7 +4956,7 @@ func (m *AutomationVersionMutation) OldTriggerChannels(ctx context.Context) (v [
 // OldTriggerChannelSnapshot returns the old "trigger_channel_snapshot" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationVersionMutation) OldTriggerChannelSnapshot(ctx context.Context) (v []string, err error) {
+func (m *AutomationVersionMutation) OldTriggerChannelSnapshot(ctx context.Context) (v []channels.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldTriggerChannelSnapshot is only allowed on UpdateOne operations")
 	}
@@ -8064,7 +8065,7 @@ func (m *ConfirmationMutation) OldDestination(ctx context.Context) (v string, er
 // OldProvenance returns the old "provenance" field's value of the Confirmation entity.
 // If the Confirmation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConfirmationMutation) OldProvenance(ctx context.Context) (v confirmation.Provenance, err error) {
+func (m *ConfirmationMutation) OldProvenance(ctx context.Context) (v provenance.Confirmation, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProvenance is only allowed on UpdateOne operations")
 	}
@@ -8374,7 +8375,7 @@ func (m *ConnectionMutation) OldName(ctx context.Context) (v string, err error) 
 // OldProviderID returns the old "provider_id" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionMutation) OldProviderID(ctx context.Context) (v string, err error) {
+func (m *ConnectionMutation) OldProviderID(ctx context.Context) (v providers.ID, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
 	}
@@ -13921,7 +13922,7 @@ func (m *EngagementTrackingConsentMutation) OldState(ctx context.Context) (v eng
 // OldProvenance returns the old "provenance" field's value of the EngagementTrackingConsent entity.
 // If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EngagementTrackingConsentMutation) OldProvenance(ctx context.Context) (v engagementtrackingconsent.Provenance, err error) {
+func (m *EngagementTrackingConsentMutation) OldProvenance(ctx context.Context) (v provenance.Tracking, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldProvenance is only allowed on UpdateOne operations")
 	}
@@ -14545,6 +14546,23 @@ func (m *EventMutation) OldReactionSuppressed(ctx context.Context) (v bool, err 
 	return oldValue.ReactionSuppressed, nil
 }
 
+// OldAnonymized returns the old "anonymized" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldAnonymized(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAnonymized is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAnonymized requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnonymized: %w", err)
+	}
+	return oldValue.Anonymized, nil
+}
+
 // OldRuleCaused returns the old "rule_caused" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14623,6 +14641,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldLinkedOnRecording(ctx)
 	case event.FieldReactionSuppressed:
 		return m.OldReactionSuppressed(ctx)
+	case event.FieldAnonymized:
+		return m.OldAnonymized(ctx)
 	case event.FieldRuleCaused:
 		return m.OldRuleCaused(ctx)
 	}
@@ -29119,7 +29139,7 @@ func (m *RuleVersionTriggerMutation) OldAction(ctx context.Context) (v string, e
 // OldChannels returns the old "channels" field's value of the RuleVersionTrigger entity.
 // If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleVersionTriggerMutation) OldChannels(ctx context.Context) (v []string, err error) {
+func (m *RuleVersionTriggerMutation) OldChannels(ctx context.Context) (v []channels.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldChannels is only allowed on UpdateOne operations")
 	}
@@ -29136,7 +29156,7 @@ func (m *RuleVersionTriggerMutation) OldChannels(ctx context.Context) (v []strin
 // OldChannelSnapshot returns the old "channel_snapshot" field's value of the RuleVersionTrigger entity.
 // If the RuleVersionTrigger object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleVersionTriggerMutation) OldChannelSnapshot(ctx context.Context) (v []string, err error) {
+func (m *RuleVersionTriggerMutation) OldChannelSnapshot(ctx context.Context) (v []channels.Channel, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldChannelSnapshot is only allowed on UpdateOne operations")
 	}

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -31,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -322,7 +322,7 @@ func TestAnImportedConsentIsAnImportedConfirmationThatLiftsNothing(t *testing.T)
 	states := emailStates(t, env, "ann.moved@example.com", fixtures.ContactUnsubscribedEverythingEmail, "bob.moved@example.com", "dora.moved@example.com")
 
 	require.NotNil(t, states["ann.moved@example.com"].Confirmation)
-	assert.Equal(t, confirmation.ProvenanceImported, states["ann.moved@example.com"].Confirmation.Provenance)
+	assert.Equal(t, provenance.ImportedConfirmation, states["ann.moved@example.com"].Confirmation.Provenance)
 	assert.Nil(t, states["bob.moved@example.com"].Confirmation)
 	assert.Nil(t, states["dora.moved@example.com"].Confirmation, "a consent value matches the whole cell, not an item of a list")
 	assert.Equal(t, eligibility.StateOptedOut, states[fixtures.ContactUnsubscribedEverythingEmail].State)

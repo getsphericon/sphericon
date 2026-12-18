@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -36,7 +37,7 @@ type webhookPayload struct {
 // most events reach none.
 type WebhookDelivery struct {
 	Name     string
-	Channel  string
+	Channel  channels.Channel
 	Explicit bool
 	ID       string
 	Body     func(ctx context.Context) ([]byte, error)
@@ -111,7 +112,7 @@ func ReachesWebhooks(p Published) bool {
 	}
 	channel := systemevent.ChannelOf(p.Projection.Action, p.Projection.Properties["channel"])
 	if channel != "" {
-		return v.Allows(systemevent.UseWebhook, []string{channel})
+		return v.Allows(systemevent.UseWebhook, []channels.Channel{channel})
 	}
 	return v.Allows(systemevent.UseWebhook, nil)
 }

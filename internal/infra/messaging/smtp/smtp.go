@@ -23,11 +23,11 @@ import (
 // Config is the cleartext credential shape stored (encrypted) for an SMTP
 // integration. Password is the only secret; it is never echoed back by the API.
 type Config struct {
-	ExecutorProvider string `json:"executorProvider,omitempty"`
-	Host             string `json:"host"`
-	Port             int    `json:"port"`
-	Username         string `json:"username,omitempty"`
-	Password         string `json:"password,omitempty"`
+	ExecutorProvider providers.ID `json:"executorProvider,omitempty"`
+	Host             string       `json:"host"`
+	Port             int          `json:"port"`
+	Username         string       `json:"username,omitempty"`
+	Password         string       `json:"password,omitempty"`
 	// Account holds a Connection's settings as its Provider's adapter takes them. It is set only for
 	// a send and never stored.
 	Account  map[string]string    `json:"account,omitempty"`
@@ -106,7 +106,7 @@ func parse(raw []byte) (Config, error) {
 type sender struct {
 	cfg      Config
 	executor providerexec.EmailExecutor
-	provider string
+	provider providers.ID
 	feedback inboundadapter.Adapter
 }
 
@@ -140,7 +140,7 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 		}
 	}
 	response, err := s.executor.SendEmail(ctx, &v1.SendEmailRequest{
-		ProviderId: s.provider, SettingsVersion: 1, Credentials: credentials,
+		ProviderId: string(s.provider), SettingsVersion: 1, Credentials: credentials,
 		EnvelopeFrom: wire.Sender, EnvelopeTo: wire.Recipients, Mime: wire.Bytes,
 	})
 	if err != nil {

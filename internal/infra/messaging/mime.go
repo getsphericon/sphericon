@@ -9,6 +9,7 @@ import (
 	"github.com/wneessen/go-mail"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
 // BuildMIME turns an EmailMessage into an unsigned go-mail *mail.Msg. It is the single
@@ -52,11 +53,11 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	if msg.FeedbackAdapter == inboundadapter.Postmark {
 		m.SetGenHeader("X-PM-Metadata-Sphericon-Message-Id", m.GetMessageID())
 	}
-	if msg.Origin != nil && msg.Origin.Surface == SurfaceTest {
-		m.SetGenHeader("X-Sphericon-Origin", string(SurfaceTest))
+	if msg.Origin != nil && msg.Origin.Surface == messagesurface.Test {
+		m.SetGenHeader("X-Sphericon-Origin", string(messagesurface.Test))
 		switch msg.FeedbackAdapter {
 		case inboundadapter.Postmark:
-			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(SurfaceTest))
+			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(messagesurface.Test))
 		case inboundadapter.Mailgun:
 			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
 		case inboundadapter.SES:

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -19,13 +18,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/libs/liquid"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // SMSContent is SMS's Message content (ADR 0078): one plain text with Liquid merge tags, no media,
@@ -103,7 +104,7 @@ func (r Route) needsSMSUnsubscribe() bool {
 // ErrSMSUnsubscribeRequired refuses marketing SMS when the sender does not receive replies
 // and the text lacks an unsubscribe link.
 var ErrSMSUnsubscribeRequired = validation.Refuse("outbound: SMS unsubscribe link required", i18n.ErrorsSmsUnsubscribeRequired).
-	Args(map[string]any{"Tag": "{{ " + emailrender.UnsubscribeURLTag + " }}"})
+	Args(map[string]any{"Tag": liquid.MergeTag(emailrender.UnsubscribeURLTag)})
 
 // CheckSMSUnsubscribe checks content when arming a marketing send on its effective route.
 func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integrationID *int64, text string) error {
@@ -111,31 +112,10 @@ func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integra
 	if err != nil {
 		return err
 	}
-	if route.needsSMSUnsubscribe() && !hasSMSUnsubscribeTag(text) {
+	if route.needsSMSUnsubscribe() && !liquid.HasOutput(text, emailrender.UnsubscribeURLTag) {
 		return ErrSMSUnsubscribeRequired
 	}
 	return nil
-}
-
-func hasSMSUnsubscribeTag(text string) bool {
-	var closing string
-	for _, span := range liquid.Spans(text) {
-		tag := text[span[0]:span[1]]
-		expression := strings.TrimSpace(strings.Trim(strings.TrimSpace(tag[2:len(tag)-2]), "-"))
-		if strings.HasPrefix(tag, "{%") {
-			switch {
-			case closing != "" && expression == closing:
-				closing = ""
-			case closing == "" && (expression == "raw" || expression == "comment"):
-				closing = "end" + expression
-			}
-			continue
-		}
-		if closing == "" && expression == emailrender.UnsubscribeURLTag {
-			return true
-		}
-	}
-	return false
 }
 
 // tracks is the request's Track, unless the content keeps its links as written.
@@ -159,7 +139,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
 		return nil, err
 	}
-	body, err := smsrender.Render(content.Text, vars)
+	body, err := liquid.Render(content.Text, vars)
 	if err != nil {
 		return nil, contentError{err}
 	}
@@ -172,16 +152,16 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, req Request, mess
 		if err != nil {
 			return nil, err
 		}
-		if body, err = smsrender.RewriteLinks(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
+		if body, err = messagelinks.Rewrite(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
 			return nil, err
 		}
 	}
-	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(smsrender.Links(body), unsub)}, nil
+	return smsMessage{body: body, hasUnsubscribe: unsub != "" && slices.Contains(messagelinks.Links(body), unsub)}, nil
 }
 
 // smsAtHandOver rechecks the effective route after taking the source's fence, then
 // reserves capacity on that route.
-func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, sms smsMessage) (*Result, error) {
+func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, g *gateResult, msg smsMessage) (*Result, error) {
 	route, err := m.route(ctx, s, channels.SMS, req.IntegrationID, true)
 	if err != nil {
 		return nil, err
@@ -190,7 +170,7 @@ func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, 
 		return &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
 	g.route = route
-	if !req.source().IsZero() && route.needsSMSUnsubscribe() && !sms.hasUnsubscribe {
+	if !req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
 		return &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
 	}
 	short, err := m.reserve(ctx, s, req, route, ws)
@@ -229,7 +209,7 @@ func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, orig
 		return messaging.Receipt{}, fmt.Errorf("outbound: %T is no SMS message", msg)
 	}
 	callback := a.statusCallback
-	if origin.Surface == messaging.SurfaceTest {
+	if origin.Surface == messagesurface.Test {
 		callback = ""
 	}
 	sent, err := a.sender.Send(ctx, messaging.SMSMessage{To: to.dest, Body: m.body, StatusCallback: callback})
@@ -339,7 +319,7 @@ func (m *Module) sendSMSTest(ctx context.Context, s *ent.Scoped, content SMSCont
 		}
 		return err
 	}
-	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messaging.SurfaceTest}); err != nil {
+	if _, err := g.route.Sender.send(ctx, g.as, rendered, target{dest: to}, messaging.Origin{Surface: messagesurface.Test}); err != nil {
 		if refused, ok := errors.AsType[*messaging.SMSError](err); ok {
 			return ErrTestRefused.With(refused.Reason())
 		}
@@ -374,7 +354,7 @@ func previewVariables() map[string]any {
 // its links as written, and the parts it takes, the links counted as short links when tracked. It
 // stores and sends nothing. A text that does not render is emailrender.ErrInvalidContent on `text`.
 func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
-	text, err := smsrender.Render(content.Text, previewVariables())
+	text, err := liquid.Render(content.Text, previewVariables())
 	if err != nil {
 		return SMSPreview{}, emailrender.InvalidContent("text", err.Error())
 	}
@@ -384,5 +364,5 @@ func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSConte
 			return SMSPreview{}, err
 		}
 	}
-	return SMSPreview{Text: text, Parts: smsrender.MeasureLinked(text, linkLength).Parts}, nil
+	return SMSPreview{Text: text, Parts: sms.MeasureLinked(text, linkLength).Parts}, nil
 }

@@ -105,6 +105,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	require.NoError(t, err)
 	// test writes: authorize the separate Workspace account whose attribution is asserted.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Workspace SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "workspace-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

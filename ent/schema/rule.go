@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -136,10 +137,10 @@ func (RuleVersionTrigger) Fields() []ent.Field {
 		field.String("action").
 			NotEmpty().
 			Annotations(Authored{}),
-		field.Strings("channels").
+		field.JSON("channels", []channels.Channel{}).
 			Optional().
 			Annotations(Authored{}),
-		field.Strings("channel_snapshot").Optional(),
+		field.JSON("channel_snapshot", []channels.Channel{}).Optional(),
 		field.JSON("filter", &conditiontree.EventFilter{}).
 			Optional().
 			Annotations(Authored{}),

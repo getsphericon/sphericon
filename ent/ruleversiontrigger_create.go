@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -70,13 +71,13 @@ func (_c *RuleVersionTriggerCreate) SetAction(v string) *RuleVersionTriggerCreat
 }
 
 // SetChannels sets the "channels" field.
-func (_c *RuleVersionTriggerCreate) SetChannels(v []string) *RuleVersionTriggerCreate {
+func (_c *RuleVersionTriggerCreate) SetChannels(v []channels.Channel) *RuleVersionTriggerCreate {
 	_c.mutation.SetChannels(v)
 	return _c
 }
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (_c *RuleVersionTriggerCreate) SetChannelSnapshot(v []string) *RuleVersionTriggerCreate {
+func (_c *RuleVersionTriggerCreate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerCreate {
 	_c.mutation.SetChannelSnapshot(v)
 	return _c
 }

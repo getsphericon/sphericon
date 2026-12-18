@@ -12,13 +12,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -58,7 +58,7 @@ type SuppressionFact struct {
 // given (ADR 0154), which its consent stamp keeps, else when it was recorded, and the evidence an
 // imported one carries (nil on one that carries none).
 type ConfirmationFact struct {
-	Provenance             confirmation.Provenance
+	Provenance             provenance.Confirmation
 	At                     time.Time
 	Wording, Source, Brand *string
 }

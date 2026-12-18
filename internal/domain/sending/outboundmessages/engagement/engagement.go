@@ -307,7 +307,7 @@ func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.Dom
 			ContactID: e.contactID(), Email: e.email, Destination: e.msg.Destination, URL: dest,
 			IntegrationID: lo.FromPtr(e.msg.IntegrationID), OutboundMessageID: e.msg.ID,
 			BroadcastID: from.broadcastID, AutomationID: from.automationID, AutomationStep: from.step,
-			EnrollmentID: lo.FromPtr(e.msg.AutomationRunID), Machine: machine, Surface: string(e.msg.Kind),
+			EnrollmentID: lo.FromPtr(e.msg.AutomationRunID), Machine: machine, Surface: outboundmessages.SurfaceOf(e.msg.Kind),
 			SendingSource: lo.FromPtr(e.msg.SendingSource), SendingDomain: lo.FromPtr(e.msg.SendingDomain),
 			ProviderMessageID: lo.FromPtr(e.msg.ProviderMessageID),
 		}

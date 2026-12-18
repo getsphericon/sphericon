@@ -43,6 +43,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	// test writes: check the saved authorization and confirm its active SMS sender stays enabled.
 	created, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Health check account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
@@ -93,6 +94,7 @@ func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: try to change the account on the Connection being tested.
 	account, err := actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "original-account", "apiSecret": "original-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

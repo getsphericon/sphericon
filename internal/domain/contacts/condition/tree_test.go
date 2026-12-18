@@ -3,6 +3,8 @@ package condition_test
 import (
 	"encoding/json"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -72,11 +74,11 @@ func channelState(channel, op string, states ...string) leaf {
 func eventLeaf(action, op string, times, withinDays int) leaf {
 	selection := leaf{"kind": "customer", "action": action}
 	if capability, ok := systemevent.ForAction(action); ok {
-		channels := capability.ApplicableChannels()
-		if channels == nil {
-			channels = []string{}
+		selected := capability.ApplicableChannels()
+		if selected == nil {
+			selected = []channels.Channel{}
 		}
-		selection = leaf{"kind": "system", "action": action, "channels": channels}
+		selection = leaf{"kind": "system", "action": action, "channels": selected}
 	}
 	l := leaf{"kind": "event", "selection": selection, "operator": op, "times": times}
 	if withinDays != 0 {

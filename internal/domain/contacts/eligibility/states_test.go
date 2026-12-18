@@ -14,7 +14,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
@@ -76,7 +76,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 			Destination: fixtures.TyrellMatrixUnsubEverythingPhone, State: eligibility.StateOptedOut,
 			OptOuts: []eligibility.OptOut{everything}, OptedOutBy: &everything,
 			Confirmation: &eligibility.ConfirmationFact{
-				Provenance: confirmation.ProvenanceImported, At: matrixDay,
+				Provenance: provenance.ImportedConfirmation, At: matrixDay,
 				Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
 			},
 		},
@@ -94,7 +94,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixConfirmedSuppressedEmail, State: eligibility.StateSuppressed,
 		Suppression:  &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
-		Confirmation: &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: matrixDay},
+		Confirmation: &eligibility.ConfirmationFact{Provenance: provenance.DoubleOptIn, At: matrixDay},
 	}, states[fixtures.TyrellMatrixConfirmedSuppressedID][channels.Email])
 }
 
@@ -136,9 +136,9 @@ func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 
 	confirmed := statesOf(t, env, fixtures.TimedConsentID)[fixtures.TimedConsentConradID]
 
-	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: given}, confirmed[channels.Email].Confirmation)
+	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: provenance.DoubleOptIn, At: given}, confirmed[channels.Email].Confirmation)
 	assert.Equal(t, &eligibility.ConfirmationFact{
-		Provenance: confirmation.ProvenanceImported, At: given,
+		Provenance: provenance.ImportedConfirmation, At: given,
 		Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
 	}, confirmed[channels.SMS].Confirmation)
 }
@@ -404,7 +404,7 @@ func TestChannelStateOfANumberKeptUnderBothKeysReadsEachFactOnce(t *testing.T) {
 	assert.Equal(t, &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay}, standing.Suppression,
 		"the Suppression of the number comes before that of its hash")
 	require.NotNil(t, standing.Confirmation)
-	assert.Equal(t, confirmation.ProvenanceImported, standing.Confirmation.Provenance,
+	assert.Equal(t, provenance.ImportedConfirmation, standing.Confirmation.Provenance,
 		"the Confirmation of the number comes before that of its hash")
 }
 

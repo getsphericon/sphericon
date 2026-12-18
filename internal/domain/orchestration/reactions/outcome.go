@@ -1,4 +1,4 @@
-package events
+package reactions
 
 import (
 	"entgo.io/ent/dialect/sql"
@@ -9,14 +9,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// NonreactiveOutcome reports whether an Enrollment result is only for history,
-// counts and webhooks (ADRs 0301 and 0302).
+// NonreactiveOutcome reports whether an Enrollment result is only for history, counts and webhooks
+// (ADRs 0301 and 0302): a failed Enrollment, and one exited because its Automation was deactivated,
+// start no Automation and fire no Rule.
 func NonreactiveOutcome(action string, properties map[string]any) bool {
 	return action == systemevent.AutomationFailed ||
 		(action == systemevent.AutomationExited && properties["reason"] == "deactivated")
 }
 
-// ReactiveOutcome excludes nonreactive Enrollment outcomes when a reaction looks up an
+// ReactiveOutcome is NonreactiveOutcome's other side as a query: it excludes the nonreactive
+// Enrollment outcomes, and the Events whose reaction is suppressed, when a reaction looks up an
 // occurrence in history. They remain live so webhooks still receive them.
 func ReactiveOutcome() predicate.Event {
 	return event.And(event.ReactionSuppressed(false), event.ActionNEQ(systemevent.AutomationFailed), event.Or(

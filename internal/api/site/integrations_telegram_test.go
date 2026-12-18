@@ -32,7 +32,7 @@ func telegramAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId
 	t.Helper()
 	// test writes: authorize the bot that this test connects, rotates or refuses.
 	return c.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
-		Name: "Acme bot", ProviderId: siteapi.NewOptString("telegram"),
+		Name: "Acme bot", ProviderId: "telegram",
 		Authorization: siteapi.ConnectionSettings{"token": token},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 }
@@ -96,7 +96,7 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	token := env.Telegram.AddBot(acmeBotID, acmeBotUsername)
 	// test writes: connect a bot and verify the attached route follows its credential rotation.
 	account, err := c.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
-		Name: "News bot", ProviderId: siteapi.NewOptString("telegram"),
+		Name: "News bot", ProviderId: "telegram",
 		Authorization: siteapi.ConnectionSettings{"token": token},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
 	require.NoError(t, err)

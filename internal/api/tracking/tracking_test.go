@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
@@ -113,7 +114,7 @@ func TestConfirmEndpoint(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	assert.True(t, confirmed(), "the site operation records the confirmation")
 	row := env.Unscoped.Confirmation.Query().Where(confirmation.DestinationEQ(c.Email.String())).OnlyX(ctx)
-	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, row.Provenance)
+	assert.Equal(t, provenance.DoubleOptIn, row.Provenance)
 
 	// A repeated POST is a complete no-op: still one row.
 	post(sitePath)

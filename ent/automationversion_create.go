@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -93,13 +94,13 @@ func (_c *AutomationVersionCreate) SetTriggerAction(v string) *AutomationVersion
 }
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (_c *AutomationVersionCreate) SetTriggerChannels(v []string) *AutomationVersionCreate {
+func (_c *AutomationVersionCreate) SetTriggerChannels(v []channels.Channel) *AutomationVersionCreate {
 	_c.mutation.SetTriggerChannels(v)
 	return _c
 }
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (_c *AutomationVersionCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionCreate {
+func (_c *AutomationVersionCreate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionCreate {
 	_c.mutation.SetTriggerChannelSnapshot(v)
 	return _c
 }

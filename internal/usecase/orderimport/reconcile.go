@@ -65,7 +65,7 @@ func (u *UseCase) Reconcile(ctx context.Context, s *ent.Scoped, id int64) error 
 		return err
 	}
 	page, err := u.readPage(ctx, &v1.ListOrdersRequest{
-		ProviderId: row.ProviderID, SettingsVersion: account.SettingsVersion, Account: authorization["shop"],
+		ProviderId: string(row.ProviderID), SettingsVersion: account.SettingsVersion, Account: authorization["shop"],
 		AccessToken: authorization["accessToken"], PageToken: saved.cursor,
 		UpdatedAfter: from.Format(time.RFC3339Nano), UpdatedBefore: until.Format(time.RFC3339Nano),
 	})

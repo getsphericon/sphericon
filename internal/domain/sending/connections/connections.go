@@ -27,10 +27,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-// VonageProviderID is the id of the Vonage adapter in the executor's catalog.
-const VonageProviderID = "vonage"
 
 var (
 	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
@@ -59,7 +57,7 @@ func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bu
 
 type CreateInput struct {
 	Name          string
-	ProviderID    string
+	ProviderID    providers.ID
 	Authorization map[string]string
 }
 
@@ -99,7 +97,7 @@ func (m *Module) refuseRejected(ctx context.Context, setup providercatalog.Setup
 	return nil
 }
 
-func (m *Module) sealSettings(provider string, setup providercatalog.Setup, authorization map[string]string) (string, error) {
+func (m *Module) sealSettings(provider providers.ID, setup providercatalog.Setup, authorization map[string]string) (string, error) {
 	if err := setup.ValidateAccount(authorization); err != nil {
 		return "", err
 	}
@@ -188,8 +186,8 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 const accountSettingsVersion = 1
 
 // openAccount opens the settings of a Connection to one of the providers and says which one it is.
-func (m *Module) openAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, providers ...string) (provider string, settings map[string]string, err error) {
-	row, err := readAccount(ctx, s, id, active, connection.ProviderIDIn(providers...))
+func (m *Module) openAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, accepted ...providers.ID) (provider providers.ID, settings map[string]string, err error) {
+	row, err := readAccount(ctx, s, id, active, connection.ProviderIDIn(accepted...))
 	if err != nil {
 		return "", nil, err
 	}

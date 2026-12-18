@@ -9,7 +9,6 @@ import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { isEqual } from 'es-toolkit'
-import type { TFunction } from 'i18next'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -32,8 +31,13 @@ import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
 } from '../../generated/site/types.gen.ts'
-import { zSiteOnsiteFormDefinition } from '../../generated/site/zod.gen.ts'
+import {
+  zFormScheduleInput,
+  zSiteOnsiteFormDefinition,
+  zSiteOnsiteFormUrlRule,
+} from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
@@ -134,7 +138,7 @@ function DraftEditor({
       onDynamic: ({ value }) => {
         const issues = [
           ...documentErrors(t, value.definition.content),
-          ...displayRulesErrors(t, value.definition),
+          ...displayRulesErrors(value.definition),
         ]
         return issues.length > 0 ? { fields: { definition: issues } } : undefined
       },
@@ -282,38 +286,34 @@ function DraftEditor({
   )
 }
 
-function displayRulesErrors(t: TFunction, definition: SiteOnsiteFormEditableDefinition) {
-  const issues = []
-  const { schedule, clickSelector, urlInclude, urlExclude, entryReferrer } = definition
-  if (schedule) {
-    for (const side of ['startsAt', 'endsAt'] as const) {
-      if (!schedule[side].trim()) {
-        issues.push({
-          path: `schedule.${side}`,
-          message: t(($) => $.onsiteForms.display.scheduleRequired),
-        })
-      }
-    }
-  }
-  if (clickSelector !== undefined && !clickSelector.trim()) {
-    issues.push({
-      path: 'clickSelector',
-      message: t(($) => $.onsiteForms.display.selectorRequired),
+// A value a display rule needs, which the contract leaves free: blank text is not one.
+const filled = (message: () => string) => z.string().trim().min(1, { error: message })
+
+const urlRule = zSiteOnsiteFormUrlRule
+  .extend({ value: filled(() => i18n.t(($) => $.onsiteForms.display.urlRequired)) })
+  .exactOptional()
+
+// The display rules as the editor checks them: the contract's definition, with each rule that is
+// switched on holding its value.
+const displayRules = zSiteOnsiteFormDefinition.extend({
+  schedule: zFormScheduleInput
+    .extend({
+      startsAt: filled(() => i18n.t(($) => $.onsiteForms.display.scheduleRequired)),
+      endsAt: filled(() => i18n.t(($) => $.onsiteForms.display.scheduleRequired)),
     })
-  }
-  for (const [name, rule] of Object.entries({ urlInclude, urlExclude, entryReferrer })) {
-    if (rule && !rule.value.trim()) {
-      issues.push({ path: `${name}.value`, message: t(($) => $.onsiteForms.display.urlRequired) })
-    }
-  }
-  const parsed = zSiteOnsiteFormDefinition.safeParse(definition)
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      const path = issue.path.join('.')
-      if (!issues.some((current) => current.path === path)) {
-        issues.push({ path, message: issue.message })
-      }
-    }
-  }
-  return issues
+    .exactOptional(),
+  clickSelector: filled(() =>
+    i18n.t(($) => $.onsiteForms.display.selectorRequired),
+  ).exactOptional(),
+  urlInclude: urlRule,
+  urlExclude: urlRule,
+  entryReferrer: urlRule,
+})
+
+function displayRulesErrors(definition: SiteOnsiteFormEditableDefinition) {
+  const parsed = displayRules.safeParse(definition)
+  return (parsed.error?.issues ?? []).map(({ path, message }) => ({
+    path: path.join('.'),
+    message,
+  }))
 }

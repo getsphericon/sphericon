@@ -114,5 +114,5 @@ var ConsentFactActions = []string{
 // ConsentFactPredicate selects the consent Events (ConsentFactActions) a Destination's Consent
 // history is read from (ADR 0141). It is the single source of truth for the partial indexes on
 // their email and phone, which ent/schema declares over it, and for the history's read
-// (internal/infra/events.IsConsentFact), so the read can always use them.
+// (internal/domain/contacts/contactconsent's isConsentFact), so the read can always use them.
 var ConsentFactPredicate = "action IN ('" + strings.Join(ConsentFactActions, "', '") + "')"

@@ -2,6 +2,8 @@
 package window
 
 import (
+	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -14,6 +16,38 @@ type OpenHours struct {
 	Day         localcalendar.Weekday `json:"day"`
 	StartMinute int                   `json:"startMinute"`
 	EndMinute   int                   `json:"endMinute"`
+}
+
+var (
+	ErrOpens      = errors.New("invalid opening time")
+	ErrCloses     = errors.New("invalid closing time")
+	ErrHoursOrder = errors.New("closing time must follow opening time")
+)
+
+// ParseHours reads a day's opening and closing times in HH:MM. A closing
+// midnight ends this day, so 00:00 to 00:00 covers the whole day.
+func ParseHours(day localcalendar.Weekday, opens, closes string) (OpenHours, error) {
+	start, err := localcalendar.MinuteOfDay(opens)
+	if err != nil {
+		return OpenHours{}, fmt.Errorf("%w: %w", ErrOpens, err)
+	}
+	end, err := localcalendar.MinuteOfDay(closes)
+	if err != nil {
+		return OpenHours{}, fmt.Errorf("%w: %w", ErrCloses, err)
+	}
+	if end == 0 {
+		end = 24 * 60
+	}
+	if end <= start {
+		return OpenHours{}, ErrHoursOrder
+	}
+	return OpenHours{Day: day, StartMinute: start, EndMinute: end}, nil
+}
+
+// Times returns the opening and closing times in HH:MM, including 00:00 for the day's end.
+func (h OpenHours) Times() (opens, closes string) {
+	format := func(minute int) string { return fmt.Sprintf("%02d:%02d", minute/60%24, minute%60) }
+	return format(h.StartMinute), format(h.EndMinute)
 }
 
 // week is how far ahead the window is looked for: a window open at no moment of a week in every
@@ -55,13 +89,41 @@ func (w Window) openInAll(t time.Time, zones []*time.Location) bool {
 	return true
 }
 
-// Opens is the first moment from at on at which the window is open in every one of zones, and
-// whether one comes within a week. Where the window is open in every zone at once, that stretch
-// begins when the last of them opens: a moment one zone's hours open, or one its clock changes at,
-// so those are the moments looked at, in order. With no zone it is open at once.
-func (w Window) Opens(at time.Time, zones []*time.Location) (time.Time, bool) {
+// Evaluation describes a weekly window at an instant. The zero value means
+// there is no overlap in the next week.
+type Evaluation struct {
+	open bool
+	// The next change is a closing when open and an opening when closed.
+	change *time.Time
+}
+
+// HasOverlap reports whether the window is open now or opens within a week.
+func (e Evaluation) HasOverlap() bool { return e.open || e.change != nil }
+
+// Open reports whether the window is open in every zone now.
+func (e Evaluation) Open() bool { return e.open }
+
+// Opens returns the next opening when waiting, zero otherwise.
+func (e Evaluation) Opens() time.Time {
+	if e.open || e.change == nil {
+		return time.Time{}
+	}
+	return *e.change
+}
+
+// Closes ends the current opening, or is nil when closed or unrestricted.
+func (e Evaluation) Closes() *time.Time {
+	if !e.open || e.change == nil {
+		return nil
+	}
+	return new(*e.change)
+}
+
+// Evaluate finds the opening shared by every zone. With no zones there is no restriction.
+// An overlap starts when the last zone opens, either at its scheduled time or a clock change.
+func (w Window) Evaluate(at time.Time, zones []*time.Location) Evaluation {
 	if w.openInAll(at, zones) {
-		return at, true
+		return Evaluation{open: true, change: w.closes(at, zones)}
 	}
 	until := at.Add(week)
 	var candidates []time.Time
@@ -71,10 +133,10 @@ func (w Window) Opens(at time.Time, zones []*time.Location) (time.Time, bool) {
 	slices.SortFunc(candidates, func(a, b time.Time) int { return a.Compare(b) })
 	for _, c := range candidates {
 		if w.openInAll(c, zones) {
-			return c, true
+			return Evaluation{change: &c}
 		}
 	}
-	return time.Time{}, false
+	return Evaluation{}
 }
 
 // starts is every moment after at and up to until at which a stretch of the window may begin in
@@ -105,13 +167,13 @@ func (w Window) starts(at, until time.Time, loc *time.Location) []time.Time {
 	return out
 }
 
-// Closes finds the first instant the current open stretch ends in any zone.
-// Pass an open instant. The zero result means the window never closes.
+// closes finds the first instant the current open stretch ends in any zone.
+// Pass an open instant. A nil result means the window never closes.
 // Re-evaluate at the earlier of the local closing minute and a clock change, since a clock
 // change can jump past a closing minute or repeat it. Midnight may start another open day.
-func (w Window) Closes(at time.Time, zones []*time.Location) time.Time {
-	if w.alwaysOpen() {
-		return time.Time{}
+func (w Window) closes(at time.Time, zones []*time.Location) *time.Time {
+	if len(zones) == 0 || w.alwaysOpen() {
+		return nil
 	}
 	var earliest time.Time
 	for _, zone := range zones {
@@ -131,7 +193,8 @@ func (w Window) Closes(at time.Time, zones []*time.Location) time.Time {
 			earliest = cursor
 		}
 	}
-	return earliest.UTC()
+	end := earliest.UTC()
+	return &end
 }
 
 func (w Window) alwaysOpen() bool {

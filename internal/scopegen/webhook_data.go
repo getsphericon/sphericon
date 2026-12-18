@@ -16,6 +16,7 @@ var sendingWebhookData = webhookDataTable("sendingevents", []string{
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"`,
 })
@@ -107,6 +108,8 @@ func (schemas webhookSchemas) wireType(field webhookSchema) (string, error) {
 			return "automationstep.ID", nil
 		case "BounceKind":
 			return "systemevent.BounceKind", nil
+		case "MessageSurface":
+			return "messagesurface.Surface", nil
 		}
 		ref, ok := schemas[name]
 		if !ok {

@@ -53,7 +53,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
@@ -534,7 +533,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 		preds = append(preds, func(s *sql.Selector) {
 			selected := make([]*sql.Predicate, 0, len(l.channels))
 			for _, channel := range l.channels {
-				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, channel, sqljson.Path("channel")))
+				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, string(channel), sqljson.Path("channel")))
 			}
 			s.Where(sql.Or(selected...))
 		})
@@ -581,7 +580,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	return predicate.Contact(func(s *sql.Selector) {
 		unknowns := make([]*sql.Predicate, 0, len(l.channels))
 		for _, channel := range l.channels {
-			unknowns = append(unknowns, engagementtracking.UntrackedOf(s, channels.Channel(channel), dflt))
+			unknowns = append(unknowns, engagementtracking.UntrackedOf(s, channel, dflt))
 		}
 		unknown, holds := sql.Or(unknowns...), counted(s)
 		// raw sql: ent has no CASE. The NULL stays inside the leaf, around the count's EXISTS (which

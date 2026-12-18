@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // CheckState is whether an account check found the account, a permission or a feature available.
@@ -88,7 +89,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckRepor
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, provider string) (CheckReport, error) {
+func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (CheckReport, error) {
 	var settings map[string]string
 	var err error
 	switch provider {
@@ -229,7 +230,7 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 	}
 	manifest := config.Manifest
 	report := m.catalog.CheckOAuth(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: row.ProviderID, SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Credentials: shopifyCredentials(row, auth),
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Credentials: shopifyCredentials(row, auth),
 	})
 	result := CheckReport{Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
 	if result.Access != CheckAvailable {

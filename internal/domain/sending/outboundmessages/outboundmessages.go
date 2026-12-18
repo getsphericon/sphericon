@@ -731,7 +731,7 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 		}
 		return *stopped, nil
 	}
-	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
+	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: SurfaceOf(req.Kind()), Source: req.source()}
 	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
 }
 

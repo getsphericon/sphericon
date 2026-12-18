@@ -150,6 +150,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 			if _, err := s.Event().Update().Where(event.IDIn(chunk...)).
 				ClearContactID().ClearVisitorID().ClearEventSourceID().ClearEmail().ClearPhone().ClearSubjectID().
 				ClearURL().ClearBroadcastID().ClearAutomationID().ClearAutomationVersionID().ClearAutomationStepID().ClearSourceID().
+				SetAnonymized(true).
 				SetProperties(g.props).
 				Save(ctx); err != nil {
 				return err

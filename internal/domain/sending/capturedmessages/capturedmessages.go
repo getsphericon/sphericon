@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 )
 
 // Module holds the one setting a capture needs, how many Captured messages a Workspace keeps, and
@@ -64,7 +65,7 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 		return fmt.Errorf("capturedmessages: the recipient: %w", err)
 	}
 	origin := lo.FromPtr(msg.Origin)
-	surface := capturedmessage.Surface(messaging.SurfaceTest)
+	surface := capturedmessage.Surface(messagesurface.Test)
 	if msg.Origin != nil {
 		surface = capturedmessage.Surface(origin.Surface)
 	}

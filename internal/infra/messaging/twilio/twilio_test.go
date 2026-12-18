@@ -7,7 +7,12 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
+
+func TestSMSLengthLimits(t *testing.T) {
+	assert.Equal(t, sms.Limit{GSM7: 1600, UCS2: 700}, twilio.MaxLength)
+}
 
 func TestFromKindNamesWhatTwilioSendsFrom(t *testing.T) {
 	cases := map[string]messaging.SMSFromKind{

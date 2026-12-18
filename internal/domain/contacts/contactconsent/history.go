@@ -17,10 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -29,13 +29,13 @@ type HistoryKind string
 
 // The kinds of a Consent history's facts.
 const (
-	HistoryConfirmed         HistoryKind = HistoryKind(events.ConsentConfirmed)
-	HistoryOptedOut          HistoryKind = HistoryKind(events.ConsentOptedOut)
-	HistoryReturned          HistoryKind = HistoryKind(events.ConsentReturned)
+	HistoryConfirmed         HistoryKind = HistoryKind(factConfirmed)
+	HistoryOptedOut          HistoryKind = HistoryKind(factOptedOut)
+	HistoryReturned          HistoryKind = HistoryKind(factReturned)
 	HistorySuppressed        HistoryKind = "suppressed"
 	HistorySuppressionLifted HistoryKind = "suppression_lifted"
-	HistoryTrackingGranted   HistoryKind = HistoryKind(events.ConsentTrackingGranted)
-	HistoryTrackingDenied    HistoryKind = HistoryKind(events.ConsentTrackingDenied)
+	HistoryTrackingGranted   HistoryKind = HistoryKind(factTrackingGranted)
+	HistoryTrackingDenied    HistoryKind = HistoryKind(factTrackingDenied)
 )
 
 // DestinationHistory is the Consent history of one Destination of the Contact's on a Channel:
@@ -55,7 +55,7 @@ type HistoryEntry struct {
 	Kind           HistoryKind
 	OccurredAt     time.Time
 	ChangedNothing bool
-	Provenance     *confirmation.Provenance
+	Provenance     *provenance.Confirmation
 	LiftedRefusal  *bool
 	// Wording, EvidenceSource and Brand are a Confirmation's evidence; EvidenceSource is where the
 	// evidence was gathered, not a Sending source.
@@ -65,7 +65,7 @@ type HistoryEntry struct {
 	ReturnVia                      string
 	Message                        *Message
 	SuppressionReason              *suppression.Reason
-	TrackingProvenance             *engagementtrackingconsent.Provenance
+	TrackingProvenance             *provenance.Tracking
 }
 
 // held is a Destination of the Contact's on a Channel, with whether it holds it now.
@@ -133,7 +133,7 @@ type destKey struct {
 // factEvent is a consent Event with what it says.
 type factEvent struct {
 	event *ent.Event
-	fact  events.ConsentFact
+	fact  consentFact
 }
 
 // readHistory reads the Destinations of the Contact's on each Channel and their consent rows and
@@ -151,11 +151,11 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 	// it was: those its rows name, and those its own consent Events name.
 	ownEvents := func(column string) *sql.Selector {
 		sub := sql.Select(column).From(sql.Table(event.Table))
-		events.IsConsentFact()(sub)
+		isConsentFact()(sub)
 		return sub.Where(sql.EQ(sub.C(event.FieldContactID), c.ID))
 	}
 	all, err := s.Event().Query().
-		Where(events.IsConsentFact(), event.Or(
+		Where(isConsentFact(), event.Or(
 			event.ContactID(c.ID),
 			event.EmailIn(emailsOf(r.destinations[channels.Email])...),
 			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
@@ -172,7 +172,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 	read := make([]factEvent, 0, len(all))
 	var ownDestinations []eligibility.NamedDestination
 	for _, e := range all {
-		f, ok := events.ConsentFactOf(e)
+		f, ok := consentFactOf(e)
 		if !ok {
 			continue
 		}
@@ -270,7 +270,7 @@ func (r *historyRead) group() {
 func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
 	for i := range slices.Backward(r.own) {
 		f := r.own[i].fact
-		if f.Channel == ch && f.Kind == events.ConsentOptedOut && !f.ChangedNothing && f.Destination == destination &&
+		if f.Channel == ch && f.Kind == factOptedOut && !f.ChangedNothing && f.Destination == destination &&
 			f.SendingSource != nil && *f.SendingSource == src {
 			return r.own[i].event
 		}
@@ -348,11 +348,11 @@ func standsOnEvent(facts []factEvent, src sendingsource.Source) bool {
 			continue
 		}
 		switch f.Kind {
-		case events.ConsentOptedOut:
+		case factOptedOut:
 			return true
-		case events.ConsentReturned:
+		case factReturned:
 			return false
-		case events.ConsentConfirmed, events.ConsentTrackingGranted, events.ConsentTrackingDenied:
+		case factConfirmed, factTrackingGranted, factTrackingDenied:
 		}
 	}
 	return false
@@ -366,26 +366,26 @@ func kindOf(kinds ...HistoryKind) func(factEvent) bool {
 }
 
 // entryOf is the Consent history entry of the consent Event e, whose fact f is.
-func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
+func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 	out := HistoryEntry{Kind: HistoryKind(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
-	case events.ConsentConfirmed:
-		out.Provenance = known(confirmation.Provenance(f.Provenance), confirmation.ProvenanceValidator)
+	case factConfirmed:
+		out.Provenance = known(provenance.Confirmation(f.Provenance), confirmation.ProvenanceValidator)
 		out.LiftedRefusal = f.LiftedRefusal
 		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
-	case events.ConsentOptedOut:
+	case factOptedOut:
 		out.SendingSource = f.SendingSource
 		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
 		if !f.ChangedNothing {
 			out.Message = messageOf(f.Channel, e)
 		}
-	case events.ConsentReturned:
+	case factReturned:
 		out.SendingSource = f.SendingSource
 		out.ReturnVia = f.Via
 		// Also keep the shared API origin in the opt-out field for existing readers.
 		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
-	case events.ConsentTrackingGranted, events.ConsentTrackingDenied:
-		out.TrackingProvenance = known(engagementtrackingconsent.Provenance(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
+	case factTrackingGranted, factTrackingDenied:
+		out.TrackingProvenance = known(provenance.Tracking(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
 	}
 	return out
 }

@@ -1,0 +1,11 @@
+{
+  "name": "@sphericon/sms",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./sms.ts"
+  },
+  "dependencies": {
+    "@sphericon/message-links": "workspace:*"
+  }
+}

@@ -12,12 +12,12 @@ import (
 // Contact, live (history, a Backfill or an import's, enrolls nobody, ends no Enrollment and wakes no
 // Wait for event: events.IsHistory) and made by a person (a scanner's open or click neither enrolls
 // nor ends an Enrollment, ADR 0053), whose reaction is not suppressed and that is no outcome kept
-// only for history (events.NonreactiveOutcome, ADRs 0301 and 0302). An administrative action (an
+// only for history (NonreactiveOutcome, ADRs 0301 and 0302). An administrative action (an
 // Audit entry) is never one.
 func Reactive(p events.Published) bool {
 	if events.IsHistory(p.Envelope) {
 		return false
 	}
 	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine &&
-		!p.Projection.ReactionSuppressed && !events.NonreactiveOutcome(p.Projection.Action, p.Projection.Properties)
+		!p.Projection.ReactionSuppressed && !NonreactiveOutcome(p.Projection.Action, p.Projection.Properties)
 }

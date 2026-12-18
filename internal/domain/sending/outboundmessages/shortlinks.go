@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 // tokenAttempts bounds the draws of a short token that meets an existing one. At 64 random bits a
@@ -60,7 +60,7 @@ func (m *Module) shortLinksFor(ctx context.Context, s *ent.Scoped, messageID int
 
 // SMSLengthLimit is the longest text an SMS goes out as: Twilio's, the one SMS provider. The SMS
 // counter flags a text over it, as the save refuses it.
-func (m *Module) SMSLengthLimit() smsrender.Limit { return twilio.MaxLength }
+func (m *Module) SMSLengthLimit() sms.Limit { return twilio.MaxLength }
 
 // ShortLinkLength is the length of a short tracked link of the Workspace, on its serving Tracking
 // domain or the Instance's host: what the SMS counter counts each tracked link as. 0 when the

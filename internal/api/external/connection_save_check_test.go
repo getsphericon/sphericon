@@ -38,7 +38,7 @@ func TestExternalConnectionRefusesCredentialsTheProviderRejects(t *testing.T) {
 
 	_, err = c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name:          "Refused account",
-		ProviderId:    externalapi.NewOptString("vonage"),
+		ProviderId:    "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
 	}, externalapi.ConnectionsCreateParams{})
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

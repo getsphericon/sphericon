@@ -1,10 +1,10 @@
-import { Accordion, Button, Group, Modal, Select, Stack, Text, Textarea } from '@mantine/core'
+import { Accordion, Button, Group, Modal, Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
+import * as z from 'zod'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
@@ -20,7 +20,6 @@ import {
 import type {
   JsonObject,
   PathPreviewResult,
-  PreviewWaitOutcomes,
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
 import { PreviewWaitOutcome } from '../../generated/site/types.gen.ts'
@@ -30,13 +29,45 @@ import {
 } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { i18n } from '../../i18n.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
+import { jsonText } from '../../utils/jsonText.ts'
 import { allSteps, flowOf } from './definition.ts'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 
+// A JSON object typed into a text area, which keeps the text as typed. A blank text supplies no
+// object; one that is no JSON object blocks the preview.
+const objectText = z.string().transform((text, ctx) => {
+  if (!text.trim()) {
+    return undefined
+  }
+  // Unreadable JSON leaves no data, which is no object either.
+  const parsed = zJsonObject.safeParse(jsonText.safeParse(text).data)
+  if (!parsed.success) {
+    ctx.issues.push({
+      code: 'custom',
+      input: text,
+      message: i18n.t(($) => $.automations.previewInvalidObject),
+    })
+    return z.NEVER
+  }
+  return parsed.data
+})
+
 const previewSchema = zSiteAutomationPathPreviewsPreviewBody.extend({
   contactId: chosen(zSiteAutomationPathPreviewsPreviewBody.shape.contactId),
+  eventProperties: objectText,
+  // A blank sample supplies no data, so it is left out.
+  httpSamples: z.record(z.string(), objectText).transform((samples) => {
+    const given: Record<string, JsonObject> = {}
+    for (const [name, sample] of Object.entries(samples)) {
+      if (sample) {
+        given[name] = sample
+      }
+    }
+    return given
+  }),
 })
 type PreviewValues = z.input<typeof previewSchema>
 
@@ -66,22 +97,38 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   const [contactLabel, setContactLabel] = useState('')
   const [search, setSearch] = useState('')
   const [debouncedSearch] = useDebouncedValue(search, 250)
-  const [waitOutcomes, setWaitOutcomes] = useState<PreviewWaitOutcomes>({})
-  const [samples, setSamples] = useState<Record<string, string>>({})
-  const [event, setEvent] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const start: PreviewValues = { contactId: null, version: automation.draft ? 'draft' : 'live' }
+  const stepsOf = (version: PreviewValues['version']) => {
+    const definition = version === 'draft' ? automation.draft : automation.live
+    return definition ? allSteps(flowOf(definition).path) : []
+  }
+  // The assumptions belong to the version they are made for: picking another starts them anew,
+  // with a blank sample for each of its HTTP requests.
+  const assumptions = (version: PreviewValues['version']) => ({
+    version,
+    waitOutcomes: {},
+    httpSamples: Object.fromEntries(
+      stepsOf(version)
+        .filter((step) => step.kind === 'http')
+        .map(({ draft: { name } }) => [name, '']),
+    ),
+    eventProperties: '',
+  })
+  const start: PreviewValues = {
+    contactId: null,
+    ...assumptions(automation.draft ? 'draft' : 'live'),
+  }
   const form = useAppForm({
     defaultValues: start,
     validators: {
       onDynamic: previewSchema,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, run(value)),
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, run(previewSchema.parse(value))),
     },
   })
   const contactId = useSelector(form.store, (state) => state.values.contactId)
   const version = useSelector(form.store, (state) => state.values.version)
   const definition = version === 'draft' ? automation.draft : automation.live
-  const steps = definition ? allSteps(flowOf(definition).path) : []
+  const steps = stepsOf(version)
   const waitSteps = steps.filter((step) => step.kind === 'wait_for_event')
   const httpSteps = steps.filter((step) => step.kind === 'http')
   const contacts = useQuery(
@@ -100,35 +147,11 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
     form,
     errorTitle: t(($) => $.automations.pathPreviewError),
   })
-  const parsedEvent = parseObject(event)
-  const parsedSamples = httpSteps.map(({ draft: { name } }) => ({
-    name,
-    parsed: parseObject(samples[name] ?? ''),
-  }))
-  const invalid = t(($) => $.automations.previewInvalidObject)
-  async function run(values: PreviewValues) {
-    if (values.contactId !== null) {
-      await preview.mutateAsync({
-        path: { workspaceId, id: automation.id },
-        body: { ...values, contactId: values.contactId },
-      })
-    }
-  }
-  function submit() {
-    setSubmitted(true)
-    if (parsedEvent === null || parsedSamples.some(({ parsed }) => parsed === null)) {
-      return
-    }
-    const httpSamples: Record<string, JsonObject> = {}
-    for (const { name, parsed } of parsedSamples) {
-      if (parsed) {
-        httpSamples[name] = parsed
-      }
-    }
-    form.setFieldValue('httpSamples', httpSamples)
-    form.setFieldValue('waitOutcomes', waitOutcomes)
-    form.setFieldValue('eventProperties', parsedEvent)
-    void submitForm(form)
+  async function run({ eventProperties, ...values }: z.output<typeof previewSchema>) {
+    await preview.mutateAsync({
+      path: { workspaceId, id: automation.id },
+      body: eventProperties === undefined ? values : { ...values, eventProperties },
+    })
   }
   const result = preview.data
   return (
@@ -172,11 +195,7 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
         allowDeselect={false}
         disabled={preview.isPending}
         onChange={(value) => {
-          form.setFieldValue('version', value === 'draft' ? 'draft' : 'live')
-          setWaitOutcomes({})
-          setSamples({})
-          setEvent('')
-          setSubmitted(false)
+          form.reset({ contactId, ...assumptions(value === 'draft' ? 'draft' : 'live') })
           preview.reset()
         }}
       />
@@ -187,51 +206,55 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
             <Accordion.Panel>
               <Stack>
                 {definition?.trigger.kind === 'event' ? (
-                  <Textarea
-                    label={t(($) => $.automations.previewEventProperties)}
-                    value={event}
-                    disabled={preview.isPending}
-                    error={submitted && parsedEvent === null ? invalid : undefined}
-                    onChange={(e) => setEvent(e.currentTarget.value)}
-                  />
+                  <form.AppField name="eventProperties">
+                    {(field) => (
+                      <field.TextareaField
+                        label={t(($) => $.automations.previewEventProperties)}
+                        disabled={preview.isPending}
+                      />
+                    )}
+                  </form.AppField>
                 ) : null}
                 {waitSteps.map((step) => (
-                  <Select
-                    key={step.id}
-                    label={t(($) => $.automations.previewWaitOutcome, { name: step.draft.name })}
-                    data={[
-                      {
-                        value: PreviewWaitOutcome.ARRIVED,
-                        label: t(($) => $.automations.pathArrived),
-                      },
-                      {
-                        value: PreviewWaitOutcome.TIMED_OUT,
-                        label: t(($) => $.automations.pathTimedOut),
-                      },
-                    ]}
-                    allowDeselect={false}
-                    disabled={preview.isPending}
-                    value={waitOutcomes[step.id] ?? 'timed_out'}
-                    onChange={(value) =>
-                      setWaitOutcomes((current) => ({
-                        ...current,
-                        [step.id]: value === 'arrived' ? 'arrived' : 'timed_out',
-                      }))
-                    }
-                  />
+                  <form.AppField key={step.id} name={`waitOutcomes.${step.id}`}>
+                    {(field) => (
+                      <Select
+                        label={t(($) => $.automations.previewWaitOutcome, {
+                          name: step.draft.name,
+                        })}
+                        data={[
+                          {
+                            value: PreviewWaitOutcome.ARRIVED,
+                            label: t(($) => $.automations.pathArrived),
+                          },
+                          {
+                            value: PreviewWaitOutcome.TIMED_OUT,
+                            label: t(($) => $.automations.pathTimedOut),
+                          },
+                        ]}
+                        allowDeselect={false}
+                        disabled={preview.isPending}
+                        value={field.state.value ?? PreviewWaitOutcome.TIMED_OUT}
+                        onChange={(value) =>
+                          field.handleChange(
+                            value === PreviewWaitOutcome.ARRIVED
+                              ? PreviewWaitOutcome.ARRIVED
+                              : PreviewWaitOutcome.TIMED_OUT,
+                          )
+                        }
+                      />
+                    )}
+                  </form.AppField>
                 ))}
-                {parsedSamples.map(({ name, parsed }) => (
-                  <Textarea
-                    key={name}
-                    label={t(($) => $.automations.previewHttpSample, { name })}
-                    value={samples[name] ?? ''}
-                    disabled={preview.isPending}
-                    error={submitted && parsed === null ? invalid : undefined}
-                    onChange={(e) => {
-                      const value = e.currentTarget.value
-                      setSamples((current) => ({ ...current, [name]: value }))
-                    }}
-                  />
+                {httpSteps.map(({ draft: { name } }) => (
+                  <form.AppField key={name} name={`httpSamples.${name}`}>
+                    {(field) => (
+                      <field.TextareaField
+                        label={t(($) => $.automations.previewHttpSample, { name })}
+                        disabled={preview.isPending}
+                      />
+                    )}
+                  </form.AppField>
                 ))}
               </Stack>
             </Accordion.Panel>
@@ -239,7 +262,11 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
         </Accordion>
       ) : null}
       <Group justify="flex-end">
-        <Button disabled={contactId === null} loading={preview.isPending} onClick={submit}>
+        <Button
+          disabled={contactId === null}
+          loading={preview.isPending}
+          onClick={() => void submitForm(form)}
+        >
           {t(($) => $.automations.pathPreview)}
         </Button>
       </Group>
@@ -320,17 +347,4 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
       />
     </Stack>
   )
-}
-
-// A blank sample means no data was supplied. An invalid sample blocks the preview.
-function parseObject(text: string): JsonObject | null | undefined {
-  if (!text.trim()) {
-    return undefined
-  }
-  try {
-    const result = zJsonObject.safeParse(JSON.parse(text))
-    return result.success ? result.data : null
-  } catch {
-    return null
-  }
 }

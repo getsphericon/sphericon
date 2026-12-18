@@ -4,6 +4,7 @@ package sendingevents
 
 import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"time"
@@ -24,66 +25,66 @@ type emailDeliveryWebhookData struct {
 	SendingDomain     *string                 `json:"sendingDomain"`
 	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
 	StatusCode        *string                 `json:"statusCode"`
-	Surface           *string                 `json:"surface"`
+	Surface           *messagesurface.Surface `json:"surface"`
 }
 
 type emailEngagementWebhookData struct {
-	AutomationID      *string                `json:"automationId"`
-	AutomationStep    *webhookAutomationStep `json:"automationStep"`
-	BroadcastID       *string                `json:"broadcastId"`
-	Captured          bool                   `json:"captured"`
-	ContactID         *string                `json:"contactId"`
-	Email             string                 `json:"email"`
-	Machine           bool                   `json:"machine"`
-	ObservedAt        *time.Time             `json:"observedAt"`
-	OutboundMessageID *string                `json:"outboundMessageId"`
-	ProviderMessageID *string                `json:"providerMessageId"`
-	SendingDomain     *string                `json:"sendingDomain"`
-	SendingSource     *sendingsource.Kind    `json:"sendingSource"`
-	Surface           *string                `json:"surface"`
-	URL               *string                `json:"url"`
-	Via               *string                `json:"via"`
+	AutomationID      *string                 `json:"automationId"`
+	AutomationStep    *webhookAutomationStep  `json:"automationStep"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	Captured          bool                    `json:"captured"`
+	ContactID         *string                 `json:"contactId"`
+	Email             string                  `json:"email"`
+	Machine           bool                    `json:"machine"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID *string                 `json:"outboundMessageId"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	SendingDomain     *string                 `json:"sendingDomain"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	Surface           *messagesurface.Surface `json:"surface"`
+	URL               *string                 `json:"url"`
+	Via               *string                 `json:"via"`
 }
 
 type messageClickWebhookData struct {
-	AutomationID      *string                `json:"automationId"`
-	AutomationStep    *webhookAutomationStep `json:"automationStep"`
-	BroadcastID       *string                `json:"broadcastId"`
-	Channel           channels.Channel       `json:"channel"`
-	ContactID         *string                `json:"contactId"`
-	Destination       string                 `json:"destination"`
-	Email             *string                `json:"email"`
-	EnrollmentID      *string                `json:"enrollmentId"`
-	IntegrationID     *string                `json:"integrationId"`
-	Machine           bool                   `json:"machine"`
-	ObservedAt        *time.Time             `json:"observedAt"`
-	OutboundMessageID string                 `json:"outboundMessageId"`
-	ProviderMessageID *string                `json:"providerMessageId"`
-	SendingDomain     *string                `json:"sendingDomain"`
-	SendingSource     *sendingsource.Kind    `json:"sendingSource"`
-	Surface           *string                `json:"surface"`
-	URL               string                 `json:"url"`
+	AutomationID      *string                 `json:"automationId"`
+	AutomationStep    *webhookAutomationStep  `json:"automationStep"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	Channel           channels.Channel        `json:"channel"`
+	ContactID         *string                 `json:"contactId"`
+	Destination       string                  `json:"destination"`
+	Email             *string                 `json:"email"`
+	EnrollmentID      *string                 `json:"enrollmentId"`
+	IntegrationID     *string                 `json:"integrationId"`
+	Machine           bool                    `json:"machine"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID string                  `json:"outboundMessageId"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	SendingDomain     *string                 `json:"sendingDomain"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	Surface           *messagesurface.Surface `json:"surface"`
+	URL               string                  `json:"url"`
 }
 
 type messageDeliveryWebhookData struct {
-	AutomationID      *string                `json:"automationId"`
-	AutomationStep    *webhookAutomationStep `json:"automationStep"`
-	BroadcastID       *string                `json:"broadcastId"`
-	Captured          bool                   `json:"captured"`
-	Channel           channels.Channel       `json:"channel"`
-	ContactID         *string                `json:"contactId"`
-	Destination       *string                `json:"destination"`
-	Email             *string                `json:"email"`
-	EnrollmentID      *string                `json:"enrollmentId"`
-	ErrorCode         *string                `json:"errorCode"`
-	IntegrationID     *string                `json:"integrationId"`
-	ObservedAt        *time.Time             `json:"observedAt"`
-	OutboundMessageID *string                `json:"outboundMessageId"`
-	ProviderMessageID *string                `json:"providerMessageId"`
-	Reason            *string                `json:"reason"`
-	SendingDomain     *string                `json:"sendingDomain"`
-	SendingSource     *sendingsource.Kind    `json:"sendingSource"`
-	Surface           *string                `json:"surface"`
+	AutomationID      *string                 `json:"automationId"`
+	AutomationStep    *webhookAutomationStep  `json:"automationStep"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	Captured          bool                    `json:"captured"`
+	Channel           channels.Channel        `json:"channel"`
+	ContactID         *string                 `json:"contactId"`
+	Destination       *string                 `json:"destination"`
+	Email             *string                 `json:"email"`
+	EnrollmentID      *string                 `json:"enrollmentId"`
+	ErrorCode         *string                 `json:"errorCode"`
+	IntegrationID     *string                 `json:"integrationId"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID *string                 `json:"outboundMessageId"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	Reason            *string                 `json:"reason"`
+	SendingDomain     *string                 `json:"sendingDomain"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	Surface           *messagesurface.Surface `json:"surface"`
 }
 
 type messageOutcomeWebhookData struct {
@@ -102,7 +103,7 @@ type messageOutcomeWebhookData struct {
 	Reason            *string                `json:"reason"`
 	SendingDomain     *string                `json:"sendingDomain"`
 	SendingSource     *sendingsource.Kind    `json:"sendingSource"`
-	Surface           string                 `json:"surface"`
+	Surface           messagesurface.Surface `json:"surface"`
 }
 
 type webhookAutomationStep struct {

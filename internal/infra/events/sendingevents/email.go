@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -33,12 +34,12 @@ type EmailEngagement struct {
 	// The envelope an Outbound send stamps on email.sent (ADR 0015, ADR 0011):
 	// which surface sent it, under which Sending source and Sending domain, and the
 	// ids that tie the Event back to the Outbound message and the provider's copy.
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	SendingDomain     string             `json:"sendingDomain,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
-	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
-	ProviderMessageID string             `json:"providerMessageId,omitempty"`
+	Surface           messagesurface.Surface `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind     `json:"sendingSource,omitempty"`
+	SendingDomain     string                 `json:"sendingDomain,omitempty"`
+	AutomationID      int64                  `json:"automationId,omitempty"`
+	OutboundMessageID int64                  `json:"outboundMessageId,omitempty"`
+	ProviderMessageID string                 `json:"providerMessageId,omitempty"`
 	// The version and the Step of the Automation message an open or a click is about (ADR 0122),
 	// as the message holds them: a credit the click earns names its Step (ADR 0191).
 	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
@@ -115,11 +116,11 @@ type MessageDelivery struct {
 	// matched it.
 	ProviderMessageID string `json:"providerMessageId,omitempty"`
 	// The Outbound message the notice was linked to, and where that message came from.
-	OutboundMessageID int64              `json:"outboundMessageId,omitempty"`
-	Surface           string             `json:"surface,omitempty"`
-	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
-	BroadcastID       int64              `json:"broadcastId,omitempty"`
-	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64                  `json:"outboundMessageId,omitempty"`
+	Surface           messagesurface.Surface `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind     `json:"sendingSource,omitempty"`
+	BroadcastID       int64                  `json:"broadcastId,omitempty"`
+	AutomationID      int64                  `json:"automationId,omitempty"`
 	// DedupID is the stable upstream id (e.g. SNS messageId + recipient) used as
 	// part of the Event's namespaced source identity, so a provider redelivery is a repeat.
 	DedupID string `json:"dedupId,omitempty"`
@@ -175,7 +176,7 @@ func (e *EmailEngagement) WebhookShape() any {
 func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailEngagement{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		BroadcastID: sampleBroadcastID, URL: sampleURL, Machine: false, Surface: "broadcast",
+		BroadcastID: sampleBroadcastID, URL: sampleURL, Machine: false, Surface: messagesurface.Broadcast,
 		SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: sampleAutomation,
 		OutboundMessageID: sampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: s.Step, Via: events.UnsubscribedByLink,
 	}
@@ -223,9 +224,15 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 			ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID,
 			ContactID: events.SampleContactID, Email: events.SampleEmail, Channel: channels.Email,
 			SendingDomain: "mail.example.com", OutboundMessageID: sampleMessageID,
-			Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
+			Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
 		}
-		if s.Channel == string(channels.SMS) || s.Name == systemevent.MessageUndelivered {
+		sms := s.Name == systemevent.MessageUndelivered
+		switch s.Channel {
+		case channels.SMS:
+			sms = true
+		case channels.Email, channels.Telegram:
+		}
+		if sms {
 			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, sampleIntegration, ""
 		}
 		if s.Name == systemevent.MessageUndelivered {
@@ -237,7 +244,7 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
 		StatusCode: "5.1.1", BounceKind: systemevent.BounceKindHard, Provider: "ses", SendingDomain: "mail.example.com",
 		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
-		Surface: "broadcast", SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
+		Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
 		AutomationID: sampleAutomation,
 	}
 	return e

@@ -48,6 +48,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

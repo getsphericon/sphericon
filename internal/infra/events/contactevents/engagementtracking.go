@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -19,12 +20,12 @@ import (
 // its phone; ContactID is the Contact holding the Destination, 0 when none does. Provenance is who
 // recorded it (page, manual, imported, onsite_form), OccurredAt when the observation occurred.
 type EngagementTracking struct {
-	WorkspaceID int64            `json:"workspaceId"`
-	ContactID   int64            `json:"contactId,omitempty"`
-	Channel     channels.Channel `json:"channel"`
-	Destination string           `json:"destination"`
-	Provenance  string           `json:"provenance"`
-	OccurredAt  time.Time        `json:"occurredAt"`
+	WorkspaceID int64               `json:"workspaceId"`
+	ContactID   int64               `json:"contactId,omitempty"`
+	Channel     channels.Channel    `json:"channel"`
+	Destination string              `json:"destination"`
+	Provenance  provenance.Tracking `json:"provenance"`
+	OccurredAt  time.Time           `json:"occurredAt"`
 }
 
 // project is the Event row of e under action: the Destination as the row's email or phone, the

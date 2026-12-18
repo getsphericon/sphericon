@@ -116,7 +116,12 @@ func compiled(pattern string) *regexp.Regexp {
 // Pattern refuses value on field when the contract's pattern does not match it.
 func Pattern(field, value, pattern string) error {
 	if !compiled(pattern).MatchString(value) {
-		return ErrPatternMismatch.On(field).Args(map[string]any{argField: field})
+		return PatternRefusal(field)
 	}
 	return nil
+}
+
+// PatternRefusal names the field whose value a parser refused for its shape.
+func PatternRefusal(field string) error {
+	return ErrPatternMismatch.On(field).Args(map[string]any{argField: field})
 }

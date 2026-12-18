@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -29,7 +30,7 @@ func (e *ContactErased) WebhookSample(s events.Sample) events.DomainEvent {
 
 func (e *EmailConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: "double_opt_in", IP: "192.0.2.1",
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: provenance.DoubleOptIn, IP: "192.0.2.1",
 		ObservedAt: s.At,
 	}
 	return e
@@ -38,7 +39,7 @@ func (e *EmailConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *SmsConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
 	lifted := true
 	*e = SmsConfirmed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: "keyword",
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Phone: events.SamplePhone, Provenance: provenance.Keyword,
 		ObservedAt: s.At, LiftedRefusal: &lifted,
 	}
 	return e
@@ -127,8 +128,8 @@ func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	return e.On(channel, destination)
 }
 
-func sampleDestination(selected string) (channel channels.Channel, destination string) {
-	channel = cmp.Or(channels.Channel(selected), channels.Email)
+func sampleDestination(selected channels.Channel) (channel channels.Channel, destination string) {
+	channel = cmp.Or(selected, channels.Email)
 	switch channel {
 	case channels.SMS:
 		destination = events.SamplePhone
@@ -157,7 +158,7 @@ func sampleTracking(s events.Sample, actions map[channels.Channel]string) Engage
 		if action == s.Name {
 			return EngagementTracking{
 				WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: channel, Destination: destinations[channel],
-				Provenance: "page", OccurredAt: s.At,
+				Provenance: provenance.Page, OccurredAt: s.At,
 			}
 		}
 	}

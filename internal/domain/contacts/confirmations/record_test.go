@@ -6,21 +6,21 @@ import (
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
-var provenances = []confirmation.Provenance{
-	confirmation.ProvenanceDoubleOptIn, confirmation.ProvenanceKeyword,
-	confirmation.ProvenanceImported, confirmation.ProvenanceGrandfathered,
+var provenances = []provenance.Confirmation{
+	provenance.DoubleOptIn, provenance.Keyword,
+	provenance.ImportedConfirmation, provenance.Grandfathered,
 }
 
 // The order of evidence (ADR 0077): the person's own act first, then consent collected elsewhere
 // with its evidence, then a prior basis an admin asserted.
 func TestTheStrongestProvenanceIsThePersonsOwnAct(t *testing.T) {
-	assert.True(t, confirmations.Stronger(confirmation.ProvenanceDoubleOptIn, confirmation.ProvenanceKeyword))
-	assert.True(t, confirmations.Stronger(confirmation.ProvenanceKeyword, confirmation.ProvenanceImported))
-	assert.True(t, confirmations.Stronger(confirmation.ProvenanceImported, confirmation.ProvenanceGrandfathered))
+	assert.True(t, confirmations.Stronger(provenance.DoubleOptIn, provenance.Keyword))
+	assert.True(t, confirmations.Stronger(provenance.Keyword, provenance.ImportedConfirmation))
+	assert.True(t, confirmations.Stronger(provenance.ImportedConfirmation, provenance.Grandfathered))
 }
 
 // Stronger is a strict total order over the provenances: of two different ones exactly one is

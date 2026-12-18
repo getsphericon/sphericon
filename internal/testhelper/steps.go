@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -131,7 +133,7 @@ func selectionFor(action string, use systemevent.Use) eventmatcher.Selection {
 	if c, ok := systemevent.ForAction(action); ok {
 		available := c.Allows(use, nil)
 		for _, channel := range c.ApplicableChannels() {
-			available = available || c.Allows(use, []string{channel})
+			available = available || c.Allows(use, []channels.Channel{channel})
 		}
 		if !available {
 			matcher.Kind = eventmatcher.SelectionCustomer

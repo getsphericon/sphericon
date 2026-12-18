@@ -6314,7 +6314,7 @@ export type CreateConfirmationInput = {
  */
 export type CreateConnectionInput = {
   name: Name;
-  providerId?: string;
+  providerId: string;
   authorization: ConnectionSettings;
 };
 
@@ -7927,7 +7927,7 @@ export type EmailDeliveryWebhookData = {
   /**
    * The surface that sent the email
    */
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
   /**
    * The Sending domain the email was sent from
@@ -8140,7 +8140,7 @@ export type EmailEngagementWebhookData = {
   /**
    * The surface that sent the email
    */
-  surface: string | null;
+  surface: MessageSurface | null;
   /**
    * The kind of the Sending source the email was sent under
    */
@@ -8443,7 +8443,7 @@ export type EmailUnsubscribedWebhookData = {
   /**
    * The surface that sent the email
    */
-  surface: string | null;
+  surface: MessageSurface | null;
   /**
    * The kind of the Sending source the email was sent under
    */
@@ -11049,7 +11049,7 @@ export type MessageClickWebhookData = {
   channel: ChannelStateChannel;
   email: string | null;
   enrollmentId: EntityId | null;
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   providerMessageId: string | null;
@@ -11237,7 +11237,7 @@ export type MessageDeliveryWebhookData = {
   outboundMessageId: EntityId | null;
   broadcastId: EntityId | null;
   automationId: EntityId | null;
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   reason: string | null;
@@ -11359,7 +11359,7 @@ export type MessageOutcomeWebhookData = {
   broadcastId: EntityId | null;
   automationId: EntityId | null;
   outboundMessageId: EntityId;
-  surface: string;
+  surface: MessageSurface;
   sendingSource: SendingSourceKind | null;
   sendingDomain: string | null;
   providerMessageId: string | null;
@@ -11485,7 +11485,7 @@ export type MessageSentWebhookData = {
   /**
    * The surface that sent the message
    */
-  surface: string | null;
+  surface: MessageSurface | null;
   sendingSource: SendingSourceKind | null;
 };
 
@@ -11641,6 +11641,23 @@ export type MessageStyleInput = {
    */
   buttonRadius: number;
 };
+
+/**
+ * The part of the product that asked for a send: the kind of its Outbound message, or a Test send
+ */
+export const MessageSurface = {
+  BROADCAST: 'broadcast',
+  AUTOMATION: 'automation',
+  TRANSACTIONAL: 'transactional',
+  CONFIRMATION: 'confirmation',
+  PREFERENCE: 'preference',
+  TEST: 'test'
+} as const;
+
+/**
+ * The part of the product that asked for a send: the kind of its Outbound message, or a Test send
+ */
+export type MessageSurface = typeof MessageSurface[keyof typeof MessageSurface];
 
 /**
  * The public details of a System event. The containing history row supplies identity and time.

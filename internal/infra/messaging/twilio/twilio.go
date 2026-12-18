@@ -9,19 +9,19 @@ import (
 	shared "github.com/getsphericon/integrations/providers/twilio"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/libs/sms"
 )
 
 const DefaultAPIURL = shared.DefaultAPIURL
 
-// MaxLength is the longest text Twilio sends, in characters as smsrender.Measure counts them:
+// MaxLength is the longest text Twilio sends, in characters as sms.Measure counts them:
 // 1,600 in GSM-7 and 700 in UCS-2, the maximum length of a concatenated message
 // (https://www.twilio.com/docs/glossary/what-sms-character-limit). Twilio refuses a longer body
 // with error 21617 (https://www.twilio.com/docs/api/errors/21617) and documents no cap on segments.
 // A GSM-7 extension character counts two and a UCS-2 character beyond the BMP two UTF-16 code
 // units, as they are encoded, so a text within the limit always goes.
-var MaxLength = smsrender.Limit{GSM7: 1600, UCS2: 700}
+var MaxLength = sms.Limit{GSM7: 1600, UCS2: 700}
 
 // Config is the stored config of a Twilio Integration. Secret is the API key's secret when
 // APIKeySID is set, else the account's Auth Token. From is a number in E.164, an alphanumeric

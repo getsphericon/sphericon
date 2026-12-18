@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -90,12 +91,12 @@ func (e *ContactErased) Project() events.Projection {
 // event, SmsConfirmed. Grandfathered (ADR 0013) and carried (ADR 0274) confirmations use a
 // Backfill envelope so they remain history.
 type EmailConfirmed struct {
-	ObservedAt  time.Time `json:"observedAt,omitzero"`
-	WorkspaceID int64     `json:"workspaceId"`
-	ContactID   int64     `json:"contactId,omitempty"`
-	Email       string    `json:"email"`
-	Provenance  string    `json:"provenance"`   // double_opt_in|grandfathered|imported|carried
-	IP          string    `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
+	ObservedAt  time.Time               `json:"observedAt,omitzero"`
+	WorkspaceID int64                   `json:"workspaceId"`
+	ContactID   int64                   `json:"contactId,omitempty"`
+	Email       string                  `json:"email"`
+	Provenance  provenance.Confirmation `json:"provenance"`
+	IP          string                  `json:"ip,omitempty"` // confirming client IP (double_opt_in only)
 	// Via is the change that brought a carried Confirmation (CarriedByAddressChange, ADR 0274).
 	Via string `json:"via,omitempty"`
 	// Wording, Source and Brand are the evidence of an imported Confirmation (ADR 0077, ADR 0138):
@@ -134,8 +135,8 @@ type SmsConfirmed struct {
 	// ContactID is the Contact whose phone the number is, 0 when no Contact has it.
 	ContactID int64 `json:"contactId,omitempty"`
 	// Phone is the confirmed number in E.164.
-	Phone      string `json:"phone"`
-	Provenance string `json:"provenance"` // keyword|imported
+	Phone      string                  `json:"phone"`
+	Provenance provenance.Confirmation `json:"provenance"`
 	// The evidence of an imported Confirmation; empty on a keyword one.
 	Wording string `json:"wording,omitempty"`
 	Source  string `json:"source,omitempty"`

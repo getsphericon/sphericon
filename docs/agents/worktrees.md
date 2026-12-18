@@ -32,4 +32,4 @@ linters and the link check), rather than the one Claude Code picks by default
 - `worktrees:rm` and `worktrees:prune` delete the local branch once it is merged. A pull request is
   squashed, so its commits are not in `origin/main` under their own SHAs: the branch counts as merged
   when its remote branch is gone after `git fetch --prune`, which GitHub does on merge (the repository
-  setting "Automatically delete head branches"). Until that setting is on, a squashed branch is kept.
+  setting "Automatically delete head branches").

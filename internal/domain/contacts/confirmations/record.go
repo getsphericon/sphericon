@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Module records, reads and withdraws the Confirmations of a Workspace. It publishes each
@@ -69,18 +70,18 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confir
 // clicking the double opt-in link, the person texting START, consent an API client or an import
 // collected with its evidence, and last a prior basis an admin asserted when confirmed opt-in was
 // turned on, and below it the one that followed its Contact to a new address (ADR 0274).
-var strength = map[confirmation.Provenance]int{
-	confirmation.ProvenanceCarried:       0,
-	confirmation.ProvenanceGrandfathered: 1,
-	confirmation.ProvenanceImported:      2,
-	confirmation.ProvenanceKeyword:       3,
-	confirmation.ProvenanceDoubleOptIn:   4,
+var strength = map[provenance.Confirmation]int{
+	provenance.Carried:              0,
+	provenance.Grandfathered:        1,
+	provenance.ImportedConfirmation: 2,
+	provenance.Keyword:              3,
+	provenance.DoubleOptIn:          4,
 }
 
 // Stronger reports whether a Confirmation obtained as a is stronger evidence than one obtained as
 // b: only a stronger one replaces a Confirmation that stands, so the evidence on record is the best
 // the Workspace has.
-func Stronger(a, b confirmation.Provenance) bool {
+func Stronger(a, b provenance.Confirmation) bool {
 	return strength[a] > strength[b]
 }
 
@@ -98,7 +99,7 @@ type Evidence struct {
 type grant struct {
 	channel     channels.Channel
 	destination string
-	provenance  confirmation.Provenance
+	provenance  provenance.Confirmation
 	// evidence is nil for a Confirmation that carries none (a double opt-in, a keyword).
 	evidence *Evidence
 	// contactID is the Contact the Destination belongs to, 0 when none does.
@@ -229,7 +230,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	case channels.Email:
 		e := &contactevents.EmailConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Email: g.destination,
-			Provenance: string(g.provenance), IP: g.ip, Via: g.via, Form: g.form, ObservedAt: g.at.At,
+			Provenance: g.provenance, IP: g.ip, Via: g.via, Form: g.form, ObservedAt: g.at.At,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand
@@ -237,7 +238,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 		return e, nil
 	case channels.SMS:
 		e := &contactevents.SmsConfirmed{
-			WorkspaceID: workspaceID, ContactID: g.contactID, Phone: g.destination, Provenance: string(g.provenance),
+			WorkspaceID: workspaceID, ContactID: g.contactID, Phone: g.destination, Provenance: g.provenance,
 			ObservedAt: g.at.At, LiftedRefusal: g.liftedRefusal,
 		}
 		if ev := g.evidence; ev != nil {

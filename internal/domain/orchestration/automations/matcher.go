@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
@@ -11,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -34,11 +37,11 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 
 // liveOccurrence narrows reactions to human, live Events linked when first recorded.
 func liveOccurrence() predicate.Event {
-	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), events.ReactiveOutcome())
+	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), reactions.ReactiveOutcome())
 }
 
 // selectedChannels resolves the default Channel set of a selection.
-func selectedChannels(m eventmatcher.Matcher) []string {
+func selectedChannels(m eventmatcher.Matcher) []channels.Channel {
 	if len(m.Channels) > 0 {
 		return m.Channels
 	}
@@ -71,7 +74,7 @@ func matching(workspaceID int64, m eventmatcher.Matcher, extra ...predicate.Even
 		preds = append(preds, func(s *sql.Selector) {
 			values := make([]any, len(m.Channels))
 			for i, channel := range m.Channels {
-				values[i] = channel
+				values[i] = string(channel)
 			}
 			s.Where(sqljson.ValueIn(event.FieldProperties, values, sqljson.Path("channel")))
 		})

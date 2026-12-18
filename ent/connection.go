@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Connection is the model entity for the Connection schema.
@@ -31,7 +32,7 @@ type Connection struct {
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID string `json:"provider_id,omitempty"`
+	ProviderID providers.ID `json:"provider_id,omitempty"`
 	// SettingsVersion holds the value of the "settings_version" field.
 	SettingsVersion int32 `json:"settings_version,omitempty"`
 	// Paused holds the value of the "paused" field.
@@ -204,7 +205,7 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.String
+				_m.ProviderID = providers.ID(value.String)
 			}
 		case connection.FieldSettingsVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -409,7 +410,7 @@ func (_m *Connection) String() string {
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
-	builder.WriteString(_m.ProviderID)
+	builder.WriteString(fmt.Sprintf("%v", _m.ProviderID))
 	builder.WriteString(", ")
 	builder.WriteString("settings_version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SettingsVersion))

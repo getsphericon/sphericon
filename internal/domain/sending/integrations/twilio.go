@@ -49,7 +49,7 @@ func (m *Module) configureTwilioCallback(ctx context.Context, version uint32, cr
 	ctx, cancel := context.WithTimeout(ctx, twilioTimeout)
 	defer cancel()
 	reply, err := m.smsCallbacks.ConfigureSMSCallback(ctx, &v1.ConfigureSMSCallbackRequest{
-		ProviderId: string(providers.Twilio), SettingsVersion: version, Credentials: credentials,
+		ProviderId: string(providers.Twilio.ID()), SettingsVersion: version, Credentials: credentials,
 		Settings: settings, Url: m.hookURL(key),
 	})
 	if err != nil {

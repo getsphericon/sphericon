@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -46,13 +47,13 @@ func (e *ContactErased) WebhookShape() any {
 }
 
 type emailConfirmedData struct {
-	ContactID  *string `json:"contactId"`
-	Email      string  `json:"email"`
-	Provenance string  `json:"provenance"`
-	IP         *string `json:"ip"`
-	Wording    *string `json:"wording"`
-	Source     *string `json:"source"`
-	Brand      *string `json:"brand"`
+	ContactID  *string                 `json:"contactId"`
+	Email      string                  `json:"email"`
+	Provenance provenance.Confirmation `json:"provenance"`
+	IP         *string                 `json:"ip"`
+	Wording    *string                 `json:"wording"`
+	Source     *string                 `json:"source"`
+	Brand      *string                 `json:"brand"`
 }
 
 func (e *EmailConfirmed) WebhookShape() any {
@@ -63,13 +64,13 @@ func (e *EmailConfirmed) WebhookShape() any {
 }
 
 type smsConfirmedData struct {
-	LiftedRefusal *bool   `json:"liftedRefusal"`
-	ContactID     *string `json:"contactId"`
-	Phone         string  `json:"phone"`
-	Provenance    string  `json:"provenance"`
-	Wording       *string `json:"wording"`
-	Source        *string `json:"source"`
-	Brand         *string `json:"brand"`
+	LiftedRefusal *bool                   `json:"liftedRefusal"`
+	ContactID     *string                 `json:"contactId"`
+	Phone         string                  `json:"phone"`
+	Provenance    provenance.Confirmation `json:"provenance"`
+	Wording       *string                 `json:"wording"`
+	Source        *string                 `json:"source"`
+	Brand         *string                 `json:"brand"`
 }
 
 func (e *SmsConfirmed) WebhookShape() any {
@@ -247,11 +248,11 @@ func (e *OptOutsCarried) WebhookShape() any {
 }
 
 type engagementTrackingData struct {
-	ContactID   *string          `json:"contactId"`
-	Channel     channels.Channel `json:"channel"`
-	Destination string           `json:"destination"`
-	Provenance  string           `json:"provenance"`
-	OccurredAt  time.Time        `json:"occurredAt"`
+	ContactID   *string             `json:"contactId"`
+	Channel     channels.Channel    `json:"channel"`
+	Destination string              `json:"destination"`
+	Provenance  provenance.Tracking `json:"provenance"`
+	OccurredAt  time.Time           `json:"occurredAt"`
 }
 
 func (e *EngagementTracking) data() engagementTrackingData {

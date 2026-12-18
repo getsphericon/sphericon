@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ConnectionCreate is the builder for creating a Connection entity.
@@ -79,7 +80,7 @@ func (_c *ConnectionCreate) SetName(v string) *ConnectionCreate {
 }
 
 // SetProviderID sets the "provider_id" field.
-func (_c *ConnectionCreate) SetProviderID(v string) *ConnectionCreate {
+func (_c *ConnectionCreate) SetProviderID(v providers.ID) *ConnectionCreate {
 	_c.mutation.SetProviderID(v)
 	return _c
 }
@@ -428,7 +429,7 @@ func (_c *ConnectionCreate) check() error {
 		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "Connection.provider_id"`)}
 	}
 	if v, ok := _c.mutation.ProviderID(); ok {
-		if err := connection.ProviderIDValidator(v); err != nil {
+		if err := connection.ProviderIDValidator(string(v)); err != nil {
 			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Connection.provider_id": %w`, err)}
 		}
 	}

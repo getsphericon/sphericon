@@ -88,7 +88,7 @@ type Adapter interface {
 	// send hands one message its Channel's renderer made to the provider, for one target. Its error
 	// is the provider's as it came: the Outbound send reads it through classify, a Test send, which
 	// holds, defers and drops nothing, reads it as it is. An origin of a Test send
-	// (messaging.SurfaceTest) has no Outbound message for a provider's report to land on.
+	// (messagesurface.Test) has no Outbound message for a provider's report to land on.
 	send(ctx context.Context, as sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error)
 	// classify takes the course a refusal of the provider calls for, by whom it concerns (ADR
 	// 0079): an error wrapping a holdError holds the send, a deferError defers it, an

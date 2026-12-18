@@ -104,7 +104,7 @@ func TestAQueuedEmailConfirmationUsesTheCurrentActionWhenDelivered(t *testing.T)
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "email.confirmed", delivery.Name)
-	assert.Equal(t, "email", delivery.Channel)
+	assert.Equal(t, channels.Email, delivery.Channel)
 }
 
 func TestQueuedClicksKeepTheirChannelAndPublicAction(t *testing.T) {
@@ -116,6 +116,6 @@ func TestQueuedClicksKeepTheirChannelAndPublicAction(t *testing.T) {
 		})
 		require.NoError(t, err, channel)
 		assert.Equal(t, "message.clicked", delivery.Name, channel)
-		assert.Equal(t, channel, delivery.Channel)
+		assert.Equal(t, channels.Channel(channel), delivery.Channel)
 	}
 }

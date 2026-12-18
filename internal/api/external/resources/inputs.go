@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -70,6 +71,7 @@ import (
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend EntityID
+// goverter:extend providerIDIn
 // goverter:extend EntityKey
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend stringPatch
@@ -142,7 +144,7 @@ type Inputs interface {
 	CustomerImportMode(source externalapi.CustomerImportMode) connection.CustomerImportMode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
-	// goverter:map ProviderId ProviderID | connectionProviderIn
+	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
@@ -944,8 +946,8 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		case externalapi.AutomationStartSystemSelectionInputAutomationStartSelectionInputSum:
 			selection := ev.Selection.OneOf.AutomationStartSystemSelectionInput
 			matcher.Kind, matcher.Action = eventmatcher.SelectionSystem, string(selection.Action)
-			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) string {
-				return string(channel)
+			matcher.Channels = lo.Map(selection.Channels, func(channel externalapi.ChannelStateChannel, _ int) channels.Channel {
+				return channels.Channel(channel)
 			})
 		case externalapi.InstanceActivityEventSelectionInputAutomationStartSelectionInputSum:
 			matcher.Kind, matcher.Action = eventmatcher.SelectionInstanceActivity, string(ev.Selection.OneOf.InstanceActivityEventSelectionInput.Action)
@@ -1368,6 +1370,6 @@ func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.
 	}
 }
 
-func connectionProviderIn(id externalapi.OptString) string {
-	return id.Or(connections.VonageProviderID)
-}
+// providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
+// contract carries no enum).
+func providerIDIn(v string) providers.ID { return providers.ID(v) }

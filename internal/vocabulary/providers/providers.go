@@ -117,3 +117,11 @@ const (
 func (MXFailureBehavior) Values() []string {
 	return []string{string(MXFailureFallBack), string(MXFailureReject)}
 }
+
+// ID is an adapter's id in the provider catalog: what a Connection, a catalog Entry and a Setup name
+// their adapter by. It is an open set (an executor adds adapters this app does not name), so it is
+// not an enum; the Providers this app names are members, and ID yields theirs.
+type ID string
+
+// ID is the Provider's id in the provider catalog.
+func (p Provider) ID() ID { return ID(p) }

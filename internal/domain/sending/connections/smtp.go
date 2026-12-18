@@ -7,12 +7,14 @@ import (
 	"github.com/getsphericon/integrations/providers/smtp"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // SMTPAccount describes the live relay authorization of a Connection.
 type SMTPAccount struct {
-	Provider, Host, Username, Password string
-	Port                               int
+	Provider                 providers.ID
+	Host, Username, Password string
+	Port                     int
 	// Settings are the account's fields as its Provider's adapter takes them.
 	Settings map[string]string
 }
@@ -28,7 +30,7 @@ func (m *Module) AuthorizeSMTP(ctx context.Context, s *ent.Scoped, id int64, act
 		return SMTPAccount{}, errSettingsChanged
 	}
 	return SMTPAccount{
-		Provider: provider, Host: smtp.Host(provider, settings), Port: port,
+		Provider: provider, Host: smtp.Host(string(provider), settings), Port: port,
 		Username: settings["username"], Password: settings["password"], Settings: settings,
 	}, nil
 }

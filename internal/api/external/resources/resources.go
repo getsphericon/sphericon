@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -92,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -364,6 +364,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend automationPublicName
 // goverter:extend EntityID
+// goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
@@ -1091,7 +1092,6 @@ type Converter interface {
 	// goverter:map . Kind | connectedSesConfigKind
 	// goverter:map ConnectionID ConnectionId
 	// goverter:map ConfigurationSet | connectedSesConfigurationSet
-	// goverter:map . Compatible | isCompatibleSES
 	ConnectedSesConfigToResource(source integrations.RedactedSES) externalapi.ConnectedSesConfig
 	// goverter:map . Kind | sesConfigKind
 	SesConfigToResource(source integrations.RedactedSES) externalapi.SesConfig
@@ -1395,7 +1395,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingReadingToResource(source engagementtracking.Reading) externalapi.EngagementTrackingReading
 	// goverter:enum:transform value
-	EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) externalapi.EngagementTrackingProvenance
+	EngagementTrackingProvenanceToResource(source provenance.Tracking) externalapi.EngagementTrackingProvenance
 	// goverter:enum:transform value
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) externalapi.EngagementTrackingDecision
 	// goverter:enum:transform value
@@ -1574,7 +1574,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConsentChannelToResource(source channels.Channel) externalapi.ConsentChannel
 	// goverter:enum:transform value
-	ConfirmationProvenanceToResource(source confirmation.Provenance) externalapi.ConfirmationProvenance
+	ConfirmationProvenanceToResource(source provenance.Confirmation) externalapi.ConfirmationProvenance
 	// goverter:enum:transform value
 	SuppressionReasonToResource(source suppression.Reason) externalapi.SuppressionReason
 	// goverter:enum:transform value
@@ -2695,7 +2695,7 @@ func sourceToResource(c Converter, src sendingsource.Source) externalapi.Sending
 	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
-func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {
+func nilConfirmationProvenance(c Converter, v *provenance.Confirmation) externalapi.NilConfirmationProvenance {
 	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
 }
 
@@ -2730,8 +2730,6 @@ func connectedSesConfigurationSet(value string) externalapi.NilSesConfigurationS
 	}
 	return externalapi.NewNilSesConfigurationSetName(externalapi.SesConfigurationSetName(value))
 }
-
-func isCompatibleSES(cfg integrations.RedactedSES) bool { return cfg.Endpoint != "" }
 
 // integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
 // of the provider it is for.
@@ -2964,3 +2962,6 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentE
 		ObservedAt: timestamp(entry.ObservedAt),
 	})
 }
+
+// providerIDOut is an adapter id as the contract carries it, a plain string.
+func providerIDOut(v providers.ID) string { return string(v) }

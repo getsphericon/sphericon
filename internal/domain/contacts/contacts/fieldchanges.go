@@ -19,21 +19,25 @@ import (
 // where it had one, counts, and a cleared one is recorded without a value. Keys are recorded in
 // order, so a write of several fields publishes them alike every time.
 func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.Contact, before map[string]any) error {
-	after := c.CustomFields
-	keys := lo.Uniq(append(lo.Keys(before), lo.Keys(after)...))
-	slices.Sort(keys)
-	for _, key := range keys {
-		was, now := storedValue(before[key]), storedValue(after[key])
-		if reflect.DeepEqual(was, now) {
-			continue
-		}
+	for _, key := range changedFields(before, c.CustomFields) {
 		if err := m.bus.PublishIn(ctx, s, &contactevents.ContactFieldChanged{
-			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: now,
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: storedValue(c.CustomFields[key]),
 		}); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// changedFields are the keys of the Custom fields whose value differs between before and after, as
+// stored (storedValue), in order. It is the one change set of a write: enriches asks whether it is
+// empty to skip the write, and publishFieldChanges records each key of it.
+func changedFields(before, after map[string]any) []string {
+	keys := lo.Uniq(append(lo.Keys(before), lo.Keys(after)...))
+	slices.Sort(keys)
+	return lo.Filter(keys, func(key string, _ int) bool {
+		return !reflect.DeepEqual(storedValue(before[key]), storedValue(after[key]))
+	})
 }
 
 // Only explicit profile changes are recorded. Browser guesses can fill the time zone and locale

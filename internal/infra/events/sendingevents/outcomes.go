@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -15,25 +16,25 @@ import (
 // MessageOutcome is the final result of a logical Outbound message. Failure details from
 // the provider stay on the Outbound message. Reason is a controlled code chosen by the sender.
 type MessageOutcome struct {
-	AutomationStep    *automationstep.Sent `json:"automationStep,omitempty"`
-	EnrollmentID      int64                `json:"enrollmentId,omitempty"`
-	Action            string               `json:"action"`
-	ObservedAt        time.Time            `json:"observedAt,omitzero"`
-	Channel           channels.Channel     `json:"channel"`
-	WorkspaceID       int64                `json:"workspaceId"`
-	ContactID         int64                `json:"contactId,omitempty"`
-	Email             string               `json:"email,omitempty"`
-	Destination       string               `json:"destination,omitempty"`
-	IntegrationID     int64                `json:"integrationId,omitempty"`
-	BroadcastID       int64                `json:"broadcastId,omitempty"`
-	AutomationID      int64                `json:"automationId,omitempty"`
-	OutboundMessageID int64                `json:"outboundMessageId"`
-	Surface           string               `json:"surface"`
-	SendingSource     sendingsource.Kind   `json:"sendingSource,omitempty"`
-	SendingDomain     string               `json:"sendingDomain,omitempty"`
-	ProviderMessageID string               `json:"providerMessageId,omitempty"`
-	Reason            string               `json:"reason,omitempty"`
-	Captured          bool                 `json:"captured,omitempty"`
+	AutomationStep    *automationstep.Sent   `json:"automationStep,omitempty"`
+	EnrollmentID      int64                  `json:"enrollmentId,omitempty"`
+	Action            string                 `json:"action"`
+	ObservedAt        time.Time              `json:"observedAt,omitzero"`
+	Channel           channels.Channel       `json:"channel"`
+	WorkspaceID       int64                  `json:"workspaceId"`
+	ContactID         int64                  `json:"contactId,omitempty"`
+	Email             string                 `json:"email,omitempty"`
+	Destination       string                 `json:"destination,omitempty"`
+	IntegrationID     int64                  `json:"integrationId,omitempty"`
+	BroadcastID       int64                  `json:"broadcastId,omitempty"`
+	AutomationID      int64                  `json:"automationId,omitempty"`
+	OutboundMessageID int64                  `json:"outboundMessageId"`
+	Surface           messagesurface.Surface `json:"surface"`
+	SendingSource     sendingsource.Kind     `json:"sendingSource,omitempty"`
+	SendingDomain     string                 `json:"sendingDomain,omitempty"`
+	ProviderMessageID string                 `json:"providerMessageId,omitempty"`
+	Reason            string                 `json:"reason,omitempty"`
+	Captured          bool                   `json:"captured,omitempty"`
 }
 
 func (e *MessageOutcome) EventName() string       { return e.Action }
@@ -85,10 +86,10 @@ func (e *MessageOutcome) WebhookShape() any {
 
 func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageOutcome{
-		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(channels.Channel(s.Channel), channels.Email),
+		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(s.Channel, channels.Email),
 		ContactID: events.SampleContactID, OutboundMessageID: sampleMessageID,
 		AutomationID: sampleAutomation, AutomationStep: s.Step, EnrollmentID: 43,
-		Surface: "automation", SendingSource: sendingsource.KindAutomation,
+		Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,
 	}
 	switch e.Channel {
 	case channels.SMS:

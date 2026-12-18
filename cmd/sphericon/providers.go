@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 func providersCommand(env string) *cli.Command {
@@ -26,7 +27,7 @@ func providersCommand(env string) *cli.Command {
 				&cli.StringArg{Name: providerArg, Required: true},
 			},
 			Action: withModule(env, core.ConnectionWithdrawal, func(ctx context.Context, cmd *cli.Command, withdrawal *connections.Withdrawal) error {
-				rows, err := withdrawal.Affected(ctx, cmd.StringArg(providerArg))
+				rows, err := withdrawal.Affected(ctx, providers.ID(cmd.StringArg(providerArg)))
 				return commandline.ReportProviderWithdrawal(out(cmd), rows, err)
 			}),
 		},

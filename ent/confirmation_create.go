@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // ConfirmationCreate is the builder for creating a Confirmation entity.
@@ -72,7 +73,7 @@ func (_c *ConfirmationCreate) SetDestination(v string) *ConfirmationCreate {
 }
 
 // SetProvenance sets the "provenance" field.
-func (_c *ConfirmationCreate) SetProvenance(v confirmation.Provenance) *ConfirmationCreate {
+func (_c *ConfirmationCreate) SetProvenance(v provenance.Confirmation) *ConfirmationCreate {
 	_c.mutation.SetProvenance(v)
 	return _c
 }
@@ -420,7 +421,7 @@ func (u *ConfirmationUpsert) UpdateDestination() *ConfirmationUpsert {
 }
 
 // SetProvenance sets the "provenance" field.
-func (u *ConfirmationUpsert) SetProvenance(v confirmation.Provenance) *ConfirmationUpsert {
+func (u *ConfirmationUpsert) SetProvenance(v provenance.Confirmation) *ConfirmationUpsert {
 	u.Set(confirmation.FieldProvenance, v)
 	return u
 }
@@ -600,7 +601,7 @@ func (u *ConfirmationUpsertOne) UpdateDestination() *ConfirmationUpsertOne {
 }
 
 // SetProvenance sets the "provenance" field.
-func (u *ConfirmationUpsertOne) SetProvenance(v confirmation.Provenance) *ConfirmationUpsertOne {
+func (u *ConfirmationUpsertOne) SetProvenance(v provenance.Confirmation) *ConfirmationUpsertOne {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.SetProvenance(v)
 	})
@@ -960,7 +961,7 @@ func (u *ConfirmationUpsertBulk) UpdateDestination() *ConfirmationUpsertBulk {
 }
 
 // SetProvenance sets the "provenance" field.
-func (u *ConfirmationUpsertBulk) SetProvenance(v confirmation.Provenance) *ConfirmationUpsertBulk {
+func (u *ConfirmationUpsertBulk) SetProvenance(v provenance.Confirmation) *ConfirmationUpsertBulk {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.SetProvenance(v)
 	})

@@ -7,12 +7,12 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Links are the URLs a Telegram client opens from text as written, its merge tags unrendered, in
 // order: the href of every anchor Sanitize keeps, and every http(s) URL written bare in the text,
-// which Telegram makes a link itself (found as smsrender.Links finds them). A URL in a link's own
+// which Telegram makes a link itself (found as messagelinks.Links finds them). A URL in a link's own
 // text, in code or pre, or in an element Sanitize drops is none, and so is an href whose scheme is
 // written and is not http or https. An href stays as written, so a merge tag in its host survives,
 // which a render without recipient data would empty.
@@ -27,7 +27,7 @@ func Links(text string) []string {
 		switch n.Type {
 		case html.TextNode:
 			if !inert {
-				out = append(out, smsrender.Links(n.Data)...)
+				out = append(out, messagelinks.Links(n.Data)...)
 			}
 			return
 		case html.ElementNode:

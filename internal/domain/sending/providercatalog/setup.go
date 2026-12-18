@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Schema is a manifest's setup schema: standard JSON Schema 2020-12, compiled for the values it
@@ -44,7 +45,7 @@ type OptionSource struct {
 }
 
 type Setup struct {
-	ProviderID        string
+	ProviderID        providers.ID
 	Version           uint32
 	Account           *Schema
 	SMS               *Schema

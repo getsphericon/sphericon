@@ -21,6 +21,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // EventSourceSettingsVersion is the Event source adapter settings version this app supports.
@@ -313,8 +314,8 @@ func (r *Router) Availability(id string) Status {
 }
 
 // ResolutionStatus reports why the selected executor cannot run a Provider, if known.
-func (r *Router) ResolutionStatus(ctx context.Context, providerID string) Status {
-	_, status := r.resolve(ctx, providerID)
+func (r *Router) ResolutionStatus(ctx context.Context, providerID providers.ID) Status {
+	_, status := r.resolve(ctx, string(providerID))
 	return status
 }
 

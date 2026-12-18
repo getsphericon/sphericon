@@ -34,7 +34,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 		return Answer{}, m.refused(ctx, row, adapter, inbound.ErrUnavailable)
 	}
 	req := &integrationv1.VerifyCallbackRequest{
-		ProviderId: setup.Provider, Credentials: setup.Credentials, Settings: setup.Settings, Method: in.Method,
+		ProviderId: string(setup.Provider), Credentials: setup.Credentials, Settings: setup.Settings, Method: in.Method,
 		Url: in.URL, Body: in.Body,
 	}
 	// Forward the headers the adapter can read and keep browser and proxy credentials local.
@@ -106,13 +106,20 @@ func callbackOutcome(outcome integrationv1.CallbackOutcome) error {
 	}
 }
 
+// maxAnswerBytes caps the body of what the app answers a provider's callback with.
+const maxAnswerBytes = 4 << 10
+
 func challengeAnswer(challenge *integrationv1.CallbackChallenge) (Answer, inbound.Result, error) {
-	const maxChallengeBytes = 4 << 10
-	allowedTypes := []string{"text/plain", "application/json", "application/octet-stream"}
-	if len(challenge.GetBody()) > maxChallengeBytes || !slices.Contains(allowedTypes, challenge.GetContentType()) {
-		return Answer{}, inbound.Result{}, inbound.ErrUnreadable
+	answer, err := boundedAnswer(challenge.GetBody(), challenge.GetContentType(), "text/plain", "application/json", "application/octet-stream")
+	return answer, inbound.Result{}, err
+}
+
+// boundedAnswer is the Answer of a body within maxAnswerBytes and of one of the allowed content types.
+func boundedAnswer(body []byte, contentType string, allowedTypes ...string) (Answer, error) {
+	if len(body) > maxAnswerBytes || !slices.Contains(allowedTypes, contentType) {
+		return Answer{}, inbound.ErrUnreadable
 	}
-	return Answer{Body: challenge.GetBody(), ContentType: challenge.GetContentType()}, inbound.Result{}, nil
+	return Answer{Body: body, ContentType: contentType}, nil
 }
 
 func smsNotices(notices []*integrationv1.DeliveryNotice) (inbound.Result, error) {
@@ -170,11 +177,10 @@ func acknowledgementAnswer(acknowledgement *integrationv1.CallbackChallenge) (An
 	if acknowledgement == nil {
 		return Answer{}, nil
 	}
-	if len(acknowledgement.GetBody()) > 4<<10 || !utf8.Valid(acknowledgement.GetBody()) ||
-		!slices.Contains([]string{"text/plain", "text/xml", "application/json"}, acknowledgement.GetContentType()) {
+	if !utf8.Valid(acknowledgement.GetBody()) {
 		return Answer{}, inbound.ErrUnreadable
 	}
-	return Answer{Body: acknowledgement.GetBody(), ContentType: acknowledgement.GetContentType()}, nil
+	return boundedAnswer(acknowledgement.GetBody(), acknowledgement.GetContentType(), "text/plain", "text/xml", "application/json")
 }
 
 func validCallbackID(id string) bool {

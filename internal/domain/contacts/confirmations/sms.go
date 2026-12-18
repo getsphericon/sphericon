@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // Consent recorded from evidence (ADR 0077): a text goes only to a number with a Confirmation on
@@ -110,7 +111,7 @@ func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.
 		return err
 	}
 	_, err = m.recordIn(ctx, s, grant{
-		channel: channel, destination: destination, provenance: confirmation.ProvenanceImported,
+		channel: channel, destination: destination, provenance: provenance.ImportedConfirmation,
 		evidence: &ev, contactID: holder, held: true, at: consentstamps.At(m.occurred(ev)),
 	})
 	return err
@@ -145,7 +146,7 @@ func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) e
 		return err
 	}
 	return m.superseded.Publish(ctx, s, consentstamps.Everything(in.Channel, destination), contactevents.ConsentSuperseded{
-		Observation: events.ObservationStart, Provenance: string(confirmation.ProvenanceImported), ObservedAt: m.occurred(in.Evidence),
+		Observation: events.ObservationStart, Provenance: string(provenance.ImportedConfirmation), ObservedAt: m.occurred(in.Evidence),
 	})
 }
 
@@ -182,7 +183,7 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 		return false, err
 	}
 	_, err = m.recordIn(ctx, s, grant{
-		channel: channels.SMS, destination: number, provenance: confirmation.ProvenanceKeyword,
+		channel: channels.SMS, destination: number, provenance: provenance.Keyword,
 		contactID: holder, held: true, at: at, liftedRefusal: &lift.Lifted,
 	})
 	if errors.Is(err, ErrSuperseded) {

@@ -6,12 +6,12 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
 // GrandfatherPage is how many addresses one call of Grandfather records at most: the size of the
@@ -53,7 +53,7 @@ func (m *Module) Grandfather(ctx context.Context, s *ent.Scoped, after int64, li
 	for _, c := range found {
 		done.Last = c.ID
 		wrote, err := m.recordIn(history, s, grant{
-			channel: channels.Email, destination: c.Email.String(), provenance: confirmation.ProvenanceGrandfathered,
+			channel: channels.Email, destination: c.Email.String(), provenance: provenance.Grandfathered,
 			contactID: c.ID, at: at,
 		})
 		switch {

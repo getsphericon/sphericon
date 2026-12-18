@@ -40,6 +40,26 @@ const detail = {
   revision: 1,
 } as const
 
+// A popup that asks for an email and thanks the visitor, in the Brand kit's colors.
+const popupContent = {
+  content: [],
+  root: {
+    props: {
+      theme: {
+        background: UNSAVED_BRAND_KIT.backgroundColor,
+        text: UNSAVED_BRAND_KIT.textColor,
+        accent: UNSAVED_BRAND_KIT.accentColor,
+        accentText: UNSAVED_BRAND_KIT.buttonTextColor,
+      },
+      capture: [
+        { type: 'Email', props: { id: 'email', label: 'Email' } },
+        { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
+      ],
+      success: [{ type: 'Heading', props: { id: 'done', text: 'Thank you' } }],
+    },
+  },
+}
+
 test('creates a popup from an empty list, updates its thank-you step and reopens the draft', async () => {
   await browser.viewport(1280, 900)
   const stored: SiteOnsiteFormDetail = { ...detail }
@@ -358,24 +378,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     definition: {
       audience: 'inSegment',
       segmentId: '451',
-      content: {
-        content: [],
-        root: {
-          props: {
-            theme: {
-              background: UNSAVED_BRAND_KIT.backgroundColor,
-              text: UNSAVED_BRAND_KIT.textColor,
-              accent: UNSAVED_BRAND_KIT.accentColor,
-              accentText: UNSAVED_BRAND_KIT.buttonTextColor,
-            },
-            capture: [
-              { type: 'Email', props: { id: 'email', label: 'Email' } },
-              { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
-            ],
-            success: [{ type: 'Heading', props: { id: 'done', text: 'Thank you' } }],
-          },
-        },
-      },
+      content: popupContent,
     },
   }
   const saves: SiteOnsiteFormInput[] = []
@@ -487,4 +490,40 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     })
   expect(saves.at(-1)?.definition).not.toHaveProperty('delaySeconds')
   expect(saves.at(-1)?.definition).not.toHaveProperty('event')
+})
+
+test('a Display rule switched on without its value blocks the save with its message', async () => {
+  const stored: SiteOnsiteFormDetail = {
+    ...detail,
+    definition: { audience: 'everyone', content: popupContent },
+  }
+  const saves: SiteOnsiteFormInput[] = []
+  worker.use(
+    handleSiteOnsiteFormsGet(() => HttpResponse.json(stored)),
+    handleSiteOnsiteFormsUpdate(async ({ request }) => {
+      saves.push(await request.json())
+      return HttpResponse.json(stored)
+    }),
+  )
+  await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  await browser.getByText('Display rules', { exact: true }).click()
+  await browser.getByRole('combobox', { name: 'Open the popup' }).selectOptions('selector')
+  await browser.getByRole('textbox', { name: 'CSS selector' }).fill('   ')
+  await browser.getByRole('combobox', { name: 'Include page URLs' }).selectOptions('startsWith')
+  await browser.getByRole('checkbox', { name: 'Schedule display' }).click()
+  await browser.getByRole('button', { name: 'Save draft' }).click()
+
+  await expect
+    .element(browser.getByText('Enter a CSS selector for the click trigger.'))
+    .toBeVisible()
+  await expect
+    .element(browser.getByText('Enter a value for each selected URL or referrer rule.'))
+    .toBeVisible()
+  await expect
+    .element(browser.getByText('Enter both a start and an end for scheduled display.').first())
+    .toBeVisible()
+  expect(saves).toEqual([])
 })

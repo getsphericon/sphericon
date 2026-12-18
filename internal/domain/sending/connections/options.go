@@ -79,7 +79,7 @@ func (m *Module) senderOptions(ctx context.Context, account SMSAccount, dependen
 		return providercatalog.OptionsPage{}, errSenderOption
 	}
 	return m.catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{
-		ProviderId: account.Provider, SettingsVersion: account.Version, Source: source.Source,
+		ProviderId: string(account.Provider), SettingsVersion: account.Version, Source: source.Source,
 		Credentials:  account.SendCredentials(),
 		Dependencies: dependencies, Search: search, PageToken: token, SelectedValue: selected,
 	})

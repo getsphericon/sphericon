@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ID filters vertices based on their ID field.
@@ -81,8 +82,9 @@ func Name(v string) predicate.Connection {
 }
 
 // ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldProviderID, v))
+func ProviderID(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldEQ(FieldProviderID, vc))
 }
 
 // SettingsVersion applies equality check predicate on the "settings_version" field. It's identical to SettingsVersionEQ.
@@ -386,68 +388,87 @@ func NameContainsFold(v string) predicate.Connection {
 }
 
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldProviderID, v))
+func ProviderIDEQ(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldEQ(FieldProviderID, vc))
 }
 
 // ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldProviderID, v))
+func ProviderIDNEQ(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldNEQ(FieldProviderID, vc))
 }
 
 // ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldProviderID, vs...))
+func ProviderIDIn(vs ...providers.ID) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Connection(sql.FieldIn(FieldProviderID, v...))
 }
 
 // ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldProviderID, vs...))
+func ProviderIDNotIn(vs ...providers.ID) predicate.Connection {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Connection(sql.FieldNotIn(FieldProviderID, v...))
 }
 
 // ProviderIDGT applies the GT predicate on the "provider_id" field.
-func ProviderIDGT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldProviderID, v))
+func ProviderIDGT(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldGT(FieldProviderID, vc))
 }
 
 // ProviderIDGTE applies the GTE predicate on the "provider_id" field.
-func ProviderIDGTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldProviderID, v))
+func ProviderIDGTE(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldGTE(FieldProviderID, vc))
 }
 
 // ProviderIDLT applies the LT predicate on the "provider_id" field.
-func ProviderIDLT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldProviderID, v))
+func ProviderIDLT(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldLT(FieldProviderID, vc))
 }
 
 // ProviderIDLTE applies the LTE predicate on the "provider_id" field.
-func ProviderIDLTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldProviderID, v))
+func ProviderIDLTE(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldLTE(FieldProviderID, vc))
 }
 
 // ProviderIDContains applies the Contains predicate on the "provider_id" field.
-func ProviderIDContains(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContains(FieldProviderID, v))
+func ProviderIDContains(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldContains(FieldProviderID, vc))
 }
 
 // ProviderIDHasPrefix applies the HasPrefix predicate on the "provider_id" field.
-func ProviderIDHasPrefix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasPrefix(FieldProviderID, v))
+func ProviderIDHasPrefix(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldHasPrefix(FieldProviderID, vc))
 }
 
 // ProviderIDHasSuffix applies the HasSuffix predicate on the "provider_id" field.
-func ProviderIDHasSuffix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasSuffix(FieldProviderID, v))
+func ProviderIDHasSuffix(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldHasSuffix(FieldProviderID, vc))
 }
 
 // ProviderIDEqualFold applies the EqualFold predicate on the "provider_id" field.
-func ProviderIDEqualFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEqualFold(FieldProviderID, v))
+func ProviderIDEqualFold(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldEqualFold(FieldProviderID, vc))
 }
 
 // ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
-func ProviderIDContainsFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContainsFold(FieldProviderID, v))
+func ProviderIDContainsFold(v providers.ID) predicate.Connection {
+	vc := string(v)
+	return predicate.Connection(sql.FieldContainsFold(FieldProviderID, vc))
 }
 
 // SettingsVersionEQ applies the EQ predicate on the "settings_version" field.

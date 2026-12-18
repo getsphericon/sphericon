@@ -266,7 +266,7 @@ func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) co
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = string((*source).Name)
-		connectionsCreateInput.ProviderID = connectionProviderIn((*source).ProviderId)
+		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderId)
 		connectionsCreateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization)
 	}
 	return connectionsCreateInput

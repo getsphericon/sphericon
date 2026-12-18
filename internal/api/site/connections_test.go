@@ -27,6 +27,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 	createdIDs := make([]siteapi.EntityId, 0, len(names))
 	for _, name := range names {
 		created, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+			ProviderId:    "vonage",
 			Name:          name,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
@@ -86,6 +87,7 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	ctx := t.Context()
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
 	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})

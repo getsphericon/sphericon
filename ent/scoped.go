@@ -125,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
@@ -13561,7 +13562,7 @@ func (x *AutomationVersionScopedCreate) SetTriggerAction(v string) *AutomationVe
 const RoleOf_AutomationVersionScopedCreate_SetTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []string) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -13569,7 +13570,7 @@ func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []string) *Automati
 const RoleOf_AutomationVersionScopedCreate_SetTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -13877,7 +13878,7 @@ func (x *AutomationVersionScopedUpdateOne) SetNillableTriggerAction(v *string) *
 const RoleOf_AutomationVersionScopedUpdateOne_SetNillableTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -13885,7 +13886,7 @@ func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []string) *Autom
 const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannels = RoleStep
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannels(v) })
 	return x
 }
@@ -13901,7 +13902,7 @@ func (x *AutomationVersionScopedUpdateOne) ClearTriggerChannels() *AutomationVer
 const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -13909,7 +13910,7 @@ func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []string)
 const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannelSnapshot = RoleStep
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannelSnapshot(v) })
 	return x
 }
@@ -14297,7 +14298,7 @@ func (x *AutomationVersionScopedUpdate) SetNillableTriggerAction(v *string) *Aut
 const RoleOf_AutomationVersionScopedUpdate_SetNillableTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -14305,7 +14306,7 @@ func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []string) *Automati
 const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannels = RoleStep
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdate) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannels(v) })
 	return x
 }
@@ -14321,7 +14322,7 @@ func (x *AutomationVersionScopedUpdate) ClearTriggerChannels() *AutomationVersio
 const RoleOf_AutomationVersionScopedUpdate_ClearTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -14329,7 +14330,7 @@ func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []string) *A
 const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannelSnapshot = RoleStep
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdate) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannelSnapshot(v) })
 	return x
 }
@@ -25354,7 +25355,7 @@ func (x *ConfirmationScopedCreate) SetDestination(v string) *ConfirmationScopedC
 const RoleOf_ConfirmationScopedCreate_SetDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedCreate) SetProvenance(v confirmation.Provenance) *ConfirmationScopedCreate {
+func (x *ConfirmationScopedCreate) SetProvenance(v provenance.Confirmation) *ConfirmationScopedCreate {
 	x.set = append(x.set, func(b *ConfirmationCreate) { b.SetProvenance(v) })
 	return x
 }
@@ -25595,7 +25596,7 @@ func (u *ConfirmationScopedUpsert) UpdateDestination() *ConfirmationScopedUpsert
 const RoleOf_ConfirmationScopedUpsert_UpdateDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (u *ConfirmationScopedUpsert) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpsert {
+func (u *ConfirmationScopedUpsert) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpsert {
 	u.u.Set(confirmation.FieldProvenance, v)
 	return u
 }
@@ -25918,7 +25919,7 @@ func (x *ConfirmationScopedUpdateOne) SetNillableDestination(v *string) *Confirm
 const RoleOf_ConfirmationScopedUpdateOne_SetNillableDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedUpdateOne) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpdateOne {
+func (x *ConfirmationScopedUpdateOne) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpdateOne {
 	x.set = append(x.set, func(b *ConfirmationUpdateOne) { b.SetProvenance(v) })
 	return x
 }
@@ -25926,7 +25927,7 @@ func (x *ConfirmationScopedUpdateOne) SetProvenance(v confirmation.Provenance) *
 const RoleOf_ConfirmationScopedUpdateOne_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *ConfirmationScopedUpdateOne) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationScopedUpdateOne {
+func (x *ConfirmationScopedUpdateOne) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationScopedUpdateOne {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -26182,7 +26183,7 @@ func (x *ConfirmationScopedUpdate) SetNillableDestination(v *string) *Confirmati
 const RoleOf_ConfirmationScopedUpdate_SetNillableDestination = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *ConfirmationScopedUpdate) SetProvenance(v confirmation.Provenance) *ConfirmationScopedUpdate {
+func (x *ConfirmationScopedUpdate) SetProvenance(v provenance.Confirmation) *ConfirmationScopedUpdate {
 	x.set = append(x.set, func(b *ConfirmationUpdate) { b.SetProvenance(v) })
 	return x
 }
@@ -26190,7 +26191,7 @@ func (x *ConfirmationScopedUpdate) SetProvenance(v confirmation.Provenance) *Con
 const RoleOf_ConfirmationScopedUpdate_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *ConfirmationScopedUpdate) SetNillableProvenance(v *confirmation.Provenance) *ConfirmationScopedUpdate {
+func (x *ConfirmationScopedUpdate) SetNillableProvenance(v *provenance.Confirmation) *ConfirmationScopedUpdate {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -26649,7 +26650,7 @@ func (x *ConnectionScopedCreate) SetName(v string) *ConnectionScopedCreate {
 const RoleOf_ConnectionScopedCreate_SetName = RoleStep
 
 // SetProviderID sets the "provider_id" field.
-func (x *ConnectionScopedCreate) SetProviderID(v string) *ConnectionScopedCreate {
+func (x *ConnectionScopedCreate) SetProviderID(v providers.ID) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetProviderID(v) })
 	return x
 }
@@ -42940,7 +42941,7 @@ func (x *EngagementTrackingConsentScopedCreate) SetState(v engagementtrackingcon
 const RoleOf_EngagementTrackingConsentScopedCreate_SetState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedCreate) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedCreate {
+func (x *EngagementTrackingConsentScopedCreate) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedCreate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetProvenance(v) })
 	return x
 }
@@ -43106,7 +43107,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableState(v *engagemen
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedUpdateOne {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetProvenance(v) })
 	return x
 }
@@ -43114,7 +43115,7 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetProvenance(v engagementtra
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdateOne {
+func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentScopedUpdateOne {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -43250,7 +43251,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetNillableState(v *engagementtr
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableState = RoleStep
 
 // SetProvenance sets the "provenance" field.
-func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v provenance.Tracking) *EngagementTrackingConsentScopedUpdate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetProvenance(v) })
 	return x
 }
@@ -43258,7 +43259,7 @@ func (x *EngagementTrackingConsentScopedUpdate) SetProvenance(v engagementtracki
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetProvenance = RoleStep
 
 // SetNillableProvenance sets the "provenance" field if the given value is not nil.
-func (x *EngagementTrackingConsentScopedUpdate) SetNillableProvenance(v *engagementtrackingconsent.Provenance) *EngagementTrackingConsentScopedUpdate {
+func (x *EngagementTrackingConsentScopedUpdate) SetNillableProvenance(v *provenance.Tracking) *EngagementTrackingConsentScopedUpdate {
 	if v != nil {
 		x.SetProvenance(*v)
 	}
@@ -43927,6 +43928,24 @@ func (x *EventScopedCreate) SetNillableReactionSuppressed(v *bool) *EventScopedC
 
 const RoleOf_EventScopedCreate_SetNillableReactionSuppressed = RoleStep
 
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedCreate) SetAnonymized(v bool) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedCreate) SetNillableAnonymized(v *bool) *EventScopedCreate {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetNillableAnonymized = RoleStep
+
 // SetRuleCaused sets the "rule_caused" field.
 func (x *EventScopedCreate) SetRuleCaused(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetRuleCaused(v) })
@@ -44385,6 +44404,22 @@ func (u *EventScopedUpsert) ClearURL() *EventScopedUpsert {
 }
 
 const RoleOf_EventScopedUpsert_ClearURL = RoleStep
+
+// SetAnonymized sets the "anonymized" field.
+func (u *EventScopedUpsert) SetAnonymized(v bool) *EventScopedUpsert {
+	u.u.Set(event.FieldAnonymized, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetAnonymized = RoleStep
+
+// UpdateAnonymized sets the "anonymized" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateAnonymized() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldAnonymized)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateAnonymized = RoleStep
 
 // EventScopedUpsertOne is the "upsert" of one Event: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -44897,6 +44932,24 @@ func (x *EventScopedUpdateOne) ClearURL() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearURL = RoleStep
 
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedUpdateOne) SetAnonymized(v bool) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableAnonymized(v *bool) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableAnonymized = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdateOne) SetContact(v *Contact) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetContact(v) })
@@ -45394,6 +45447,24 @@ func (x *EventScopedUpdate) ClearURL() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearURL = RoleStep
+
+// SetAnonymized sets the "anonymized" field.
+func (x *EventScopedUpdate) SetAnonymized(v bool) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetAnonymized(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetAnonymized = RoleStep
+
+// SetNillableAnonymized sets the "anonymized" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableAnonymized(v *bool) *EventScopedUpdate {
+	if v != nil {
+		x.SetAnonymized(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableAnonymized = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *EventScopedUpdate) SetContact(v *Contact) *EventScopedUpdate {
@@ -82617,7 +82688,7 @@ func (x *RuleVersionTriggerScopedCreate) SetAction(v string) *RuleVersionTrigger
 const RoleOf_RuleVersionTriggerScopedCreate_SetAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedCreate) SetChannels(v []string) *RuleVersionTriggerScopedCreate {
+func (x *RuleVersionTriggerScopedCreate) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannels(v) })
 	return x
 }
@@ -82625,7 +82696,7 @@ func (x *RuleVersionTriggerScopedCreate) SetChannels(v []string) *RuleVersionTri
 const RoleOf_RuleVersionTriggerScopedCreate_SetChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedCreate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedCreate {
+func (x *RuleVersionTriggerScopedCreate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -82811,7 +82882,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetNillableAction(v *string) *RuleVe
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetNillableAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannels(v) })
 	return x
 }
@@ -82819,7 +82890,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []string) *RuleVersion
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannels = RoleStep
 
 // AppendChannels appends value to the "channels" field.
-func (x *RuleVersionTriggerScopedUpdateOne) AppendChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannels(v) })
 	return x
 }
@@ -82835,7 +82906,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) ClearChannels() *RuleVersionTriggerS
 const RoleOf_RuleVersionTriggerScopedUpdateOne_ClearChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -82843,7 +82914,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []string) *Rule
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannelSnapshot = RoleStep
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdateOne) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannelSnapshot(v) })
 	return x
 }
@@ -83017,7 +83088,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetNillableAction(v *string) *RuleVersi
 const RoleOf_RuleVersionTriggerScopedUpdate_SetNillableAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannels(v) })
 	return x
 }
@@ -83025,7 +83096,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []string) *RuleVersionTri
 const RoleOf_RuleVersionTriggerScopedUpdate_SetChannels = RoleStep
 
 // AppendChannels appends value to the "channels" field.
-func (x *RuleVersionTriggerScopedUpdate) AppendChannels(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) AppendChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannels(v) })
 	return x
 }
@@ -83041,7 +83112,7 @@ func (x *RuleVersionTriggerScopedUpdate) ClearChannels() *RuleVersionTriggerScop
 const RoleOf_RuleVersionTriggerScopedUpdate_ClearChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -83049,7 +83120,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []string) *RuleVer
 const RoleOf_RuleVersionTriggerScopedUpdate_SetChannelSnapshot = RoleStep
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdate) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannelSnapshot(v) })
 	return x
 }

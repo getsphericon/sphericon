@@ -1,0 +1,67 @@
+[
+  {
+    "text": "Shop https://shop.example/a/very/long/path?x=1&y=2 now",
+    "links": ["https://shop.example/a/very/long/path?x=1&y=2"],
+    "rewritten": "Shop [link] now"
+  },
+  {
+    "text": "A https://a.example/one B http://b.example/two",
+    "links": ["https://a.example/one", "http://b.example/two"],
+    "rewritten": "A [link] B [link]"
+  },
+  {
+    "text": "See https://shop.example/sale. Or (https://shop.example/x)!",
+    "links": ["https://shop.example/sale", "https://shop.example/x"],
+    "rewritten": "See [link]. Or ([link])!"
+  },
+  {
+    "text": "Read https://wiki.example/Foo_(bar) now",
+    "links": ["https://wiki.example/Foo_(bar)"],
+    "rewritten": "Read [link] now"
+  },
+  {
+    "text": "Hi https://shop.example/?id={{ contact.id }}&s=sms ok",
+    "links": ["https://shop.example/?id={{ contact.id }}&s=sms"],
+    "rewritten": "Hi [link] ok"
+  },
+  {
+    "text": "Go https://shop.example/путь",
+    "links": ["https://shop.example/путь"],
+    "rewritten": "Go [link]"
+  },
+  {
+    "text": "Visit https:// or shop.example today",
+    "links": [],
+    "rewritten": "Visit https:// or shop.example today"
+  },
+  {
+    "text": "Go to https://... now",
+    "links": [],
+    "rewritten": "Go to https://... now"
+  },
+  {
+    "text": "Shop https://shop.example/x",
+    "links": ["https://shop.example/x"],
+    "rewritten": "Shop [link]"
+  },
+  {
+    "text": "Go https://shop.example/{{ a | default: '}}' }}/x now",
+    "links": ["https://shop.example/{{ a | default: '}}' }}/x"],
+    "rewritten": "Go [link] now"
+  },
+  {
+    "text": "See https://shop.example/{{ a |\n default: 1 }}/x ok",
+    "links": ["https://shop.example/{{ a |\n default: 1 }}/x"],
+    "rewritten": "See [link] ok"
+  },
+  {
+    "text": "Go https://shop.example/{% if a > b %}x{% endif %}",
+    "links": ["https://shop.example/{% if a > b %}x{% endif %}"],
+    "rewritten": "Go [link]"
+  },
+  {
+    "text": "Go https://shop.example/{{ a",
+    "links": ["https://shop.example/"],
+    "rewritten": "Go [link]{{ a"
+  }
+]

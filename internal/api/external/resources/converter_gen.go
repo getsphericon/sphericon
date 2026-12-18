@@ -14,7 +14,6 @@ import (
 	automationversion "github.com/getsphericon/sphericon/ent/automationversion"
 	broadcast "github.com/getsphericon/sphericon/ent/broadcast"
 	capturedmessage "github.com/getsphericon/sphericon/ent/capturedmessage"
-	confirmation "github.com/getsphericon/sphericon/ent/confirmation"
 	connection "github.com/getsphericon/sphericon/ent/connection"
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
@@ -84,6 +83,7 @@ import (
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -1504,18 +1504,18 @@ func (c *ConverterImpl) ConfirmationList(source pagination.NewestPage[*ent.Confi
 	externalapiConfirmationList.NextCursor = omitEmpty(source.Next)
 	return &externalapiConfirmationList
 }
-func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) external.ConfirmationProvenance {
+func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confirmation) external.ConfirmationProvenance {
 	var externalapiConfirmationProvenance external.ConfirmationProvenance
 	switch source {
-	case confirmation.ProvenanceCarried:
+	case provenance.Carried:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceCarried
-	case confirmation.ProvenanceDoubleOptIn:
+	case provenance.DoubleOptIn:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceDoubleOptIn
-	case confirmation.ProvenanceGrandfathered:
+	case provenance.Grandfathered:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceGrandfathered
-	case confirmation.ProvenanceImported:
+	case provenance.ImportedConfirmation:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceImported
-	case confirmation.ProvenanceKeyword:
+	case provenance.Keyword:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceKeyword
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -1551,7 +1551,7 @@ func (c *ConverterImpl) ConnectedSesConfigToResource(source integrations.Redacte
 	externalapiConnectedSesConfig.FromName = source.FromName
 	externalapiConnectedSesConfig.ConfigurationSet = connectedSesConfigurationSet(source.ConfigurationSet)
 	externalapiConnectedSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	externalapiConnectedSesConfig.Compatible = isCompatibleSES(source)
+	externalapiConnectedSesConfig.Compatible = source.Compatible()
 	return externalapiConnectedSesConfig
 }
 func (c *ConverterImpl) ConnectedSmtpConfigToResource(source integrations.RedactedSMTP) external.ConnectedSmtpConfig {
@@ -1677,7 +1677,7 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.Co
 	if source != nil {
 		externalapiConnectionResource.ID = EntityID((*source).ID)
 		externalapiConnectionResource.Name = external.Name((*source).Name)
-		externalapiConnectionResource.ProviderId = (*source).ProviderID
+		externalapiConnectionResource.ProviderId = providerIDOut((*source).ProviderID)
 		externalapiConnectionResource.SettingsVersion = (*source).SettingsVersion
 		externalapiConnectionResource.Paused = (*source).Paused
 		externalapiConnectionResource.Managed = (*source).Managed
@@ -2352,16 +2352,16 @@ func (c *ConverterImpl) EngagementTrackingOutcomeToResource(source engagementtra
 	}
 	return externalapiEngagementTrackingOutcome
 }
-func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source engagementtrackingconsent.Provenance) external.EngagementTrackingProvenance {
+func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source provenance.Tracking) external.EngagementTrackingProvenance {
 	var externalapiEngagementTrackingProvenance external.EngagementTrackingProvenance
 	switch source {
-	case engagementtrackingconsent.ProvenanceImported:
+	case provenance.ImportedTracking:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceImported
-	case engagementtrackingconsent.ProvenanceManual:
+	case provenance.Manual:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceManual
-	case engagementtrackingconsent.ProvenanceOnsiteForm:
+	case provenance.OnsiteForm:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceOnsiteForm
-	case engagementtrackingconsent.ProvenancePage:
+	case provenance.Page:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenancePage
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -2756,7 +2756,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 	if pChannelsChannel != nil {
 		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
 	}
-	externalapiIntegrationResource.Provider = source.ProviderID
+	externalapiIntegrationResource.Provider = providerIDOut(source.ProviderID)
 	var pBool *bool
 	if source.Row != nil {
 		pBool = &source.Row.Enabled
@@ -3390,7 +3390,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.IconUrl = optNonEmpty(source.IconURL)
 	externalapiProviderCatalogEntry.SetupInstructions = optNonEmpty(source.SetupInstructions)
 	externalapiProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
-	externalapiProviderCatalogEntry.ProviderId = source.ProviderID
+	externalapiProviderCatalogEntry.ProviderId = providerIDOut(source.ProviderID)
 	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
 	externalapiProviderCatalogEntry.Description = source.Description
 	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL

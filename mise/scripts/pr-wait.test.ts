@@ -5,8 +5,11 @@ import {
   failingTests,
   isTransient,
   mainVerdict,
+  mergeWithRetry,
   nextAction,
+  pickRun,
   reportNow,
+  shouldRetryMerge,
 } from './pr-wait.ts'
 
 const check = (bucket: string) => ({ name: 'n', bucket, link: '', workflow: 'CI' })
@@ -173,5 +176,72 @@ describe('mainVerdict', () => {
     expect(mainVerdict(jobs, 'test (1/4)', 'abc1234')).toBe('also red on main at abc1234')
     expect(mainVerdict(jobs, 'lint', 'abc1234')).toBe('green on main at abc1234')
     expect(mainVerdict(jobs, 'e2e', 'abc1234')).toContain('not in the latest completed run')
+  })
+})
+
+const run = (databaseId: number, headSha: string, conclusion: string) => ({
+  databaseId,
+  headSha,
+  status: conclusion === '' ? 'in_progress' : 'completed',
+  conclusion,
+})
+const holdsC = (sha: string) => ['c', 'd', 'e'].includes(sha)
+
+describe('pickRun', () => {
+  it('follows the first run that holds the commit, not an older one', () => {
+    expect(
+      pickRun([run(3, 'd', ''), run(1, 'b', 'success'), run(2, 'c', 'success')], holdsC),
+    ).toEqual(run(2, 'c', 'success'))
+  })
+
+  it('treats a run cancelled as superseded as covered by the next run that holds the commit', () => {
+    expect(pickRun([run(2, 'c', 'cancelled'), run(3, 'd', ''), run(4, 'e', '')], holdsC)).toEqual(
+      run(3, 'd', ''),
+    )
+  })
+
+  it('finds no run while the only runs holding the commit are cancelled or none holds it', () => {
+    expect(pickRun([run(2, 'c', 'cancelled')], holdsC)).toBeUndefined()
+    expect(pickRun([run(1, 'b', 'success')], holdsC)).toBeUndefined()
+  })
+})
+
+// The io of mergeWithRetry that answers each merge with the next result (the last one repeats) and
+// records the merges and waits in order.
+function recorded(state: string, ...results: { status: number; err: string }[]) {
+  const log: string[] = []
+  let next = 0
+  const io = {
+    merge: () => {
+      log.push('merge')
+      return results.at(Math.min(next++, results.length - 1)) ?? { status: 1, err: 'no result' }
+    },
+    state: () => state,
+    wait: (seconds: number) => {
+      log.push(`wait ${seconds}`)
+    },
+  }
+  return { io, log }
+}
+const notMergeable = { status: 1, err: 'GraphQL: Pull request is not mergeable' }
+
+describe('mergeWithRetry', () => {
+  it('retries while the mergeability is computed, then merges', () => {
+    const { io, log } = recorded('UNKNOWN', notMergeable, notMergeable, { status: 0, err: '' })
+    expect(mergeWithRetry(io)).toEqual({ merged: true, err: '' })
+    expect(log).toEqual(['merge', 'wait 5', 'merge', 'wait 5', 'merge'])
+  })
+
+  it('gives up after the bounded attempts', () => {
+    const { io, log } = recorded('UNKNOWN', notMergeable)
+    expect(mergeWithRetry(io, 3)).toEqual({ merged: false, err: notMergeable.err })
+    expect(log).toEqual(['merge', 'wait 5', 'merge', 'wait 5', 'merge'])
+  })
+
+  it('does not retry a final refusal', () => {
+    const { io, log } = recorded('CLEAN', { status: 1, err: 'HTTP 404: Not Found' })
+    expect(mergeWithRetry(io)).toEqual({ merged: false, err: 'HTTP 404: Not Found' })
+    expect(log).toEqual(['merge'])
+    expect(shouldRetryMerge('HTTP 404: Not Found', 'CLEAN')).toBe(false)
   })
 })

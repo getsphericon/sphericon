@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // Connection is a named authorization for a Provider account. Sending is configured separately.
@@ -26,7 +28,7 @@ func (Connection) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.String(NameColumn).NotEmpty(),
-		field.String("provider_id").NotEmpty().Immutable(),
+		field.String("provider_id").GoType(providers.ID("")).NotEmpty().Immutable(),
 		field.Int32("settings_version").Positive(),
 		field.Bool("paused").Default(false).
 			Annotations(Attribute("member-controlled availability independent of the enabled setting of each use")),

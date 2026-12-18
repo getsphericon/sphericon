@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -71,7 +71,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 		ev.BounceKind = bounceKind(n.Hard, ev.StatusCode)
 	}
 	if n.TestSend {
-		ev.Surface = string(messaging.SurfaceTest)
+		ev.Surface = messagesurface.Test
 		return tx.Pub.Publish(ctx, ev)
 	}
 	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID}
@@ -87,7 +87,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 		}
 		runEligible = match == outboundmessages.NoTestSend
 		if match == outboundmessages.ConfirmedTestSend {
-			ev.Surface = string(messaging.SurfaceTest)
+			ev.Surface = messagesurface.Test
 			return tx.Pub.Publish(ctx, ev)
 		}
 	}
@@ -96,7 +96,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 		if n.Kind == inbound.Delivery {
 			ev.AutomationStep, ev.EnrollmentID = outboundmessages.SentStep(msg), lo.FromPtr(msg.AutomationRunID)
 		}
-		ev.Surface = string(msg.Kind)
+		ev.Surface = outboundmessages.SurfaceOf(msg.Kind)
 		ev.AutomationID = lo.FromPtr(msg.AutomationID)
 		ev.BroadcastID = lo.FromPtr(msg.BroadcastID)
 		ev.SendingSource = lo.FromPtr(msg.SendingSource)
