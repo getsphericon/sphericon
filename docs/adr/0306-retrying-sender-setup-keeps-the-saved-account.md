@@ -32,9 +32,12 @@ consequence because repeating it can discard incoming updates.
 
 Begin with sender setup. Give a submission an identity that survives a lost reply.
 Scope it to the Workspace, caller and operation. Recheck Permissions on recovery.
-A repeated request with the same input returns the recorded outcome or continues
-from the last confirmed step. Reject changed input under the same identity. Concurrent
-attempts must agree on a single owner of each local write.
+Guarantee idempotency for 24 hours from the server's first claim of that identity,
+following the window used by the external API (ADR 0222). During that window a retry
+with the same input returns the recorded outcome or continues from the last confirmed
+step. Reject changed input under the same identity. Concurrent attempts must agree on
+a single owner of each local write. After the window closes, the console directs the
+person to check saved accounts and senders before starting a new submission.
 
 Before submitting, the console keeps only the opaque submission ID in the tab with
 Mantine's `useSessionStorage`. After a reload in that tab, use the generated TanStack
@@ -51,3 +54,11 @@ This qualifies ADR 0299's rule on stored state. The saved resources still determ
 what remains to set up. Only the outcome of a particular submission needs a separate
 record. That extra persistence buys safe local retries. A local commit cannot establish
 whether a remote Provider applied a change whose answer was lost.
+
+## Check an unconfirmed change at the Provider
+
+When the Provider exposes enough information, the server automatically checks whether
+the intended change took effect. A confirmed change lets setup continue without applying
+it again. If the result cannot be established, keep it unconfirmed and offer an explicit
+repair action on the saved account. Expiry of the 24-hour retry window never triggers
+another attempt or resolves an unknown result.
