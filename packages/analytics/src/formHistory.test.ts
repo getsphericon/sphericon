@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
+import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -57,7 +58,7 @@ test('picks the highest-priority overlay and breaks ties by latest publication',
       return HttpResponse.json({
         id,
         version,
-        content: { title: `Form ${id}` },
+        content: formTestDocument(`Form ${id}`),
       })
     }),
   )

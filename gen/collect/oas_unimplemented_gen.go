@@ -40,6 +40,13 @@ func (UnimplementedHandler) CollectLinkIdentitiesCreate(ctx context.Context, req
 	return ht.ErrNotImplemented
 }
 
+// CollectOnsiteFormObservationsCreate implements CollectOnsiteFormObservations_create operation.
+//
+// POST /onsite-form-observations
+func (UnimplementedHandler) CollectOnsiteFormObservationsCreate(ctx context.Context, req *OnsiteFormObservationInput) error {
+	return ht.ErrNotImplemented
+}
+
 // CollectTelegramStartLinksCreate implements CollectTelegramStartLinks_create operation.
 //
 // Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the

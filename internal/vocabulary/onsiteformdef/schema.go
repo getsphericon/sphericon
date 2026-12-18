@@ -1,0 +1,238 @@
+package onsiteformdef
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	spec "github.com/google/jsonschema-go/jsonschema"
+	"github.com/santhosh-tekuri/jsonschema/v6"
+)
+
+const (
+	labelProperty   = "label"
+	stepMaxBlocks   = 50
+	headingBlock    = "Heading"
+	textBlock       = "Text"
+	emailBlock      = "Email"
+	firstNameBlock  = "FirstName"
+	permissionBlock = "Permission"
+	buttonBlock     = "Button"
+	imageBlock      = "Image"
+	urlButtonBlock  = "UrlButton"
+	closeBlock      = "CloseButton"
+	objectType      = "object"
+	stringType      = "string"
+)
+
+// blockSchema describes the props supported by a Form block and the step it can appear on.
+type blockSchema struct {
+	single     bool
+	required   bool
+	name       string
+	properties map[string]*spec.Schema
+	capture    bool
+	success    bool
+}
+
+func blocks() []blockSchema {
+	text := &spec.Schema{Type: stringType, MaxLength: new(2000), Pattern: `\S`}
+	label := &spec.Schema{Type: stringType, MaxLength: new(200), Pattern: `\S`}
+	url := &spec.Schema{Type: stringType, MaxLength: new(2048)}
+	return []blockSchema{
+		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
+		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},
+		{name: emailBlock, single: true, required: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{labelProperty: text}, capture: true},
+		{name: buttonBlock, single: true, required: true, properties: map[string]*spec.Schema{
+			labelProperty: label, "action": {Const: new(any("submit"))},
+		}, capture: true},
+		{name: imageBlock, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
+		{name: urlButtonBlock, properties: map[string]*spec.Schema{"url": url, labelProperty: label}, capture: true, success: true},
+		{name: closeBlock, properties: map[string]*spec.Schema{labelProperty: label}, capture: true, success: true},
+	}
+}
+
+// Schema derives the JSON Schema for Puck Data from the allowed Form blocks.
+func Schema() *spec.Schema {
+	defs := blocks()
+	capture := stepSchema(defs, func(block blockSchema) bool { return block.capture })
+	success := stepSchema(defs, func(block blockSchema) bool { return block.success })
+	capture.MinItems = new(1)
+	color := &spec.Schema{Type: stringType, Pattern: "^#[0-9a-fA-F]{6}$"}
+	theme := closed(map[string]*spec.Schema{
+		"background": color, "text": color, "accent": color, "accentText": color,
+	})
+	root := closed(map[string]*spec.Schema{
+		"props": closed(map[string]*spec.Schema{"theme": theme, string(StepCapture): capture, string(StepSuccess): success}),
+	})
+	schema := closed(map[string]*spec.Schema{
+		"root": root, "content": {Type: "array", MaxItems: new(0)},
+	})
+	schema.Schema = "https://json-schema.org/draft/2020-12/schema"
+	// Puck may include an empty legacy zones object when it serializes a document with root slots.
+	schema.Properties["zones"] = closed(nil)
+	return schema
+}
+
+func closed(properties map[string]*spec.Schema) *spec.Schema {
+	required := make([]string, 0, len(properties))
+	for key := range properties {
+		required = append(required, key)
+	}
+	// Deterministic order makes the generated schema and its diagnostics stable.
+	slices.Sort(required)
+	return &spec.Schema{
+		Type: objectType, Properties: properties, Required: required,
+		AdditionalProperties: &spec.Schema{Not: &spec.Schema{}},
+	}
+}
+
+func stepSchema(blocks []blockSchema, allowed func(blockSchema) bool) *spec.Schema {
+	types := make([]any, 0, len(blocks))
+	items := closed(map[string]*spec.Schema{
+		"type":  {Type: stringType},
+		"props": {Type: objectType},
+	})
+	for _, block := range blocks {
+		if !allowed(block) {
+			continue
+		}
+		types = append(types, block.name)
+		props := map[string]*spec.Schema{"id": {Type: stringType, Pattern: "^[a-zA-Z0-9_-]{1,128}$"}}
+		maps.Copy(props, block.properties)
+		items.AllOf = append(items.AllOf, &spec.Schema{
+			If: &spec.Schema{Required: []string{"type"}, Properties: map[string]*spec.Schema{
+				"type": {Const: new(any(block.name))},
+			}},
+			Then: &spec.Schema{Properties: map[string]*spec.Schema{"props": closed(props)}},
+		})
+	}
+	items.Properties["type"].Enum = types
+	return &spec.Schema{Type: "array", Items: items, MaxItems: new(stepMaxBlocks)}
+}
+
+var compiled = sync.OnceValue(func() *jsonschema.Schema {
+	const name = "onsite-form.json"
+	raw, err := json.Marshal(Schema())
+	if err != nil {
+		panic(err)
+	}
+	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(raw))
+	if err != nil {
+		panic(err)
+	}
+	compiler := jsonschema.NewCompiler()
+	if err := compiler.AddResource(name, value); err != nil {
+		panic(err)
+	}
+	return compiler.MustCompile(name)
+})
+
+var markup = regexp.MustCompile(`<[A-Za-z/!?][^>]*>`)
+
+// Issue points to a document field an author needs to fix before publishing.
+type Issue struct {
+	Path   string
+	Reason string
+}
+
+// Check checks the block shape, controls, and text of the saved Puck document.
+func (c Content) Check(requireSignup bool) (*Issue, error) {
+	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(c.raw))
+	if err != nil {
+		return &Issue{Reason: "Enter a form document."}, nil //nolint:nilerr // Malformed draft JSON is an author validation issue.
+	}
+	if err := compiled().Validate(value); err != nil {
+		failure, ok := errors.AsType[*jsonschema.ValidationError](err)
+		if !ok {
+			return nil, err
+		}
+		// A conditional block schema adds wrapper failures around the affected property.
+		for len(failure.Causes) > 0 {
+			failure = failure.Causes[0]
+		}
+		return &Issue{Path: fieldPath(failure.InstanceLocation), Reason: "Check this block's type and fields."}, nil
+	}
+	var doc document
+	if err := json.Unmarshal(c.raw, &doc); err != nil {
+		return nil, fmt.Errorf("read validated On-site form: %w", err)
+	}
+	return checkBlocks(doc, requireSignup), nil
+}
+
+func checkBlocks(doc document, requireSignup bool) *Issue {
+	const capturePath = ".root.props." + string(StepCapture)
+	const successPath = ".root.props." + string(StepSuccess)
+	capture, success := doc.Root.Props.Capture, doc.Root.Props.Success
+	ids := make(map[string]bool, len(capture)+len(success))
+	controls := map[string]bool{}
+	singles := map[string]bool{}
+	for _, block := range blocks() {
+		singles[block.name] = block.single
+	}
+	for _, step := range []struct {
+		path   string
+		blocks []block
+	}{{capturePath, capture}, {successPath, success}} {
+		for i, block := range step.blocks {
+			path := fmt.Sprintf("%s[%d]", step.path, i)
+			if ids[block.Props.ID] {
+				return &Issue{Path: path + ".props.id", Reason: "Give each block a unique ID."}
+			}
+			ids[block.Props.ID] = true
+			if markup.MatchString(block.Props.Label) || markup.MatchString(block.Props.Text) || markup.MatchString(block.Props.Alt) {
+				return &Issue{Path: path + ".props", Reason: "Use plain text in this block."}
+			}
+			switch block.Type {
+			case imageBlock, urlButtonBlock:
+				if targetHost(block.Props.URL) == "" {
+					return &Issue{Path: path + ".props.url", Reason: "Enter an absolute HTTP or HTTPS URL without credentials."}
+				}
+			}
+			if singles[block.Type] {
+				if controls[block.Type] {
+					return &Issue{Path: path, Reason: "Use this control only once."}
+				}
+				controls[block.Type] = true
+			}
+		}
+	}
+	// Other formats also support informational notices without answer controls.
+	if !requireSignup && len(controls) == 0 {
+		return nil
+	}
+	for _, block := range blocks() {
+		if block.required && !controls[block.name] {
+			if block.name == emailBlock {
+				return &Issue{Path: capturePath, Reason: "Add an email field."}
+			}
+			return &Issue{Path: capturePath, Reason: "Add a submit button."}
+		}
+	}
+	if len(success) == 0 {
+		return &Issue{Path: successPath, Reason: "Add content to the success step."}
+	}
+	return nil
+}
+
+func fieldPath(parts []string) string {
+	var path strings.Builder
+	for _, part := range parts {
+		if _, err := strconv.Atoi(part); err == nil {
+			fmt.Fprintf(&path, "[%s]", part)
+		} else {
+			path.WriteByte('.')
+			path.WriteString(part)
+		}
+	}
+	return path.String()
+}

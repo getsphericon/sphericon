@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
+import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 test('bars and placements are available beside the winning overlay', async () => {
@@ -54,7 +55,7 @@ test('bars and placements are available beside the winning overlay', async () =>
       return HttpResponse.json({
         id,
         version: query.get('version'),
-        content: { title: `Form ${id}` },
+        content: formTestDocument(`Form ${id}`),
       })
     }),
   )

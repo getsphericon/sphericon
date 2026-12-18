@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -110,7 +111,8 @@ type grant struct {
 	// via names the change that brought a carried Confirmation; "" on every other.
 	via string
 	// at is when the consent was given (ADR 0154).
-	at consentstamps.Occurrence
+	at   consentstamps.Occurrence
+	form *linktarget.ConfirmationForm
 }
 
 // ErrSuperseded refuses a Confirmation given before the destination's consent was withdrawn: it
@@ -158,6 +160,7 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 	case !admitted:
 		return false, nil
 	case standing != nil:
+		g.form = nil // A stronger proof for a standing Confirmation is not a new opt-in.
 		// The stronger Confirmation replaces the row whole, so its evidence and time are its own;
 		// the replaced one's Event stays in the log.
 		if err := s.Confirmation().DeleteOneID(standing.ID).Exec(ctx); err != nil {
@@ -224,7 +227,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	case channels.Email:
 		e := &contactevents.MarketingConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Email: g.destination,
-			Provenance: string(g.provenance), IP: g.ip, Via: g.via,
+			Provenance: string(g.provenance), IP: g.ip, Via: g.via, Form: g.form,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand

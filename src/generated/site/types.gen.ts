@@ -6578,42 +6578,6 @@ export type FilterPropertyLeafInput = {
 export type FontFamily = string;
 
 /**
- * Public display rules. Conditions from Segments and Visitor attributes stay private.
- */
-export type FormDisplayRules = {
-  delaySeconds?: number;
-  urlInclude?: SiteOnsiteFormUrlRule;
-  urlExclude?: SiteOnsiteFormUrlRule;
-  device?: SiteOnsiteFormDevice;
-  visitor?: FormVisitKind;
-  entryCampaign?: FormEntryCampaign;
-  entryReferrer?: SiteOnsiteFormUrlRule;
-  /**
-   * Wait for an explicit site request to show the form.
-   */
-  manual?: boolean;
-  /**
-   * Open a popup directly on touch devices. The default shows its teaser first.
-   */
-  showPopupDirectly?: boolean;
-  scrollPercent?: number;
-  exitIntent?: boolean;
-  clickSelector?: string;
-  minPages?: number;
-  event?: string;
-  /**
-   * The data-sphericon-placement name reserved by the site for an embedded form.
-   */
-  placement?: string;
-  priority?: SiteOnsiteFormPriority;
-  closeFrequency?: SiteOnsiteFormCloseFrequency;
-  /**
-   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
-   */
-  closeFrequencyDays?: number;
-};
-
-/**
  * UTM values from the start of the visit. Configured values must all match.
  */
 export type FormEntryCampaign = {
@@ -6622,6 +6586,12 @@ export type FormEntryCampaign = {
   campaign?: string;
   term?: string;
   content?: string;
+};
+
+export type FormResponseContext = {
+  page?: string;
+  entryReferrer?: string;
+  entryCampaign?: FormEntryCampaign;
 };
 
 export type FormScheduleInput = {
@@ -7980,6 +7950,56 @@ export type NumberTestInput = {
  */
 export type OnceEnrollmentOccurrence = {
   recurrence: 'once';
+};
+
+export type OnsiteFormFigures = {
+  views: number;
+  closes: number;
+  /**
+   * Clicks on URL buttons, across capture and success.
+   */
+  clicks: number;
+  /**
+   * Submits divided by recorded views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /**
+   * New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+   */
+  emailConfirmations: number;
+};
+
+export type OnsiteFormReport = {
+  totals: OnsiteFormFigures;
+  /**
+   * The last 30 Report days across all form versions and devices, oldest first.
+   */
+  daily: Array<OnsiteFormReportDay>;
+};
+
+export type OnsiteFormReportDay = {
+  views: number;
+  closes: number;
+  /**
+   * Clicks on URL buttons, across capture and success.
+   */
+  clicks: number;
+  /**
+   * Submits divided by recorded views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  submits: number;
+  newContacts: number;
+  /**
+   * New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+   */
+  emailConfirmations: number;
+  /**
+   * The Report day, YYYY-MM-DD in the Workspace time zone.
+   */
+  day: string;
 };
 
 /**
@@ -15296,6 +15316,16 @@ export type SiteOAuthDecisionResult = {
 };
 
 /**
+ * Whether an On-site form can be displayed.
+ */
+export const SiteOnsiteFormActivityState = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
+
+/**
+ * Whether an On-site form can be displayed.
+ */
+export type SiteOnsiteFormActivityState = typeof SiteOnsiteFormActivityState[keyof typeof SiteOnsiteFormActivityState];
+
+/**
  * Who can see the On-site form.
  */
 export const SiteOnsiteFormAudience = {
@@ -15346,25 +15376,15 @@ export type SiteOnsiteFormCreateInput = {
  * The material and local rules a draft will use when published.
  */
 export type SiteOnsiteFormDefinition = {
-  title: string;
-  description: string;
+  /**
+   * The ordered capture and success blocks and copied theme in Puck Data.
+   */
+  content: unknown;
   audience: SiteOnsiteFormAudience;
   /**
    * The Segment selected for a membership or exclusion audience.
    */
   segmentId?: EntityId;
-  /**
-   * Include a required email field.
-   */
-  email?: boolean;
-  /**
-   * Include a first-name field mapped to the Contact's first name.
-   */
-  firstName?: boolean;
-  /**
-   * Optional text displayed next to the visitor's unchecked permission checkbox.
-   */
-  permissionStatement?: string;
   delaySeconds?: number;
   urlInclude?: SiteOnsiteFormUrlRule;
   urlExclude?: SiteOnsiteFormUrlRule;
@@ -15402,6 +15422,30 @@ export type SiteOnsiteFormDefinition = {
 };
 
 /**
+ * Publication status and the draft definition, or the live definition when no draft exists.
+ */
+export type SiteOnsiteFormDetail = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
+  definition?: SiteOnsiteFormEditableDefinition;
+};
+
+/**
  * The device type determined by the browser's primary pointer.
  */
 export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as const;
@@ -15410,6 +15454,52 @@ export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as 
  * The device type determined by the browser's primary pointer.
  */
 export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
+
+export type SiteOnsiteFormEditableDefinition = {
+  /**
+   * The ordered capture and success blocks and copied theme in Puck Data.
+   */
+  content: unknown;
+  audience: SiteOnsiteFormAudience;
+  /**
+   * The Segment selected for a membership or exclusion audience.
+   */
+  segmentId?: EntityId;
+  delaySeconds?: number;
+  urlInclude?: SiteOnsiteFormReadUrlRule;
+  urlExclude?: SiteOnsiteFormReadUrlRule;
+  device?: SiteOnsiteFormDevice;
+  visitor?: FormVisitKind;
+  entryCampaign?: SiteOnsiteFormReadEntryCampaign;
+  entryReferrer?: SiteOnsiteFormReadUrlRule;
+  /**
+   * Wait for an explicit site request to show the form.
+   */
+  manual?: boolean;
+  /**
+   * Open a popup directly on touch devices. The default shows its teaser first.
+   */
+  showPopupDirectly?: boolean;
+  scrollPercent?: number;
+  exitIntent?: boolean;
+  clickSelector?: string;
+  minPages?: number;
+  event?: string;
+  /**
+   * The data-sphericon-placement name reserved by the site for an embedded form.
+   */
+  placement?: string;
+  priority?: SiteOnsiteFormPriority;
+  closeFrequency?: SiteOnsiteFormCloseFrequency;
+  /**
+   * Days to wait when closeFrequency is afterDays. Defaults to seven days.
+   */
+  closeFrequencyDays?: number;
+  /**
+   * Start and end of display. ISO dates or times without an offset use the Workspace zone.
+   */
+  schedule?: SiteOnsiteFormReadSchedule;
+};
 
 /**
  * How the On-site form occupies the page, fixed at creation.
@@ -15446,6 +15536,45 @@ export type SiteOnsiteFormInput = {
   revision?: unknown;
 };
 
+export type SiteOnsiteFormListItem = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
+  /**
+   * Recorded views over the last 30 Report days.
+   */
+  views: number;
+  /**
+   * Period submits divided by period views, or null when there are no recorded views.
+   */
+  submitRate: number | null;
+  /**
+   * New Contacts created by this form over the last 30 Report days.
+   */
+  newContacts: number;
+};
+
+/**
+ * A temporary reference to a saved On-site form draft.
+ */
+export type SiteOnsiteFormPreview = {
+  token: string;
+};
+
 /**
  * Which of the qualifying On-site forms takes precedence. Defaults to normal.
  */
@@ -15461,6 +15590,27 @@ export const SiteOnsiteFormPriority = {
 export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
 
 /**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export type SiteOnsiteFormReadEntryCampaign = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+};
+
+export type SiteOnsiteFormReadSchedule = {
+  startsAt: string;
+  endsAt: string;
+};
+
+export type SiteOnsiteFormReadUrlRule = {
+  operator: SiteOnsiteFormUrlMatch;
+  value: string;
+};
+
+/**
  * An On-site form and the revision a Publish approves.
  */
 export type SiteOnsiteFormResource = {
@@ -15468,6 +15618,47 @@ export type SiteOnsiteFormResource = {
   name: string;
   format: SiteOnsiteFormFormat;
   revision: Revision;
+};
+
+/**
+ * What Publish would approve for the saved form.
+ */
+export type SiteOnsiteFormReview = {
+  /**
+   * The revision the publisher must name when approving this review.
+   */
+  revision: Revision;
+  /**
+   * The draft's unapproved authors, earliest first.
+   */
+  authors: Array<Author>;
+  /**
+   * Hosts reached by the version under review, with unfamiliar hosts marked new.
+   */
+  hosts: Array<ReviewHost>;
+};
+
+/**
+ * Publication state without the versioned definitions.
+ */
+export type SiteOnsiteFormStatus = {
+  id: EntityId;
+  name: string;
+  format: SiteOnsiteFormFormat;
+  revision: Revision;
+  activityState: SiteOnsiteFormActivityState;
+  /**
+   * When the form was archived, or null while kept.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The published version number, or null before the first publication.
+   */
+  liveVersion: number | null;
+  /**
+   * The unpublished version number, or null when there are no draft changes.
+   */
+  draftVersion: number | null;
 };
 
 /**
@@ -21788,6 +21979,9 @@ export type SuppressionReason = typeof SuppressionReason[keyof typeof Suppressio
  * log's `audit.entry`.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SHOWN: 'onsite_form.shown',
+  ONSITE_FORM_CLOSED: 'onsite_form.closed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
   CONTACT_ERASED: 'contact.erased',
@@ -32657,6 +32851,80 @@ export type SiteMembershipsResetSecondFactorResponses = {
 
 export type SiteMembershipsResetSecondFactorResponse = SiteMembershipsResetSecondFactorResponses[keyof SiteMembershipsResetSecondFactorResponses];
 
+export type SiteOnsiteFormsListData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+    /**
+     * true lists the archived resources instead of the kept ones; the default hides them
+     */
+    archived?: boolean;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
+  };
+  url: '/workspaces/{workspaceId}/onsite-forms';
+};
+
+export type SiteOnsiteFormsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsListError = SiteOnsiteFormsListErrors[keyof SiteOnsiteFormsListErrors];
+
+export type SiteOnsiteFormsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SiteOnsiteFormListItem>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteOnsiteFormsListResponse = SiteOnsiteFormsListResponses[keyof SiteOnsiteFormsListResponses];
+
 export type SiteOnsiteFormsCreateData = {
   body: SiteOnsiteFormCreateInput;
   path: {
@@ -32693,6 +32961,43 @@ export type SiteOnsiteFormsCreateResponses = {
 
 export type SiteOnsiteFormsCreateResponse = SiteOnsiteFormsCreateResponses[keyof SiteOnsiteFormsCreateResponses];
 
+export type SiteOnsiteFormsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}';
+};
+
+export type SiteOnsiteFormsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsGetError = SiteOnsiteFormsGetErrors[keyof SiteOnsiteFormsGetErrors];
+
+export type SiteOnsiteFormsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormDetail;
+};
+
+export type SiteOnsiteFormsGetResponse = SiteOnsiteFormsGetResponses[keyof SiteOnsiteFormsGetResponses];
+
 export type SiteOnsiteFormsUpdateData = {
   body: SiteOnsiteFormInput;
   path: {
@@ -32725,7 +33030,7 @@ export type SiteOnsiteFormsUpdateResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteOnsiteFormResource;
+  200: SiteOnsiteFormDetail;
 };
 
 export type SiteOnsiteFormsUpdateResponse = SiteOnsiteFormsUpdateResponses[keyof SiteOnsiteFormsUpdateResponses];
@@ -32804,6 +33109,43 @@ export type SiteOnsiteFormsDeactivateResponses = {
 
 export type SiteOnsiteFormsDeactivateResponse = SiteOnsiteFormsDeactivateResponses[keyof SiteOnsiteFormsDeactivateResponses];
 
+export type SiteOnsiteFormsPreviewData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/preview';
+};
+
+export type SiteOnsiteFormsPreviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsPreviewError = SiteOnsiteFormsPreviewErrors[keyof SiteOnsiteFormsPreviewErrors];
+
+export type SiteOnsiteFormsPreviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormPreview;
+};
+
+export type SiteOnsiteFormsPreviewResponse = SiteOnsiteFormsPreviewResponses[keyof SiteOnsiteFormsPreviewResponses];
+
 export type SiteOnsiteFormsPublishData = {
   body: RevisionInput;
   path: {
@@ -32840,6 +33182,113 @@ export type SiteOnsiteFormsPublishResponses = {
 };
 
 export type SiteOnsiteFormsPublishResponse = SiteOnsiteFormsPublishResponses[keyof SiteOnsiteFormsPublishResponses];
+
+export type SiteOnsiteFormReportsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/report';
+};
+
+export type SiteOnsiteFormReportsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormReportsGetError = SiteOnsiteFormReportsGetErrors[keyof SiteOnsiteFormReportsGetErrors];
+
+export type SiteOnsiteFormReportsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: OnsiteFormReport;
+};
+
+export type SiteOnsiteFormReportsGetResponse = SiteOnsiteFormReportsGetResponses[keyof SiteOnsiteFormReportsGetResponses];
+
+export type SiteOnsiteFormsRevertData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/revert';
+};
+
+export type SiteOnsiteFormsRevertErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsRevertError = SiteOnsiteFormsRevertErrors[keyof SiteOnsiteFormsRevertErrors];
+
+export type SiteOnsiteFormsRevertResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormResource;
+};
+
+export type SiteOnsiteFormsRevertResponse = SiteOnsiteFormsRevertResponses[keyof SiteOnsiteFormsRevertResponses];
+
+export type SiteOnsiteFormsReviewData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/onsite-forms/{id}/review';
+};
+
+export type SiteOnsiteFormsReviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteOnsiteFormsReviewError = SiteOnsiteFormsReviewErrors[keyof SiteOnsiteFormsReviewErrors];
+
+export type SiteOnsiteFormsReviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteOnsiteFormReview;
+};
+
+export type SiteOnsiteFormsReviewResponse = SiteOnsiteFormsReviewResponses[keyof SiteOnsiteFormsReviewResponses];
 
 export type SiteOnsiteFormsUnarchiveData = {
   body?: never;

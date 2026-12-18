@@ -4,6 +4,7 @@ import { page } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
+import { formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormAudienceInput } from './generated/forms/types.gen.ts'
 import { getTrackerConsent, identify, initTracking, setTrackerConsent } from './index.ts'
 
@@ -73,7 +74,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
       return HttpResponse.json({
         id: '51',
         version: new URL(request.url).searchParams.get('version'),
-        content: { title: 'For Segment members' },
+        content: formTestDocument('For Segment members', signupFields),
       })
     }),
   )
@@ -118,8 +119,9 @@ test('checks personalized forms after grants, Identify, replacement and a succes
   await vi.waitFor(() => expect(calls).toEqual([...afterIdentify, replacement]), { timeout: 4500 })
   await expect.element(dialog).toBeVisible()
   expect(served.mock.calls).toEqual([[contentURL]])
+  await dialog.getByLabelText('Email').fill('reader@example.com')
   await dialog.getByRole('button', { name: 'Submit' }).click()
-  await expect.element(dialog.getByRole('status')).toHaveTextContent('Thank you.')
+  await expect.element(dialog.getByText('Thank you.')).toBeVisible()
   expect(submits).toEqual([{ version: '81', visitorId: currentVisitor }])
   await vi.waitFor(() => expect(calls).toEqual([...afterIdentify, replacement, replacement]))
   await expect.element(dialog).toBeVisible()

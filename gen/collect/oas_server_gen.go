@@ -26,6 +26,10 @@ type Handler interface {
 	//
 	// POST /link-identities
 	CollectLinkIdentitiesCreate(ctx context.Context, req *CollectLinkIdentityInput) error
+	// CollectOnsiteFormObservationsCreate implements CollectOnsiteFormObservations_create operation.
+	//
+	// POST /onsite-form-observations
+	CollectOnsiteFormObservationsCreate(ctx context.Context, req *OnsiteFormObservationInput) error
 	// CollectTelegramStartLinksCreate implements CollectTelegramStartLinks_create operation.
 	//
 	// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the

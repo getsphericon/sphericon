@@ -187,6 +187,62 @@
         }
       }
     },
+    "/onsite-form-observations": {
+      "post": {
+        "operationId": "CollectOnsiteFormObservations_create",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Collect"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormObservationInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/telegram-start-links": {
       "post": {
         "operationId": "CollectTelegramStartLinks_create",
@@ -539,6 +595,48 @@
         },
         "description": "One field of the request a problem is about (ADR 0222)"
       },
+      "FormEntryCampaign": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "medium": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "description": "UTM values from the start of the visit. Configured values must all match."
+      },
+      "FormResponseContext": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "entryReferrer": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "entryCampaign": {
+            "$ref": "#/components/schemas/FormEntryCampaign"
+          }
+        }
+      },
+      "FormVisitKind": {
+        "type": "string",
+        "enum": ["new", "returning"],
+        "description": "Whether this is the Visitor's first visit to this site and Workspace."
+      },
       "IdempotentReplayHeader": {
         "type": "object",
         "description": "The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`\nthe server has already answered gets the stored answer again, success or refusal, and this\nheader says so. Only the operations that take the key can answer it; no other answer carries it."
@@ -577,6 +675,52 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+      },
+      "OnsiteFormObservationDevice": {
+        "type": "string",
+        "enum": ["desktop", "mobile", "unknown"]
+      },
+      "OnsiteFormObservationInput": {
+        "type": "object",
+        "required": ["formId", "versionId", "visitorId", "clientEventId", "kind", "step", "device"],
+        "properties": {
+          "formId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "versionId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "visitorId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "clientEventId": {
+            "$ref": "#/components/schemas/ClientEventId",
+            "description": "Generate one ID per observation and reuse it on retries."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/OnsiteFormObservationKind"
+          },
+          "step": {
+            "$ref": "#/components/schemas/OnsiteFormObservationStep"
+          },
+          "device": {
+            "$ref": "#/components/schemas/OnsiteFormObservationDevice"
+          },
+          "context": {
+            "$ref": "#/components/schemas/FormResponseContext"
+          }
+        },
+        "description": "A live form interaction sent only with Tracker consent."
+      },
+      "OnsiteFormObservationKind": {
+        "type": "string",
+        "enum": ["shown", "closed", "clicked"]
+      },
+      "OnsiteFormObservationStep": {
+        "type": "string",
+        "enum": ["capture", "success"]
       },
       "ProblemCode": {
         "type": "string",
@@ -875,6 +1019,43 @@
         },
         "description": "The body of an editor's operation on stored content (Publish, Revert): the revision of what the\neditor shows (ADR 0119)"
       },
+      "SiteOnsiteFormCloseFrequency": {
+        "type": "string",
+        "enum": ["never", "afterDays", "nextVisit"],
+        "description": "When the form can return after a visitor closes it. Defaults to afterDays."
+      },
+      "SiteOnsiteFormDevice": {
+        "type": "string",
+        "enum": ["desktop", "mobile"],
+        "description": "The device type determined by the browser's primary pointer."
+      },
+      "SiteOnsiteFormFormat": {
+        "type": "string",
+        "enum": ["popup", "slide-in", "bar", "embedded"],
+        "description": "How the On-site form occupies the page, fixed at creation."
+      },
+      "SiteOnsiteFormPriority": {
+        "type": "string",
+        "enum": ["high", "normal", "low"],
+        "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormURLMatch": {
+        "type": "string",
+        "enum": ["equals", "contains", "startsWith", "wildcard"],
+        "description": "How a page URL is compared with a rule value."
+      },
+      "SiteOnsiteFormURLRule": {
+        "type": "object",
+        "required": ["operator", "value"],
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
       "SoleOwnedWorkspace": {
         "type": "object",
         "required": ["id", "name"],
@@ -893,6 +1074,9 @@
       "SystemEventAction": {
         "type": "string",
         "enum": [
+          "onsite_form.shown",
+          "onsite_form.closed",
+          "onsite_form.clicked",
           "onsite_form.submitted",
           "contact.created",
           "contact.erased",

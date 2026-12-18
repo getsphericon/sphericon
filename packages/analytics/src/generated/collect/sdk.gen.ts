@@ -3,7 +3,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { CollectEventsCreateData, CollectEventsCreateErrors, CollectEventsCreateResponses, CollectIdentifyCreateData, CollectIdentifyCreateErrors, CollectIdentifyCreateResponses, CollectLinkIdentitiesCreateData, CollectLinkIdentitiesCreateErrors, CollectLinkIdentitiesCreateResponses, CollectTelegramStartLinksCreateData, CollectTelegramStartLinksCreateErrors, CollectTelegramStartLinksCreateResponses } from './types.gen.ts';
+import type { CollectEventsCreateData, CollectEventsCreateErrors, CollectEventsCreateResponses, CollectIdentifyCreateData, CollectIdentifyCreateErrors, CollectIdentifyCreateResponses, CollectLinkIdentitiesCreateData, CollectLinkIdentitiesCreateErrors, CollectLinkIdentitiesCreateResponses, CollectOnsiteFormObservationsCreateData, CollectOnsiteFormObservationsCreateErrors, CollectOnsiteFormObservationsCreateResponses, CollectTelegramStartLinksCreateData, CollectTelegramStartLinksCreateErrors, CollectTelegramStartLinksCreateResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -49,6 +49,16 @@ export const collectIdentifyCreate = <ThrowOnError extends boolean = false>(opti
 export const collectLinkIdentitiesCreate = <ThrowOnError extends boolean = false>(options: Options<CollectLinkIdentitiesCreateData, ThrowOnError>): RequestResult<CollectLinkIdentitiesCreateResponses, CollectLinkIdentitiesCreateErrors, ThrowOnError> => (options.client ?? client).post<CollectLinkIdentitiesCreateResponses, CollectLinkIdentitiesCreateErrors, ThrowOnError>({
   security: [{ name: 'x-collect-key', type: 'apiKey' }],
   url: '/link-identities',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+export const collectOnsiteFormObservationsCreate = <ThrowOnError extends boolean = false>(options: Options<CollectOnsiteFormObservationsCreateData, ThrowOnError>): RequestResult<CollectOnsiteFormObservationsCreateResponses, CollectOnsiteFormObservationsCreateErrors, ThrowOnError> => (options.client ?? client).post<CollectOnsiteFormObservationsCreateResponses, CollectOnsiteFormObservationsCreateErrors, ThrowOnError>({
+  security: [{ name: 'x-collect-key', type: 'apiKey' }],
+  url: '/onsite-form-observations',
   ...options,
   headers: {
     'Content-Type': 'application/json',

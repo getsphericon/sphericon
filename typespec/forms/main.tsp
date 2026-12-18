@@ -20,6 +20,12 @@ enum FormPublicAudience {
   personalized,
 }
 
+/** Public display rules. Conditions from Segments and Visitor attributes stay private. */
+model FormDisplayRules is FormDisplayRulesOf<
+  SiteOnsiteFormURLRule,
+  FormEntryCampaign
+>;
+
 model PublishedForm {
   id: EntityId;
   version: EntityId;
@@ -50,14 +56,6 @@ model FormConfig {
   forms: PublishedForm[];
 }
 
-model FormContent {
-  title: string;
-  description?: string;
-  email?: boolean;
-  firstName?: boolean;
-  permissionStatement?: string;
-}
-
 model FormContentResponse {
   ...FormCacheHeaders;
   @body body: PublishedFormContent;
@@ -66,7 +64,9 @@ model FormContentResponse {
 model PublishedFormContent {
   id: EntityId;
   version: EntityId;
-  content: FormContent;
+
+  /** The exact document approved for this version. */
+  content: unknown;
 }
 
 model FormLookup {
@@ -110,11 +110,18 @@ model FormSubmitInput {
   proof: FormProof;
   email?: EmailAddress;
 
+  /** The exact email the visitor explicitly chose after reviewing a suggestion. */
+  reviewedEmail?: EmailAddress;
+
   @maxLength(255)
   firstName?: string;
 
   visitorId?: string;
   permission?: boolean;
+  device?: SiteOnsiteFormDevice;
+
+  /** Page context collected only with Tracker consent. */
+  context?: FormResponseContext;
 }
 
 /** The current Tracker policy and published display rules. */
@@ -150,12 +157,37 @@ op formChallengeCreate(
   @query submissionId: string,
 ): FormChallenge | Problem;
 
-/** Accept answers against the displayed version once per filling. */
+model FormEmailTypo {
+  suggestedEmail: EmailAddress;
+}
+
+/** Accept answers against the displayed version once per filling or offer an email suggestion. */
 @route("/submit")
 @post
-op formSubmitCreate(@body body: FormSubmitInput): NoContentResponse | Problem;
+op formSubmitCreate(@body body: FormSubmitInput):
+  | NoContentResponse
+  | FormEmailTypo
+  | Problem;
 
 model NotModifiedResponse {
   @statusCode statusCode: 304;
   ...FormCacheHeaders;
 }
+
+/** A temporary draft reference and the Workspace collect key from the page. */
+model FormPreviewInput {
+  key: string;
+  token: string;
+}
+
+model FormPreviewContent {
+  format: SiteOnsiteFormFormat;
+
+  /** The saved capture and success document. */
+  content: unknown;
+}
+
+/** Read a saved draft with a valid preview reference, without caching. */
+@route("/preview")
+@post
+op formPreviewRead(@body body: FormPreviewInput): FormPreviewContent | Problem;

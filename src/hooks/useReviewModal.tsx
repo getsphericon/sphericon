@@ -21,8 +21,8 @@ type ReadAfresh = <TData, TError, TKey extends QueryKey>(
 // and its refusal is the `errorTitle` toast, unless `handleError` takes it first: the review refuses
 // what the move would (ADR 0203), so a move whose refusals have a handler of their own hands it here
 // too. The
-// confirmation (`render`) is rendered for the request only while the modal is open, and gets the
-// callback that closes it.
+// confirmation (`render`) receives the request, the exact review snapshot and the callback that
+// closes it.
 // `modal` is placed once in the page, outside the row of buttons and menus.
 export function useReviewModal<
   T,
@@ -42,7 +42,7 @@ export function useReviewModal<
   also?: (request: T, read: ReadAfresh) => Promise<unknown>
   errorTitle: string
   handleError?: (error: TError) => boolean
-  render: (request: T, revision: number, close: () => void) => ReactNode
+  render: (request: T, review: TReview, close: () => void) => ReactNode
 }) {
   const queryClient = useQueryClient()
   const readAfresh: ReadAfresh = async (options) =>
@@ -50,11 +50,11 @@ export function useReviewModal<
   const read = useResourceMutation({
     mutation: {
       mutationFn: async (request: T) => {
-        const [{ revision }] = await Promise.all([
+        const [snapshot] = await Promise.all([
           readAfresh(review(request)),
           also?.(request, readAfresh),
         ])
-        return { request, revision }
+        return { request, snapshot }
       },
     },
     invalidate: false,
@@ -65,7 +65,7 @@ export function useReviewModal<
   const close = read.reset
   const modal = (
     <Modal opened={opened} onClose={close} title={title}>
-      {opened && render(read.data.request, read.data.revision, close)}
+      {opened && render(read.data.request, read.data.snapshot, close)}
     </Modal>
   )
   return { open: read.mutate, reading: read.isPending, modal }

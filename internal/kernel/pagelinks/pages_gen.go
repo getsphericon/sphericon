@@ -374,6 +374,21 @@ func WorkspacesWorkspaceIdLiveEvents(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/live-events").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdOnsiteForms is the link of the app's page /workspaces/$workspaceId/onsite-forms.
+func WorkspacesWorkspaceIdOnsiteForms(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/onsite-forms").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdOnsiteFormsOnsiteFormId is the link of the app's page /workspaces/$workspaceId/onsite-forms/$onsiteFormId.
+func WorkspacesWorkspaceIdOnsiteFormsOnsiteFormId(workspaceId, onsiteFormId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}").Link(workspaceId, onsiteFormId)
+}
+
+// WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEdit is the link of the app's page /workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.
+func WorkspacesWorkspaceIdOnsiteFormsOnsiteFormIdEdit(workspaceId, onsiteFormId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/edit").Link(workspaceId, onsiteFormId)
+}
+
 // WorkspacesWorkspaceIdRules is the link of the app's page /workspaces/$workspaceId/rules.
 func WorkspacesWorkspaceIdRules(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/rules").Link(workspaceId)

@@ -1,0 +1,140 @@
+import { AreaChart, LineChart } from '@mantine/charts'
+import { Modal, SimpleGrid, Skeleton, Stack, Table, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { StatCard } from '../../components/StatCard.tsx'
+import { siteOnsiteFormReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
+import { useFormat } from '../../hooks/useFormat.ts'
+
+export function OnsiteFormReportModal({
+  form,
+  workspaceId,
+  onClose,
+}: {
+  form: SiteOnsiteFormStatus | null
+  workspaceId: string
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Modal
+      opened={form !== null}
+      onClose={onClose}
+      size="xl"
+      title={t(($) => $.onsiteForms.reportTitle, { name: form?.name ?? '' })}
+    >
+      {form && <OnsiteFormReport workspaceId={workspaceId} id={form.id} />}
+    </Modal>
+  )
+}
+
+export function OnsiteFormReport({ workspaceId, id }: { workspaceId: string; id: string }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary errorTitle={t(($) => $.onsiteForms.reportError)} fallback={<Skeleton h={360} />}>
+      <Report workspaceId={workspaceId} id={id} />
+    </QueryBoundary>
+  )
+}
+
+function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
+  const { t } = useTranslation()
+  const { formatDay, formatNumber, formatPercent } = useFormat()
+  const { data } = useSuspenseQuery(siteOnsiteFormReportsGetOptions({ path: { workspaceId, id } }))
+  const views = t(($) => $.onsiteForms.views)
+  const closes = t(($) => $.onsiteForms.closes)
+  const clicks = t(($) => $.onsiteForms.urlClicks)
+  const submitRate = t(($) => $.onsiteForms.submitRate)
+  const unavailable = t(($) => $.onsiteForms.submitRateUnavailable)
+  const submits = t(($) => $.onsiteForms.submits)
+  const newContacts = t(($) => $.onsiteForms.newContacts)
+  const emailConfirmations = t(($) => $.onsiteForms.emailConfirmations)
+
+  return (
+    <Stack>
+      <Text c="dimmed" size="sm">
+        {t(($) => $.onsiteForms.reportPeriod)}
+      </Text>
+      <SimpleGrid cols={{ base: 2, sm: 3 }}>
+        <StatCard label={views} value={data.totals.views} />
+        <StatCard label={submits} value={data.totals.submits} />
+        <StatCard label={submitRate} value={data.totals.submitRate ?? unavailable} percent />
+        <StatCard label={closes} value={data.totals.closes} />
+        <StatCard label={clicks} value={data.totals.clicks} />
+        <StatCard label={newContacts} value={data.totals.newContacts} />
+        <StatCard label={emailConfirmations} value={data.totals.emailConfirmations} />
+      </SimpleGrid>
+      <Text c="dimmed" size="sm">
+        {t(($) => $.onsiteForms.submitRateExplanation)}
+      </Text>
+      <AreaChart
+        h={260}
+        data={data.daily}
+        dataKey="day"
+        xAxisProps={{ tickFormatter: formatDay }}
+        yAxisProps={{ allowDecimals: false }}
+        valueFormatter={formatNumber}
+        withLegend
+        series={[
+          { name: 'views', label: views, color: 'violet.6' },
+          { name: 'closes', label: closes, color: 'orange.6' },
+          { name: 'clicks', label: clicks, color: 'cyan.6' },
+          { name: 'submits', label: submits, color: 'blue.6' },
+          { name: 'newContacts', label: newContacts, color: 'teal.6' },
+          { name: 'emailConfirmations', label: emailConfirmations, color: 'green.8' },
+        ]}
+      />
+      <Stack component="figure" aria-label={submitRate} m={0}>
+        <LineChart
+          h={180}
+          data={data.daily}
+          dataKey="day"
+          xAxisProps={{ tickFormatter: formatDay }}
+          yAxisProps={{ tickFormatter: formatPercent }}
+          valueFormatter={formatPercent}
+          connectNulls={false}
+          withLegend
+          series={[{ name: 'submitRate', label: submitRate, color: 'blue.6' }]}
+        />
+      </Stack>
+      <details>
+        <summary>{t(($) => $.onsiteForms.dailyCounts)}</summary>
+        <Table.ScrollContainer minWidth={610}>
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t(($) => $.onsiteForms.reportDay)}</Table.Th>
+                <Table.Th>{views}</Table.Th>
+                <Table.Th>{closes}</Table.Th>
+                <Table.Th scope="col">{clicks}</Table.Th>
+                <Table.Th>{submitRate}</Table.Th>
+                <Table.Th>{submits}</Table.Th>
+                <Table.Th>{newContacts}</Table.Th>
+                <Table.Th scope="col">{emailConfirmations}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {data.daily.map((day) => (
+                <Table.Tr key={day.day}>
+                  <Table.Th scope="row">{formatDay(day.day)}</Table.Th>
+                  <Table.Td>{formatNumber(day.views)}</Table.Td>
+                  <Table.Td>{formatNumber(day.closes)}</Table.Td>
+                  <Table.Td>{formatNumber(day.clicks)}</Table.Td>
+                  <Table.Td>
+                    {day.submitRate === null ? unavailable : formatPercent(day.submitRate)}
+                  </Table.Td>
+                  <Table.Td>{formatNumber(day.submits)}</Table.Td>
+                  <Table.Td>{formatNumber(day.newContacts)}</Table.Td>
+                  <Table.Td>{formatNumber(day.emailConfirmations)}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      </details>
+    </Stack>
+  )
+}

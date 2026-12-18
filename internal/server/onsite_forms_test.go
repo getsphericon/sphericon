@@ -2,16 +2,19 @@ package server_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,12 +37,16 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	assert.JSONEq(t, `{"requireTrackerConsent":false,"forms":[]}`, empty.Body.String())
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	saved := testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
+		{"type":"Text","props":{"id":"blurb","text":"A monthly note"}}`, "")
 	// test writes: the transition from an empty public list to a draft must leave its validator unchanged
-	created, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+	created, err := member.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
 		Name:   "Newsletter",
 		Format: siteapi.NewOptSiteOnsiteFormFormat(siteapi.SiteOnsiteFormFormatEmbedded),
 		Definition: siteapi.SiteOnsiteFormDefinition{
-			Title: "Join the newsletter", Description: "A monthly note", Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+			Content:  saved,
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 			UrlInclude: siteapi.NewOptSiteOnsiteFormURLRule(siteapi.SiteOnsiteFormURLRule{
 				Operator: siteapi.SiteOnsiteFormURLMatchContains, Value: "/offers",
 			}),
@@ -56,19 +63,25 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusNotModified, request("config"+acme, empty.Header().Get("ETag")).Code)
 
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, ID: created.ID}
+	review, err := member.SiteOnsiteFormsReview(t.Context(), reviewPath)
+	require.NoError(t, err)
+	authors := lo.Map(review.Authors, func(author siteapi.Author, _ int) siteapi.EntityId { return author.User.Value.ID.Value })
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID)}, authors)
+	assert.Equal(t, created.Revision, review.Revision)
+
 	// test writes: the Publish permission is part of the public delivery boundary under test
 	_, err = member.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// test writes: the first publication is the transition under test
-	published, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
+	published, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
 
-	config := request("config"+acme, empty.Header().Get("ETag"))
-	require.Equal(t, http.StatusOK, config.Code)
+	publishedConfig := request("config"+acme, empty.Header().Get("ETag"))
+	require.Equal(t, http.StatusOK, publishedConfig.Code)
 	findForm := func(response *httptest.ResponseRecorder) formsapi.PublishedForm {
 		t.Helper()
 		var state formsapi.FormConfig
@@ -77,7 +90,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		require.True(t, found, "published form %s is listed", created.ID)
 		return form
 	}
-	first := findForm(config)
+	first := findForm(publishedConfig)
 	assert.Equal(t, formsapi.SiteOnsiteFormFormatEmbedded, first.Format)
 	assert.Equal(t, formsapi.FormPublicAudienceEveryone, first.Audience)
 	rules, err := first.Rules.MarshalJSON()
@@ -87,31 +100,61 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	end := time.Time(first.EndsAt.Value).UTC()
 	assert.Equal(t, time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC), start)
 	assert.Equal(t, time.Date(2027, 4, 2, 9, 30, 0, 0, time.UTC), end)
-	assert.NotContains(t, config.Body.String(), "Join the newsletter")
+	assert.NotContains(t, publishedConfig.Body.String(), "Join the newsletter")
 
 	contentPath := "content" + acme + "&id=" + string(first.ID) + "&version=" + string(first.Version)
 	content := request(contentPath, "")
 	require.Equal(t, http.StatusOK, content.Code)
-	assert.Contains(t, content.Body.String(), "Join the newsletter")
+	var displayed struct {
+		Content json.RawMessage `json:"content"`
+	}
+	require.NoError(t, json.Unmarshal(content.Body.Bytes(), &displayed))
+	assert.JSONEq(t, string(saved), string(displayed.Content))
 	assert.Equal(t, http.StatusNotModified, request(contentPath, content.Header().Get("ETag")).Code)
 	assert.Equal(t, http.StatusNotFound, request(strings.Replace(contentPath, fixtures.AcmeCollectKey, fixtures.GlobexCollectKey, 1), "").Code)
 
+	formPath := siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, ID: created.ID}
+	editable, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
+	require.NoError(t, err)
+	require.True(t, editable.Definition.Set)
+	assert.JSONEq(t, string(saved), string(editable.Definition.Value.Content))
+	assert.Equal(t, "offers", editable.Definition.Value.Placement.Value)
+	assert.Equal(t, "2027-04-01", editable.Definition.Value.Schedule.Value.StartsAt)
+
 	// test writes: the draft edit must leave the first live version intact
-	updated, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+	updated, err := member.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Newsletter",
 		Definition: siteapi.SiteOnsiteFormDefinition{
-			Title: "Unpublished headline", Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Unpublished headline"}}`, ""),
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: published.ID})
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, config.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
 	assert.Equal(t, content.Body.String(), request(contentPath, "").Body.String())
+	require.True(t, updated.Definition.Set)
+	reopened, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
+	require.NoError(t, err)
+	require.True(t, reopened.Definition.Set)
+	assert.Contains(t, string(reopened.Definition.Value.Content), "Unpublished headline")
+	assert.JSONEq(t, string(updated.Definition.Value.Content), string(reopened.Definition.Value.Content))
+
+	// test writes: a Publish with a Revision from before the edit must not affect live visitors.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: published.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
+	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
+
+	review, err = owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
+	require.NoError(t, err)
+	assert.Equal(t, updated.Revision, review.Revision)
 
 	// test writes: replacement must give the live version its own content and validator
-	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: updated.Revision},
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID})
 	require.NoError(t, err)
-	replaced := request("config"+acme, config.Header().Get("ETag"))
+	replaced := request("config"+acme, publishedConfig.Header().Get("ETag"))
 	require.Equal(t, http.StatusOK, replaced.Code)
 	second := findForm(replaced)
 	assert.NotEqual(t, first.Version, second.Version)
@@ -121,4 +164,277 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	newContent := request("content"+acme+"&id="+string(second.ID)+"&version="+string(second.Version), "")
 	require.Equal(t, http.StatusOK, newContent.Code)
 	assert.Contains(t, newContent.Body.String(), "Unpublished headline")
+}
+
+func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	member := env.SiteActor(t, fixtures.SqMemberEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	key := fixtures.SqConfirmerCollectKey
+	live := displayedFormVersion(t, env, key, id)
+	require.NotEmpty(t, live)
+
+	// test writes: Revert discards this draft while the live version stays publicly displayed.
+	draft, err := member.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: "Signup without tracking consent",
+		Definition: siteapi.SiteOnsiteFormDefinition{
+			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Discard this draft"}}`, ""),
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+		},
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	// test writes: Revert by the author clears the draft and its pending approvals.
+	_, err = member.SiteOnsiteFormsRevert(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteOnsiteFormsRevertParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	stillLive := displayedFormVersion(t, env, key, id)
+	assert.Equal(t, live, stillLive)
+	reverted, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.True(t, reverted.DraftVersion.Null)
+	assert.EqualValues(t, 1, reverted.LiveVersion.Value)
+	assert.Contains(t, string(reverted.Definition.Value.Content), "Join the newsletter")
+
+	// test writes: the existing live version can be restored to public configuration without a draft.
+	_, err = member.SiteOnsiteFormsDeactivate(t.Context(),
+		siteapi.SiteOnsiteFormsDeactivateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	inactive := displayedFormVersion(t, env, key, id)
+	assert.Empty(t, inactive)
+	review, err := owner.SiteOnsiteFormsReview(t.Context(), siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	assert.Empty(t, review.Authors)
+	// test writes: Publish with no draft reactivates the same version.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	reactivated := displayedFormVersion(t, env, key, id)
+	assert.Equal(t, live, reactivated)
+}
+
+func signupFormDocument(firstName bool, permission string) jx.Raw {
+	capture := `{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
+		{"type":"Email","props":{"id":"email","label":"Email"}}`
+	if firstName {
+		capture += `,{"type":"FirstName","props":{"id":"first","label":"First name"}}`
+	}
+	if permission != "" {
+		capture += fmt.Sprintf(`,{"type":"Permission","props":{"id":"permission","label":%q}}`, permission)
+	}
+	capture += `,{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`
+	return testFormDocument(capture, `{"type":"Text","props":{"id":"thanks","text":"Check your inbox."}}`)
+}
+
+func testFormDocument(capture, success string) jx.Raw {
+	return jx.Raw(`{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[` +
+		capture + `],"success":[` + success + `]}}, "content":[]}`)
+}
+
+func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	const email = `{"type":"Email","props":{"id":"email","label":"Email"}}`
+	const button = `{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`
+	const thanks = `{"type":"Text","props":{"id":"thanks","text":"Thank you."}}`
+
+	for _, tc := range []struct {
+		name    string
+		capture string
+		success string
+		field   string
+	}{
+		{
+			name: "unknown block", capture: `{"type":"Script","props":{"id":"script"}}`,
+			field: "/definition/content/root/props/capture/0/type",
+		},
+		{
+			name: "executable markup", capture: `{"type":"Text","props":{"id":"text","text":"<img src=x onerror=alert(1)>"}}`,
+			field: "/definition/content/root/props/capture/0/props",
+		},
+		{
+			name: "unsafe capture image", capture: email + "," + button + `,{"type":"Image","props":{"id":"image","alt":"Offer","url":"data:image/svg+xml,invalid"}}`,
+			success: thanks,
+			field:   "/definition/content/root/props/capture/2/props/url",
+		},
+		{
+			name: "unsafe success link", capture: email + "," + button,
+			success: `{"type":"UrlButton","props":{"id":"next","label":"Next","url":"https://trusted.example@other.example/"}}`,
+			field:   "/definition/content/root/props/success/0/props/url",
+		},
+		{
+			name: "missing submit", capture: email, success: thanks,
+			field: "/definition/content/root/props/capture",
+		},
+		{
+			name: "duplicate email", capture: email + `,{"type":"Email","props":{"id":"second","label":"Another email"}},` + button, success: thanks,
+			field: "/definition/content/root/props/capture/1",
+		},
+		{
+			name: "duplicate first name",
+			capture: strings.Join([]string{
+				email,
+				`{"type":"FirstName","props":{"id":"first","label":"First name"}}`,
+				`{"type":"FirstName","props":{"id":"second","label":"Given name"}}`,
+				button,
+			}, ","), success: thanks,
+			field: "/definition/content/root/props/capture/2",
+		},
+		{
+			name: "duplicate permission",
+			capture: strings.Join([]string{
+				email,
+				`{"type":"Permission","props":{"id":"first","label":"Allow tracking"}}`,
+				`{"type":"Permission","props":{"id":"second","label":"Measure opens and clicks"}}`,
+				button,
+			}, ","), success: thanks,
+			field: "/definition/content/root/props/capture/2",
+		},
+		{
+			name:    "empty permission statement",
+			capture: strings.Join([]string{email, `{"type":"Permission","props":{"id":"permission","label":"  "}}`, button}, ","),
+			success: thanks,
+			field:   "/definition/content/root/props/capture/1/props/label",
+		},
+		{
+			name: "answer on success", capture: email + "," + button, success: email,
+			field: "/definition/content/root/props/success/0/type",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// test writes: each draft holds the content whose publication is being checked.
+			draft, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+				Name: siteapi.Name(tc.name),
+				Definition: siteapi.SiteOnsiteFormDefinition{
+					Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+					Content:  testFormDocument(tc.capture, tc.success),
+				},
+			}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+			require.NoError(t, err)
+
+			// test writes: Publish is the public validation boundary for a saved version.
+			_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+				siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: draft.ID})
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			block, found := lo.Find(refused.Errors, func(field siteapi.FieldProblem) bool {
+				return field.Pointer == tc.field
+			})
+			require.True(t, found, "Publish refusal should name %s: %+v", tc.field, refused.Errors)
+			assert.NotEmpty(t, block.Detail)
+			requireHiddenForm(t, env, draft.ID, "invalid drafts stay private")
+		})
+	}
+}
+
+func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.MediaURL = "https://media.example.test"
+	}))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	capture := `{"type":"Email","props":{"id":"email","label":"Email"}},
+		{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}},
+		{"type":"Image","props":{"id":"logo","alt":"Offer","url":"https://media.example.test/logo.png"}},
+		{"type":"UrlButton","props":{"id":"details","label":"Details","url":"https://offer.example.test:/details"}},
+		{"type":"CloseButton","props":{"id":"close","label":"No thanks"}}`
+	success := `{"type":"Image","props":{"id":"bonus","alt":"Your bonus","url":"https://offer.example.test/bonus.png"}},
+		{"type":"UrlButton","props":{"id":"next","label":"Next","url":"https://next.example.test/"}},
+		{"type":"CloseButton","props":{"id":"done","label":"Done"}}`
+	definition := siteapi.SiteOnsiteFormDefinition{
+		Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+		Content:  testFormDocument(capture, success),
+	}
+	// test writes: save the document whose destinations must be reviewed before publication.
+	created, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+		Name: "Offer", Definition: definition,
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+
+	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, ID: created.ID}
+	publishPath := siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: created.ID}
+	review, err := owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
+	require.NoError(t, err)
+	assert.Equal(t, created.Revision, review.Revision)
+	media := siteapi.ReviewHost{Host: siteapi.NewOptString("media.example.test"), Uses: []siteapi.HostUse{siteapi.HostUseImage}}
+	offer := siteapi.ReviewHost{Host: siteapi.NewOptString("offer.example.test"), New: true, Uses: []siteapi.HostUse{siteapi.HostUseLink, siteapi.HostUseImage}}
+	next := siteapi.ReviewHost{Host: siteapi.NewOptString("next.example.test"), New: true, Uses: []siteapi.HostUse{siteapi.HostUseLink}}
+	assert.ElementsMatch(t, []siteapi.ReviewHost{media, offer, next}, review.Hosts)
+
+	definition.Content = testFormDocument(capture, strings.Replace(success, "next.example.test", "changed.example.test", 1))
+	// test writes: a saved destination change invalidates the revision previously reviewed.
+	edited, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: "Offer", Definition: definition,
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: created.ID})
+	require.NoError(t, err)
+	// test writes: publishing the stale review must reject the changed destination.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision}, publishPath)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+
+	fresh, err := owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
+	require.NoError(t, err)
+	assert.Equal(t, edited.Revision, fresh.Revision)
+	next.Host = siteapi.NewOptString("changed.example.test")
+	assert.ElementsMatch(t, []siteapi.ReviewHost{media, offer, next}, fresh.Hosts)
+
+	// test writes: publication by a member in a session makes its hosts known.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: fresh.Revision}, publishPath)
+	require.NoError(t, err)
+	published, err := owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
+	require.NoError(t, err)
+	offer.New, next.New = false, false
+	assert.ElementsMatch(t, []siteapi.ReviewHost{media, offer, next}, published.Hosts)
+}
+
+func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T) {
+	clock := testhelper.NewClock(time.Date(2031, 5, 31, 14, 0, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.GothamID)
+	owner := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	definition := siteapi.SiteOnsiteFormDefinition{
+		Audience: siteapi.SiteOnsiteFormAudienceAnonymous,
+		Content:  signupFormDocument(false, ""),
+		Schedule: siteapi.NewOptFormScheduleInput(siteapi.FormScheduleInput{
+			StartsAt: "2031-06-01T10:00:00",
+			EndsAt:   "2031-06-01T14:00:00Z",
+		}),
+	}
+	// test writes: creating a draft with equal start and end in different time zones must fail.
+	_, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+		Name: "Scheduled newsletter", Definition: definition,
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, lo.Map(refusal.Errors, func(problem siteapi.FieldProblem, _ int) string {
+		return problem.Pointer
+	}), "/definition/schedule")
+
+	definition.Schedule.Value.EndsAt = "2031-06-01T15:00:00Z"
+	// test writes: the valid draft supplies the schedule whose public boundaries are checked.
+	draft, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
+		Name: "Scheduled newsletter", Definition: definition,
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: a published form stays active outside its display window.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: draft.ID})
+	require.NoError(t, err)
+	editable, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{
+		WorkspaceId: workspace, ID: draft.ID,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateActive, editable.ActivityState)
+
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet,
+		env.AppURL+"/forms/config?key="+fixtures.GothamCollectKey, nil)
+	response := env.Serve(request)
+	require.Equal(t, http.StatusOK, response.Code)
+	var publishedConfig formsapi.FormConfig
+	require.NoError(t, json.Unmarshal(response.Body.Bytes(), &publishedConfig))
+	form, found := lo.Find(publishedConfig.Forms, func(form formsapi.PublishedForm) bool {
+		return string(form.ID) == string(draft.ID)
+	})
+	require.True(t, found, "an active form remains in public configuration before its display window")
+	assert.Equal(t, time.Date(2031, 6, 1, 14, 0, 0, 0, time.UTC), time.Time(form.StartsAt.Value).UTC())
+	assert.Equal(t, time.Date(2031, 6, 1, 15, 0, 0, 0, time.UTC), time.Time(form.EndsAt.Value).UTC())
 }

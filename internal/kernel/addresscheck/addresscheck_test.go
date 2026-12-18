@@ -77,3 +77,18 @@ func (unreachable) LookupMX(context.Context, string) ([]*net.MX, error) {
 func (unreachable) LookupNetIP(context.Context, string, string) ([]netip.Addr, error) {
 	panic("a spent context must not look up")
 }
+
+func TestSuggestEmailPreservesLocalPart(t *testing.T) {
+	for _, tt := range []struct{ address, want string }{
+		{"Jane+News@Gmaii.COM", "Jane+News@gmail.com"},
+		{"jane@gmial.com", ""},
+		{"bob@hotmail.con", "bob@hotmail.com"},
+		{"jane@gmail.com", ""},
+		{"jane@example.org", ""},
+		{"not an address", ""},
+	} {
+		t.Run(tt.address, func(t *testing.T) {
+			assert.Equal(t, tt.want, addresscheck.SuggestEmail(tt.address))
+		})
+	}
+}

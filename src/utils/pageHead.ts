@@ -124,6 +124,11 @@ const titles: Readonly<Record<string, string | undefined>> = {
     ($) => $.pageTitles.contactImportDetails,
   ),
   '/workspaces/$workspaceId/custom-fields': i18n.t(($) => $.nav.customFields),
+  '/workspaces/$workspaceId/onsite-forms': i18n.t(($) => $.nav.onsiteForms),
+  '/workspaces/$workspaceId/onsite-forms/$onsiteFormId': i18n.t(($) => $.onsiteForms.resourceName),
+  '/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit': i18n.t(
+    ($) => $.onsiteForms.editDesign,
+  ),
   '/workspaces/$workspaceId/rules': i18n.t(($) => $.nav.rules),
   '/workspaces/$workspaceId/rules/$ruleId': i18n.t(($) => $.pageTitles.rule),
   '/workspaces/$workspaceId/rules/$ruleId/edit': i18n.t(($) => $.rules.editTitle),

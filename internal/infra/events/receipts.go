@@ -26,3 +26,13 @@ func PruneReceipts(ctx context.Context, client *ent.Client, batchSize int, now t
 		return client.EventReceipt.Delete().Where(batch).Exec(ctx)
 	})
 }
+
+// ClaimReceiptIn reserves a report contribution in the transaction of the fact that caused it.
+// The receipt stores only a digest. The caller supplies a distinct identity for its contribution.
+func (b *Bus) ClaimReceiptIn(ctx context.Context, s *ent.Scoped, name, key string) (bool, error) {
+	pub, err := b.publisherOf(s)
+	if err != nil {
+		return false, err
+	}
+	return pub.claimExternal(ctx, Envelope{WorkspaceID: s.WorkspaceID(), Name: name, DedupKey: key})
+}

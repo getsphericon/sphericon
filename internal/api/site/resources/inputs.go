@@ -155,6 +155,9 @@ type Inputs interface {
 	// goverter:ignore Platform InputID
 	EventSourceTrust(source *siteapi.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput
 
+	// goverter:ignore Page
+	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
+
 	// goverter:enum:transform value
 	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteform.Format
 
@@ -1661,10 +1664,7 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 	schedule, _ := input.Schedule.Get()
 
 	return onsiteforms.Definition{
-		Content: onsiteformdef.Content{
-			Title: input.Title, Description: input.Description, Email: input.Email.Or(false),
-			FirstName: input.FirstName.Or(false), PermissionStatement: input.PermissionStatement.Or(""),
-		},
+		Content: onsiteformdef.ContentFromJSON(json.RawMessage(input.Content)),
 		DisplayRules: onsiteformdef.Rules{
 			Placement:          input.Placement.Or(""),
 			Priority:           string(input.Priority.Or("")),

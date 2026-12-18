@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -39,9 +41,8 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	in := &siteapi.SiteOnsiteFormInput{
 		Name: "Form under test",
 		Definition: siteapi.SiteOnsiteFormDefinition{
-			Title: "Join the newsletter", Audience: siteapi.SiteOnsiteFormAudienceEveryone,
-			Email: siteapi.NewOptBool(true), FirstName: siteapi.NewOptBool(true),
-			PermissionStatement: siteapi.NewOptString("Allow engagement tracking"),
+			Content:  signupFormDocument(true, "Allow engagement tracking"),
+			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
 	}
 	// test writes: the initial publication provides the version already on screen when the form changes.
@@ -61,7 +62,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, post(fixtures.GlobexCollectKey, "filling-other-workspace", "", "workspace@example.com", false).Code)
 
 	// Publishing a new version does not replace the fields or permission statement already on screen.
-	in.Definition.PermissionStatement = siteapi.NewOptString("Replacement permission statement")
+	in.Definition.Content = signupFormDocument(true, "Replacement permission statement")
 	// test writes: the old display must keep using its disclosure after this draft goes live.
 	draft, err := actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
 	require.NoError(t, err)
@@ -97,12 +98,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	all := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
 	require.Equal(t, []string{"visitor@example.com", "second@example.com", "third@example.com"},
 		lo.Map(all, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
-	assert.Empty(t, all[0].VisitorID)
-	assert.Equal(t, version, all[0].Properties["versionId"])
-	assert.Equal(t, "Allow engagement tracking", all[0].Properties["permissionStatement"])
-	assert.Equal(t, false, all[0].Properties["permission"])
-	assert.Empty(t, all[1].VisitorID)
-	assert.Equal(t, "form-anonymous-device", all[2].VisitorID)
+	assertDisplayedSubmissionContext(t, all, version)
 	tracked := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
 	after, found := lo.Find(tracked, func(ev *events.CollectedEvent) bool { return ev.Action == "after_form" })
 	require.True(t, found)
@@ -115,7 +111,7 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	require.NoError(t, err)
 	requireHiddenForm(t, env, formID, "deactivation stops new displays")
 	clock.Advance(30 * time.Minute)
-	in.Definition.FirstName = siteapi.NewOptBool(false)
+	in.Definition.Content = signupFormDocument(false, "")
 	// test writes: editing a deactivated form midway through its grace must preserve the original deadline.
 	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
 	require.NoError(t, err)
@@ -139,7 +135,16 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	// Create a second grace period by replacing the active version, then archive both versions.
 	version = displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, version)
-	in.Definition.FirstName = siteapi.NewOptBool(true)
+	require.Equal(t, http.StatusBadRequest, post(fixtures.AcmeCollectKey, "undeclared-first-name", "", "extra@example.com", false).Code)
+	for _, answers := range []map[string]any{
+		{"email": "extra@example.com", "firstName": ""},
+		{"email": "extra@example.com", "permission": false},
+		{"email": "extra@example.com", "permission": true},
+	} {
+		rejected := submitFormAnswers(t, env, formID, version, fixtures.AcmeCollectKey, "filling-undeclared-field", answers, false)
+		require.Equal(t, http.StatusBadRequest, rejected.Code, rejected.Body.String())
+	}
+	in.Definition.Content = signupFormDocument(true, "Replacement permission statement")
 	// test writes: this draft provides the replacement that opens a grace period before Archive.
 	draft, err = actor.SiteOnsiteFormsUpdate(t.Context(), in, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: formID})
 	require.NoError(t, err)
@@ -177,19 +182,253 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	}
 }
 
-func TestFormHostRequestsEmailConfirmationWithoutEngagementConsent(t *testing.T) {
-	env := testhelper.Setup(t)
+func assertDisplayedSubmissionContext(t *testing.T, all []*orchestrationevents.OnsiteFormSubmitted, version string) {
+	t.Helper()
+	assert.Empty(t, all[0].VisitorID)
+	assert.NotContains(t, all[0].Properties, "page")
+	assert.Equal(t, "desktop", all[0].Properties["device"])
+	assert.Equal(t, version, all[0].Properties["versionId"])
+	assert.Equal(t, "Allow engagement tracking", all[0].Properties["permissionStatement"])
+	assert.Equal(t, false, all[0].Properties["permission"])
+	assert.Empty(t, all[1].VisitorID)
+	assert.NotContains(t, all[1].Properties, "page")
+	assert.Equal(t, "form-anonymous-device", all[2].VisitorID)
+	assert.Equal(t, "https://example.com/newsletter", all[2].Properties["page"])
+	assert.Equal(t, "https://example.org/", all[2].Properties["entryReferrer"])
+	assert.Equal(t, map[string]any{"source": "newsletter"}, all[2].Properties["entryCampaign"])
+}
+
+func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	location, err := time.LoadLocation("America/New_York")
+	require.NoError(t, err)
+	year, month, date := env.FixturesNow().In(location).Date()
+	observedAt := time.Date(year, month, date, 23, 59, 0, 0, location)
+	submitDay := observedAt.Format(time.DateOnly)
+	confirmedAt := observedAt.Add(2 * time.Minute)
+	confirmationDay := confirmedAt.Format(time.DateOnly)
+	clock.Set(observedAt)
 	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
 	key := fixtures.SqConfirmerCollectKey
 	version := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, version)
 
-	email := "form-confirmation@example.com"
-	response := submitDisplayedForm(t, env, id, version, key, "filling-confirmed-opt-in", "", email, false)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	readReport := func() *siteapi.OnsiteFormReport {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: id})
+		require.NoError(t, err)
+		return report
+	}
+	readDay := func(report *siteapi.OnsiteFormReport, day string) siteapi.OnsiteFormReportDay {
+		t.Helper()
+		point, found := lo.Find(report.Daily, func(point siteapi.OnsiteFormReportDay) bool { return point.Day == day })
+		require.True(t, found, "missing report day %s", day)
+		return point
+	}
+
+	const checked = fixtures.ContactSqConfirmerAliceEmail
+	const unchecked = fixtures.ContactSqConfirmerLateReaderEmail
+	for _, filling := range []struct {
+		submission, address string
+		permission          bool
+	}{
+		{"popup-filling-checked", checked, true},
+		{"popup-filling-checked", checked, true},
+		{"popup-filling-unchecked", unchecked, false},
+		{"popup-filling-suppressed", fixtures.ContactSqConfirmerBouncedEmail, true},
+		{"popup-filling-budget", fixtures.ContactSqConfirmerRaeEmail, true},
+		{"popup-filling-standing", fixtures.ContactSqConfirmerConfirmedEmail, false},
+	} {
+		response := submitFormAnswers(t, env, id, version, key, filling.submission, map[string]any{
+			"email": filling.address, "permission": filling.permission, "device": "mobile",
+		}, false)
+		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	}
+
+	// test writes: turning confirmed opt-in off exercises the returning address under single opt-in.
+	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: false},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	const returning = fixtures.ContactSqConfirmerLeftEmail
+	response := submitFormAnswers(t, env, id, version, key, "popup-filling-returning",
+		map[string]any{"email": returning}, false)
 	require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	beforeReturn := readFormEmailConsent(t, owner, workspace, fixtures.ContactSqConfirmerLeftID)
+	assert.Equal(t, siteapi.ChannelStateOptedOut, beforeReturn.State)
+	assert.True(t, beforeReturn.Confirmation.Null)
+
+	const unrelatedEmail = "confirmation-without-popup@example.com"
+	// test writes: create an unconfirmed address for a regular Workspace confirmation request.
+	unrelated, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(unrelatedEmail)},
+		siteapi.SiteContactsCreateParams{WorkspaceId: workspace})
+	require.NoError(t, err)
+	// test writes: a real unrelated confirmation must never affect this Form report.
+	_, err = owner.SiteConfirmationRequestsCreate(t.Context(), siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: workspace, ContactId: unrelated.ID})
+	require.NoError(t, err)
+	// test writes: pending confirmations must belong to the former version when a replacement goes live.
+	draft, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
+		Name: "Replacement signup", Definition: siteapi.SiteOnsiteFormDefinition{
+			Content: signupFormDocument(true, "Allow engagement tracking"), Audience: siteapi.SiteOnsiteFormAudienceEveryone,
+		},
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	// test writes: the replacement becomes active before a Confirmation occurs.
+	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	replacement := displayedFormVersion(t, env, key, id)
+	require.NotEmpty(t, replacement)
+	require.NotEqual(t, version, replacement)
 
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-	assert.Equal(t, []string{email}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+	mail := env.CustomerMail.Messages()
+	require.ElementsMatch(t, []string{checked, unchecked, returning, unrelatedEmail, fixtures.ContactSqConfirmerConfirmedEmail}, testhelper.MailRecipients(mail))
+	grantsBeforeConfirmation := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
+	assert.Empty(t, grantsBeforeConfirmation)
+	report := readReport()
+	assert.Zero(t, report.Totals.EmailConfirmations)
+	submitted := readDay(report, submitDay)
+	assert.Zero(t, submitted.EmailConfirmations)
+	clock.Set(confirmedAt)
+	anon := env.SiteAnonymous(t)
+	linkToken := regexp.MustCompile(`/e/confirm/([A-Za-z0-9_.-]+)`)
+	credits := map[string]int64{checked: 1, unchecked: 1, returning: 1}
+	var credited int64
+	for _, message := range mail {
+		link := linkToken.FindStringSubmatch(message.HTML)
+		require.NotEmpty(t, link, "confirmation email carries a link")
+		params := siteapi.SitePublicConfirmationsPerformParams{Token: link[1]}
+		// test writes: confirm from the delivered link to apply the checkbox choice.
+		require.NoError(t, anon.SitePublicConfirmationsPerform(t.Context(), params))
+		credited += credits[message.To]
+		report := readReport()
+		assert.Equal(t, credited, report.Totals.EmailConfirmations)
+		submitted := readDay(report, submitDay)
+		assert.Zero(t, submitted.EmailConfirmations)
+		confirmed := readDay(report, confirmationDay)
+		assert.Equal(t, credited, confirmed.EmailConfirmations)
+		// test writes: a repeated confirmation must not record another grant.
+		require.NoError(t, anon.SitePublicConfirmationsPerform(t.Context(), params))
+		afterRetry := readReport()
+		assert.Equal(t, report, afterRetry)
+	}
+	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	_, err = foreign.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
+	})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
+	grantDestinations := lo.Map(grants, func(grant *contactevents.EngagementTrackingGranted, _ int) string { return grant.Destination })
+	require.Equal(t, []string{checked}, grantDestinations)
+	assert.WithinDuration(t, observedAt, grants[0].ObservationTime(), 0)
+	for _, tc := range []struct {
+		id         int64
+		permission siteapi.EngagementTrackingReading
+	}{
+		{fixtures.ContactSqConfirmerAliceID, siteapi.EngagementTrackingReadingGranted},
+		{fixtures.ContactSqConfirmerLateReaderID, siteapi.EngagementTrackingReadingDefault},
+		{fixtures.ContactSqConfirmerLeftID, siteapi.EngagementTrackingReadingDefault},
+	} {
+		email := readFormEmailConsent(t, owner, workspace, tc.id)
+		assert.False(t, email.Confirmation.Null)
+		assert.Equal(t, siteapi.ConfirmationProvenanceDoubleOptIn, email.Confirmation.Value.Provenance)
+		states := engagementStates(email)
+		assert.Equal(t, []siteapi.EngagementTrackingReading{tc.permission}, states)
+	}
+	afterReturn := readFormEmailConsent(t, owner, workspace, fixtures.ContactSqConfirmerLeftID)
+	assert.Empty(t, afterReturn.OptOuts)
+	suppressed := readFormEmailConsent(t, owner, workspace, fixtures.ContactSqConfirmerBouncedID)
+	assert.False(t, suppressed.Suppression.Null)
+}
+
+func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
+	// test writes: publish the fixture form that collects both engagement choices.
+	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	require.NotEmpty(t, version)
+	// test writes: the refusal immediately preceding the unverified form grant must stand.
+	_, err = owner.SiteEngagementTrackingCreate(t.Context(), &siteapi.SiteRecordEngagementTrackingInput{
+		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail, State: siteapi.EngagementTrackingStateDenied,
+	}, siteapi.SiteEngagementTrackingCreateParams{WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
+	require.NoError(t, err)
+
+	const newAddress = "popup-permission@example.com"
+	for filling, address := range map[string]string{"popup-filling-grant": newAddress, "popup-filling-refusal": fixtures.ContactAliceEmail} {
+		response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, filling,
+			map[string]any{"email": address, "firstName": "Alex", "permission": true}, false)
+		require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+	}
+	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
+	grantDestinations := lo.Map(grants, func(grant *contactevents.EngagementTrackingGranted, _ int) string { return grant.Destination })
+	require.Equal(t, []string{newAddress}, grantDestinations)
+	created, err := owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
+		WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](grants[0].ContactID),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "Alex", created.FirstName)
+	assert.Equal(t, newAddress, created.Email)
+	known, err := owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
+		WorkspaceId: workspace, ID: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "Alice", known.FirstName)
+	assert.Equal(t, fixtures.ContactAliceEmail, known.Email)
+	consent := readFormEmailConsent(t, owner, workspace, fixtures.ContactAliceID)
+	states := engagementStates(consent)
+	assert.Equal(t, []siteapi.EngagementTrackingReading{siteapi.EngagementTrackingReadingDenied}, states)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	assert.Empty(t, env.CustomerMail.Messages())
+}
+
+func TestFormHostAcceptsAnOptedOutAddressWhenConfirmationMailIsUnavailable(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
+	// test writes: publish the fixture form that receives the returning visitor's response.
+	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, ID: form})
+	require.NoError(t, err)
+	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, "filling-returning-address",
+		map[string]any{"email": fixtures.ContactUnsubscribedEverythingEmail, "reviewedEmail": fixtures.ContactUnsubscribedEverythingEmail, "permission": true}, false)
+	require.Equal(t, http.StatusNoContent, response.Code, response.Body.String())
+
+	email := readFormEmailConsent(t, owner, workspace, fixtures.ContactUnsubscribedEverythingID)
+	assert.Equal(t, siteapi.ChannelStateOptedOut, email.State)
+	assert.True(t, email.Confirmation.Null)
+	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)
+	assert.Empty(t, grants)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	assert.Empty(t, env.CustomerMail.Messages())
+}
+
+func engagementStates(consent siteapi.ChannelConsent) []siteapi.EngagementTrackingReading {
+	return lo.Map(consent.EngagementTracking, func(tracking siteapi.EngagementTrackingConsent, _ int) siteapi.EngagementTrackingReading {
+		return tracking.State
+	})
+}
+
+func readFormEmailConsent(t *testing.T, actor *siteapi.Client, workspace siteapi.EntityId, contactID int64) siteapi.ChannelConsent {
+	t.Helper()
+	consents, err := actor.SiteContactConsentsGet(t.Context(), siteapi.SiteContactConsentsGetParams{
+		WorkspaceId: workspace, ContactId: testhelper.EID[siteapi.EntityId](contactID),
+	})
+	require.NoError(t, err)
+	email, found := lo.Find(consents.Channels, func(channel siteapi.ChannelConsent) bool {
+		return channel.Channel == siteapi.ChannelStateChannelEmail
+	})
+	require.True(t, found)
+	return email
 }
 
 func getFormHost(t *testing.T, env *testhelper.TestEnv, path string, query url.Values) *httptest.ResponseRecorder {
@@ -219,7 +458,25 @@ func displayedFormVersion(t *testing.T, env *testhelper.TestEnv, key string, id 
 	return selected.Version
 }
 
-func submitDisplayedForm(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling, visitor, email string, corruptProof bool) *httptest.ResponseRecorder {
+func submitDisplayedForm(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling, visitor, email string, corruptProof bool, reviewedEmail ...string) *httptest.ResponseRecorder {
+	t.Helper()
+	answers := map[string]any{
+		"visitorId": visitor, "email": email, "firstName": "Form name",
+		"device": "desktop", "context": map[string]any{
+			"page": "https://example.com/newsletter", "entryReferrer": "https://example.org/",
+			"entryCampaign": map[string]any{"source": "newsletter"},
+		},
+	}
+	if strings.HasSuffix(email, "@closed.example") {
+		answers["permission"] = true
+	}
+	if len(reviewedEmail) > 0 && reviewedEmail[0] != "" {
+		answers["reviewedEmail"] = reviewedEmail[0]
+	}
+	return submitFormAnswers(t, env, id, version, key, filling, answers, corruptProof)
+}
+
+func submitFormAnswers(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityId, version, key, filling string, answers map[string]any, corruptProof bool) *httptest.ResponseRecorder {
 	t.Helper()
 	query := url.Values{"key": {key}, "id": {string(id)}, "version": {version}, "submissionId": {filling}}
 	challengeResponse := getFormHost(t, env, "/forms/challenge", query)
@@ -228,11 +485,8 @@ func submitDisplayedForm(t *testing.T, env *testhelper.TestEnv, id siteapi.Entit
 	if corruptProof {
 		proof["signature"] = "invalid"
 	}
-	body, err := json.Marshal(map[string]any{
-		"key": key, "id": id, "version": version, "submissionId": filling,
-		"visitorId": visitor, "email": email, "firstName": "Form name", "proof": proof,
-		"permission": strings.HasSuffix(email, "@closed.example"),
-	})
+	answers["key"], answers["id"], answers["version"], answers["submissionId"], answers["proof"] = key, id, version, filling, proof
+	body, err := json.Marshal(answers)
 	require.NoError(t, err)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submit", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")

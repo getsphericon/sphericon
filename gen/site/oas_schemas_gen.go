@@ -31778,6 +31778,213 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/OnsiteFormFigures
+type OnsiteFormFigures struct {
+	Views  int64 `json:"views"`
+	Closes int64 `json:"closes"`
+	// Clicks on URL buttons, across capture and success.
+	Clicks int64 `json:"clicks"`
+	// Submits divided by recorded views, or null when there are no recorded views.
+	SubmitRate  NilFloat64 `json:"submitRate"`
+	Submits     int64      `json:"submits"`
+	NewContacts int64      `json:"newContacts"`
+	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+	EmailConfirmations int64 `json:"emailConfirmations"`
+}
+
+// GetViews returns the value of Views.
+func (s *OnsiteFormFigures) GetViews() int64 {
+	return s.Views
+}
+
+// GetCloses returns the value of Closes.
+func (s *OnsiteFormFigures) GetCloses() int64 {
+	return s.Closes
+}
+
+// GetClicks returns the value of Clicks.
+func (s *OnsiteFormFigures) GetClicks() int64 {
+	return s.Clicks
+}
+
+// GetSubmitRate returns the value of SubmitRate.
+func (s *OnsiteFormFigures) GetSubmitRate() NilFloat64 {
+	return s.SubmitRate
+}
+
+// GetSubmits returns the value of Submits.
+func (s *OnsiteFormFigures) GetSubmits() int64 {
+	return s.Submits
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *OnsiteFormFigures) GetNewContacts() int64 {
+	return s.NewContacts
+}
+
+// GetEmailConfirmations returns the value of EmailConfirmations.
+func (s *OnsiteFormFigures) GetEmailConfirmations() int64 {
+	return s.EmailConfirmations
+}
+
+// SetViews sets the value of Views.
+func (s *OnsiteFormFigures) SetViews(val int64) {
+	s.Views = val
+}
+
+// SetCloses sets the value of Closes.
+func (s *OnsiteFormFigures) SetCloses(val int64) {
+	s.Closes = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *OnsiteFormFigures) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// SetSubmitRate sets the value of SubmitRate.
+func (s *OnsiteFormFigures) SetSubmitRate(val NilFloat64) {
+	s.SubmitRate = val
+}
+
+// SetSubmits sets the value of Submits.
+func (s *OnsiteFormFigures) SetSubmits(val int64) {
+	s.Submits = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *OnsiteFormFigures) SetNewContacts(val int64) {
+	s.NewContacts = val
+}
+
+// SetEmailConfirmations sets the value of EmailConfirmations.
+func (s *OnsiteFormFigures) SetEmailConfirmations(val int64) {
+	s.EmailConfirmations = val
+}
+
+// Ref: #/components/schemas/OnsiteFormReport
+type OnsiteFormReport struct {
+	Totals OnsiteFormFigures `json:"totals"`
+	// The last 30 Report days across all form versions and devices, oldest first.
+	Daily []OnsiteFormReportDay `json:"daily"`
+}
+
+// GetTotals returns the value of Totals.
+func (s *OnsiteFormReport) GetTotals() OnsiteFormFigures {
+	return s.Totals
+}
+
+// GetDaily returns the value of Daily.
+func (s *OnsiteFormReport) GetDaily() []OnsiteFormReportDay {
+	return s.Daily
+}
+
+// SetTotals sets the value of Totals.
+func (s *OnsiteFormReport) SetTotals(val OnsiteFormFigures) {
+	s.Totals = val
+}
+
+// SetDaily sets the value of Daily.
+func (s *OnsiteFormReport) SetDaily(val []OnsiteFormReportDay) {
+	s.Daily = val
+}
+
+// Ref: #/components/schemas/OnsiteFormReportDay
+type OnsiteFormReportDay struct {
+	Views  int64 `json:"views"`
+	Closes int64 `json:"closes"`
+	// Clicks on URL buttons, across capture and success.
+	Clicks int64 `json:"clicks"`
+	// Submits divided by recorded views, or null when there are no recorded views.
+	SubmitRate  NilFloat64 `json:"submitRate"`
+	Submits     int64      `json:"submits"`
+	NewContacts int64      `json:"newContacts"`
+	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+	EmailConfirmations int64 `json:"emailConfirmations"`
+	// The Report day, YYYY-MM-DD in the Workspace time zone.
+	Day string `json:"day"`
+}
+
+// GetViews returns the value of Views.
+func (s *OnsiteFormReportDay) GetViews() int64 {
+	return s.Views
+}
+
+// GetCloses returns the value of Closes.
+func (s *OnsiteFormReportDay) GetCloses() int64 {
+	return s.Closes
+}
+
+// GetClicks returns the value of Clicks.
+func (s *OnsiteFormReportDay) GetClicks() int64 {
+	return s.Clicks
+}
+
+// GetSubmitRate returns the value of SubmitRate.
+func (s *OnsiteFormReportDay) GetSubmitRate() NilFloat64 {
+	return s.SubmitRate
+}
+
+// GetSubmits returns the value of Submits.
+func (s *OnsiteFormReportDay) GetSubmits() int64 {
+	return s.Submits
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *OnsiteFormReportDay) GetNewContacts() int64 {
+	return s.NewContacts
+}
+
+// GetEmailConfirmations returns the value of EmailConfirmations.
+func (s *OnsiteFormReportDay) GetEmailConfirmations() int64 {
+	return s.EmailConfirmations
+}
+
+// GetDay returns the value of Day.
+func (s *OnsiteFormReportDay) GetDay() string {
+	return s.Day
+}
+
+// SetViews sets the value of Views.
+func (s *OnsiteFormReportDay) SetViews(val int64) {
+	s.Views = val
+}
+
+// SetCloses sets the value of Closes.
+func (s *OnsiteFormReportDay) SetCloses(val int64) {
+	s.Closes = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *OnsiteFormReportDay) SetClicks(val int64) {
+	s.Clicks = val
+}
+
+// SetSubmitRate sets the value of SubmitRate.
+func (s *OnsiteFormReportDay) SetSubmitRate(val NilFloat64) {
+	s.SubmitRate = val
+}
+
+// SetSubmits sets the value of Submits.
+func (s *OnsiteFormReportDay) SetSubmits(val int64) {
+	s.Submits = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *OnsiteFormReportDay) SetNewContacts(val int64) {
+	s.NewContacts = val
+}
+
+// SetEmailConfirmations sets the value of EmailConfirmations.
+func (s *OnsiteFormReportDay) SetEmailConfirmations(val int64) {
+	s.EmailConfirmations = val
+}
+
+// SetDay sets the value of Day.
+func (s *OnsiteFormReportDay) SetDay(val string) {
+	s.Day = val
+}
+
 // An open count and the confidence in its signal.
 // Ref: #/components/schemas/OpenCount
 type OpenCount struct {
@@ -38189,6 +38396,71 @@ func (o OptSiteOnsiteFormDevice) Ptr() *SiteOnsiteFormDevice {
 	return &v
 }
 
+// NewOptSiteOnsiteFormEditableDefinition returns new OptSiteOnsiteFormEditableDefinition with value set to v.
+func NewOptSiteOnsiteFormEditableDefinition(v SiteOnsiteFormEditableDefinition) OptSiteOnsiteFormEditableDefinition {
+	return OptSiteOnsiteFormEditableDefinition{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormEditableDefinition is optional SiteOnsiteFormEditableDefinition.
+type OptSiteOnsiteFormEditableDefinition struct {
+	Value SiteOnsiteFormEditableDefinition
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormEditableDefinition was set.
+func (o OptSiteOnsiteFormEditableDefinition) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormEditableDefinition) Reset() {
+	var v SiteOnsiteFormEditableDefinition
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormEditableDefinition) SetTo(v SiteOnsiteFormEditableDefinition) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormEditableDefinition) Get() (v SiteOnsiteFormEditableDefinition, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormEditableDefinition) Or(d SiteOnsiteFormEditableDefinition) SiteOnsiteFormEditableDefinition {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormEditableDefinitionFromPtr returns new OptSiteOnsiteFormEditableDefinition with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormEditableDefinitionFromPtr(v *SiteOnsiteFormEditableDefinition) OptSiteOnsiteFormEditableDefinition {
+	if v == nil {
+		return OptSiteOnsiteFormEditableDefinition{}
+	}
+	return NewOptSiteOnsiteFormEditableDefinition(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormEditableDefinition) Ptr() *SiteOnsiteFormEditableDefinition {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteOnsiteFormFormat returns new OptSiteOnsiteFormFormat with value set to v.
 func NewOptSiteOnsiteFormFormat(v SiteOnsiteFormFormat) OptSiteOnsiteFormFormat {
 	return OptSiteOnsiteFormFormat{
@@ -38312,6 +38584,201 @@ func NewOptSiteOnsiteFormPriorityFromPtr(v *SiteOnsiteFormPriority) OptSiteOnsit
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteOnsiteFormPriority) Ptr() *SiteOnsiteFormPriority {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormReadEntryCampaign returns new OptSiteOnsiteFormReadEntryCampaign with value set to v.
+func NewOptSiteOnsiteFormReadEntryCampaign(v SiteOnsiteFormReadEntryCampaign) OptSiteOnsiteFormReadEntryCampaign {
+	return OptSiteOnsiteFormReadEntryCampaign{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormReadEntryCampaign is optional SiteOnsiteFormReadEntryCampaign.
+type OptSiteOnsiteFormReadEntryCampaign struct {
+	Value SiteOnsiteFormReadEntryCampaign
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormReadEntryCampaign was set.
+func (o OptSiteOnsiteFormReadEntryCampaign) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormReadEntryCampaign) Reset() {
+	var v SiteOnsiteFormReadEntryCampaign
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormReadEntryCampaign) SetTo(v SiteOnsiteFormReadEntryCampaign) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormReadEntryCampaign) Get() (v SiteOnsiteFormReadEntryCampaign, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormReadEntryCampaign) Or(d SiteOnsiteFormReadEntryCampaign) SiteOnsiteFormReadEntryCampaign {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormReadEntryCampaignFromPtr returns new OptSiteOnsiteFormReadEntryCampaign with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormReadEntryCampaignFromPtr(v *SiteOnsiteFormReadEntryCampaign) OptSiteOnsiteFormReadEntryCampaign {
+	if v == nil {
+		return OptSiteOnsiteFormReadEntryCampaign{}
+	}
+	return NewOptSiteOnsiteFormReadEntryCampaign(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormReadEntryCampaign) Ptr() *SiteOnsiteFormReadEntryCampaign {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormReadSchedule returns new OptSiteOnsiteFormReadSchedule with value set to v.
+func NewOptSiteOnsiteFormReadSchedule(v SiteOnsiteFormReadSchedule) OptSiteOnsiteFormReadSchedule {
+	return OptSiteOnsiteFormReadSchedule{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormReadSchedule is optional SiteOnsiteFormReadSchedule.
+type OptSiteOnsiteFormReadSchedule struct {
+	Value SiteOnsiteFormReadSchedule
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormReadSchedule was set.
+func (o OptSiteOnsiteFormReadSchedule) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormReadSchedule) Reset() {
+	var v SiteOnsiteFormReadSchedule
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormReadSchedule) SetTo(v SiteOnsiteFormReadSchedule) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormReadSchedule) Get() (v SiteOnsiteFormReadSchedule, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormReadSchedule) Or(d SiteOnsiteFormReadSchedule) SiteOnsiteFormReadSchedule {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormReadScheduleFromPtr returns new OptSiteOnsiteFormReadSchedule with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormReadScheduleFromPtr(v *SiteOnsiteFormReadSchedule) OptSiteOnsiteFormReadSchedule {
+	if v == nil {
+		return OptSiteOnsiteFormReadSchedule{}
+	}
+	return NewOptSiteOnsiteFormReadSchedule(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormReadSchedule) Ptr() *SiteOnsiteFormReadSchedule {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteOnsiteFormReadURLRule returns new OptSiteOnsiteFormReadURLRule with value set to v.
+func NewOptSiteOnsiteFormReadURLRule(v SiteOnsiteFormReadURLRule) OptSiteOnsiteFormReadURLRule {
+	return OptSiteOnsiteFormReadURLRule{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteOnsiteFormReadURLRule is optional SiteOnsiteFormReadURLRule.
+type OptSiteOnsiteFormReadURLRule struct {
+	Value SiteOnsiteFormReadURLRule
+	Set   bool
+}
+
+// IsSet returns true if OptSiteOnsiteFormReadURLRule was set.
+func (o OptSiteOnsiteFormReadURLRule) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteOnsiteFormReadURLRule) Reset() {
+	var v SiteOnsiteFormReadURLRule
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteOnsiteFormReadURLRule) SetTo(v SiteOnsiteFormReadURLRule) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteOnsiteFormReadURLRule) Get() (v SiteOnsiteFormReadURLRule, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteOnsiteFormReadURLRule) Or(d SiteOnsiteFormReadURLRule) SiteOnsiteFormReadURLRule {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteOnsiteFormReadURLRuleFromPtr returns new OptSiteOnsiteFormReadURLRule with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOnsiteFormReadURLRuleFromPtr(v *SiteOnsiteFormReadURLRule) OptSiteOnsiteFormReadURLRule {
+	if v == nil {
+		return OptSiteOnsiteFormReadURLRule{}
+	}
+	return NewOptSiteOnsiteFormReadURLRule(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOnsiteFormReadURLRule) Ptr() *SiteOnsiteFormReadURLRule {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -64792,6 +65259,49 @@ func (s *SiteOAuthDecisionResult) SetRedirectUrl(val string) {
 	s.RedirectUrl = val
 }
 
+// Whether an On-site form can be displayed.
+// Ref: #/components/schemas/SiteOnsiteFormActivityState
+type SiteOnsiteFormActivityState string
+
+const (
+	SiteOnsiteFormActivityStateActive   SiteOnsiteFormActivityState = "active"
+	SiteOnsiteFormActivityStateInactive SiteOnsiteFormActivityState = "inactive"
+)
+
+// AllValues returns all SiteOnsiteFormActivityState values.
+func (SiteOnsiteFormActivityState) AllValues() []SiteOnsiteFormActivityState {
+	return []SiteOnsiteFormActivityState{
+		SiteOnsiteFormActivityStateActive,
+		SiteOnsiteFormActivityStateInactive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteOnsiteFormActivityState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteOnsiteFormActivityStateActive:
+		return []byte(s), nil
+	case SiteOnsiteFormActivityStateInactive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteOnsiteFormActivityState) UnmarshalText(data []byte) error {
+	switch SiteOnsiteFormActivityState(data) {
+	case SiteOnsiteFormActivityStateActive:
+		*s = SiteOnsiteFormActivityStateActive
+		return nil
+	case SiteOnsiteFormActivityStateInactive:
+		*s = SiteOnsiteFormActivityStateInactive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Who can see the On-site form.
 // Ref: #/components/schemas/SiteOnsiteFormAudience
 type SiteOnsiteFormAudience string
@@ -64971,24 +65481,18 @@ func (s *SiteOnsiteFormCreateInput) SetRevision(val jx.Raw) {
 // The material and local rules a draft will use when published.
 // Ref: #/components/schemas/SiteOnsiteFormDefinition
 type SiteOnsiteFormDefinition struct {
-	Title       string                 `json:"title"`
-	Description string                 `json:"description"`
-	Audience    SiteOnsiteFormAudience `json:"audience"`
+	// The ordered capture and success blocks and copied theme in Puck Data.
+	Content  jx.Raw                 `json:"content"`
+	Audience SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience.
-	SegmentId OptEntityId `json:"segmentId"`
-	// Include a required email field.
-	Email OptBool `json:"email"`
-	// Include a first-name field mapped to the Contact's first name.
-	FirstName OptBool `json:"firstName"`
-	// Optional text displayed next to the visitor's unchecked permission checkbox.
-	PermissionStatement OptString                `json:"permissionStatement"`
-	DelaySeconds        OptInt32                 `json:"delaySeconds"`
-	UrlInclude          OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	UrlExclude          OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	Device              OptSiteOnsiteFormDevice  `json:"device"`
-	Visitor             OptFormVisitKind         `json:"visitor"`
-	EntryCampaign       OptFormEntryCampaign     `json:"entryCampaign"`
-	EntryReferrer       OptSiteOnsiteFormURLRule `json:"entryReferrer"`
+	SegmentId     OptEntityId              `json:"segmentId"`
+	DelaySeconds  OptInt32                 `json:"delaySeconds"`
+	UrlInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	UrlExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	Device        OptSiteOnsiteFormDevice  `json:"device"`
+	Visitor       OptFormVisitKind         `json:"visitor"`
+	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
+	EntryReferrer OptSiteOnsiteFormURLRule `json:"entryReferrer"`
 	// Wait for an explicit site request to show the form.
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
@@ -65008,14 +65512,9 @@ type SiteOnsiteFormDefinition struct {
 	Schedule OptFormScheduleInput `json:"schedule"`
 }
 
-// GetTitle returns the value of Title.
-func (s *SiteOnsiteFormDefinition) GetTitle() string {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *SiteOnsiteFormDefinition) GetDescription() string {
-	return s.Description
+// GetContent returns the value of Content.
+func (s *SiteOnsiteFormDefinition) GetContent() jx.Raw {
+	return s.Content
 }
 
 // GetAudience returns the value of Audience.
@@ -65026,21 +65525,6 @@ func (s *SiteOnsiteFormDefinition) GetAudience() SiteOnsiteFormAudience {
 // GetSegmentId returns the value of SegmentId.
 func (s *SiteOnsiteFormDefinition) GetSegmentId() OptEntityId {
 	return s.SegmentId
-}
-
-// GetEmail returns the value of Email.
-func (s *SiteOnsiteFormDefinition) GetEmail() OptBool {
-	return s.Email
-}
-
-// GetFirstName returns the value of FirstName.
-func (s *SiteOnsiteFormDefinition) GetFirstName() OptBool {
-	return s.FirstName
-}
-
-// GetPermissionStatement returns the value of PermissionStatement.
-func (s *SiteOnsiteFormDefinition) GetPermissionStatement() OptString {
-	return s.PermissionStatement
 }
 
 // GetDelaySeconds returns the value of DelaySeconds.
@@ -65138,14 +65622,9 @@ func (s *SiteOnsiteFormDefinition) GetSchedule() OptFormScheduleInput {
 	return s.Schedule
 }
 
-// SetTitle sets the value of Title.
-func (s *SiteOnsiteFormDefinition) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *SiteOnsiteFormDefinition) SetDescription(val string) {
-	s.Description = val
+// SetContent sets the value of Content.
+func (s *SiteOnsiteFormDefinition) SetContent(val jx.Raw) {
+	s.Content = val
 }
 
 // SetAudience sets the value of Audience.
@@ -65156,21 +65635,6 @@ func (s *SiteOnsiteFormDefinition) SetAudience(val SiteOnsiteFormAudience) {
 // SetSegmentId sets the value of SegmentId.
 func (s *SiteOnsiteFormDefinition) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
-}
-
-// SetEmail sets the value of Email.
-func (s *SiteOnsiteFormDefinition) SetEmail(val OptBool) {
-	s.Email = val
-}
-
-// SetFirstName sets the value of FirstName.
-func (s *SiteOnsiteFormDefinition) SetFirstName(val OptBool) {
-	s.FirstName = val
-}
-
-// SetPermissionStatement sets the value of PermissionStatement.
-func (s *SiteOnsiteFormDefinition) SetPermissionStatement(val OptString) {
-	s.PermissionStatement = val
 }
 
 // SetDelaySeconds sets the value of DelaySeconds.
@@ -65268,6 +65732,113 @@ func (s *SiteOnsiteFormDefinition) SetSchedule(val OptFormScheduleInput) {
 	s.Schedule = val
 }
 
+// Publication status and the draft definition, or the live definition when no draft exists.
+// Ref: #/components/schemas/SiteOnsiteFormDetail
+type SiteOnsiteFormDetail struct {
+	ID            EntityId                    `json:"id"`
+	Name          string                      `json:"name"`
+	Format        SiteOnsiteFormFormat        `json:"format"`
+	Revision      Revision                    `json:"revision"`
+	ActivityState SiteOnsiteFormActivityState `json:"activityState"`
+	// When the form was archived, or null while kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The published version number, or null before the first publication.
+	LiveVersion NilInt32 `json:"liveVersion"`
+	// The unpublished version number, or null when there are no draft changes.
+	DraftVersion NilInt32                            `json:"draftVersion"`
+	Definition   OptSiteOnsiteFormEditableDefinition `json:"definition"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOnsiteFormDetail) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOnsiteFormDetail) GetName() string {
+	return s.Name
+}
+
+// GetFormat returns the value of Format.
+func (s *SiteOnsiteFormDetail) GetFormat() SiteOnsiteFormFormat {
+	return s.Format
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormDetail) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *SiteOnsiteFormDetail) GetActivityState() SiteOnsiteFormActivityState {
+	return s.ActivityState
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteOnsiteFormDetail) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetLiveVersion returns the value of LiveVersion.
+func (s *SiteOnsiteFormDetail) GetLiveVersion() NilInt32 {
+	return s.LiveVersion
+}
+
+// GetDraftVersion returns the value of DraftVersion.
+func (s *SiteOnsiteFormDetail) GetDraftVersion() NilInt32 {
+	return s.DraftVersion
+}
+
+// GetDefinition returns the value of Definition.
+func (s *SiteOnsiteFormDetail) GetDefinition() OptSiteOnsiteFormEditableDefinition {
+	return s.Definition
+}
+
+// SetID sets the value of ID.
+func (s *SiteOnsiteFormDetail) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOnsiteFormDetail) SetName(val string) {
+	s.Name = val
+}
+
+// SetFormat sets the value of Format.
+func (s *SiteOnsiteFormDetail) SetFormat(val SiteOnsiteFormFormat) {
+	s.Format = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormDetail) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *SiteOnsiteFormDetail) SetActivityState(val SiteOnsiteFormActivityState) {
+	s.ActivityState = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteOnsiteFormDetail) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetLiveVersion sets the value of LiveVersion.
+func (s *SiteOnsiteFormDetail) SetLiveVersion(val NilInt32) {
+	s.LiveVersion = val
+}
+
+// SetDraftVersion sets the value of DraftVersion.
+func (s *SiteOnsiteFormDetail) SetDraftVersion(val NilInt32) {
+	s.DraftVersion = val
+}
+
+// SetDefinition sets the value of Definition.
+func (s *SiteOnsiteFormDetail) SetDefinition(val OptSiteOnsiteFormEditableDefinition) {
+	s.Definition = val
+}
+
 // The device type determined by the browser's primary pointer.
 // Ref: #/components/schemas/SiteOnsiteFormDevice
 type SiteOnsiteFormDevice string
@@ -65309,6 +65880,259 @@ func (s *SiteOnsiteFormDevice) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SiteOnsiteFormEditableDefinition
+type SiteOnsiteFormEditableDefinition struct {
+	// The ordered capture and success blocks and copied theme in Puck Data.
+	Content  jx.Raw                 `json:"content"`
+	Audience SiteOnsiteFormAudience `json:"audience"`
+	// The Segment selected for a membership or exclusion audience.
+	SegmentId     OptEntityId                        `json:"segmentId"`
+	DelaySeconds  OptInt32                           `json:"delaySeconds"`
+	UrlInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
+	UrlExclude    OptSiteOnsiteFormReadURLRule       `json:"urlExclude"`
+	Device        OptSiteOnsiteFormDevice            `json:"device"`
+	Visitor       OptFormVisitKind                   `json:"visitor"`
+	EntryCampaign OptSiteOnsiteFormReadEntryCampaign `json:"entryCampaign"`
+	EntryReferrer OptSiteOnsiteFormReadURLRule       `json:"entryReferrer"`
+	// Wait for an explicit site request to show the form.
+	Manual OptBool `json:"manual"`
+	// Open a popup directly on touch devices. The default shows its teaser first.
+	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
+	ScrollPercent     OptInt32  `json:"scrollPercent"`
+	ExitIntent        OptBool   `json:"exitIntent"`
+	ClickSelector     OptString `json:"clickSelector"`
+	MinPages          OptInt32  `json:"minPages"`
+	Event             OptString `json:"event"`
+	// The data-sphericon-placement name reserved by the site for an embedded form.
+	Placement      OptString                       `json:"placement"`
+	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
+	CloseFrequency OptSiteOnsiteFormCloseFrequency `json:"closeFrequency"`
+	// Days to wait when closeFrequency is afterDays. Defaults to seven days.
+	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
+	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
+	Schedule OptSiteOnsiteFormReadSchedule `json:"schedule"`
+}
+
+// GetContent returns the value of Content.
+func (s *SiteOnsiteFormEditableDefinition) GetContent() jx.Raw {
+	return s.Content
+}
+
+// GetAudience returns the value of Audience.
+func (s *SiteOnsiteFormEditableDefinition) GetAudience() SiteOnsiteFormAudience {
+	return s.Audience
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteOnsiteFormEditableDefinition) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetDelaySeconds returns the value of DelaySeconds.
+func (s *SiteOnsiteFormEditableDefinition) GetDelaySeconds() OptInt32 {
+	return s.DelaySeconds
+}
+
+// GetUrlInclude returns the value of UrlInclude.
+func (s *SiteOnsiteFormEditableDefinition) GetUrlInclude() OptSiteOnsiteFormReadURLRule {
+	return s.UrlInclude
+}
+
+// GetUrlExclude returns the value of UrlExclude.
+func (s *SiteOnsiteFormEditableDefinition) GetUrlExclude() OptSiteOnsiteFormReadURLRule {
+	return s.UrlExclude
+}
+
+// GetDevice returns the value of Device.
+func (s *SiteOnsiteFormEditableDefinition) GetDevice() OptSiteOnsiteFormDevice {
+	return s.Device
+}
+
+// GetVisitor returns the value of Visitor.
+func (s *SiteOnsiteFormEditableDefinition) GetVisitor() OptFormVisitKind {
+	return s.Visitor
+}
+
+// GetEntryCampaign returns the value of EntryCampaign.
+func (s *SiteOnsiteFormEditableDefinition) GetEntryCampaign() OptSiteOnsiteFormReadEntryCampaign {
+	return s.EntryCampaign
+}
+
+// GetEntryReferrer returns the value of EntryReferrer.
+func (s *SiteOnsiteFormEditableDefinition) GetEntryReferrer() OptSiteOnsiteFormReadURLRule {
+	return s.EntryReferrer
+}
+
+// GetManual returns the value of Manual.
+func (s *SiteOnsiteFormEditableDefinition) GetManual() OptBool {
+	return s.Manual
+}
+
+// GetShowPopupDirectly returns the value of ShowPopupDirectly.
+func (s *SiteOnsiteFormEditableDefinition) GetShowPopupDirectly() OptBool {
+	return s.ShowPopupDirectly
+}
+
+// GetScrollPercent returns the value of ScrollPercent.
+func (s *SiteOnsiteFormEditableDefinition) GetScrollPercent() OptInt32 {
+	return s.ScrollPercent
+}
+
+// GetExitIntent returns the value of ExitIntent.
+func (s *SiteOnsiteFormEditableDefinition) GetExitIntent() OptBool {
+	return s.ExitIntent
+}
+
+// GetClickSelector returns the value of ClickSelector.
+func (s *SiteOnsiteFormEditableDefinition) GetClickSelector() OptString {
+	return s.ClickSelector
+}
+
+// GetMinPages returns the value of MinPages.
+func (s *SiteOnsiteFormEditableDefinition) GetMinPages() OptInt32 {
+	return s.MinPages
+}
+
+// GetEvent returns the value of Event.
+func (s *SiteOnsiteFormEditableDefinition) GetEvent() OptString {
+	return s.Event
+}
+
+// GetPlacement returns the value of Placement.
+func (s *SiteOnsiteFormEditableDefinition) GetPlacement() OptString {
+	return s.Placement
+}
+
+// GetPriority returns the value of Priority.
+func (s *SiteOnsiteFormEditableDefinition) GetPriority() OptSiteOnsiteFormPriority {
+	return s.Priority
+}
+
+// GetCloseFrequency returns the value of CloseFrequency.
+func (s *SiteOnsiteFormEditableDefinition) GetCloseFrequency() OptSiteOnsiteFormCloseFrequency {
+	return s.CloseFrequency
+}
+
+// GetCloseFrequencyDays returns the value of CloseFrequencyDays.
+func (s *SiteOnsiteFormEditableDefinition) GetCloseFrequencyDays() OptInt32 {
+	return s.CloseFrequencyDays
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteOnsiteFormEditableDefinition) GetSchedule() OptSiteOnsiteFormReadSchedule {
+	return s.Schedule
+}
+
+// SetContent sets the value of Content.
+func (s *SiteOnsiteFormEditableDefinition) SetContent(val jx.Raw) {
+	s.Content = val
+}
+
+// SetAudience sets the value of Audience.
+func (s *SiteOnsiteFormEditableDefinition) SetAudience(val SiteOnsiteFormAudience) {
+	s.Audience = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteOnsiteFormEditableDefinition) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetDelaySeconds sets the value of DelaySeconds.
+func (s *SiteOnsiteFormEditableDefinition) SetDelaySeconds(val OptInt32) {
+	s.DelaySeconds = val
+}
+
+// SetUrlInclude sets the value of UrlInclude.
+func (s *SiteOnsiteFormEditableDefinition) SetUrlInclude(val OptSiteOnsiteFormReadURLRule) {
+	s.UrlInclude = val
+}
+
+// SetUrlExclude sets the value of UrlExclude.
+func (s *SiteOnsiteFormEditableDefinition) SetUrlExclude(val OptSiteOnsiteFormReadURLRule) {
+	s.UrlExclude = val
+}
+
+// SetDevice sets the value of Device.
+func (s *SiteOnsiteFormEditableDefinition) SetDevice(val OptSiteOnsiteFormDevice) {
+	s.Device = val
+}
+
+// SetVisitor sets the value of Visitor.
+func (s *SiteOnsiteFormEditableDefinition) SetVisitor(val OptFormVisitKind) {
+	s.Visitor = val
+}
+
+// SetEntryCampaign sets the value of EntryCampaign.
+func (s *SiteOnsiteFormEditableDefinition) SetEntryCampaign(val OptSiteOnsiteFormReadEntryCampaign) {
+	s.EntryCampaign = val
+}
+
+// SetEntryReferrer sets the value of EntryReferrer.
+func (s *SiteOnsiteFormEditableDefinition) SetEntryReferrer(val OptSiteOnsiteFormReadURLRule) {
+	s.EntryReferrer = val
+}
+
+// SetManual sets the value of Manual.
+func (s *SiteOnsiteFormEditableDefinition) SetManual(val OptBool) {
+	s.Manual = val
+}
+
+// SetShowPopupDirectly sets the value of ShowPopupDirectly.
+func (s *SiteOnsiteFormEditableDefinition) SetShowPopupDirectly(val OptBool) {
+	s.ShowPopupDirectly = val
+}
+
+// SetScrollPercent sets the value of ScrollPercent.
+func (s *SiteOnsiteFormEditableDefinition) SetScrollPercent(val OptInt32) {
+	s.ScrollPercent = val
+}
+
+// SetExitIntent sets the value of ExitIntent.
+func (s *SiteOnsiteFormEditableDefinition) SetExitIntent(val OptBool) {
+	s.ExitIntent = val
+}
+
+// SetClickSelector sets the value of ClickSelector.
+func (s *SiteOnsiteFormEditableDefinition) SetClickSelector(val OptString) {
+	s.ClickSelector = val
+}
+
+// SetMinPages sets the value of MinPages.
+func (s *SiteOnsiteFormEditableDefinition) SetMinPages(val OptInt32) {
+	s.MinPages = val
+}
+
+// SetEvent sets the value of Event.
+func (s *SiteOnsiteFormEditableDefinition) SetEvent(val OptString) {
+	s.Event = val
+}
+
+// SetPlacement sets the value of Placement.
+func (s *SiteOnsiteFormEditableDefinition) SetPlacement(val OptString) {
+	s.Placement = val
+}
+
+// SetPriority sets the value of Priority.
+func (s *SiteOnsiteFormEditableDefinition) SetPriority(val OptSiteOnsiteFormPriority) {
+	s.Priority = val
+}
+
+// SetCloseFrequency sets the value of CloseFrequency.
+func (s *SiteOnsiteFormEditableDefinition) SetCloseFrequency(val OptSiteOnsiteFormCloseFrequency) {
+	s.CloseFrequency = val
+}
+
+// SetCloseFrequencyDays sets the value of CloseFrequencyDays.
+func (s *SiteOnsiteFormEditableDefinition) SetCloseFrequencyDays(val OptInt32) {
+	s.CloseFrequencyDays = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteOnsiteFormEditableDefinition) SetSchedule(val OptSiteOnsiteFormReadSchedule) {
+	s.Schedule = val
 }
 
 // How the On-site form occupies the page, fixed at creation.
@@ -65431,6 +66255,153 @@ func (s *SiteOnsiteFormInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
+// Ref: #/components/schemas/SiteOnsiteFormListItem
+type SiteOnsiteFormListItem struct {
+	ID            EntityId                    `json:"id"`
+	Name          string                      `json:"name"`
+	Format        SiteOnsiteFormFormat        `json:"format"`
+	Revision      Revision                    `json:"revision"`
+	ActivityState SiteOnsiteFormActivityState `json:"activityState"`
+	// When the form was archived, or null while kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The published version number, or null before the first publication.
+	LiveVersion NilInt32 `json:"liveVersion"`
+	// The unpublished version number, or null when there are no draft changes.
+	DraftVersion NilInt32 `json:"draftVersion"`
+	// Recorded views over the last 30 Report days.
+	Views int64 `json:"views"`
+	// Period submits divided by period views, or null when there are no recorded views.
+	SubmitRate NilFloat64 `json:"submitRate"`
+	// New Contacts created by this form over the last 30 Report days.
+	NewContacts int64 `json:"newContacts"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteOnsiteFormListItem) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteOnsiteFormListItem) GetName() string {
+	return s.Name
+}
+
+// GetFormat returns the value of Format.
+func (s *SiteOnsiteFormListItem) GetFormat() SiteOnsiteFormFormat {
+	return s.Format
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormListItem) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *SiteOnsiteFormListItem) GetActivityState() SiteOnsiteFormActivityState {
+	return s.ActivityState
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteOnsiteFormListItem) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetLiveVersion returns the value of LiveVersion.
+func (s *SiteOnsiteFormListItem) GetLiveVersion() NilInt32 {
+	return s.LiveVersion
+}
+
+// GetDraftVersion returns the value of DraftVersion.
+func (s *SiteOnsiteFormListItem) GetDraftVersion() NilInt32 {
+	return s.DraftVersion
+}
+
+// GetViews returns the value of Views.
+func (s *SiteOnsiteFormListItem) GetViews() int64 {
+	return s.Views
+}
+
+// GetSubmitRate returns the value of SubmitRate.
+func (s *SiteOnsiteFormListItem) GetSubmitRate() NilFloat64 {
+	return s.SubmitRate
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *SiteOnsiteFormListItem) GetNewContacts() int64 {
+	return s.NewContacts
+}
+
+// SetID sets the value of ID.
+func (s *SiteOnsiteFormListItem) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteOnsiteFormListItem) SetName(val string) {
+	s.Name = val
+}
+
+// SetFormat sets the value of Format.
+func (s *SiteOnsiteFormListItem) SetFormat(val SiteOnsiteFormFormat) {
+	s.Format = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormListItem) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *SiteOnsiteFormListItem) SetActivityState(val SiteOnsiteFormActivityState) {
+	s.ActivityState = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteOnsiteFormListItem) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetLiveVersion sets the value of LiveVersion.
+func (s *SiteOnsiteFormListItem) SetLiveVersion(val NilInt32) {
+	s.LiveVersion = val
+}
+
+// SetDraftVersion sets the value of DraftVersion.
+func (s *SiteOnsiteFormListItem) SetDraftVersion(val NilInt32) {
+	s.DraftVersion = val
+}
+
+// SetViews sets the value of Views.
+func (s *SiteOnsiteFormListItem) SetViews(val int64) {
+	s.Views = val
+}
+
+// SetSubmitRate sets the value of SubmitRate.
+func (s *SiteOnsiteFormListItem) SetSubmitRate(val NilFloat64) {
+	s.SubmitRate = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *SiteOnsiteFormListItem) SetNewContacts(val int64) {
+	s.NewContacts = val
+}
+
+// A temporary reference to a saved On-site form draft.
+// Ref: #/components/schemas/SiteOnsiteFormPreview
+type SiteOnsiteFormPreview struct {
+	Token string `json:"token"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteOnsiteFormPreview) GetToken() string {
+	return s.Token
+}
+
+// SetToken sets the value of Token.
+func (s *SiteOnsiteFormPreview) SetToken(val string) {
+	s.Token = val
+}
+
 // Which of the qualifying On-site forms takes precedence. Defaults to normal.
 // Ref: #/components/schemas/SiteOnsiteFormPriority
 type SiteOnsiteFormPriority string
@@ -65481,6 +66452,118 @@ func (s *SiteOnsiteFormPriority) UnmarshalText(data []byte) error {
 	}
 }
 
+// UTM values from the start of the visit. Configured values must all match.
+// Ref: #/components/schemas/SiteOnsiteFormReadEntryCampaign
+type SiteOnsiteFormReadEntryCampaign struct {
+	Source   OptString `json:"source"`
+	Medium   OptString `json:"medium"`
+	Campaign OptString `json:"campaign"`
+	Term     OptString `json:"term"`
+	Content  OptString `json:"content"`
+}
+
+// GetSource returns the value of Source.
+func (s *SiteOnsiteFormReadEntryCampaign) GetSource() OptString {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *SiteOnsiteFormReadEntryCampaign) GetMedium() OptString {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *SiteOnsiteFormReadEntryCampaign) GetCampaign() OptString {
+	return s.Campaign
+}
+
+// GetTerm returns the value of Term.
+func (s *SiteOnsiteFormReadEntryCampaign) GetTerm() OptString {
+	return s.Term
+}
+
+// GetContent returns the value of Content.
+func (s *SiteOnsiteFormReadEntryCampaign) GetContent() OptString {
+	return s.Content
+}
+
+// SetSource sets the value of Source.
+func (s *SiteOnsiteFormReadEntryCampaign) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *SiteOnsiteFormReadEntryCampaign) SetMedium(val OptString) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *SiteOnsiteFormReadEntryCampaign) SetCampaign(val OptString) {
+	s.Campaign = val
+}
+
+// SetTerm sets the value of Term.
+func (s *SiteOnsiteFormReadEntryCampaign) SetTerm(val OptString) {
+	s.Term = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteOnsiteFormReadEntryCampaign) SetContent(val OptString) {
+	s.Content = val
+}
+
+// Ref: #/components/schemas/SiteOnsiteFormReadSchedule
+type SiteOnsiteFormReadSchedule struct {
+	StartsAt string `json:"startsAt"`
+	EndsAt   string `json:"endsAt"`
+}
+
+// GetStartsAt returns the value of StartsAt.
+func (s *SiteOnsiteFormReadSchedule) GetStartsAt() string {
+	return s.StartsAt
+}
+
+// GetEndsAt returns the value of EndsAt.
+func (s *SiteOnsiteFormReadSchedule) GetEndsAt() string {
+	return s.EndsAt
+}
+
+// SetStartsAt sets the value of StartsAt.
+func (s *SiteOnsiteFormReadSchedule) SetStartsAt(val string) {
+	s.StartsAt = val
+}
+
+// SetEndsAt sets the value of EndsAt.
+func (s *SiteOnsiteFormReadSchedule) SetEndsAt(val string) {
+	s.EndsAt = val
+}
+
+// Ref: #/components/schemas/SiteOnsiteFormReadURLRule
+type SiteOnsiteFormReadURLRule struct {
+	Operator SiteOnsiteFormURLMatch `json:"operator"`
+	Value    string                 `json:"value"`
+}
+
+// GetOperator returns the value of Operator.
+func (s *SiteOnsiteFormReadURLRule) GetOperator() SiteOnsiteFormURLMatch {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SiteOnsiteFormReadURLRule) GetValue() string {
+	return s.Value
+}
+
+// SetOperator sets the value of Operator.
+func (s *SiteOnsiteFormReadURLRule) SetOperator(val SiteOnsiteFormURLMatch) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SiteOnsiteFormReadURLRule) SetValue(val string) {
+	s.Value = val
+}
+
 // An On-site form and the revision a Publish approves.
 // Ref: #/components/schemas/SiteOnsiteFormResource
 type SiteOnsiteFormResource struct {
@@ -65528,6 +66611,47 @@ func (s *SiteOnsiteFormResource) SetFormat(val SiteOnsiteFormFormat) {
 // SetRevision sets the value of Revision.
 func (s *SiteOnsiteFormResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// What Publish would approve for the saved form.
+// Ref: #/components/schemas/SiteOnsiteFormReview
+type SiteOnsiteFormReview struct {
+	// The revision the publisher must name when approving this review.
+	Revision Revision `json:"revision"`
+	// The draft's unapproved authors, earliest first.
+	Authors []Author `json:"authors"`
+	// Hosts reached by the version under review, with unfamiliar hosts marked new.
+	Hosts []ReviewHost `json:"hosts"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteOnsiteFormReview) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteOnsiteFormReview) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetHosts returns the value of Hosts.
+func (s *SiteOnsiteFormReview) GetHosts() []ReviewHost {
+	return s.Hosts
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteOnsiteFormReview) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteOnsiteFormReview) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetHosts sets the value of Hosts.
+func (s *SiteOnsiteFormReview) SetHosts(val []ReviewHost) {
+	s.Hosts = val
 }
 
 // How a page URL is compared with a rule value.
@@ -65611,6 +66735,70 @@ func (s *SiteOnsiteFormURLRule) SetOperator(val SiteOnsiteFormURLMatch) {
 // SetValue sets the value of Value.
 func (s *SiteOnsiteFormURLRule) SetValue(val string) {
 	s.Value = val
+}
+
+// Paginated response.
+type SiteOnsiteFormsListOK struct {
+	// List of items.
+	Items []SiteOnsiteFormListItem `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteOnsiteFormsListOK) GetItems() []SiteOnsiteFormListItem {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteOnsiteFormsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteOnsiteFormsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteOnsiteFormsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteOnsiteFormsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteOnsiteFormsListOK) SetItems(val []SiteOnsiteFormListItem) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteOnsiteFormsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteOnsiteFormsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteOnsiteFormsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteOnsiteFormsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // An optional consent in effect, with the User's current answer to it (ADR 0062).

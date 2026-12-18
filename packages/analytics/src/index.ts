@@ -1,10 +1,11 @@
 import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
-import { assign, createActor, fromPromise, setup } from 'xstate'
+import { assign, createActor, createMachine, fromPromise } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
+import { forcedLiveFormID, takeFormPreview } from './formPreviewLink.ts'
 import { createClient } from './generated/collect/client/index.ts'
 import type { Client } from './generated/collect/client/index.ts'
 import {
@@ -19,7 +20,8 @@ import type {
   EmailAddress,
   JsonObject,
 } from './generated/collect/types.gen.ts'
-import { observeWorkspaceConfig } from './workspaceConfig.ts'
+import { loadFormPreview } from './loadFormDisplay.ts'
+import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
 // The offline queue is sent whole in one request, so it holds at most what one request may carry.
@@ -221,34 +223,10 @@ interface Submission {
 
 const deliveryTypes: { context?: DeliveryContext; events?: DeliveryEvent } = {}
 
-const deliveryMachine = setup({
+// Use the machine's built-in provider so the standalone tracker ships only the
+// XState features used by delivery.
+const deliveryMachine = createMachine({
   types: deliveryTypes,
-  actors: {
-    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
-      // Ky owns all retry attempts for this one captured submission.
-      const { response } = await collectEventsCreate({
-        client: input.client,
-        signal,
-        body: { events: input.events },
-      })
-      // Acceptance and a final HTTP refusal both settle the batch.
-      return response !== undefined
-    }),
-  },
-  actions: {
-    settleBatch: assign(({ context }) => ({
-      pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
-      batch: [],
-    })),
-    releaseBatch: assign({ batch: () => [] }),
-    persistQueue: ({ context }) => {
-      if (context.runtime) {
-        saveQueue(context.runtime.queueKey, context.pendingEvents)
-      }
-    },
-    scheduleFlush: flushSoon,
-  },
-}).createMachine({
   id: 'analyticsDelivery',
   initial: 'uninitialized',
   context: { runtime: null, pendingEvents: [], batch: [] },
@@ -316,11 +294,38 @@ const deliveryMachine = setup({
       },
     },
   },
+}).provide({
+  actors: {
+    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
+      // Ky owns all retry attempts for this one captured submission.
+      const { response } = await collectEventsCreate({
+        client: input.client,
+        signal,
+        body: { events: input.events },
+      })
+      // Acceptance and a final HTTP refusal both settle the batch.
+      return response !== undefined
+    }),
+  },
+  actions: {
+    settleBatch: assign(({ context }) => ({
+      pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
+      batch: [],
+    })),
+    releaseBatch: assign({ batch: () => [] }),
+    persistQueue: ({ context }) => {
+      if (context.runtime) {
+        saveQueue(context.runtime.queueKey, context.pendingEvents)
+      }
+    },
+    scheduleFlush: flushSoon,
+  },
 })
 
 let delivery = createActor(deliveryMachine).start()
 let trackerConfig: TrackerConfig | null = null
 let siteChoice: TrackerConsent | undefined
+let previewPage = false
 let workspacePolicy: WorkspaceConsentPolicy | null | undefined = undefined
 let policyExpiresAt = Infinity
 let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
@@ -483,7 +488,7 @@ function resumeDelivery(): Runtime | null {
 /** Reports the site's Tracker consent choice for this page. */
 export function setTrackerConsent(state: TrackerConsent): void {
   // contractcopy-ignore-next-line -- Validate the site's browser consent, independent of the consent recorded by the API.
-  if (!isBrowser || !['granted', 'pending', 'denied'].includes(state)) {
+  if (!isBrowser || previewPage || !['granted', 'pending', 'denied'].includes(state)) {
     return
   }
   if (!trackerConfig) {
@@ -534,7 +539,7 @@ function deferCommand(command: DeferredCommand): boolean {
 }
 
 function runtimeForCommand(command: DeferredCommand): Runtime | null {
-  if (!isBrowser) {
+  if (!isBrowser || previewPage || forcedLiveFormID()) {
     return null
   }
   if (!trackerConfig) {
@@ -596,7 +601,7 @@ function processQueueCommand(command: QueueCommand): void {
  * `window._omq`, and without that it does not start.
  */
 export function initTracking(config?: TrackerConfig, scriptOrigin?: string): void {
-  if (!isBrowser || trackerConfig) {
+  if (!isBrowser || trackerConfig || previewPage) {
     return
   }
 
@@ -605,6 +610,15 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   const resolved = normalizeConfig(config) ?? findConfigInQueue(initialQueue)
 
   if (!resolved) {
+    return
+  }
+
+  const preview = takeFormPreview()
+  if (preview) {
+    previewPage = true
+    window._omq = []
+    window._omq.push = () => 0
+    void loadFormPreview(formOrigin(resolved, scriptOrigin), resolved.collectKey, preview)
     return
   }
 
@@ -638,8 +652,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
       apply: configureTrackerConsent,
       suspend: pauseDelivery,
       granted: hasLiveGrant,
-      getVisitorId: () =>
-        hasLiveGrant() ? delivery.getSnapshot().context.runtime?.visitorId : undefined,
+      tracker: resumeDelivery,
     })
   }
   replayDeferredCommands()
@@ -769,6 +782,9 @@ export async function identify(payload: IdentifyInput): Promise<void> {
  * stays in effect.
  */
 export function reset(): void {
+  if (previewPage) {
+    return
+  }
   identityToken = null
   linkIdentityToken = null
   if (!isBrowser) {

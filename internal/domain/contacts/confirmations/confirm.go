@@ -77,7 +77,7 @@ func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		}
 		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: confirmation.ProvenanceDoubleOptIn,
-			contactID: contactID, ip: clientip.FromContext(ctx), at: consentstamps.At(at),
+			contactID: contactID, ip: clientip.FromContext(ctx), at: consentstamps.At(at), form: target.Form,
 		})
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the

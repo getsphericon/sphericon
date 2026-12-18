@@ -66,6 +66,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1711,6 +1712,21 @@ func (_c *WorkspaceCreate) AddOnsiteFormVersions(v ...*OnsiteFormVersion) *Works
 		ids[i] = v[i].ID
 	}
 	return _c.AddOnsiteFormVersionIDs(ids...)
+}
+
+// AddOnsiteFormDailyFigureIDs adds the "onsite_form_daily_figures" edge to the OnsiteFormDailyFigures entity by IDs.
+func (_c *WorkspaceCreate) AddOnsiteFormDailyFigureIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOnsiteFormDailyFigureIDs(ids...)
+	return _c
+}
+
+// AddOnsiteFormDailyFigures adds the "onsite_form_daily_figures" edges to the OnsiteFormDailyFigures entity.
+func (_c *WorkspaceCreate) AddOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigures) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOnsiteFormDailyFigureIDs(ids...)
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
@@ -3606,6 +3622,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(onsiteformversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OnsiteFormDailyFiguresIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

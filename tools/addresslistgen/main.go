@@ -1,5 +1,5 @@
-// Command addresslistgen writes the disposable domains and the role accounts that
-// internal/kernel/addresscheck flags (internal/kernel/addresscheck/lists_gen.go), read from the
+// Command addresslistgen writes the disposable domains, role accounts and typo lists for
+// internal/kernel/addresscheck (internal/kernel/addresscheck/lists_gen.go), read from the
 // version of github.com/AfterShip/email-verifier go.mod pins. The binary does not link the library:
 // its init copies the whole disposable list into a sync.Map on every run of every command.
 package main
@@ -20,6 +20,8 @@ import (
 
 	emailverifier "github.com/AfterShip/email-verifier"
 	"golang.org/x/tools/go/packages"
+
+	"github.com/getsphericon/sphericon/internal/kernel/addresscheck/typos"
 )
 
 const (
@@ -64,6 +66,24 @@ func run() error {
 			return fmt.Errorf("%s does not call %q a role account", library, r)
 		}
 	}
+	suggestionNames := []string{"freeDomains", "suggestionSecondLevelDomains", "suggestionTopLevelDomains"}
+	suggestions := make([][]string, len(suggestionNames))
+	for i, name := range suggestionNames {
+		entries, err := keys(pkg.Syntax, name)
+		if err != nil {
+			return err
+		}
+		suggestions[i] = entries
+	}
+	matcher := typos.Domains{Free: suggestions[0], SecondLevel: suggestions[1], TopLevel: suggestions[2]}
+	// Use unambiguous misspellings here: upstream breaks ties by map iteration order.
+	// In v1.5.0 gmial.com is below the threshold and receives no suggestion.
+	misspellings := []string{"gmial.com", "gmaii.com", "gmai.com", "gmail.edd", "homail.aftership", "example.org"}
+	for _, domain := range slices.Concat(suggestions[0], suggestions[1], suggestions[2], misspellings) {
+		if got, want := matcher.Suggest(domain), lists.SuggestDomain(domain); got != want {
+			return fmt.Errorf("%s suggests %q for %q, port suggests %q", library, want, domain, got)
+		}
+	}
 	license, err := os.ReadFile(filepath.Join(pkg.Module.Dir, "LICENSE"))
 	if err != nil {
 		return err
@@ -82,6 +102,10 @@ func run() error {
 	writeList(&b, "disposableDomains", disposable)
 	b.WriteString("\n// roleAccounts are the lower-case local parts of a function's address, one per line.\n")
 	writeList(&b, "roleAccounts", roles)
+	for i, name := range suggestionNames {
+		b.WriteByte('\n')
+		writeList(&b, name, suggestions[i])
+	}
 	src, err := format.Source(b.Bytes())
 	if err != nil {
 		return err

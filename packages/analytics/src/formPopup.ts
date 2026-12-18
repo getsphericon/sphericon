@@ -1,8 +1,9 @@
 import { h, render } from 'preact'
 
+import type { FormDocument } from './formBlocks.tsx'
 import type { FormSubmission } from './formSubmit.ts'
 import { FormView } from './formView.tsx'
-import type { FormContent, SiteOnsiteFormFormat } from './generated/forms/types.gen.ts'
+import type { SiteOnsiteFormFormat } from './generated/forms/types.gen.ts'
 
 const sheets = new WeakMap<Document, CSSStyleSheet>()
 
@@ -15,7 +16,12 @@ function sheetFor(doc: Document): CSSStyleSheet {
   const sheet = new Sheet()
   sheet.replaceSync(`
     :host { all: initial; color-scheme: light dark; }
-    dialog { font: 16px/1.5 system-ui, sans-serif; }
+    dialog { font: 16px/1.5 system-ui, sans-serif; background: var(--sph-background); color: var(--sph-text); }
+    form > label { display: block; margin-block: 8px; }
+    label > input:not([type="checkbox"]) { display: block; font: inherit; }
+    img { max-width: 100%; height: auto; }
+    .form-url-button { display: inline-block; padding: 2px 8px; }
+    .form-url-button, button[type="submit"] { background: var(--sph-accent); color: var(--sph-accent-text); }
     dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }
     dialog[data-format="bar"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }
     dialog[data-format="embedded"] { position: static; margin: 0; }
@@ -26,17 +32,19 @@ function sheetFor(doc: Document): CSSStyleSheet {
 }
 
 export function renderForm(
-  content: FormContent,
+  content: FormDocument,
   {
     format,
     mount,
     teaser,
     canOpen,
+    onOpen,
   }: {
     format: SiteOnsiteFormFormat
     mount: HTMLElement
     teaser?: boolean
     canOpen?: () => boolean
+    onOpen?: () => void
   },
   submission: FormSubmission,
 ): HTMLDialogElement {
@@ -45,7 +53,14 @@ export function renderForm(
   const shadow = host.attachShadow({ mode: 'open' })
   shadow.adoptedStyleSheets = [sheetFor(doc)]
   const dialog = doc.createElement('dialog')
-  dialog.setAttribute('aria-label', content.title)
+  const { capture, theme } = content.root.props
+  const heading = capture.find((block) => block.type === 'Heading')
+  const label = heading?.props.text ?? 'Form'
+  dialog.setAttribute('aria-label', label)
+  dialog.style.setProperty('--sph-background', theme.background)
+  dialog.style.setProperty('--sph-text', theme.text)
+  dialog.style.setProperty('--sph-accent', theme.accent)
+  dialog.style.setProperty('--sph-accent-text', theme.accentText)
   dialog.dataset.format = format
   shadow.append(dialog)
   render(h(FormView, { content, submission, close: () => dialog.close() }), dialog)
@@ -59,18 +74,19 @@ export function renderForm(
   )
   mount.append(host)
   const open = () => {
-    dialog.dataset.presented = 'true'
     if (format === 'popup') {
       dialog.showModal()
     } else {
       dialog.show()
     }
+    dialog.dataset.presented = 'true'
+    onOpen?.()
   }
   if (teaser) {
     const button = doc.createElement('button')
     button.type = 'button'
     button.dataset.teaser = ''
-    button.textContent = content.title
+    button.textContent = label
     button.addEventListener(
       'click',
       () => {

@@ -712,7 +712,7 @@ env = { GOEXPERIMENT = "nojsonv2" }
 usage = 'arg "[packages]" var=#true help="the packages whose converters to generate (every Converter package by default)"'
 run = '''
 eval "set -- ${usage_packages:-}"
-[ $# -gt 0 ] || set -- ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping ./internal/server/formresources
+[ $# -gt 0 ] || set -- ./internal/api/collect/resources ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./internal/api/problem/mapping ./internal/server/formresources
 heavy -- go run ./tools/goverter gen "$@"
 '''
 
@@ -822,12 +822,17 @@ run = [
   { tasks = ["generate:go-side", "generate:other-side"] },
 ]
 
+["generate:onsite-form-rules"]
+description = "On-site form definition -> console editor constraints"
+run = "go run ./tools/onsiteformgen"
+
 ["generate:go-side"]
 hide = true
 run = [
   { task = "generate:backend" },
   { task = "generate:mocks" },
   { task = "generate:fixtures" },
+  { task = "generate:onsite-form-rules" },
   { task = "generate:addresslists" },
   { task = "generate:configdoc" },
   { task = "fix:be" },

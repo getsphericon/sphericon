@@ -6,8 +6,9 @@ package collectapi
 type OperationName = string
 
 const (
-	CollectEventsCreateOperation             OperationName = "CollectEventsCreate"
-	CollectIdentifyCreateOperation           OperationName = "CollectIdentifyCreate"
-	CollectLinkIdentitiesCreateOperation     OperationName = "CollectLinkIdentitiesCreate"
-	CollectTelegramStartLinksCreateOperation OperationName = "CollectTelegramStartLinksCreate"
+	CollectEventsCreateOperation                 OperationName = "CollectEventsCreate"
+	CollectIdentifyCreateOperation               OperationName = "CollectIdentifyCreate"
+	CollectLinkIdentitiesCreateOperation         OperationName = "CollectLinkIdentitiesCreate"
+	CollectOnsiteFormObservationsCreateOperation OperationName = "CollectOnsiteFormObservationsCreate"
+	CollectTelegramStartLinksCreateOperation     OperationName = "CollectTelegramStartLinksCreate"
 )

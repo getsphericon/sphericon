@@ -4,7 +4,14 @@
   version: 1
   publication_state: live
   audience: everyone
-  content: '{"title":"Join the newsletter"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "Join the newsletter"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 40}}'
   workspace_id: 985000
@@ -16,7 +23,18 @@
   version: 1
   publication_state: live
   audience: everyone
-  content: '{"title":"Join the newsletter","email":true,"firstName":true,"permissionStatement":"Allow engagement tracking"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "Join the newsletter"}},
+        {"type": "Email", "props": {"id": "email", "label": "Email"}},
+        {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}},
+        {"type": "Permission", "props": {"id": "permission", "label": "Allow engagement tracking"}},
+        {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}
+      ],
+      "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you."}}]
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 974030
@@ -28,7 +46,14 @@
   version: 1
   publication_state: draft
   audience: everyone
-  content: '{"title":"Get Acme news"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "Get Acme news"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -38,7 +63,14 @@
   version: 2
   publication_state: live
   audience: everyone
-  content: '{"title":"Get Globex news"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "Get Globex news"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 2
@@ -49,7 +81,14 @@
   version: 1
   publication_state: superseded
   audience: everyone
-  content: '{"title":"News from Globex"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "News from Globex"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 2}}'
   workspace_id: 2
@@ -61,7 +100,18 @@
   version: 1
   publication_state: draft
   audience: everyone
-  content: '{"title":"Join the newsletter","email":true,"firstName":true,"permissionStatement":"Allow engagement tracking"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "Join the newsletter"}},
+        {"type": "Email", "props": {"id": "email", "label": "Email"}},
+        {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}},
+        {"type": "Permission", "props": {"id": "permission", "label": "Allow engagement tracking"}},
+        {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}
+      ],
+      "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you."}}]
+    }}, "content": []}
   display_rules: '{}'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -73,7 +123,14 @@
   audience: inSegment
   segment_id: 974030
   audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
-  content: '{"title":"For Segment members"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "For Segment members"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 974030
@@ -86,7 +143,14 @@
   audience: notInSegment
   segment_id: 974030
   audience_condition: '{"kind":"group","combinator":"and","entries":[]}'
-  content: '{"title":"For visitors outside the Segment"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "For visitors outside the Segment"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 974030
@@ -97,7 +161,14 @@
   version: 1
   publication_state: live
   audience: known
-  content: '{"title":"For known Visitors"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "For known Visitors"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 974030
@@ -108,7 +179,14 @@
   version: 1
   publication_state: live
   audience: anonymous
-  content: '{"title":"For anonymous Visitors"}'
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "For anonymous Visitors"}}
+      ],
+      "success": []
+    }}, "content": []}
   display_rules: '{}'
   published_at: '{{daysAgo 1}}'
   workspace_id: 974030

@@ -2,7 +2,9 @@ import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { answerOf } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
+import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -25,6 +27,18 @@ test('respects close frequency across page views and suppresses forms after a su
       rules: { priority: 'low', closeFrequency: 'never', minPages: 3 },
     },
   ]
+  const contents = new Map([
+    [
+      '1',
+      formTestDocument('Form 1', [
+        { type: 'Email', props: { id: 'email', label: 'Email' } },
+        { type: 'FirstName', props: { id: 'first', label: 'First name' } },
+        { type: 'Button', props: { id: 'submit', label: 'Submit', action: 'submit' } },
+      ]),
+    ],
+    ['2', formTestDocument('Form 2', [])],
+    ['3', formTestDocument('Form 3', [])],
+  ])
   worker.use(
     http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: false, forms })),
     http.get(
@@ -54,7 +68,7 @@ test('respects close frequency across page views and suppresses forms after a su
       return HttpResponse.json({
         id,
         version: query.get('version'),
-        content: { title: `Form ${id}`, firstName: id === '1' },
+        content: answerOf(contents, id),
       })
     }),
   )
@@ -76,9 +90,10 @@ test('respects close frequency across page views and suppresses forms after a su
     history.pushState(history.state, '', '#two-days-later')
     const dialog = page.getByRole('dialog', { name: 'Form 1' })
     await expect.element(dialog).toBeVisible()
+    await dialog.getByLabelText('Email').fill('dana@example.com')
     await dialog.getByLabelText('First name').fill('Dana')
     await dialog.getByRole('button', { name: 'Submit' }).click()
-    await expect.element(dialog.getByRole('status')).toHaveTextContent('Thank you.')
+    await expect.element(dialog.getByText('Thank you.')).toBeVisible()
     await dialog.getByRole('button', { name: 'Close' }).click()
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
 

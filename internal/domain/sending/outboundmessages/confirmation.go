@@ -37,6 +37,7 @@ const (
 type ConfirmationRef struct {
 	AskedBy                 ConfirmationAsker
 	FormEngagementConsentAt int64
+	Form                    *linktarget.ConfirmationForm
 }
 
 func (ConfirmationRef) Kind() outboundmessage.Kind { return outboundmessage.KindConfirmation }
@@ -74,6 +75,7 @@ type ConfirmationMessage struct {
 	AskedBy                 ConfirmationAsker
 	Email                   workspaces.ConfirmationEmail
 	FormEngagementConsentAt int64
+	Form                    *linktarget.ConfirmationForm
 }
 
 // Confirmation is the Request for a confirmation email to the Contact's address. Its content's
@@ -88,7 +90,7 @@ func Confirmation(m ConfirmationMessage) Request {
 			Subject: m.Email.Subject, Body: m.Email.Intro,
 			FromEmail: m.Email.FromEmail, FromName: m.Email.FromName,
 		},
-		Ref: ConfirmationRef{AskedBy: m.AskedBy, FormEngagementConsentAt: m.FormEngagementConsentAt},
+		Ref: ConfirmationRef{AskedBy: m.AskedBy, FormEngagementConsentAt: m.FormEngagementConsentAt, Form: m.Form},
 	}
 }
 
@@ -144,7 +146,7 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 		return messaging.EmailMessage{}, err
 	}
 	ref, _ := req.Ref.(ConfirmationRef)
-	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID(), FormEngagementConsentAt: ref.FormEngagementConsentAt})
+	url, err := tr.ConfirmURL(linktarget.Confirmation{Destination: dest, WorkspaceID: ws.ID, ContactID: req.contactID(), FormEngagementConsentAt: ref.FormEngagementConsentAt, Form: ref.Form})
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}

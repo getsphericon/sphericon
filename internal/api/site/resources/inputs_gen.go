@@ -1250,6 +1250,13 @@ func (c *InputsImpl) OnsiteFormFormat(source site.SiteOnsiteFormFormat) onsitefo
 	}
 	return onsiteformFormat
 }
+func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsiteforms.ListInput {
+	var onsiteformsListInput onsiteforms.ListInput
+	// onsiteformsListInput.Page: ignore
+	onsiteformsListInput.Search = stringIn(source.Search)
+	onsiteformsListInput.Archived = boolIn(source.Archived)
+	return onsiteformsListInput
+}
 func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
 	if source != nil {

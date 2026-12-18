@@ -61,6 +61,15 @@ func (e Enum) Decls(doc Document) (string, error) {
 	return b.String(), nil
 }
 
+// FormObservations keeps the form document and report vocabulary aligned with Collect.
+var FormObservations = Table{
+	Spec: "openapi/collect.openapi.json", Out: "internal/vocabulary/onsiteformdef/observations_gen.go", Package: "onsiteformdef",
+	Decls: Enums(
+		Enum{Schema: "OnsiteFormObservationStep", Type: "Step", Prefix: "Step"},
+		Enum{Schema: "OnsiteFormObservationKind", Type: "ObservationKind", Prefix: "Observation"},
+	),
+}
+
 // AutomationWarnings keeps the diagnostics and their editor settings on the contract.
 var AutomationWarnings = Table{
 	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",

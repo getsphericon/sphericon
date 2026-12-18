@@ -1679,6 +1679,12 @@ export const zFormEntryCampaign = z.strictObject({
   content: z.string().exactOptional()
 });
 
+export const zFormResponseContext = z.object({
+  page: z.string().max(2048).exactOptional(),
+  entryReferrer: z.string().max(2048).exactOptional(),
+  entryCampaign: zFormEntryCampaign.exactOptional()
+});
+
 export const zFormScheduleInput = z.strictObject({
   startsAt: z.string(),
   endsAt: z.string()
@@ -2507,6 +2513,32 @@ export const zNumberTestInput = z.strictObject({
  */
 export const zOnceEnrollmentOccurrence = z.object({
   recurrence: z.enum(['once'])
+});
+
+export const zOnsiteFormFigures = z.object({
+  views: z.int(),
+  closes: z.int(),
+  clicks: z.int(),
+  submitRate: z.number().nullable(),
+  submits: z.int(),
+  newContacts: z.int(),
+  emailConfirmations: z.int()
+});
+
+export const zOnsiteFormReportDay = z.object({
+  views: z.int(),
+  closes: z.int(),
+  clicks: z.int(),
+  submitRate: z.number().nullable(),
+  submits: z.int(),
+  newContacts: z.int(),
+  emailConfirmations: z.int(),
+  day: z.string()
+});
+
+export const zOnsiteFormReport = z.object({
+  totals: zOnsiteFormFigures,
+  daily: z.array(zOnsiteFormReportDay)
 });
 
 /**
@@ -4616,6 +4648,11 @@ export const zSiteOAuthDecisionResult = z.object({
 });
 
 /**
+ * Whether an On-site form can be displayed.
+ */
+export const zSiteOnsiteFormActivityState = z.enum(['active', 'inactive']);
+
+/**
  * Who can see the On-site form.
  */
 export const zSiteOnsiteFormAudience = z.enum([
@@ -4651,6 +4688,13 @@ export const zSiteOnsiteFormFormat = z.enum([
 ]);
 
 /**
+ * A temporary reference to a saved On-site form draft.
+ */
+export const zSiteOnsiteFormPreview = z.object({
+  token: z.string()
+});
+
+/**
  * Which of the qualifying On-site forms takes precedence. Defaults to normal.
  */
 export const zSiteOnsiteFormPriority = z.enum([
@@ -4658,6 +4702,22 @@ export const zSiteOnsiteFormPriority = z.enum([
   'normal',
   'low'
 ]);
+
+/**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export const zSiteOnsiteFormReadEntryCampaign = z.object({
+  source: z.string().exactOptional(),
+  medium: z.string().exactOptional(),
+  campaign: z.string().exactOptional(),
+  term: z.string().exactOptional(),
+  content: z.string().exactOptional()
+});
+
+export const zSiteOnsiteFormReadSchedule = z.object({
+  startsAt: z.string(),
+  endsAt: z.string()
+});
 
 /**
  * An On-site form and the revision a Publish approves.
@@ -4679,22 +4739,22 @@ export const zSiteOnsiteFormUrlMatch = z.enum([
   'wildcard'
 ]);
 
-export const zSiteOnsiteFormUrlRule = z.strictObject({
+export const zSiteOnsiteFormReadUrlRule = z.object({
   operator: zSiteOnsiteFormUrlMatch,
   value: z.string()
 });
 
-/**
- * Public display rules. Conditions from Segments and Visitor attributes stay private.
- */
-export const zFormDisplayRules = z.object({
+export const zSiteOnsiteFormEditableDefinition = z.object({
+  content: z.unknown(),
+  audience: zSiteOnsiteFormAudience,
+  segmentId: zEntityId.exactOptional(),
   delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
-  urlInclude: zSiteOnsiteFormUrlRule.exactOptional(),
-  urlExclude: zSiteOnsiteFormUrlRule.exactOptional(),
+  urlInclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
+  urlExclude: zSiteOnsiteFormReadUrlRule.exactOptional(),
   device: zSiteOnsiteFormDevice.exactOptional(),
   visitor: zFormVisitKind.exactOptional(),
-  entryCampaign: zFormEntryCampaign.exactOptional(),
-  entryReferrer: zSiteOnsiteFormUrlRule.exactOptional(),
+  entryCampaign: zSiteOnsiteFormReadEntryCampaign.exactOptional(),
+  entryReferrer: zSiteOnsiteFormReadUrlRule.exactOptional(),
   manual: z.boolean().exactOptional(),
   showPopupDirectly: z.boolean().exactOptional(),
   scrollPercent: z.int().gte(0).lte(100).exactOptional(),
@@ -4705,20 +4765,22 @@ export const zFormDisplayRules = z.object({
   placement: z.string().exactOptional(),
   priority: zSiteOnsiteFormPriority.exactOptional(),
   closeFrequency: zSiteOnsiteFormCloseFrequency.exactOptional(),
-  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+  closeFrequencyDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  schedule: zSiteOnsiteFormReadSchedule.exactOptional()
+});
+
+export const zSiteOnsiteFormUrlRule = z.strictObject({
+  operator: zSiteOnsiteFormUrlMatch,
+  value: z.string()
 });
 
 /**
  * The material and local rules a draft will use when published.
  */
 export const zSiteOnsiteFormDefinition = z.strictObject({
-  title: z.string().min(1).max(200),
-  description: z.string().max(2000),
+  content: z.unknown(),
   audience: zSiteOnsiteFormAudience,
   segmentId: zEntityId.exactOptional(),
-  email: z.boolean().exactOptional(),
-  firstName: z.boolean().exactOptional(),
-  permissionStatement: z.string().max(2000).exactOptional(),
   delaySeconds: z.int().gte(0).lte(86400).exactOptional(),
   urlInclude: zSiteOnsiteFormUrlRule.exactOptional(),
   urlExclude: zSiteOnsiteFormUrlRule.exactOptional(),
@@ -7365,6 +7427,9 @@ export const zSuppressionReason = z.enum([
  * log's `audit.entry`.
  */
 export const zSystemEventAction = z.enum([
+  'onsite_form.shown',
+  'onsite_form.closed',
+  'onsite_form.clicked',
   'onsite_form.submitted',
   'contact.created',
   'contact.erased',
@@ -9390,6 +9455,58 @@ export const zSiteMembershipResource = z.object({
   role: zSiteMembershipRole,
   source: zSiteMembershipSource,
   createdAt: zTimestamp
+});
+
+/**
+ * Publication status and the draft definition, or the live definition when no draft exists.
+ */
+export const zSiteOnsiteFormDetail = z.object({
+  id: zEntityId,
+  name: z.string(),
+  format: zSiteOnsiteFormFormat,
+  revision: zRevision,
+  activityState: zSiteOnsiteFormActivityState,
+  archivedAt: zTimestamp.nullable(),
+  liveVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  draftVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  definition: zSiteOnsiteFormEditableDefinition.exactOptional()
+});
+
+export const zSiteOnsiteFormListItem = z.object({
+  id: zEntityId,
+  name: z.string(),
+  format: zSiteOnsiteFormFormat,
+  revision: zRevision,
+  activityState: zSiteOnsiteFormActivityState,
+  archivedAt: zTimestamp.nullable(),
+  liveVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  draftVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  views: z.int(),
+  submitRate: z.number().nullable(),
+  newContacts: z.int()
+});
+
+/**
+ * What Publish would approve for the saved form.
+ */
+export const zSiteOnsiteFormReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor),
+  hosts: z.array(zReviewHost)
+});
+
+/**
+ * Publication state without the versioned definitions.
+ */
+export const zSiteOnsiteFormStatus = z.object({
+  id: zEntityId,
+  name: z.string(),
+  format: zSiteOnsiteFormFormat,
+  revision: zRevision,
+  activityState: zSiteOnsiteFormActivityState,
+  archivedAt: zTimestamp.nullable(),
+  liveVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  draftVersion: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable()
 });
 
 /**
@@ -15401,6 +15518,28 @@ export const zSiteMembershipsResetSecondFactorPath = z.object({
  */
 export const zSiteMembershipsResetSecondFactorResponse = z.void();
 
+export const zSiteOnsiteFormsListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteOnsiteFormsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  archived: z.boolean().exactOptional(),
+  search: z.string().exactOptional()
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteOnsiteFormsListResponse = z.object({
+  items: z.array(zSiteOnsiteFormListItem),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
 export const zSiteOnsiteFormsCreateBody = zSiteOnsiteFormCreateInput;
 
 export const zSiteOnsiteFormsCreatePath = z.object({
@@ -15412,6 +15551,16 @@ export const zSiteOnsiteFormsCreatePath = z.object({
  */
 export const zSiteOnsiteFormsCreateResponse = zSiteOnsiteFormResource;
 
+export const zSiteOnsiteFormsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsGetResponse = zSiteOnsiteFormDetail;
+
 export const zSiteOnsiteFormsUpdateBody = zSiteOnsiteFormInput;
 
 export const zSiteOnsiteFormsUpdatePath = z.object({
@@ -15422,7 +15571,7 @@ export const zSiteOnsiteFormsUpdatePath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteOnsiteFormsUpdateResponse = zSiteOnsiteFormResource;
+export const zSiteOnsiteFormsUpdateResponse = zSiteOnsiteFormDetail;
 
 export const zSiteOnsiteFormsArchivePath = z.object({
   workspaceId: zEntityId,
@@ -15444,6 +15593,18 @@ export const zSiteOnsiteFormsDeactivatePath = z.object({
  */
 export const zSiteOnsiteFormsDeactivateResponse = zSiteOnsiteFormResource;
 
+export const zSiteOnsiteFormsPreviewBody = zRevisionInput;
+
+export const zSiteOnsiteFormsPreviewPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsPreviewResponse = zSiteOnsiteFormPreview;
+
 export const zSiteOnsiteFormsPublishBody = zRevisionInput;
 
 export const zSiteOnsiteFormsPublishPath = z.object({
@@ -15455,6 +15616,38 @@ export const zSiteOnsiteFormsPublishPath = z.object({
  * The request has succeeded.
  */
 export const zSiteOnsiteFormsPublishResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormReportsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormReportsGetResponse = zOnsiteFormReport;
+
+export const zSiteOnsiteFormsRevertBody = zRevisionInput;
+
+export const zSiteOnsiteFormsRevertPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsRevertResponse = zSiteOnsiteFormResource;
+
+export const zSiteOnsiteFormsReviewPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteOnsiteFormsReviewResponse = zSiteOnsiteFormReview;
 
 export const zSiteOnsiteFormsUnarchivePath = z.object({
   workspaceId: zEntityId,

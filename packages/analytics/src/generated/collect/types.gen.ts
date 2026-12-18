@@ -178,6 +178,33 @@ export type FieldProblem = {
 };
 
 /**
+ * UTM values from the start of the visit. Configured values must all match.
+ */
+export type FormEntryCampaign = {
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  term?: string;
+  content?: string;
+};
+
+export type FormResponseContext = {
+  page?: string;
+  entryReferrer?: string;
+  entryCampaign?: FormEntryCampaign;
+};
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export const FormVisitKind = { NEW: 'new', RETURNING: 'returning' } as const;
+
+/**
+ * Whether this is the Visitor's first visit to this site and Workspace.
+ */
+export type FormVisitKind = typeof FormVisitKind[keyof typeof FormVisitKind];
+
+/**
  * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
  * the server has already answered gets the stored answer again, success or refusal, and this
  * header says so. Only the operations that take the key can answer it; no other answer carries it.
@@ -220,6 +247,43 @@ export type LocaleTag = string;
  * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
  */
 export type Name = string;
+
+export const OnsiteFormObservationDevice = {
+  DESKTOP: 'desktop',
+  MOBILE: 'mobile',
+  UNKNOWN: 'unknown'
+} as const;
+
+export type OnsiteFormObservationDevice = typeof OnsiteFormObservationDevice[keyof typeof OnsiteFormObservationDevice];
+
+/**
+ * A live form interaction sent only with Tracker consent.
+ */
+export type OnsiteFormObservationInput = {
+  formId: EntityId;
+  versionId: EntityId;
+  visitorId: string;
+  /**
+   * Generate one ID per observation and reuse it on retries.
+   */
+  clientEventId: ClientEventId;
+  kind: OnsiteFormObservationKind;
+  step: OnsiteFormObservationStep;
+  device: OnsiteFormObservationDevice;
+  context?: FormResponseContext;
+};
+
+export const OnsiteFormObservationKind = {
+  SHOWN: 'shown',
+  CLOSED: 'closed',
+  CLICKED: 'clicked'
+} as const;
+
+export type OnsiteFormObservationKind = typeof OnsiteFormObservationKind[keyof typeof OnsiteFormObservationKind];
+
+export const OnsiteFormObservationStep = { CAPTURE: 'capture', SUCCESS: 'success' } as const;
+
+export type OnsiteFormObservationStep = typeof OnsiteFormObservationStep[keyof typeof OnsiteFormObservationStep];
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
@@ -405,6 +469,79 @@ export type RevisionInput = {
 };
 
 /**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export const SiteOnsiteFormCloseFrequency = {
+  NEVER: 'never',
+  AFTER_DAYS: 'afterDays',
+  NEXT_VISIT: 'nextVisit'
+} as const;
+
+/**
+ * When the form can return after a visitor closes it. Defaults to afterDays.
+ */
+export type SiteOnsiteFormCloseFrequency = typeof SiteOnsiteFormCloseFrequency[keyof typeof SiteOnsiteFormCloseFrequency];
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export const SiteOnsiteFormDevice = { DESKTOP: 'desktop', MOBILE: 'mobile' } as const;
+
+/**
+ * The device type determined by the browser's primary pointer.
+ */
+export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export const SiteOnsiteFormFormat = {
+  POPUP: 'popup',
+  SLIDE_IN: 'slide-in',
+  BAR: 'bar',
+  EMBEDDED: 'embedded'
+} as const;
+
+/**
+ * How the On-site form occupies the page, fixed at creation.
+ */
+export type SiteOnsiteFormFormat = typeof SiteOnsiteFormFormat[keyof typeof SiteOnsiteFormFormat];
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export const SiteOnsiteFormPriority = {
+  HIGH: 'high',
+  NORMAL: 'normal',
+  LOW: 'low'
+} as const;
+
+/**
+ * Which of the qualifying On-site forms takes precedence. Defaults to normal.
+ */
+export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export const SiteOnsiteFormUrlMatch = {
+  EQUALS: 'equals',
+  CONTAINS: 'contains',
+  STARTS_WITH: 'startsWith',
+  WILDCARD: 'wildcard'
+} as const;
+
+/**
+ * How a page URL is compared with a rule value.
+ */
+export type SiteOnsiteFormUrlMatch = typeof SiteOnsiteFormUrlMatch[keyof typeof SiteOnsiteFormUrlMatch];
+
+export type SiteOnsiteFormUrlRule = {
+  operator: SiteOnsiteFormUrlMatch;
+  value: string;
+};
+
+/**
  * A Workspace the User is the only Owner of, which blocks User deletion
  */
 export type SoleOwnedWorkspace = {
@@ -425,6 +562,9 @@ export type SoleOwnedWorkspace = {
  * log's `audit.entry`.
  */
 export const SystemEventAction = {
+  ONSITE_FORM_SHOWN: 'onsite_form.shown',
+  ONSITE_FORM_CLOSED: 'onsite_form.closed',
+  ONSITE_FORM_CLICKED: 'onsite_form.clicked',
   ONSITE_FORM_SUBMITTED: 'onsite_form.submitted',
   CONTACT_CREATED: 'contact.created',
   CONTACT_ERASED: 'contact.erased',
@@ -613,6 +753,36 @@ export type CollectLinkIdentitiesCreateResponses = {
 };
 
 export type CollectLinkIdentitiesCreateResponse = CollectLinkIdentitiesCreateResponses[keyof CollectLinkIdentitiesCreateResponses];
+
+export type CollectOnsiteFormObservationsCreateData = {
+  body: OnsiteFormObservationInput;
+  path?: never;
+  query?: never;
+  url: '/onsite-form-observations';
+};
+
+export type CollectOnsiteFormObservationsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type CollectOnsiteFormObservationsCreateError = CollectOnsiteFormObservationsCreateErrors[keyof CollectOnsiteFormObservationsCreateErrors];
+
+export type CollectOnsiteFormObservationsCreateResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type CollectOnsiteFormObservationsCreateResponse = CollectOnsiteFormObservationsCreateResponses[keyof CollectOnsiteFormObservationsCreateResponses];
 
 export type CollectTelegramStartLinksCreateData = {
   body: CollectTelegramStartLinkInput;

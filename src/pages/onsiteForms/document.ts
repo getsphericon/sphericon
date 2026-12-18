@@ -1,0 +1,131 @@
+import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
+import { FormStep, formBlockURL } from '@sphericon/analytics/form-document'
+import type { TFunction } from 'i18next'
+import { createContext } from 'react'
+
+import type { Refusal } from '../../forms/refusals.ts'
+import { onsiteFormRules } from '../../generated/onsiteFormRules.gen.ts'
+
+export const CanvasStep = createContext<FormStep>('capture')
+
+export function starterDocument(
+  t: TFunction,
+  theme: FormDocument['root']['props']['theme'],
+): FormDocument {
+  return {
+    root: {
+      props: {
+        theme,
+        capture: [
+          { type: 'Heading', props: { id: 'heading', text: t(($) => $.onsiteForms.headline) } },
+          { type: 'Email', props: { id: 'email', label: t(($) => $.onsiteForms.emailBlock) } },
+          {
+            type: 'Button',
+            props: { id: 'submit', label: t(($) => $.onsiteForms.submit), action: 'submit' },
+          },
+        ],
+        success: [
+          { type: 'Heading', props: { id: 'thank-you', text: t(($) => $.onsiteForms.thankYou) } },
+        ],
+      },
+    },
+    content: [],
+  }
+}
+
+export function stepLabel(t: TFunction, step: FormStep) {
+  return step === 'capture'
+    ? t(($) => $.onsiteForms.captureStep)
+    : t(($) => $.onsiteForms.successStep)
+}
+
+const markup = new RegExp(onsiteFormRules.markup, 'u')
+
+export const CanvasFieldError = createContext<
+  (blockId: string, field: string) => string | undefined
+>(() => undefined)
+
+export function documentErrors(t: TFunction, document: FormDocument): Refusal[] {
+  const issues: Refusal[] = []
+  const controls = new Set<string>()
+  for (const step of Object.values(FormStep)) {
+    const blocks = document.root.props[step]
+    const path = `content.root.props.${step}`
+    if (blocks.length > onsiteFormRules.maxBlocks) {
+      issues.push({
+        path,
+        message: t(($) => $.onsiteForms.tooManyBlocks, { limit: onsiteFormRules.maxBlocks }),
+      })
+    }
+    for (const [index, block] of blocks.entries()) {
+      const at = `${path}[${index}]`
+      const rule = onsiteFormRules.blocks[block.type]
+      const label = blockLabel(t, block.type)
+      if ('single' in rule && controls.has(block.type)) {
+        issues.push({ path: at, message: t(($) => $.onsiteForms.duplicateBlock, { block: label }) })
+      }
+      controls.add(block.type)
+      issues.push(...blockFieldErrors(t, block, { at, step }))
+    }
+  }
+  for (const [type, rule] of Object.entries(onsiteFormRules.blocks)) {
+    if ('required' in rule && !controls.has(type)) {
+      issues.push({
+        path: `content.root.props.${FormStep.CAPTURE}`,
+        message:
+          type === 'Email'
+            ? t(($) => $.onsiteForms.missingEmail)
+            : t(($) => $.onsiteForms.missingSubmit),
+      })
+    }
+  }
+  if (document.root.props.success.length === 0) {
+    issues.push({
+      path: `content.root.props.${FormStep.SUCCESS}`,
+      message: t(($) => $.onsiteForms.missingSuccess),
+    })
+  }
+  return issues
+}
+
+function blockFieldErrors(
+  t: TFunction,
+  block: FormBlock,
+  { at, step }: { at: string; step: FormStep },
+): Refusal[] {
+  const params = { block: blockLabel(t, block.type), step: stepLabel(t, step).toLowerCase() }
+  const issues: Refusal[] = []
+  for (const [name, rule] of Object.entries(onsiteFormRules.blocks[block.type].fields)) {
+    const value = (block.props as Record<string, string>)[name] ?? ''
+    const path = `${at}.props.${name}`
+    if (name === 'url') {
+      if (!formBlockURL(value)) {
+        issues.push({ path, message: t(($) => $.onsiteForms.invalidBlockUrl, params) })
+      }
+    } else if (
+      ('pattern' in rule && !new RegExp(rule.pattern, 'u').test(value)) ||
+      (value.match(/./gsu)?.length ?? 0) > rule.maxLength ||
+      markup.test(value)
+    ) {
+      issues.push({
+        path,
+        message: t(($) => $.onsiteForms.invalidBlock, { ...params, limit: rule.maxLength }),
+      })
+    }
+  }
+  return issues
+}
+
+export function blockLabel(t: TFunction, block: FormBlock['type']) {
+  return {
+    Heading: t(($) => $.onsiteForms.heading),
+    Text: t(($) => $.onsiteForms.blockText),
+    Email: t(($) => $.onsiteForms.emailBlock),
+    FirstName: t(($) => $.onsiteForms.firstNameBlock),
+    Permission: t(($) => $.onsiteForms.permissionBlock),
+    Button: t(($) => $.onsiteForms.buttonBlock),
+    Image: t(($) => $.onsiteForms.imageBlock),
+    UrlButton: t(($) => $.onsiteForms.urlButtonBlock),
+    CloseButton: t(($) => $.onsiteForms.closeButtonBlock),
+  }[block]
+}

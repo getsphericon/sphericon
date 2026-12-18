@@ -277,7 +277,7 @@ func TestTheCrossOriginGuardTrustsTheAppAndAllowlistedOrigins(t *testing.T) {
 
 func TestAnAppURLThatIsNoOriginFailsTheServer(t *testing.T) {
 	_, err := server.New(&config.Config{AppURL: "not a url"}, nil, nil, nil, &apisite.Deps{Clock: time.Now}, nil, ratelimit.New(config.RateLimits{}),
-		apicollect.NewHandlers(nil, nil), server.Surfaces{
+		apicollect.NewHandlers(nil, nil, nil), server.Surfaces{
 			Links: http.NotFoundHandler(), Hooks: http.NotFoundHandler(), Sources: http.NotFoundHandler(), Media: http.NotFoundHandler(),
 			External: http.NotFoundHandler(), MCP: http.NotFoundHandler(),
 		}, oauth.New(nil, nil, "not a url", ""))

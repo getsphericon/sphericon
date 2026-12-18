@@ -1,0 +1,270 @@
+import '@mantine/charts/styles.css'
+import { HttpResponse } from 'msw'
+import { assert, expect, test } from 'vitest'
+import { page as browserPage, userEvent } from 'vitest/browser'
+
+import {
+  handleSiteOnsiteFormsArchive,
+  handleSiteOnsiteFormsDeactivate,
+  handleSiteOnsiteFormsGet,
+  handleSiteOnsiteFormReportsGet,
+  handleSiteOnsiteFormsList,
+  handleSiteOnsiteFormsUnarchive,
+} from '../../generated/site/msw.gen.ts'
+import type { SiteOnsiteFormListItem } from '../../generated/site/types.gen.ts'
+import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
+import { answerOf } from '../../test/answers.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { page } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
+import { worker } from '../../test/worker.ts'
+import { OnsiteFormDetailPage } from './detail.tsx'
+import { OnsiteFormsListPage } from './list.tsx'
+
+const LIST = '/workspaces/101/onsite-forms'
+const FORM = {
+  id: '200',
+  name: 'Newsletter signup',
+  format: 'popup',
+  activityState: 'active',
+  liveVersion: 1,
+  draftVersion: 2,
+  archivedAt: null,
+  revision: 2,
+  newContacts: 1,
+  views: 2,
+  submitRate: 0.5,
+} satisfies SiteOnsiteFormListItem
+
+test('finds a form and distinguishes its draft from the live version', async () => {
+  const searches: Array<string | null> = []
+  const formsBySearch = new Map<string | null, SiteOnsiteFormListItem[]>([
+    [null, [FORM]],
+    ['no match', []],
+  ])
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList(({ request }) => {
+      const search = new URL(request.url).searchParams.get('search')
+      searches.push(search)
+      return HttpResponse.json(page(answerOf(formsBySearch, search)))
+    }),
+    handleSiteOnsiteFormsGet({ body: FORM }),
+  )
+  await renderWithRouter(<OnsiteFormsListPage />, {
+    ...routeMount(listRoute, { workspaceId: '101' }),
+    destinations: [{ route: detailRoute, ui: <OnsiteFormDetailPage /> }],
+  })
+
+  const form = browserPage.getByRole('row', { name: /Newsletter signup/ })
+  await expect.element(form.getByText('Popup')).toBeVisible()
+  await expect.element(form.getByText('Active', { exact: true })).toBeVisible()
+  await expect.element(form.getByText('Unpublished draft')).toBeVisible()
+  await expectAccessible()
+
+  await browserPage.getByPlaceholder('Search by name').fill('no match')
+  await expect.poll(() => searches.at(-1)).toBe('no match')
+  await expect.element(form).not.toBeInTheDocument()
+  await expect.element(browserPage.getByText('No matching records')).toBeVisible()
+  await browserPage.getByRole('button', { name: 'Clear filter' }).click()
+  await form.getByRole('link', { name: FORM.name }).click()
+  await expect.element(browserPage.getByText('Live version 1')).toBeVisible()
+  await expect.element(browserPage.getByText('Draft version 2')).toBeVisible()
+})
+
+test('a refused list read is shown as an access error', async () => {
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList(() =>
+      problem(403, { detail: 'Access to this Workspace was refused' }),
+    ),
+  )
+  await renderApp(LIST)
+  await expect.element(browserPage.getByRole('link', { name: 'On-site forms' })).toBeVisible()
+  await expect.element(browserPage.getByText('Access to this Workspace was refused')).toBeVisible()
+  await expect.element(browserPage.getByText('No on-site forms yet')).not.toBeInTheDocument()
+})
+
+test('deactivates, archives and restores through the list', async () => {
+  const inactive: SiteOnsiteFormListItem = { ...FORM, activityState: 'inactive' }
+  const archivedForm: SiteOnsiteFormListItem = { ...inactive, archivedAt: '2026-12-17T12:00:00Z' }
+  const formsByArchive = new Map<string | null, SiteOnsiteFormListItem[]>([
+    [null, [FORM]],
+    ['true', []],
+  ])
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList(({ request }) => {
+      const archived = new URL(request.url).searchParams.get('archived')
+      return HttpResponse.json(page(answerOf(formsByArchive, archived)))
+    }),
+    handleSiteOnsiteFormsDeactivate(() => {
+      formsByArchive.set(null, [inactive])
+      return HttpResponse.json(FORM)
+    }),
+    handleSiteOnsiteFormsArchive(() => {
+      formsByArchive.set(null, [])
+      formsByArchive.set('true', [archivedForm])
+      return HttpResponse.json(FORM)
+    }),
+    handleSiteOnsiteFormsUnarchive(() => {
+      formsByArchive.set(null, [inactive])
+      formsByArchive.set('true', [])
+      return HttpResponse.json(FORM)
+    }),
+  )
+  await renderApp(LIST)
+
+  await browserPage.getByRole('button', { name: 'More actions' }).click()
+  await browserPage.getByRole('menuitem', { name: 'Deactivate' }).click()
+  const deactivate = browserPage.getByRole('dialog', { name: 'Deactivate this form?' })
+  await expect.element(deactivate.getByText(/have one hour/)).toBeVisible()
+  await deactivate.getByRole('button', { name: 'Deactivate' }).click()
+  await expect.element(browserPage.getByText('Inactive', { exact: true })).toBeVisible()
+
+  await browserPage.getByRole('button', { name: 'More actions' }).click()
+  await browserPage.getByRole('menuitem', { name: 'Archive' }).click()
+  const archive = browserPage.getByRole('dialog', { name: 'Archive this form?' })
+  await expect.element(archive.getByText(/stops accepting responses immediately/)).toBeVisible()
+  await archive.getByRole('button', { name: 'Archive' }).click()
+  await expect.element(browserPage.getByText('No on-site forms yet')).toBeVisible()
+
+  const archived = browserPage.getByRole('button', { name: 'Archived' })
+  await archived.click()
+  await expect.element(browserPage.getByRole('row', { name: /Newsletter signup/ })).toBeVisible()
+  await browserPage.getByRole('button', { name: 'More actions' }).click()
+  await browserPage.getByRole('menuitem', { name: 'Restore' }).click()
+  await expect.element(browserPage.getByText('On-site form restored')).toBeVisible()
+  await archived.click()
+  await expect.element(browserPage.getByText('Inactive', { exact: true })).toBeVisible()
+})
+
+test('a refused archive leaves the displayed state active', async () => {
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList({ body: page([FORM]) }),
+    handleSiteOnsiteFormsArchive(() => problem(409, { detail: 'This form could not be archived' })),
+  )
+  await renderApp(LIST)
+  await browserPage.getByRole('button', { name: 'More actions' }).click()
+  await browserPage.getByRole('menuitem', { name: 'Archive' }).click()
+  await browserPage.getByRole('dialog').getByRole('button', { name: 'Archive' }).click()
+
+  await expect.element(browserPage.getByText('This form could not be archived')).toBeVisible()
+  await expect.element(browserPage.getByText('Active', { exact: true })).toBeVisible()
+  await expect.element(browserPage.getByText('On-site form archived')).not.toBeInTheDocument()
+})
+
+test('opens a form report from the list with its totals and empty days', async () => {
+  const reportResponse = handleSiteOnsiteFormReportsGet({
+    body: {
+      totals: {
+        views: 2,
+        closes: 1,
+        clicks: 1,
+        submits: 1,
+        newContacts: 1,
+        submitRate: 0.5,
+        emailConfirmations: 1,
+      },
+      daily: [
+        {
+          day: '2026-12-16',
+          views: 0,
+          closes: 0,
+          clicks: 0,
+          submits: 0,
+          newContacts: 0,
+          submitRate: null,
+          emailConfirmations: 0,
+        },
+        {
+          day: '2026-12-17',
+          views: 2,
+          closes: 1,
+          clicks: 1,
+          submits: 1,
+          newContacts: 1,
+          submitRate: 0.5,
+          emailConfirmations: 0,
+        },
+        {
+          day: '2026-12-18',
+          views: 0,
+          closes: 0,
+          clicks: 0,
+          submits: 0,
+          newContacts: 0,
+          submitRate: null,
+          emailConfirmations: 1,
+        },
+      ],
+    },
+  })
+  worker.use(
+    ...appShell(),
+    handleSiteOnsiteFormsList({ body: page([FORM]) }),
+    handleSiteOnsiteFormsGet({ body: FORM }),
+    reportResponse,
+  )
+  await renderApp(LIST)
+  const row = browserPage.getByRole('row', { name: /Newsletter signup/ })
+  await expect.element(row.getByRole('cell', { name: '1', exact: true })).toBeVisible()
+  await expect.element(row.getByRole('cell', { name: '50%' })).toBeVisible()
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await browserPage.getByRole('menuitem', { name: 'View report' }).click()
+  const report = browserPage.getByRole('dialog', { name: 'Newsletter signup report' })
+  await expect
+    .element(report.getByRole('article', { name: 'Views' }).getByText('2', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'New Contacts' }).getByText('1', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'Submit rate' }).getByText('50%'))
+    .toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'Closes' }).getByText('1', { exact: true }))
+    .toBeVisible()
+  await expect
+    .element(
+      report.getByRole('article', { name: 'Email Confirmations' }).getByText('1', { exact: true }),
+    )
+    .toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'URL clicks' }).getByText('1', { exact: true }))
+    .toBeVisible()
+  await report.getByText('Daily counts').click()
+  const clickColumn = report.getByRole('columnheader', { name: 'URL clicks' }).element()
+  assert(clickColumn instanceof HTMLTableCellElement)
+  const confirmationColumn = report
+    .getByRole('columnheader', { name: 'Email Confirmations' })
+    .element()
+  assert(confirmationColumn instanceof HTMLTableCellElement)
+  const confirmationIndex = confirmationColumn.cellIndex - 1
+  const submitDay = report.getByRole('row').filter({ hasText: '12/17/2026' })
+  await expect
+    .element(submitDay.getByRole('cell').nth(clickColumn.cellIndex - 1))
+    .toHaveTextContent('1')
+  await expect.element(submitDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('0')
+  await expect
+    .element(report.getByRole('table').getByText('Email Confirmations', { exact: true }))
+    .toBeVisible()
+  const confirmedDay = report.getByRole('row').filter({ hasText: '12/18/2026' })
+  await expect.element(confirmedDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('1')
+  const emptyDay = report.getByRole('row').filter({ hasText: '12/16/2026' })
+  await expect.element(emptyDay.getByText('Unavailable')).toBeVisible()
+  await expect.element(emptyDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('0')
+  const zeroes = emptyDay.getByRole('cell', { name: '0', exact: true })
+  await expect.element(zeroes.nth(0)).toBeVisible()
+  await expect.element(zeroes.nth(1)).toBeVisible()
+  await expectAccessible()
+  await userEvent.keyboard('{Escape}')
+  await row.getByRole('link', { name: FORM.name }).click()
+  const detailReport = browserPage.getByRole('region', { name: 'Newsletter signup report' })
+  await expect.element(detailReport.getByRole('article', { name: 'Submit rate' })).toBeVisible()
+  await expect.element(detailReport.getByRole('figure', { name: 'Submit rate' })).toBeVisible()
+})

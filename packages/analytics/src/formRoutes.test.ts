@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
+import { formTestDocument } from './formTestDocument.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -11,7 +12,10 @@ const form = {
   version: '82',
   audience: 'anonymous',
   format: 'popup',
-  rules: { urlInclude: { operator: 'contains', value: '#offers' } },
+  rules: {
+    urlInclude: { operator: 'contains', value: '#offers' },
+    entryCampaign: { source: 'newsletter' },
+  },
 }
 
 test('reconsiders URL rules on pushState without refreshing fresh configuration', async () => {
@@ -27,7 +31,11 @@ test('reconsiders URL rules on pushState without refreshing fresh configuration'
     }),
   )
   const fetchContent = vi.fn<() => Response>(() =>
-    HttpResponse.json({ id: form.id, version: form.version, content: { title: 'Current offers' } }),
+    HttpResponse.json({
+      id: form.id,
+      version: form.version,
+      content: formTestDocument('Current offers'),
+    }),
   )
   worker.use(
     http.get('/forms/config', ({ request }) => fetchConfig(request.url)),

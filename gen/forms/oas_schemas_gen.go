@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
+	"github.com/go-faster/jx"
 )
 
 func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
@@ -270,65 +271,6 @@ func (s *FormConfigReadNotModified) SetETag(val string) {
 
 func (*FormConfigReadNotModified) formConfigReadRes() {}
 
-// Ref: #/components/schemas/FormContent
-type FormContent struct {
-	Title               string    `json:"title"`
-	Description         OptString `json:"description"`
-	Email               OptBool   `json:"email"`
-	FirstName           OptBool   `json:"firstName"`
-	PermissionStatement OptString `json:"permissionStatement"`
-}
-
-// GetTitle returns the value of Title.
-func (s *FormContent) GetTitle() string {
-	return s.Title
-}
-
-// GetDescription returns the value of Description.
-func (s *FormContent) GetDescription() OptString {
-	return s.Description
-}
-
-// GetEmail returns the value of Email.
-func (s *FormContent) GetEmail() OptBool {
-	return s.Email
-}
-
-// GetFirstName returns the value of FirstName.
-func (s *FormContent) GetFirstName() OptBool {
-	return s.FirstName
-}
-
-// GetPermissionStatement returns the value of PermissionStatement.
-func (s *FormContent) GetPermissionStatement() OptString {
-	return s.PermissionStatement
-}
-
-// SetTitle sets the value of Title.
-func (s *FormContent) SetTitle(val string) {
-	s.Title = val
-}
-
-// SetDescription sets the value of Description.
-func (s *FormContent) SetDescription(val OptString) {
-	s.Description = val
-}
-
-// SetEmail sets the value of Email.
-func (s *FormContent) SetEmail(val OptBool) {
-	s.Email = val
-}
-
-// SetFirstName sets the value of FirstName.
-func (s *FormContent) SetFirstName(val OptBool) {
-	s.FirstName = val
-}
-
-// SetPermissionStatement sets the value of PermissionStatement.
-func (s *FormContent) SetPermissionStatement(val OptString) {
-	s.PermissionStatement = val
-}
-
 // FormContentReadNotModified is response for FormContentRead operation.
 type FormContentReadNotModified struct {
 	CacheControl string
@@ -564,6 +506,23 @@ func (s *FormDisplayRules) SetCloseFrequencyDays(val OptInt32) {
 	s.CloseFrequencyDays = val
 }
 
+// Ref: #/components/schemas/FormEmailTypo
+type FormEmailTypo struct {
+	SuggestedEmail EmailAddress `json:"suggestedEmail"`
+}
+
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *FormEmailTypo) GetSuggestedEmail() EmailAddress {
+	return s.SuggestedEmail
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *FormEmailTypo) SetSuggestedEmail(val EmailAddress) {
+	s.SuggestedEmail = val
+}
+
+func (*FormEmailTypo) formSubmitCreateRes() {}
+
 // UTM values from the start of the visit. Configured values must all match.
 // Ref: #/components/schemas/FormEntryCampaign
 type FormEntryCampaign struct {
@@ -622,6 +581,60 @@ func (s *FormEntryCampaign) SetTerm(val OptString) {
 // SetContent sets the value of Content.
 func (s *FormEntryCampaign) SetContent(val OptString) {
 	s.Content = val
+}
+
+// Ref: #/components/schemas/FormPreviewContent
+type FormPreviewContent struct {
+	Format SiteOnsiteFormFormat `json:"format"`
+	// The saved capture and success document.
+	Content jx.Raw `json:"content"`
+}
+
+// GetFormat returns the value of Format.
+func (s *FormPreviewContent) GetFormat() SiteOnsiteFormFormat {
+	return s.Format
+}
+
+// GetContent returns the value of Content.
+func (s *FormPreviewContent) GetContent() jx.Raw {
+	return s.Content
+}
+
+// SetFormat sets the value of Format.
+func (s *FormPreviewContent) SetFormat(val SiteOnsiteFormFormat) {
+	s.Format = val
+}
+
+// SetContent sets the value of Content.
+func (s *FormPreviewContent) SetContent(val jx.Raw) {
+	s.Content = val
+}
+
+// A temporary draft reference and the Workspace collect key from the page.
+// Ref: #/components/schemas/FormPreviewInput
+type FormPreviewInput struct {
+	Key   string `json:"key"`
+	Token string `json:"token"`
+}
+
+// GetKey returns the value of Key.
+func (s *FormPreviewInput) GetKey() string {
+	return s.Key
+}
+
+// GetToken returns the value of Token.
+func (s *FormPreviewInput) GetToken() string {
+	return s.Token
+}
+
+// SetKey sets the value of Key.
+func (s *FormPreviewInput) SetKey(val string) {
+	s.Key = val
+}
+
+// SetToken sets the value of Token.
+func (s *FormPreviewInput) SetToken(val string) {
+	s.Token = val
 }
 
 // Ref: #/components/schemas/FormProof
@@ -732,8 +745,47 @@ func (s *FormPublicAudience) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/FormResponseContext
+type FormResponseContext struct {
+	Page          OptString            `json:"page"`
+	EntryReferrer OptString            `json:"entryReferrer"`
+	EntryCampaign OptFormEntryCampaign `json:"entryCampaign"`
+}
+
+// GetPage returns the value of Page.
+func (s *FormResponseContext) GetPage() OptString {
+	return s.Page
+}
+
+// GetEntryReferrer returns the value of EntryReferrer.
+func (s *FormResponseContext) GetEntryReferrer() OptString {
+	return s.EntryReferrer
+}
+
+// GetEntryCampaign returns the value of EntryCampaign.
+func (s *FormResponseContext) GetEntryCampaign() OptFormEntryCampaign {
+	return s.EntryCampaign
+}
+
+// SetPage sets the value of Page.
+func (s *FormResponseContext) SetPage(val OptString) {
+	s.Page = val
+}
+
+// SetEntryReferrer sets the value of EntryReferrer.
+func (s *FormResponseContext) SetEntryReferrer(val OptString) {
+	s.EntryReferrer = val
+}
+
+// SetEntryCampaign sets the value of EntryCampaign.
+func (s *FormResponseContext) SetEntryCampaign(val OptFormEntryCampaign) {
+	s.EntryCampaign = val
+}
+
 // FormSubmitCreateNoContent is response for FormSubmitCreate operation.
 type FormSubmitCreateNoContent struct{}
+
+func (*FormSubmitCreateNoContent) formSubmitCreateRes() {}
 
 // Ref: #/components/schemas/FormSubmitInput
 type FormSubmitInput struct {
@@ -744,9 +796,14 @@ type FormSubmitInput struct {
 	SubmissionId string          `json:"submissionId"`
 	Proof        FormProof       `json:"proof"`
 	Email        OptEmailAddress `json:"email"`
-	FirstName    OptString       `json:"firstName"`
-	VisitorId    OptString       `json:"visitorId"`
-	Permission   OptBool         `json:"permission"`
+	// The exact email the visitor explicitly chose after reviewing a suggestion.
+	ReviewedEmail OptEmailAddress         `json:"reviewedEmail"`
+	FirstName     OptString               `json:"firstName"`
+	VisitorId     OptString               `json:"visitorId"`
+	Permission    OptBool                 `json:"permission"`
+	Device        OptSiteOnsiteFormDevice `json:"device"`
+	// Page context collected only with Tracker consent.
+	Context OptFormResponseContext `json:"context"`
 }
 
 // GetKey returns the value of Key.
@@ -779,6 +836,11 @@ func (s *FormSubmitInput) GetEmail() OptEmailAddress {
 	return s.Email
 }
 
+// GetReviewedEmail returns the value of ReviewedEmail.
+func (s *FormSubmitInput) GetReviewedEmail() OptEmailAddress {
+	return s.ReviewedEmail
+}
+
 // GetFirstName returns the value of FirstName.
 func (s *FormSubmitInput) GetFirstName() OptString {
 	return s.FirstName
@@ -792,6 +854,16 @@ func (s *FormSubmitInput) GetVisitorId() OptString {
 // GetPermission returns the value of Permission.
 func (s *FormSubmitInput) GetPermission() OptBool {
 	return s.Permission
+}
+
+// GetDevice returns the value of Device.
+func (s *FormSubmitInput) GetDevice() OptSiteOnsiteFormDevice {
+	return s.Device
+}
+
+// GetContext returns the value of Context.
+func (s *FormSubmitInput) GetContext() OptFormResponseContext {
+	return s.Context
 }
 
 // SetKey sets the value of Key.
@@ -824,6 +896,11 @@ func (s *FormSubmitInput) SetEmail(val OptEmailAddress) {
 	s.Email = val
 }
 
+// SetReviewedEmail sets the value of ReviewedEmail.
+func (s *FormSubmitInput) SetReviewedEmail(val OptEmailAddress) {
+	s.ReviewedEmail = val
+}
+
 // SetFirstName sets the value of FirstName.
 func (s *FormSubmitInput) SetFirstName(val OptString) {
 	s.FirstName = val
@@ -837,6 +914,16 @@ func (s *FormSubmitInput) SetVisitorId(val OptString) {
 // SetPermission sets the value of Permission.
 func (s *FormSubmitInput) SetPermission(val OptBool) {
 	s.Permission = val
+}
+
+// SetDevice sets the value of Device.
+func (s *FormSubmitInput) SetDevice(val OptSiteOnsiteFormDevice) {
+	s.Device = val
+}
+
+// SetContext sets the value of Context.
+func (s *FormSubmitInput) SetContext(val OptFormResponseContext) {
+	s.Context = val
 }
 
 // Whether this is the Visitor's first visit to this site and Workspace.
@@ -1070,6 +1157,71 @@ func NewOptFormEntryCampaignFromPtr(v *FormEntryCampaign) OptFormEntryCampaign {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptFormEntryCampaign) Ptr() *FormEntryCampaign {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFormResponseContext returns new OptFormResponseContext with value set to v.
+func NewOptFormResponseContext(v FormResponseContext) OptFormResponseContext {
+	return OptFormResponseContext{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFormResponseContext is optional FormResponseContext.
+type OptFormResponseContext struct {
+	Value FormResponseContext
+	Set   bool
+}
+
+// IsSet returns true if OptFormResponseContext was set.
+func (o OptFormResponseContext) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFormResponseContext) Reset() {
+	var v FormResponseContext
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFormResponseContext) SetTo(v FormResponseContext) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFormResponseContext) Get() (v FormResponseContext, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFormResponseContext) Or(d FormResponseContext) FormResponseContext {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFormResponseContextFromPtr returns new OptFormResponseContext with value set to *v.
+//
+// A nil v is not set.
+func NewOptFormResponseContextFromPtr(v *FormResponseContext) OptFormResponseContext {
+	if v == nil {
+		return OptFormResponseContext{}
+	}
+	return NewOptFormResponseContext(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFormResponseContext) Ptr() *FormResponseContext {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -2374,9 +2526,10 @@ func (s *PublishedForm) SetEndsAt(val OptTimestamp) {
 
 // Ref: #/components/schemas/PublishedFormContent
 type PublishedFormContent struct {
-	ID      EntityId    `json:"id"`
-	Version EntityId    `json:"version"`
-	Content FormContent `json:"content"`
+	ID      EntityId `json:"id"`
+	Version EntityId `json:"version"`
+	// The exact document approved for this version.
+	Content jx.Raw `json:"content"`
 }
 
 // GetID returns the value of ID.
@@ -2390,7 +2543,7 @@ func (s *PublishedFormContent) GetVersion() EntityId {
 }
 
 // GetContent returns the value of Content.
-func (s *PublishedFormContent) GetContent() FormContent {
+func (s *PublishedFormContent) GetContent() jx.Raw {
 	return s.Content
 }
 
@@ -2405,7 +2558,7 @@ func (s *PublishedFormContent) SetVersion(val EntityId) {
 }
 
 // SetContent sets the value of Content.
-func (s *PublishedFormContent) SetContent(val FormContent) {
+func (s *PublishedFormContent) SetContent(val jx.Raw) {
 	s.Content = val
 }
 

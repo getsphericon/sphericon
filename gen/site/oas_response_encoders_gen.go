@@ -2528,6 +2528,19 @@ func encodeSiteOAuthDescribeResponse(response *SiteOAuthAuthorizationRequest, w 
 	return nil
 }
 
+func encodeSiteOnsiteFormReportsGetResponse(response *OnsiteFormReport, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteOnsiteFormsArchiveResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -2567,7 +2580,72 @@ func encodeSiteOnsiteFormsDeactivateResponse(response *SiteOnsiteFormResource, w
 	return nil
 }
 
+func encodeSiteOnsiteFormsGetResponse(response *SiteOnsiteFormDetail, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteOnsiteFormsListResponse(response *SiteOnsiteFormsListOK, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteOnsiteFormsPreviewResponse(response *SiteOnsiteFormPreview, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteOnsiteFormsPublishResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteOnsiteFormsRevertResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteOnsiteFormsReviewResponse(response *SiteOnsiteFormReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2593,7 +2671,7 @@ func encodeSiteOnsiteFormsUnarchiveResponse(response *SiteOnsiteFormResource, w 
 	return nil
 }
 
-func encodeSiteOnsiteFormsUpdateResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteOnsiteFormsUpdateResponse(response *SiteOnsiteFormDetail, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

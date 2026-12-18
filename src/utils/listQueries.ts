@@ -6,6 +6,7 @@ import {
   siteEnrollmentsListOptions,
   siteEventsListOptions,
   siteLiveEventsListOptions,
+  siteOnsiteFormsListOptions,
   siteRuleFiringsListOptions,
   siteRulesListOptions,
   siteSegmentsListOptions,
@@ -339,5 +340,15 @@ export const liveEventsListQuery = (
       ...(search.inputId && { inputId: search.inputId }),
       ...(search.outcome && { outcome: search.outcome }),
       ...(search.call && { call: search.call }),
+    },
+  })
+
+export const onsiteFormsListQuery = (workspaceId: string, search: Archivable & TextSearch) =>
+  siteOnsiteFormsListOptions({
+    path: { workspaceId },
+    query: {
+      ...paging(search),
+      ...(search.archived && { archived: true }),
+      ...searched(search),
     },
   })

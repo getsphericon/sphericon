@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -264,6 +265,7 @@ func checkColumn(t, c string) error {
 			oauthrefreshtoken.Table:             oauthrefreshtoken.ValidColumn,
 			onsiteform.Table:                    onsiteform.ValidColumn,
 			onsiteformauthor.Table:              onsiteformauthor.ValidColumn,
+			onsiteformdailyfigures.Table:        onsiteformdailyfigures.ValidColumn,
 			onsiteformversion.Table:             onsiteformversion.ValidColumn,
 			order.Table:                         order.ValidColumn,
 			orderfact.Table:                     orderfact.ValidColumn,

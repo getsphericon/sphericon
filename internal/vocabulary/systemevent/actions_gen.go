@@ -7,6 +7,9 @@ package systemevent
 //
 // The values of the contract's SystemEventAction enum, in its order.
 const (
+	OnsiteFormShown                   = "onsite_form.shown"
+	OnsiteFormClosed                  = "onsite_form.closed"
+	OnsiteFormClicked                 = "onsite_form.clicked"
 	OnsiteFormSubmitted               = "onsite_form.submitted"
 	ContactCreated                    = "contact.created"
 	ContactErased                     = "contact.erased"
@@ -54,6 +57,9 @@ const (
 
 // Actions is every System event action, in the contract's order.
 var Actions = []string{
+	OnsiteFormShown,
+	OnsiteFormClosed,
+	OnsiteFormClicked,
 	OnsiteFormSubmitted,
 	ContactCreated,
 	ContactErased,

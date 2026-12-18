@@ -1,6 +1,32 @@
 import type { createFormDisplay, FormDisplayContext, FormPage, PublicForm } from './formDisplay.ts'
 import { recordVisitPage } from './formHistory.ts'
+import type { showFormPreview } from './formPreview.ts'
+import { forcedLiveFormID } from './formPreviewLink.ts'
+import type { FormPreview } from './formPreviewLink.ts'
 import type { TrackerConsent } from './index.ts'
+
+interface FormRuntime {
+  createFormDisplay: typeof createFormDisplay
+  showFormPreview: typeof showFormPreview
+}
+
+async function loadRuntime(origin: string): Promise<FormRuntime> {
+  const url = new URL('/forms/display.js', origin)
+  return import(/* @vite-ignore */ url.href)
+}
+
+export async function loadFormPreview(
+  origin: string,
+  key: string,
+  preview: FormPreview,
+): Promise<void> {
+  try {
+    const runtime = await loadRuntime(origin)
+    await runtime.showFormPreview(origin, key, preview)
+  } catch {
+    // A preview failure leaves the customer page intact.
+  }
+}
 
 export function loadFormDisplay(origin: string, key: string, context: FormDisplayContext) {
   let page: FormPage = { startedAt: Date.now(), events: new Set() }
@@ -13,10 +39,7 @@ export function loadFormDisplay(origin: string, key: string, context: FormDispla
   async function load(): Promise<void> {
     loading = true
     try {
-      const url = new URL('/forms/display.js', origin)
-      const runtime: { createFormDisplay: typeof createFormDisplay } = await import(
-        /* @vite-ignore */ url.href
-      )
+      const runtime = await loadRuntime(origin)
       update = runtime.createFormDisplay(origin, key, context)
       reconsider()
     } catch {
@@ -27,7 +50,7 @@ export function loadFormDisplay(origin: string, key: string, context: FormDispla
   }
 
   function reconsider(refreshAudience?: boolean): void {
-    if (context.granted() && !page.visit) {
+    if (!forcedLiveFormID() && context.granted() && !page.visit) {
       visit = recordVisitPage(key, visit)
       page.visit = visit
     }

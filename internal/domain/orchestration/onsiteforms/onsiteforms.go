@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -42,13 +43,14 @@ type Definition struct {
 type Module struct {
 	life     *versioneddefinition.Lifecycle[ent.OnsiteForm, ent.OnsiteFormVersion, Definition, Definition]
 	segments *segments.Module
+	cipher   *secrets.Cipher
+	now      func() time.Time
 }
 
-func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Module, now func() time.Time) *Module {
+func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Module, cipher *secrets.Cipher, now func() time.Time) *Module {
 	approval := versioneddefinition.NewApproval[ent.OnsiteForm, ent.OnsiteFormVersion](
 		func(s *ent.Scoped) versioneddefinition.Authors { return s.OnsiteFormAuthor() },
-		// Plain-text popups cannot reference external hosts.
-		func(_, _ *ent.OnsiteFormVersion) ([]contenthosts.Host, error) { return nil, nil }, hosts, now,
+		formHosts, hosts, now,
 	)
 	life := versioneddefinition.New(bus, versioned{now: now, segments: segmentStore}, approval, versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -57,7 +59,22 @@ func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Modul
 		NothingToRevert:  errNothingToRevert,
 		RevisionChanged:  errRevisionChanged,
 	}, now)
-	return &Module{life: life, segments: segmentStore}
+	return &Module{life: life, segments: segmentStore, cipher: cipher, now: now}
+}
+
+func formHosts(_, version *ent.OnsiteFormVersion) ([]contenthosts.Host, error) {
+	links, images, err := version.Content.TargetHosts()
+	if err != nil {
+		return nil, err
+	}
+	refs := make([]contenthosts.Ref, 0, len(links)+len(images))
+	for _, host := range links {
+		refs = append(refs, contenthosts.Ref{Host: host, Use: contenthosts.Link})
+	}
+	for _, host := range images {
+		refs = append(refs, contenthosts.Ref{Host: host, Use: contenthosts.Image})
+	}
+	return contenthosts.List(refs), nil
 }
 
 type CreateInput struct {
@@ -99,6 +116,17 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 	return m.life.Publish(ctx, s, id, revision)
 }
 
+// Review reads the Authors, hosts and Revision of the saved version a Publish would approve.
+func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (versioneddefinition.Review, error) {
+	result, err := m.life.Review(ctx, s, id)
+	return result.Review, err
+}
+
+// Revert drops the saved draft and its pending approvals while leaving the live version in place.
+func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.OnsiteForm, error) {
+	return m.life.Revert(ctx, s, id, &revision)
+}
+
 func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {
 	return m.life.Deactivate(ctx, s, id)
 }
@@ -121,23 +149,11 @@ func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.OnsiteForm, ent.Ons
 }
 
 func (versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.OnsiteFormVersion, in Definition) (Definition, error) {
-	if err := validation.Length(fieldname.Definition+"."+fieldname.Title, in.Content.Title, onsiteformsbounds.TitleMinLength, onsiteformsbounds.TitleMaxLength); err != nil {
-		return Definition{}, err
-	}
-	if err := validation.MaxLength(fieldname.Definition+"."+fieldname.Description, in.Content.Description, onsiteformsbounds.DescriptionMaxLength); err != nil {
-		return Definition{}, err
-	}
 	if err := validation.Range(fieldname.Definition+"."+fieldname.DelaySeconds, int(in.DisplayRules.DelaySeconds), onsiteformsbounds.DelaySecondsMin, onsiteformsbounds.DelaySecondsMax); err != nil {
 		return Definition{}, err
 	}
 	if in.Audience.UsesSegment() != (in.SegmentID != nil) {
 		return Definition{}, validation.RefuseField(fieldname.Definition+"."+fieldname.SegmentID, "onsiteforms: segmentId is required only for Segment audiences", i18n.ErrorsSegmentInvalid)
-	}
-	if err := validation.MaxLength(fieldname.Definition+"."+fieldname.PermissionStatement, in.Content.PermissionStatement, onsiteformsbounds.PermissionStatementMaxLength); err != nil {
-		return Definition{}, err
-	}
-	if !in.Content.Email && (in.Content.FirstName || in.Content.PermissionStatement != "") {
-		return Definition{}, validation.RefuseField(fieldname.Email, "onsiteforms: an email field is required for the first name and permission fields", i18n.ErrorsEmailRequired)
 	}
 	if err := validation.Range(fieldname.Definition+"."+fieldname.ScrollPercent, int(in.DisplayRules.ScrollPercent), onsiteformsbounds.ScrollPercentMin, onsiteformsbounds.ScrollPercentMax); err != nil {
 		return Definition{}, err
@@ -164,7 +180,7 @@ func (versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.Onsit
 }
 
 func (versioned) Equal(v *ent.OnsiteFormVersion, def Definition) bool {
-	return v.Content == def.Content && v.DisplayRules == def.DisplayRules && v.Audience == def.Audience && sameSegment(v.SegmentID, def.SegmentID)
+	return v.Content.Equal(def.Content) && v.DisplayRules == def.DisplayRules && v.Audience == def.Audience && sameSegment(v.SegmentID, def.SegmentID)
 }
 
 func sameSegment(a, b *int64) bool {
@@ -194,8 +210,14 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	return v.ID, nil
 }
 
-func (versioned) Publishable(context.Context, *ent.WorkspaceLocked, *ent.OnsiteForm, *ent.OnsiteFormVersion) error {
-	return nil
+func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
+	issue, err := version.Content.Check(form.Format == onsiteform.FormatPopup)
+	if err != nil || issue == nil {
+		return err
+	}
+	field := fieldname.Definition + "." + fieldname.Content + issue.Path
+	return validation.RefuseField(field, "onsiteforms: invalid document", i18n.ErrorsOnsiteFormContentInvalid).
+		Args(map[string]any{"Reason": issue.Reason})
 }
 
 func (versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, form *ent.OnsiteForm) error {

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
@@ -82,7 +83,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -184,6 +187,7 @@ import (
 // goverter:extend nilFrequencyCapPeriodMinutes
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
+// goverter:extend onsiteFormVersionNumber
 // goverter:extend nilSchedule
 // goverter:extend nilScheduleOf
 // goverter:extend jsonObject
@@ -280,6 +284,39 @@ type Converter interface {
 	// goverter:map ID ID | EntityID
 	// goverter:map Revision Revision | revision
 	OnsiteFormToResource(source *ent.OnsiteForm) siteapi.SiteOnsiteFormResource
+
+	// goverter:enum:transform value
+	OnsiteFormActivityState(source onsiteform.ActivityState) siteapi.SiteOnsiteFormActivityState
+
+	// goverter:map ID ID | EntityID
+	// goverter:map Revision Revision | revision
+	// goverter:map LiveVersion LiveVersion | onsiteFormVersionNumber
+	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
+	// goverter:map . Definition | editableOnsiteForm
+	OnsiteFormDetail(source *ent.OnsiteForm) *siteapi.SiteOnsiteFormDetail
+
+	// goverter:enum:transform value
+	OnsiteFormAudience(source onsiteformdef.Audience) siteapi.SiteOnsiteFormAudience
+
+	// goverter:useEmptyOnNil:slice
+	OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *siteapi.SiteOnsiteFormsListOK
+
+	// goverter:map ID ID | EntityID
+	// goverter:map Revision Revision | revision
+	// goverter:map LiveVersion LiveVersion | onsiteFormVersionNumber
+	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
+	OnsiteFormListItem(source onsiteforms.ListItem) siteapi.SiteOnsiteFormListItem
+
+	OnsiteFormReport(source onsiteforms.Report) siteapi.OnsiteFormReport
+
+	// goverter:map Figures.Views Views
+	// goverter:map Figures.Closes Closes
+	// goverter:map Figures.Clicks Clicks
+	// goverter:map Figures.SubmitRate SubmitRate
+	// goverter:map Figures.Submits Submits
+	// goverter:map Figures.NewContacts NewContacts
+	// goverter:map Figures.EmailConfirmations EmailConfirmations
+	OnsiteFormReportDay(source onsiteforms.ReportDay) siteapi.OnsiteFormReportDay
 
 	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry
 	PostalFormat(source postaladdress.Format) siteapi.PostalAddressFormat
@@ -1374,6 +1411,8 @@ type Converter interface {
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
 	// goverter:useEmptyOnNil:slice
 	RuleDraftReviewToResource(source rules.Review) siteapi.RuleDraftReview
+	// goverter:useEmptyOnNil:slice
+	OnsiteFormReviewToResource(source versioneddefinition.Review) siteapi.SiteOnsiteFormReview
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
 	// goverter:map Host.Host Host | optNonEmpty
 	// goverter:map Host.URL URL | optNonEmpty
@@ -2023,6 +2062,13 @@ func nilScheduleOf(schedule broadcasts.Schedule) siteapi.NilBroadcastSchedule {
 		return siteapi.NilBroadcastSchedule{Null: true}
 	}
 	panic(fmt.Sprintf("unknown schedule %T", schedule))
+}
+
+func onsiteFormVersionNumber(v *ent.OnsiteFormVersion) siteapi.NilInt32 {
+	if v == nil {
+		return siteapi.NilInt32{Null: true}
+	}
+	return siteapi.NewNilInt32(narrow.Int32(v.Version))
 }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).

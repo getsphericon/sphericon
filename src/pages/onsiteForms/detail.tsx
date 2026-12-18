@@ -1,0 +1,65 @@
+import { Stack, Title } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { PageHeader } from '../../components/PageHeader.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
+import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
+import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { siteOnsiteFormsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
+import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
+import { FormLifecycleActions } from './actions.tsx'
+import { FormPublication } from './publication.tsx'
+import { OnsiteFormReport } from './report.tsx'
+import { OnsiteFormStatusLine } from './state.tsx'
+
+export function OnsiteFormDetailPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.onsiteForms.loadError)}>
+      <OnsiteFormDetail />
+    </QueryBoundary>
+  )
+}
+
+function OnsiteFormDetail() {
+  const { t } = useTranslation()
+  const kind = useResourceKind('onsiteForm')
+  const { workspaceId, onsiteFormId } = Route.useParams()
+  const { data: form } = useSuspenseQuery(
+    siteOnsiteFormsGetOptions({ path: { workspaceId, id: onsiteFormId } }),
+  )
+  return (
+    <Stack>
+      <PageHeader title={form.name} kind={kind}>
+        <FormPublication form={form} workspaceId={workspaceId}>
+          {form.archivedAt ? (
+            <ResourceActionsMenu label={t(($) => $.onsiteForms.actions)}>
+              <FormLifecycleActions form={form} workspaceId={workspaceId} />
+            </ResourceActionsMenu>
+          ) : (
+            <>
+              {form.format === 'popup' && form.definition && (
+                <EditLink target={{ to: editRoute.to, params: { workspaceId, onsiteFormId } }} />
+              )}
+              <ResourceActionsChevron label={t(($) => $.onsiteForms.actions)}>
+                <FormLifecycleActions form={form} workspaceId={workspaceId} />
+              </ResourceActionsChevron>
+            </>
+          )}
+        </FormPublication>
+      </PageHeader>
+      <OnsiteFormStatusLine form={form} />
+      <Stack component="section" aria-labelledby="onsite-form-report">
+        <Title id="onsite-form-report" order={2}>
+          {t(($) => $.onsiteForms.reportTitle, { name: form.name })}
+        </Title>
+        <OnsiteFormReport workspaceId={workspaceId} id={onsiteFormId} />
+      </Stack>
+    </Stack>
+  )
+}

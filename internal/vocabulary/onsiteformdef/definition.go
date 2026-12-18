@@ -1,15 +1,6 @@
 // Package onsiteformdef describes the data stored in an On-site form version.
 package onsiteformdef
 
-// Content is the public, immutable material rendered by the browser.
-type Content struct {
-	Title               string `json:"title"`
-	Description         string `json:"description,omitempty"`
-	Email               bool   `json:"email,omitempty"`
-	FirstName           bool   `json:"firstName,omitempty"`
-	PermissionStatement string `json:"permissionStatement,omitempty"`
-}
-
 // Rules hold the public conditions the browser uses to schedule display.
 type Rules struct {
 	Placement          string        `json:"placement,omitempty"`

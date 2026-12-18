@@ -143,7 +143,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	sqlDB := testhelper.ClosedDB(t)
 	bus := events.New(entclient.Core.New(sqlDB), time.Now, app.EventRegistry())
-	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil)
+	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil, nil)
 
 	err := h.CollectEventsCreate(
 		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),

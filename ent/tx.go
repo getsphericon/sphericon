@@ -150,6 +150,8 @@ type Tx struct {
 	OnsiteForm *OnsiteFormClient
 	// OnsiteFormAuthor is the client for interacting with the OnsiteFormAuthor builders.
 	OnsiteFormAuthor *OnsiteFormAuthorClient
+	// OnsiteFormDailyFigures is the client for interacting with the OnsiteFormDailyFigures builders.
+	OnsiteFormDailyFigures *OnsiteFormDailyFiguresClient
 	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
 	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
@@ -473,6 +475,7 @@ func (tx *Tx) init() {
 	tx.OAuthRefreshToken = NewOAuthRefreshTokenClient(tx.config)
 	tx.OnsiteForm = NewOnsiteFormClient(tx.config)
 	tx.OnsiteFormAuthor = NewOnsiteFormAuthorClient(tx.config)
+	tx.OnsiteFormDailyFigures = NewOnsiteFormDailyFiguresClient(tx.config)
 	tx.OnsiteFormVersion = NewOnsiteFormVersionClient(tx.config)
 	tx.Order = NewOrderClient(tx.config)
 	tx.OrderFact = NewOrderFactClient(tx.config)

@@ -61,6 +61,7 @@ import (
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -111,6 +112,7 @@ import (
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	orderorigin "github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -4338,6 +4340,53 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 	}
 	return siteapiSiteOAuthAuthorizationRequest
 }
+func (c *ConverterImpl) OnsiteFormActivityState(source onsiteform.ActivityState) site.SiteOnsiteFormActivityState {
+	var siteapiSiteOnsiteFormActivityState site.SiteOnsiteFormActivityState
+	switch source {
+	case onsiteform.ActivityStateActive:
+		siteapiSiteOnsiteFormActivityState = site.SiteOnsiteFormActivityStateActive
+	case onsiteform.ActivityStateInactive:
+		siteapiSiteOnsiteFormActivityState = site.SiteOnsiteFormActivityStateInactive
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormActivityState
+}
+func (c *ConverterImpl) OnsiteFormAudience(source onsiteformdef.Audience) site.SiteOnsiteFormAudience {
+	var siteapiSiteOnsiteFormAudience site.SiteOnsiteFormAudience
+	switch source {
+	case onsiteformdef.Anonymous:
+		siteapiSiteOnsiteFormAudience = site.SiteOnsiteFormAudienceAnonymous
+	case onsiteformdef.Everyone:
+		siteapiSiteOnsiteFormAudience = site.SiteOnsiteFormAudienceEveryone
+	case onsiteformdef.InSegment:
+		siteapiSiteOnsiteFormAudience = site.SiteOnsiteFormAudienceInSegment
+	case onsiteformdef.Known:
+		siteapiSiteOnsiteFormAudience = site.SiteOnsiteFormAudienceKnown
+	case onsiteformdef.NotInSegment:
+		siteapiSiteOnsiteFormAudience = site.SiteOnsiteFormAudienceNotInSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteOnsiteFormAudience
+}
+func (c *ConverterImpl) OnsiteFormDetail(source *ent.OnsiteForm) *site.SiteOnsiteFormDetail {
+	var pSiteapiSiteOnsiteFormDetail *site.SiteOnsiteFormDetail
+	if source != nil {
+		var siteapiSiteOnsiteFormDetail site.SiteOnsiteFormDetail
+		siteapiSiteOnsiteFormDetail.ID = EntityID((*source).ID)
+		siteapiSiteOnsiteFormDetail.Name = (*source).Name
+		siteapiSiteOnsiteFormDetail.Format = c.OnsiteFormFormat((*source).Format)
+		siteapiSiteOnsiteFormDetail.Revision = revision((*source).Revision)
+		siteapiSiteOnsiteFormDetail.ActivityState = c.OnsiteFormActivityState((*source).ActivityState)
+		siteapiSiteOnsiteFormDetail.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteOnsiteFormDetail.LiveVersion = onsiteFormVersionNumber((*source).LiveVersion())
+		siteapiSiteOnsiteFormDetail.DraftVersion = onsiteFormVersionNumber((*source).DraftVersion())
+		siteapiSiteOnsiteFormDetail.Definition = editableOnsiteForm(c, source)
+		pSiteapiSiteOnsiteFormDetail = &siteapiSiteOnsiteFormDetail
+	}
+	return pSiteapiSiteOnsiteFormDetail
+}
 func (c *ConverterImpl) OnsiteFormFormat(source onsiteform.Format) site.SiteOnsiteFormFormat {
 	var siteapiSiteOnsiteFormFormat site.SiteOnsiteFormFormat
 	switch source {
@@ -4354,6 +4403,54 @@ func (c *ConverterImpl) OnsiteFormFormat(source onsiteform.Format) site.SiteOnsi
 	}
 	return siteapiSiteOnsiteFormFormat
 }
+func (c *ConverterImpl) OnsiteFormListItem(source onsiteforms.ListItem) site.SiteOnsiteFormListItem {
+	var siteapiSiteOnsiteFormListItem site.SiteOnsiteFormListItem
+	siteapiSiteOnsiteFormListItem.ID = EntityID(source.ID)
+	siteapiSiteOnsiteFormListItem.Name = source.Name
+	siteapiSiteOnsiteFormListItem.Format = c.OnsiteFormFormat(source.Format)
+	siteapiSiteOnsiteFormListItem.Revision = revision(source.Revision)
+	siteapiSiteOnsiteFormListItem.ActivityState = c.OnsiteFormActivityState(source.ActivityState)
+	siteapiSiteOnsiteFormListItem.ArchivedAt = nilTimestamp(source.ArchivedAt)
+	siteapiSiteOnsiteFormListItem.LiveVersion = onsiteFormVersionNumber(source.LiveVersion)
+	siteapiSiteOnsiteFormListItem.DraftVersion = onsiteFormVersionNumber(source.DraftVersion)
+	siteapiSiteOnsiteFormListItem.Views = source.Views
+	siteapiSiteOnsiteFormListItem.SubmitRate = site.NewNilFloat64FromPtr(source.SubmitRate)
+	siteapiSiteOnsiteFormListItem.NewContacts = source.NewContacts
+	return siteapiSiteOnsiteFormListItem
+}
+func (c *ConverterImpl) OnsiteFormReport(source onsiteforms.Report) site.OnsiteFormReport {
+	var siteapiOnsiteFormReport site.OnsiteFormReport
+	siteapiOnsiteFormReport.Totals = c.onsiteformsFiguresToSiteapiOnsiteFormFigures(source.Totals)
+	if source.Daily != nil {
+		siteapiOnsiteFormReport.Daily = make([]site.OnsiteFormReportDay, len(source.Daily))
+		for i := 0; i < len(source.Daily); i++ {
+			siteapiOnsiteFormReport.Daily[i] = c.OnsiteFormReportDay(source.Daily[i])
+		}
+	}
+	return siteapiOnsiteFormReport
+}
+func (c *ConverterImpl) OnsiteFormReportDay(source onsiteforms.ReportDay) site.OnsiteFormReportDay {
+	var siteapiOnsiteFormReportDay site.OnsiteFormReportDay
+	siteapiOnsiteFormReportDay.Views = source.Figures.Views
+	siteapiOnsiteFormReportDay.Closes = source.Figures.Closes
+	siteapiOnsiteFormReportDay.Clicks = source.Figures.Clicks
+	siteapiOnsiteFormReportDay.SubmitRate = site.NewNilFloat64FromPtr(source.Figures.SubmitRate)
+	siteapiOnsiteFormReportDay.Submits = source.Figures.Submits
+	siteapiOnsiteFormReportDay.NewContacts = source.Figures.NewContacts
+	siteapiOnsiteFormReportDay.EmailConfirmations = source.Figures.EmailConfirmations
+	siteapiOnsiteFormReportDay.Day = source.Day
+	return siteapiOnsiteFormReportDay
+}
+func (c *ConverterImpl) OnsiteFormReviewToResource(source versioneddefinition.Review) site.SiteOnsiteFormReview {
+	var siteapiSiteOnsiteFormReview site.SiteOnsiteFormReview
+	siteapiSiteOnsiteFormReview.Revision = revision(source.Revision)
+	siteapiSiteOnsiteFormReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiSiteOnsiteFormReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+	for i := 0; i < len(source.Hosts); i++ {
+		siteapiSiteOnsiteFormReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
+	return siteapiSiteOnsiteFormReview
+}
 func (c *ConverterImpl) OnsiteFormToResource(source *ent.OnsiteForm) site.SiteOnsiteFormResource {
 	var siteapiSiteOnsiteFormResource site.SiteOnsiteFormResource
 	if source != nil {
@@ -4363,6 +4460,18 @@ func (c *ConverterImpl) OnsiteFormToResource(source *ent.OnsiteForm) site.SiteOn
 		siteapiSiteOnsiteFormResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteOnsiteFormResource
+}
+func (c *ConverterImpl) OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *site.SiteOnsiteFormsListOK {
+	var siteapiSiteOnsiteFormsListOK site.SiteOnsiteFormsListOK
+	siteapiSiteOnsiteFormsListOK.Items = make([]site.SiteOnsiteFormListItem, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteOnsiteFormsListOK.Items[i] = c.OnsiteFormListItem(source.Items[i])
+	}
+	siteapiSiteOnsiteFormsListOK.Page = count(source.Page)
+	siteapiSiteOnsiteFormsListOK.PageSize = count(source.PageSize)
+	siteapiSiteOnsiteFormsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteOnsiteFormsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteOnsiteFormsListOK
 }
 func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) site.OptOutMessage {
 	var siteapiOptOutMessage site.OptOutMessage
@@ -7927,6 +8036,17 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
+}
+func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsiteforms.Figures) site.OnsiteFormFigures {
+	var siteapiOnsiteFormFigures site.OnsiteFormFigures
+	siteapiOnsiteFormFigures.Views = source.Views
+	siteapiOnsiteFormFigures.Closes = source.Closes
+	siteapiOnsiteFormFigures.Clicks = source.Clicks
+	siteapiOnsiteFormFigures.SubmitRate = site.NewNilFloat64FromPtr(source.SubmitRate)
+	siteapiOnsiteFormFigures.Submits = source.Submits
+	siteapiOnsiteFormFigures.NewContacts = source.NewContacts
+	siteapiOnsiteFormFigures.EmailConfirmations = source.EmailConfirmations
+	return siteapiOnsiteFormFigures
 }
 func (c *ConverterImpl) orderoriginRuleToSiteapiSiteOrderFeedRule(source orderorigin.Rule) site.SiteOrderFeedRule {
 	var siteapiSiteOrderFeedRule site.SiteOrderFeedRule

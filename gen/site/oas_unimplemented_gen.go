@@ -1829,6 +1829,13 @@ func (UnimplementedHandler) SiteOAuthDescribe(ctx context.Context, params SiteOA
 	return r, ht.ErrNotImplemented
 }
 
+// SiteOnsiteFormReportsGet implements SiteOnsiteFormReports_get operation.
+//
+// GET /workspaces/{workspaceId}/onsite-forms/{id}/report
+func (UnimplementedHandler) SiteOnsiteFormReportsGet(ctx context.Context, params SiteOnsiteFormReportsGetParams) (r *OnsiteFormReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOnsiteFormsArchive implements SiteOnsiteForms_archive operation.
 //
 // Archive the form and stop accepting submissions from all versions immediately.
@@ -1856,12 +1863,57 @@ func (UnimplementedHandler) SiteOnsiteFormsDeactivate(ctx context.Context, param
 	return r, ht.ErrNotImplemented
 }
 
+// SiteOnsiteFormsGet implements SiteOnsiteForms_get operation.
+//
+// Read the form's activity and editable definition, including for archived forms.
+//
+// GET /workspaces/{workspaceId}/onsite-forms/{id}
+func (UnimplementedHandler) SiteOnsiteFormsGet(ctx context.Context, params SiteOnsiteFormsGetParams) (r *SiteOnsiteFormDetail, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsList implements SiteOnsiteForms_list operation.
+//
+// List a Workspace's kept or archived On-site forms.
+//
+// GET /workspaces/{workspaceId}/onsite-forms
+func (UnimplementedHandler) SiteOnsiteFormsList(ctx context.Context, params SiteOnsiteFormsListParams) (r *SiteOnsiteFormsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsPreview implements SiteOnsiteForms_preview operation.
+//
+// Issue a temporary preview of the saved revision.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/preview
+func (UnimplementedHandler) SiteOnsiteFormsPreview(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPreviewParams) (r *SiteOnsiteFormPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
 //
 // Make the approved definition live.
 //
 // POST /workspaces/{workspaceId}/onsite-forms/{id}/publish
 func (UnimplementedHandler) SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsRevert implements SiteOnsiteForms_revert operation.
+//
+// Drop the named draft and its approvals while keeping the live version.
+//
+// POST /workspaces/{workspaceId}/onsite-forms/{id}/revert
+func (UnimplementedHandler) SiteOnsiteFormsRevert(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsRevertParams) (r *SiteOnsiteFormResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOnsiteFormsReview implements SiteOnsiteForms_review operation.
+//
+// Review a saved draft or the live version that would be reactivated.
+//
+// GET /workspaces/{workspaceId}/onsite-forms/{id}/review
+func (UnimplementedHandler) SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (r *SiteOnsiteFormReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1879,7 +1931,7 @@ func (UnimplementedHandler) SiteOnsiteFormsUnarchive(ctx context.Context, params
 // Save the next draft.
 //
 // PUT /workspaces/{workspaceId}/onsite-forms/{id}
-func (UnimplementedHandler) SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (r *SiteOnsiteFormResource, _ error) {
+func (UnimplementedHandler) SiteOnsiteFormsUpdate(ctx context.Context, req *SiteOnsiteFormInput, params SiteOnsiteFormsUpdateParams) (r *SiteOnsiteFormDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

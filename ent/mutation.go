@@ -79,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -240,6 +241,7 @@ const (
 	TypeOAuthRefreshToken             = "OAuthRefreshToken"
 	TypeOnsiteForm                    = "OnsiteForm"
 	TypeOnsiteFormAuthor              = "OnsiteFormAuthor"
+	TypeOnsiteFormDailyFigures        = "OnsiteFormDailyFigures"
 	TypeOnsiteFormVersion             = "OnsiteFormVersion"
 	TypeOrder                         = "Order"
 	TypeOrderFact                     = "OrderFact"
@@ -22086,6 +22088,373 @@ func (m *OnsiteFormAuthorMutation) OldField(ctx context.Context, name string) (e
 		return m.OldApprovedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown OnsiteFormAuthor field %s", name)
+}
+
+// OnsiteFormDailyFiguresMutation represents an operation that mutates the OnsiteFormDailyFigures nodes in the graph.
+type OnsiteFormDailyFiguresMutation struct {
+	onsiteformdailyfigures.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*OnsiteFormDailyFigures, error)
+}
+
+var _ ent.Mutation = (*OnsiteFormDailyFiguresMutation)(nil)
+
+// onsiteformdailyfiguresOption allows management of the mutation configuration using functional options.
+type onsiteformdailyfiguresOption func(*OnsiteFormDailyFiguresMutation)
+
+// newOnsiteFormDailyFiguresMutation creates new mutation for the OnsiteFormDailyFigures entity.
+func newOnsiteFormDailyFiguresMutation(c config, op Op, opts ...onsiteformdailyfiguresOption) *OnsiteFormDailyFiguresMutation {
+	m := &OnsiteFormDailyFiguresMutation{
+		Mutation: *onsiteformdailyfigures.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OnsiteFormDailyFigures entities.
+func (m *OnsiteFormDailyFiguresMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OnsiteFormDailyFiguresMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withOnsiteFormDailyFiguresID sets the ID field of the mutation.
+func withOnsiteFormDailyFiguresID(id int64) onsiteformdailyfiguresOption {
+	return func(m *OnsiteFormDailyFiguresMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OnsiteFormDailyFigures
+		)
+		m.oldValue = func(ctx context.Context) (*OnsiteFormDailyFigures, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OnsiteFormDailyFigures.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOnsiteFormDailyFigures sets the old OnsiteFormDailyFigures of the mutation.
+func withOnsiteFormDailyFigures(node *OnsiteFormDailyFigures) onsiteformdailyfiguresOption {
+	return func(m *OnsiteFormDailyFiguresMutation) {
+		m.oldValue = func(context.Context) (*OnsiteFormDailyFigures, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OnsiteFormDailyFiguresMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OnsiteFormDailyFiguresMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OnsiteFormDailyFiguresMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().OnsiteFormDailyFigures.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldOnsiteFormID returns the old "onsite_form_id" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldOnsiteFormID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOnsiteFormID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOnsiteFormID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnsiteFormID: %w", err)
+	}
+	return oldValue.OnsiteFormID, nil
+}
+
+// OldVersionID returns the old "version_id" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldVersionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVersionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVersionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersionID: %w", err)
+	}
+	return oldValue.VersionID, nil
+}
+
+// OldDay returns the old "day" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldDay(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// OldDevice returns the old "device" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldDevice(ctx context.Context) (v onsiteformdailyfigures.Device, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDevice is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDevice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDevice: %w", err)
+	}
+	return oldValue.Device, nil
+}
+
+// OldViews returns the old "views" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldViews(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldViews is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldViews requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldViews: %w", err)
+	}
+	return oldValue.Views, nil
+}
+
+// OldCloses returns the old "closes" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldCloses(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCloses is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCloses requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCloses: %w", err)
+	}
+	return oldValue.Closes, nil
+}
+
+// OldClicks returns the old "clicks" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldClicks(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClicks is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClicks requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClicks: %w", err)
+	}
+	return oldValue.Clicks, nil
+}
+
+// OldSubmits returns the old "submits" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldSubmits(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSubmits is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSubmits requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubmits: %w", err)
+	}
+	return oldValue.Submits, nil
+}
+
+// OldNewContacts returns the old "new_contacts" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldNewContacts(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNewContacts is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNewContacts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNewContacts: %w", err)
+	}
+	return oldValue.NewContacts, nil
+}
+
+// OldEmailConfirmations returns the old "email_confirmations" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldEmailConfirmations(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEmailConfirmations is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEmailConfirmations requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailConfirmations: %w", err)
+	}
+	return oldValue.EmailConfirmations, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OnsiteFormDailyFiguresMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case onsiteformdailyfigures.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case onsiteformdailyfigures.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case onsiteformdailyfigures.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case onsiteformdailyfigures.FieldOnsiteFormID:
+		return m.OldOnsiteFormID(ctx)
+	case onsiteformdailyfigures.FieldVersionID:
+		return m.OldVersionID(ctx)
+	case onsiteformdailyfigures.FieldDay:
+		return m.OldDay(ctx)
+	case onsiteformdailyfigures.FieldDevice:
+		return m.OldDevice(ctx)
+	case onsiteformdailyfigures.FieldViews:
+		return m.OldViews(ctx)
+	case onsiteformdailyfigures.FieldCloses:
+		return m.OldCloses(ctx)
+	case onsiteformdailyfigures.FieldClicks:
+		return m.OldClicks(ctx)
+	case onsiteformdailyfigures.FieldSubmits:
+		return m.OldSubmits(ctx)
+	case onsiteformdailyfigures.FieldNewContacts:
+		return m.OldNewContacts(ctx)
+	case onsiteformdailyfigures.FieldEmailConfirmations:
+		return m.OldEmailConfirmations(ctx)
+	}
+	return nil, fmt.Errorf("unknown OnsiteFormDailyFigures field %s", name)
 }
 
 // OnsiteFormVersionMutation represents an operation that mutates the OnsiteFormVersion nodes in the graph.

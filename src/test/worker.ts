@@ -7,6 +7,7 @@ import {
   handleSiteIdentitiesList,
   handleSiteLegalDocumentsSignupItems,
   handleSiteOptionalConsentsList,
+  handleSiteOnsiteFormReportsGet,
   handleSitePasskeyLoginBegin,
   handleSitePasskeysList,
   handleSiteUserGetMe,
@@ -37,6 +38,21 @@ export const worker = setupWorker(
   // ...and their Passkeys; by default none, and a password to prove with.
   handleSitePasskeysList({
     body: { items: [], available: true, passwordSet: true, identityProofFresh: false },
+  }),
+  // An on-site form without report activity has no recorded views or submissions.
+  handleSiteOnsiteFormReportsGet({
+    body: {
+      totals: {
+        views: 0,
+        closes: 0,
+        clicks: 0,
+        submits: 0,
+        newContacts: 0,
+        submitRate: null,
+        emailConfirmations: 0,
+      },
+      daily: [],
+    },
   }),
   // The Workspace navigation counts what needs attention; by default nothing does.
   handleSiteAttentionGet({ body: { items: [] } }),

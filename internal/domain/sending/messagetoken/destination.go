@@ -55,8 +55,9 @@ type unsubClaims struct {
 }
 
 type confirmClaims struct {
-	ExpiresAt               int64 `json:"exp"`
-	FormEngagementConsentAt int64 `json:"formEngagementConsentAt,omitempty"`
+	ExpiresAt               int64                        `json:"exp"`
+	FormEngagementConsentAt int64                        `json:"formEngagementConsentAt,omitempty"`
+	Form                    *linktarget.ConfirmationForm `json:"form,omitempty"`
 
 	Destination string `json:"dest"`
 	WorkspaceID int64  `json:"ws,string"`
@@ -72,7 +73,7 @@ func (c confirmClaims) target() (linktarget.Confirmation, error) {
 	case c.WorkspaceID == 0:
 		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
 	}
-	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt}, nil
+	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt, Form: c.Form}, nil
 }
 
 // unsubToken seals a scoped unsubscribe token.
@@ -128,7 +129,7 @@ func (t *Tracker) confirmToken(target linktarget.Confirmation) (string, error) {
 		Destination:             target.Destination,
 		WorkspaceID:             target.WorkspaceID,
 		ContactID:               target.ContactID,
-		FormEngagementConsentAt: target.FormEngagementConsentAt,
+		FormEngagementConsentAt: target.FormEngagementConsentAt, Form: target.Form,
 	})
 }
 

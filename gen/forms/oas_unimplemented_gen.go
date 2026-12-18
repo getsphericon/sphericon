@@ -49,13 +49,22 @@ func (UnimplementedHandler) FormContentRead(ctx context.Context, params FormCont
 	return r, ht.ErrNotImplemented
 }
 
+// FormPreviewRead implements formPreviewRead operation.
+//
+// Read a saved draft with a valid preview reference, without caching.
+//
+// POST /preview
+func (UnimplementedHandler) FormPreviewRead(ctx context.Context, req *FormPreviewInput) (r *FormPreviewContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // FormSubmitCreate implements formSubmitCreate operation.
 //
-// Accept answers against the displayed version once per filling.
+// Accept answers against the displayed version once per filling or offer an email suggestion.
 //
 // POST /submit
-func (UnimplementedHandler) FormSubmitCreate(ctx context.Context, req *FormSubmitInput) error {
-	return ht.ErrNotImplemented
+func (UnimplementedHandler) FormSubmitCreate(ctx context.Context, req *FormSubmitInput) (r FormSubmitCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.

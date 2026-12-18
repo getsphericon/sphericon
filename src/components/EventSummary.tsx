@@ -1,10 +1,11 @@
 import { Text, Tooltip } from '@mantine/core'
 import { linkOptions } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { SendingSourceKind, SystemEventAction } from '../generated/site/types.gen.ts'
 import type { JsonObject, SiteEventResource } from '../generated/site/types.gen.ts'
 import { Route as automationReportRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as onsiteFormRoute } from '../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { broadcastRoutes } from '../utils/broadcastRoutes.ts'
 import { displayValue } from '../utils/displayValue.ts'
@@ -51,10 +52,21 @@ export function EventSummary({ workspaceId, event }: Row) {
       return <EnrollmentChange {...row} verb={t(($) => $.eventRows.reachedGoalOf)} />
     case SystemEventAction.AUTOMATION_EXITED:
       return <EnrollmentChange {...row} verb={t(($) => $.eventRows.left)} />
+    case SystemEventAction.ONSITE_FORM_SUBMITTED:
+      return <OnsiteFormSubmit {...row} />
     case SystemEventAction.EMAIL_RESUBSCRIBED:
       return <Resubscribed {...row} />
     case PAGE_VIEW_ACTION:
       return <PageView event={event} />
+    default:
+      return <MessageEventSummary {...row} />
+  }
+}
+
+function MessageEventSummary(row: Row) {
+  const { t } = useTranslation()
+  const { event } = row
+  switch (event.action) {
     case SystemEventAction.EMAIL_SENT:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.wasSent)} />
     case SystemEventAction.EMAIL_DELIVERED:
@@ -87,6 +99,30 @@ export function EventSummary({ workspaceId, event }: Row) {
 // text is a property of the Event as text, undefined when it is absent or empty.
 function text(properties: JsonObject | null | undefined, key: string): string | undefined {
   return displayValue(properties?.[key])
+}
+
+function OnsiteFormSubmit({ workspaceId, event }: Row) {
+  const { t } = useTranslation()
+  const formId = text(event.properties, 'formId')
+  const formName = text(event.properties, 'formName')
+  const version = text(event.properties, 'version') ?? text(event.properties, 'versionId')
+  if (!formId || !version) {
+    return <EventActionName action={event.action} />
+  }
+  const link = linkOptions({
+    to: onsiteFormRoute.to,
+    params: { workspaceId, onsiteFormId: formId },
+  })
+  return (
+    <Text span inherit>
+      <Trans
+        t={t}
+        i18nKey={($) => $.eventRows.onsiteFormSubmitted}
+        components={{ formLink: <AnchorLink {...link} /> }}
+        values={{ name: formName ?? formId, version }}
+      />
+    </Text>
+  )
 }
 
 // subjectOf is the subject of the email an Event is about, undefined when its message kept none.

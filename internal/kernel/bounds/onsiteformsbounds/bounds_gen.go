@@ -3,29 +3,22 @@
 // Package onsiteformsbounds is the bounds of the contract that its owner checks (ADR 0264).
 package onsiteformsbounds
 
+// ResponsePage is the page URL accepted in a Form submission.
+// From forms FormResponseContext.page.
+const (
+	ResponsePageMaxLength = 2048
+)
+
+// ResponseEntryReferrer is the entry referrer accepted in a Form submission.
+// From forms FormResponseContext.entryReferrer.
+const (
+	ResponseEntryReferrerMaxLength = 2048
+)
+
 // FirstName is the first name accepted in a Form submission.
 // From forms FormSubmitInput.firstName.
 const (
 	FirstNameMaxLength = 255
-)
-
-// Title is the text at the top of an On-site form.
-// From site SiteOnsiteFormDefinition.title.
-const (
-	TitleMinLength = 1
-	TitleMaxLength = 200
-)
-
-// Description is the explanatory text of an On-site form.
-// From site SiteOnsiteFormDefinition.description.
-const (
-	DescriptionMaxLength = 2000
-)
-
-// PermissionStatement is the permission text displayed on the form.
-// From site SiteOnsiteFormDefinition.permissionStatement.
-const (
-	PermissionStatementMaxLength = 2000
 )
 
 // DelaySeconds is the delay after page load before an On-site form can show.
@@ -57,15 +50,13 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"FirstNameMaxLength":           {"internal/domain/orchestration/onsiteforms"},
-	"TitleMinLength":               {"internal/domain/orchestration/onsiteforms"},
-	"TitleMaxLength":               {"internal/domain/orchestration/onsiteforms"},
-	"DescriptionMaxLength":         {"internal/domain/orchestration/onsiteforms"},
-	"PermissionStatementMaxLength": {"internal/domain/orchestration/onsiteforms"},
-	"DelaySecondsMin":              {"internal/domain/orchestration/onsiteforms"},
-	"DelaySecondsMax":              {"internal/domain/orchestration/onsiteforms"},
-	"ScrollPercentMin":             {"internal/domain/orchestration/onsiteforms"},
-	"ScrollPercentMax":             {"internal/domain/orchestration/onsiteforms"},
-	"MinPagesMin":                  {"internal/domain/orchestration/onsiteforms"},
-	"CloseFrequencyDaysMin":        {"internal/domain/orchestration/onsiteforms"},
+	"ResponsePageMaxLength":          {"internal/domain/orchestration/onsiteforms", "packages/analytics/src"},
+	"ResponseEntryReferrerMaxLength": {"internal/domain/orchestration/onsiteforms", "packages/analytics/src"},
+	"FirstNameMaxLength":             {"internal/domain/orchestration/onsiteforms"},
+	"DelaySecondsMin":                {"internal/domain/orchestration/onsiteforms"},
+	"DelaySecondsMax":                {"internal/domain/orchestration/onsiteforms"},
+	"ScrollPercentMin":               {"internal/domain/orchestration/onsiteforms"},
+	"ScrollPercentMax":               {"internal/domain/orchestration/onsiteforms"},
+	"MinPagesMin":                    {"internal/domain/orchestration/onsiteforms"},
+	"CloseFrequencyDaysMin":          {"internal/domain/orchestration/onsiteforms"},
 }

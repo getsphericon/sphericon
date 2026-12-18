@@ -157,6 +157,7 @@ var owners = map[string]string{
 	"OAuthRefreshToken":             "internal/domain/identity/apitokens",
 	"OnsiteForm":                    onsiteFormsPath,
 	"OnsiteFormVersion":             onsiteFormsPath,
+	"OnsiteFormDailyFigures":        onsiteFormsPath,
 	"OnsiteFormAuthor":              onsiteFormsPath,
 	"Order":                         ordersPath,
 	"OrderFact":                     ordersPath,
