@@ -570,6 +570,7 @@ var infraPackage = do.Package(
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			OrderImport:           do.MustInvoke[*orderimport.UseCase](i),
+			Connections:           do.MustInvoke[*connections.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
@@ -884,7 +885,7 @@ var identityPackage = do.Package(
 	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
 		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
-			do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Idempotency-Keys of the external API (ADR 0222).
 	do.Lazy(func(i do.Injector) (*idempotencykeys.Module, error) {
@@ -1334,7 +1335,7 @@ var usecasePackage = do.Package(
 	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
@@ -1359,7 +1360,7 @@ var usecasePackage = do.Package(
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1491,7 +1492,7 @@ var surfacesPackage = do.Package(
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
 	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
-		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*admission.Module](i), do.MustInvoke[apiexternal.Deps](i)), nil
+		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[apiexternal.Deps](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*externalAPI, error) {
 		h, err := server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))

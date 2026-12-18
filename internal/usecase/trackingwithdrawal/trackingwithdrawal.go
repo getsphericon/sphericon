@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -37,17 +38,20 @@ import (
 // UseCase is the withdrawals of tracking over the event bus, the Outbound messages and the Orders,
 // and the reach-back of a refusal.
 type UseCase struct {
-	bus       *events.Bus
-	messages  *outboundmessages.Module
-	orders    *orders.Module
-	reachBack *reachbackunchecked.Module
+	bus         *events.Bus
+	withdrawals *outboundmessagesunchecked.Module
+	orders      *orders.Module
+	reachBack   *reachbackunchecked.Module
 }
 
 // New returns the withdrawals over the Outbound messages and the Orders, whose reach-back also
-// clears the Automations' kept copies of what it deletes. It builds the reach-back (ADR 0110: only
-// a use case imports it).
-func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module) *UseCase {
-	return &UseCase{bus: bus, messages: messages, orders: credits, reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits)}
+// clears the Automations' kept copies of what it deletes, on the clock a withdrawal records its
+// moment by. It builds the withdrawals and the reach-back (ADR 0110: only a use case imports them).
+func New(bus *events.Bus, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, now func() time.Time) *UseCase {
+	return &UseCase{
+		bus: bus, withdrawals: outboundmessagesunchecked.New(messages, now), orders: credits,
+		reachBack: reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, now),
+	}
 }
 
 // Refusal is the Destination that refused tracking, in the form its consent is stored in.
@@ -82,7 +86,7 @@ func (u *UseCase) Withdraw(ctx context.Context, s *ent.Scoped, r Refusal) error 
 
 // Ungranted is a run of the withdrawal by the default: the messages created up to Before, after the
 // message id After, in up to Batches transactions of Limit messages each
-// (outboundmessages.WithdrawUngrantedIn).
+// (outboundmessagesunchecked.Module.WithdrawUngrantedIn).
 type Ungranted struct {
 	Before  time.Time
 	After   int64
@@ -108,7 +112,7 @@ func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungra
 	out := Progress{Last: in.After, More: true}
 	for range in.Batches {
 		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-			taken, err := u.messages.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
+			taken, err := u.withdrawals.WithdrawUngrantedIn(ctx, ts, outboundmessagesunchecked.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
 			if err != nil {
 				return err
 			}

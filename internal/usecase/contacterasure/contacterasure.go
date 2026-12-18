@@ -27,6 +27,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -238,8 +239,9 @@ type UseCase struct {
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
 // to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
 // Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
-// (reachbackunchecked). The Automations and the Topics name what an opt-out is of.
-func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module, topicsModule *topics.Module) *UseCase {
+// (reachbackunchecked) on the clock its withdrawal records its moment by. The Automations and the
+// Topics name what an opt-out is of.
+func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module, topicsModule *topics.Module, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, segments: segmentCatalogue, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
 		automations: automationsunchecked.New(bus), automationsRead: automationsModule, topicsRead: topicsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
@@ -247,7 +249,7 @@ func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module,
 		contacts:      contactsunchecked.New(people),
 		visitors:      visitorsunchecked.New(),
 		stamps:        consentstampsunchecked.New(),
-		outbound:      outboundmessagesunchecked.New(),
+		outbound:      outboundmessagesunchecked.New(messages, now),
 		counts:        frequencycapunchecked.New(),
 		captured:      capturedmessagesunchecked.New(),
 		optOuts:       unsubscribesunchecked.New(),
@@ -257,7 +259,7 @@ func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module,
 		chats:         chats,
 		tracking:      tracking,
 		trackingSteps: engagementtrackingunchecked.New(),
-		reachBack:     reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits),
+		reachBack:     reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, now),
 	}
 }
 

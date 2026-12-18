@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -33,8 +34,8 @@ func EventConsumers() []events.Consumer {
 		{Wants: observesMessage, Job: observeMessage, Replay: events.RetainForReplay[MessageObservationArgs](1)},
 		{Wants: isOrder, Job: projectOrder},
 		// An order Event's Rule and Trigger jobs are queued by the orders job (ADR 0235).
-		{Wants: triggers, Job: evaluateTrigger, QueuedBy: OrderEventArgs{}.Kind()},
-		{Wants: firesRules, Job: evaluateRules, QueuedBy: OrderEventArgs{}.Kind()},
+		{Wants: reactions.Reactive, Job: evaluateTrigger, QueuedBy: OrderEventArgs{}.Kind()},
+		{Wants: rules.Fires, Job: evaluateRules, QueuedBy: OrderEventArgs{}.Kind()},
 		{Wants: events.ReachesWebhooks, Job: events.EnvelopeJob[WebhookEventArgs]},
 		{Wants: countsOnBroadcast, Job: func(p events.Published) (river.JobArgs, error) {
 			e, _ := p.Event.(*contactevents.MessageUnsubscribed) // countsOnBroadcast established the type.
@@ -78,27 +79,6 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 		return err
 	}
 	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
-}
-
-// triggers wants an Event a Contact's Automations may react to: one with a Contact, live (history,
-// a Backfill or an import's, enrolls nobody, ends no Enrollment and wakes no Wait for event:
-// events.IsHistory) and made by a person (a scanner's open or click neither enrolls nor ends an
-// Enrollment, ADR 0053). An administrative action (an Audit entry) is never one.
-func triggers(p events.Published) bool {
-	if events.IsHistory(p.Envelope) {
-		return false
-	}
-	return p.Projected && p.Projection.ContactID != 0 && !p.Projection.Machine &&
-		!p.Projection.ReactionSuppressed && !events.NonreactiveOutcome(p.Projection.Action, p.Projection.Properties)
-}
-
-// firesRules wants what triggers wants, except an event a Rule's Action published (its envelope
-// carries CausedBy): Rules never chain (ADR 0054); and an event a write through an Agent connection
-// without mcp:send published (its envelope carries SendLocked), which starts nothing that sends
-// (ADR 0132).
-func firesRules(p events.Published) bool {
-	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && triggers(p) &&
-		rules.PermitsOccurrence(p.Projection.Action, p.Projection.Properties)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the
@@ -175,7 +155,7 @@ func projectOrder(p events.Published) (river.JobArgs, error) {
 	args := OrderEventArgs{WorkspaceID: p.Envelope.WorkspaceID, FinancialInput: in}
 	// The producer's own filters decide which jobs wait: a loaded history starts no Rule and no
 	// Automation.
-	evaluateRules, triggersToo := firesRules(p), triggers(p)
+	evaluateRules, triggersToo := rules.Fires(p), reactions.Reactive(p)
 	if evaluateRules || triggersToo {
 		args.Reactions = &OrderReactionInput{
 			RowID: p.EventRowID, RecordedAt: p.Envelope.RecordedAt,

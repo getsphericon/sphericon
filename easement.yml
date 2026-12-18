@@ -150,6 +150,7 @@ forbid_symbol:
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
       - internal/domain/sending/connections/compatibility.go
+      - internal/domain/sending/connections/order_sync.go # the store Connections the order sweep reconciles, across Workspaces
       - internal/domain/sending/connections/secrets.go
       - internal/domain/sending/connections/withdrawal.go
       - internal/domain/sending/frequencycap/*.go
@@ -608,8 +609,11 @@ components:
   domain-sending-unchecked:
     in: ['internal/domain/sending/**/*unchecked']
     priority: 1
-    allow_importers: *unchecked-importers
-    because: *unchecked-because
+    # The reach-back (reachbackunchecked) withdraws the tracking of the messages it reaches through
+    # the Outbound messages' unchecked withdrawal, which keeps its check to the end of the chain.
+    allow_importers:
+      [usecase, usecase-userremoval, usecase-contacterasure, domain-orchestration-unchecked]
+    because: an unchecked operation leaves its check to the use case that calls it (ADR 0110), so only a use case of the core imports it, after the check, or an unchecked operation of orchestration that only a use case imports in turn (a refusal's reach-back withdraws the tracking of the messages it reaches, reachbackunchecked); call the use case
   domain-orchestration-unchecked:
     in: ['internal/domain/orchestration/**/*unchecked']
     priority: 1

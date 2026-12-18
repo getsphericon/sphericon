@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -50,11 +51,11 @@ func TestAnOpenThatMeetsTheWithdrawalByTheDefaultWaitsAndRecordsNothing(t *testi
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	token := openToken(t, env, fixtures.OutboundMessageTrackingSampleID)
-	out := testhelper.Module[*outboundmessages.Module](env)
+	out := outboundmessagesunchecked.New(testhelper.Module[*outboundmessages.Module](env), time.Now)
 
 	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the withdrawal by the default is the write under test: the open must wait for it and record nothing
-		_, err := out.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedPage{Before: time.Now(), Limit: outboundmessages.UngrantedBatch})
+		_, err := out.WithdrawUngrantedIn(ctx, ts, outboundmessagesunchecked.UngrantedPage{Before: time.Now(), Limit: outboundmessages.UngrantedBatch})
 		return err
 	})
 	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "open", Run: func() error {

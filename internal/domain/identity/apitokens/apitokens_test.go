@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -103,7 +104,7 @@ func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {
 
 // bootstrapModule is the module of an Instance whose bootstrap token is configured ("" for none).
 func bootstrapModule(env *testhelper.TestEnv, configured string) *apitokens.Module {
-	return apitokens.New(env.Unscoped, testhelper.Module[*workspaces.Module](env), testhelper.Module[*oauthclients.Module](env), configured, time.Now)
+	return apitokens.New(env.Unscoped, testhelper.Module[*workspaces.Module](env), testhelper.Module[*oauthclients.Module](env), testhelper.Module[*admission.Module](env), configured, time.Now)
 }
 
 // The bootstrap mints the first token, with no caller token to name a Workspace: into the oldest

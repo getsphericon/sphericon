@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
+	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -51,6 +52,7 @@ type Module struct {
 	ent        *ent.Unscoped
 	workspaces *workspaces.Module
 	clients    *oauthclients.Module
+	admit      *admission.Module
 	// bootstrapToken is the Instance's bootstrap token (SPHERICON_BOOTSTRAP_TOKEN), "" for none.
 	bootstrapToken string
 	now            func() time.Time
@@ -58,10 +60,10 @@ type Module struct {
 
 // New builds the module over the ent client, which opens the transaction of an exchange, the
 // Workspaces the bootstrap mints into, the OAuth clients whose codes an exchange claims, the
-// Instance's bootstrap token ("" when it has none) and the Instance clock, which a token is revoked
-// and an exchange expires by.
-func New(client *ent.Unscoped, ws *workspaces.Module, clients *oauthclients.Module, bootstrapToken string, now func() time.Time) *Module {
-	return &Module{ent: client, workspaces: ws, clients: clients, bootstrapToken: bootstrapToken, now: now}
+// Instance's bootstrap token ("" when it has none), the Instance clock, which a token is revoked
+// and expires and an exchange expires by, and the admission of a User's own token (Authenticate).
+func New(client *ent.Unscoped, ws *workspaces.Module, clients *oauthclients.Module, admit *admission.Module, bootstrapToken string, now func() time.Time) *Module {
+	return &Module{ent: client, workspaces: ws, clients: clients, admit: admit, bootstrapToken: bootstrapToken, now: now}
 }
 
 // Issued is what an exchange issues: the access token, the refresh token that replaces it and

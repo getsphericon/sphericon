@@ -4,13 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -38,26 +36,26 @@ type SweepStoreOrdersArgs struct{}
 
 func (SweepStoreOrdersArgs) Kind() string { return "store_orders_sweep" }
 
+// SweepStoreOrdersWorker queues a reconciliation of every store Connection that takes its orders
+// (connections.Module.OrderSyncDue).
 type SweepStoreOrdersWorker struct {
 	river.WorkerDefaults[SweepStoreOrdersArgs]
 
-	ent *ent.Unscoped
+	unscoped    *ent.Unscoped
+	connections *connections.Module
 }
 
-func NewSweepStoreOrdersWorker(client *ent.Unscoped) *SweepStoreOrdersWorker {
-	return &SweepStoreOrdersWorker{ent: client}
+func NewSweepStoreOrdersWorker(unscoped *ent.Unscoped, accounts *connections.Module) *SweepStoreOrdersWorker {
+	return &SweepStoreOrdersWorker{unscoped: unscoped, connections: accounts}
 }
 
 func (w *SweepStoreOrdersWorker) Work(ctx context.Context, _ *river.Job[SweepStoreOrdersArgs]) error {
-	var rows []*ent.Connection
-	err := w.ent.Connection.Query().Where(connection.ProviderIDEQ(shopify.ID),
-		connection.OrderSubscriptionStateEQ(connection.OrderSubscriptionStateActive), connection.PausedEQ(false), connection.DiscardedAtIsNil(),
-		connection.HasWorkspaceWith(workspaces.Live())).Select(connection.FieldID, connection.FieldWorkspaceID).Scan(ctx, &rows)
+	due, err := w.connections.OrderSyncDue(ctx, w.unscoped)
 	if err != nil {
 		return err
 	}
-	return jobextension.QueueEach(ctx, rows, func(row *ent.Connection) river.JobArgs {
-		return ReconcileStoreOrdersArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}
+	return jobextension.QueueEach(ctx, due, func(store connections.StoreRef) river.JobArgs {
+		return ReconcileStoreOrdersArgs{WorkspaceID: store.WorkspaceID, ConnectionID: store.ConnectionID}
 	})
 }
 

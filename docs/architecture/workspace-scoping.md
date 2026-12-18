@@ -94,7 +94,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    in `internal/api/auth/auth.go`, read with `auth.TokenScoped(ctx)`. A User's own token (an API
    token with a `membership_id`, ADR 0061: an Agent connection, which names its `oauth_client_id`, or a
    Personal token, which names none; `internal/domain/identity/apitokens/kinds.go` tells them apart) is looked up
-   with its Membership: the scope acts as its User, the Two-factor requirement applies
+   with its Membership by `apitokens.Module.Authenticate`, which refuses a revoked, expired or
+   mismatched token: the scope acts as its User, the Two-factor requirement applies
    (`admission.Module.AdmitMembership`, as on /site: 403 `second_factor_required`), and the Role bounds its scopes on every request (`memberships.MayGrant`,
    the bound the OAuth consent and the minting of a Personal token apply too); the Workspace's API
    token meets neither;
@@ -259,7 +260,9 @@ a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`,
 `trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
 over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
 Connections across Workspaces for the operator’s withdrawal preview. `connections.Compatibility` reads the
-Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes. A job that loads the row naming a Workspace takes
+Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes.
+`connections.Module.OrderSyncDue` lists the store Connections that take their orders across
+Workspaces, which the periodic order sweep queues a reconciliation of. A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

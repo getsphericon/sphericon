@@ -164,7 +164,9 @@ and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with four packages placed by the same rule: `versioneddefinition`, the
+`webhookendpoints` (the spec's list), with five packages placed by the same rule: `reactions`, the one
+definition of the Events orchestration reacts to, a leaf below `automations` and `rules`, whose
+event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `versioneddefinition`, the
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
 of sending (ADR 0207), `liveuse`, the one shape of a
 refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which return it,
@@ -279,7 +281,8 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the
   `*tags.Module` and builds `tagsunchecked.New(catalogue)`; `removalcheck.New` builds
   `segmentsuse.New()`; `trackingwithdrawal.New` and `contacterasure.New` each build
-  `reachbackunchecked.New(messages, automationsModule, credits)`, which builds `eventsunchecked.New()`. A type with no dependencies, no field at all, is built where it is used
+  `reachbackunchecked.New(registry, messages, automationsModule, credits, now)`, which builds
+  `outboundmessagesunchecked.New(messages, now)` and `eventsunchecked.New(registry)`. A type with no dependencies, no field at all, is built where it is used
   (`eligibility.New()`, `contactlock.New()`, `users.NewFeed()`): two of them have nothing to
   disagree on.
 - **A `<module>unchecked` subpackage** exports one type, `Module`, built by `New`, and each of its

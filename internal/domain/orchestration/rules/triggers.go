@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/rulebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -184,6 +185,16 @@ func (m *Module) checkTriggerFilter(ctx context.Context, s *ent.Scoped, t eventm
 		}
 	}
 	return nil
+}
+
+// Fires tells whether the published event p fires the Workspace's Rules: an Event orchestration
+// reacts to (reactions.Reactive), except one a Rule's Action published (its envelope carries
+// CausedBy): Rules never chain (ADR 0054); and one a write through an Agent connection without
+// mcp:send published (its envelope carries SendLocked), which starts nothing that sends (ADR 0132);
+// and only an occurrence the Rule policy permits (PermitsOccurrence).
+func Fires(p events.Published) bool {
+	return p.Envelope.CausedBy == "" && !p.Envelope.SendLocked && reactions.Reactive(p) &&
+		PermitsOccurrence(p.Projection.Action, p.Projection.Properties)
 }
 
 // PermitsOccurrence gates the consumer and the stored occurrence check by the same Rule policy.

@@ -110,14 +110,15 @@ cases; none exists today. An unchecked operation that composes the writes of own
 may call the others, and that more than one use case runs, is one package of the highest context it
 touches, named for the operation with no owner of its own: a refusal's reach-back (ADR 0120) is
 `internal/domain/orchestration/reachbackunchecked`, which withdraws a batch of a Destination's
-messages through `outboundmessages`, deletes their opens and clicks through the bus's
+messages through `outboundmessagesunchecked` (the withdrawal of tracking, which the withdrawal by
+the default runs too), deletes their opens and clicks through the bus's
 `eventsunchecked`, the kept copies of those through `automations` and their credits through
 `orders`, and which the refusal's use case (`trackingwithdrawal`, a transaction per batch) and an
 Erasure that comes first (`contacterasure`, in its one transaction) both run, so their outcome is
 one definition's (ADR 0113). Its run alone deletes what was lawfully recorded, so it is fenced like
 the others; whether the refusal stands is the use case's to know. One unchecked operation that
-calls another is named in that one's component's `allow_importers` (`infra-unchecked` names
-`domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
+calls another is named in that one's component's `allow_importers` (`infra-unchecked` and
+`domain-sending-unchecked` name `domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
 fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
 only the Events of the messages it withdrew in the same transaction). User deletion (`internal/usecase/userdeletion`) and the prune of Unverified Users
 (`internal/usecase/unverifieduserprune`) erase the User's Internal Contacts (ADR 0231) before they delete
