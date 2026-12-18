@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
+  handleSiteAutomationsReview,
   handleSiteAutomationsUpdate,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -24,7 +25,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { NO_DRAFT_REVIEW, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 
 const EDITED: SiteSegmentResource = {
   id: testId(12),
@@ -86,6 +87,9 @@ test('keeps the live Segment copy until the refreshed draft is published', async
       }
       return HttpResponse.json(stored)
     }),
+    handleSiteAutomationsReview(() =>
+      HttpResponse.json({ ...NO_DRAFT_REVIEW, revision: stored.revision }),
+    ),
     handleSiteAutomationsPublish(async ({ request }) => {
       publications.push(await request.json())
       stored = {
