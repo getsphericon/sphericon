@@ -111,7 +111,6 @@ import (
 // goverter:extend boolPatch
 // goverter:extend maxPerSecondPatch
 // goverter:extend maxPerDayPatch
-// goverter:extend listPatch
 // goverter:extend buttonsPtrIn
 // goverter:extend stringIn
 // goverter:extend stringPtrIn
