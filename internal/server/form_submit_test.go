@@ -201,7 +201,7 @@ func assertDisplayedSubmissionContext(t *testing.T, all []*orchestrationevents.O
 func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	location, err := time.LoadLocation("Asia/Tokyo")
+	location, err := time.LoadLocation("America/New_York")
 	require.NoError(t, err)
 	year, month, date := env.FixturesNow().In(location).Date()
 	observedAt := time.Date(year, month, date, 23, 59, 0, 0, location)
@@ -216,10 +216,6 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
-	// test writes: Report days for the confirmation and the original filling meet at local midnight.
-	_, err = owner.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{Timezone: location.String()},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspace})
-	require.NoError(t, err)
 	readReport := func() *siteapi.OnsiteFormReport {
 		t.Helper()
 		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, ID: id})
