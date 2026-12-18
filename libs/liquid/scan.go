@@ -1,6 +1,10 @@
 package liquid
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/osteele/liquid/parser"
+)
 
 // End is where the Liquid tag or output that opens at open in text ends (the index after its
 // closing `}}` or `%}`), or -1 when none opens there or it is never closed. It is a scan, not a
@@ -54,26 +58,19 @@ func MergeTag(name string) string { return "{{ " + name + " }}" }
 // HasOutput reports whether text directly outputs name outside raw and comment blocks.
 // It scans the source without evaluating conditions or counting filtered expressions.
 func HasOutput(text, name string) bool {
+	// Match the renderer's tokenization, including unfinished syntax inside comments.
 	var closing string
-	for _, span := range Spans(text) {
-		tag := text[span[0]:span[1]]
-		expression := strings.TrimSpace(strings.Trim(strings.TrimSpace(tag[2:len(tag)-2]), "-"))
-		if strings.HasPrefix(tag, "{%") {
-			// Like the renderer, match the block name independently of any arguments.
-			fields := strings.Fields(expression)
-			if len(fields) == 0 {
-				continue
-			}
-			block := fields[0]
-			switch {
-			case closing != "" && block == closing:
+	for _, token := range parser.Scan(text, parser.SourceLoc{}, nil) {
+		if closing != "" {
+			if token.Type == parser.TagTokenType && token.Name == closing {
 				closing = ""
-			case closing == "" && (block == "raw" || block == "comment"):
-				closing = "end" + block
 			}
 			continue
 		}
-		if closing == "" && expression == name {
+		if token.Type == parser.TagTokenType && (token.Name == "raw" || token.Name == "comment") {
+			closing = "end" + token.Name
+		}
+		if token.Type == parser.ObjTokenType && token.Args == name {
 			return true
 		}
 	}

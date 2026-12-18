@@ -229,3 +229,15 @@ func FuzzWindowHoursRoundTrip(f *testing.F) {
 		assert.Equal(t, lo.Ternary(want, closes, "00:00"), until)
 	})
 }
+
+func TestAClosingTimeBelongsToTheCaller(t *testing.T) {
+	schedule := everyDay(9*60, 17*60)
+	at := utc(2027, time.January, 15, 10, 0)
+	got := schedule.Evaluate(at, []*time.Location{time.UTC})
+	end := got.Closes()
+	require.NotNil(t, end)
+	*end = at
+	again := got.Closes()
+	require.NotNil(t, again)
+	assert.Equal(t, utc(2027, time.January, 15, 17, 0), *again)
+}

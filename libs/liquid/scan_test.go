@@ -86,3 +86,12 @@ func TestHasOutputIgnoresAnAnnotatedComment(t *testing.T) {
 	found := liquid.HasOutput(text, "url")
 	assert.False(t, found)
 }
+
+func TestHasOutputFindsAnOutputAfterAnUnfinishedExampleInAComment(t *testing.T) {
+	const text = "{% comment %}{{ literal\n{% endcomment %}{{ url }}"
+	rendered, err := liquid.Render(text, map[string]any{"url": "https://example.com"})
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com", rendered)
+	found := liquid.HasOutput(text, "url")
+	assert.True(t, found)
+}

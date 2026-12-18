@@ -113,10 +113,10 @@ func (e Evaluation) Opens() time.Time {
 
 // Closes ends the current opening, or is nil when closed or unrestricted.
 func (e Evaluation) Closes() *time.Time {
-	if !e.open {
+	if !e.open || e.change == nil {
 		return nil
 	}
-	return e.change
+	return new(*e.change)
 }
 
 // Evaluate finds the opening shared by every zone. With no zones there is no restriction.
