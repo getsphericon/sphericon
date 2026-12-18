@@ -199,7 +199,7 @@ func Fires(p events.Published) bool {
 
 // PermitsOccurrence gates the consumer and the stored occurrence check by the same Rule policy.
 func PermitsOccurrence(action string, properties map[string]any) bool {
-	if events.NonreactiveOutcome(action, properties) {
+	if reactions.NonreactiveOutcome(action, properties) {
 		return false
 	}
 	if policy, ok := systemevent.ForAction(action); ok {
