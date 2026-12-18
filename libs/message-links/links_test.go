@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/libs/message-links"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 func TestLinksAndRewrites(t *testing.T) {

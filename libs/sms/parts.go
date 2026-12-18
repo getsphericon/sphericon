@@ -8,7 +8,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/libs/message-links"
+	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
 )
 
 // Encoding is the alphabet a text goes out in, which sets how many characters a part holds.
