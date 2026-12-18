@@ -149,6 +149,6 @@ test('a refused publication identifies the block to repair', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click()
   const refusal = page.getByRole('alert').getByRole('listitem')
   await expect.element(refusal).toBeVisible()
-  await expect.element(refusal).toHaveTextContent('Capture step, block 3')
-  await expect.element(refusal).toHaveTextContent('Use this control only once.')
+  await expect.element(refusal).toMatchTextContent('Capture step, block 3')
+  await expect.element(refusal).toMatchTextContent('Use this control only once.')
 })
