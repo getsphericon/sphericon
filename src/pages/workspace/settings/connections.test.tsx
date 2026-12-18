@@ -59,7 +59,7 @@ beforeEach(() => {
   )
 })
 
-test('validates and reviews manifest fields before adding an account without a sender', async () => {
+test('validates the manifest fields and connects the account, its sender chosen on the next step', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const records: ConnectionResource[] = []
   const authorization = { apiKey: 'fixture-key', apiSecret: 'fixture-secret', region: 'eu' }

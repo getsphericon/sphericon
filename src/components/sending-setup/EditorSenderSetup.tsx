@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
-import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { InlineHint } from '../InlineHint.tsx'
 import { ButtonLink } from '../RouterLink.tsx'
+import { ContinueSetupLink } from './ContinueSetupLink.tsx'
 import { senderDomain } from './senderDomain.ts'
 import { senderSetupOptions } from './senderSetup.ts'
 
@@ -26,7 +26,7 @@ function NewTabLabel({ children }: { children: ReactNode }) {
 
 // Sender setup is a page of its own and opens in a new tab, so the unsaved draft in this one stays
 // as it is (ADR 0299). The sender it makes shows in the editor's list when the person returns: the
-// list is read again when the window regains focus, as every query of the app is once it is stale.
+// list is read again when the window regains focus (editorSendersOptions).
 export function EditorSenderSetup({
   channel,
   sender,
@@ -67,30 +67,18 @@ export function EditorSenderSetup({
         </InlineHint>
       )}
       <Group gap="xs">
-        {sender &&
-          canContinue &&
-          (connectionId === undefined ? (
-            <ButtonLink
-              {...newTab}
-              size="compact-sm"
-              variant="light"
-              to={sendingProvidersRoute.to}
-              params={params}
-              search={{ sender: sender.id }}
-            >
-              {continueLabel}
-            </ButtonLink>
-          ) : (
-            <ButtonLink
-              {...newTab}
-              size="compact-sm"
-              variant="light"
-              to={accountRoute.to}
-              params={{ workspaceId, connectionId }}
-            >
-              {continueLabel}
-            </ButtonLink>
-          ))}
+        {sender && canContinue && (
+          <ContinueSetupLink
+            {...newTab}
+            size="compact-sm"
+            variant="light"
+            workspaceId={workspaceId}
+            senderId={sender.id}
+            connectionId={connectionId}
+          >
+            {continueLabel}
+          </ContinueSetupLink>
+        )}
         <ButtonLink
           {...newTab}
           size="compact-sm"

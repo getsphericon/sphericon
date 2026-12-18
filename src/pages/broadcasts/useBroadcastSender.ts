@@ -2,10 +2,8 @@ import type { ComboboxItem } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import {
-  siteConnectionsListOptions,
-  siteIntegrationsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
+import { siteConnectionsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
@@ -25,7 +23,7 @@ function senderIdentity({ config }: SiteIntegrationResource) {
 export function useBroadcastSender(channel: BroadcastChannel, integrationId: string | null) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const query = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
+  const query = useQuery(editorSendersOptions(workspaceId))
   const integrations = (query.data ?? []).filter((integration) => integration.channel === channel)
   const accounts = useQuery({
     ...siteConnectionsListOptions({ path: { workspaceId } }),

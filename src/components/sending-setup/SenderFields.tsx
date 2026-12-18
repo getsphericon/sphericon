@@ -6,6 +6,7 @@ import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { ConfigFields, FromNameField } from './integrationFields.tsx'
 import { ProviderLimitFields } from './ProviderLimitFields.tsx'
+import { advancedConfigFields } from './providerSetup.ts'
 import type { ConnectTile, SetupField } from './providerSetup.ts'
 
 // The new sender as a form holds it.
@@ -55,16 +56,15 @@ export const SENDER_FIELDS = {
   config: 'config',
 } as const
 
-// The paths of the sender's fields that sit under Advanced settings, as the form names them.
+// The paths of the sender's fields that sit under Advanced settings, as the form names them: the
+// ones always there, and the config fields the contract's schema does not ask for up front.
 export function advancedSenderFields(tile: ConnectTile, hasActive: boolean) {
-  const email = tile === 'connectedSes' || tile === 'connectedSmtp'
   return [
     'name',
     'maxPerSecond',
     'maxPerDay',
     ...(hasActive ? ['isDefault'] : []),
-    ...(email ? ['config.fromName'] : []),
-    ...(tile === 'connectedSes' ? ['config.configurationSet'] : []),
+    ...advancedConfigFields(tile),
   ]
 }
 

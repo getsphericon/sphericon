@@ -1,7 +1,7 @@
 import { focusManager } from '@tanstack/react-query'
 import { omit } from 'es-toolkit'
 import { HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import {
   handleSiteIntegrationsList,
@@ -182,23 +182,17 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   await expectAccessible()
 
   // In the other tab the account's first sender is saved and becomes the Channel's default; back
-  // here, once the window is focused again and the list is stale, the list reads it.
+  // here, the moment the window is focused again, the list reads it: however recently it was read.
   senders = [sender]
   setupSenders = [senderPending]
-  vi.useFakeTimers({ toFake: ['Date'] })
-  try {
-    vi.setSystemTime(Date.now() + 60_000)
-    focusManager.setFocused(false)
-    focusManager.setFocused(true)
-    const resume = screen.getByRole('link', { name: /^Continue setup/ })
-    await expect
-      .poll(() => linkTarget(resume.element()))
-      .toMatchObject({ path: `/workspaces/101/settings/sending-providers/accounts/${account.id}` })
-    await expect.element(resume).toHaveAttribute('target', '_blank')
-    await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
-  } finally {
-    vi.useRealTimers()
-  }
+  focusManager.setFocused(false)
+  focusManager.setFocused(true)
+  const resume = screen.getByRole('link', { name: /^Continue setup/ })
+  await expect
+    .poll(() => linkTarget(resume.element()))
+    .toMatchObject({ path: `/workspaces/101/settings/sending-providers/accounts/${account.id}` })
+  await expect.element(resume).toHaveAttribute('target', '_blank')
+  await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
   await expect
     .element(screen.getByText(/Sender setup is waiting for verification of example.com/))
     .toBeVisible()

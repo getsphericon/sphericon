@@ -1,16 +1,25 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
 import { siteConnectionsCheck } from '../../../generated/site/sdk.gen.ts'
-import type { ConnectionCheck } from '../../../generated/site/types.gen.ts'
+import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
 
 // What the connection check says of an account: `confirmed` when the Provider answered, `refused`
 // when it answered that access is not there, `unconfirmed` when the check failed or the Provider
 // could not say. The check is a manager of integrations' (its permission): the page runs it when it
 // opens and again on request, and another reader has no check, so `report` stays empty.
-export function useAccountAccess(workspaceId: string, connectionId: string, canCheck: boolean) {
+export function useAccountAccess(
+  { id: connectionId, settingsVersion }: Pick<ConnectionResource, 'id' | 'settingsVersion'>,
+  workspaceId: string,
+  canCheck: boolean,
+) {
   const check = useQuery(
     queryOptions({
-      queryKey: ['sending-account-check', workspaceId, connectionId],
+      // Hand-written because the contract has the check as a POST, so the generated client offers
+      // it as a mutation, which is not read when a page opens. It is keyed by the version of the
+      // account's settings, so replacing the credentials checks again, and it is `static`, so the
+      // QueryClient's invalidation after every other write on the page does not run it again: the
+      // button and the version are what run it.
+      queryKey: ['sending-account-check', workspaceId, connectionId, settingsVersion],
       queryFn: async ({ signal }) => {
         const response = await siteConnectionsCheck({
           path: { workspaceId, id: connectionId },
@@ -20,6 +29,7 @@ export function useAccountAccess(workspaceId: string, connectionId: string, canC
         return response.data
       },
       enabled: canCheck,
+      staleTime: 'static',
       retry: false,
       refetchOnWindowFocus: false,
     }),

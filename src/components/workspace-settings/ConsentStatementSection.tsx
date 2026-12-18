@@ -17,7 +17,7 @@ export function ConsentStatementSection({
   headingOrder = 4,
 }: {
   workspace: SiteWorkspaceResource
-  headingOrder?: 3 | 4
+  headingOrder?: 4 | 5
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()

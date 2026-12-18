@@ -19,11 +19,9 @@ import { SetupSection } from './SetupSection.tsx'
 export function SendingDomainSetup({
   workspace,
   domain,
-  headingOrder,
 }: {
   workspace: SiteWorkspaceResource
   domain: string
-  headingOrder: 2 | 3
 }) {
   const { t } = useTranslation()
   const client = useQueryClient()
@@ -44,7 +42,6 @@ export function SendingDomainSetup({
   return (
     <SetupSection
       title={t(($) => $.settings.sendingProviders.setup.domainTitle, { domain })}
-      headingOrder={headingOrder}
       done={record?.verified === true}
       doneText={t(($) => $.settings.sendingProviders.setup.domainVerified, { domain })}
     >

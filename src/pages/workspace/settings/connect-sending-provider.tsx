@@ -13,10 +13,8 @@ import {
   ProviderAbout,
   SendingProviderLogo,
 } from '../../../components/sending-setup/ProviderHeader.tsx'
-import {
-  CONNECTED_SENDER_CHANNEL,
-  sendingProviderTile,
-} from '../../../components/sending-setup/providerSetup.ts'
+import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
+import type { ConnectTile } from '../../../components/sending-setup/providerSetup.ts'
 import { RecoverSetupSave } from '../../../components/sending-setup/RecoverSetupSave.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
@@ -24,10 +22,12 @@ import {
   siteConnectionsListOptions,
   siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/connect/$providerId.tsx'
 import { can } from '../../../utils/permissions.ts'
+import { hasDefaultSender } from './accountSenders.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 // The page of a Provider before its account is saved (ADR 0299): it connects the account and its
@@ -70,7 +70,7 @@ function ConnectSendingProvider() {
         <Stack>
           <ProviderAbout workspaceId={workspaceId} provider={provider} />
           {can(workspace, 'integrations:manage') ? (
-            <ProviderSetup workspaceId={workspaceId} providerId={providerId} />
+            <ProviderSetup workspaceId={workspaceId} provider={provider} tile={tile} />
           ) : (
             <Alert>{t(($) => $.settings.sendingProviders.connect.forbidden)}</Alert>
           )}
@@ -80,18 +80,23 @@ function ConnectSendingProvider() {
   )
 }
 
-function ProviderSetup({ workspaceId, providerId }: { workspaceId: string; providerId: string }) {
+function ProviderSetup({
+  workspaceId,
+  provider,
+  tile,
+}: {
+  workspaceId: string
+  provider: SiteProviderCatalogEntry
+  tile: ConnectTile
+}) {
+  const { providerId } = provider
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = Route.useNavigate()
   const { account: accountId } = Route.useSearch()
   const path = { workspaceId }
-  const [{ data: catalog }, connectionList, { data: senders }] = useSuspenseQueries({
-    queries: [
-      siteConnectionsCatalogOptions({ path }),
-      siteConnectionsListOptions({ path }),
-      siteIntegrationsListOptions({ path }),
-    ],
+  const [connectionList, { data: senders }] = useSuspenseQueries({
+    queries: [siteConnectionsListOptions({ path }), siteIntegrationsListOptions({ path })],
   })
   const { data: connections } = connectionList
   // The accounts there were when the page opened: one that appears while a save is unconfirmed is
@@ -99,11 +104,6 @@ function ProviderSetup({ workspaceId, providerId }: { workspaceId: string; provi
   const [knownAccounts] = useState(() => new Set(connections.map(({ id }) => id)))
   const [unconfirmed, setUnconfirmed] = useState(false)
   const [newAccount, setNewAccount] = useState(false)
-  const provider = catalog.find((entry) => entry.providerId === providerId)
-  const tile = provider && sendingProviderTile(provider)
-  if (!provider || !tile) {
-    return null
-  }
   const accounts = connections.filter(
     (record) => record.providerId === providerId && !record.paused,
   )
@@ -140,9 +140,7 @@ function ProviderSetup({ workspaceId, providerId }: { workspaceId: string; provi
           workspaceId={workspaceId}
           tile={tile}
           connectionId={account.id}
-          hasActive={senders.some(
-            (sender) => sender.channel === CONNECTED_SENDER_CHANNEL[tile] && sender.isDefault,
-          )}
+          hasActive={hasDefaultSender(senders, tile)}
           onBack={() => toAccount(account.id)}
           onDone={() => toAccount(account.id)}
           // A reply lost after the save is told on the account's page, whose list of senders shows
@@ -188,9 +186,7 @@ function ProviderSetup({ workspaceId, providerId }: { workspaceId: string; provi
       provider={provider}
       tile={tile}
       accountNames={connections.map(({ name }) => name)}
-      hasActive={senders.some(
-        (sender) => sender.channel === CONNECTED_SENDER_CHANNEL[tile] && sender.isDefault,
-      )}
+      hasActive={hasDefaultSender(senders, tile)}
       onBack={accounts.length > 0 ? () => setNewAccount(false) : undefined}
       onSaved={(saved, next) =>
         next === 'sender' ? void navigate({ search: { account: saved.id } }) : toAccount(saved.id)

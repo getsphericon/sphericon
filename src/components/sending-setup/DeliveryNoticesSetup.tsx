@@ -6,7 +6,7 @@ import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { InboundForm, TwilioFeedbackDetails } from './InboundModal.tsx'
-import { deliveryNoticesSet } from './senderSetup.ts'
+import { deliveryNoticesSet, isTwilioSms } from './senderSetup.ts'
 import { SetupSection } from './SetupSection.tsx'
 
 // The delivery notifications of one sender: where its Provider reports bounces and complaints. They
@@ -15,21 +15,18 @@ export function DeliveryNoticesSetup({
   workspaceId,
   sender,
   canManage,
-  headingOrder,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
   canManage: boolean
-  headingOrder: 2 | 3
 }) {
   const { t } = useTranslation()
   const [left, setLeft] = useState(false)
   const done = deliveryNoticesSet(sender)
-  const twilio = sender.config.kind === 'connectedSms'
   let body
   if (!canManage) {
     body = <Alert>{t(($) => $.settings.sendingProviders.setup.noticesPermission)}</Alert>
-  } else if (twilio) {
+  } else if (isTwilioSms(sender)) {
     body = <TwilioFeedbackDetails sender={sender} />
   } else if (left) {
     body = (
@@ -59,10 +56,9 @@ export function DeliveryNoticesSetup({
   return (
     <SetupSection
       title={t(($) => $.settings.sendingProviders.setup.noticesTitle, { name: sender.name })}
-      headingOrder={headingOrder}
       done={done}
       doneText={
-        twilio
+        isTwilioSms(sender)
           ? t(($) => $.settings.integrations.feedback.registered)
           : t(($) => $.settings.sendingProviders.setup.noticesDone)
       }

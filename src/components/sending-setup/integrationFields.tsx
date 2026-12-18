@@ -8,7 +8,7 @@ import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.t
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { senderFieldRequired, setupChoices, setupText } from './providerSetup.ts'
-import type { SetupField } from './providerSetup.ts'
+import type { ConnectTile, SetupField } from './providerSetup.ts'
 import { SenderConnections } from './SenderConnections.tsx'
 import { SenderResourceChoices } from './SenderResourceChoices.tsx'
 import { SenderGuideLink } from './SetupGuideLink.tsx'
@@ -26,7 +26,7 @@ export type SenderSection = 'all' | 'required' | 'advanced'
 const startingProps: { section: SenderSection } = { section: 'all' }
 
 // Whether the section holds a field, by its schema alone (senderFieldRequired).
-function inSection(section: SenderSection, kind: string, name: string) {
+function inSection(section: SenderSection, kind: ConnectTile, name: string) {
   return (
     section === 'all' ||
     (senderFieldRequired(kind, name) ? section === 'required' : section === 'advanced')
@@ -229,11 +229,10 @@ export const ConfigFields = withFieldGroup({
   },
 })
 
-const HAS_FROM_NAME: Record<ConfigValues['kind'], boolean> = {
+const HAS_FROM_NAME: Record<ConnectTile, boolean> = {
   connectedSmtp: true,
   connectedSes: true,
   connectedSms: false,
-  inbox: false,
   connectedTelegram: false,
 }
 
@@ -243,12 +242,10 @@ export const FromNameField = withFieldGroup({
   props: startingProps,
   render: function Render({ group, section }) {
     const { t } = useTranslation()
-    const hasFromName = useSelector(
-      group.store,
-      (state) =>
-        HAS_FROM_NAME[state.values.config.kind] &&
-        inSection(section, state.values.config.kind, 'fromName'),
-    )
+    const hasFromName = useSelector(group.store, (state) => {
+      const { kind } = state.values.config
+      return kind !== 'inbox' && HAS_FROM_NAME[kind] && inSection(section, kind, 'fromName')
+    })
     return hasFromName ? (
       <group.AppField name="config.fromName">
         {(field) => (

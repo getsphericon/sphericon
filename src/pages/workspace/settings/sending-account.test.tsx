@@ -210,6 +210,34 @@ test('says that an account without senders has none and adds a sender on the acc
   ])
 })
 
+test('does not check the access again after a write that is not about the credentials', async () => {
+  const checked: string[] = []
+  const records: ReturnType<typeof sender>[] = []
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck(({ params }) => {
+        checked.push(params.id)
+        return HttpResponse.json(available)
+      }),
+      handleSiteIntegrationsList(() => HttpResponse.json(records)),
+      handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
+      handleSiteIntegrationsCreate(() => {
+        const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
+        records.push(added)
+        return HttpResponse.json(added, { status: 201 })
+      }),
+    ],
+  )
+  await expect.element(screen.getByText('Access works')).toBeVisible()
+  const senders = screen.getByRole('region', { name: 'Senders' })
+  await senders.getByRole('button', { name: 'Add sender' }).click()
+  await senders.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
+  await senders.getByRole('button', { name: 'Add sender' }).click()
+  await expect.element(senders.getByRole('row', { name: /sales@example.com/ })).toBeVisible()
+  expect(checked).toEqual([account.id])
+})
+
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {
   const { screen } = await mount(
     [],

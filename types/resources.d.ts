@@ -3839,7 +3839,9 @@ export default interface Resources {
           "purpose": "It shows what your mail would look like before a real provider or DNS exists.",
           "routing": "A message goes there only when the Test inbox is chosen for it or is the default. Turning it on does not make it the default.",
           "statusOff": "Off",
+          "statusOffDetail": "Captures no email",
           "statusOn": "On",
+          "statusOnDetail": "Captures email instead of delivering it",
           "turnOn": "Turn on"
         },
         "twilioCallbacks": {
@@ -4133,7 +4135,8 @@ export default interface Resources {
           "noSenders": "This account has no senders yet.",
           "saveUnconfirmed": "The server did not confirm the save. Check the list of senders before adding it again.",
           "sendersHeading": "Senders",
-          "title": "Sending account"
+          "title": "Sending account",
+          "usedBy": "Used by {{count}} sender" | "Used by {{count}} senders"
         },
         "accounts": "Accounts",
         "addSender": "Add sender",

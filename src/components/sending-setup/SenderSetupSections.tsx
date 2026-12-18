@@ -29,11 +29,9 @@ import { SetupSection } from './SetupSection.tsx'
 export function SenderSetupSections({
   workspace,
   senders,
-  headingOrder = 2,
 }: {
   workspace: SiteWorkspaceResource
   senders: SiteIntegrationResource[]
-  headingOrder?: 2 | 3
 }) {
   const { t } = useTranslation()
   const { data: setup } = useSuspenseQuery(senderSetupOptions(workspace.id))
@@ -55,18 +53,10 @@ export function SenderSetupSections({
       {email.length > 0 &&
         section(
           'readiness',
-          <ReadinessSection
-            workspace={workspace}
-            senders={email}
-            readiness={readiness}
-            headingOrder={headingOrder}
-          />,
+          <ReadinessSection workspace={workspace} senders={email} readiness={readiness} />,
         )}
       {domains.map((domain) =>
-        section(
-          `domain-${domain}`,
-          <SendingDomainSetup workspace={workspace} domain={domain} headingOrder={headingOrder} />,
-        ),
+        section(`domain-${domain}`, <SendingDomainSetup workspace={workspace} domain={domain} />),
       )}
       {senders
         .filter((sender) => takesDeliveryNotices(sender))
@@ -77,7 +67,6 @@ export function SenderSetupSections({
               workspaceId={workspace.id}
               sender={sender}
               canManage={canManage}
-              headingOrder={headingOrder}
             />,
           ),
         )}
@@ -88,7 +77,6 @@ export function SenderSetupSections({
             workspace={workspace}
             needsPostalAddress={readiness.some(({ needsPostalAddress }) => needsPostalAddress)}
             needsConsent={readiness.some(({ needsConsent }) => needsConsent)}
-            headingOrder={headingOrder}
           />,
         )}
     </Stack>
@@ -100,12 +88,10 @@ function ReadinessSection({
   workspace,
   senders,
   readiness,
-  headingOrder,
 }: {
   workspace: SiteWorkspaceResource
   senders: SiteIntegrationResource[]
   readiness: SiteSetupSender[]
-  headingOrder: 2 | 3
 }) {
   const { t } = useTranslation()
   const marketing = readiness.some(({ status }) => status === 'ready')
@@ -117,10 +103,7 @@ function ReadinessSection({
       : [],
   )
   return (
-    <SetupSection
-      title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}
-      headingOrder={headingOrder}
-    >
+    <SetupSection title={t(($) => $.settings.sendingProviders.setup.readinessTitle)}>
       <Stack gap="xs">
         <Text size="sm" c={marketing ? 'teal' : 'dimmed'}>
           {marketing

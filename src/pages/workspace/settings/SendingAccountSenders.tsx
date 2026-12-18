@@ -5,12 +5,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { AddButton } from '../../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { CreateIntegrationForm } from '../../../components/sending-setup/CreateIntegrationForm.tsx'
-import {
-  CONNECTED_SENDER_CHANNEL,
-  sendingProviderTile,
-} from '../../../components/sending-setup/providerSetup.ts'
+import { sendingProviderTile } from '../../../components/sending-setup/providerSetup.ts'
 import { siteIntegrationsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   IntegrationChannel,
@@ -18,7 +16,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { CredentialsModal } from '../CredentialsModal.tsx'
 import { ProviderLimitModal } from '../ProviderLimitModal.tsx'
-import { accountSenders } from './accountSenders.ts'
+import { accountSenders, hasDefaultSender } from './accountSenders.ts'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 
@@ -47,7 +45,19 @@ export function SendingAccountSenders({
   }
   const canAdd = canManage && tile !== undefined && !connection.paused
   return (
-    <SendingAccountSection title={t(($) => $.settings.sendingProviders.account.sendersHeading)}>
+    <SendingAccountSection
+      title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
+      actions={
+        canAdd &&
+        !adding &&
+        rows.length > 0 && (
+          <AddButton
+            label={t(($) => $.settings.sendingProviders.addSender)}
+            onClick={() => setAdding(true)}
+          />
+        )
+      }
+    >
       {unconfirmed && (
         <Alert role="alert" color="yellow">
           {t(($) => $.settings.sendingProviders.account.saveUnconfirmed)}
@@ -58,7 +68,17 @@ export function SendingAccountSenders({
         data={rows}
         getRowId={(record) => record.id}
         rowClick="none"
-        emptyState={<EmptyState title={t(($) => $.settings.sendingProviders.account.noSenders)} />}
+        emptyState={
+          <EmptyState title={t(($) => $.settings.sendingProviders.account.noSenders)}>
+            {canAdd && !adding && (
+              <EmptyState.Actions>
+                <Button variant="default" onClick={() => setAdding(true)}>
+                  {t(($) => $.settings.sendingProviders.addSender)}
+                </Button>
+              </EmptyState.Actions>
+            )}
+          </EmptyState>
+        }
         columns={[
           {
             accessorKey: 'name',
@@ -71,7 +91,7 @@ export function SendingAccountSenders({
               if ('from' in config) {
                 return config.from
               }
-              return config.kind === 'connectedTelegram' ? `@${config.username}` : ''
+              return config.kind === 'connectedTelegram' ? `@${config.username}` : '-'
             },
           },
           {
@@ -83,7 +103,7 @@ export function SendingAccountSenders({
             accessorKey: 'isDefault',
             header: t(($) => $.settings.integrations.default),
             cell: ({ row: { original: record } }) =>
-              record.isDefault ? t(($) => $.settings.integrations.default) : '',
+              record.isDefault ? t(($) => $.settings.integrations.default) : '-',
           },
           {
             id: 'actions',
@@ -109,22 +129,13 @@ export function SendingAccountSenders({
           },
         ]}
       />
-      {canAdd && !adding && (
-        <div>
-          <Button variant="default" onClick={() => setAdding(true)}>
-            {t(($) => $.settings.sendingProviders.addSender)}
-          </Button>
-        </div>
-      )}
       {canAdd && adding && (
         <Stack>
           <CreateIntegrationForm
             workspaceId={workspace.id}
             tile={tile}
             connectionId={connection.id}
-            hasActive={all.some(
-              (record) => record.channel === CONNECTED_SENDER_CHANNEL[tile] && record.isDefault,
-            )}
+            hasActive={hasDefaultSender(all, tile)}
             onBack={() => setAdding(false)}
             onDone={() => {
               setUnconfirmed(false)

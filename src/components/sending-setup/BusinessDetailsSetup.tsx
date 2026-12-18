@@ -15,25 +15,21 @@ export function BusinessDetailsSetup({
   workspace,
   needsPostalAddress,
   needsConsent,
-  headingOrder,
 }: {
   workspace: SiteWorkspaceResource
   needsPostalAddress: boolean
   needsConsent: boolean
-  headingOrder: 2 | 3
 }) {
   const { t } = useTranslation()
-  const subheading = headingOrder === 2 ? 3 : 4
   return (
     <SetupSection
       title={t(($) => $.settings.sendingProviders.setup.businessDetailsTitle)}
-      headingOrder={headingOrder}
       done={!needsPostalAddress && !needsConsent}
       doneText={t(($) => $.settings.sendingProviders.setup.businessDetailsDone)}
     >
       {needsPostalAddress && (
         <Stack>
-          <Title order={subheading}>{t(($) => $.settings.postalAddressLabel)}</Title>
+          <Title order={5}>{t(($) => $.settings.postalAddressLabel)}</Title>
           {can(workspace, 'workspace:update') ? (
             <QueryBoundary
               fallback={<BlockSkeleton />}
@@ -48,7 +44,7 @@ export function BusinessDetailsSetup({
           )}
         </Stack>
       )}
-      {needsConsent && <ConsentStatementSection workspace={workspace} headingOrder={subheading} />}
+      {needsConsent && <ConsentStatementSection workspace={workspace} headingOrder={5} />}
     </SetupSection>
   )
 }

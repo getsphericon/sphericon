@@ -1,4 +1,4 @@
-import { Badge, Group, Stack } from '@mantine/core'
+import { Badge, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -31,9 +31,26 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
 
-function AccessStatus({ access, refused }: { access: AccountAccess; refused: boolean }) {
+// The account's one status: paused wins, since nothing sends through it then, and otherwise what the
+// access check says.
+function AccountStatus({
+  access,
+  paused,
+  refused,
+}: {
+  access: AccountAccess
+  paused: boolean
+  refused: boolean
+}) {
   const { t } = useTranslation()
   const { state, checking } = access
+  if (paused) {
+    return (
+      <Badge variant="light" color="yellow">
+        {t(($) => $.settings.connections.paused)}
+      </Badge>
+    )
+  }
   if (checking) {
     return (
       <Badge variant="light" color="gray">
@@ -111,28 +128,19 @@ function AccountSections({
 }: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
-  const access = useAccountAccess(workspace.id, connection.id, canManage)
+  const access = useAccountAccess(connection, workspace.id, canManage)
   const section = { workspace, connection, provider, canManage }
   const refused = senders.some((record) => record.authorizationRefused)
   return (
     <Stack gap="lg">
       <StatusLine
-        status={
-          <Group gap="xs">
-            <AccessStatus access={access} refused={refused} />
-            {connection.managed && (
-              <Badge variant="light" color="gray">
-                {t(($) => $.settings.connections.managed)}
-              </Badge>
-            )}
-            {connection.paused && (
-              <Badge variant="light" color="yellow">
-                {t(($) => $.settings.connections.paused)}
-              </Badge>
-            )}
-          </Group>
-        }
-      />
+        status={<AccountStatus access={access} paused={connection.paused} refused={refused} />}
+      >
+        <Text size="sm">
+          {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
+        </Text>
+        {connection.managed && <Text size="sm">{t(($) => $.settings.connections.managed)}</Text>}
+      </StatusLine>
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
       <SendingAccountAccess access={access} canManage={canManage} refused={refused} />
       <QueryBoundary

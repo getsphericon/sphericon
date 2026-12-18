@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { EditorSenderSetup } from '../../components/sending-setup/EditorSenderSetup.tsx'
+import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
-import { siteIntegrationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
@@ -21,7 +21,7 @@ export function IntegrationControl({ channel }: { channel: IntegrationChannel })
   const { t } = useTranslation()
   const { field, error } = useBoundField<string | null>()
   const { workspaceId } = workspaceRoute.useParams()
-  const integrations = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
+  const integrations = useQuery(editorSendersOptions(workspaceId))
   const senders = (integrations.data ?? []).filter((integration) => integration.channel === channel)
   const integrationId = field.state.value
   const sender = senders.find((integration) =>

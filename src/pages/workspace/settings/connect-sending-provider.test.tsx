@@ -190,6 +190,32 @@ test('shows a refused credential under Advanced settings, opened, and keeps what
   // The field refused is under Advanced settings, which opens by itself.
   await expect.element(screen.getByText('This port is not open.')).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'Port' })).toHaveValue('587')
+  // Correcting the field clears its error and leaves the section open.
+  await screen.getByRole('textbox', { name: 'Port' }).fill('2525')
+  await expect.element(screen.getByText('This port is not open.')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox', { name: 'Port' })).toHaveValue('2525')
+})
+
+test('keeps a required field that has a default, even an empty one, under Advanced settings', async () => {
+  const withEmptyDefault: SiteProviderCatalogEntry = {
+    ...smtp,
+    accountSchema: JSON.stringify({
+      type: 'object',
+      required: ['host', 'realm'],
+      properties: {
+        host: { type: 'string', title: 'Server host' },
+        realm: { type: 'string', title: 'Realm', default: '' },
+      },
+    }),
+  }
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [handleSiteConnectionsCatalog({ body: [withEmptyDefault] })],
+  )
+  await expect.element(screen.getByRole('textbox', { name: 'Server host' })).toBeVisible()
+  await expect.element(screen.getByRole('textbox', { name: 'Realm' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Advanced settings' }).click()
+  await expect.element(screen.getByRole('textbox', { name: 'Realm' })).toBeVisible()
 })
 
 test('names the account after the Provider unless the Workspace has one of that name', async () => {
@@ -264,6 +290,34 @@ test('lands on the account with the sender still to add when the sender is refus
   await screen.getByRole('button', { name: 'Connect' }).click()
   await expect.poll(() => router.state.location.pathname).toBe(accountPage)
   await expect.element(screen.getByText('The address is not allowed.')).toBeVisible()
+})
+
+test('lands on the account and tells the save is unconfirmed when the answer to the sender is lost', async () => {
+  const senders: unknown[] = []
+  const { screen, router } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCreate({ body: relay, status: 201 }),
+      handleSiteIntegrationsCreate(async ({ request }) => {
+        senders.push(await request.json())
+        return HttpResponse.error()
+      }),
+    ],
+  )
+  await screen.getByRole('textbox', { name: 'Server host' }).fill('relay.example.com')
+  await screen.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
+  await screen.getByRole('button', { name: 'Connect' }).click()
+  // The account is saved and stays: the page goes on to it, where the list of senders shows whether
+  // the lost save landed.
+  await expect.poll(() => router.state.location.pathname).toBe(accountPage)
+  await expect
+    .element(
+      screen.getByText(
+        'The server did not confirm the save. Check the list of senders before adding it again.',
+      ),
+    )
+    .toBeVisible()
+  expect(senders).toMatchObject([{ config: { kind: 'connectedSmtp', connectionId: relay.id } }])
 })
 
 test('finds the saved account when the answer to its save is lost and does not create it twice', async () => {

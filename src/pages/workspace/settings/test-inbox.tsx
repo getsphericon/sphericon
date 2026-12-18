@@ -69,11 +69,16 @@ function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage:
           </Badge>
         }
       >
+        <Text size="sm">
+          {inbox
+            ? t(($) => $.settings.integrations.testInbox.statusOnDetail)
+            : t(($) => $.settings.integrations.testInbox.statusOffDetail)}
+        </Text>
         {inbox?.isDefault && <Text size="sm">{t(($) => $.settings.integrations.default)}</Text>}
       </StatusLine>
-      <Text>{t(($) => $.settings.integrations.inboxExplanation)}</Text>
-      <Text>{t(($) => $.settings.integrations.testInbox.purpose)}</Text>
-      <Text>{t(($) => $.settings.integrations.testInbox.routing)}</Text>
+      <Text variant="description">{t(($) => $.settings.integrations.inboxExplanation)}</Text>
+      <Text variant="description">{t(($) => $.settings.integrations.testInbox.purpose)}</Text>
+      <Text variant="description">{t(($) => $.settings.integrations.testInbox.routing)}</Text>
       {inbox?.isDefault && (
         <Alert
           color="yellow"
@@ -104,7 +109,7 @@ function TestInbox({ workspaceId, canManage }: { workspaceId: string; canManage:
             )}
           </Group>
           {canManage && !inbox.isDefault && (
-            <Text size="sm" c="dimmed">
+            <Text variant="description" size="sm" c="dimmed">
               {t(($) => $.settings.integrations.testInbox.defaultHint)}
             </Text>
           )}

@@ -1,7 +1,8 @@
-import { Stack, Title } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 
+import { PageHeader } from '../../../components/PageHeader.tsx'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
@@ -19,14 +20,23 @@ export interface SendingAccountSectionProps {
 }
 
 // SendingAccountSection is a titled region of the page: its heading names it for a screen reader's
-// list of regions and of headings.
-export function SendingAccountSection({ title, children }: { title: string; children: ReactNode }) {
+// list of regions and of headings, and `actions` sit at its right (docs/standards/ui.md, "Page
+// header").
+export function SendingAccountSection({
+  title,
+  actions,
+  children,
+}: {
+  title: string
+  actions?: ReactNode
+  children: ReactNode
+}) {
   const headingId = useId()
   return (
     <Stack component="section" aria-labelledby={headingId} gap="sm">
-      <Title id={headingId} order={2}>
-        {title}
-      </Title>
+      <PageHeader order={4} title={title} headingProps={{ id: headingId }}>
+        {actions}
+      </PageHeader>
       {children}
     </Stack>
   )

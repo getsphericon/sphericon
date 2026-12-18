@@ -1,4 +1,4 @@
-import { HttpResponse } from 'msw'
+import { delay, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
@@ -229,6 +229,36 @@ test('Continue setup on Overview opens the account page of a pending sender', as
   await expect
     .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+})
+
+test('Continue setup links to the account page from its first render', async () => {
+  const sender = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(10),
+      from: 'news@acme.com',
+      fromName: '',
+    },
+  })
+  worker.use(
+    handleSiteSetupChecklistGet({ body: pending }),
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
+    }),
+    // The senders arrive after the checklist: the link must not first point at the list.
+    handleSiteIntegrationsList(async () => {
+      await delay(300)
+      return HttpResponse.json([sender])
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const link = screen.getByRole('link', { name: 'Continue setup' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toMatchObject({
+    path: '/workspaces/101/settings/sending-providers/accounts/10',
+  })
 })
 
 test('a sender with no Connection has no account page: Continue setup opens it in the list', async () => {

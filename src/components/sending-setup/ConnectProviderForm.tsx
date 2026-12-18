@@ -27,7 +27,13 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AccountFieldInput } from './AccountFieldInput.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
-import { readSetup, setupDefaults, setupText, validSetupValue } from './providerSetup.ts'
+import {
+  readSetup,
+  setupDefaults,
+  setupText,
+  unsavedAccountConfig,
+  validSetupValue,
+} from './providerSetup.ts'
 import type { ConnectTile, SetupField } from './providerSetup.ts'
 import {
   advancedSenderFields,
@@ -38,10 +44,6 @@ import {
 } from './SenderFields.tsx'
 import type { SenderValues } from './SenderFields.tsx'
 import { unconfirmedSaveHandler } from './unconfirmedSaveHandler.ts'
-
-// The id the sender's schema accepts for the account that is not saved yet: the sender's own
-// connection is the one the first write returns.
-const UNSAVED_ACCOUNT = '1'
 
 // The sender's name has a field of its own beside the account's.
 const SENDER_NAME = 'senderName'
@@ -98,13 +100,13 @@ export function ConnectProviderForm({
     tile === 'connectedSms' ? readSetup(provider.smsSendSchema)?.properties : undefined
   const deferred = senderChosenAfterAccount(tile, smsFields?.from)
   const isMain = (name: string, field: SetupField) =>
-    (schema?.required.includes(name) ?? false) && !field.default
+    (schema?.required.includes(name) ?? false) && field.default === undefined
   const sender = zSiteCreateIntegrationInput.shape
   const main = fields.filter(([name, field]) => isMain(name, field))
   const advanced = fields.filter(([name, field]) => !isMain(name, field))
 
   const defaultValues: ConnectValues = {
-    ...omit(blankSender(tile, UNSAVED_ACCOUNT), ['name']),
+    ...omit(blankSender(tile, ''), ['name']),
     name: accountNameFor(provider.displayName, accountNames),
     authorization: setupDefaults(fields),
     [SENDER_NAME]: '',
@@ -120,7 +122,15 @@ export function ConnectProviderForm({
           isDefault: sender.isDefault,
           maxPerSecond: sender.maxPerSecond,
           maxPerDay: sender.maxPerDay,
-          config: deferred ? z.custom<SenderValues['config']>() : sender.config,
+          config: z.custom<SenderValues['config']>().superRefine((config, ctx) => {
+            // A Provider that lists its senders asks for the sender after the account is saved.
+            if (!deferred) {
+              for (const issue of unsavedAccountConfig(tile).safeParse(config).error?.issues ??
+                []) {
+                ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message })
+              }
+            }
+          }),
         })
         .superRefine((value, ctx) => {
           for (const [name, field] of fields) {
@@ -193,12 +203,11 @@ export function ConnectProviderForm({
           config: withConnection(value.config, account.id),
         },
       })
-      onSaved(account, 'account')
     } catch {
       // The account is saved and stays: the person adds the sender on the account's page, where
       // the toast of the refusal (or of the lost answer) was shown.
-      onSaved(account, 'account')
     }
+    onSaved(account, 'account')
     return undefined
   }
   const pending = createAccount.isPending || createSender.isPending
@@ -247,7 +256,7 @@ export function ConnectProviderForm({
         <Stack>
           {intro.title && <Text fw={500}>{intro.title}</Text>}
           {intro.description && (
-            <Text size="sm" c="dimmed">
+            <Text variant="description" size="sm" c="dimmed">
               {intro.description}
             </Text>
           )}
