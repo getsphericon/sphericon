@@ -14,9 +14,10 @@ import (
 // selection is passed as empty so the endpoint reports the refusal on its field.
 func WebhookEventType(input siteapi.WebhookEventSelectionInput) string {
 	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
+		in := &InputsImpl{}
 		selected := make([]channels.Channel, 0, len(system.Channels))
 		for _, channel := range system.Channels {
-			selected = append(selected, channels.Channel(channel))
+			selected = append(selected, in.ChannelStateChannelIn(channel))
 		}
 		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: selected}).EventType()
 	}
@@ -55,7 +56,7 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 		case eventmatcher.SelectionSystem:
 			var selected []siteapi.ChannelStateChannel
 			for _, channel := range s.Channels {
-				selected = append(selected, siteapi.ChannelStateChannel(channel))
+				selected = append(selected, (&ConverterImpl{}).ChannelStateChannelToResource(channel))
 			}
 			selections[i].OneOf = siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
 				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: selected,
