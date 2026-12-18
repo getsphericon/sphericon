@@ -1,10 +1,12 @@
 package ses_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -88,4 +90,24 @@ func TestEventPublishingFormAnswersTheOtherEventTypesWithNothing(t *testing.T) {
 		require.NoError(t, err, kind)
 		assert.True(t, res.Empty(), kind)
 	}
+}
+
+// confirmationWithAcknowledgement answers a verified callback with a confirmation URL and an
+// acknowledgement an SES callback cannot return.
+type confirmationWithAcknowledgement struct{}
+
+func (confirmationWithAcknowledgement) VerifyCallback(context.Context, *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
+	return &v1.VerifyCallbackResponse{
+		Outcome:         v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
+		Result:          &v1.VerifyCallbackResponse_ConfirmationUrl{ConfirmationUrl: "https://sns.us-east-1.amazonaws.com/confirm"},
+		Acknowledgement: &v1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"},
+	}, nil
+}
+
+func TestSESRefusesAConfirmationThatCarriesAnAcknowledgement(t *testing.T) {
+	_, err := ses.Routed(confirmationWithAcknowledgement{}).Handle(t.Context(), inbound.Input{
+		Request: inbound.Request{Method: http.MethodPost, Header: http.Header{}},
+	}, inbound.SESSettings{Form: inbound.SESSNSForm{Topic: "arn:aws:sns:us-east-1:1:topic"}})
+
+	require.ErrorIs(t, err, inbound.ErrUnreadable)
 }

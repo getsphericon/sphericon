@@ -51,6 +51,10 @@ func (a *Adapter) Handle(ctx context.Context, in inbound.Input, s inbound.Telegr
 	default:
 		return inbound.Result{}, inbound.ErrUnavailable
 	}
+	// A Telegram webhook is acknowledged by its status code alone.
+	if out.GetAcknowledgement() != nil {
+		return inbound.Result{}, inbound.ErrUnreadable
+	}
 	var updates []*v1.TelegramUpdate
 	switch result := out.GetResult().(type) {
 	case nil:
