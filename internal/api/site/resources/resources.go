@@ -1985,7 +1985,7 @@ func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
 	if channel == "" {
 		return siteapi.OptChannelStateChannel{}
 	}
-	return siteapi.NewOptChannelStateChannel((&ConverterImpl{}).ChannelStateChannelToResource(channel))
+	return siteapi.NewOptChannelStateChannel(channelStateChannelOut(channel))
 }
 
 // eventSystem decodes the stored public projection into the generated action variant. The

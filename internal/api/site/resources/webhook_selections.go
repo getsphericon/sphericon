@@ -14,10 +14,9 @@ import (
 // selection is passed as empty so the endpoint reports the refusal on its field.
 func WebhookEventType(input siteapi.WebhookEventSelectionInput) string {
 	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
-		in := &InputsImpl{}
 		selected := make([]channels.Channel, 0, len(system.Channels))
 		for _, channel := range system.Channels {
-			selected = append(selected, in.ChannelStateChannelIn(channel))
+			selected = append(selected, channelIn(channel))
 		}
 		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: selected}).EventType()
 	}
@@ -56,7 +55,7 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 		case eventmatcher.SelectionSystem:
 			var selected []siteapi.ChannelStateChannel
 			for _, channel := range s.Channels {
-				selected = append(selected, (&ConverterImpl{}).ChannelStateChannelToResource(channel))
+				selected = append(selected, channelStateChannelOut(channel))
 			}
 			selections[i].OneOf = siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
 				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: selected,
@@ -76,4 +75,33 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 		}
 	}
 	return selections
+}
+
+// channelStateChannelOut names a Channel by its contract's enum. It is hand-written because the
+// callers sit outside the converters, and a plain conversion between the enums is refused
+// (internal/goverterenum); a Channel with no member of the contract's enum gives "".
+func channelStateChannelOut(channel channels.Channel) siteapi.ChannelStateChannel {
+	switch channel {
+	case channels.Email:
+		return siteapi.ChannelStateChannelEmail
+	case channels.SMS:
+		return siteapi.ChannelStateChannelSMS
+	case channels.Telegram:
+		return siteapi.ChannelStateChannelTelegram
+	}
+	return ""
+}
+
+// channelIn is the Channel a contract's enum member names, for the same reason; a member the
+// Channels do not have gives "".
+func channelIn(channel siteapi.ChannelStateChannel) channels.Channel {
+	switch channel {
+	case siteapi.ChannelStateChannelEmail:
+		return channels.Email
+	case siteapi.ChannelStateChannelSMS:
+		return channels.SMS
+	case siteapi.ChannelStateChannelTelegram:
+		return channels.Telegram
+	}
+	return ""
 }
