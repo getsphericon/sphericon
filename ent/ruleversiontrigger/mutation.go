@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -20,10 +21,10 @@ type Mutation struct {
 	created_at             *time.Time
 	updated_at             *time.Time
 	action                 *string
-	channels               *[]string
-	appendchannels         []string
-	channel_snapshot       *[]string
-	appendchannel_snapshot []string
+	channels               *[]channels.Channel
+	appendchannels         []channels.Channel
+	channel_snapshot       *[]channels.Channel
+	appendchannel_snapshot []channels.Channel
 	filter                 **conditiontree.EventFilter
 	clearedFields          map[string]struct{}
 	workspace              *int64
@@ -143,13 +144,13 @@ func (m *Mutation) ResetAction() {
 }
 
 // SetChannels sets the "channels" field.
-func (m *Mutation) SetChannels(s []string) {
-	m.channels = &s
+func (m *Mutation) SetChannels(c []channels.Channel) {
+	m.channels = &c
 	m.appendchannels = nil
 }
 
 // Channels returns the value of the "channels" field in the mutation.
-func (m *Mutation) Channels() (r []string, exists bool) {
+func (m *Mutation) Channels() (r []channels.Channel, exists bool) {
 	v := m.channels
 	if v == nil {
 		return
@@ -157,13 +158,13 @@ func (m *Mutation) Channels() (r []string, exists bool) {
 	return *v, true
 }
 
-// AppendChannels adds s to the "channels" field.
-func (m *Mutation) AppendChannels(s []string) {
-	m.appendchannels = append(m.appendchannels, s...)
+// AppendChannels adds c to the "channels" field.
+func (m *Mutation) AppendChannels(c []channels.Channel) {
+	m.appendchannels = append(m.appendchannels, c...)
 }
 
 // AppendedChannels returns the list of values that were appended to the "channels" field in this mutation.
-func (m *Mutation) AppendedChannels() ([]string, bool) {
+func (m *Mutation) AppendedChannels() ([]channels.Channel, bool) {
 	if len(m.appendchannels) == 0 {
 		return nil, false
 	}
@@ -191,13 +192,13 @@ func (m *Mutation) ResetChannels() {
 }
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (m *Mutation) SetChannelSnapshot(s []string) {
-	m.channel_snapshot = &s
+func (m *Mutation) SetChannelSnapshot(c []channels.Channel) {
+	m.channel_snapshot = &c
 	m.appendchannel_snapshot = nil
 }
 
 // ChannelSnapshot returns the value of the "channel_snapshot" field in the mutation.
-func (m *Mutation) ChannelSnapshot() (r []string, exists bool) {
+func (m *Mutation) ChannelSnapshot() (r []channels.Channel, exists bool) {
 	v := m.channel_snapshot
 	if v == nil {
 		return
@@ -205,13 +206,13 @@ func (m *Mutation) ChannelSnapshot() (r []string, exists bool) {
 	return *v, true
 }
 
-// AppendChannelSnapshot adds s to the "channel_snapshot" field.
-func (m *Mutation) AppendChannelSnapshot(s []string) {
-	m.appendchannel_snapshot = append(m.appendchannel_snapshot, s...)
+// AppendChannelSnapshot adds c to the "channel_snapshot" field.
+func (m *Mutation) AppendChannelSnapshot(c []channels.Channel) {
+	m.appendchannel_snapshot = append(m.appendchannel_snapshot, c...)
 }
 
 // AppendedChannelSnapshot returns the list of values that were appended to the "channel_snapshot" field in this mutation.
-func (m *Mutation) AppendedChannelSnapshot() ([]string, bool) {
+func (m *Mutation) AppendedChannelSnapshot() ([]channels.Channel, bool) {
 	if len(m.appendchannel_snapshot) == 0 {
 		return nil, false
 	}
@@ -459,14 +460,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetAction(v)
 		return nil
 	case FieldChannels:
-		v, ok := value.([]string)
+		v, ok := value.([]channels.Channel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetChannels(v)
 		return nil
 	case FieldChannelSnapshot:
-		v, ok := value.([]string)
+		v, ok := value.([]channels.Channel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

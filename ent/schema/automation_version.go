@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -62,11 +63,11 @@ func (AutomationVersion) Fields() []ent.Field {
 		// A date Trigger (ADR 0126) leaves the action empty and stores the date in trigger_date.
 		field.String("trigger_action").
 			Annotations(Authored{}),
-		field.JSON("trigger_channels", []string{}).
+		field.JSON("trigger_channels", []channels.Channel{}).
 			Annotations(Authored{}).
 			Optional(),
 		// Publication freezes the implicit all-Channels selection separately from the authored draft.
-		field.JSON("trigger_channel_snapshot", []string{}).Optional(),
+		field.JSON("trigger_channel_snapshot", []channels.Channel{}).Optional(),
 		field.JSON("trigger_filter", &conditiontree.EventFilter{}).
 			Annotations(Authored{}).
 			Optional(),

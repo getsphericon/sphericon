@@ -169,7 +169,7 @@ func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messa
 		if channel == "" {
 			continue
 		}
-		figures := ChannelFigures{Channel: channels.Channel(channel)}
+		figures := ChannelFigures{Channel: channel}
 		switch {
 		case row.Action != systemevent.EmailOpened:
 			figures.Clicks = row.Count

@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -238,26 +240,26 @@ func CompileEventFilter(action string, f conditiontree.EventFilter) (Path, error
 
 // CompileSelectedEventFilter compiles an Event filter under its System action and Channel policy.
 // Customer actions keep open property keys.
-func CompileSelectedEventFilter(action string, channels []string, f conditiontree.EventFilter) (Path, error) {
+func CompileSelectedEventFilter(action string, selected []channels.Channel, f conditiontree.EventFilter) (Path, error) {
 	var check func(filterGroup) error
 	if capability, known := systemevent.ForAction(action); known {
 		check = func(g filterGroup) error {
-			return checkSystemFilter(g, capability, channels, "")
+			return checkSystemFilter(g, capability, selected, "")
 		}
 	}
 	return compileEventFilter(action, f, check)
 }
 
-func checkSystemFilter(g filterGroup, capability systemevent.Capability, channels []string, path string) error {
+func checkSystemFilter(g filterGroup, capability systemevent.Capability, selected []channels.Channel, path string) error {
 	for i, node := range g.entries {
 		at := path + fieldpath.Index(fieldname.Entries, i)
 		switch n := node.(type) {
 		case filterGroup:
-			if err := checkSystemFilter(n, capability, channels, at+"."); err != nil {
+			if err := checkSystemFilter(n, capability, selected, at+"."); err != nil {
 				return err
 			}
 		case filterLeaf:
-			kind := capability.FilterKind(n.key, channels)
+			kind := capability.FilterKind(n.key, selected)
 			if kind == "" {
 				return eventFieldError(validation.Nested(at, fieldname.Key),
 					fmt.Sprintf("property %q is unavailable on the selected Channels", n.key))
@@ -630,14 +632,14 @@ func (p Path) Holds(column string) func(*sql.Selector) {
 
 // CheckRuleTriggerProperties validates the Condition's tests of the triggering Event
 // against one selected System action and its Channels, including tests under negation.
-func CheckRuleTriggerProperties(g conditiontree.Rule, action string, channels []string) error {
+func CheckRuleTriggerProperties(g conditiontree.Rule, action string, selected []channels.Channel) error {
 	policy, known := systemevent.ForAction(action)
 	if !known {
 		return nil
 	}
 	refusal := &validation.FieldsError{Summary: "a Trigger property test is unavailable"}
 	walkPropertySources(g.Group, "", func(leaf propertyLeaf, at string) {
-		kind := policy.FilterKind(leaf.key, channels)
+		kind := policy.FilterKind(leaf.key, selected)
 		if kind == "" {
 			refusal.Add(validation.Nested(at, fieldname.Key), i18n.ID{},
 				fmt.Sprintf("property %q is unavailable for %s on the selected Channels", leaf.key, action))

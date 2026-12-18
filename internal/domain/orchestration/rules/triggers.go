@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -28,11 +30,11 @@ import (
 // TriggerMatchers is the ordered list of Event selections of a loaded Rule version.
 func TriggerMatchers(v *ent.RuleVersion) []eventmatcher.Matcher {
 	return lo.Map(v.Edges.Triggers, func(row *ent.RuleVersionTrigger, _ int) eventmatcher.Matcher {
-		channels := row.ChannelSnapshot
-		if len(channels) == 0 {
-			channels = row.Channels
+		selected := row.ChannelSnapshot
+		if len(selected) == 0 {
+			selected = row.Channels
 		}
-		return eventmatcher.Matcher{Action: row.Action, Channels: channels, Filter: row.Filter}
+		return eventmatcher.Matcher{Action: row.Action, Channels: selected, Filter: row.Filter}
 	})
 }
 
@@ -54,8 +56,8 @@ func (versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, v, _ *en
 		if !ok {
 			continue
 		}
-		if channels := policy.ApplicableChannels(); len(channels) != 0 {
-			if err := l.RuleVersionTrigger().UpdateOneID(row.ID).SetChannelSnapshot(channels).Exec(ctx); err != nil {
+		if applicable := policy.ApplicableChannels(); len(applicable) != 0 {
+			if err := l.RuleVersionTrigger().UpdateOneID(row.ID).SetChannelSnapshot(applicable).Exec(ctx); err != nil {
 				return err
 			}
 		}
@@ -82,8 +84,8 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 			field := at + ".selection.action"
 			if selection.Kind == eventmatcher.SelectionSystem {
 				policy, _ := systemevent.ForAction(t.Action)
-				if slices.ContainsFunc(policy.ApplicableChannels(), func(c string) bool {
-					return policy.Allows(systemevent.UseRule, []string{c})
+				if slices.ContainsFunc(policy.ApplicableChannels(), func(c channels.Channel) bool {
+					return policy.Allows(systemevent.UseRule, []channels.Channel{c})
 				}) {
 					field = at + ".selection.channels"
 				}
@@ -207,7 +209,7 @@ func PermitsOccurrence(action string, properties map[string]any) bool {
 			return policy.Allows(systemevent.UseRule, nil)
 		}
 		channel := systemevent.ChannelOf(action, properties["channel"])
-		return channel != "" && policy.Allows(systemevent.UseRule, []string{channel})
+		return channel != "" && policy.Allows(systemevent.UseRule, []channels.Channel{channel})
 	}
 	return systemevent.IsInstanceActivity(action) || !events.ReservedAction(action)
 }

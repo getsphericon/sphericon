@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -28,10 +29,10 @@ type Mutation struct {
 	publication_state              *PublicationState
 	steps                          *automationstep.Path
 	trigger_action                 *string
-	trigger_channels               *[]string
-	appendtrigger_channels         []string
-	trigger_channel_snapshot       *[]string
-	appendtrigger_channel_snapshot []string
+	trigger_channels               *[]channels.Channel
+	appendtrigger_channels         []channels.Channel
+	trigger_channel_snapshot       *[]channels.Channel
+	appendtrigger_channel_snapshot []channels.Channel
 	trigger_filter                 **conditiontree.EventFilter
 	trigger_date                   **datetrigger.Date
 	trigger_segment                **segmenttrigger.Snapshot
@@ -240,13 +241,13 @@ func (m *Mutation) ResetTriggerAction() {
 }
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (m *Mutation) SetTriggerChannels(s []string) {
-	m.trigger_channels = &s
+func (m *Mutation) SetTriggerChannels(c []channels.Channel) {
+	m.trigger_channels = &c
 	m.appendtrigger_channels = nil
 }
 
 // TriggerChannels returns the value of the "trigger_channels" field in the mutation.
-func (m *Mutation) TriggerChannels() (r []string, exists bool) {
+func (m *Mutation) TriggerChannels() (r []channels.Channel, exists bool) {
 	v := m.trigger_channels
 	if v == nil {
 		return
@@ -254,13 +255,13 @@ func (m *Mutation) TriggerChannels() (r []string, exists bool) {
 	return *v, true
 }
 
-// AppendTriggerChannels adds s to the "trigger_channels" field.
-func (m *Mutation) AppendTriggerChannels(s []string) {
-	m.appendtrigger_channels = append(m.appendtrigger_channels, s...)
+// AppendTriggerChannels adds c to the "trigger_channels" field.
+func (m *Mutation) AppendTriggerChannels(c []channels.Channel) {
+	m.appendtrigger_channels = append(m.appendtrigger_channels, c...)
 }
 
 // AppendedTriggerChannels returns the list of values that were appended to the "trigger_channels" field in this mutation.
-func (m *Mutation) AppendedTriggerChannels() ([]string, bool) {
+func (m *Mutation) AppendedTriggerChannels() ([]channels.Channel, bool) {
 	if len(m.appendtrigger_channels) == 0 {
 		return nil, false
 	}
@@ -288,13 +289,13 @@ func (m *Mutation) ResetTriggerChannels() {
 }
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (m *Mutation) SetTriggerChannelSnapshot(s []string) {
-	m.trigger_channel_snapshot = &s
+func (m *Mutation) SetTriggerChannelSnapshot(c []channels.Channel) {
+	m.trigger_channel_snapshot = &c
 	m.appendtrigger_channel_snapshot = nil
 }
 
 // TriggerChannelSnapshot returns the value of the "trigger_channel_snapshot" field in the mutation.
-func (m *Mutation) TriggerChannelSnapshot() (r []string, exists bool) {
+func (m *Mutation) TriggerChannelSnapshot() (r []channels.Channel, exists bool) {
 	v := m.trigger_channel_snapshot
 	if v == nil {
 		return
@@ -302,13 +303,13 @@ func (m *Mutation) TriggerChannelSnapshot() (r []string, exists bool) {
 	return *v, true
 }
 
-// AppendTriggerChannelSnapshot adds s to the "trigger_channel_snapshot" field.
-func (m *Mutation) AppendTriggerChannelSnapshot(s []string) {
-	m.appendtrigger_channel_snapshot = append(m.appendtrigger_channel_snapshot, s...)
+// AppendTriggerChannelSnapshot adds c to the "trigger_channel_snapshot" field.
+func (m *Mutation) AppendTriggerChannelSnapshot(c []channels.Channel) {
+	m.appendtrigger_channel_snapshot = append(m.appendtrigger_channel_snapshot, c...)
 }
 
 // AppendedTriggerChannelSnapshot returns the list of values that were appended to the "trigger_channel_snapshot" field in this mutation.
-func (m *Mutation) AppendedTriggerChannelSnapshot() ([]string, bool) {
+func (m *Mutation) AppendedTriggerChannelSnapshot() ([]channels.Channel, bool) {
 	if len(m.appendtrigger_channel_snapshot) == 0 {
 		return nil, false
 	}
@@ -901,14 +902,14 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetTriggerAction(v)
 		return nil
 	case FieldTriggerChannels:
-		v, ok := value.([]string)
+		v, ok := value.([]channels.Channel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTriggerChannels(v)
 		return nil
 	case FieldTriggerChannelSnapshot:
-		v, ok := value.([]string)
+		v, ok := value.([]channels.Channel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

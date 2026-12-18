@@ -3,6 +3,8 @@ package systemevent
 import (
 	"maps"
 	"slices"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Use is a consumer of a System event.
@@ -44,10 +46,10 @@ type Capability struct {
 	Identity            Identity
 	Erasure             ErasurePolicy
 	FilterKinds         map[string]string
-	FilterChannels      map[string][]string
+	FilterChannels      map[string][]channels.Channel
 	AnonymousProperties []string
 	Uses                map[Use]bool
-	ChannelUses         map[string]map[Use]bool
+	ChannelUses         map[channels.Channel]map[Use]bool
 }
 
 // ForAction looks up a public System event's capability.
@@ -57,8 +59,9 @@ func ForAction(action string) (Capability, bool) {
 }
 
 // ChannelOf reads the Channel of a recorded System event. A single-Channel action
-// retains its Channel after Erasure. A multi-Channel action may have lost it.
-func ChannelOf(action string, value any) string {
+// retains its Channel after Erasure. A multi-Channel action may have lost it; so does an event whose
+// recorded value is not an applicable Channel, and ChannelOf then returns "".
+func ChannelOf(action string, value any) channels.Channel {
 	v, ok := ForAction(action)
 	if !ok {
 		return ""
@@ -68,20 +71,21 @@ func ChannelOf(action string, value any) string {
 			return channel
 		}
 	}
-	channel, _ := value.(string)
+	recorded, _ := value.(string)
+	channel := channels.Channel(recorded)
 	if _, ok := v.ChannelUses[channel]; ok {
 		return channel
 	}
 	return ""
 }
 
-// Allows reports whether every selected applicable Channel permits use. Empty channels
+// Allows reports whether every selected applicable Channel permits use. Empty selected
 // selects all applicable Channels; a Channel-less event takes no Channel selection.
-func (v Capability) Allows(use Use, channels []string) bool {
+func (v Capability) Allows(use Use, selected []channels.Channel) bool {
 	if v.Uses != nil {
-		return len(channels) == 0 && v.Uses[use]
+		return len(selected) == 0 && v.Uses[use]
 	}
-	if len(channels) == 0 {
+	if len(selected) == 0 {
 		for _, uses := range v.ChannelUses {
 			if !uses[use] {
 				return false
@@ -89,7 +93,7 @@ func (v Capability) Allows(use Use, channels []string) bool {
 		}
 		return len(v.ChannelUses) > 0
 	}
-	for _, channel := range channels {
+	for _, channel := range selected {
 		if !v.ChannelUses[channel][use] {
 			return false
 		}
@@ -109,17 +113,17 @@ func SupportedActions(use Use) []string {
 }
 
 // ApplicableChannels returns the Channels whose decisions a selection must cover.
-func (v Capability) ApplicableChannels() []string {
+func (v Capability) ApplicableChannels() []channels.Channel {
 	return slices.Sorted(maps.Keys(v.ChannelUses))
 }
 
 // FilterKind reports the property's JSON type when it is available across the entire selection.
-func (v Capability) FilterKind(key string, channels []string) string {
+func (v Capability) FilterKind(key string, selected []channels.Channel) string {
 	if allowed, restricted := v.FilterChannels[key]; restricted {
-		if len(channels) == 0 {
-			channels = v.ApplicableChannels()
+		if len(selected) == 0 {
+			selected = v.ApplicableChannels()
 		}
-		for _, channel := range channels {
+		for _, channel := range selected {
 			if !slices.Contains(allowed, channel) {
 				return ""
 			}

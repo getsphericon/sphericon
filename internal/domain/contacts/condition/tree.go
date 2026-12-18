@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -88,7 +90,7 @@ type customFieldLeaf struct {
 // over all time or within the last withinDays days (nil for all time), of the Events whose
 // properties pass filter (nil for every one), compiled to path (ADR 0153, ADR 0180).
 type eventCountLeaf struct {
-	channels         []string
+	channels         []channels.Channel
 	instanceActivity bool
 	action           string
 	count            eventCount
@@ -558,7 +560,7 @@ func eventFieldError(path, message string) *validation.FieldsError {
 type eventCountSelection struct {
 	Kind     eventmatcher.SelectionKind `json:"kind"`
 	Action   string                     `json:"action"`
-	Channels []string                   `json:"channels"`
+	Channels []channels.Channel         `json:"channels"`
 }
 
 func (s eventCountSelection) validate() error {

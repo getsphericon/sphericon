@@ -795,8 +795,8 @@ func validateSelection(m eventmatcher.Matcher, use systemevent.Use) (field, prob
 				return fieldname.Channels, "select SMS for a delivery Trigger"
 			}
 			if !capability.Allows(use, m.Channels) {
-				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
-					return capability.Allows(use, []string{channel})
+				if len(m.Channels) > 0 || slices.ContainsFunc(capability.ApplicableChannels(), func(channel channels.Channel) bool {
+					return capability.Allows(use, []channels.Channel{channel})
 				}) {
 					return fieldname.Channels, "the selected Channels do not all allow this action"
 				}
@@ -943,7 +943,7 @@ func sameTrigger(a, b Trigger) bool {
 
 // triggerColumns are the Event and date Trigger columns of a version. A Segment uses
 // its reviewed snapshot column.
-func triggerColumns(t Trigger) (action string, selectedChannels []string, filter *conditiontree.EventFilter, date *datetrigger.Date) {
+func triggerColumns(t Trigger) (action string, selectedChannels []channels.Channel, filter *conditiontree.EventFilter, date *datetrigger.Date) {
 	switch t := t.(type) {
 	case EventTrigger:
 		return t.Matcher.Action, t.Matcher.Channels, t.Matcher.Filter, nil

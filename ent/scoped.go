@@ -13562,7 +13562,7 @@ func (x *AutomationVersionScopedCreate) SetTriggerAction(v string) *AutomationVe
 const RoleOf_AutomationVersionScopedCreate_SetTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []string) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -13570,7 +13570,7 @@ func (x *AutomationVersionScopedCreate) SetTriggerChannels(v []string) *Automati
 const RoleOf_AutomationVersionScopedCreate_SetTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedCreate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedCreate {
+func (x *AutomationVersionScopedCreate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -13878,7 +13878,7 @@ func (x *AutomationVersionScopedUpdateOne) SetNillableTriggerAction(v *string) *
 const RoleOf_AutomationVersionScopedUpdateOne_SetNillableTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -13886,7 +13886,7 @@ func (x *AutomationVersionScopedUpdateOne) SetTriggerChannels(v []string) *Autom
 const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannels = RoleStep
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannels(v) })
 	return x
 }
@@ -13902,7 +13902,7 @@ func (x *AutomationVersionScopedUpdateOne) ClearTriggerChannels() *AutomationVer
 const RoleOf_AutomationVersionScopedUpdateOne_ClearTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -13910,7 +13910,7 @@ func (x *AutomationVersionScopedUpdateOne) SetTriggerChannelSnapshot(v []string)
 const RoleOf_AutomationVersionScopedUpdateOne_SetTriggerChannelSnapshot = RoleStep
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdateOne {
+func (x *AutomationVersionScopedUpdateOne) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.AppendTriggerChannelSnapshot(v) })
 	return x
 }
@@ -14298,7 +14298,7 @@ func (x *AutomationVersionScopedUpdate) SetNillableTriggerAction(v *string) *Aut
 const RoleOf_AutomationVersionScopedUpdate_SetNillableTriggerAction = RoleStep
 
 // SetTriggerChannels sets the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannels(v) })
 	return x
 }
@@ -14306,7 +14306,7 @@ func (x *AutomationVersionScopedUpdate) SetTriggerChannels(v []string) *Automati
 const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannels = RoleStep
 
 // AppendTriggerChannels appends value to the "trigger_channels" field.
-func (x *AutomationVersionScopedUpdate) AppendTriggerChannels(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannels(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannels(v) })
 	return x
 }
@@ -14322,7 +14322,7 @@ func (x *AutomationVersionScopedUpdate) ClearTriggerChannels() *AutomationVersio
 const RoleOf_AutomationVersionScopedUpdate_ClearTriggerChannels = RoleStep
 
 // SetTriggerChannelSnapshot sets the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetTriggerChannelSnapshot(v) })
 	return x
 }
@@ -14330,7 +14330,7 @@ func (x *AutomationVersionScopedUpdate) SetTriggerChannelSnapshot(v []string) *A
 const RoleOf_AutomationVersionScopedUpdate_SetTriggerChannelSnapshot = RoleStep
 
 // AppendTriggerChannelSnapshot appends value to the "trigger_channel_snapshot" field.
-func (x *AutomationVersionScopedUpdate) AppendTriggerChannelSnapshot(v []string) *AutomationVersionScopedUpdate {
+func (x *AutomationVersionScopedUpdate) AppendTriggerChannelSnapshot(v []channels.Channel) *AutomationVersionScopedUpdate {
 	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.AppendTriggerChannelSnapshot(v) })
 	return x
 }
@@ -82688,7 +82688,7 @@ func (x *RuleVersionTriggerScopedCreate) SetAction(v string) *RuleVersionTrigger
 const RoleOf_RuleVersionTriggerScopedCreate_SetAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedCreate) SetChannels(v []string) *RuleVersionTriggerScopedCreate {
+func (x *RuleVersionTriggerScopedCreate) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannels(v) })
 	return x
 }
@@ -82696,7 +82696,7 @@ func (x *RuleVersionTriggerScopedCreate) SetChannels(v []string) *RuleVersionTri
 const RoleOf_RuleVersionTriggerScopedCreate_SetChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedCreate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedCreate {
+func (x *RuleVersionTriggerScopedCreate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionTriggerCreate) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -82882,7 +82882,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetNillableAction(v *string) *RuleVe
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetNillableAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannels(v) })
 	return x
 }
@@ -82890,7 +82890,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetChannels(v []string) *RuleVersion
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannels = RoleStep
 
 // AppendChannels appends value to the "channels" field.
-func (x *RuleVersionTriggerScopedUpdateOne) AppendChannels(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannels(v) })
 	return x
 }
@@ -82906,7 +82906,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) ClearChannels() *RuleVersionTriggerS
 const RoleOf_RuleVersionTriggerScopedUpdateOne_ClearChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -82914,7 +82914,7 @@ func (x *RuleVersionTriggerScopedUpdateOne) SetChannelSnapshot(v []string) *Rule
 const RoleOf_RuleVersionTriggerScopedUpdateOne_SetChannelSnapshot = RoleStep
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdateOne) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdateOne {
+func (x *RuleVersionTriggerScopedUpdateOne) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdateOne) { b.AppendChannelSnapshot(v) })
 	return x
 }
@@ -83088,7 +83088,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetNillableAction(v *string) *RuleVersi
 const RoleOf_RuleVersionTriggerScopedUpdate_SetNillableAction = RoleStep
 
 // SetChannels sets the "channels" field.
-func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannels(v) })
 	return x
 }
@@ -83096,7 +83096,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetChannels(v []string) *RuleVersionTri
 const RoleOf_RuleVersionTriggerScopedUpdate_SetChannels = RoleStep
 
 // AppendChannels appends value to the "channels" field.
-func (x *RuleVersionTriggerScopedUpdate) AppendChannels(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) AppendChannels(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannels(v) })
 	return x
 }
@@ -83112,7 +83112,7 @@ func (x *RuleVersionTriggerScopedUpdate) ClearChannels() *RuleVersionTriggerScop
 const RoleOf_RuleVersionTriggerScopedUpdate_ClearChannels = RoleStep
 
 // SetChannelSnapshot sets the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.SetChannelSnapshot(v) })
 	return x
 }
@@ -83120,7 +83120,7 @@ func (x *RuleVersionTriggerScopedUpdate) SetChannelSnapshot(v []string) *RuleVer
 const RoleOf_RuleVersionTriggerScopedUpdate_SetChannelSnapshot = RoleStep
 
 // AppendChannelSnapshot appends value to the "channel_snapshot" field.
-func (x *RuleVersionTriggerScopedUpdate) AppendChannelSnapshot(v []string) *RuleVersionTriggerScopedUpdate {
+func (x *RuleVersionTriggerScopedUpdate) AppendChannelSnapshot(v []channels.Channel) *RuleVersionTriggerScopedUpdate {
 	x.set = append(x.set, func(b *RuleVersionTriggerUpdate) { b.AppendChannelSnapshot(v) })
 	return x
 }

@@ -4,6 +4,7 @@
 package eventmatcher
 
 import (
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -23,7 +24,7 @@ const (
 // matches every Event of the action. Its JSON form is the document a matcher column holds.
 type Matcher struct {
 	Kind     SelectionKind              `json:"kind,omitempty"`
-	Channels []string                   `json:"channels,omitempty"`
+	Channels []channels.Channel         `json:"channels,omitempty"`
 	Action   string                     `json:"action"`
 	Filter   *conditiontree.EventFilter `json:"filter,omitempty"`
 	// CoversAutomationEmail limits an email.unsubscribed exit to opt-outs covering its Automation.
@@ -32,9 +33,9 @@ type Matcher struct {
 
 // Selection is the structural public choice, without the matcher's property filter.
 type Selection struct {
-	Kind     SelectionKind `json:"kind"`
-	Action   string        `json:"action"`
-	Channels []string      `json:"channels,omitempty"`
+	Kind     SelectionKind      `json:"kind"`
+	Action   string             `json:"action"`
+	Channels []channels.Channel `json:"channels,omitempty"`
 }
 
 func (m Matcher) Selection() Selection {

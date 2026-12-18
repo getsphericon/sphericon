@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -131,8 +133,8 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 	selectable := slices.DeleteFunc(slices.Clone(systemevent.Actions), func(action string) bool {
 		capability, known := systemevent.ForAction(action)
 		require.True(t, known)
-		return !capability.Allows(systemevent.UseWebhook, nil) && !slices.ContainsFunc(capability.ApplicableChannels(), func(channel string) bool {
-			return capability.Allows(systemevent.UseWebhook, []string{channel})
+		return !capability.Allows(systemevent.UseWebhook, nil) && !slices.ContainsFunc(capability.ApplicableChannels(), func(channel channels.Channel) bool {
+			return capability.Allows(systemevent.UseWebhook, []channels.Channel{channel})
 		})
 	})
 	operational := contract.doc.Components.Schemas["WebhookOperationalAction"].Value.Enum
@@ -152,7 +154,7 @@ func TestRegisteredSystemProjectionsMatchTheirHistorySchema(t *testing.T) {
 		policy, known := systemevent.ForAction(action)
 		require.True(t, known, action)
 		for _, channel := range historyChannels(policy) {
-			t.Run(action+"/"+channel, func(t *testing.T) {
+			t.Run(action+"/"+string(channel), func(t *testing.T) {
 				require.True(t, policy.Allows(systemevent.UseHistory, channelSelection(channel)))
 				sample := registry.SampleEvent(7, action, channel, at)
 				projection, ok := events.ProjectionOf(sample)
@@ -176,29 +178,30 @@ func TestRegisteredSystemProjectionsMatchTheirHistorySchema(t *testing.T) {
 	}
 }
 
-func historyChannels(policy systemevent.Capability) []string {
-	channels := policy.ApplicableChannels()
-	return lo.Ternary(len(channels) == 0, []string{""}, channels)
+func historyChannels(policy systemevent.Capability) []channels.Channel {
+	applicable := policy.ApplicableChannels()
+	return lo.Ternary(len(applicable) == 0, []channels.Channel{""}, applicable)
 }
 
-func channelSelection(channel string) []string {
+func channelSelection(channel channels.Channel) []channels.Channel {
 	if channel == "" {
 		return nil
 	}
-	return []string{channel}
+	return []channels.Channel{channel}
 }
 
 func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {
 	contract := loadWebhookContract(t)
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	for _, scenario := range []struct {
-		channel, destination string
+		channel     channels.Channel
+		destination string
 	}{
 		{channel: "email", destination: events.SampleEmail},
 		{channel: "sms", destination: events.SamplePhone},
 		{channel: "telegram", destination: "123456789"},
 	} {
-		t.Run(scenario.channel, func(t *testing.T) {
+		t.Run(string(scenario.channel), func(t *testing.T) {
 			for _, action := range systemevent.MessageOutcomeActions {
 				d, err := registry.SampleWebhookFor(7, "evt_1", action, scenario.channel, at)
 				require.NoError(t, err)
@@ -218,7 +221,7 @@ func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {
 					} `json:"data"`
 				}
 				require.NoError(t, json.Unmarshal(body, &payload))
-				require.Equal(t, scenario.channel, payload.Data.Channel)
+				require.Equal(t, string(scenario.channel), payload.Data.Channel)
 				require.Equal(t, scenario.destination, payload.Data.Destination)
 				require.NotEmpty(t, payload.Data.EnrollmentID)
 				require.Positive(t, payload.Data.AutomationStep.Version)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -14,7 +15,7 @@ import (
 type Selection struct {
 	Kind     eventmatcher.SelectionKind
 	Action   string
-	Channels []string
+	Channels []channels.Channel
 }
 
 func (s Selection) valid() bool {
@@ -46,8 +47,12 @@ func (s Selection) EventType() string {
 	if len(s.Channels) == 0 {
 		return s.Action
 	}
-	channels := slices.Compact(slices.Sorted(slices.Values(s.Channels)))
-	return s.Action + ":" + strings.Join(channels, ",")
+	selected := slices.Compact(slices.Sorted(slices.Values(s.Channels)))
+	names := make([]string, len(selected))
+	for i, channel := range selected {
+		names[i] = string(channel)
+	}
+	return s.Action + ":" + strings.Join(names, ",")
 }
 
 // SelectionOf reads a stored selection.
@@ -56,7 +61,10 @@ func SelectionOf(value string) Selection {
 	if _, known := systemevent.ForAction(action); known {
 		s := Selection{Kind: eventmatcher.SelectionSystem, Action: action}
 		if scoped {
-			s.Channels = strings.Split(suffix, ",")
+			// A stored suffix is read as written; valid() rejects a name that is not a Channel.
+			for name := range strings.SplitSeq(suffix, ",") {
+				s.Channels = append(s.Channels, channels.Channel(name))
+			}
 		}
 		return s
 	}

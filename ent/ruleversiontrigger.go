@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -32,9 +33,9 @@ type RuleVersionTrigger struct {
 	// Action holds the value of the "action" field.
 	Action string `json:"action,omitempty"`
 	// Channels holds the value of the "channels" field.
-	Channels []string `json:"channels,omitempty"`
+	Channels []channels.Channel `json:"channels,omitempty"`
 	// ChannelSnapshot holds the value of the "channel_snapshot" field.
-	ChannelSnapshot []string `json:"channel_snapshot,omitempty"`
+	ChannelSnapshot []channels.Channel `json:"channel_snapshot,omitempty"`
 	// Filter holds the value of the "filter" field.
 	Filter *conditiontree.EventFilter `json:"filter,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.

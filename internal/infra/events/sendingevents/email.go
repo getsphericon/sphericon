@@ -226,7 +226,13 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 			SendingDomain: "mail.example.com", OutboundMessageID: sampleMessageID,
 			Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
 		}
-		if s.Channel == string(channels.SMS) || s.Name == systemevent.MessageUndelivered {
+		sms := s.Name == systemevent.MessageUndelivered
+		switch s.Channel {
+		case channels.SMS:
+			sms = true
+		case channels.Email, channels.Telegram:
+		}
+		if sms {
 			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, sampleIntegration, ""
 		}
 		if s.Name == systemevent.MessageUndelivered {

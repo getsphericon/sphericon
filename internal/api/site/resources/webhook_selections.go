@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
@@ -13,11 +14,11 @@ import (
 // selection is passed as empty so the endpoint reports the refusal on its field.
 func WebhookEventType(input siteapi.WebhookEventSelectionInput) string {
 	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
-		channels := make([]string, 0, len(system.Channels))
+		selected := make([]channels.Channel, 0, len(system.Channels))
 		for _, channel := range system.Channels {
-			channels = append(channels, string(channel))
+			selected = append(selected, channels.Channel(channel))
 		}
-		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: channels}).EventType()
+		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: selected}).EventType()
 	}
 	if customer, ok := input.OneOf.GetCustomerWebhookSelectionInput(); ok {
 		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionCustomer, Action: customer.Action}).EventType()
@@ -52,12 +53,12 @@ func webhookSelections(endpoint *ent.WebhookEndpoint) []siteapi.WebhookEventSele
 		s := webhookendpoints.SelectionOf(name)
 		switch s.Kind {
 		case eventmatcher.SelectionSystem:
-			var channels []siteapi.ChannelStateChannel
+			var selected []siteapi.ChannelStateChannel
 			for _, channel := range s.Channels {
-				channels = append(channels, siteapi.ChannelStateChannel(channel))
+				selected = append(selected, siteapi.ChannelStateChannel(channel))
 			}
 			selections[i].OneOf = siteapi.NewSystemEventSelectionWebhookEventSelectionSum(siteapi.SystemEventSelection{
-				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: channels,
+				Kind: siteapi.SystemEventSelectionKindSystem, Action: siteapi.SystemEventAction(s.Action), Channels: selected,
 			})
 		case eventmatcher.SelectionOperational:
 			selections[i].OneOf = siteapi.NewOperationalWebhookSelectionWebhookEventSelectionSum(siteapi.OperationalWebhookSelection{
