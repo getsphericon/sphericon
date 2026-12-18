@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
@@ -19,8 +20,8 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	platform := examplecdp.ID
 	entry := w.eventSourceCatalog(platform)
 	require.Equal(t, "Example CDP", entry.DisplayName)
-	require.Contains(t, entry.Capabilities, "eventSource")
-	require.Equal(t, "eventSource", entry.Setup)
+	require.Contains(t, entry.Capabilities, siteapi.ProviderCapabilityEventSource)
+	require.Equal(t, siteapi.ProviderSetupEventSource, entry.Setup)
 	require.NotEmpty(t, entry.IconUrl.Value)
 	require.NotEmpty(t, entry.SetupInstructions.Value)
 
@@ -47,7 +48,7 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	const recovery = `{"id":"track-2","operation":"track","visitor":"returning-visitor","name":"After outage"}`
 	sender.deliver(recovery, http.StatusServiceUnavailable)
 	unavailable := w.eventSourceCatalog(platform)
-	require.Equal(t, "executorUnavailable", unavailable.Setup)
+	require.Equal(t, siteapi.ProviderSetupExecutorUnavailable, unavailable.Setup)
 	require.Equal(t, entry.DisplayName, unavailable.DisplayName)
 	sender.deliver(recovery, http.StatusServiceUnavailable)
 	during := w.readEventSource(platform)
@@ -55,7 +56,7 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	require.Equal(t, before.LastDeliveredAt, during.LastDeliveredAt)
 
 	env.cdp.offline.Store(false)
-	require.Equal(t, "eventSource", w.eventSourceCatalog(platform).Setup)
+	require.Equal(t, siteapi.ProviderSetupEventSource, w.eventSourceCatalog(platform).Setup)
 	sender.deliver(recovery, http.StatusOK)
 
 	doc, found, err := w.contactExport(email)
@@ -71,10 +72,10 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	require.ElementsMatch(t, []string{"Before outage", "After outage"}, actions)
 
 	env.cdp.offline.Store(true)
-	require.Equal(t, "executorUnavailable", w.eventSourceCatalog(platform).Setup)
+	require.Equal(t, siteapi.ProviderSetupExecutorUnavailable, w.eventSourceCatalog(platform).Setup)
 	w.disconnectEventSource(platform)
 	require.True(t, w.readEventSource(platform).KeyPrefix.Null)
 	env.cdp.offline.Store(false)
-	require.Equal(t, "eventSource", w.eventSourceCatalog(platform).Setup)
+	require.Equal(t, siteapi.ProviderSetupEventSource, w.eventSourceCatalog(platform).Setup)
 	sender.deliver(recovery, http.StatusUnauthorized)
 }
