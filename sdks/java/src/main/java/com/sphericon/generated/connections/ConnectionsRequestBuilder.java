@@ -74,7 +74,7 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionList::createFromDiscriminatorValue);
     }
     /**
-     * Save an account&apos;s authorization.
+     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param body Authorize a Provider account without enabling a sender.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -84,7 +84,7 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Save an account&apos;s authorization.
+     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param body Authorize a Provider account without enabling a sender.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
@@ -119,7 +119,7 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Save an account&apos;s authorization.
+     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param body Authorize a Provider account without enabling a sender.
      * @return a {@link RequestInformation}
      */
@@ -128,7 +128,7 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Save an account&apos;s authorization.
+     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param body Authorize a Provider account without enabling a sender.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

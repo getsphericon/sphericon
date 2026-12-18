@@ -514,7 +514,9 @@ func (UnimplementedHandler) ConnectionsCheck(ctx context.Context, params Connect
 
 // ConnectionsCreate implements Connections_create operation.
 //
-// Save an account's authorization.
+// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+// credentials does not stop the save.
 //
 // POST /connections
 func (UnimplementedHandler) ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (r *ConnectionResourceHeaders, _ error) {
@@ -658,7 +660,8 @@ func (UnimplementedHandler) ConnectionsSetPause(ctx context.Context, req *SetCon
 
 // ConnectionsUpdate implements Connections_update operation.
 //
-// Update a Connection.
+// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PUT /connections/{id}
 func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {

@@ -70,7 +70,7 @@ namespace Sphericon.Generated.Connections
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionList>(requestInfo, global::Sphericon.Generated.Models.ConnectionList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Save an account&apos;s authorization.
+        /// Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
         /// <param name="body">Authorize a Provider account without enabling a sender.</param>
@@ -114,7 +114,7 @@ namespace Sphericon.Generated.Connections
             return requestInfo;
         }
         /// <summary>
-        /// Save an account&apos;s authorization.
+        /// Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Authorize a Provider account without enabling a sender.</param>

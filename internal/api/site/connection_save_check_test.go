@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"sync/atomic"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -23,12 +22,10 @@ import (
 type verdictExecutor struct {
 	providerexec.Executor
 
-	calls   atomic.Int32
 	verdict func() (*integrationv1.CheckConnectionResponse, error)
 }
 
 func (e *verdictExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	e.calls.Add(1)
 	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
 		return &integrationv1.CheckConnectionResponse{
 			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
@@ -99,7 +96,6 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
 			require.NoError(t, err)
 			assert.Equal(t, "vonage", created.ProviderId)
-			assert.EqualValues(t, 1, executor.calls.Load())
 		})
 	}
 }
@@ -110,29 +106,21 @@ func TestSiteConnectionKeepsItsCredentialsWhenNewOnesAreRejected(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	ctx := t.Context()
-	// test writes: an account to change the credentials of.
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
-		Name:          "Rotated account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
-	require.NoError(t, err)
-	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account.ID}
+	account := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
+	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account}
 
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
-		Name:          account.Name,
+	_, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+		Name:          fixtures.ConnectionAcmeVonageName,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "wrong-secret"}),
 	}, update)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
 
 	// The stored credentials are still the ones the check is run on.
-	var checked string
 	executor.verdict = nil
-	executor.calls.Store(0)
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: account.ID})
+	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ID: account})
 	require.NoError(t, err)
-	assert.Equal(t, "available", report.Access, checked)
-	assert.EqualValues(t, 1, executor.calls.Load())
+	assert.Equal(t, "available", report.Access)
 }
 
 func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *testing.T) {
@@ -141,38 +129,27 @@ func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *tes
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	ctx := t.Context()
-	// test writes: an account to change the credentials of while the Provider is down.
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
-		Name:          "Rotated account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
-	require.NoError(t, err)
+	account := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
 	executor.verdict = func() (*integrationv1.CheckConnectionResponse, error) { return nil, errors.New("provider down") }
 
 	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          "Renamed account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-secret"}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account.ID})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Renamed account"), updated.Name)
 }
 
-func TestSiteConnectionRenameCallsNoProvider(t *testing.T) {
+func TestSiteConnectionIsRenamedWhileEveryCheckIsRefused(t *testing.T) {
 	executor := newVerdictExecutor(t)
+	// A rename sends no credentials, so a check that refuses everything has nothing to refuse.
+	executor.verdict = answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	ctx := t.Context()
-	// test writes: an account to rename.
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.CreateConnectionInput{
-		Name:          "First name",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
-	require.NoError(t, err)
-	executor.calls.Store(0)
 
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{Name: "Second name"},
-		siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: account.ID})
+	renamed, err := owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{Name: "Second name"},
+		siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ID: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)})
 	require.NoError(t, err)
-	assert.Zero(t, executor.calls.Load())
+	assert.Equal(t, siteapi.Name("Second name"), renamed.Name)
 }

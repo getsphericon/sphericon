@@ -14910,7 +14910,9 @@ func (s *Server) handleSiteConnectionsCompleteOAuthRequest(args [1]string, argsE
 
 // handleSiteConnectionsCreateRequest handles SiteConnections_create operation.
 //
-// Save an account's authorization.
+// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+// credentials does not stop the save.
 //
 // POST /workspaces/{workspaceId}/connections
 func (s *Server) handleSiteConnectionsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -18796,7 +18798,8 @@ func (s *Server) handleSiteConnectionsStartOAuthRequest(args [1]string, argsEsca
 
 // handleSiteConnectionsUpdateRequest handles SiteConnections_update operation.
 //
-// Update a Connection.
+// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PUT /workspaces/{workspaceId}/connections/{id}
 func (s *Server) handleSiteConnectionsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

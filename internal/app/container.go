@@ -227,6 +227,11 @@ func Container(cfg *config.Config) *do.RootScope {
 // EmbeddedProviders is what the Instance runs its embedded Providers through. The default is the
 // registry itself; a test wraps it so that a check of fixture credentials reaches no Provider's
 // network.
+//
+// It stays a seam because the wrapper has to sit inside the Provider router, on its embedded
+// side: overriding the Executor itself, as WithProviderExecutor does, drops the router's catalog
+// and compatibility handling that every default test runs through, and rebuilding the embedded
+// registry in the harness would restate newProviderExecutor's registrations.
 type EmbeddedProviders func(*providerexec.Registry) providerexec.Executor
 
 // Clock is the one clock of the Instance: every module that reads the time reads this one.

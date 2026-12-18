@@ -177940,7 +177940,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Save an account's authorization."
+								"text": "Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at "
+							},
+							{
+								"kind": "code",
+								"text": "`/authorization`"
+							},
+							{
+								"kind": "text",
+								"text": ", and a check that cannot answer about the credentials does not stop the save."
 							}
 						]
 					},
@@ -179578,7 +179586,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a Connection."
+								"text": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at "
+							},
+							{
+								"kind": "code",
+								"text": "`/authorization`"
+							},
+							{
+								"kind": "text",
+								"text": ". A rename sends none and is not checked."
 							}
 						]
 					},

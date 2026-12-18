@@ -69,7 +69,7 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
         """
-        Save an account's authorization.
+        Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         param body: Authorize a Provider account without enabling a sender.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ConnectionResource]
@@ -103,7 +103,7 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Save an account's authorization.
+        Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
         param body: Authorize a Provider account without enabling a sender.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

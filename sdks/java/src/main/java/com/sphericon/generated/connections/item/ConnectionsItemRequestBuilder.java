@@ -176,7 +176,7 @@ public class ConnectionsItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a Connection.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param body Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -186,7 +186,7 @@ public class ConnectionsItemRequestBuilder extends BaseRequestBuilder {
         return put(body, null);
     }
     /**
-     * Update a Connection.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param body Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
@@ -241,7 +241,7 @@ public class ConnectionsItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a Connection.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param body Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.
      * @return a {@link RequestInformation}
      */
@@ -250,7 +250,7 @@ public class ConnectionsItemRequestBuilder extends BaseRequestBuilder {
         return toPutRequestInformation(body, null);
     }
     /**
-     * Update a Connection.
+     * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param body Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

@@ -59,7 +59,7 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Save an account's authorization.
+     * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param CreateConnectionInput $body Authorize a Provider account without enabling a sender.
      * @param ConnectionsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
@@ -95,7 +95,7 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Save an account's authorization.
+     * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
      * @param CreateConnectionInput $body Authorize a Provider account without enabling a sender.
      * @param ConnectionsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

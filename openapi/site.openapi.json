@@ -10139,7 +10139,7 @@
       },
       "post": {
         "operationId": "SiteConnections_create",
-        "description": "Save an account's authorization.",
+        "description": "Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceParentKey"
@@ -10268,7 +10268,7 @@
       },
       "put": {
         "operationId": "SiteConnections_update",
-        "description": "Update a Connection.",
+        "description": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"

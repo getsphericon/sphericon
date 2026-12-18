@@ -82,7 +82,7 @@ class ConnectionsItemRequestBuilder(BaseRequestBuilder):
     
     async def put(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
         """
-        Update a Connection.
+        Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         param body: Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ConnectionResource]
@@ -127,7 +127,7 @@ class ConnectionsItemRequestBuilder(BaseRequestBuilder):
     
     def to_put_request_information(self,body: UpdateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update a Connection.
+        Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         param body: Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

@@ -374,7 +374,9 @@ type Handler interface {
 	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error)
 	// ConnectionsCreate implements Connections_create operation.
 	//
-	// Save an account's authorization.
+	// Save an account's authorization. The credentials are checked with the Provider first: a rejection
+	// answers 400 with a field error at `/authorization`, and a check that cannot answer about the
+	// credentials does not stop the save.
 	//
 	// POST /connections
 	ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
@@ -470,7 +472,8 @@ type Handler interface {
 	ConnectionsSetPause(ctx context.Context, req *SetConnectionPauseInput, params ConnectionsSetPauseParams) (*ConnectionResource, error)
 	// ConnectionsUpdate implements Connections_update operation.
 	//
-	// Update a Connection.
+	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PUT /connections/{id}
 	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
