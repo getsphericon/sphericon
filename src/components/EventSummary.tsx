@@ -256,14 +256,19 @@ function EnrollmentChange({ workspaceId, event }: Row) {
     system?.action === SystemEventAction.AUTOMATION_FAILED
       ? system.properties?.failureKind
       : undefined
-  const reason = exitReason
-    ? t(($) => $.automations.exitReason[exitReason])
-    : failureKind && t(($) => $.automations.failureKind[failureKind])
+  let reason
+  if (exitReason) {
+    reason = t(($) => $.automations.exitReason[exitReason])
+  } else if (failureKind === 'http_status') {
+    reason = t(($) => $.eventRows.httpFailure)
+  } else if (failureKind) {
+    reason = t(($) => $.automations.failureKind[failureKind])
+  }
   return (
     <Text span inherit>
       {automation !== null && automation.id !== null ? (
         <>
-          <ActionName action={event.action} label={verbs[event.action]} />{' '}
+          <ActionName action={event.action} label={verbs[event.action] ?? event.action} />{' '}
           <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
         </>
       ) : (

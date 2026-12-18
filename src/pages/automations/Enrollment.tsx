@@ -44,7 +44,11 @@ function Enrollment() {
         {enrollment.endedAt ? <Text>{formatDateTime(enrollment.endedAt)}</Text> : null}
       </Group>
       {exitReason ? <Text size="sm">{t(($) => $.automations.exitReason[exitReason])}</Text> : null}
-      {failure ? <Text size="sm">{t(($) => $.automations.failureKind[failure.kind])}</Text> : null}
+      {failure ? (
+        <Text size="sm">
+          {t(($) => $.automations.failureKind[failure.kind], { status: Number(failure.status) })}
+        </Text>
+      ) : null}
       {decidingAction ? <EventActionName action={decidingAction} /> : null}
       {enrollment.keyValue !== undefined ? (
         <Text size="sm">{t(($) => $.automations.timelineKey, { value: enrollment.keyValue })}</Text>

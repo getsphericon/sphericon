@@ -109,7 +109,7 @@ test('a redacted System event shows its Channel and only retained details', asyn
             system: {
               action: 'message.clicked',
               channel: 'email',
-              properties: { sendingDomain: 'example.com' },
+              properties: { channel: 'email', machine: false, sendingDomain: 'example.com' },
               redacted: true,
             },
             properties: { legacyField: 'Unretained detail' },

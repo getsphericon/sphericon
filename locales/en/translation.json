@@ -2590,6 +2590,7 @@
     "telegramUnsubscribed": "Unsubscribed from Telegram"
   },
   "eventRows": {
+    "httpFailure": "The receiver returned an error status",
     "allBroadcasts": "all broadcasts",
     "asSpam": "as spam",
     "bounced": "Bounced:",
