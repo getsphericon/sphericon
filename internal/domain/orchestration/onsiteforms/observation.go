@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -28,7 +27,7 @@ type Observation struct {
 }
 
 func (in Observation) actionAndFigures() (string, Figures, error) {
-	if err := validation.Length(fieldname.ClientEventID, in.ClientEventID, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength); err != nil {
+	if err := visitors.CheckClientEventID(in.ClientEventID); err != nil {
 		return "", Figures{}, err
 	}
 	if in.Step != onsiteformdef.StepCapture && (in.Step != onsiteformdef.StepSuccess || in.Kind != onsiteformdef.ObservationClicked) {

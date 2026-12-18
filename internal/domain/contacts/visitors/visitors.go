@@ -291,7 +291,13 @@ func checkEvent(evt CollectEventInput) error {
 	if evt.ClientEventID == "" {
 		return nil
 	}
-	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength)
+	return CheckClientEventID(evt.ClientEventID)
+}
+
+// CheckClientEventID validates a required client event id. Callers accepting events without
+// an id skip this check when the id is absent.
+func CheckClientEventID(id string) error {
+	return validation.Length(fieldname.ClientEventID, id, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength)
 }
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one
