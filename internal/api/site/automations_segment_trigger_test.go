@@ -70,33 +70,30 @@ func TestSiteSegmentTriggerPreservesReviewedSourceUntilRefresh(t *testing.T) {
 
 	refresh := testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 		fmt.Sprintf(`{"kind":"segment","segmentId":%q,"refresh":true}`, source.ID))
-	refreshed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+	// The source now holds an Attribute condition, which Segment entry cannot observe: the draft
+	// refuses the refresh with the field error Publish gives, and keeps the reviewed copy.
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Revision: asRead(kept.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(refresh),
 	}, params)
-	require.NoError(t, err)
-	refreshedCopy := testhelper.JSONOf(t, &refreshed.Draft.Value.Trigger)
-	assert.Contains(t, refreshedCopy, "Updated audience")
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry`},
+		testhelper.FieldDetails(refused.Errors)["/trigger/condition/entries/0"])
 	reloaded, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
 	reloadedCopy := testhelper.JSONOf(t, &reloaded.Draft.Value.Trigger)
-	assert.JSONEq(t, refreshedCopy, reloadedCopy)
+	assert.JSONEq(t, initialCopy, reloadedCopy)
 
 	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, ID: source.ID})
 	require.NoError(t, err)
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: asRead(refreshed.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(existing),
+		Revision: asRead(reloaded.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(existing),
 	}, params)
 	require.NoError(t, err)
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Cannot select archived audience", Trigger: existing,
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"the Segment is unavailable in this Workspace"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: refreshed.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: created.ID})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry observation`},
-		testhelper.FieldDetails(refused.Errors)["/trigger/condition/entries/0"])
+	assert.Equal(t, []string{"the Segment is unavailable in this Workspace"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
 	enrollments, err := c.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceId: ws, AutomationId: created.ID})
 	require.NoError(t, err)
 	assert.Empty(t, enrollments.Items)

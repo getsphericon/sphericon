@@ -1675,11 +1675,6 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := v.m.checkTrigger(ctx, ts, TriggerOf(version)); err != nil {
 		return err
 	}
-	if version.TriggerSegment != nil {
-		if _, err := condition.ObserveSegmentEntry(version.TriggerSegment.Condition); err != nil {
-			return segmentConditionError(err)
-		}
-	}
 	for i, exit := range version.Exits {
 		if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
 			return err
