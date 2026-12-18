@@ -3,9 +3,9 @@ package workspaces
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"slices"
-	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
-	"github.com/getsphericon/sphericon/libs/calendar/localcalendarbounds"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
 )
 
@@ -95,18 +94,6 @@ type WindowDay struct {
 	Closes string
 }
 
-// newWindowOpens and newWindowCloses are the minutes of the day a new Sending window opens and
-// closes at, the contract's defaults of a day (sendingwindowbounds.OpensDefault and
-// sendingwindowbounds.ClosesDefault): a new Workspace's window keeps them on every day
-// (startingWindow), and a closed day of a WindowWeek reads with them.
-var (
-	newWindowOpens  = lo.Must(minuteOf(fieldname.Opens, sendingwindowbounds.OpensDefault))
-	newWindowCloses = lo.Must(minuteOf(fieldname.Closes, sendingwindowbounds.ClosesDefault))
-)
-
-// minutesPerDay is the minute a window closes at to stay open to the day's end.
-const minutesPerDay = 24 * 60
-
 // days is the week's days, Monday first, each with its name.
 func (w WindowWeek) days() []struct {
 	day   localcalendar.Weekday
@@ -135,9 +122,10 @@ func (w SendingWindow) Days() WindowWeek {
 	day := func(d localcalendar.Weekday) WindowDay {
 		h, ok := open[d]
 		if !ok {
-			return WindowDay{Opens: localTime(newWindowOpens), Closes: localTime(newWindowCloses)}
+			return WindowDay{Opens: sendingwindowbounds.OpensDefault, Closes: sendingwindowbounds.ClosesDefault}
 		}
-		return WindowDay{Open: true, Opens: localTime(h.StartMinute), Closes: localTime(h.EndMinute % minutesPerDay)}
+		opens, closes := h.Times()
+		return WindowDay{Open: true, Opens: opens, Closes: closes}
 	}
 	return WindowWeek{
 		Monday: day(localcalendar.Monday), Tuesday: day(localcalendar.Tuesday),
@@ -145,11 +133,6 @@ func (w SendingWindow) Days() WindowWeek {
 		Friday: day(localcalendar.Friday), Saturday: day(localcalendar.Saturday),
 		Sunday: day(localcalendar.Sunday),
 	}
-}
-
-// localTime is the minute of the day as HH:MM.
-func localTime(minute int) string {
-	return fmt.Sprintf("%02d:%02d", minute/60, minute%60)
 }
 
 // SendingWindowInput is a Sending window as a replacement of the rules names it: its Channel, its
@@ -229,14 +212,15 @@ func startingCap(ch channels.Channel) *FrequencyCap {
 }
 
 // startingWindow is the Sending window a new Workspace has on the Channel (ADR 0134), nil for none:
-// a new window's hours every day on SMS (newWindowOpens to newWindowCloses), inside
+// the contract's default hours every day on SMS, inside
 // the narrowest hours the law sets in the places that set them; email and Telegram have none.
 func startingWindow(ch channels.Channel) *SendingWindow {
 	switch ch {
 	case channels.SMS:
 		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, window.OpenHours{Day: day, StartMinute: newWindowOpens, EndMinute: newWindowCloses})
+			h := lo.Must(window.ParseHours(day, sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault))
+			hours = append(hours, h)
 		}
 		return &SendingWindow{Channel: ch, Hours: hours}
 	case channels.Email, channels.Telegram:
@@ -292,7 +276,7 @@ func (m *Module) SendingRulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Wo
 // country (ErrSendingRuleRepeated), a cap with a maximum and no period or the reverse
 // (ErrFrequencyCapPeriod) or either outside its bounds, a window on a Channel that has none
 // (ErrSendingWindowChannel), one that opens on no day (ErrSendingWindowNeverOpens), and an open
-// day whose local times are not HH:MM (localcalendarbounds.LocalTime) or that does not close after it opens
+// day whose local times are not HH:MM or that does not close after it opens
 // (ErrSendingWindowHours). It is an edit made on in.Revision, as every edit of the Workspace's
 // settings is (ADR 0119): a change moves the Workspace's revision and is recorded as one
 // `workspace.sending_rules_change` Audit entry of the scope's actor naming each list that changed;
@@ -474,40 +458,23 @@ func checkWeek(at string, week WindowWeek) ([]window.OpenHours, error) {
 			continue
 		}
 		day := validation.Nested(at, string(d.day))
-		start, err := minuteOf(validation.Nested(day, fieldname.Opens), d.hours.Opens)
-		if err != nil {
-			return nil, err
+		h, err := window.ParseHours(d.day, d.hours.Opens, d.hours.Closes)
+		switch {
+		case errors.Is(err, window.ErrOpens):
+			return nil, validation.PatternRefusal(validation.Nested(day, fieldname.Opens))
+		case errors.Is(err, window.ErrCloses):
+			return nil, validation.PatternRefusal(validation.Nested(day, fieldname.Closes))
+		case errors.Is(err, window.ErrHoursOrder):
+			return nil, ErrSendingWindowHours.On(validation.Nested(day, fieldname.Closes))
+		case err != nil:
+			return nil, fmt.Errorf("parse window hours: %w", err)
 		}
-		closes := validation.Nested(day, fieldname.Closes)
-		end, err := minuteOf(closes, d.hours.Closes)
-		if err != nil {
-			return nil, err
-		}
-		if end == 0 {
-			end = minutesPerDay
-		}
-		if end <= start {
-			return nil, ErrSendingWindowHours.On(closes)
-		}
-		hours = append(hours, window.OpenHours{Day: d.day, StartMinute: start, EndMinute: end})
+		hours = append(hours, h)
 	}
 	if len(hours) == 0 {
 		return nil, ErrSendingWindowNeverOpens.On(at)
 	}
 	return hours, nil
-}
-
-// minuteOf is the minute of the day of the local time s (HH:MM), refused on field when it is not
-// one.
-func minuteOf(field, s string) (int, error) {
-	if err := validation.Pattern(field, s, localcalendarbounds.LocalTimePattern); err != nil {
-		return 0, err
-	}
-	t, err := time.Parse("15:04", s)
-	if err != nil {
-		return 0, fmt.Errorf("local time %q: %w", s, err)
-	}
-	return t.Hour()*60 + t.Minute(), nil
 }
 
 // ruleKey is what a Workspace has one cap and one window per: a Channel and a country, "" for the

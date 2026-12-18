@@ -405,7 +405,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"libs/calendar/localcalendar", sendingWindowOwner},
+		Spec: site, Schema: "LocalTime", Owners: []string{"libs/calendar/localcalendar"},
 	},
 	{
 		Name: "SendingWindowOpens", Doc: "is the local time a new Sending window opens at on each day, a new Workspace's too (ADR 0134).",

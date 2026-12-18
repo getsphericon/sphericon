@@ -3,9 +3,12 @@ package liquid_test
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
@@ -31,4 +34,64 @@ func TestSpansAgreeWithTheSharedTable(t *testing.T) {
 			require.Equal(t, c.Tags, found)
 		})
 	}
+}
+
+func TestHasOutputFindsOnlyDirectOutputsOutsideLiteralBlocks(t *testing.T) {
+	const name = "account.url"
+	const hidden = "{%- raw -%}{{ account.url }}{% endraw %}{% comment %}{{ account.url }}{% endcomment %}"
+	for _, tc := range []struct {
+		text string
+		want bool
+	}{
+		{"Visit {{ account.url }}", true},
+		{"{{ account.url_alt }} {{ account.url | escape }}", false},
+		{hidden, false},
+		{hidden + "{{- account.url -}}", true},
+	} {
+		found := liquid.HasOutput(tc.text, name)
+		assert.Equal(t, tc.want, found, "%s", tc.text)
+	}
+}
+
+func TestMergeTagDirectlyOutputsOnlyItsOwnName(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		name := rapid.StringMatching(`[a-z][a-z0-9_]{0,31}`).Draw(t, "name")
+		tag := liquid.MergeTag(name)
+		exact := liquid.HasOutput(tag, name)
+		other := liquid.HasOutput(tag, name+"_other")
+		literal := liquid.HasOutput("{% raw %}"+tag+"{% endraw %}", name)
+		assert.True(t, exact)
+		assert.False(t, other)
+		assert.False(t, literal)
+	})
+}
+
+func FuzzOutputInsideComment(f *testing.F) {
+	f.Add("{{ unsubscribe_url }}")
+	f.Add("{{- name -}}")
+	f.Add("{% raw %}{{ url }}{% endraw %}")
+	f.Fuzz(func(t *testing.T, text string) {
+		// Keep the generated text inside the comment.
+		body := strings.ReplaceAll(text, "endcomment", "note")
+		found := liquid.HasOutput("{% comment %}"+body+"{% endcomment %}", "unsubscribe_url")
+		assert.False(t, found)
+	})
+}
+
+func TestHasOutputIgnoresAnAnnotatedComment(t *testing.T) {
+	const text = "{% comment note %}{{ url }}{% endcomment %}"
+	rendered, err := liquid.Render(text, map[string]any{"url": "https://example.com"})
+	require.NoError(t, err)
+	assert.Empty(t, rendered)
+	found := liquid.HasOutput(text, "url")
+	assert.False(t, found)
+}
+
+func TestHasOutputFindsAnOutputAfterAnUnfinishedExampleInAComment(t *testing.T) {
+	const text = "{% comment %}{{ literal\n{% endcomment %}{{ url }}"
+	rendered, err := liquid.Render(text, map[string]any{"url": "https://example.com"})
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com", rendered)
+	found := liquid.HasOutput(text, "url")
+	assert.True(t, found)
 }

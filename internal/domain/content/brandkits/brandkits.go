@@ -261,7 +261,7 @@ func validate(in Input) (Input, error) {
 	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
 		*text = strings.TrimSpace(*text)
 	}
-	if err := emailblocksrender.CheckStyle(kitOfInput(in).Style()); err != nil {
+	if err := emailblocksrender.CheckStyle(kitOfInput(in).Style(), ""); err != nil {
 		return in, emailrender.DocumentError(err)
 	}
 	for _, color := range []*string{&in.AccentColor, &in.TextColor, &in.BackgroundColor, &in.ButtonTextColor} {

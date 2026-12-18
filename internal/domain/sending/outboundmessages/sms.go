@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -103,7 +102,7 @@ func (r Route) needsSMSUnsubscribe() bool {
 // ErrSMSUnsubscribeRequired refuses marketing SMS when the sender does not receive replies
 // and the text lacks an unsubscribe link.
 var ErrSMSUnsubscribeRequired = validation.Refuse("outbound: SMS unsubscribe link required", i18n.ErrorsSmsUnsubscribeRequired).
-	Args(map[string]any{"Tag": "{{ " + emailrender.UnsubscribeURLTag + " }}"})
+	Args(map[string]any{"Tag": liquid.MergeTag(emailrender.UnsubscribeURLTag)})
 
 // CheckSMSUnsubscribe checks content when arming a marketing send on its effective route.
 func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integrationID *int64, text string) error {
@@ -111,31 +110,10 @@ func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integra
 	if err != nil {
 		return err
 	}
-	if route.needsSMSUnsubscribe() && !hasSMSUnsubscribeTag(text) {
+	if route.needsSMSUnsubscribe() && !liquid.HasOutput(text, emailrender.UnsubscribeURLTag) {
 		return ErrSMSUnsubscribeRequired
 	}
 	return nil
-}
-
-func hasSMSUnsubscribeTag(text string) bool {
-	var closing string
-	for _, span := range liquid.Spans(text) {
-		tag := text[span[0]:span[1]]
-		expression := strings.TrimSpace(strings.Trim(strings.TrimSpace(tag[2:len(tag)-2]), "-"))
-		if strings.HasPrefix(tag, "{%") {
-			switch {
-			case closing != "" && expression == closing:
-				closing = ""
-			case closing == "" && (expression == "raw" || expression == "comment"):
-				closing = "end" + expression
-			}
-			continue
-		}
-		if closing == "" && expression == emailrender.UnsubscribeURLTag {
-			return true
-		}
-	}
-	return false
 }
 
 // tracks is the request's Track, unless the content keeps its links as written.

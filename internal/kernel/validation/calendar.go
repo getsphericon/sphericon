@@ -35,7 +35,7 @@ func ParseTimeOfDay(localTime string, weekdays []localcalendar.Weekday) (localca
 func ParseMoment(field, value string, loc *time.Location) (time.Time, error) {
 	at, err := localcalendar.Moment(value, loc)
 	if err != nil {
-		return time.Time{}, patternRefusal(field)
+		return time.Time{}, PatternRefusal(field)
 	}
 	return at, nil
 }
@@ -44,7 +44,7 @@ func ParseMoment(field, value string, loc *time.Location) (time.Time, error) {
 func ParseISOMoment(field, value string, loc *time.Location) (time.Time, error) {
 	at, err := localcalendar.ISOMoment(value, loc)
 	if err != nil {
-		return time.Time{}, patternRefusal(field)
+		return time.Time{}, PatternRefusal(field)
 	}
 	return at, nil
 }
@@ -69,16 +69,12 @@ func refuseCalendar(err error) error {
 			argMax:   localcalendarbounds.DateOffsetDaysMax,
 		})
 	case errors.Is(err, localcalendar.ErrLocalTime):
-		return patternRefusal(fieldname.LocalTime)
+		return PatternRefusal(fieldname.LocalTime)
 	case errors.Is(err, localcalendar.ErrRecurrence),
 		errors.Is(err, localcalendar.ErrWeekday),
 		errors.Is(err, localcalendar.ErrRepeatedWeekday):
 		// The callers name these themselves (a Wait until's step, a Trigger's date).
 		return err
 	}
-	return patternRefusal("")
-}
-
-func patternRefusal(field string) error {
-	return ErrPatternMismatch.On(field).Args(map[string]any{argField: field})
+	return PatternRefusal("")
 }

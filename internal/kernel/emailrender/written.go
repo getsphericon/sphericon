@@ -79,7 +79,7 @@ func Build(w Written) (string, error) {
 	}
 	if len(w.Doc) == 0 {
 		// Nothing to render, but the style is stored all the same: it is held to its rules.
-		if err := emailblocksrender.Check(emptyDocument, w.Style); err != nil {
+		if err := emailblocksrender.CheckStyle(w.Style, fieldname.Style); err != nil {
 			return "", DocumentError(err)
 		}
 		return "", Check(subject, "")
@@ -93,9 +93,6 @@ func Build(w Written) (string, error) {
 	}
 	return body, nil
 }
-
-// emptyDocument is a document of no blocks, which a style alone is checked with.
-var emptyDocument = []byte("[]")
 
 // DocumentError translates the editor's paths into the same field refusals for
 // a whole message, a Brand kit style and a footer.
