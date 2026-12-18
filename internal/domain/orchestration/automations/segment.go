@@ -48,7 +48,7 @@ func (m *Module) reviewSegment(ctx context.Context, s *ent.Scoped, previous Trig
 }
 
 func (m *Module) checkSegment(ctx context.Context, s *ent.Scoped, cond conditiontree.Segment) error {
-	if err := condition.CheckSegmentEntry(cond); err != nil {
+	if _, err := condition.ObserveSegmentEntry(cond); err != nil {
 		return segmentConditionError(err)
 	}
 	_, err := m.conditions.Compile(ctx, s, cond)

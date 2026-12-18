@@ -3,6 +3,7 @@ package condition
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -10,43 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 )
-
-// CheckSegmentEntry applies the Start policy to a stored Segment Condition. The ordinary
-// compiler still validates and evaluates the entire Condition using its Count policy.
-func CheckSegmentEntry(cond conditiontree.Segment) error {
-	return checkSegmentEntryGroup(cond.Group, "")
-}
-
-func checkSegmentEntryGroup(g conditiontree.Group, prefix string) error {
-	for i, raw := range g.Entries {
-		path := fieldpath.Index(fieldname.Entries, i)
-		if prefix != "" {
-			path = prefix + "." + path
-		}
-		var leaf entry
-		if err := json.Unmarshal(raw, &leaf); err != nil {
-			return eventFieldError(path, err.Error())
-		}
-		switch leaf.Kind {
-		case conditiontree.KindGroup:
-			var group conditiontree.Group
-			if err := json.Unmarshal(raw, &group); err != nil {
-				return eventFieldError(path, err.Error())
-			}
-			if err := checkSegmentEntryGroup(group, path); err != nil {
-				return err
-			}
-		case conditiontree.KindEvent:
-			if err := checkSegmentEntryEvent(leaf, path); err != nil {
-				return err
-			}
-		case conditiontree.KindAttribute, conditiontree.KindTag, conditiontree.KindChannelState, conditiontree.KindEngagementTracking:
-		default:
-			return eventFieldError(path, fmt.Sprintf("the %q condition is unavailable for Segment entry", leaf.Kind))
-		}
-	}
-	return nil
-}
 
 func checkSegmentEntryEvent(leaf entry, path string) error {
 	selection := leaf.Selection
@@ -64,7 +28,10 @@ func checkSegmentEntryEvent(leaf entry, path string) error {
 	return nil
 }
 
-// SegmentEntryObservation is the data the observer can attribute to a writer or a clock crossing.
+// SegmentEntryObservation is the entry rule of a Segment trigger, decided once from its Condition:
+// either a set of Tag Conditions (Tags) or an inactivity window (Window). Exactly one is set.
+// Arbitrary combinations of time and mutation predicates need a way to prove which fact changed the
+// verdict, so a Condition of any other shape has no entry rule.
 type SegmentEntryObservation struct {
 	Tags   []string
 	Window *InactivityWindow
@@ -76,8 +43,20 @@ type InactivityWindow struct {
 	Days   int
 }
 
-// ObserveSegmentEntry accepts Tag Conditions and the reviewed inactivity Condition. Arbitrary
-// combinations of time and mutation predicates require a way to prove which fact changed the verdict.
+// entries are the two Event Conditions the window is stored as: the prior one (at least once, ever)
+// and the recent one (at most zero times within Days).
+func (w InactivityWindow) entries() (prior, recent entry) {
+	selection := eventCountSelection{Kind: "customer", Action: w.Action}
+	times, zero, days := 1, 0, w.Days
+	prior = entry{Kind: conditiontree.KindEvent, Selection: selection, Operator: string(conditiontree.AtLeast), Times: &times}
+	recent = entry{Kind: conditiontree.KindEvent, Selection: selection, Operator: string(conditiontree.AtMost), Times: &zero, WithinDays: &days}
+	return prior, recent
+}
+
+// ObserveSegmentEntry is the one decision of a Segment trigger's entry rule, made at save and at
+// publish alike: it returns the rule of a supported Condition, and a field error naming the
+// offending leaf otherwise. The ordinary compiler still validates and evaluates the entire
+// Condition using its Count policy.
 func ObserveSegmentEntry(cond conditiontree.Segment) (SegmentEntryObservation, error) {
 	window, err := inactivityWindow(cond.Group)
 	if err != nil || window != nil {
@@ -87,29 +66,38 @@ func ObserveSegmentEntry(cond conditiontree.Segment) (SegmentEntryObservation, e
 	return SegmentEntryObservation{Tags: tags}, err
 }
 
+// inactivityWindow reads the window out of a two-entry And group: the Condition whose recent entry
+// names the window, compared with the window's own entries in either order.
 func inactivityWindow(g conditiontree.Group) (*InactivityWindow, error) {
 	if g.Not || g.Combinator != conditiontree.And || len(g.Entries) != 2 {
 		return nil, nil
 	}
-	var prior, recent entry
-	if err := json.Unmarshal(g.Entries[0], &prior); err != nil {
-		return nil, eventFieldError(fieldpath.Index(fieldname.Entries, 0), err.Error())
+	var got [2]entry
+	for i, raw := range g.Entries {
+		if err := json.Unmarshal(raw, &got[i]); err != nil {
+			return nil, eventFieldError(fieldpath.Index(fieldname.Entries, i), err.Error())
+		}
 	}
-	if err := json.Unmarshal(g.Entries[1], &recent); err != nil {
-		return nil, eventFieldError(fieldpath.Index(fieldname.Entries, 1), err.Error())
+	for i := range got {
+		recent := got[i]
+		if recent.WithinDays == nil || recent.Selection.Kind != "customer" {
+			continue
+		}
+		window := InactivityWindow{Action: recent.Selection.Action, Days: *recent.WithinDays}
+		prior, wantRecent := window.entries()
+		if !reflect.DeepEqual(recent, wantRecent) || !reflect.DeepEqual(got[1-i], prior) {
+			continue
+		}
+		priorPath := fieldpath.Index(fieldname.Entries, 1-i)
+		if err := checkSegmentEntryEvent(got[1-i], priorPath); err != nil {
+			return nil, err
+		}
+		if err := checkSegmentEntryEvent(recent, fieldpath.Index(fieldname.Entries, i)); err != nil {
+			return nil, err
+		}
+		return &window, nil
 	}
-	if prior.WithinDays != nil {
-		prior, recent = recent, prior
-	}
-	if prior.Kind != conditiontree.KindEvent || recent.Kind != conditiontree.KindEvent ||
-		prior.Selection.Kind != "customer" || recent.Selection.Kind != "customer" ||
-		prior.Selection.Action != recent.Selection.Action || prior.Filter != nil || recent.Filter != nil ||
-		prior.WithinDays != nil || recent.WithinDays == nil ||
-		prior.Operator != string(conditiontree.AtLeast) || prior.Times == nil || *prior.Times != 1 ||
-		recent.Operator != string(conditiontree.AtMost) || recent.Times == nil || *recent.Times != 0 {
-		return nil, nil
-	}
-	return &InactivityWindow{Action: prior.Selection.Action, Days: *recent.WithinDays}, nil
+	return nil, nil
 }
 
 func segmentEntryTags(g conditiontree.Group, prefix string) ([]string, error) {
@@ -137,7 +125,14 @@ func segmentEntryTags(g conditiontree.Group, prefix string) ([]string, error) {
 		case conditiontree.KindTag:
 			tags = append(tags, tagname.Key(leaf.Name))
 		default:
-			return nil, eventFieldError(path, fmt.Sprintf("the %q condition is unavailable for Segment entry observation", leaf.Kind))
+			if leaf.Kind == conditiontree.KindEvent {
+				// An Event outside the inactivity window is unsupported, but name first the
+				// Start refusal that an author could not fix by rewriting the leaf.
+				if err := checkSegmentEntryEvent(leaf, path); err != nil {
+					return nil, err
+				}
+			}
+			return nil, eventFieldError(path, fmt.Sprintf("the %q condition is unavailable for Segment entry", leaf.Kind))
 		}
 	}
 	return tags, nil
