@@ -22,6 +22,7 @@ export default defineConfig({
       'capturedMessages.surfaces.*',
       'channelStates.*',
       'conditions.attributes.*',
+      'conditions.booleanPropertyOperators.*',
       'conditions.channelStateFields.*',
       'conditions.channelStateOperators.*',
       'conditions.hasOperators.*',

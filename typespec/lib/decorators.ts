@@ -1372,7 +1372,7 @@ function $systemEvent(context: DecoratorContext, target: Model, policy: EventSel
   declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, policy) })
   const action = target.properties.get('action')?.type
   if (action?.kind === 'EnumMember') {
-    context.program.stateMap(eventSelectionUsesKey).set(action.value ?? action.name, policy)
+    context.program.stateMap(eventSelectionUsesKey).set(action, policy)
   }
 }
 
@@ -1382,12 +1382,14 @@ function $systemEventSelection(context: DecoratorContext, target: Enum, use: Sel
 
 /** Narrow each spread enum after the declaration decorators have supplied the consumer matrix. */
 function projectSystemEventSelections(program: Program) {
-  const policies: ReadonlyMap<string, EventSelectionPolicy> =
-    program.stateMap(eventSelectionUsesKey)
-  const enums: ReadonlyMap<Enum, SelectionUse> = program.stateMap(eventSelectionEnumsKey)
-  for (const [selection, use] of enums) {
+  const policies = program.stateMap(eventSelectionUsesKey)
+  for (const [selection, value] of program.stateMap(eventSelectionEnumsKey)) {
+    if (selection.kind !== 'Enum') {
+      continue
+    }
+    const use: SelectionUse = value
     for (const [name, member] of selection.members) {
-      const policy = policies.get(String(member.value ?? member.name))
+      const policy: EventSelectionPolicy | undefined = policies.get(member.sourceMember ?? member)
       if (!policy?.uses?.[use] && !policy?.channelUses?.some(({ uses }) => uses[use])) {
         selection.members.delete(name)
       }

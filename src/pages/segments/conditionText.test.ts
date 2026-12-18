@@ -19,6 +19,20 @@ const WORDS: ConditionWords = {
 const CASES: [string, SegmentCondition, string][] = [
   ['an empty condition', EMPTY_CONDITION, 'Every contact'],
   [
+    'Boolean Event properties use their own operators without a value',
+    and({
+      kind: 'event',
+      selection: { kind: 'system', action: 'email.opened', channels: ['email'] },
+      operator: 'atLeast',
+      times: 1,
+      filter: and(
+        { kind: 'property', key: 'machine', test: { kind: 'boolean', operator: 'isFalse' } },
+        { kind: 'property', key: 'captured', test: { kind: 'boolean', operator: 'isTrue' } },
+      ),
+    }),
+    'Did "email.opened", where machine is false and captured is true',
+  ],
+  [
     'the order tests',
     and(
       { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },

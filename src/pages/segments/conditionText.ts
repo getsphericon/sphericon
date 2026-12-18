@@ -7,6 +7,7 @@ import {
   HasOperator,
 } from '../../generated/site/types.gen.ts'
 import type {
+  BooleanPropertyTest,
   CustomFieldTest,
   EngagementTrackingTest,
   ElementFilter,
@@ -46,7 +47,10 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
   }
 
   // A typed test after its subject. A text value is quoted, so where it starts and ends shows.
-  const typed = (subject: string, test: CustomFieldTest | EngagementTrackingTest): string => {
+  const typed = (
+    subject: string,
+    test: CustomFieldTest | EngagementTrackingTest | BooleanPropertyTest,
+  ): string => {
     let text: string
     switch (test.kind) {
       case 'text':
@@ -61,6 +65,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
       case 'withinLast':
         text = t(($) => $.segments.conditionText.withinLast, { subject, count: test.days })
         break
+      case 'boolean':
       case 'presence':
         text = `${subject} ${operatorLabel(t, test)}`
         break
