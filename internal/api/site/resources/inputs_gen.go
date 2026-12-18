@@ -449,7 +449,7 @@ func (c *InputsImpl) ConnectionCreate(source *site.CreateConnectionInput) connec
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = nameIn((*source).Name)
-		connectionsCreateInput.ProviderID = connectionProviderIn((*source).ProviderId)
+		connectionsCreateInput.ProviderID = (*source).ProviderId
 		connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
 	}
 	return connectionsCreateInput

@@ -53,6 +53,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Empty(t, catalog[1].LogoHash)
 
 	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Should not connect",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
@@ -119,6 +120,7 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 
 	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID}
 	input := siteapi.CreateConnectionInput{
+		ProviderId:    "vonage",
 		Name:          "Optional capability account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
 	}

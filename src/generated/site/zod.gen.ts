@@ -3363,7 +3363,7 @@ export const zContactImportMappingInput = z.strictObject({
  */
 export const zCreateConnectionInput = z.strictObject({
   name: zName,
-  providerId: z.string().exactOptional(),
+  providerId: z.string(),
   authorization: zConnectionSettings
 });
 

@@ -23,7 +23,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	ctx := t.Context()
 	// test writes: the Connection authorizes an account whose sender is registered through the API.
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Twilio account", ProviderId: externalapi.NewOptString("twilio"),
+		Name: "Twilio account", ProviderId: "twilio",
 		Authorization: externalapi.ConnectionSettings{
 			"accountSid": account.SID, "authToken": account.AuthToken,
 			"apiKeySid": key.SID, "apiKeySecret": key.Secret,

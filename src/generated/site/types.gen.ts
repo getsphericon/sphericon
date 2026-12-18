@@ -5417,7 +5417,7 @@ export type CreateAutomationInput = {
  */
 export type CreateConnectionInput = {
   name: Name;
-  providerId?: string;
+  providerId: string;
   authorization: ConnectionSettings;
 };
 

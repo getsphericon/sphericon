@@ -16,7 +16,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 	w.t.Helper()
 	ctx := w.t.Context()
 	account, err := w.api.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Mailpit relay", ProviderId: externalapi.NewOptString("smtp"),
+		Name: "Mailpit relay", ProviderId: "smtp",
 		Authorization: externalapi.ConnectionSettings{
 			"host": w.env.mailpit.SMTPHost, "port": strconv.Itoa(w.env.mailpit.SMTPPort),
 		},

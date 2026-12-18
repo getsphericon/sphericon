@@ -33356,7 +33356,7 @@
       },
       "CreateConnectionInput": {
         "type": "object",
-        "required": ["name", "authorization"],
+        "required": ["name", "providerId", "authorization"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
