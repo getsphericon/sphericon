@@ -24,7 +24,7 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 // answered, at once.
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
-	eventType := resources.WebhookEventType(req.EventType)
+	eventType := resources.WebhookEventType(inputs, req.EventType)
 	if webhookendpoints.IsSuppressionAction(eventType) {
 		if err := requireSuppressionSubscription(ctx); err != nil {
 			return nil, err

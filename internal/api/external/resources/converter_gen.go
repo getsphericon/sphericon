@@ -5173,7 +5173,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookResource.EventTypes = webhookSelections((*source).EventTypes)
+		externalapiWebhookResource.EventTypes = webhookSelections(c, (*source).EventTypes)
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)

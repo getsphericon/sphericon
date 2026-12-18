@@ -3586,7 +3586,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	if pString2 != nil {
 		siteapiSiteEventResource.Action = *pString2
 	}
-	siteapiSiteEventResource.Channel = eventChannel(source.Event)
+	siteapiSiteEventResource.Channel = eventChannel(c, source.Event)
 	siteapiSiteEventResource.System = eventSystem(source.Event)
 	siteapiSiteEventResource.Properties = eventProperties(source.Event)
 	siteapiSiteEventResource.EmailSubject = site.NewNilStringFromPtr(source.EmailSubject)
@@ -7967,7 +7967,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		siteapiSiteWebhookEndpointResource.URL = *pString
 	}
 	siteapiSiteWebhookEndpointResource.Secret = source.Secret
-	siteapiSiteWebhookEndpointResource.EventTypes = webhookSelections(source.WebhookEndpoint)
+	siteapiSiteWebhookEndpointResource.EventTypes = webhookSelections(c, source.WebhookEndpoint)
 	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
 	var pTimeTime *time.Time
 	if source.WebhookEndpoint != nil {

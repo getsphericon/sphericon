@@ -11,11 +11,11 @@ import (
 
 // WebhookEventType converts a wire selection to its stored form. An invalid
 // selection is passed as empty so the endpoint reports the refusal on its field.
-func WebhookEventType(input externalapi.WebhookEventSelectionInput) string {
+func WebhookEventType(c Inputs, input externalapi.WebhookEventSelectionInput) string {
 	if system, ok := input.OneOf.GetSystemWebhookSelectionInput(); ok {
 		selected := make([]channels.Channel, 0, len(system.Channels))
 		for _, channel := range system.Channels {
-			selected = append(selected, channels.Channel(channel))
+			selected = append(selected, c.ChannelStateChannelIn(channel))
 		}
 		return (webhookendpoints.Selection{Kind: eventmatcher.SelectionSystem, Action: string(system.Action), Channels: selected}).EventType()
 	}
@@ -31,22 +31,22 @@ func WebhookEventType(input externalapi.WebhookEventSelectionInput) string {
 	return ""
 }
 
-func webhookEventTypesIn(inputs []externalapi.WebhookEventSelectionInput) []string {
+func webhookEventTypesIn(c Inputs, inputs []externalapi.WebhookEventSelectionInput) []string {
 	if inputs == nil {
 		return nil
 	}
 	names := make([]string, len(inputs))
 	for i := range inputs {
-		names[i] = WebhookEventType(inputs[i])
+		names[i] = WebhookEventType(c, inputs[i])
 	}
 	return names
 }
 
-func webhookEventTypesPatch(inputs []externalapi.WebhookEventSelectionInput) patch.Field[[]string] {
-	return convert.ListPatch(webhookEventTypesIn(inputs))
+func webhookEventTypesPatch(c Inputs, inputs []externalapi.WebhookEventSelectionInput) patch.Field[[]string] {
+	return convert.ListPatch(webhookEventTypesIn(c, inputs))
 }
 
-func webhookSelections(names []string) []externalapi.WebhookEventSelection {
+func webhookSelections(c Converter, names []string) []externalapi.WebhookEventSelection {
 	selections := make([]externalapi.WebhookEventSelection, len(names))
 	for i, name := range names {
 		s := webhookendpoints.SelectionOf(name)
@@ -54,7 +54,7 @@ func webhookSelections(names []string) []externalapi.WebhookEventSelection {
 		case eventmatcher.SelectionSystem:
 			var selected []externalapi.ChannelStateChannel
 			for _, channel := range s.Channels {
-				selected = append(selected, externalapi.ChannelStateChannel(channel))
+				selected = append(selected, c.ChannelStateChannelToResource(channel))
 			}
 			selections[i].OneOf = externalapi.NewSystemEventSelectionWebhookEventSelectionSum(externalapi.SystemEventSelection{
 				Kind: externalapi.SystemEventSelectionKindSystem, Action: externalapi.SystemEventAction(s.Action), Channels: selected,

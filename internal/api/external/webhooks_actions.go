@@ -24,7 +24,7 @@ func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params external
 // WebhooksTest sends a sample event to the endpoint and returns what the receiver
 // answered; the endpoint's failure state is not touched.
 func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksTestParams) (*externalapi.WebhookTestResult, error) {
-	eventType := resources.WebhookEventType(req.EventType)
+	eventType := resources.WebhookEventType(inputs, req.EventType)
 	if webhookendpoints.IsSuppressionAction(eventType) {
 		if err := requireSuppressionSubscription(ctx); err != nil {
 			return nil, err
