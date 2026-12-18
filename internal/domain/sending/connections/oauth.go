@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 const (
@@ -45,10 +46,10 @@ var (
 )
 
 type OAuthStartInput struct {
-	ProviderID   string `json:"ProviderID"`
-	Account      string `json:"Account"`
-	Name         string `json:"Name"`
-	ConnectionID int64  `json:"ConnectionID"`
+	ProviderID   providers.ID `json:"ProviderID"`
+	Account      string       `json:"Account"`
+	Name         string       `json:"Name"`
+	ConnectionID int64        `json:"ConnectionID"`
 }
 
 type oauthAttempt struct {
@@ -220,8 +221,8 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 	return row, err
 }
 
-func oauthRequest(provider string, version uint32, account string, app providercatalog.OAuthApp, req *v1.OAuthRequest) *v1.OAuthRequest {
-	req.ProviderId, req.SettingsVersion, req.Account, req.ClientId = provider, version, account, app.ClientID
+func oauthRequest(provider providers.ID, version uint32, account string, app providercatalog.OAuthApp, req *v1.OAuthRequest) *v1.OAuthRequest {
+	req.ProviderId, req.SettingsVersion, req.Account, req.ClientId = string(provider), version, account, app.ClientID
 	if req.GetBegin() == nil && req.GetRevoke() == nil {
 		req.ClientSecret = app.ClientSecret
 	}

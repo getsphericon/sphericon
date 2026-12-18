@@ -13,8 +13,8 @@ func eventSourcePaths(entry providercatalog.Entry) siteapi.OptSiteEventSourcePat
 		return siteapi.OptSiteEventSourcePaths{}
 	}
 	return siteapi.NewOptSiteEventSourcePaths(siteapi.SiteEventSourcePaths{
-		Delivery:     paths.EventSourceDelivery.Link(entry.ProviderID).String(),
-		TestAuth:     paths.EventSourceTestAuth.Link(entry.ProviderID).String(),
-		TestDelivery: paths.EventSourceTestDelivery.Link(entry.ProviderID).String(),
+		Delivery:     paths.EventSourceDelivery.Link(string(entry.ProviderID)).String(),
+		TestAuth:     paths.EventSourceTestAuth.Link(string(entry.ProviderID)).String(),
+		TestDelivery: paths.EventSourceTestDelivery.Link(string(entry.ProviderID)).String(),
 	})
 }

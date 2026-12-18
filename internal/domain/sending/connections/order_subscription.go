@@ -77,7 +77,7 @@ func (m *Module) SetOrderSubscription(ctx context.Context, s *ent.Scoped, id int
 			return errSettingsChanged
 		}
 		result, err := m.catalog.SetOrderSubscription(ctx, &v1.OrderSubscriptionRequest{
-			ProviderId: row.ProviderID, SettingsVersion: narrow.Uint32(int64(version)), Account: *row.ExternalAccount,
+			ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(version)), Account: *row.ExternalAccount,
 			AccessToken: authorization.AccessToken, Url: *row.OrderSubscriptionURL, Active: input.Active,
 		})
 		if err != nil {

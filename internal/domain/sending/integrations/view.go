@@ -22,7 +22,7 @@ import (
 // surface maps it to its own resource.
 type View struct {
 	Row        *ent.Integration
-	ProviderID string
+	ProviderID providers.ID
 	// AuthorizationRefused says a previous send was refused for its credentials.
 	AuthorizationRefused bool
 	// Config is the provider config with its secrets left out.
@@ -138,10 +138,10 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		adapters := kind.adapters.choices()
 		if cfg.SMTP != nil && cfg.SMTP.ConnectionID != 0 {
 			adapters = slices.DeleteFunc(slices.Clone(adapters), func(adapter inboundadapter.Adapter) bool {
-				return string(adapter) != cfg.SMTP.ExecutorProvider
+				return string(adapter) != string(cfg.SMTP.ExecutorProvider)
 			})
 		}
-		providerID := string(row.Provider)
+		providerID := row.Provider.ID()
 		if row.Provider == providers.SMS && row.ConnectionID != nil {
 			providerID = providerIDs[*row.ConnectionID]
 		}
@@ -186,14 +186,14 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 	return nil
 }
 
-func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]string, error) {
+func smsProviderIDs(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]providers.ID, error) {
 	var ids []int64
 	for _, row := range rows {
 		if row.Provider == providers.SMS && row.ConnectionID != nil {
 			ids = append(ids, *row.ConnectionID)
 		}
 	}
-	providerIDs := make(map[int64]string, len(ids))
+	providerIDs := make(map[int64]providers.ID, len(ids))
 	if len(ids) == 0 {
 		return providerIDs, nil
 	}

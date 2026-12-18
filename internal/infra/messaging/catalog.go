@@ -43,7 +43,7 @@ type Deps struct {
 
 // SMSAuthorization holds the credentials of the selected Connection.
 type SMSAuthorization struct {
-	Provider        string
+	Provider        providers.ID
 	SettingsVersion uint32
 	Credentials     map[string]string
 	DeliveryReports bool

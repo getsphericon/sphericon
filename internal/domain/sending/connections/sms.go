@@ -3,15 +3,18 @@ package connections
 import (
 	"context"
 
+	"github.com/getsphericon/integrations/providers/vonage"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // SMSAccount provides the selected executor and settings for a Connection-backed sender.
 type SMSAccount struct {
-	Provider      string
+	Provider      providers.ID
 	Version       uint32
 	Setup         providercatalog.Setup
 	Authorization map[string]string
@@ -56,7 +59,7 @@ func (account SMSAccount) CallbackCredentials() map[string]string {
 			values[name] = value
 		}
 	}
-	if account.Provider == VonageProviderID {
+	if account.Provider == vonage.ID {
 		if account.Authorization["signatureSecret"] == "" {
 			return nil
 		}

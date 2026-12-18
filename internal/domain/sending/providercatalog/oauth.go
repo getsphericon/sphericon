@@ -5,6 +5,8 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 type OAuthApp struct {
@@ -13,7 +15,7 @@ type OAuthApp struct {
 	RedirectURI  string
 }
 
-func (m *Module) ConfigureOAuth(apps map[string]OAuthApp) {
+func (m *Module) ConfigureOAuth(apps map[providers.ID]OAuthApp) {
 	m.oauthApps = apps
 }
 
@@ -22,7 +24,7 @@ type OAuthSettings struct {
 	App      OAuthApp
 }
 
-func (m *Module) OAuthSetup(ctx context.Context, provider string) (OAuthSettings, error) {
+func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSettings, error) {
 	observations, err := m.observations(ctx, false)
 	if err != nil {
 		return OAuthSettings{}, errCatalogUnavailable
@@ -30,7 +32,7 @@ func (m *Module) OAuthSetup(ctx context.Context, provider string) (OAuthSettings
 	app := m.oauthApps[provider]
 	for _, observation := range observations {
 		manifest := observation.Manifest
-		if manifest.GetProviderId() != provider {
+		if ManifestID(manifest) != provider {
 			continue
 		}
 		if observation.Status != "" {

@@ -61,7 +61,7 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 		return Answer{}, inbound.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: row.ProviderID, Method: in.Method, Url: in.URL, Body: in.Body,
+		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
 		Settings:    map[string]string{"shop": *row.ExternalAccount, "url": *row.OrderSubscriptionURL},
 		Credentials: map[string]string{"clientSecret": app.ClientSecret},
 	}

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // syncing is a Shopify store whose order subscription is active, unpaused and authorized.
@@ -45,7 +46,7 @@ func TestAStoreThatSyncsNoOrders(t *testing.T) {
 func TestSyncsOrdersAgreesWithItsFourConditions(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		c := &ent.Connection{
-			ProviderID: rapid.SampledFrom([]string{shopify.ID, "smtp"}).Draw(rt, "provider"),
+			ProviderID: rapid.SampledFrom([]providers.ID{shopify.ID, "smtp"}).Draw(rt, "provider"),
 			OrderSubscriptionState: rapid.SampledFrom([]connection.OrderSubscriptionState{
 				connection.OrderSubscriptionStateInactive, connection.OrderSubscriptionStateRegistering,
 				connection.OrderSubscriptionStateActive, connection.OrderSubscriptionStateReleasing,

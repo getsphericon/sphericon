@@ -449,7 +449,7 @@ func (c *InputsImpl) ConnectionCreate(source *site.CreateConnectionInput) connec
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = nameIn((*source).Name)
-		connectionsCreateInput.ProviderID = (*source).ProviderId
+		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderId)
 		connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
 	}
 	return connectionsCreateInput
@@ -457,7 +457,7 @@ func (c *InputsImpl) ConnectionCreate(source *site.CreateConnectionInput) connec
 func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput) connections.OAuthStartInput {
 	var connectionsOAuthStartInput connections.OAuthStartInput
 	if source != nil {
-		connectionsOAuthStartInput.ProviderID = (*source).ProviderId
+		connectionsOAuthStartInput.ProviderID = providerIDIn((*source).ProviderId)
 		connectionsOAuthStartInput.Account = (*source).Account
 		connectionsOAuthStartInput.Name = (*source).Name
 		connectionsOAuthStartInput.ConnectionID = oauthConnectionID((*source).ConnectionId)

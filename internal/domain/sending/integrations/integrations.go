@@ -886,7 +886,7 @@ type (
 
 	RedactedSMTP struct {
 		ConnectionID     int64
-		ExecutorProvider string
+		ExecutorProvider providers.ID
 		Host             string
 		Port             int
 		Username         string

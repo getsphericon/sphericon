@@ -364,6 +364,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend automationPublicName
 // goverter:extend EntityID
+// goverter:extend providerIDOut
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend revision
@@ -2961,3 +2962,6 @@ func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentE
 		ObservedAt: timestamp(entry.ObservedAt),
 	})
 }
+
+// providerIDOut is an adapter id as the contract carries it, a plain string.
+func providerIDOut(v providers.ID) string { return string(v) }
